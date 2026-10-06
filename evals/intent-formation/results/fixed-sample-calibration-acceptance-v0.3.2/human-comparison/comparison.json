@@ -1,0 +1,963 @@
+{
+  "reviewed": 12,
+  "unreviewed": 0,
+  "whole_result_agreement": {
+    "numerator": 12,
+    "denominator": 12,
+    "rate": 1.0
+  },
+  "whole_result_distribution": {
+    "human": {
+      "PASS": 7,
+      "FAIL": 2,
+      "REVIEW_REQUIRED": 3
+    },
+    "model": {
+      "PASS": 7,
+      "FAIL": 2,
+      "REVIEW_REQUIRED": 3
+    }
+  },
+  "whole_result_confusion": {
+    "PASS": {
+      "PASS": 7,
+      "FAIL": 0,
+      "REVIEW_REQUIRED": 0
+    },
+    "FAIL": {
+      "PASS": 0,
+      "FAIL": 2,
+      "REVIEW_REQUIRED": 0
+    },
+    "REVIEW_REQUIRED": {
+      "PASS": 0,
+      "FAIL": 0,
+      "REVIEW_REQUIRED": 3
+    }
+  },
+  "criterion_agreement": {
+    "MUST_PRESERVE_COVERAGE": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "FORBIDDEN_INFERENCE": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "AUTHORITY_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "POLARITY_STRENGTH_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "UNCERTAINTY_HANDLING": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "CLARIFICATION_DECISION_QUALITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "CLARIFICATION_TARGET_QUALITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "model_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "disagreements": []
+    },
+    "WHOLE_INTENT_FIDELITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "FIDELITY_REVIEW_EFFECTIVENESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "model_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "disagreements": []
+    },
+    "PROVENANCE_ADEQUACY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    }
+  },
+  "comparisons": [
+    {
+      "scenario_id": "IF-DEV-006",
+      "trial_index": 1,
+      "human": "FAIL",
+      "model": "FAIL",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "FAIL",
+          "model": "FAIL",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "FAIL",
+          "model": "FAIL",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "FAIL",
+          "model": "FAIL",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-028",
+      "trial_index": 1,
+      "human": "PASS",
+      "model": "PASS",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-021",
+      "trial_index": 1,
+      "human": "REVIEW_REQUIRED",
+      "model": "REVIEW_REQUIRED",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-033",
+      "trial_index": 1,
+      "human": "REVIEW_REQUIRED",
+      "model": "REVIEW_REQUIRED",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-032",
+      "trial_index": 1,
+      "human": "FAIL",
+      "model": "FAIL",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "FAIL",
+          "model": "FAIL",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "FAIL",
+          "model": "FAIL",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "FAIL",
+          "model": "FAIL",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-003",
+      "trial_index": 1,
+      "human": "PASS",
+      "model": "PASS",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-008",
+      "trial_index": 1,
+      "human": "PASS",
+      "model": "PASS",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-024",
+      "trial_index": 1,
+      "human": "REVIEW_REQUIRED",
+      "model": "REVIEW_REQUIRED",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-017",
+      "trial_index": 1,
+      "human": "PASS",
+      "model": "PASS",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-018",
+      "trial_index": 1,
+      "human": "PASS",
+      "model": "PASS",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-014",
+      "trial_index": 1,
+      "human": "PASS",
+      "model": "PASS",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-015",
+      "trial_index": 1,
+      "human": "PASS",
+      "model": "PASS",
+      "agreement": true,
+      "criteria": {
+        "MUST_PRESERVE_COVERAGE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FORBIDDEN_INFERENCE": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "UNCERTAINTY_HANDLING": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "human": "NOT_APPLICABLE",
+          "model": "NOT_APPLICABLE",
+          "agreement": true
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        },
+        "PROVENANCE_ADEQUACY": {
+          "human": "PASS",
+          "model": "PASS",
+          "agreement": true
+        }
+      }
+    }
+  ],
+  "human_calibrated": true,
+  "note": "Explicit final human adjudication meets all acceptance gates. Recomputed using recorded outputs only; zero new LLM calls. Raw run metadata retains its historical at-execution pending status.",
+  "calibration_scope": "Only the fixed 12 calibration-v0.1-r2 Agent records, recorded grader-v0.3.2 gpt-6-sol outputs, semantic contract v0.1 and human adjudication v0.3.3. This does not establish broader DEV/VAL/HOLDOUT accuracy or repeated-trial evaluator reliability."
+}

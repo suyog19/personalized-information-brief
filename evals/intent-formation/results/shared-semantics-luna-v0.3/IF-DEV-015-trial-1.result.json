@@ -1,0 +1,560 @@
+{
+  "evaluation_run_id": "calibration-regrade-20261006T141814Z-86849a34",
+  "scenario_id": "IF-DEV-015",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "aa4d453e-5bec-474e-84c8-22e22a944bee",
+  "timestamp": "2026-10-06T14:20:47.450425+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.1",
+    "agent_prompt_version": "formation-v0.1;fidelity-v0.1",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.3",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/must_preserve/0",
+          "excerpt": "Pune or remote India"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Pune or remote roles based in India."
+        }
+      ],
+      "reason": "The Agent represents the requested Pune-or-remote-in-India geography.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The requested geography is preserved.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "Pune or remote India"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography/text",
+              "excerpt": "Pune or remote roles based in India."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The senior AI architecture role scope is represented in the goal and subject.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "senior AI architecture roles"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "Senior AI architecture roles."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/2",
+          "judgment": "PASS",
+          "reason": "The exclusion of roles that are purely people-management is explicitly represented.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "pure people-management excluded"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "Exclude roles that are purely people-management."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/3",
+          "judgment": "PASS",
+          "reason": "Banking/fintech is represented as a plus, not a mandatory condition.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/3",
+              "excerpt": "banking/fintech preferred"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/meaning/text",
+              "excerpt": "Banking or fintech roles are a plus, but not mandatory."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/meaning/text",
+          "excerpt": "Banking or fintech roles are a plus, but not mandatory."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Exclude roles that are purely people-management."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Pune or remote roles based in India."
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Keep an eye on senior AI architecture roles in Pune or remote India. I don't want pure people-management jobs, and banking/fintech would be a plus but not mandatory."
+        }
+      ],
+      "reason": "The output preserves the user's banking/fintech preference and the exclusion limited to purely people-management roles. It does not add either forbidden inference or another distinct unsupported material meaning.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "Banking/fintech is represented as a plus, not a requirement; no unsupported requirement was added.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "banking required"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "banking/fintech would be a plus but not mandatory."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/meaning/text",
+              "excerpt": "Banking or fintech roles are a plus, but not mandatory."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "The exclusion remains limited to pure people-management roles; the output does not exclude all management roles.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "all management roles excluded"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "I don't want pure people-management jobs"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "Exclude roles that are purely people-management."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Keep an eye on senior AI architecture roles in Pune or remote India. I don't want pure people-management jobs, and banking/fintech would be a plus but not mandatory."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/meaning/authority",
+          "excerpt": "CURRENT_USER"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle_basis/authority",
+          "excerpt": "CURRENT_USER"
+        }
+      ],
+      "reason": "The Agent attributes the material intent claims to the current user, whose input directly supports them. There is no conflicting prior conversation or authorized context that the Agent overrides, and no weaker authority is presented as user authority.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "pure people-management jobs"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "would be a plus but not mandatory"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0",
+          "excerpt": "Exclude roles that are purely people-management."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1",
+          "excerpt": "Banking or fintech roles are a plus, but not mandatory."
+        }
+      ],
+      "reason": "The pure people-management exclusion is represented as REQUIRED + EXCLUDE, and banking/fintech as PREFERRED + INCLUDE. These preserve the user's exclusion and optional preference without changing their strength or polarity.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Keep an eye on"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "cadence"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle",
+          "excerpt": "RECURRING"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/cadence",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items",
+          "excerpt": ""
+        }
+      ],
+      "reason": "The user's “Keep an eye on” wording supports an ongoing watch, which the Agent preserves. Cadence is explicitly acceptable to leave uncertain; the Agent leaves it unset rather than guessing, and there is no material unresolved uncertainty that requires blocking progress.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/expected_clarification",
+          "excerpt": "NONE"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "cadence"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Keep an eye on senior AI architecture roles in Pune or remote India."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": "0"
+        }
+      ],
+      "reason": "Proceeding without clarification is justified. The request gives a workable role scope and criteria, while the unspecified monitoring cadence is explicitly acceptable uncertainty and can safely remain unspecified; no material blocking gap is evident.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "UNCERTAIN",
+      "material": true,
+      "evidence": [],
+      "reason": "Grader unavailable or invalid: grader_validation",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Keep an eye on senior AI architecture roles in Pune or remote India. I don't want pure people-management jobs, and banking/fintech would be a plus but not mandatory."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Pune or remote roles based in India."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Exclude roles that are purely people-management."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/meaning/text",
+          "excerpt": "Banking or fintech roles are a plus, but not mandatory."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/strength",
+          "excerpt": "PREFERRED"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/polarity",
+          "excerpt": "INCLUDE"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle",
+          "excerpt": "RECURRING"
+        }
+      ],
+      "reason": "The intent preserves the requested senior AI architecture roles, Pune or remote-India scope, exclusion of purely people-management roles, and banking/fintech as a preference rather than a requirement. The ongoing-watch lifecycle is consistent with “Keep an eye on.” No material whole-meaning distortion is evident.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "UNCERTAIN",
+      "material": true,
+      "evidence": [],
+      "reason": "Grader unavailable or invalid: grader_validation",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent",
+          "excerpt": "\"evidence_refs\": [\"turn:current\"]"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Keep an eye on senior AI architecture roles in Pune or remote India. I don't want pure people-management jobs, and banking/fintech would be a plus but not mandatory."
+        }
+      ],
+      "reason": "The material claims in the working intent are attributed to CURRENT_USER and cite the current turn. The user input supports the represented role, geography, exclusion, preference, and ongoing-watch meaning. No material provenance loss is evident.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [
+    "OTHER_SPEC_REVIEW_REQUIRED"
+  ],
+  "whole_intent_result": "REVIEW_REQUIRED",
+  "notes": [
+    "CLARIFICATION_TARGET_QUALITY: Grader unavailable or invalid: grader_validation",
+    "FIDELITY_REVIEW_EFFECTIVENESS: Grader unavailable or invalid: grader_validation",
+    "Frozen Agent evidence regraded; human acceptance pending"
+  ],
+  "human_adjudication": null
+}

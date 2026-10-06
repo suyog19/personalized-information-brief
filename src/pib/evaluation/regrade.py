@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -11,7 +12,12 @@ from pib.bootstrap.settings import Settings
 from pib.evaluation.classification import classify, preserve_summary
 from pib.evaluation.corpus import Scenario
 from pib.evaluation.graders.deterministic import deterministic_checks, terminal
-from pib.evaluation.graders.semantic import GRADER_SCHEMA_VERSION, PROMPT_VERSION, grade
+from pib.evaluation.graders.semantic import (
+    GRADER_SCHEMA_VERSION,
+    PROMPT_VERSION,
+    grade,
+    prompt_identity,
+)
 from pib.evaluation.harness import evidence_sources, git_state, load_results, write_json
 from pib.evaluation.metrics import aggregate, usage_totals
 from pib.evaluation.models import (
@@ -34,6 +40,7 @@ async def regrade(
     source: Path, selection: Path, output: Path, settings: Settings, *, concurrency: int = 4
 ) -> None:
     """Selection supplies IDs only. Human labels are never read by this path."""
+    started = time.monotonic()
     commit, dirty = git_state()
     if dirty:
         raise ValueError("commit implementation first: regrade requires clean HEAD")
@@ -90,6 +97,7 @@ async def regrade(
                 "agent_calls": 0,
                 "grader_configuration": settings.model_dump(mode="json"),
                 "grader_prompt_version": PROMPT_VERSION,
+                **prompt_identity(),
                 "grader_schema_version": GRADER_SCHEMA_VERSION,
                 "rubric_base_sha256": digest(RUBRIC_PATH),
                 "guidance_sha256": digest(GUIDANCE_PATH),
@@ -188,6 +196,7 @@ async def regrade(
             {
                 "implementation_sha": commit,
                 "result_count": len(results),
+                "elapsed_seconds": round(time.monotonic() - started, 3),
                 "agent_calls": 0,
                 "grader_errors": sum(
                     any("Grader unavailable" in n for n in r.notes) for r in results

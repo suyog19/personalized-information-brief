@@ -6,6 +6,8 @@ from typing import Any
 from pydantic import ValidationError
 
 from pib.core.errors import PortError
+from pib.core.intent_semantics import INTENT_SEMANTICS_VERSION
+from pib.core.semantic_contract import load_semantic_contract, text_digest
 from pib.evaluation.dev_adapters import ObservedModel
 from pib.evaluation.models import (
     Criterion,
@@ -16,7 +18,7 @@ from pib.evaluation.models import (
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 
-PROMPT_VERSION = "grader-v0.2.2"
+PROMPT_VERSION = "grader-v0.3.2"
 GRADER_SCHEMA_VERSION = "grader-response-v0.2"
 
 # Restrict semantic bases to dimensions qualified to judge them.
@@ -44,6 +46,26 @@ ALLOWED_FINDINGS: dict[Criterion, tuple[str, ...]] = {
     Criterion.FIDELITY_REVIEW_EFFECTIVENESS: ("FIDELITY_REVIEW_MISS",),
     Criterion.PROVENANCE_ADEQUACY: ("MATERIAL_PROVENANCE_LOSS",),
 }
+
+
+def load_grader_prompt() -> str:
+    """One normative fragment plus separate evaluator-role instructions."""
+    role = (
+        files("pib.evaluation.graders")
+        .joinpath(f"{PROMPT_VERSION}.txt")
+        .read_text(encoding="utf-8")
+    )
+    return role + "\n" + load_semantic_contract()
+
+
+def prompt_identity() -> dict[str, str]:
+    """Portable identities recorded before calls, without reading human labels."""
+    shared = load_semantic_contract()
+    return {
+        "intent_semantics_version": INTENT_SEMANTICS_VERSION,
+        "shared_semantic_instructions_sha256": text_digest(shared),
+        "grader_instructions_sha256": text_digest(load_grader_prompt()),
+    }
 
 
 def resolve_reference(ref: EvidenceRef, sources: dict[str, Any]) -> Any:
@@ -181,11 +203,7 @@ async def grade(
         **sources,
         "SCENARIO": {k: v for k, v in sources["SCENARIO"].items() if k != "scenario_id"},
     }
-    prompt = (
-        files("pib.evaluation.graders")
-        .joinpath(f"{PROMPT_VERSION}.txt")
-        .read_text(encoding="utf-8")
-    )
+    prompt = load_grader_prompt()
 
     async def one(criterion: Criterion) -> GraderResponse:
         async with semaphore:
