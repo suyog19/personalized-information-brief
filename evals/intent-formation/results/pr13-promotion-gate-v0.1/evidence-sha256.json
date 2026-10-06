@@ -1,0 +1,15 @@
+{
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/preflight.json": "c11f70c67da45b8b5558c7ee2aed6b599cd8709ea0a606c72fbd74ceb5026ecb",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/allowed-preferred-sentinel.json": "5029d9918f0fd08bd04b02a202bc73e261404d9b567bdf23298b42ebc581fa50",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/required-exclusive-sentinel.json": "c2c1ac40b2e979452195462040c81b2df780bfebcd556c2206e38303480912c0",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/optional-legal-scope.json": "8e4a3d1b6f9a8e44584a82703980cec8e477eb82a9ea0937e2d3cc27ecd916a2",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/blocking-applicability.json": "7501b15bf3e190c3440b96bd544c26fed341d52684d2a925da07ea1af6c7094e",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/useful-context.json": "c95df383bc8d554a32050ec66528b0cd26428e12c121e9fc2abeab2d028b7fa1",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/empty-context-progress.json": "6e10a29bdaa44aad35b09414e01bf58b5feeb85c106a91af9aa16f4383805a04",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/IF-DEV-032.json": "bd17a1c54ee52488b4f87432ddd4b0674c6e0b12d47076068c9806d65a83e25f",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/intentional-breadth.json": "74b40ddfc01e6aa44c548716d40af9f14a70601b6d28899a6e2baa2ee9fc9848",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/conditional-books.json": "e4a08cd13c97f25de0b0bdf95b3d7e8b42a09cb02eae34aba180ad00b5e37a38",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/IF-DEV-022.json": "f331767f76adfdc0feecffcfdf6fae80dd0d7fa608171eb8f3cabbca2e9b83cc",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/content-window-ongoing.json": "8ceee10b96afee6481d4b5ef7abe4e9791e9d6a2bb537eaca421c466198dff44",
+  "evals/intent-formation/results/pr13-promotion-gate-v0.1/summary-recovered.json": "b5fffebda61b0cd6496a7772fb5a60064830e73d8ea5ee2b98c2c188b30da84d"
+}

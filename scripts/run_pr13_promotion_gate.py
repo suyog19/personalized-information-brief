@@ -213,6 +213,7 @@ async def run(output):
                     "trusted_input": input.model_dump(mode="json"),
                     "focused_grades": [],
                     "grader_calls": [],
+                    "grader_outputs": [],
                     "provisional_outcome": "FAIL",
                     "core_checks": {"execution_completed": False},
                 }
@@ -240,6 +241,9 @@ async def run(output):
                         await focused_grade(
                             record, dimension, guard, projection["grader_max_output_tokens"]
                         )
+                record["grader_outputs"] = [
+                    grade["result"] for grade in record["focused_grades"] if "result" in grade
+                ]
                 record["provisional_outcome"] = provisional(record)
                 write_json(output / (case["id"] + ".json"), record)
                 print(
