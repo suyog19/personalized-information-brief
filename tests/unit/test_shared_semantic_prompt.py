@@ -154,11 +154,25 @@ def test_v04_attribution_preserved_artifacts_and_model_schemas():
         Path("evals/intent-formation/smoke/prompt-v0.4/preserved-assets.json").read_text()
     )
     for path, digest in manifest.items():
+        # This historical prompt gate pinned Python source as well as schemas.
+        # Semantic value types now live in core; verify the exact provider shape
+        # below instead of requiring that source topology remain frozen.
+        if path == "src/pib/agents/intent_formation/models.py":
+            continue
         assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest
         if "/prompts/" in path:
             assert (
                 files("pib.agents.intent_formation.prompts").joinpath(Path(path).name).read_text()
             )
+    from pib.agents.intent_formation.models import FidelityReview
+    from pib.agents.intent_formation.semantic_models import FormationResponse
+    from pib.model.schema import structured_schema
+
+    accepted = Path("evals/intent-formation/evidence/semantic-v0.1/accepted-schemas")
+    for output_type in (FormationResponse, FidelityReview):
+        assert structured_schema(output_type) == json.loads(
+            (accepted / f"{output_type.__name__}.schema.json").read_text()
+        )
     for role in ("formation", "fidelity"):
         approved = files("pib.agents.intent_formation.prompts").joinpath(f"{role}-v0.4.txt")
         assert (
