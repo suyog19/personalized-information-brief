@@ -41,3 +41,11 @@ These six documents are the initial architecture authority for implementation wo
 
 
 - [Intent Formation Evaluation Rubric v0.1](evals/intent-formation/evaluation-v0.1/rubric-v0.1.md)
+
+
+## Implementation readiness
+
+- [Repository Structure and Dependency Policy v0.1](docs/architecture/repository-structure-v0.1.md)
+- [First Implementation Build Plan v0.1](docs/implementation/first-build-plan-v0.1.md)
+
+Codex should follow the repository-level instructions in [AGENTS.md](AGENTS.md).
