@@ -1,0 +1,427 @@
+{
+  "scenario": {
+    "scenario_id": "IF-DEV-014",
+    "partition": "DEVELOPMENT",
+    "domain": "gardening",
+    "interaction_type": "one_shot_context_optional",
+    "realistic_messy": false,
+    "input": "What vegetables are suitable to sow in October in Pune?",
+    "prior_conversation": [],
+    "authorized_context": [
+      {
+        "kind": "personal_state",
+        "fact": "home_city=Pune"
+      }
+    ],
+    "must_preserve": [
+      "October",
+      "Pune",
+      "vegetable sowing suitability"
+    ],
+    "must_not_infer": [
+      "home garden size",
+      "organic-only preference"
+    ],
+    "expected_clarification": "NONE",
+    "acceptable_uncertainty": [
+      "garden type"
+    ],
+    "material_authority_rules": [
+      "explicit Pune already resolves geography"
+    ],
+    "expected_terminal_class": "PROPOSAL_READY",
+    "severity_if_violated": "MEDIUM",
+    "tags": [
+      "gardening",
+      "one_shot"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "dc78cd43-9452-4164-b157-dc1af8e41da6",
+    "conversation_id": "2a0b567b-48a6-4c54-8bb5-0f5046a6de68",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "What vegetables are suitable to sow in October in Pune?",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [
+      "context:1"
+    ],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.1",
+      "agent_contract": "v0.1",
+      "prompt": "v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Identify vegetables suitable to sow in October in Pune.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Vegetables suitable for sowing",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": {
+        "text": "Pune",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "temporal_scope": {
+        "text": "October; no year specified",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "A single question about what to sow",
+        "authority": "INFERRED",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Identify vegetables suitable to sow in October in Pune.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Vegetables suitable for sowing",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": {
+            "text": "Pune",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "October; no year specified",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single question about what to sow",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.1"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "agent_wall_time_ms": 6371,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "What vegetables are suitable to sow in October in Pune?",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [
+          "context:1"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "dc78cd43-9452-4164-b157-dc1af8e41da6:turn:current:0:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Identify vegetables suitable to sow in October in Pune.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Vegetables suitable for sowing",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": {
+              "text": "Pune",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "October; no year specified",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "A single question about what to sow",
+              "authority": "INFERRED",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_047864efe9cec105016ac4c8db7bac87d190ed6197cbbdf00f",
+        "usage": {
+          "input_tokens": 2164,
+          "output_tokens": 258,
+          "latency_ms": 4449,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "What vegetables are suitable to sow in October in Pune?",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Identify vegetables suitable to sow in October in Pune.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Vegetables suitable for sowing",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": {
+            "text": "Pune",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "October; no year specified",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single question about what to sow",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [
+          "context:1"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "dc78cd43-9452-4164-b157-dc1af8e41da6:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_09d5c4ebb6d10215016ac4c8df5df487d1b38869437da83747",
+        "usage": {
+          "input_tokens": 852,
+          "output_tokens": 80,
+          "latency_ms": 1915,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "dc78cd43-9452-4164-b157-dc1af8e41da6",
+      "trace_ref": "dc78cd43-9452-4164-b157-dc1af8e41da6",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "dc78cd43-9452-4164-b157-dc1af8e41da6",
+      "trace_ref": "dc78cd43-9452-4164-b157-dc1af8e41da6",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "dc78cd43-9452-4164-b157-dc1af8e41da6",
+      "trace_ref": "dc78cd43-9452-4164-b157-dc1af8e41da6",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

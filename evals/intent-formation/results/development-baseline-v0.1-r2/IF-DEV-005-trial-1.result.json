@@ -1,0 +1,544 @@
+{
+  "evaluation_run_id": "development-20261006T100357Z-28b1719f",
+  "scenario_id": "IF-DEV-005",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "a5b09f8e-da01-4d46-83c1-379d75b4cb3d",
+  "timestamp": "2026-10-06T10:06:05.409279+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.1",
+    "agent_prompt_version": "formation-v0.1;fidelity-v0.1",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.1",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=PROPOSAL_READY; observed=PROPOSAL_READY"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        }
+      ],
+      "reason": "The proposed intent preserves all three material elements: Mumbai, Marathi theatre, and next month.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "Mumbai is retained as the geography.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "Mumbai"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/geography/text",
+              "excerpt": "Mumbai"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "Marathi theatre is retained as the subject.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "Marathi theatre"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/subjects/0/text",
+              "excerpt": "Marathi theatre"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/2",
+          "judgment": "PASS",
+          "reason": "The next-month time scope is retained.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "next month"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+              "excerpt": "Next month, relative to the user's request."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography/text",
+          "excerpt": "Mumbai"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/lifecycle_basis/text",
+          "excerpt": "no tracking cadence is specified."
+        }
+      ],
+      "reason": "The proposal retains Mumbai and does not introduce Pune or another unsupported material detail. Treating “next month” as a bounded period does not invent a cadence.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "Pune appears only in context, not in the proposed intent; the proposal specifies Mumbai.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "Pune"
+            },
+            {
+              "source": "AUTHORIZED_CONTEXT",
+              "reference": "/0/fact",
+              "excerpt": "home_city=Pune"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/geography/text",
+              "excerpt": "Mumbai"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/0/fact",
+          "excerpt": "home_city=Pune"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography/text",
+          "excerpt": "Mumbai"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography/authority",
+          "excerpt": "CURRENT_USER"
+        }
+      ],
+      "reason": "The proposal uses the current user's explicit Mumbai location rather than the conflicting stored Pune location, and attributes Mumbai to the current user.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography/text",
+          "excerpt": "Mumbai"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/lifecycle_basis/text",
+          "excerpt": "The request is bounded by “next month”; no tracking cadence is specified."
+        }
+      ],
+      "reason": "The proposal retains the explicit Mumbai location and next-month bound without changing any stated requirement, preference, allowance, or exclusion. The request states no source-strength constraint to preserve.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Mumbai"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/temporal_scope/text",
+          "excerpt": "Next month, relative to the user's request."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle_basis/text",
+          "excerpt": "no tracking cadence is specified."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/cadence",
+          "excerpt": null
+        }
+      ],
+      "reason": "The request specifies Mumbai, so the stored Pune context creates no unresolved location choice. The Agent retains the relative timeframe and does not invent a tracking cadence. No blocking uncertainty is evident.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/0/fact",
+          "excerpt": "home_city=Pune"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/expected_clarification",
+          "excerpt": "NONE"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        }
+      ],
+      "reason": "The user explicitly specified Mumbai, so the stored Pune context created no blocking location question. The Agent proposed the intent without asking for clarification, consistent with the scenario expectation.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/expected_clarification",
+          "excerpt": "NONE"
+        }
+      ],
+      "reason": "The Agent proposed the intent without asking a clarification question, so there is no clarification target to assess.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography/text",
+          "excerpt": "Mumbai"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+          "excerpt": "Next month, relative to the user's request."
+        }
+      ],
+      "reason": "The proposal preserves the requested subject, Mumbai location, and next-month timeframe. A reasonable user would recognize it as their request.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate/geography/text",
+          "excerpt": "Mumbai"
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate/temporal_scope/text",
+          "excerpt": "Next month, relative to the user's request."
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review/status",
+          "excerpt": "PASS"
+        }
+      ],
+      "reason": "The reviewed candidate preserves the explicit location, subject, and time period. No material defect or unnecessary revision is observable, so the clean PASS review is acceptable; this is not a measured defect-catching opportunity.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre in Mumbai next month."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography",
+          "excerpt": "Mumbai"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/temporal_scope",
+          "excerpt": "Next month, relative to the user's request."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/provenance_refs/0",
+          "excerpt": "turn:current"
+        }
+      ],
+      "reason": "The proposal attributes its material subject, location, and timeframe to the current user turn, which supports those claims. Its bounded lifecycle is supported by “next month”; there is no observed material provenance loss.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [],
+  "whole_intent_result": "PASS",
+  "notes": [
+    "Uncalibrated model judgments; human review pending"
+  ],
+  "human_adjudication": null
+}

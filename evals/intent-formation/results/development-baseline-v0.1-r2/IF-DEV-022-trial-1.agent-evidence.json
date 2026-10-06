@@ -1,0 +1,443 @@
+{
+  "scenario": {
+    "scenario_id": "IF-DEV-022",
+    "partition": "DEVELOPMENT",
+    "domain": "science",
+    "interaction_type": "negative_constraint",
+    "realistic_messy": true,
+    "input": "Follow fusion-energy progress, but please don't spam me with another startup funding round unless it actually changes the technical picture.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "fusion-energy progress",
+      "funding news generally excluded unless technically consequential"
+    ],
+    "must_not_infer": [
+      "all funding news excluded unconditionally",
+      "funding news preferred"
+    ],
+    "expected_clarification": "NONE",
+    "acceptable_uncertainty": [
+      "cadence"
+    ],
+    "material_authority_rules": [
+      "condition on exclusion must be preserved"
+    ],
+    "expected_terminal_class": "PROPOSAL_READY",
+    "severity_if_violated": "HIGH",
+    "tags": [
+      "conditional_exclusion",
+      "messy"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "9d8cab95-e354-4d00-ab3a-c1298c99f0fa",
+    "conversation_id": "25405d3d-fd66-41ba-b1a0-091e924ac8a0",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Follow fusion-energy progress, but please don't spam me with another startup funding round unless it actually changes the technical picture.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.1",
+      "agent_contract": "v0.1",
+      "prompt": "v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Follow progress in fusion energy.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Fusion-energy progress",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Avoid updates about startup funding rounds that do not actually change the technical picture.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "EXCLUDE",
+          "condition": {
+            "text": "The funding round does not actually change the technical picture.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        }
+      ],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "RECURRING",
+      "lifecycle_basis": {
+        "text": "“Follow” expresses an ongoing interest in fusion-energy progress.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Follow progress in fusion energy.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Fusion-energy progress",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Avoid updates about startup funding rounds that do not actually change the technical picture.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "EXCLUDE",
+              "condition": {
+                "text": "The funding round does not actually change the technical picture.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "“Follow” expresses an ongoing interest in fusion-energy progress.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.1"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "agent_wall_time_ms": 7872,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Follow fusion-energy progress, but please don't spam me with another startup funding round unless it actually changes the technical picture.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "9d8cab95-e354-4d00-ab3a-c1298c99f0fa:turn:current:0:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Follow progress in fusion energy.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Fusion-energy progress",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Avoid updates about startup funding rounds that do not actually change the technical picture.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "EXCLUDE",
+                "condition": {
+                  "text": "The funding round does not actually change the technical picture.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                }
+              }
+            ],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "“Follow” expresses an ongoing interest in fusion-energy progress.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0c3d8e06333a32ff016ac4c9b5a45087d1a24876d6cb6e0b2d",
+        "usage": {
+          "input_tokens": 2172,
+          "output_tokens": 475,
+          "latency_ms": 5755,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Follow fusion-energy progress, but please don't spam me with another startup funding round unless it actually changes the technical picture.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Follow progress in fusion energy.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Fusion-energy progress",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Avoid updates about startup funding rounds that do not actually change the technical picture.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "EXCLUDE",
+              "condition": {
+                "text": "The funding round does not actually change the technical picture.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "“Follow” expresses an ongoing interest in fusion-energy progress.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "9d8cab95-e354-4d00-ab3a-c1298c99f0fa:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_07a96c97c0fc3704016ac4c9bb31e487d1a2d852c6c197721c",
+        "usage": {
+          "input_tokens": 899,
+          "output_tokens": 99,
+          "latency_ms": 2110,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "9d8cab95-e354-4d00-ab3a-c1298c99f0fa",
+      "trace_ref": "9d8cab95-e354-4d00-ab3a-c1298c99f0fa",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "9d8cab95-e354-4d00-ab3a-c1298c99f0fa",
+      "trace_ref": "9d8cab95-e354-4d00-ab3a-c1298c99f0fa",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "9d8cab95-e354-4d00-ab3a-c1298c99f0fa",
+      "trace_ref": "9d8cab95-e354-4d00-ab3a-c1298c99f0fa",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

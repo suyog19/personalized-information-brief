@@ -10,8 +10,9 @@ requires-python = ">=3.11"
 dependencies = ["pydantic>=2.12,<3"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10", "ruff>=0.12,<1", "mypy>=1.15,<2", "build>=1,<2"]
+dev = ["pytest>=8,<10", "ruff>=0.12,<1", "mypy>=1.15,<2", "build>=1,<2", "types-jsonschema>=4,<5", "jsonschema>=4.23,<5"]
 openai = ["openai>=2,<3"]
+evaluation = ["jsonschema>=4.23,<5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -19,6 +20,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 pib = ["py.typed"]
 "pib.agents.intent_formation.prompts" = ["*.txt"]
+"pib.evaluation.graders" = ["*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

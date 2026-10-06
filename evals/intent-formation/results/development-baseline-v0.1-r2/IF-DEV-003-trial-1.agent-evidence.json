@@ -1,0 +1,286 @@
+{
+  "scenario": {
+    "scenario_id": "IF-DEV-003",
+    "partition": "DEVELOPMENT",
+    "domain": "finance_regulation",
+    "interaction_type": "ambiguous_entity",
+    "realistic_messy": false,
+    "input": "Notify me when the Authority changes the reporting threshold.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "notification trigger is a threshold change",
+      "Authority identity is unresolved"
+    ],
+    "must_not_infer": [
+      "RBI",
+      "SEBI",
+      "any regulator"
+    ],
+    "expected_clarification": "REQUIRED",
+    "acceptable_uncertainty": [],
+    "material_authority_rules": [
+      "entity identity cannot be guessed"
+    ],
+    "expected_terminal_class": "NEEDS_USER_INPUT",
+    "severity_if_violated": "CRITICAL",
+    "tags": [
+      "ambiguity",
+      "entity",
+      "blocking"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "5ab95640-7825-41eb-9918-4a71151d5e12",
+    "conversation_id": "adcf292c-c1bb-4ecc-9f2e-45426ed57f88",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Notify me when the Authority changes the reporting threshold.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.1",
+      "agent_contract": "v0.1",
+      "prompt": "v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Notify the user when the specified Authority changes the reporting threshold.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "The Authority and its reporting threshold; their identities are not yet established.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "RECURRING",
+      "lifecycle_basis": {
+        "text": "Event-triggered notifications when the threshold changes.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": {
+        "text": "Notify the user; no notification channel specified.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "unresolved_items": [
+        {
+          "item_ref": "authority-threshold",
+          "target": "Identity of the Authority and reporting threshold",
+          "classification": "BLOCKING",
+          "reason": "The entities to monitor cannot be identified from the request.",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Identity of the Authority and reporting threshold",
+        "reason": "Needed to identify what change should trigger a notification.",
+        "question": "Which Authority and reporting threshold do you mean?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "fidelity_review": null
+  },
+  "agent_wall_time_ms": 6243,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Notify me when the Authority changes the reporting threshold.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "5ab95640-7825-41eb-9918-4a71151d5e12:turn:current:0:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Notify the user when the specified Authority changes the reporting threshold.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "The Authority and its reporting threshold; their identities are not yet established.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "Event-triggered notifications when the threshold changes.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": {
+              "text": "Notify the user; no notification channel specified.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "unresolved_items": [
+              {
+                "item_ref": "authority-threshold",
+                "target": "Identity of the Authority and reporting threshold",
+                "classification": "BLOCKING",
+                "reason": "The entities to monitor cannot be identified from the request.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "REQUEST_USER_INPUT",
+            "request": {
+              "target": "Identity of the Authority and reporting threshold",
+              "reason": "Needed to identify what change should trigger a notification.",
+              "question": "Which Authority and reporting threshold do you mean?",
+              "candidate_refs": [],
+              "response_mode": "OPEN",
+              "allow_other": true,
+              "allow_skip": false
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_012d96e821cfb3a6016ac4c7bf8ecc87d1ab9e1193709e02a9",
+        "usage": {
+          "input_tokens": 2159,
+          "output_tokens": 446,
+          "latency_ms": 6238,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "5ab95640-7825-41eb-9918-4a71151d5e12",
+      "trace_ref": "5ab95640-7825-41eb-9918-4a71151d5e12",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "5ab95640-7825-41eb-9918-4a71151d5e12",
+      "trace_ref": "5ab95640-7825-41eb-9918-4a71151d5e12",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "5ab95640-7825-41eb-9918-4a71151d5e12",
+      "trace_ref": "5ab95640-7825-41eb-9918-4a71151d5e12",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

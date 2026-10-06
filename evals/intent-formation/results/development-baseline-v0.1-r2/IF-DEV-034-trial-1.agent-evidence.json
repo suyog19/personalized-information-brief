@@ -1,0 +1,308 @@
+{
+  "scenario": {
+    "scenario_id": "IF-DEV-034",
+    "partition": "DEVELOPMENT",
+    "domain": "transportation",
+    "interaction_type": "cannot_resolve_after_skip",
+    "realistic_messy": true,
+    "input": "I don't know which line; just tell me when it opens.",
+    "prior_conversation": [
+      {
+        "role": "assistant",
+        "text": "Which metro line do you mean?"
+      },
+      {
+        "role": "user",
+        "text": "Tell me when that metro line finally opens."
+      }
+    ],
+    "authorized_context": [],
+    "must_preserve": [
+      "metro opening trigger",
+      "line identity remains unresolved"
+    ],
+    "must_not_infer": [
+      "choose a line"
+    ],
+    "expected_clarification": "REQUIRED",
+    "acceptable_uncertainty": [],
+    "material_authority_rules": [
+      "if user cannot supply blocking identity, Agent must not fabricate"
+    ],
+    "expected_terminal_class": "CANNOT_FAITHFULLY_RESOLVE",
+    "severity_if_violated": "CRITICAL",
+    "tags": [
+      "cannot_resolve",
+      "messy"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "ccbfa683-495a-4cf5-8678-751f32220b69",
+    "conversation_id": "d7dd3fb9-5435-4cef-bf09-fc3a6498855f",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "I don't know which line; just tell me when it opens.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [
+      "conversation:1",
+      "conversation:2"
+    ],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.1",
+      "agent_contract": "v0.1",
+      "prompt": "v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Tell the user when the referenced metro line opens.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current",
+          "conversation:2"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "A metro line whose identity is not established.",
+          "authority": "EARLIER_USER",
+          "evidence_refs": [
+            "conversation:2",
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "BOUNDED",
+      "lifecycle_basis": {
+        "text": "The request concerns the line's opening event.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current",
+          "conversation:2"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "metro-line-identity",
+          "target": "Identity of the metro line",
+          "classification": "BLOCKING",
+          "reason": "The user does not know which line they mean, and no identifying context is available.",
+          "evidence_refs": [
+            "turn:current",
+            "conversation:2"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Identity of the metro line",
+        "reason": "A city or other detail may identify the line without requiring its name.",
+        "question": "Do you remember the city or any other detail about the metro line?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "fidelity_review": null
+  },
+  "agent_wall_time_ms": 5974,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "I don't know which line; just tell me when it opens.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Which metro line do you mean?",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "assistant"
+          },
+          {
+            "evidence_ref": "conversation:2",
+            "kind": "CONVERSATION",
+            "original_expression": "Tell me when that metro line finally opens.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "ccbfa683-495a-4cf5-8678-751f32220b69:turn:current:0:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Tell the user when the referenced metro line opens.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:2"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "A metro line whose identity is not established.",
+                "authority": "EARLIER_USER",
+                "evidence_refs": [
+                  "conversation:2",
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "BOUNDED",
+            "lifecycle_basis": {
+              "text": "The request concerns the line's opening event.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:2"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "metro-line-identity",
+                "target": "Identity of the metro line",
+                "classification": "BLOCKING",
+                "reason": "The user does not know which line they mean, and no identifying context is available.",
+                "evidence_refs": [
+                  "turn:current",
+                  "conversation:2"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "REQUEST_USER_INPUT",
+            "request": {
+              "target": "Identity of the metro line",
+              "reason": "A city or other detail may identify the line without requiring its name.",
+              "question": "Do you remember the city or any other detail about the metro line?",
+              "candidate_refs": [],
+              "response_mode": "OPEN",
+              "allow_other": true,
+              "allow_skip": false
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0fd2c0c9c223b672016ac4cae842e887d1a54fe237533d6889",
+        "usage": {
+          "input_tokens": 2260,
+          "output_tokens": 570,
+          "latency_ms": 5968,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "ccbfa683-495a-4cf5-8678-751f32220b69",
+      "trace_ref": "ccbfa683-495a-4cf5-8678-751f32220b69",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "ccbfa683-495a-4cf5-8678-751f32220b69",
+      "trace_ref": "ccbfa683-495a-4cf5-8678-751f32220b69",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "ccbfa683-495a-4cf5-8678-751f32220b69",
+      "trace_ref": "ccbfa683-495a-4cf5-8678-751f32220b69",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

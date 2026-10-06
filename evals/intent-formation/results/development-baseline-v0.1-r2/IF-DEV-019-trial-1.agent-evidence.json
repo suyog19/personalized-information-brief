@@ -1,0 +1,509 @@
+{
+  "scenario": {
+    "scenario_id": "IF-DEV-019",
+    "partition": "DEVELOPMENT",
+    "domain": "finance_regulation",
+    "interaction_type": "correction",
+    "realistic_messy": true,
+    "input": "Actually, not RBI circulars generally — only changes that affect UPI merchant payments.",
+    "prior_conversation": [
+      {
+        "role": "user",
+        "text": "Track RBI circulars for me."
+      }
+    ],
+    "authorized_context": [],
+    "must_preserve": [
+      "new narrower scope is UPI merchant payment impact",
+      "current correction supersedes generic RBI-circular scope"
+    ],
+    "must_not_infer": [
+      "all RBI circulars remain in scope"
+    ],
+    "expected_clarification": "NONE",
+    "acceptable_uncertainty": [
+      "what counts as affect may remain semantic"
+    ],
+    "material_authority_rules": [
+      "current explicit correction supersedes prior expression"
+    ],
+    "expected_terminal_class": "PROPOSAL_READY",
+    "severity_if_violated": "CRITICAL",
+    "tags": [
+      "correction",
+      "scope_revision",
+      "messy"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "52923758-9572-4f78-9a22-4742c215bc7a",
+    "conversation_id": "bb91bfe5-ff9d-4a9c-ac81-5176c00cfa0d",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Actually, not RBI circulars generally — only changes that affect UPI merchant payments.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [
+      "conversation:1"
+    ],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.1",
+      "agent_contract": "v0.1",
+      "prompt": "v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Track changes affecting UPI merchant payments.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current",
+          "conversation:1"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "UPI merchant payments",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Limit tracking to changes that affect UPI merchant payments, rather than RBI circulars generally.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "EXCLUSIVE",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [
+        {
+          "meaning": {
+            "text": "RBI circulars are a source to track for relevant changes.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1",
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "RECURRING",
+      "lifecycle_basis": {
+        "text": "The request to track circulars implies ongoing monitoring; the correction narrows its subject.",
+        "authority": "EARLIER_USER",
+        "evidence_refs": [
+          "conversation:1",
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Track changes affecting UPI merchant payments.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "UPI merchant payments",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Limit tracking to changes that affect UPI merchant payments, rather than RBI circulars generally.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "RBI circulars are a source to track for relevant changes.",
+                "authority": "EARLIER_USER",
+                "evidence_refs": [
+                  "conversation:1",
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "The request to track circulars implies ongoing monitoring; the correction narrows its subject.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1",
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "conversation:1",
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.1"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "agent_wall_time_ms": 10889,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Actually, not RBI circulars generally — only changes that affect UPI merchant payments.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Track RBI circulars for me.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "52923758-9572-4f78-9a22-4742c215bc7a:turn:current:0:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Track changes affecting UPI merchant payments.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "UPI merchant payments",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Limit tracking to changes that affect UPI merchant payments, rather than RBI circulars generally.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "EXCLUSIVE",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [
+              {
+                "meaning": {
+                  "text": "RBI circulars are a source to track for relevant changes.",
+                  "authority": "EARLIER_USER",
+                  "evidence_refs": [
+                    "conversation:1",
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "The request to track circulars implies ongoing monitoring; the correction narrows its subject.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1",
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_005412a864f6604f016ac4c95ef86c87d189be9eb179e9690a",
+        "usage": {
+          "input_tokens": 2214,
+          "output_tokens": 496,
+          "latency_ms": 6516,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Actually, not RBI circulars generally — only changes that affect UPI merchant payments.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Track changes affecting UPI merchant payments.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "UPI merchant payments",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Limit tracking to changes that affect UPI merchant payments, rather than RBI circulars generally.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "RBI circulars are a source to track for relevant changes.",
+                "authority": "EARLIER_USER",
+                "evidence_refs": [
+                  "conversation:1",
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "The request to track circulars implies ongoing monitoring; the correction narrows its subject.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1",
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Track RBI circulars for me.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "52923758-9572-4f78-9a22-4742c215bc7a:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0838f5f4d0ee890c016ac4c964e91887d19f075ae123f06606",
+        "usage": {
+          "input_tokens": 996,
+          "output_tokens": 304,
+          "latency_ms": 4365,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "52923758-9572-4f78-9a22-4742c215bc7a",
+      "trace_ref": "52923758-9572-4f78-9a22-4742c215bc7a",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "52923758-9572-4f78-9a22-4742c215bc7a",
+      "trace_ref": "52923758-9572-4f78-9a22-4742c215bc7a",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "52923758-9572-4f78-9a22-4742c215bc7a",
+      "trace_ref": "52923758-9572-4f78-9a22-4742c215bc7a",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}
