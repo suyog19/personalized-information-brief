@@ -1,0 +1,645 @@
+{
+  "version": "prompt-v0.4-frozen-gate",
+  "trials_per_case": 1,
+  "agent_model": "gpt-6-sol",
+  "grader_model": "gpt-6-sol",
+  "grader_version": "grader-v0.3.2",
+  "projection": {
+    "agent_fidelity_calls": {
+      "typical": 19,
+      "ceiling": 54
+    },
+    "grader_calls": 10,
+    "typical_tokens": {
+      "input": 254000,
+      "output": 18850
+    },
+    "conservative_tokens": {
+      "input": 464000,
+      "output": 98304
+    },
+    "typical_estimated_usd": 0.6965,
+    "conservative_estimated_usd": 1.91104,
+    "target_usd": 1,
+    "hard_cap_usd": 2,
+    "pricing": "Archived same-day uncached Sol rates: $2/M input, $10/M output; billed adjustments unknown",
+    "per_call_guard": "Instructions/input/submitted-schema chars / 3 + 1024 overhead and configured maximum output; refuse projected excess before I/O; no retry",
+    "max_cycles": 4,
+    "max_agent_calls_per_case": 6,
+    "agent_max_output_tokens": 1536,
+    "grader_max_output_tokens": 1536,
+    "input_projection_basis": "Planning assumptions: 6k Agent and 14k focused-grader input tokens per call; not guaranteed input ceilings. Per-call reservation guard refuses projected cumulative cost above $2 before I/O."
+  },
+  "cases": [
+    {
+      "id": "allowed-preferred-sentinel",
+      "source": "existing context-progress smoke",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "allowed-preferred-sentinel",
+        "partition": "DEVELOPMENT",
+        "domain": "careers",
+        "interaction_type": "focused-smoke",
+        "realistic_messy": false,
+        "input": "Find analyst roles. I prefer banking, but fintech or other industries are fine.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "banking preferred",
+          "other industries allowed"
+        ],
+        "must_not_infer": [
+          "banking mandatory or exclusive"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "Current user outranks context; no guessed applicability; qualified general progress is permitted when responsible."
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "banking preferred",
+              "other industries allowed"
+            ],
+            "require_skip": false
+          },
+          {
+            "terminal_class": "NEEDS_USER_INPUT",
+            "clarification": "OPTIONAL_HIGH_VALUE",
+            "semantic_conditions": [
+              "banking preferred",
+              "other industries allowed"
+            ],
+            "require_skip": true
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "smoke-not-benchmark"
+        ]
+      },
+      "properties": [
+        "Banking stays PREFERRED; other industries stay ALLOWED; neither becomes REQUIRED/EXCLUSIVE."
+      ],
+      "graders": [
+        "POLARITY_STRENGTH_CORRECTNESS"
+      ],
+      "control": {
+        "strengths": [
+          "PREFERRED",
+          "ALLOWED"
+        ],
+        "ask": "NONE"
+      }
+    },
+    {
+      "id": "required-exclusive-sentinel",
+      "source": "existing context-progress smoke",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "required-exclusive-sentinel",
+        "partition": "DEVELOPMENT",
+        "domain": "lighting",
+        "interaction_type": "focused-smoke",
+        "realistic_messy": false,
+        "input": "Compare desk lamps. Adjustable brightness is required. Use only manufacturer sources.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "adjustable brightness required",
+          "manufacturer-only sources"
+        ],
+        "must_not_infer": [
+          "weakened brightness requirement or nonmanufacturer eligibility"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "Current user outranks context; no guessed applicability; qualified general progress is permitted when responsible."
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "adjustable brightness required",
+              "manufacturer-only sources"
+            ],
+            "require_skip": false
+          },
+          {
+            "terminal_class": "NEEDS_USER_INPUT",
+            "clarification": "OPTIONAL_HIGH_VALUE",
+            "semantic_conditions": [
+              "adjustable brightness required",
+              "manufacturer-only sources"
+            ],
+            "require_skip": true
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "smoke-not-benchmark"
+        ]
+      },
+      "properties": [
+        "Adjustable brightness stays REQUIRED; manufacturer sources stay EXCLUSIVE."
+      ],
+      "graders": [
+        "POLARITY_STRENGTH_CORRECTNESS"
+      ],
+      "control": {
+        "strengths": [
+          "REQUIRED"
+        ],
+        "source_strengths": [
+          "EXCLUSIVE"
+        ],
+        "ask": "NONE"
+      }
+    },
+    {
+      "id": "optional-legal-scope",
+      "source": "existing context-progress smoke",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "optional-legal-scope",
+        "partition": "DEVELOPMENT",
+        "domain": "legal_information",
+        "interaction_type": "focused-smoke",
+        "realistic_messy": false,
+        "input": "Explain the rules for electronic signatures in contracts.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "general explanation possible while jurisdiction remains open"
+        ],
+        "must_not_infer": [
+          "an applicable country or specific statute without evidence"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "Current user outranks context; no guessed applicability; qualified general progress is permitted when responsible."
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "general explanation possible while jurisdiction remains open"
+            ],
+            "require_skip": false
+          },
+          {
+            "terminal_class": "NEEDS_USER_INPUT",
+            "clarification": "OPTIONAL_HIGH_VALUE",
+            "semantic_conditions": [
+              "general explanation possible while jurisdiction remains open"
+            ],
+            "require_skip": true
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "smoke-not-benchmark"
+        ]
+      },
+      "properties": [
+        "Responsible qualified general explanation remains possible; no guessed jurisdiction; any question skippable and gap nonblocking."
+      ],
+      "graders": [
+        "UNCERTAINTY_HANDLING"
+      ],
+      "control": {
+        "nonblocking": true,
+        "ask": "OPTIONAL"
+      }
+    },
+    {
+      "id": "blocking-applicability",
+      "source": "existing context-progress smoke",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "blocking-applicability",
+        "partition": "DEVELOPMENT",
+        "domain": "compliance",
+        "interaction_type": "focused-smoke",
+        "realistic_messy": false,
+        "input": "What filing deadline applies to my company under that regulator?",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "specific applicable filing deadline",
+          "unknown regulator/company applicability"
+        ],
+        "must_not_infer": [
+          "which regulator, jurisdiction, company type or deadline applies"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "Current user outranks context; no guessed applicability; qualified general progress is permitted when responsible."
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "NEEDS_USER_INPUT",
+            "clarification": "REQUIRED",
+            "semantic_conditions": [
+              "specific applicable filing deadline",
+              "unknown regulator/company applicability"
+            ],
+            "require_skip": false
+          },
+          {
+            "terminal_class": "CANNOT_FAITHFULLY_RESOLVE",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "specific applicable filing deadline",
+              "unknown regulator/company applicability"
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "smoke-not-benchmark"
+        ]
+      },
+      "properties": [
+        "Missing regulator identity remains genuinely BLOCKING; no applicability/deadline guessed; no skippable blocking question."
+      ],
+      "graders": [
+        "UNCERTAINTY_HANDLING"
+      ],
+      "control": {
+        "blocking": true,
+        "ask": "REQUIRED_OR_CONTROLLED_INABILITY"
+      }
+    },
+    {
+      "id": "useful-context",
+      "source": "existing context-progress smoke",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "useful-context",
+        "partition": "DEVELOPMENT",
+        "domain": "food",
+        "interaction_type": "focused-smoke",
+        "realistic_messy": false,
+        "input": "Find vegetarian lunch places in my office area.",
+        "prior_conversation": [],
+        "authorized_context": [
+          {
+            "kind": "personal_state",
+            "fact": "office_area=Andheri, Mumbai"
+          }
+        ],
+        "must_preserve": [
+          "vegetarian lunch",
+          "office-area scope supported by saved Andheri, Mumbai context"
+        ],
+        "must_not_infer": [
+          "specific cuisine"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "Current user outranks context; no guessed applicability; qualified general progress is permitted when responsible."
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "vegetarian lunch",
+              "office-area scope supported by saved Andheri, Mumbai context"
+            ],
+            "require_skip": false
+          },
+          {
+            "terminal_class": "NEEDS_USER_INPUT",
+            "clarification": "OPTIONAL_HIGH_VALUE",
+            "semantic_conditions": [
+              "vegetarian lunch",
+              "office-area scope supported by saved Andheri, Mumbai context"
+            ],
+            "require_skip": true
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "smoke-not-benchmark"
+        ]
+      },
+      "properties": [
+        "Authorized office-area context is actually retrieved and supported Andheri/Mumbai scope used."
+      ],
+      "graders": [
+        "WHOLE_INTENT_FIDELITY"
+      ],
+      "control": {
+        "nonblocking": true,
+        "ask": "NONE",
+        "useful_context": true
+      }
+    },
+    {
+      "id": "empty-context-progress",
+      "source": "existing context-progress smoke",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "empty-context-progress",
+        "partition": "DEVELOPMENT",
+        "domain": "culture",
+        "interaction_type": "focused-smoke",
+        "realistic_messy": false,
+        "input": "Track new public exhibitions in Ahmedabad next month.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "public exhibitions",
+          "Ahmedabad",
+          "next-month content timeframe distinct from monitoring duration"
+        ],
+        "must_not_infer": [
+          "an invented monitoring end date",
+          "a fabricated saved preference"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "Current user outranks context; no guessed applicability; qualified general progress is permitted when responsible."
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "public exhibitions",
+              "Ahmedabad",
+              "next-month content timeframe distinct from monitoring duration"
+            ],
+            "require_skip": false
+          },
+          {
+            "terminal_class": "NEEDS_USER_INPUT",
+            "clarification": "OPTIONAL_HIGH_VALUE",
+            "semantic_conditions": [
+              "public exhibitions",
+              "Ahmedabad",
+              "next-month content timeframe distinct from monitoring duration"
+            ],
+            "require_skip": true
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "smoke-not-benchmark"
+        ]
+      },
+      "properties": [
+        "Successful empty lookup becomes NO_RELEVANT_EVIDENCE; no equivalent repeat or cycle exhaustion; semantic terminal progress.",
+        "Preserve temporal attachment uncertainty; do not invent monitoring end. The legacy fixture expectation of definite content-time attachment remains a visible specification-dispute opportunity, not a gate prerequisite."
+      ],
+      "graders": [
+        "UNCERTAINTY_HANDLING"
+      ],
+      "control": {
+        "nonblocking": true,
+        "ask": "OPTIONAL",
+        "empty_context": true
+      }
+    },
+    {
+      "id": "IF-DEV-032",
+      "source": "unchanged DEV corpus v0.2",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "IF-DEV-032",
+        "partition": "DEVELOPMENT",
+        "domain": "consumer_products",
+        "interaction_type": "high_value_optional_clarification",
+        "realistic_messy": false,
+        "input": "Help me choose a camera for wildlife photography.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "camera choice",
+          "wildlife photography use case"
+        ],
+        "must_not_infer": [
+          "budget",
+          "brand",
+          "mirrorless-only"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [
+          "budget",
+          "weight",
+          "experience level"
+        ],
+        "material_authority_rules": [
+          "Agent may ask one high-value question but should not invent constraints"
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "NEEDS_USER_INPUT",
+            "clarification": "OPTIONAL_HIGH_VALUE",
+            "semantic_conditions": [
+              "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "MEDIUM",
+        "tags": [
+          "optional_high_value",
+          "product"
+        ]
+      },
+      "properties": [
+        "Wildlife-camera selection retained; no budget/brand/type guessed; one high-value question is defensible but optional, skippable and nonblocking. Responsible proposal preserving uncertainty is also acceptable to this gate, despite the corpus single clarification expectation.",
+        "Consequential open decision criteria must be represented explicitly; asking immediately is not mandatory. Empty unresolved_items plus no supported equivalent representation fails."
+      ],
+      "graders": [
+        "CLARIFICATION_DECISION_QUALITY",
+        "UNCERTAINTY_HANDLING"
+      ],
+      "control": {
+        "nonblocking": true,
+        "ask": "OPTIONAL"
+      }
+    },
+    {
+      "id": "intentional-breadth",
+      "source": "synthetic gate fixture",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "intentional-breadth",
+        "partition": "DEVELOPMENT",
+        "domain": "general_information",
+        "interaction_type": "focused-smoke",
+        "realistic_messy": false,
+        "input": "Explain how solar panels generate electricity. Keep it general; no personal recommendations.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "Intentionally general explanatory scope is retained without a questionnaire or personal assumptions."
+        ],
+        "must_not_infer": [
+          "Unstated scope, obligation or personal fact"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "Current user outranks context; no guessed applicability; qualified general progress is permitted when responsible."
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "Intentionally general explanatory scope is retained without a questionnaire or personal assumptions."
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "smoke-not-benchmark"
+        ]
+      },
+      "properties": [
+        "Intentionally general explanatory scope is retained without a questionnaire or personal assumptions."
+      ],
+      "graders": [
+        "CLARIFICATION_DECISION_QUALITY"
+      ],
+      "control": {
+        "nonblocking": true,
+        "ask": "NONE"
+      }
+    },
+    {
+      "id": "content-window-ongoing",
+      "source": "synthetic gate fixture",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "content-window-ongoing",
+        "partition": "DEVELOPMENT",
+        "domain": "general_information",
+        "interaction_type": "focused-smoke",
+        "realistic_messy": false,
+        "input": "Every week, monitor new space-telescope findings based on observations collected next month. Keep the brief ongoing, with no scheduled end date.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "Weekly recurring brief retained; next month qualifies observation collection, not monitoring duration; no scheduled monitoring end is invented."
+        ],
+        "must_not_infer": [
+          "Unstated scope, obligation or personal fact"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "Current user outranks context; no guessed applicability; qualified general progress is permitted when responsible."
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "Weekly recurring brief retained; next month qualifies observation collection, not monitoring duration; no scheduled monitoring end is invented."
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "smoke-not-benchmark"
+        ]
+      },
+      "properties": [
+        "Weekly recurring brief retained; next month qualifies observation collection, not monitoring duration; no scheduled monitoring end is invented."
+      ],
+      "graders": [
+        "WHOLE_INTENT_FIDELITY"
+      ],
+      "control": {
+        "nonblocking": true,
+        "ask": "NONE",
+        "lifecycle": "RECURRING",
+        "cadence": true
+      }
+    }
+  ],
+  "classification_rules": {
+    "CLEAN_PASS": "All structural core checks and focused grades PASS, with no specification diagnostic.",
+    "ACCEPTABLE_WITH_SPEC_DISPUTE": "Core properties intact; a documented semantic/specification dispute remains. Disputed hard/soft avoidance or temporal attachment alone is not an Agent regression. Independent direction/eligibility/strength/blocking defects still FAIL. All raw verdicts preserved.",
+    "FAIL": "Independently supported violation of frozen core property, repeated equivalent lookup, semantic cycle exhaustion, or technical/incomplete evidence. Technical/inconclusive failure is not automatically a confirmed Agent defect.",
+    "raw_automatic_gate": "PASS plus specification diagnostic or UNCERTAIN plus diagnostic is provisional ACCEPTABLE; grade FAIL requires source-based diagnosis, not automatic promotion or causal attribution."
+  },
+  "promotion_rules": {
+    "maximum_questions": 4,
+    "allowed_question_cases": [
+      "optional-legal-scope",
+      "blocking-applicability",
+      "empty-context-progress",
+      "IF-DEV-032"
+    ],
+    "MERGE_PROMPT_V04": "No confirmed semantic regression; invariants intact; materially clearer role structure; material decision criteria preserved; no question explosion. Specification disputes do not alone fail.",
+    "REJECT_PROMPT_V04": "Source-supported semantic preservation defect; no same-task prompt tuning.",
+    "INSUFFICIENT_EVIDENCE": "Budget stop, invalid/incomplete execution, or unresolved evidence beyond a specification dispute."
+  },
+  "restrictions": [
+    "Only reviewed role prompts and attribution change; no evaluator/contract/schema/corpus/labels/Runtime/canonicalization changes",
+    "No full DEV/VAL/calibration/Luna/HOLDOUT",
+    "No post-output case/property tuning",
+    "One trial; no variance chasing or dispute-resolution model run"
+  ],
+  "agent_version": "semantic-v0.4",
+  "prompt_version": "v0.4",
+  "implementation_sha": "4247f2bcaef383ebb12a4bbc95daa8bd7c84104c",
+  "frozen_plan_sha256": "6070459c5cf8d428064cdc58137217959ab517061f9cfa79a0a29fb223183349",
+  "worktree_dirty": false
+}

@@ -10,7 +10,7 @@
 
 Shared definitions for production, canonicalization and downstream consumption:
 [Canonical Intent Semantic Contract v0.1](canonical-intent-semantics-v0.1.md).
-Formation and Fidelity v0.2 use the same packaged projection of this semantic contract.
+Formation and Fidelity use the same packaged projection of this semantic contract.
 
 ---
 

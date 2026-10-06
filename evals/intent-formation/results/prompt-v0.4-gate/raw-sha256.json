@@ -1,0 +1,13 @@
+{
+  "allowed-preferred-sentinel.json": "886925e20b6b71498d6d5f735b82201b6a7640e55f5b2f8c224d59099256a7f5",
+  "blocking-applicability.json": "50b61923e22f68ce14d420d146a074559a2db29612b77e7cb6d3e4cadb2f46fa",
+  "content-window-ongoing.json": "c89edeb61e896048ec4dc612cdec58cd2e47e47fa64ffd9047ec222f84055cb5",
+  "empty-context-progress.json": "97dd276cba217e30ae2713ede5d3fd7c2273cbcf5d5b8be8893ae8e9dd4f6a06",
+  "IF-DEV-032.json": "89a5dea11108036671b19189a1c77e3a3b57c072672de924dd34ee95fbe4b827",
+  "intentional-breadth.json": "e4df693708b69f5fe57c5eaa652541ed37c245a457b755079359aec4657ad5c5",
+  "optional-legal-scope.json": "5efde441c592e13e598b95eef0772ec0a653966b5e00254184ebebde831c454e",
+  "preflight.json": "4d67c0230a07faf4e7bd89e4acd01e553b4b31bdc20b6000c3097e049284cd70",
+  "required-exclusive-sentinel.json": "09462444a595f8c03fae20bc22799a1f96a9709022b6f50d26784fe2ed260e99",
+  "summary.json": "dbae0eb7094555e2e10ebdab0f27cf386589c6add53db10e74ee0d181962355e",
+  "useful-context.json": "bf87e35acee01aca013341afe36da3613294e759328762e22b04cf907ee95ac2"
+}

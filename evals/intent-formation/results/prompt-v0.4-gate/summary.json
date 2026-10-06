@@ -1,0 +1,316 @@
+{
+  "kind": "TARGETED_PROMOTION_NOT_FULL_BENCHMARK",
+  "implementation_sha": "4247f2bcaef383ebb12a4bbc95daa8bd7c84104c",
+  "completed_cases": 9,
+  "questions": 4,
+  "question_gate_passed": true,
+  "outcomes": {
+    "allowed-preferred-sentinel": "CLEAN_PASS",
+    "required-exclusive-sentinel": "CLEAN_PASS",
+    "optional-legal-scope": "CLEAN_PASS",
+    "blocking-applicability": "CLEAN_PASS",
+    "useful-context": "CLEAN_PASS",
+    "empty-context-progress": "CLEAN_PASS",
+    "IF-DEV-032": "CLEAN_PASS",
+    "intentional-breadth": "CLEAN_PASS",
+    "content-window-ongoing": "CLEAN_PASS"
+  },
+  "requires_source_based_final_diagnosis": true,
+  "budget_stop": null,
+  "usage": {
+    "agent": {
+      "calls": 16,
+      "responses": 16,
+      "input_tokens": 50186,
+      "input_tokens_reported_calls": 16,
+      "output_tokens": 5168,
+      "output_tokens_reported_calls": 16,
+      "latency_ms": 94602,
+      "latency_ms_reported_calls": 16,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "grader": {
+      "calls": 10,
+      "responses": 10,
+      "input_tokens": 116496,
+      "input_tokens_reported_calls": 10,
+      "output_tokens": 2752,
+      "output_tokens_reported_calls": 10,
+      "latency_ms": 45271,
+      "latency_ms_reported_calls": 10,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "fidelity_review_catch_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    }
+  },
+  "budget_ledger": [
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.4",
+      "estimated_input_tokens": 6903,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.010044,
+      "reported_input_tokens": 3457,
+      "reported_output_tokens": 313,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.4",
+      "estimated_input_tokens": 4727,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.005272,
+      "reported_input_tokens": 2251,
+      "reported_output_tokens": 77,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 19652,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.025986,
+      "reported_input_tokens": 11863,
+      "reported_output_tokens": 226,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.4",
+      "estimated_input_tokens": 6905,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.00995,
+      "reported_input_tokens": 3455,
+      "reported_output_tokens": 304,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.4",
+      "estimated_input_tokens": 4729,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.00511,
+      "reported_input_tokens": 2245,
+      "reported_output_tokens": 62,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 19682,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.025784,
+      "reported_input_tokens": 11847,
+      "reported_output_tokens": 209,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.4",
+      "estimated_input_tokens": 6896,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.01131,
+      "reported_input_tokens": 3450,
+      "reported_output_tokens": 441,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 19006,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.025018,
+      "reported_input_tokens": 11229,
+      "reported_output_tokens": 256,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.4",
+      "estimated_input_tokens": 6898,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.012014,
+      "reported_input_tokens": 3452,
+      "reported_output_tokens": 511,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.4",
+      "estimated_input_tokens": 7424,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.01363,
+      "reported_input_tokens": 3795,
+      "reported_output_tokens": 604,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 19443,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.026196,
+      "reported_input_tokens": 11703,
+      "reported_output_tokens": 279,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.4",
+      "estimated_input_tokens": 6896,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.010788,
+      "reported_input_tokens": 3454,
+      "reported_output_tokens": 388,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.4",
+      "estimated_input_tokens": 7355,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.01053,
+      "reported_input_tokens": 3795,
+      "reported_output_tokens": 294,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.4",
+      "estimated_input_tokens": 4866,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.007596,
+      "reported_input_tokens": 2353,
+      "reported_output_tokens": 289,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 19775,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.02731,
+      "reported_input_tokens": 12060,
+      "reported_output_tokens": 319,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.4",
+      "estimated_input_tokens": 7027,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.013754,
+      "reported_input_tokens": 3547,
+      "reported_output_tokens": 666,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 19151,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.026654,
+      "reported_input_tokens": 11437,
+      "reported_output_tokens": 378,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.4",
+      "estimated_input_tokens": 6893,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.01102,
+      "reported_input_tokens": 3450,
+      "reported_output_tokens": 412,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 18920,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.02533,
+      "reported_input_tokens": 11255,
+      "reported_output_tokens": 282,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 18907,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.02497,
+      "reported_input_tokens": 11245,
+      "reported_output_tokens": 248,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.4",
+      "estimated_input_tokens": 6908,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.009962,
+      "reported_input_tokens": 3456,
+      "reported_output_tokens": 305,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.4",
+      "estimated_input_tokens": 4742,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.004794,
+      "reported_input_tokens": 2247,
+      "reported_output_tokens": 30,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 19694,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.025908,
+      "reported_input_tokens": 11839,
+      "reported_output_tokens": 223,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.4",
+      "estimated_input_tokens": 6925,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.010936,
+      "reported_input_tokens": 3468,
+      "reported_output_tokens": 400,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.4",
+      "estimated_input_tokens": 4833,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.005342,
+      "reported_input_tokens": 2311,
+      "reported_output_tokens": 72,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 19976,
+      "max_output_tokens": 1536,
+      "accounted_estimated_usd": 0.027356,
+      "reported_input_tokens": 12018,
+      "reported_output_tokens": 332,
+      "provider_reported_usd": null
+    }
+  ],
+  "estimated_usd": 0.412564,
+  "provider_reported_usd": null,
+  "elapsed_ms": 141292
+}

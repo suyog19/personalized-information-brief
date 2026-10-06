@@ -1,0 +1,42 @@
+[
+  {
+    "role": "formation",
+    "scope": "role",
+    "old_characters": 5361,
+    "new_characters": 5034,
+    "character_reduction_percent": 6.1,
+    "old_approx_tokens": 1341,
+    "new_approx_tokens": 1259,
+    "token_count_basis": "Approximate ceil(characters/4), not actual model tokenization"
+  },
+  {
+    "role": "formation",
+    "scope": "composed",
+    "old_characters": 10042,
+    "new_characters": 9715,
+    "character_reduction_percent": 3.256,
+    "old_approx_tokens": 2511,
+    "new_approx_tokens": 2429,
+    "token_count_basis": "Approximate ceil(characters/4), not actual model tokenization"
+  },
+  {
+    "role": "fidelity",
+    "scope": "role",
+    "old_characters": 3693,
+    "new_characters": 3763,
+    "character_reduction_percent": -1.895,
+    "old_approx_tokens": 924,
+    "new_approx_tokens": 941,
+    "token_count_basis": "Approximate ceil(characters/4), not actual model tokenization"
+  },
+  {
+    "role": "fidelity",
+    "scope": "composed",
+    "old_characters": 8374,
+    "new_characters": 8444,
+    "character_reduction_percent": -0.836,
+    "old_approx_tokens": 2094,
+    "new_approx_tokens": 2111,
+    "token_count_basis": "Approximate ceil(characters/4), not actual model tokenization"
+  }
+]
