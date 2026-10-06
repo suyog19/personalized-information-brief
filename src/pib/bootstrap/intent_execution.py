@@ -1,0 +1,334 @@
+"""Responsibility #1 binding. Runtime control remains Intent-domain-neutral."""
+
+import asyncio
+import json
+from collections.abc import Callable
+
+from pydantic import BaseModel
+
+from pib.agents.intent_formation.agent import IntentFormationAgent
+from pib.agents.intent_formation.canonicalization import (
+    CanonicalizationRequest,
+    CanonicalizationService,
+    CanonicalizationVersions,
+)
+from pib.agents.intent_formation.models import (
+    ClarifyDecision,
+    FormationPolicy,
+    IntentFormationInput,
+    PendingClarification,
+    ProposeDecision,
+    ResponseMode,
+    StopDecision,
+    UserInput,
+    WorkingIntent,
+)
+from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, PROMPT_VERSION, SCHEMA_VERSION
+from pib.core.errors import ErrorCategory, PortError
+from pib.core.types import Contract, VersionEnvelope
+from pib.identity.ports import AuthorizationPort
+from pib.memory.ports import MemoryPort
+from pib.model.models import ModelRequest, ModelResponse
+from pib.model.ports import ModelPort
+from pib.observability.ports import TelemetryPort
+from pib.persistence.models import ConversationEvidence
+from pib.persistence.ports import CanonicalIntentRepository
+from pib.runtime.execution import Intake, StepResult
+from pib.runtime.memory import DurableMemoryGateway
+from pib.runtime.model import DurableModelGateway
+from pib.runtime.models import HumanInputRequest, ResumeRequest, StartRequest
+from pib.runtime.persistence import RuntimeOperationRepository
+from pib.runtime.policy import fail, fingerprint
+from pib.runtime.records import (
+    AgentRunRecord,
+    OperationKind,
+    OperationStatus,
+    RuntimeOperationRecord,
+)
+
+
+class IntentStartInput(Contract):
+    conversation_id: str
+    latest_user_input: UserInput
+    conversation_evidence_refs: tuple[str, ...] = ()
+    authorized_context_refs: tuple[str, ...] = ()
+    policy: FormationPolicy = FormationPolicy()
+
+
+class _ReviewSnapshotModel:
+    def __init__(self, model: ModelPort) -> None:
+        self.model = model
+        self.reviewed: WorkingIntent | None = None
+
+    async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        if request.prompt_version.startswith("fidelity-"):
+            # Capture what was actually supplied to Fidelity, independently of proposal.
+            self.reviewed = WorkingIntent.model_validate(
+                json.loads(request.input_json)["working_intent"]
+            )
+        return await self.model.generate(request, output_type)
+
+
+class IntentExecution:
+    def __init__(
+        self,
+        *,
+        model: ModelPort,
+        memory_factory: Callable[[str], MemoryPort],
+        canonical_factory: Callable[[str], CanonicalizationService],
+        canonical_repository: CanonicalIntentRepository,
+        operations: RuntimeOperationRepository,
+        authorization: AuthorizationPort,
+        telemetry: TelemetryPort,
+        input_token_price_usd: float = 0,
+        output_token_price_usd: float = 0,
+    ) -> None:
+        self.model = model
+        self.memory_factory = memory_factory
+        self.canonical_factory = canonical_factory
+        self.canonical_repository = canonical_repository
+        self.operations = operations
+        self.authorization = authorization
+        self.telemetry = telemetry
+        self.input_token_price_usd = input_token_price_usd
+        self.output_token_price_usd = output_token_price_usd
+
+    async def prepare_start(self, request: StartRequest) -> Intake:
+        value = IntentStartInput.model_validate(request.input)
+        if (
+            request.agent_definition != AGENT_VERSION
+            or request.versions.agent_definition != AGENT_VERSION
+            or request.versions.prompt != PROMPT_VERSION
+            or request.versions.schema_version != SCHEMA_VERSION
+        ):
+            raise fail(ErrorCategory.VERSION_INCOMPATIBLE, "AGENT_VERSION_MISMATCH")
+        if value.latest_user_input.kind != "NATURAL_LANGUAGE":
+            raise fail(ErrorCategory.INVALID_OPERATION, "START_REQUIRES_USER_EXPRESSION")
+        if value.policy.clarification_budget > request.limits.max_clarifications:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CLARIFICATION_POLICY_LIMIT")
+        if len(value.conversation_evidence_refs) > 20 or len(value.authorized_context_refs) > 20:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONTEXT_INPUT_LIMIT")
+        semantic_input = IntentFormationInput(
+            agent_run_id=request.agent_run_id,
+            conversation_id=value.conversation_id,
+            principal=request.principal,
+            latest_user_input=value.latest_user_input,
+            conversation_evidence_refs=value.conversation_evidence_refs,
+            authorized_context_refs=value.authorized_context_refs,
+            policy=value.policy,
+            versions=request.versions,
+        )
+        current = await self.canonical_repository.current(request.principal, value.conversation_id)
+        return Intake(
+            conversation_id=value.conversation_id,
+            evidence=ConversationEvidence(
+                evidence_ref=value.latest_user_input.evidence_ref,
+                conversation_id=value.conversation_id,
+                original_expression=value.latest_user_input.original_expression,
+                role="user",
+            ),
+            working_state={
+                "semantic_input": semantic_input.model_dump(mode="json"),
+                "expected_canonical_version": current.version if current else None,
+            },
+        )
+
+    async def prepare_resume(self, record: AgentRunRecord, request: ResumeRequest) -> Intake:
+        previous = IntentFormationInput.model_validate(record.working_state["semantic_input"])
+        response = UserInput.model_validate(request.response.payload)
+        if (
+            response.kind != "STRUCTURED_RESPONSE"
+            or response.evidence_ref != request.response.evidence_ref
+        ):
+            raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_USER_RESPONSE")
+        pending = previous.pending_interaction
+        if pending is None:
+            # Identical command replay is checked atomically by repository. The
+            # previous accepted question remains retained in resumed semantic input.
+            raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "INTERACTION_UNAVAILABLE")
+        question = pending.request
+        if response.skipped and not question.allow_skip:
+            raise fail(ErrorCategory.INVALID_OPERATION, "SKIP_NOT_ALLOWED")
+        if not set(response.selected_candidate_refs).issubset(question.candidate_refs):
+            raise fail(ErrorCategory.INVALID_OPERATION, "UNKNOWN_SELECTED_CANDIDATE")
+        if (
+            question.response_mode == ResponseMode.SINGLE_SELECT
+            and len(response.selected_candidate_refs) > 1
+        ):
+            raise fail(ErrorCategory.INVALID_OPERATION, "MULTIPLE_SINGLE_SELECTION")
+        refs = tuple(
+            dict.fromkeys(
+                (*previous.conversation_evidence_refs, previous.latest_user_input.evidence_ref)
+            )
+        )
+        resumed = IntentFormationInput.model_validate(
+            {
+                **previous.model_dump(),
+                "latest_user_input": response,
+                "conversation_evidence_refs": refs,
+                "clarification_count": record.snapshot.usage.clarifications,
+            }
+        )
+        state = {**record.working_state, "semantic_input": resumed.model_dump(mode="json")}
+        return Intake(
+            conversation_id=record.conversation_id,
+            working_state=state,
+            evidence=ConversationEvidence(
+                evidence_ref=response.evidence_ref,
+                conversation_id=record.conversation_id,
+                original_expression=response.original_expression,
+                role="user",
+                derived_from_refs=response.selected_candidate_refs,
+            ),
+        )
+
+    def step_identity(self, record: AgentRunRecord) -> str:
+        value = IntentFormationInput.model_validate(record.working_state["semantic_input"])
+        return value.latest_user_input.evidence_ref
+
+    async def step(self, record: AgentRunRecord) -> StepResult:
+        semantic_input = IntentFormationInput.model_validate(record.working_state["semantic_input"])
+        durable_model = DurableModelGateway(
+            provider=self.model,
+            repository=self.operations,
+            principal=record.principal,
+            agent_run_id=record.snapshot.agent_run_id,
+            conversation_id=record.conversation_id,
+            versions=record.snapshot.versions,
+            telemetry=self.telemetry,
+            timeout_seconds=record.limits.operation_timeout_seconds,
+            input_token_price_usd=self.input_token_price_usd,
+            output_token_price_usd=self.output_token_price_usd,
+        )
+        model = _ReviewSnapshotModel(durable_model)
+        memory_provider: MemoryPort = self.memory_factory(record.conversation_id)
+        memory = DurableMemoryGateway(
+            provider=memory_provider,
+            repository=self.operations,
+            authorization=self.authorization,
+            telemetry=self.telemetry,
+            principal=record.principal,
+            agent_run_id=record.snapshot.agent_run_id,
+            step_ref=self.step_identity(record),
+            allowed_refs=tuple(
+                dict.fromkeys(
+                    (
+                        *semantic_input.conversation_evidence_refs,
+                        *semantic_input.authorized_context_refs,
+                    )
+                )
+            ),
+            timeout_seconds=record.limits.operation_timeout_seconds,
+        )
+        agent = IntentFormationAgent(
+            model=model,
+            memory=memory,
+            telemetry=self.telemetry,
+            max_output_tokens=record.limits.max_output_tokens,
+        )
+        step = await agent.step(semantic_input)
+        state = {**record.working_state, "last_step": step.model_dump(mode="json")}
+        updated = {**semantic_input.model_dump(), "working_intent": step.working_intent}
+        decision = step.decision
+        if isinstance(decision, ClarifyDecision):
+            interaction_ref = "interaction:" + fingerprint(
+                [
+                    record.snapshot.agent_run_id,
+                    self.step_identity(record),
+                    step.working_intent.revision,
+                ]
+            )
+            pending = PendingClarification(
+                interaction_ref=interaction_ref, request=decision.request
+            )
+            updated["pending_interaction"] = pending
+            state["semantic_input"] = IntentFormationInput.model_validate(updated).model_dump(
+                mode="json"
+            )
+            return StepResult(
+                working_state=state,
+                pending_input=HumanInputRequest(
+                    interaction_ref=interaction_ref,
+                    input_schema_version="intent-response-v0.1",
+                    payload=decision.request.model_dump(mode="json"),
+                ),
+            )
+        if isinstance(decision, StopDecision):
+            state["semantic_outcome"] = decision.outcome.model_dump(mode="json")
+            return StepResult(working_state=state, semantic_terminal=True)
+        if not isinstance(decision, ProposeDecision) or model.reviewed is None:
+            raise fail(ErrorCategory.INVALID_OPERATION, "UNSUPPORTED_AGENT_HANDOFF")
+        operation_ref = record.snapshot.agent_run_id + ":canonicalize"
+        versions: VersionEnvelope = record.snapshot.versions
+        request = CanonicalizationRequest(
+            operation_ref=operation_ref,
+            idempotency_key=operation_ref,
+            principal=record.principal,
+            conversation_id=record.conversation_id,
+            proposal=decision.proposal,
+            reviewed_payload=model.reviewed,
+            current_user_evidence_ref=semantic_input.latest_user_input.evidence_ref,
+            intent_semantics_version="v0.1",
+            expected_current_version=record.working_state["expected_canonical_version"],
+            version_attribution=CanonicalizationVersions(
+                agent_definition_version=versions.agent_definition,
+                agent_contract_version=versions.agent_contract,
+                prompt_version=versions.prompt,
+                schema_version=versions.schema_version,
+                semantic_policy_version=versions.semantic_policy,
+            ),
+        )
+        operation = RuntimeOperationRecord(
+            agent_run_id=record.snapshot.agent_run_id,
+            operation_ref=operation_ref,
+            kind=OperationKind.CANONICALIZE,
+            status=OperationStatus.STARTED,
+            request_fingerprint=fingerprint(request.model_dump(mode="json")),
+            request_snapshot=request.model_dump(mode="json"),
+            attribution={"capability": "canonicalize-v0.1"},
+        )
+        claimed = await self.operations.begin_operation(record.principal, operation)
+        # Independent canonical authorization is required even on ledger replay.
+        service: CanonicalizationService = self.canonical_factory(record.snapshot.agent_run_id)
+        try:
+            async with asyncio.timeout(record.limits.operation_timeout_seconds):
+                result = await service.canonicalize(request)
+        except PortError as error:
+            if error.error.category != ErrorCategory.PERSISTENCE_UNAVAILABLE:
+                await self.operations.finish_operation(
+                    record.principal,
+                    RuntimeOperationRecord.model_validate(
+                        {
+                            **claimed.model_dump(),
+                            "status": OperationStatus.FAILED,
+                            "error": error.error,
+                            "error_code": error.error.code,
+                        }
+                    ),
+                )
+            raise
+        except TimeoutError:
+            # Reconcile the atomic canonical operation before declaring timeout.
+            # Its idempotency key is safe to replay; this never bypasses IAM.
+            try:
+                async with asyncio.timeout(record.limits.operation_timeout_seconds):
+                    result = await service.canonicalize(request)
+            except TimeoutError:
+                raise fail(ErrorCategory.TIMEOUT, "CANONICAL_TIMEOUT", operation_ref) from None
+        if claimed.status != OperationStatus.SUCCEEDED:
+            await self.operations.finish_operation(
+                record.principal,
+                RuntimeOperationRecord.model_validate(
+                    {
+                        **claimed.model_dump(),
+                        "status": OperationStatus.SUCCEEDED,
+                        "result": result.model_dump(mode="json"),
+                    }
+                ),
+            )
+        state["canonical_request"] = request.model_dump(mode="json")
+        state["canonical_receipt"] = result.receipt.model_dump(mode="json")
+        return StepResult(
+            working_state=state,
+            result_ref=f"{result.receipt.canonical_ref}@{result.receipt.version}",
+        )

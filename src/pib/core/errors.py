@@ -1,5 +1,7 @@
 from enum import StrEnum
 
+from pydantic import Field
+
 from pib.core.types import Contract, Reference, Text
 
 
@@ -20,7 +22,7 @@ class ControlError(Contract):
     """Safe bounded diagnostics; never raw provider exceptions or user content."""
 
     category: ErrorCategory
-    code: Text
+    code: Text = Field(max_length=128)
     operation_ref: Reference | None = None
 
 

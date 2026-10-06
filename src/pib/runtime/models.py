@@ -32,6 +32,9 @@ class ResourceLimits(Contract):
     max_clarifications: NonNegativeInt = Field(default=3, le=3)
     max_output_tokens: PositiveInt = 4096
     operation_timeout_seconds: PositiveInt = 120
+    max_attempts: PositiveInt = 3
+    max_total_tokens: PositiveInt = 100000
+    max_cost_usd: float = Field(default=2.0, gt=0, allow_inf_nan=False)
 
 
 class ResourceUsage(Contract):
@@ -39,6 +42,15 @@ class ResourceUsage(Contract):
     model_calls: NonNegativeInt = 0
     tool_calls: NonNegativeInt = 0
     clarifications: NonNegativeInt = 0
+    attempts: NonNegativeInt = 0
+    retries: NonNegativeInt = 0
+    context_calls: NonNegativeInt = 0
+    input_tokens: NonNegativeInt = 0
+    output_tokens: NonNegativeInt = 0
+    cost_usd: float = Field(default=0, ge=0, allow_inf_nan=False)
+    latency_ms: NonNegativeInt = 0
+    reserved_tokens: NonNegativeInt = 0
+    reserved_cost_usd: float = Field(default=0, ge=0, allow_inf_nan=False)
 
 
 class StartRequest(Contract):
