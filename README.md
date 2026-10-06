@@ -16,3 +16,15 @@ This repository intentionally begins with a minimal architecture baseline rather
 Source architecture: `suyog19/personalized-information-intelligence`.
 
 Additional historical contracts, implementation code, and evaluation assets should be brought over only when a concrete implementation need justifies them.
+
+
+## Documents
+
+- [Core invariants](docs/architecture/core-invariants.md)
+- [PII Agent Runtime capability contract](docs/architecture/pii-agent-runtime-capability-contract-v0.1.md)
+- [Agent Runtime framework ADR](docs/architecture/adr-pii-agent-runtime-framework-selection-v1.md)
+- [Intent Formation Agent Charter](docs/architecture/intent-formation-agent-charter-v0.1.md)
+- [Intent Formation Agent Contract](docs/contracts/intent-formation-agent-v0.1.md)
+- [Intent Formation Agent Flow](docs/architecture/intent-formation-agent-flow-v0.1.md)
+
+These six documents are the initial architecture authority for implementation work in this repository.
