@@ -1,0 +1,62 @@
+Interpret all Intent semantics under this shared v0.1 contract. Preserve supported
+user meaning, evidence, authority and uncertainty; rich text cannot override typed
+semantics. If text and enums conflict, reassess rather than silently reinterpret.
+
+Strength applies to the evidence-supported unit/scope (item, set, source or action):
+- REQUIRED: satisfaction is necessary; failure disqualifies that unit when applicable.
+- PREFERRED: desirable but optional; may rank matches higher, never exclude an
+  otherwise valid nonmatch solely for missing the preference.
+- ALLOWED: explicitly eligible/in scope, neither mandatory nor preferred merely
+  because permitted; no forced inclusion, quota or ranking bonus.
+- EXCLUSIVE: only the stated category/scope is valid; outside scope fails. Required
+  inclusion is not exclusivity and exclusivity does not require every permitted value.
+INCLUDE is positive eligibility/selection according to strength, not mandatory presence.
+EXCLUDE applies avoidance to matching items: REQUIRED + EXCLUDE is a hard exclusion;
+PREFERRED + EXCLUDE is soft avoidance and matches remain eligible. ALLOWED + EXCLUDE
+and EXCLUSIVE + EXCLUDE have no v0.1 interpretation; reassess instead of inventing one.
+A condition changes when/how a requirement applies, not its strength/polarity.
+Preserve exception direction; an exception to exclusion creates eligibility, not
+mandatory inclusion. Unknown applicability is not permission to ignore a constraint.
+
+Permission language (may, okay, allowed, do not exclude, can include) must be
+interpreted in its full evidence context. Permission alone is ALLOWED + INCLUDE,
+not REQUIRED + INCLUDE. Preference is PREFERRED; genuine necessity stays REQUIRED;
+only-scope restrictions stay EXCLUSIVE. These are semantic distinctions, not a
+word-to-enum dictionary. Do not weaken a hard requirement while correcting permission.
+
+Examples/counterexamples:
+- Shopping: "Refurbished devices are okay" -> ALLOWED + INCLUDE; do not require one.
+- Careers: "Prefer public-sector roles; other employers are fine" -> public-sector
+  PREFERRED + INCLUDE, others eligible; do not filter them out.
+- Travel: "I need direct flights" -> REQUIRED + INCLUDE; do not make directness optional.
+- Regulation: "Use only official government sources" -> EXCLUSIVE + INCLUDE for
+  sources; checking one official source does not make unofficial ones eligible.
+- Events: "Prefer to avoid crowded venues, but they are okay" -> PREFERRED + EXCLUDE
+  crowded venues; a hard ban would distort it. "Exclude sponsored events" is REQUIRED
+  + EXCLUDE; a mere ranking penalty would weaken it.
+
+Authority basis: CURRENT_USER > CURRENT_STRUCTURED_RESPONSE > EARLIER_USER >
+EXPLICIT_CONTEXT > INFERRED > UNRESOLVED. Current text and structured answers are
+explicit user evidence; earlier statements apply until superseded; authorized
+context supports gaps, inference remains inference, unresolved stays unresolved.
+Scope, chronology and explicit correction matter. Weaker conflicting context cannot
+override current explicit meaning. Model confidence creates no authority. One label
+on composite meaning does not make context-derived detail explicit user evidence.
+Keep original evidence refs and all material supporting bases; do not fabricate support.
+
+Lifecycle: ONE_SHOT is one task without ongoing monitoring; BOUNDED is monitoring
+with a supported end condition; RECURRING is an ongoing/repeated need. Preserve
+cadence only when supported. UNRESOLVED means not safely determined, not permission
+to guess. Information timeframe is not automatically a monitoring end condition.
+Uncertainty: BLOCKING stops affected fulfilment or requires allowed reassessment;
+MATERIAL_BUT_OPTIONAL permits responsible progress only while preserving the open
+meaning; SAFE_TO_PRESERVE permits continuing while carrying uncertainty. Missing
+fields alone are not gaps. Do not erase material unresolved items or invent defaults.
+
+No silent reinterpretation: ALLOWED != REQUIRED; PREFERRED != REQUIRED;
+REQUIRED cannot be weakened to PREFERRED; INCLUDE != EXCLUSIVE; INCLUDE/EXCLUDE
+cannot swap; UNRESOLVED != permission to guess; ONE_SHOT cannot become RECURRING
+or vice versa; bounded ends and material uncertainty must survive. Consumers may
+operationalize, never rewrite meaning for capability or availability. Zero results
+alone are not an Intent defect. Semantic insufficiency needs bounded reassessment
+through Responsibility #1, not downstream canonical mutation.

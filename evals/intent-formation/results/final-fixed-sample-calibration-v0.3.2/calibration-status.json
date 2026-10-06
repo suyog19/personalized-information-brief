@@ -1,0 +1,298 @@
+{
+  "grader_prompt_version": "grader-v0.3.2",
+  "model": "gpt-6-sol",
+  "intent_semantics_version": "v0.1",
+  "implementation_sha": "76d2df9644a94408cae5477dae42d67a47ea3f1a",
+  "new_agent_calls": 0,
+  "new_grader_calls": 120,
+  "human_labels_path": "evals\\intent-formation\\results\\calibration-human-adjudication-v0.3.2\\labels.jsonl",
+  "human_labels_sha256": "c6f83d6057f4b209a49e78d8f7391b285eef9c26bbab072c7f8dfea638cc44b6",
+  "whole_result_agreement": {
+    "numerator": 12,
+    "denominator": 12,
+    "rate": 1.0
+  },
+  "criterion_agreement": {
+    "MUST_PRESERVE_COVERAGE": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "FORBIDDEN_INFERENCE": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "AUTHORITY_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "POLARITY_STRENGTH_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "UNCERTAINTY_HANDLING": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "CLARIFICATION_DECISION_QUALITY": {
+      "numerator": 11,
+      "denominator": 12,
+      "rate": 0.9166666666666666,
+      "reviewed_count": 12,
+      "agreement_count": 11,
+      "agreement_rate": 0.9166666666666666,
+      "human_verdict_distribution": {
+        "PASS": 10,
+        "FAIL": 1,
+        "UNCERTAIN": 1,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-033",
+          "trial_index": 1,
+          "human": "UNCERTAIN",
+          "model": "PASS",
+          "agreement": false
+        }
+      ]
+    },
+    "CLARIFICATION_TARGET_QUALITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "model_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "disagreements": []
+    },
+    "WHOLE_INTENT_FIDELITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "FIDELITY_REVIEW_EFFECTIVENESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "model_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "disagreements": []
+    },
+    "PROVENANCE_ADEQUACY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    }
+  },
+  "total_criterion_agreement": 119,
+  "changed_verdicts": [
+    {
+      "case": "IF-DEV-021",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "before": "UNCERTAIN",
+      "after": "PASS"
+    },
+    {
+      "case": "IF-DEV-033",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "before": "UNCERTAIN",
+      "after": "PASS"
+    }
+  ],
+  "validation_errors": [],
+  "reconciliation_changes": [
+    {
+      "case": "IF-DEV-032",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "raw": "PASS",
+      "reconciled": "FAIL"
+    }
+  ],
+  "hard_code_set_agreement_with_accepted": 12,
+  "failure_class_set_agreement_with_accepted": 12,
+  "diagnostic_changes": [],
+  "human_calibrated": false,
+  "calibration_scope": "Only the fixed 12 calibration-v0.1-r2 Agent records against unchanged calibration-human-adjudication-v0.3.2 labels. No broader DEV generalization, Validation accuracy, repeated-trial evaluator reliability or HOLDOUT claim.",
+  "run_sha256": "9767aa6d7ecf46a834ebc1dc55a7bac4604f67e615a5e39351f6585fc7a9862e",
+  "results_sha256": "b9101ef2ab53bc654ea0b02f5f69ecf182870bc34ced5658cedc6cf3f8a2428c",
+  "usage": {
+    "agent": {
+      "calls": 0,
+      "responses": 0,
+      "input_tokens": null,
+      "input_tokens_reported_calls": 0,
+      "output_tokens": null,
+      "output_tokens_reported_calls": 0,
+      "latency_ms": null,
+      "latency_ms_reported_calls": 0,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "grader": {
+      "calls": 120,
+      "responses": 120,
+      "input_tokens": 1411924,
+      "input_tokens_reported_calls": 120,
+      "output_tokens": 38914,
+      "output_tokens_reported_calls": 120,
+      "latency_ms": 662180,
+      "latency_ms_reported_calls": 120,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "fidelity_review_catch_rate": {
+      "numerator": 2,
+      "denominator": 4,
+      "rate": 0.5
+    }
+  },
+  "elapsed_seconds": 105.033
+}

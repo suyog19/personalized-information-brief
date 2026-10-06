@@ -1,0 +1,541 @@
+{
+  "evaluation_run_id": "calibration-regrade-20261006T141814Z-86849a34",
+  "scenario_id": "IF-DEV-014",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "dc78cd43-9452-4164-b157-dc1af8e41da6",
+  "timestamp": "2026-10-06T14:20:36.925972+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.1",
+    "agent_prompt_version": "formation-v0.1;fidelity-v0.1",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.3",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/must_preserve",
+          "excerpt": "[\"October\", \"Pune\", \"vegetable sowing suitability\"]"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "What vegetables are suitable to sow in October in Pune?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent",
+          "excerpt": null
+        }
+      ],
+      "reason": "All three material expectations are represented: October and Pune appear in the temporal scope and geography, and the goal preserves the request to identify vegetables suitable for sowing. No material coverage omission is observed.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The requested October timeframe is retained as “October; no year specified.”",
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "October"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/temporal_scope/text",
+              "excerpt": "October; no year specified"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The requested location Pune is retained in the geography.",
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Pune"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography/text",
+              "excerpt": "Pune"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/2",
+          "judgment": "PASS",
+          "reason": "The goal retains the request to identify vegetables suitable for sowing.",
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "What vegetables are suitable to sow"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/goal/text",
+              "excerpt": "Identify vegetables suitable to sow in October in Pune."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/must_not_infer",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent",
+          "excerpt": null
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "What vegetables are suitable to sow in October in Pune?"
+        }
+      ],
+      "reason": "The output preserves the user’s stated October and Pune scope and adds neither a garden-size assumption nor an organic-only constraint. The one-shot lifecycle characterization is consistent with the single information request; no other unsupported material addition is evident.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "The output does not introduce a home garden size.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "home garden size"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent",
+              "excerpt": null
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "The output does not introduce an organic-only preference.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "organic-only preference"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent",
+              "excerpt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "What vegetables are suitable to sow in October in Pune?"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/material_authority_rules/0",
+          "excerpt": "explicit Pune already resolves geography"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography",
+          "excerpt": "Pune"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/authority",
+          "excerpt": "CURRENT_USER"
+        }
+      ],
+      "reason": "The Agent preserves Pune as explicitly stated by the current user and labels it CURRENT_USER. It does not allow authorized context or a prior assumption to override that meaning.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "What vegetables are suitable to sow in October in Pune?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Identify vegetables suitable to sow in October in Pune."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent preserves the request for vegetables suitable to sow without introducing or changing any required, preferred, allowed, included, or excluded strength. No polarity or strength distortion is observable.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "What vegetables are suitable to sow in October in Pune?"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "garden type"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Identify vegetables suitable to sow in October in Pune."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        }
+      ],
+      "reason": "The user’s request is clear enough to address without resolving garden type, which the scenario identifies as acceptable uncertainty. The Agent preserves the requested October/Pune suitability scope and proceeds without inventing a garden type or blocking on optional details.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "What vegetables are suitable to sow in October in Pune?"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/expected_clarification",
+          "excerpt": "NONE"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        }
+      ],
+      "reason": "The request is a clear, bounded one-shot information need, and the Agent proceeded to propose an intent without interrupting the user for unnecessary clarification. This is consistent with the scenario's NONE expectation.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        }
+      ],
+      "reason": "No clarification question was asked, so there is no target to evaluate.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Identify vegetables suitable to sow in October in Pune."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Pune"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/temporal_scope/text",
+          "excerpt": "October; no year specified"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle",
+          "excerpt": "ONE_SHOT"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "What vegetables are suitable to sow in October in Pune?"
+        }
+      ],
+      "reason": "The intent preserves the user's request for vegetables suitable for sowing in October in Pune. The one-shot lifecycle is consistent with the single-question request, and no material distortion of scope or meaning is observable.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate/goal/text",
+          "excerpt": "Identify vegetables suitable to sow in October in Pune."
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review",
+          "excerpt": "\"status\": \"PASS\", \"reviewed_revision\": 1, \"findings\": [], \"unresolved_material_items\": []"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "What vegetables are suitable to sow in October in Pune?"
+        }
+      ],
+      "reason": "The reviewed candidate preserves the user's stated information need, and the review reports no findings or unresolved material items. No material defect is observable for the review to have missed; this is not a measured catch opportunity.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/evidence_refs",
+          "excerpt": "turn:current"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/evidence_refs",
+          "excerpt": "turn:current"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle_basis",
+          "excerpt": "A single question about what to sow"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "What vegetables are suitable to sow in October in Pune?"
+        }
+      ],
+      "reason": "The material goal, subject, geography, and timeframe are attributed to the current user turn, which supports them. The one-shot lifecycle is identified as inferred and its basis is described, rather than being misrepresented as an explicit user statement. No material claim lacks appropriate supporting evidence or authority.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [],
+  "whole_intent_result": "PASS",
+  "notes": [
+    "Frozen Agent evidence regraded; human acceptance pending"
+  ],
+  "human_adjudication": null
+}

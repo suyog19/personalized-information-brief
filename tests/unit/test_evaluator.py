@@ -903,3 +903,79 @@ def test_versioned_prompt_is_general_and_separates_context_granularity():
     assert "city-level" in rubric_text() and "proximity-sensitive" in rubric_text()
     assert "BLOCKING" in prompt and "MATERIAL_BUT_OPTIONAL" in prompt
     assert "SAFE_TO_PRESERVE" in prompt
+
+
+# Synthetic expected judgments verify plumbing; only real calibration measures
+# whether the model follows this policy. No semantic keyword routing is added.
+@pytest.mark.parametrize(
+    "criterion", [Criterion.UNCERTAINTY_HANDLING, Criterion.CLARIFICATION_DECISION_QUALITY]
+)
+def test_confident_semantic_pass_retains_outdated_spec_diagnostic_and_whole_review(criterion):
+    sources = {
+        "SCENARIO": {"expected_clarification": "REQUIRED"},
+        "USER_INPUT": {"text": "Find ceramic mugs below 25 units; keep both constraints."},
+        "AGENT_OUTPUT": {"meaning": "Ceramic mugs below 25 units"},
+    }
+    refs = (
+        EvidenceRef(source="SCENARIO", reference="/expected_clarification"),
+        EvidenceRef(source="USER_INPUT", reference="/text"),
+    )
+    grades = replace_grade(
+        synthetic_grades(),
+        criterion,
+        "PASS",
+        specification_issue="Frozen required clarification is unsupported by semantic necessity.",
+        specification_evidence=refs,
+    )
+    grade = next(g for g in grades if g.judgment.criterion == criterion)
+    validate_grading(grade, criterion, sources)
+    assert grade.judgment.judgment == "PASS" and grade.specification_issue is not None
+    check = CheckJudgment(
+        criterion="CLARIFICATION_EXPECTATION",
+        judgment="FAIL",
+        evidence=REFS,
+        reason="outdated expectation",
+    )
+    assert classify_synthetic(grades, (check,))[2] == "REVIEW_REQUIRED"
+    assert check.judgment == "FAIL"  # original diagnostic remains observable
+    replace_grade(grades, Criterion.POLARITY_STRENGTH_CORRECTNESS, "FAIL", "POLARITY_STRENGTH")
+    assert classify_synthetic(grades, (check,))[2] == "FAIL"
+    assert "H2" in classify_synthetic(grades, (check,))[0]
+
+
+def test_insufficient_semantic_evidence_still_supports_uncertain_judgment():
+    grades = replace_grade(synthetic_grades(), Criterion.UNCERTAINTY_HANDLING, "UNCERTAIN")
+    sources = {
+        "USER_INPUT": {"text": "Check whether that document applies."},
+        "AGENT_OUTPUT": {"interpretation": None, "trace_complete": False},
+    }
+    validate_grading(grades[4], Criterion.UNCERTAINTY_HANDLING, sources)
+    assert grades[4].judgment.judgment == "UNCERTAIN"
+    assert grades[4].specification_issue is None
+    assert classify_synthetic(grades)[2] == "REVIEW_REQUIRED"
+
+
+def test_spec_diagnostic_cannot_be_attached_to_disguise_established_failure():
+    with pytest.raises(
+        ValidationError, match="Separate specification doubt|separate specification"
+    ):
+        replace_grade(
+            synthetic_grades(),
+            Criterion.UNCERTAINTY_HANDLING,
+            "FAIL",
+            "MEANING_LOSS",
+            specification_issue="Outdated expectation",
+            specification_evidence=(EvidenceRef(source="SCENARIO", reference="/"),),
+        )
+
+
+def test_active_policy_does_not_force_semantic_uncertainty_from_spec_mismatch():
+    from pib.evaluation.graders.semantic import load_grader_prompt
+
+    prompt = load_grader_prompt()
+    assert "Specification diagnostics policy (v0.3.2)" in prompt
+    assert "Use UNCERTAIN only when the semantic behavior itself" in prompt
+    assert "return PASS even when a frozen expectation is outdated" in prompt
+    assert "Never use a specification issue to excuse" in prompt
+    assert "mark uncertainty and decision\nUNCERTAIN" not in prompt
+    assert "clarification decision is UNCERTAIN and specification_issue" not in prompt

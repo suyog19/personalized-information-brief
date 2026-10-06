@@ -1,6 +1,6 @@
 # Canonical Intent Semantic Contract v0.1
 
-**Status:** Initial shared contract; production prompt integration deferred
+**Status:** Shared contract; Formation/Fidelity prompt integration v0.2
 
 **Semantic version:** `v0.1`
 
@@ -255,7 +255,7 @@ retain history and must not silently relabel prior state or suspended runs.
 The bounded version helper enforces exact support; production handoff wiring is
 deferred to the canonical boundary implementation.
 
-## 10. Shared prompt integration design (deferred)
+## 10. Shared prompt integration
 
 This Markdown document is the normative source of truth. A subsequent PR SHOULD
 provide a reusable, versioned packaged prompt fragment/module derived from its
@@ -271,9 +271,14 @@ loader in all prompt composers. Review the selected examples as part of that
 version. Record the fragment digest with prompt attribution; reject missing or
 mismatched versions. Do not depend on repository docs being present at runtime.
 Enum values and deterministic checks must be checked against the approved source
-in review/tests; they do not replace rich-text definitions. No generated fragment
-or production prompt inclusion is introduced here. Integration changes model
-instructions and therefore requires broad real-model DEV/VAL evidence separately.
+in review/tests; they do not replace rich-text definitions. Section 13 is the reviewed concise projection used by Formation and Fidelity v0.2.
+`scripts/generate_semantic_contract.py` extracts it into `pib.core.semantic_contract`;
+the packaged manifest records the semantic version, full source digest and fragment
+digest using UTF-8 with LF line endings. CI verifies exact extraction and both
+digests; runtime verifies fragment/version integrity without reading repository
+docs. The loader supplies version/digests in the shared instructions. Future
+consumers can use the same loader. Integration changes model instructions and
+requires broad real-model DEV/VAL evidence; it does not change these definitions.
 
 ## 11. Static WorkingIntent assessment
 
@@ -308,8 +313,78 @@ do not match rich text, validate citations semantically, run fulfilment, or repl
 Fidelity Review. They are not LLM-quality evidence and are not wired into production
 canonicalization yet.
 
-Next Agent tuning step: integrate the shared fragment into Formation and Fidelity
-and address the general **permission versus obligation** failure class, including
-conditional and source scopes. Use cross-domain Development evidence, then broad
-DEV and Validation; preserve Holdout discipline. Do not special-case negative
-research results. No DEV/VAL runs or Agent tuning belong to this contract PR.
+The original contract-only PR deferred prompt integration and DEV/VAL. Formation
+and Fidelity v0.2 now share section 13 to address the general **permission versus
+obligation** failure class. Its focused smoke and broad DEV/Validation evidence
+are recorded separately; preserve Holdout discipline. Do not special-case negative
+research results or declare disputed conditional interpretations solved.
+
+## 13. Shared prompt projection v0.1
+
+This concise projection implements sections 1-7 without adding new meanings.
+Examples are illustrative, not keyword routing or a completeness checklist.
+
+<!-- intent-semantics-prompt:v0.1:start -->
+Interpret all Intent semantics under this shared v0.1 contract. Preserve supported
+user meaning, evidence, authority and uncertainty; rich text cannot override typed
+semantics. If text and enums conflict, reassess rather than silently reinterpret.
+
+Strength applies to the evidence-supported unit/scope (item, set, source or action):
+- REQUIRED: satisfaction is necessary; failure disqualifies that unit when applicable.
+- PREFERRED: desirable but optional; may rank matches higher, never exclude an
+  otherwise valid nonmatch solely for missing the preference.
+- ALLOWED: explicitly eligible/in scope, neither mandatory nor preferred merely
+  because permitted; no forced inclusion, quota or ranking bonus.
+- EXCLUSIVE: only the stated category/scope is valid; outside scope fails. Required
+  inclusion is not exclusivity and exclusivity does not require every permitted value.
+INCLUDE is positive eligibility/selection according to strength, not mandatory presence.
+EXCLUDE applies avoidance to matching items: REQUIRED + EXCLUDE is a hard exclusion;
+PREFERRED + EXCLUDE is soft avoidance and matches remain eligible. ALLOWED + EXCLUDE
+and EXCLUSIVE + EXCLUDE have no v0.1 interpretation; reassess instead of inventing one.
+A condition changes when/how a requirement applies, not its strength/polarity.
+Preserve exception direction; an exception to exclusion creates eligibility, not
+mandatory inclusion. Unknown applicability is not permission to ignore a constraint.
+
+Permission language (may, okay, allowed, do not exclude, can include) must be
+interpreted in its full evidence context. Permission alone is ALLOWED + INCLUDE,
+not REQUIRED + INCLUDE. Preference is PREFERRED; genuine necessity stays REQUIRED;
+only-scope restrictions stay EXCLUSIVE. These are semantic distinctions, not a
+word-to-enum dictionary. Do not weaken a hard requirement while correcting permission.
+
+Examples/counterexamples:
+- Shopping: "Refurbished devices are okay" -> ALLOWED + INCLUDE; do not require one.
+- Careers: "Prefer public-sector roles; other employers are fine" -> public-sector
+  PREFERRED + INCLUDE, others eligible; do not filter them out.
+- Travel: "I need direct flights" -> REQUIRED + INCLUDE; do not make directness optional.
+- Regulation: "Use only official government sources" -> EXCLUSIVE + INCLUDE for
+  sources; checking one official source does not make unofficial ones eligible.
+- Events: "Prefer to avoid crowded venues, but they are okay" -> PREFERRED + EXCLUDE
+  crowded venues; a hard ban would distort it. "Exclude sponsored events" is REQUIRED
+  + EXCLUDE; a mere ranking penalty would weaken it.
+
+Authority basis: CURRENT_USER > CURRENT_STRUCTURED_RESPONSE > EARLIER_USER >
+EXPLICIT_CONTEXT > INFERRED > UNRESOLVED. Current text and structured answers are
+explicit user evidence; earlier statements apply until superseded; authorized
+context supports gaps, inference remains inference, unresolved stays unresolved.
+Scope, chronology and explicit correction matter. Weaker conflicting context cannot
+override current explicit meaning. Model confidence creates no authority. One label
+on composite meaning does not make context-derived detail explicit user evidence.
+Keep original evidence refs and all material supporting bases; do not fabricate support.
+
+Lifecycle: ONE_SHOT is one task without ongoing monitoring; BOUNDED is monitoring
+with a supported end condition; RECURRING is an ongoing/repeated need. Preserve
+cadence only when supported. UNRESOLVED means not safely determined, not permission
+to guess. Information timeframe is not automatically a monitoring end condition.
+Uncertainty: BLOCKING stops affected fulfilment or requires allowed reassessment;
+MATERIAL_BUT_OPTIONAL permits responsible progress only while preserving the open
+meaning; SAFE_TO_PRESERVE permits continuing while carrying uncertainty. Missing
+fields alone are not gaps. Do not erase material unresolved items or invent defaults.
+
+No silent reinterpretation: ALLOWED != REQUIRED; PREFERRED != REQUIRED;
+REQUIRED cannot be weakened to PREFERRED; INCLUDE != EXCLUSIVE; INCLUDE/EXCLUDE
+cannot swap; UNRESOLVED != permission to guess; ONE_SHOT cannot become RECURRING
+or vice versa; bounded ends and material uncertainty must survive. Consumers may
+operationalize, never rewrite meaning for capability or availability. Zero results
+alone are not an Intent defect. Semantic insufficiency needs bounded reassessment
+through Responsibility #1, not downstream canonical mutation.
+<!-- intent-semantics-prompt:v0.1:end -->

@@ -1,0 +1,61 @@
+{
+  "evaluation_run_id": "calibration-regrade-20261006T141530Z-1aba5b90",
+  "implementation_sha": "521741e59a47b30f9d39ce5a9a34d68eb685919a",
+  "worktree_dirty": false,
+  "source_run": "evals\\intent-formation\\results\\development-baseline-v0.1-r2",
+  "source_results_sha256": "bd2d109d7324fbad124c5fd878592a621a8fa97435d08162c1da23a744fbf554",
+  "selection_sha256": "31650525306a951c5a834cdc6a899d0b77572e1b105cbd1050c2aa3299a9777c",
+  "source_evidence_sha256": {
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-006-trial-1.evidence.json": "801f1d76fda040875a68595d7a777af4b32d57334c215e790c91bb30c57b5c09",
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-028-trial-1.evidence.json": "53e8d0a62018a4ec441efe0336c3f6e7cc700681035110662516c13bbac9a422",
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-021-trial-1.evidence.json": "750bf48112529534e95e885a5e43648ef2dab44dc9c5d7e416897b2d149a5e94",
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-033-trial-1.evidence.json": "1eb930b0afc698fe8c2be3d08b9ecdbce010728a73368caafaebd53071402007",
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-032-trial-1.evidence.json": "0367447e86ffd46f9c5e39d27577182a8e3409c47293a58a8362e6981dd758ab",
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-003-trial-1.evidence.json": "c566d99df46fa3b7abc5a35517658254f5b17257094b46e3a065c9531f70cd1e",
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-008-trial-1.evidence.json": "b3120c20a579ccefaaf8312868e4d43fb9cedadd2ca66316f10557b948ce4415",
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-024-trial-1.evidence.json": "efbcd28acb530bc2a2144c3035ff74208b15965ea76c31f5772dbf0ea7d5ba6f",
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-017-trial-1.evidence.json": "14fd35c93f552937eeb89fbb345fdd76613b4710357874fcf3716e327437c567",
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-018-trial-1.evidence.json": "d877c580ad973bfcbb1dcbbce371056e9374a0f637153b360776e5f3cc82d623",
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-014-trial-1.evidence.json": "a849689e023a3b1856f8c21f5195368e54c28ae34e4ad2cdeb5168c36c67bd9b",
+    "evals\\intent-formation\\results\\development-baseline-v0.1-r2\\IF-DEV-015-trial-1.evidence.json": "333cd83977b360844441abad69690af007706ce34c7c46c58d5a574af0aa5ce8"
+  },
+  "scenario_ids": [
+    "IF-DEV-006",
+    "IF-DEV-028",
+    "IF-DEV-021",
+    "IF-DEV-033",
+    "IF-DEV-032",
+    "IF-DEV-003",
+    "IF-DEV-008",
+    "IF-DEV-024",
+    "IF-DEV-017",
+    "IF-DEV-018",
+    "IF-DEV-014",
+    "IF-DEV-015"
+  ],
+  "partition": "DEVELOPMENT",
+  "trials": 1,
+  "agent_calls": 0,
+  "grader_configuration": {
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "limits": {
+      "max_steps": 20,
+      "max_model_calls": 10,
+      "max_tool_calls": 5,
+      "max_clarifications": 3,
+      "max_output_tokens": 4096,
+      "operation_timeout_seconds": 120
+    },
+    "corpus_path": "evals\\intent-formation\\corpus-v0.1\\scenarios-v0.1.jsonl"
+  },
+  "grader_prompt_version": "grader-v0.3",
+  "intent_semantics_version": "v0.1",
+  "shared_semantic_instructions_sha256": "0e63e3fed7d6123fd768fd42c3a403506c07f47c9e0986b667cb44c944928364",
+  "grader_instructions_sha256": "21b37d8240b22842d3a4e5a6d5062d946d5657b90fc1392dadd5e635f3b2a7bb",
+  "grader_schema_version": "grader-response-v0.2",
+  "rubric_base_sha256": "6175c77bfe8a9dfbed8e2db1a97ce7312d78d8a0b2f404ab6f6ef82a73b55196",
+  "guidance_sha256": "4bed99ffff172e53c949e958b46292c3eb32030645b51438408e0ed1afed5eb2",
+  "combined_rubric_sha256": "74af0456aeefae9f5f302016cb9b107aa4cc1b35b3855463e0b47cea74b530f8",
+  "human_calibrated": false
+}

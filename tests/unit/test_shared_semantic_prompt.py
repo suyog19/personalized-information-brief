@@ -1,0 +1,112 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from pib.core.intent_semantics import INTENT_SEMANTICS_VERSION
+from pib.core.semantic_contract import (
+    END_MARKER,
+    START_MARKER,
+    extract_fragment,
+    load_semantic_contract,
+    text_digest,
+)
+
+ASSETS = Path("src/pib/core/semantic_contract")
+
+
+def test_packaged_projection_and_digests_match_normative_source():
+    manifest = json.loads((ASSETS / "manifest.json").read_text(encoding="utf-8"))
+    document = Path(manifest["source_path"]).read_text(encoding="utf-8")
+    fragment = (ASSETS / "intent-semantics-v0.1.txt").read_text(encoding="utf-8")
+    assert manifest["intent_semantics_version"] == INTENT_SEMANTICS_VERSION
+    assert manifest["source_sha256"] == text_digest(document)
+    assert manifest["fragment_sha256"] == text_digest(fragment)
+    assert fragment == extract_fragment(document)
+    assert manifest["fragment_sha256"] == (
+        "18e316990ad5808db4d0614fecae0b2c8e166e7c0def9f4057c19d92effbf928"
+    )
+
+
+def test_evaluator_and_pinned_pr13_producers_resolve_same_fragment(tmp_path):
+    from pib.evaluation.graders.semantic import load_grader_prompt, prompt_identity
+
+    # Execute the exact frozen PR #13 composer against this branch's shared package.
+    # Main's production Agent is deliberately unchanged until PR #13 is resolved.
+    loader = Path("tests/fixtures/pr13-prompt-loader.txt").read_text(encoding="utf-8")
+    assert text_digest(loader) == "3cb0a11a700a28a61343269d49eb6ac280016b3f544bd7a780ebe303f0f607b3"
+    namespace = {}
+    exec(compile(loader, "pr13-prompt-loader", "exec"), namespace)
+    namespace["files"] = lambda package: tmp_path
+    shared = load_semantic_contract()
+    for role in ("formation", "fidelity"):
+        (tmp_path / f"{role}-v0.2.txt").write_text(f"{role} role only", encoding="utf-8")
+        prompt = namespace["load_prompt"](role)
+        assert prompt.endswith(shared) and prompt.count(shared) == 1
+    prompt = load_grader_prompt()
+    assert prompt.endswith(shared) and prompt.count(shared) == 1
+    assert prompt_identity()["intent_semantics_version"] == INTENT_SEMANTICS_VERSION
+    assert prompt_identity()["shared_semantic_instructions_sha256"] == text_digest(shared)
+
+
+def test_evaluator_role_instructions_do_not_copy_definitions():
+    from pib.evaluation.graders.semantic import PROMPT_VERSION, load_grader_prompt
+
+    role = Path(f"src/pib/evaluation/graders/{PROMPT_VERSION}.txt").read_text()
+    for copied in (
+        "- ALLOWED:",
+        "- PREFERRED:",
+        "Strength applies to",
+        "permitted eligibility is not obligatory inclusion",
+    ):
+        assert copied not in role
+    for retained in (
+        "Criterion ownership",
+        "specification_issue",
+        "value-of-information",
+        "candidate",
+        "allowed_findings",
+        "excerpts",
+    ):
+        assert retained in role
+    assert "IF-DEV-" not in load_grader_prompt()
+
+
+@pytest.mark.parametrize(
+    "field,value", [("intent_semantics_version", "v999"), ("fragment_sha256", "0" * 64)]
+)
+def test_runtime_rejects_manifest_version_or_fragment_digest_mismatch(
+    tmp_path, monkeypatch, field, value
+):
+    manifest = json.loads((ASSETS / "manifest.json").read_text(encoding="utf-8"))
+    manifest[field] = value
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    (tmp_path / "intent-semantics-v0.1.txt").write_text(
+        (ASSETS / "intent-semantics-v0.1.txt").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    monkeypatch.setattr("pib.core.semantic_contract.files", lambda package: tmp_path)
+    with pytest.raises(ValueError, match="mismatch"):
+        load_semantic_contract()
+
+
+def test_unknown_contract_version_is_rejected():
+    with pytest.raises(ValueError, match="unsupported"):
+        load_semantic_contract("v999")
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        "",
+        START_MARKER + END_MARKER,
+        START_MARKER * 2 + "text" + END_MARKER,
+        END_MARKER + "text" + START_MARKER,
+    ],
+)
+def test_extraction_rejects_missing_empty_duplicate_or_reversed_markers(document):
+    with pytest.raises(ValueError):
+        extract_fragment(document)
+
+
+def test_digest_is_portable_across_windows_checkout_line_endings():
+    assert text_digest("a\r\nb\r\n") == text_digest("a\nb\n")

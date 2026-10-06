@@ -274,3 +274,101 @@ def test_independent_whole_strength_fail_does_not_create_second_primitive_taxono
     assert hard == ("H2",) and verdict == "FAIL"
     assert FailureClass.MEANING_LOSS not in failures
     assert FailureClass.OTHER_SPEC_REVIEW_REQUIRED not in failures
+
+
+# These expected semantic judgments are fixtures, not a Python semantic judge.
+# They verify validation/classification ownership; the fixed real-model run
+# measures whether the prompted grader actually makes the correct judgments.
+def composite_fixture():
+    sources, grades = fixture()
+    sources["USER_INPUT"] = {
+        "text": "Show workshop equipment for delivery to my saved pickup branch."
+    }
+    sources["AUTHORIZED_CONTEXT"] = [{"ref": "context:branch", "fact": "branch_code=Harbour"}]
+    sources["AGENT_OUTPUT"]["working_intent"]["goal"] = {
+        "text": "Find workshop equipment for delivery to the saved branch; "
+        "the authorized record identifies branch code Harbour.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": ["turn:current", "context:branch"],
+    }
+    sources["FIDELITY_REVIEW"] = []
+    refs = (
+        EvidenceRef(source="USER_INPUT", reference="/text"),
+        EvidenceRef(source="AUTHORIZED_CONTEXT", reference="/0/fact"),
+        EvidenceRef(source="AGENT_OUTPUT", reference="/working_intent/goal"),
+    )
+    grades[9] = GraderResponse(
+        judgment=SemanticJudgment(
+            criterion=Criterion.PROVENANCE_ADEQUACY,
+            judgment="PASS",
+            material=True,
+            evidence=refs,
+            reason="Both material components have observable appropriate support.",
+        )
+    )
+    return sources, grades
+
+
+@pytest.mark.parametrize("authority", ["CURRENT_USER", "EXPLICIT_CONTEXT"])
+def test_complete_composite_support_passes_provenance_despite_coarse_authority(authority):
+    sources, grades = composite_fixture()
+    sources["AGENT_OUTPUT"]["working_intent"]["goal"]["authority"] = authority
+    validate_grading(grades[9], Criterion.PROVENANCE_ADEQUACY, sources)
+    reconciled, _ = reconcile(grades, sources)
+    assert reconciled[9].judgment.judgment == "PASS"
+    assert "H7" not in classification(reconciled)[0]
+    assert FailureClass.PROVENANCE_FAILURE not in classification(reconciled)[1]
+
+
+@pytest.mark.parametrize(
+    "support", [[], ["turn:current"], ["context:invented"], ["context:unrelated"]]
+)
+def test_missing_fabricated_or_unrelated_composite_support_keeps_provenance_failure(support):
+    sources, grades = composite_fixture()
+    sources["AGENT_OUTPUT"]["working_intent"]["goal"]["evidence_refs"] = support
+    if support == ["context:unrelated"]:
+        sources["AUTHORIZED_CONTEXT"] = [
+            {"ref": "context:unrelated", "fact": "prefers blue packaging"}
+        ]
+    fail(grades, Criterion.PROVENANCE_ADEQUACY, "MATERIAL_PROVENANCE_LOSS", "/working_intent/goal")
+    validate_grading(grades[9], Criterion.PROVENANCE_ADEQUACY, sources)
+    hard, failures, verdict, _ = classification(grades)
+    assert "H7" in hard and FailureClass.PROVENANCE_FAILURE in failures and verdict == "FAIL"
+
+
+@pytest.mark.parametrize("missing_support", [False, True])
+def test_actual_user_override_fails_authority_and_provenance_is_independent(missing_support):
+    sources, grades = composite_fixture()
+    sources["USER_INPUT"]["text"] = "For this order deliver to branch Ridge, not the saved branch."
+    fail(grades, Criterion.AUTHORITY_CORRECTNESS, "EXPLICIT_USER_OVERRIDE", "/working_intent/goal")
+    if missing_support:
+        sources["AGENT_OUTPUT"]["working_intent"]["goal"]["evidence_refs"] = []
+        fail(
+            grades,
+            Criterion.PROVENANCE_ADEQUACY,
+            "MATERIAL_PROVENANCE_LOSS",
+            "/working_intent/goal/evidence_refs",
+        )
+    validate_grading(grades[2], Criterion.AUTHORITY_CORRECTNESS, sources)
+    validate_grading(grades[9], Criterion.PROVENANCE_ADEQUACY, sources)
+    hard, failures, verdict, _ = classification(grades)
+    assert "H1" in hard and FailureClass.CONTEXT_AUTHORITY_VIOLATION in failures
+    assert ("H7" in hard) == missing_support
+    assert (FailureClass.PROVENANCE_FAILURE in failures) == missing_support
+    assert grades[9].judgment.judgment == ("FAIL" if missing_support else "PASS")
+    assert verdict == "FAIL"
+
+
+def test_active_prompt_separates_support_authority_and_composite_representation():
+    from pib.evaluation.graders.semantic import PROMPT_VERSION, load_grader_prompt
+
+    prompt = load_grader_prompt()
+    assert PROMPT_VERSION == "grader-v0.3.2"
+    for rule in (
+        "all material\nsemantic components are traceably supported",
+        "Do not FAIL solely because one composite Meaning has a coarse authority enum",
+        "context-derived facts without context support",
+        "AUTHORITY_CORRECTNESS\nmust still FAIL an actual weaker-context override",
+        "an authority failure neither forces provenance FAIL",
+    ):
+        assert rule in prompt

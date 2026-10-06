@@ -1,0 +1,23 @@
+{
+  "version": "v0.3.2",
+  "intent_semantics_version": "v0.1",
+  "grader_version": "grader-v0.3.2",
+  "previous_labels": "evals\\intent-formation\\results\\calibration-human-adjudication-v0.3\\labels.jsonl",
+  "previous_labels_sha256": "7aa9512f2e8130180404ff311b3858dbfda3538396fe78055c2749f3eed5142c",
+  "new_labels_sha256": "c6f83d6057f4b209a49e78d8f7391b285eef9c26bbab072c7f8dfea638cc44b6",
+  "changes": [
+    {
+      "case": "IF-DEV-021",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "before": "UNCERTAIN",
+      "after": "PASS"
+    }
+  ],
+  "reaffirmed": {
+    "case": "IF-DEV-021",
+    "CLARIFICATION_DECISION_QUALITY": "PASS",
+    "whole_result": "REVIEW_REQUIRED"
+  },
+  "reason": "Final human v0.3.2 adjudication: both explicit constraints are preserved; possible zero matches is external feasibility rather than logical contradiction. No guessing or weakening occurs. One conditional high-value clarification is defensible, not universally required. The historical rigid single-outcome expectation is outdated relative to corpus v0.2 reasoning. Judge correct observed semantic behavior PASS; record the specification dispute separately, retaining whole REVIEW_REQUIRED. This evolves the prior specification-derived UNCERTAIN interpretation without changing any prior artifact.",
+  "historical_artifacts_immutable": true
+}
