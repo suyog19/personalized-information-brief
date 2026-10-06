@@ -43,6 +43,27 @@ class InMemoryCanonicalIntentRepository:
     def _before_publish(self, stage: str) -> None:
         """Failure-injection seam; stages remain invisible outside the lock."""
 
+    async def lookup_operation(
+        self,
+        principal: Principal,
+        conversation_id: str,
+        idempotency_key: str,
+        request_fingerprint: str,
+    ) -> CanonicalizationResult | None:
+        with self._lock:
+            history = self._state.get((principal.tenant_id, principal.user_id, conversation_id))
+            previous = history.operations.get(idempotency_key) if history else None
+            if previous is None:
+                return None
+            if previous.fingerprint != request_fingerprint:
+                raise PortError(
+                    ControlError(
+                        category=ErrorCategory.CONCURRENCY_CONFLICT,
+                        code=CanonicalizationCode.IDEMPOTENCY_CONFLICT,
+                    )
+                )
+            return CanonicalizationResult(receipt=previous.receipt, replayed=True)
+
     async def commit_next(self, command: CanonicalCommit) -> CanonicalizationResult:
         command = CanonicalCommit.model_validate_json(command.model_dump_json())
         candidate = command.accepted

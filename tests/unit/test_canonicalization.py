@@ -674,3 +674,278 @@ def test_port_access_denial_maps_to_evidence_reason():
         telemetry=Telemetry(),
     )
     reject_raw(service, request_data(), "EVIDENCE_NOT_AUTHORIZED")
+
+
+class ReplayEvidence(Evidence):
+    def __init__(self):
+        super().__init__()
+        self.metadata_calls = 0
+        self.conversation_calls = 0
+        self.unavailable = None
+
+    def check_available(self, dependency):
+        if self.unavailable == dependency:
+            raise PortError(
+                ControlError(
+                    category=ErrorCategory.PERSISTENCE_UNAVAILABLE,
+                    code="evidence_dependency_unavailable",
+                )
+            )
+
+    async def resolve(self, principal, evidence_ref):
+        self.metadata_calls += 1
+        self.check_available("metadata")
+        return await super().resolve(principal, evidence_ref)
+
+    async def get(self, principal, evidence_ref):
+        self.conversation_calls += 1
+        self.check_available("conversation")
+        return await super().get(principal, evidence_ref)
+
+
+class ReplayValidator(CanonicalizationValidator):
+    calls = 0
+
+    async def validate(self, request):
+        self.calls += 1
+        return await super().validate(request)
+
+
+class ReplayAuthorization(Authorization):
+    allowed = True
+    calls = 0
+
+    async def authorize(self, request):
+        self.calls += 1
+        decision = await super().authorize(request)
+        return decision.model_copy(update={"allowed": decision.allowed and self.allowed})
+
+
+class ReplayRepository(InMemoryCanonicalIntentRepository):
+    lookups = 0
+    publications = 0
+    commit_calls = 0
+
+    async def lookup_operation(self, *args):
+        self.lookups += 1
+        return await super().lookup_operation(*args)
+
+    async def commit_next(self, command):
+        self.commit_calls += 1
+        return await super().commit_next(command)
+
+    def _before_publish(self, stage):
+        if stage == "before_publish":
+            self.publications += 1
+
+
+def replay_setup(repo=None):
+    evidence = ReplayEvidence()
+    validator = ReplayValidator(conversations=evidence, evidence=evidence)
+    authorization = ReplayAuthorization()
+    telemetry = Telemetry()
+    repo = repo or ReplayRepository()
+    service = CanonicalizationService(
+        validator=validator, repository=repo, authorization=authorization, telemetry=telemetry
+    )
+    return service, repo, evidence, validator, authorization, telemetry
+
+
+@pytest.mark.parametrize("dependency", ["metadata", "conversation"])
+def test_lost_ack_replay_survives_unavailable_evidence_without_full_validation(dependency):
+    service, repo, evidence, validator, authorization, telemetry = replay_setup()
+    request = CanonicalizationRequest.model_validate(request_data())
+    initial = run(service.canonicalize(request))
+    assert not initial.replayed
+    assert (validator.calls, evidence.metadata_calls, evidence.conversation_calls) == (1, 1, 1)
+    evidence.unavailable = dependency
+    retry = run(service.canonicalize(request))
+    assert retry.replayed and retry.receipt == initial.receipt
+    assert (validator.calls, evidence.metadata_calls, evidence.conversation_calls) == (1, 1, 1)
+    assert (authorization.calls, repo.lookups, repo.commit_calls, repo.publications) == (2, 2, 1, 1)
+    assert run(repo.get_version(request.principal, request.conversation_id, 2)) is None
+    assert [event.name.split(".")[-1] for event in telemetry.events] == [
+        "requested",
+        "validated",
+        "committed",
+        "requested",
+        "idempotent_replay",
+    ]
+    assert telemetry.events[-1].attributes["authorization_policy_version"] == "owner-policy-v0.1"
+
+
+def test_authorization_revoked_before_replay_lookup():
+    service, repo, evidence, validator, authorization, telemetry = replay_setup()
+    request = CanonicalizationRequest.model_validate(request_data())
+    run(service.canonicalize(request))
+    authorization.allowed = False
+    evidence.unavailable = "metadata"
+    with pytest.raises(PortError) as exc:
+        run(service.canonicalize(request))
+    assert exc.value.error.code == "AUTHORIZATION_DENIED"
+    assert (repo.lookups, validator.calls, repo.commit_calls) == (1, 1, 1)
+    assert authorization.calls == 2
+    assert [event.name.split(".")[-1] for event in telemetry.events[-2:]] == [
+        "requested",
+        "rejected",
+    ]
+    assert telemetry.events[-1].attributes["canonical_ref"] is None
+
+
+def test_replay_conflict_without_evidence_resolution():
+    service, repo, evidence, validator, _, telemetry = replay_setup()
+    request = CanonicalizationRequest.model_validate(request_data())
+    run(service.canonicalize(request))
+    evidence.unavailable = "metadata"
+    data = request_data()
+    data["proposal"]["semantic_payload"]["goal"]["text"] = "A changed goal"
+    data["reviewed_payload"] = copy.deepcopy(data["proposal"]["semantic_payload"])
+    reject_raw(service, data, "IDEMPOTENCY_CONFLICT")
+    assert (repo.lookups, validator.calls, evidence.metadata_calls, repo.publications) == (
+        2,
+        1,
+        1,
+        1,
+    )
+    assert telemetry.events[-1].attributes["reason_code"] == "IDEMPOTENCY_CONFLICT"
+    assert telemetry.events[-1].attributes["canonical_ref"] is None
+
+
+def test_unknown_operation_executes_full_validation_and_checks_availability():
+    service, repo, evidence, validator, _, _ = replay_setup()
+    request = CanonicalizationRequest.model_validate(request_data())
+    assert (
+        run(
+            repo.lookup_operation(
+                request.principal,
+                request.conversation_id,
+                request.idempotency_key,
+                request_fingerprint(request),
+            )
+        )
+        is None
+    )
+    result = run(service.canonicalize(request))
+    assert result.receipt.version == 1 and not result.replayed
+    assert (validator.calls, evidence.metadata_calls, evidence.conversation_calls) == (1, 1, 1)
+    evidence.unavailable = "metadata"
+    reject_raw(
+        service,
+        {
+            **request_data(),
+            "idempotency_key": "new:key",
+            "operation_ref": "op:new",
+            "expected_current_version": 1,
+        },
+        "PERSISTENCE_UNAVAILABLE",
+    )
+    assert validator.calls == 2 and evidence.metadata_calls == 2
+    assert repo.publications == 1
+
+
+def test_lookup_preserves_owner_tenant_conversation_isolation():
+    service, repo, _, _, _, _ = replay_setup()
+    request = CanonicalizationRequest.model_validate(request_data())
+    receipt = run(service.canonicalize(request)).receipt
+    fingerprint = request_fingerprint(request)
+    for principal, conversation in [
+        (Principal(user_id="bob", tenant_id="tenant:1"), request.conversation_id),
+        (Principal(user_id="alice", tenant_id="tenant:other"), request.conversation_id),
+        (request.principal, "conversation:other"),
+    ]:
+        for supplied in (fingerprint, "different-fingerprint"):
+            assert (
+                run(
+                    repo.lookup_operation(
+                        principal, conversation, request.idempotency_key, supplied
+                    )
+                )
+                is None
+            )
+    result = run(
+        repo.lookup_operation(
+            request.principal, request.conversation_id, request.idempotency_key, fingerprint
+        )
+    )
+    assert result.replayed and result.receipt == receipt
+    with pytest.raises(PortError) as exc:
+        run(
+            repo.lookup_operation(
+                request.principal,
+                request.conversation_id,
+                request.idempotency_key,
+                "different-fingerprint",
+            )
+        )
+    assert exc.value.error.code == "IDEMPOTENCY_CONFLICT"
+
+
+@pytest.mark.parametrize("malformation", ["schema", "semantics", "extra_proposal", "hidden_field"])
+def test_malformed_replay_never_reaches_lookup(malformation):
+    service, repo, _, validator, _, _ = replay_setup()
+    request = CanonicalizationRequest.model_validate(request_data())
+    run(service.canonicalize(request))
+    data = request_data()
+    code = "INVALID_PROPOSAL"
+    if malformation == "schema":
+        data["version_attribution"]["schema_version"] = "unknown"
+        code = "UNSUPPORTED_SCHEMA_VERSION"
+    elif malformation == "semantics":
+        data["intent_semantics_version"] = "unknown"
+        code = "UNSUPPORTED_SEMANTICS_VERSION"
+    elif malformation == "extra_proposal":
+        data["proposal"]["receipt"] = {"canonical_ref": "forged"}
+    if malformation == "hidden_field":
+        # Normal model_dump drops this field, otherwise producing the committed fingerprint.
+        malformed = request.model_copy(update={"receipt": "forged"})
+        assert request_fingerprint(malformed) == request_fingerprint(request)
+        with pytest.raises(PortError) as exc:
+            run(service.canonicalize(malformed))
+        assert exc.value.error.code == code
+    else:
+        reject_raw(service, data, code)
+    assert (repo.lookups, validator.calls, repo.publications) == (1, 1, 1)
+
+
+def test_exact_replay_wins_over_stale_version_after_newer_commit():
+    service, repo, _, validator, _, _ = replay_setup()
+    original = CanonicalizationRequest.model_validate(request_data())
+    first = run(service.canonicalize(original))
+    revision = original.model_copy(
+        update={"idempotency_key": "key:2", "operation_ref": "op:2", "expected_current_version": 1}
+    )
+    assert run(service.canonicalize(revision)).receipt.version == 2
+    replay = run(service.canonicalize(original))
+    assert replay.replayed and replay.receipt == first.receipt
+    assert validator.calls == 2
+    reject_raw(
+        service,
+        {
+            **request_data(),
+            "idempotency_key": "key:3",
+            "operation_ref": "op:3",
+            "expected_current_version": 1,
+        },
+        "STALE_CANONICAL_VERSION",
+    )
+    assert repo.publications == 2
+
+
+def test_concurrent_lookup_misses_still_publish_once():
+    barrier = Barrier(2)
+
+    class RacingRepository(ReplayRepository):
+        async def lookup_operation(self, *args):
+            result = await super().lookup_operation(*args)
+            assert result is None
+            barrier.wait(timeout=5)
+            return result
+
+    service, repo, _, validator, _, _ = replay_setup(RacingRepository())
+    request = CanonicalizationRequest.model_validate(request_data())
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: run(service.canonicalize(request)), (1, 2)))
+    assert results[0].receipt == results[1].receipt
+    assert sorted(result.replayed for result in results) == [False, True]
+    assert (repo.lookups, validator.calls, repo.commit_calls, repo.publications) == (2, 2, 2, 1)
+    assert run(repo.get_version(request.principal, request.conversation_id, 2)) is None

@@ -3,7 +3,7 @@
 import hashlib
 import json
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from pib.agents.intent_formation.models import IntentProposal, Meaning, WorkingIntent
 from pib.core.canonicalization import (
@@ -86,6 +86,59 @@ def rejection(code: CanonicalizationCode, operation_ref: str) -> PortError:
     return PortError(ControlError(category=category, code=code, operation_ref=operation_ref))
 
 
+def revalidate_request(request: CanonicalizationRequest) -> CanonicalizationRequest:
+    """Local schema/version gate before fingerprint lookup; no evidence or semantic checks."""
+
+    def fail(code: CanonicalizationCode) -> None:
+        raise rejection(code, request.operation_ref)
+
+    def check_fields(value: object) -> None:
+        # model_copy can put undeclared fields in __dict__ that serialization
+        # silently drops. Reject them rather than fingerprinting a sanitized replay.
+        if isinstance(value, BaseModel):
+            if value.__dict__.keys() - type(value).model_fields.keys():
+                fail(CanonicalizationCode.INVALID_PROPOSAL)
+            for child in value.__dict__.values():
+                check_fields(child)
+        elif isinstance(value, dict):
+            for child in value.values():
+                check_fields(child)
+        elif isinstance(value, list | tuple):
+            for child in value:
+                check_fields(child)
+
+    # Read compatibility and Fidelity facts before schema validation so callers
+    # get the controlled, specific reason even for unvalidated nested objects.
+    try:
+        raw = request.model_dump(mode="json", warnings=False, serialize_as_any=True)
+    except (ValueError, TypeError):
+        raise rejection(CanonicalizationCode.INVALID_PROPOSAL, request.operation_ref) from None
+    check_fields(request)
+    if raw.get("intent_semantics_version") != INTENT_SEMANTICS_VERSION:
+        fail(CanonicalizationCode.UNSUPPORTED_SEMANTICS_VERSION)
+    versions = raw.get("version_attribution", {})
+    if not isinstance(versions, dict) or (
+        versions.get("schema_version") != "semantic-v0.1.2"
+        or versions.get("agent_contract_version") != "v0.1"
+        or versions.get("semantic_policy_version") != "v0.1"
+    ):
+        fail(CanonicalizationCode.UNSUPPORTED_SCHEMA_VERSION)
+    proposal = raw.get("proposal", {})
+    if isinstance(proposal, dict):
+        review = proposal.get("fidelity_review", {})
+        payload = proposal.get("semantic_payload", {})
+        if isinstance(review, dict) and isinstance(payload, dict):
+            if review.get("status") != "PASS":
+                fail(CanonicalizationCode.FIDELITY_REVIEW_NOT_PASS)
+            if review.get("reviewed_revision") != payload.get("revision"):
+                fail(CanonicalizationCode.FIDELITY_REVISION_MISMATCH)
+    try:
+        request = CanonicalizationRequest.model_validate_json(json.dumps(raw))
+    except ValidationError:
+        raise rejection(CanonicalizationCode.INVALID_PROPOSAL, request.operation_ref) from None
+    return request
+
+
 def request_fingerprint(request: CanonicalizationRequest) -> str:
     """v1: sorted-key UTF-8 JSON of the complete revalidated logical envelope.
 
@@ -124,34 +177,7 @@ class CanonicalizationValidator:
         def fail(code: CanonicalizationCode) -> None:
             raise rejection(code, request.operation_ref)
 
-        # Read compatibility and Fidelity facts before schema validation so callers
-        # get the controlled, specific reason even for unvalidated nested objects.
-        try:
-            raw = request.model_dump(mode="json", warnings=False)
-        except (ValueError, TypeError):
-            raise rejection(CanonicalizationCode.INVALID_PROPOSAL, request.operation_ref) from None
-        if raw.get("intent_semantics_version") != INTENT_SEMANTICS_VERSION:
-            fail(CanonicalizationCode.UNSUPPORTED_SEMANTICS_VERSION)
-        versions = raw.get("version_attribution", {})
-        if not isinstance(versions, dict) or (
-            versions.get("schema_version") != "semantic-v0.1.2"
-            or versions.get("agent_contract_version") != "v0.1"
-            or versions.get("semantic_policy_version") != "v0.1"
-        ):
-            fail(CanonicalizationCode.UNSUPPORTED_SCHEMA_VERSION)
-        proposal = raw.get("proposal", {})
-        if isinstance(proposal, dict):
-            review = proposal.get("fidelity_review", {})
-            payload = proposal.get("semantic_payload", {})
-            if isinstance(review, dict) and isinstance(payload, dict):
-                if review.get("status") != "PASS":
-                    fail(CanonicalizationCode.FIDELITY_REVIEW_NOT_PASS)
-                if review.get("reviewed_revision") != payload.get("revision"):
-                    fail(CanonicalizationCode.FIDELITY_REVISION_MISMATCH)
-        try:
-            request = CanonicalizationRequest.model_validate_json(json.dumps(raw))
-        except ValidationError:
-            fail(CanonicalizationCode.INVALID_PROPOSAL)
+        request = revalidate_request(request)
         if request.proposal.semantic_payload != request.reviewed_payload:
             fail(CanonicalizationCode.INVALID_PROPOSAL)
         if (
@@ -336,6 +362,14 @@ class CanonicalizationService:
             authorization_policy_version = decision.policy_version
             if not decision.allowed:
                 raise rejection(CanonicalizationCode.AUTHORIZATION_DENIED, request.operation_ref)
+            request = revalidate_request(request)
+            fingerprint = request_fingerprint(request)
+            replay = await self._repository.lookup_operation(
+                request.principal, request.conversation_id, request.idempotency_key, fingerprint
+            )
+            if replay is not None:
+                event("idempotent_replay", result=replay)
+                return replay
             request = await self._validator.validate(request)
             event("validated")
             proposal = request.proposal
@@ -360,7 +394,7 @@ class CanonicalizationService:
                     accepted=accepted,
                     expected_current_version=request.expected_current_version,
                     idempotency_key=request.idempotency_key,
-                    request_fingerprint=request_fingerprint(request),
+                    request_fingerprint=fingerprint,
                 )
             )
         except PortError as error:

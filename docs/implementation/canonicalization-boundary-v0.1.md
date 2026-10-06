@@ -101,10 +101,28 @@ generated canonical identity, timestamps, tracing, Runtime state and object
 identity. Integration must reuse the same operation reference and logical key
 after a lost acknowledgement.
 
-Replay/conflict lookup occurs before optimistic version comparison. Identical
-replays return the original receipt; changed requests fail `IDEMPOTENCY_CONFLICT`.
-Access and evidence validation still run on replay, so replay does not bypass
-revoked permissions or unavailable evidence.
+After trusted caller authorization, the service locally revalidates the closed
+request schema and supported versions, computes the unchanged `sha256-v1`
+fingerprint, and calls `CanonicalIntentRepository.lookup_operation(principal,
+conversation_id, idempotency_key, request_fingerprint)`. This narrow read returns
+`None` for no committed outcome, the original result with `replayed=True` for a
+match, or controlled `IDEMPOTENCY_CONFLICT` for a different fingerprint. Its scope
+is the authenticated tenant/user/conversation; it reveals no foreign outcomes.
+
+An authorized exact replay relies on the previously committed atomic acceptance
+result and does not require original evidence dependencies to remain available.
+It skips the full validator, evidence metadata resolution, conversation fetches
+and semantic authority checks. Authorization still runs on every attempt; revoked
+access fails `AUTHORIZATION_DENIED` before any receipt lookup or disclosure.
+Malformed or unsupported request envelopes fail the local structural/version gate
+before lookup. Structural revalidation uses the existing PII schema, including its
+local Fidelity shape/revision constraints; it does not perform semantic acceptance.
+
+For an unknown operation, full validation and normal atomic commit still execute.
+`commit_next` retains its own replay/conflict check before optimistic version
+comparison, closing concurrent lookup misses. Exact replay wins over a stale
+version expectation; a genuinely new stale operation still fails. Lookup neither
+reserves a key nor changes the atomic publication design.
 
 The in-memory repository stages history, fingerprint/outcome, and receipt privately
 under one process lock. One state-root replacement publishes all of them together.
@@ -117,6 +135,10 @@ Telemetry emits `intent.canonicalization.requested`, `validated`, `rejected`,
 `committed`, `idempotent_replay`, and `version_conflict`, with bounded reference,
 version, policy and reason metadata. Evidence bodies, prompt contents and hidden
 reasoning are not emitted.
+An early replay emits `requested` and `idempotent_replay`, with current authorization
+policy attribution, without `validated` or `committed`. A concurrent lookup miss
+may complete full validation before `commit_next` discovers replay; its `validated`
+event accurately records that work.
 
 ## Verification and limits
 

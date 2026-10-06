@@ -42,6 +42,23 @@ class CanonicalIntentRepository(Protocol):
     Read methods must enforce the same owner/tenant isolation.
     """
 
+    async def lookup_operation(
+        self,
+        principal: Principal,
+        conversation_id: Reference,
+        idempotency_key: Reference,
+        request_fingerprint: str,
+    ) -> CanonicalizationResult | None:
+        """Look up a committed acceptance in the authenticated caller's scope.
+
+        None means not found; a match returns the recorded receipt with replayed=True;
+        a different fingerprint raises PortError with IDEMPOTENCY_CONFLICT. Never
+        expose the conflicting receipt or another owner/tenant/conversation's record.
+        The service must authorize before lookup. This read cannot reserve a key;
+        commit_next must still atomically recheck replay/conflict and expected version.
+        """
+        ...
+
     async def commit_next(self, command: CanonicalCommit) -> CanonicalizationResult: ...
     async def current(
         self, principal: Principal, conversation_id: Reference
