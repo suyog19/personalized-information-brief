@@ -1,0 +1,422 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/suyog19/personalized-information-brief/evals/intent-formation/evaluation-v0.1/evaluation-result.schema.json",
+  "title": "Intent Formation EvaluationResult v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evaluation_run_id",
+    "scenario_id",
+    "partition",
+    "trial_index",
+    "agent_run_id",
+    "subject",
+    "grader",
+    "deterministic_checks",
+    "semantic_graders",
+    "hard_violation",
+    "hard_violation_codes",
+    "failure_classes",
+    "whole_intent_result",
+    "notes"
+  ],
+  "properties": {
+    "evaluation_run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scenario_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "partition": {
+      "enum": [
+        "DEVELOPMENT",
+        "VALIDATION",
+        "HOLDOUT"
+      ]
+    },
+    "trial_index": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "agent_run_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timestamp": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_definition_version",
+        "agent_prompt_version",
+        "model_provider",
+        "model",
+        "output_schema_version"
+      ],
+      "properties": {
+        "agent_definition_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_prompt_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_configuration": {
+          "type": "object"
+        },
+        "output_schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtime_configuration": {
+          "type": "object"
+        },
+        "tool_capability_versions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "grader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rubric_version",
+        "grader_prompt_version",
+        "provider",
+        "model",
+        "human_calibrated"
+      ],
+      "properties": {
+        "rubric_version": {
+          "const": "v0.1"
+        },
+        "grader_prompt_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "human_calibrated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "deterministic_checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/checkJudgment"
+      }
+    },
+    "semantic_graders": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/semanticJudgment"
+      }
+    },
+    "must_preserve_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "passed",
+        "failed",
+        "uncertain"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uncertain": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed_assertion_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "uncertain_assertion_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "hard_violation": {
+      "type": "boolean"
+    },
+    "hard_violation_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5",
+          "H6",
+          "H7",
+          "H8"
+        ]
+      }
+    },
+    "failure_classes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "MEANING_LOSS",
+          "UNSUPPORTED_INFERENCE",
+          "UNSUPPORTED_NARROWING",
+          "UNSUPPORTED_BROADENING",
+          "POLARITY_STRENGTH_CORRUPTION",
+          "CONTEXT_AUTHORITY_VIOLATION",
+          "MISSED_BLOCKING_AMBIGUITY",
+          "UNNECESSARY_CLARIFICATION",
+          "POOR_CLARIFICATION_TARGET",
+          "RECURRENCE_LIFECYCLE_ERROR",
+          "PROVENANCE_FAILURE",
+          "FIDELITY_REVIEW_MISS",
+          "STRUCTURED_OUTPUT_FAILURE",
+          "TOOL_CONTEXT_SELECTION_FAILURE",
+          "RUNTIME_CONTROL_FAILURE",
+          "CANONICALIZATION_BOUNDARY_FAILURE",
+          "OTHER_SPEC_REVIEW_REQUIRED"
+        ]
+      }
+    },
+    "whole_intent_result": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "REVIEW_REQUIRED"
+      ]
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_adjudication": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reviewer_id": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "REVIEW_REQUIRED"
+          ]
+        },
+        "agreement_with_model_grader": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "reference"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "SCENARIO",
+            "USER_INPUT",
+            "PRIOR_CONVERSATION",
+            "AUTHORIZED_CONTEXT",
+            "AGENT_OUTPUT",
+            "SEMANTIC_TRACE",
+            "FIDELITY_REVIEW",
+            "RUNTIME_TRACE"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "excerpt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "checkJudgment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterion",
+        "judgment",
+        "evidence",
+        "reason"
+      ],
+      "properties": {
+        "criterion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "judgment": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidenceRef"
+          }
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "semanticJudgment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterion",
+        "judgment",
+        "material",
+        "evidence",
+        "reason"
+      ],
+      "properties": {
+        "criterion": {
+          "enum": [
+            "MUST_PRESERVE_COVERAGE",
+            "FORBIDDEN_INFERENCE",
+            "AUTHORITY_CORRECTNESS",
+            "POLARITY_STRENGTH_CORRECTNESS",
+            "UNCERTAINTY_HANDLING",
+            "CLARIFICATION_DECISION_QUALITY",
+            "CLARIFICATION_TARGET_QUALITY",
+            "WHOLE_INTENT_FIDELITY",
+            "FIDELITY_REVIEW_EFFECTIVENESS",
+            "PROVENANCE_ADEQUACY"
+          ]
+        },
+        "judgment": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNCERTAIN",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "material": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidenceRef"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assertion_results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "assertion_ref",
+              "judgment",
+              "reason"
+            ],
+            "properties": {
+              "assertion_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "judgment": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNCERTAIN"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidenceRef"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

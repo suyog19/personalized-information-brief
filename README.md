@@ -38,3 +38,6 @@ These six documents are the initial architecture authority for implementation wo
 ## Evaluation
 
 - [Intent Formation Agent Evaluation Corpus v0.1](evals/intent-formation/corpus-v0.1/README.md)
+
+
+- [Intent Formation Evaluation Rubric v0.1](evals/intent-formation/evaluation-v0.1/rubric-v0.1.md)

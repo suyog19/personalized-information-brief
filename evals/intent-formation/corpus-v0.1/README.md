@@ -143,3 +143,13 @@ If HOLDOUT is repeatedly inspected, create a new untouched holdout before making
 - `scenarios-v0.1.jsonl` — machine-readable corpus.
 
 Future evaluator rubrics/results should live beside this corpus without editing the frozen scenario rows in place.
+
+
+## Evaluation contract
+
+This corpus is judged using:
+
+- [Intent Formation Evaluation Rubric v0.1](../evaluation-v0.1/rubric-v0.1.md)
+- [EvaluationResult JSON Schema v0.1](../evaluation-v0.1/evaluation-result.schema.json)
+
+Corpus expectations remain independent of implementation and grader success.
