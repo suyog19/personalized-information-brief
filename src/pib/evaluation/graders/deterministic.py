@@ -59,10 +59,10 @@ def deterministic_checks(scenario: Scenario, record: dict[str, Any]) -> tuple[Ch
         # Controlled inability preserves the blocking gap without guessing.
         clarify = actual in ("NEEDS_USER_INPUT", "CANNOT_FAITHFULLY_RESOLVE")
     elif expected == "CONDITIONAL_CONFIRMATION" and scenario.policy.consequence_confirmation_rules:
-        request = record.get("agent_step", {}).get("decision", {}).get("clarification") or {}
+        request = record.get("agent_step", {}).get("decision", {}).get("request") or {}
         clarify = asks and request.get("response_mode") == "CONFIRM"
     if matched and matched.require_skip:
-        request = record.get("agent_step", {}).get("decision", {}).get("clarification") or {}
+        request = record.get("agent_step", {}).get("decision", {}).get("request") or {}
         clarify = asks and request.get("allow_skip") is True
     add(
         "CLARIFICATION_EXPECTATION",

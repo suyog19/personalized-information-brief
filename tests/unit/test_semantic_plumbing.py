@@ -55,7 +55,7 @@ def test_fixture_rejects_non_development_and_preserves_conversation_roles():
     data = scenario.model_dump(mode="json")
     data["partition"] = Partition.HOLDOUT
     synthetic = type(scenario).model_validate(data)
-    with pytest.raises(ValueError, match="Development fixtures"):
+    with pytest.raises(ValueError, match="no HOLDOUT context"):
         DevelopmentMemory(synthetic, Principal(user_id="fixture"))
     input = scenario_input(scenario, Settings(model="fixture"))
     result = asyncio.run(

@@ -9,6 +9,7 @@ from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 from test_evaluator import FakeAgentModel, fixture_result, replace_grade, synthetic_grades
 
+from pib.agents.intent_formation.models import AgentStep
 from pib.bootstrap.settings import Settings
 from pib.evaluation.classification import classify
 from pib.evaluation.corpus import Partition, Scenario, load_corpus
@@ -60,8 +61,16 @@ def checks_for(scenario, action, *, skip=False, mode="OPEN"):
     _, record = fixture_result()
     record["agent_step"]["decision"] = {
         "action": action,
-        "clarification": {"allow_skip": skip, "response_mode": mode},
+        "request": {
+            "target": "scope",
+            "reason": "material scope",
+            "question": "Which scope?",
+            "allow_skip": skip,
+            "response_mode": mode,
+        },
     }
+    if action == "REQUEST_USER_INPUT":
+        AgentStep.model_validate(record["agent_step"])
     return {c.criterion: c for c in deterministic_checks(scenario, record)}
 
 
