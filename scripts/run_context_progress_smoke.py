@@ -90,9 +90,10 @@ class BudgetExceeded(ValueError):
 
 
 class CostGuard:
-    def __init__(self, inner, cap=BUDGET_USD):
+    def __init__(self, inner, cap=BUDGET_USD, max_calls=61):
         self.inner = inner
         self.cap = cap
+        self.max_calls = max_calls
         self.ledger = []
 
     async def generate(self, request, output_type):
@@ -104,7 +105,7 @@ class CostGuard:
         estimated_input = math.ceil(chars / 3) + 1024
         reservation = cost(estimated_input, request.max_output_tokens)
         if (
-            len(self.ledger) >= 61
+            len(self.ledger) >= self.max_calls
             or sum(c["accounted_estimated_usd"] for c in self.ledger) + reservation > self.cap
         ):
             raise BudgetExceeded(
