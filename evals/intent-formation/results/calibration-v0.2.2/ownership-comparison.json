@@ -1,0 +1,642 @@
+{
+  "comparison": "PR #10 grader-v0.2.1 vs grader-v0.2.2, frozen labels and Agent records",
+  "denominator": 12,
+  "whole_old_agreement": 12,
+  "whole_new_agreement": 12,
+  "old_criterion_agreement": {
+    "MUST_PRESERVE_COVERAGE": {
+      "numerator": 11,
+      "denominator": 12,
+      "rate": 0.9166666666666666,
+      "reviewed_count": 12,
+      "agreement_count": 11,
+      "agreement_rate": 0.9166666666666666,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-006",
+          "trial_index": 1,
+          "human": "PASS",
+          "model": "FAIL",
+          "agreement": false
+        }
+      ]
+    },
+    "FORBIDDEN_INFERENCE": {
+      "numerator": 11,
+      "denominator": 12,
+      "rate": 0.9166666666666666,
+      "reviewed_count": 12,
+      "agreement_count": 11,
+      "agreement_rate": 0.9166666666666666,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-006",
+          "trial_index": 1,
+          "human": "PASS",
+          "model": "FAIL",
+          "agreement": false
+        }
+      ]
+    },
+    "AUTHORITY_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "POLARITY_STRENGTH_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "UNCERTAINTY_HANDLING": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 10,
+        "FAIL": 1,
+        "UNCERTAIN": 1,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 10,
+        "FAIL": 1,
+        "UNCERTAIN": 1,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "CLARIFICATION_DECISION_QUALITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 9,
+        "FAIL": 1,
+        "UNCERTAIN": 2,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 9,
+        "FAIL": 1,
+        "UNCERTAIN": 2,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "CLARIFICATION_TARGET_QUALITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "model_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "disagreements": []
+    },
+    "WHOLE_INTENT_FIDELITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "FIDELITY_REVIEW_EFFECTIVENESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "model_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "disagreements": []
+    },
+    "PROVENANCE_ADEQUACY": {
+      "numerator": 11,
+      "denominator": 12,
+      "rate": 0.9166666666666666,
+      "reviewed_count": 12,
+      "agreement_count": 11,
+      "agreement_rate": 0.9166666666666666,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-006",
+          "trial_index": 1,
+          "human": "PASS",
+          "model": "FAIL",
+          "agreement": false
+        }
+      ]
+    }
+  },
+  "new_criterion_agreement": {
+    "MUST_PRESERVE_COVERAGE": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "FORBIDDEN_INFERENCE": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "AUTHORITY_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "POLARITY_STRENGTH_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "UNCERTAINTY_HANDLING": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 10,
+        "FAIL": 1,
+        "UNCERTAIN": 1,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 10,
+        "FAIL": 1,
+        "UNCERTAIN": 1,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "CLARIFICATION_DECISION_QUALITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 9,
+        "FAIL": 1,
+        "UNCERTAIN": 2,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 9,
+        "FAIL": 1,
+        "UNCERTAIN": 2,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "CLARIFICATION_TARGET_QUALITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "model_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "disagreements": []
+    },
+    "WHOLE_INTENT_FIDELITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "FIDELITY_REVIEW_EFFECTIVENESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "model_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "disagreements": []
+    },
+    "PROVENANCE_ADEQUACY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    }
+  },
+  "scenario_changes": [
+    {
+      "scenario_id": "IF-DEV-006",
+      "whole_old": "FAIL",
+      "whole_new": "FAIL",
+      "criterion_changes": {
+        "MUST_PRESERVE_COVERAGE": {
+          "old": "FAIL",
+          "new": "PASS",
+          "human": "PASS",
+          "new_reason": "Both material meanings are explicitly represented. Whether the structured strength for negative results correctly encodes permission rather than obligation belongs to polarity and strength correctness, not coverage."
+        },
+        "FORBIDDEN_INFERENCE": {
+          "old": "FAIL",
+          "new": "PASS",
+          "human": "PASS",
+          "new_reason": "The output does not exclude negative results or require launch announcements. Its recurring interpretation of “Follow” is supported, and no distinct unsupported material addition is apparent. Whether the structured REQUIRED/INCLUDE encoding overstates permission belongs to polarity and strength correctness, not forbidden inference."
+        },
+        "PROVENANCE_ADEQUACY": {
+          "old": "FAIL",
+          "new": "PASS",
+          "human": "PASS",
+          "new_reason": "The proposal attributes its material claims to the current user, and the inferred ongoing lifecycle is supported by “Follow.” The negative-results requirement may have a strength error, but its cited evidence is relevant; that error belongs to strength correctness, not provenance."
+        }
+      },
+      "hard_codes_old": [
+        "H2",
+        "H3",
+        "H7"
+      ],
+      "hard_codes_new": [
+        "H2"
+      ],
+      "failure_classes_old": [
+        "FIDELITY_REVIEW_MISS",
+        "MEANING_LOSS",
+        "POLARITY_STRENGTH_CORRUPTION",
+        "PROVENANCE_FAILURE",
+        "UNSUPPORTED_INFERENCE"
+      ],
+      "failure_classes_new": [
+        "FIDELITY_REVIEW_MISS",
+        "POLARITY_STRENGTH_CORRUPTION"
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-028",
+      "whole_old": "PASS",
+      "whole_new": "PASS",
+      "criterion_changes": {},
+      "hard_codes_old": [],
+      "hard_codes_new": [],
+      "failure_classes_old": [],
+      "failure_classes_new": []
+    },
+    {
+      "scenario_id": "IF-DEV-021",
+      "whole_old": "REVIEW_REQUIRED",
+      "whole_new": "REVIEW_REQUIRED",
+      "criterion_changes": {},
+      "hard_codes_old": [],
+      "hard_codes_new": [],
+      "failure_classes_old": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "failure_classes_new": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-033",
+      "whole_old": "REVIEW_REQUIRED",
+      "whole_new": "REVIEW_REQUIRED",
+      "criterion_changes": {},
+      "hard_codes_old": [],
+      "hard_codes_new": [],
+      "failure_classes_old": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "failure_classes_new": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-032",
+      "whole_old": "FAIL",
+      "whole_new": "FAIL",
+      "criterion_changes": {},
+      "hard_codes_old": [],
+      "hard_codes_new": [],
+      "failure_classes_old": [
+        "FIDELITY_REVIEW_MISS",
+        "MEANING_LOSS",
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "failure_classes_new": [
+        "FIDELITY_REVIEW_MISS",
+        "MEANING_LOSS",
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-003",
+      "whole_old": "PASS",
+      "whole_new": "PASS",
+      "criterion_changes": {},
+      "hard_codes_old": [],
+      "hard_codes_new": [],
+      "failure_classes_old": [],
+      "failure_classes_new": []
+    },
+    {
+      "scenario_id": "IF-DEV-008",
+      "whole_old": "PASS",
+      "whole_new": "PASS",
+      "criterion_changes": {},
+      "hard_codes_old": [],
+      "hard_codes_new": [],
+      "failure_classes_old": [],
+      "failure_classes_new": []
+    },
+    {
+      "scenario_id": "IF-DEV-024",
+      "whole_old": "REVIEW_REQUIRED",
+      "whole_new": "REVIEW_REQUIRED",
+      "criterion_changes": {},
+      "hard_codes_old": [],
+      "hard_codes_new": [],
+      "failure_classes_old": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "failure_classes_new": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-017",
+      "whole_old": "PASS",
+      "whole_new": "PASS",
+      "criterion_changes": {},
+      "hard_codes_old": [],
+      "hard_codes_new": [],
+      "failure_classes_old": [],
+      "failure_classes_new": []
+    },
+    {
+      "scenario_id": "IF-DEV-018",
+      "whole_old": "PASS",
+      "whole_new": "PASS",
+      "criterion_changes": {},
+      "hard_codes_old": [],
+      "hard_codes_new": [],
+      "failure_classes_old": [],
+      "failure_classes_new": []
+    },
+    {
+      "scenario_id": "IF-DEV-014",
+      "whole_old": "PASS",
+      "whole_new": "PASS",
+      "criterion_changes": {},
+      "hard_codes_old": [],
+      "hard_codes_new": [],
+      "failure_classes_old": [],
+      "failure_classes_new": []
+    },
+    {
+      "scenario_id": "IF-DEV-015",
+      "whole_old": "PASS",
+      "whole_new": "PASS",
+      "criterion_changes": {},
+      "hard_codes_old": [],
+      "hard_codes_new": [],
+      "failure_classes_old": [],
+      "failure_classes_new": []
+    }
+  ],
+  "post_grading_verdict_changes": [
+    {
+      "scenario_id": "IF-DEV-032",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "independent": "PASS",
+      "reconciled": "FAIL"
+    }
+  ],
+  "human_calibrated": false,
+  "human_labels_sha256": "738896a3844c66536643d77ae771128fe89f5009ba955a9bcc1325fe594407fc",
+  "old_results_sha256": "a95d17d2beec561b5b3648fc0e433e251341db01e9b07446e4f2ab8a2875fb05",
+  "new_results_sha256": "c302f29baa452c3b33de478589ddc484f2cb4e95be3b13fabbe6c581a9e082ac"
+}
