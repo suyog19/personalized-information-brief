@@ -7,13 +7,13 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
-from test_evaluator import fixture_result, replace_grade, synthetic_grades
+from test_evaluator import FakeAgentModel, fixture_result, replace_grade, synthetic_grades
 
 from pib.bootstrap.settings import Settings
 from pib.evaluation.classification import classify
 from pib.evaluation.corpus import Partition, Scenario, load_corpus
 from pib.evaluation.graders.deterministic import deterministic_checks
-from pib.evaluation.harness import run, select_scenarios
+from pib.evaluation.harness import execute, run, select_scenarios
 from pib.evaluation.metrics import aggregate
 from pib.evaluation.models import Criterion
 from pib.evaluation.semantic_smoke import scenario_input
@@ -211,6 +211,9 @@ def test_partition_selection_blocks_holdout_before_open_and_validation_subsets()
         select_scenarios(missing, ["synthetic"], Partition.VALIDATION)
     selected = select_scenarios(Settings(corpus_path=CORPUS), None, Partition.VALIDATION)
     assert len(selected) == 12 and all(s.partition == Partition.VALIDATION for s in selected)
+    record = asyncio.run(execute(selected[0], Settings(model="fixture"), FakeAgentModel()))
+    assert record["scenario"]["partition"] == "VALIDATION"
+    assert len(record["model_calls"]) == 2
     with pytest.raises(ValueError, match="three trials"):
         asyncio.run(
             run(
