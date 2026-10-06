@@ -15,7 +15,12 @@ def fraction(numerator: int, denominator: int) -> dict[str, int | float | None]:
     }
 
 
-def aggregate(results: list[EvaluationResult], scenarios: dict[str, Scenario]) -> dict[str, Any]:
+def aggregate(
+    results: list[EvaluationResult],
+    scenarios: dict[str, Scenario],
+    *,
+    expected_trials: int | None = None,
+) -> dict[str, Any]:
     def metrics(rows: list[EvaluationResult]) -> dict[str, Any]:
         n = len(rows)
 
@@ -28,23 +33,64 @@ def aggregate(results: list[EvaluationResult], scenarios: dict[str, Scenario]) -
                 "not_applicable": len(judgments) - len(eligible),
             }
 
-        none = [r for r in rows if scenarios[r.scenario_id].expected_clarification == "NONE"]
-        required = [
-            r for r in rows if scenarios[r.scenario_id].expected_clarification == "REQUIRED"
-        ]
+        def expectations(result: EvaluationResult) -> set[str]:
+            scenario = scenarios[result.scenario_id]
+            return {o.clarification for o in scenario.acceptable_outcomes} or {
+                scenario.expected_clarification or "NONE"
+            }
+
+        none = [r for r in rows if expectations(r) == {"NONE"}]
+        required = [r for r in rows if expectations(r) == {"REQUIRED"}]
         summaries = [r.must_preserve_summary for r in rows]
         grouped: dict[str, list[EvaluationResult]] = defaultdict(list)
         for r in rows:
             grouped[r.scenario_id].append(r)
+        complete = {
+            key: rs
+            for key, rs in grouped.items()
+            if expected_trials is None
+            or (
+                len(rs) == expected_trials
+                and {r.trial_index for r in rs} == set(range(1, expected_trials + 1))
+            )
+        }
+        patterns = {
+            key: [r.whole_intent_result for r in sorted(rs, key=lambda r: r.trial_index)]
+            for key, rs in sorted(grouped.items())
+        }
         return {
             "count": n,
             "whole_intent_pass_rate": fraction(
                 sum(r.whole_intent_result == "PASS" for r in rows), n
             ),
             "whole_intent_consistent_pass_rate": fraction(
-                sum(all(r.whole_intent_result == "PASS" for r in rs) for rs in grouped.values()),
+                sum(all(r.whole_intent_result == "PASS" for r in rs) for rs in complete.values()),
                 len(grouped),
             ),
+            "expected_trials": expected_trials,
+            "incomplete_scenarios": sorted(set(grouped) - set(complete)),
+            "scenario_trial_results": patterns,
+            "consistent_pass_scenarios": sorted(
+                k for k, rs in complete.items() if all(r.whole_intent_result == "PASS" for r in rs)
+            ),
+            "consistent_fail_scenarios": sorted(
+                k for k, rs in complete.items() if all(r.whole_intent_result == "FAIL" for r in rs)
+            ),
+            "inconsistent_scenarios": sorted(
+                k for k, rs in complete.items() if len({r.whole_intent_result for r in rs}) > 1
+            ),
+            "any_pass_rate": fraction(
+                sum(any(r.whole_intent_result == "PASS" for r in rs) for rs in grouped.values()),
+                len(grouped),
+            ),
+            "trial_pass_rates": {
+                str(i): fraction(
+                    sum(r.whole_intent_result == "PASS" for r in rows if r.trial_index == i),
+                    sum(r.trial_index == i for r in rows),
+                )
+                for i in sorted({r.trial_index for r in rows})
+            },
+            "criterion_rates": {c.value: criterion_rate(c) for c in Criterion},
             "hard_semantic_violation_rate": fraction(sum(r.hard_violation for r in rows), n),
             "hard_violation_codes": dict(
                 sorted(Counter(c for r in rows for c in r.hard_violation_codes).items())

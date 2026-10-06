@@ -52,8 +52,8 @@ def metadata(settings: Settings) -> dict[str, Any]:
 
 
 def scenario_input(scenario: Scenario, settings: Settings) -> IntentFormationInput:
-    if scenario.partition != Partition.DEVELOPMENT:
-        raise ValueError("Development scenarios only")
+    if scenario.partition not in (Partition.DEVELOPMENT, Partition.VALIDATION):
+        raise ValueError("Development/Validation scenarios only; no HOLDOUT execution")
     if settings.model is None:
         raise ValueError("PIB_MODEL must be configured")
     return IntentFormationInput(
@@ -69,7 +69,9 @@ def scenario_input(scenario: Scenario, settings: Settings) -> IntentFormationInp
         authorized_context_refs=tuple(
             f"context:{i}" for i in range(1, len(scenario.authorized_context) + 1)
         ),
-        policy=FormationPolicy(),
+        policy=FormationPolicy(
+            consequence_confirmation_rules=scenario.policy.consequence_confirmation_rules
+        ),
         versions=VersionEnvelope(
             agent_definition=AGENT_VERSION,
             agent_contract="v0.1",

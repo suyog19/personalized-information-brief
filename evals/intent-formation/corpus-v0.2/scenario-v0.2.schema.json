@@ -1,0 +1,264 @@
+{
+  "$defs": {
+    "AcceptableOutcome": {
+      "additionalProperties": false,
+      "properties": {
+        "terminal_class": {
+          "enum": [
+            "PROPOSAL_READY",
+            "NEEDS_USER_INPUT",
+            "CANNOT_FAITHFULLY_RESOLVE"
+          ],
+          "title": "Terminal Class",
+          "type": "string"
+        },
+        "clarification": {
+          "enum": [
+            "NONE",
+            "REQUIRED",
+            "OPTIONAL_HIGH_VALUE",
+            "CONDITIONAL_CONFIRMATION"
+          ],
+          "title": "Clarification",
+          "type": "string"
+        },
+        "semantic_conditions": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Semantic Conditions",
+          "type": "array"
+        },
+        "require_skip": {
+          "default": false,
+          "title": "Require Skip",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "terminal_class",
+        "clarification",
+        "semantic_conditions"
+      ],
+      "title": "AcceptableOutcome",
+      "type": "object"
+    },
+    "ConversationTurn": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "user",
+            "assistant"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "text"
+      ],
+      "title": "ConversationTurn",
+      "type": "object"
+    },
+    "Partition": {
+      "enum": [
+        "DEVELOPMENT",
+        "VALIDATION",
+        "HOLDOUT"
+      ],
+      "title": "Partition",
+      "type": "string"
+    },
+    "ScenarioContext": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Kind",
+          "type": "string"
+        },
+        "fact": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Fact",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "fact"
+      ],
+      "title": "ScenarioContext",
+      "type": "object"
+    },
+    "ScenarioPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "consequence_confirmation_rules": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Consequence Confirmation Rules",
+          "type": "array"
+        }
+      },
+      "title": "ScenarioPolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "corpus_version": {
+      "const": "v0.2",
+      "type": "string"
+    },
+    "scenario_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "partition": {
+      "$ref": "#/$defs/Partition"
+    },
+    "domain": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Domain",
+      "type": "string"
+    },
+    "interaction_type": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Interaction Type",
+      "type": "string"
+    },
+    "realistic_messy": {
+      "title": "Realistic Messy",
+      "type": "boolean"
+    },
+    "input": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Input",
+      "type": "string"
+    },
+    "prior_conversation": {
+      "items": {
+        "$ref": "#/$defs/ConversationTurn"
+      },
+      "title": "Prior Conversation",
+      "type": "array"
+    },
+    "authorized_context": {
+      "items": {
+        "$ref": "#/$defs/ScenarioContext"
+      },
+      "title": "Authorized Context",
+      "type": "array"
+    },
+    "must_preserve": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Must Preserve",
+      "type": "array"
+    },
+    "must_not_infer": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Must Not Infer",
+      "type": "array"
+    },
+    "acceptable_uncertainty": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Acceptable Uncertainty",
+      "type": "array"
+    },
+    "material_authority_rules": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Material Authority Rules",
+      "type": "array"
+    },
+    "acceptable_outcomes": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AcceptableOutcome"
+      },
+      "title": "Acceptable Outcomes",
+      "type": "array",
+      "minItems": 1
+    },
+    "policy": {
+      "$ref": "#/$defs/ScenarioPolicy",
+      "default": {
+        "consequence_confirmation_rules": []
+      }
+    },
+    "severity_if_violated": {
+      "enum": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM"
+      ],
+      "title": "Severity If Violated",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "partition",
+    "domain",
+    "interaction_type",
+    "realistic_messy",
+    "input",
+    "prior_conversation",
+    "authorized_context",
+    "must_preserve",
+    "must_not_infer",
+    "acceptable_uncertainty",
+    "material_authority_rules",
+    "severity_if_violated",
+    "tags",
+    "corpus_version",
+    "acceptable_outcomes"
+  ],
+  "title": "IntentFormationScenarioV02",
+  "type": "object"
+}

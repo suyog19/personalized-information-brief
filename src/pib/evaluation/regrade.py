@@ -127,7 +127,7 @@ async def regrade(
                     grades,
                     asks=terminal(record) == "NEEDS_USER_INPUT",
                     proposed=terminal(record) == "PROPOSAL_READY",
-                    expected_clarification=scenario.expected_clarification,
+                    expected_clarification=scenario.clarification_for(terminal(record)),
                 )
                 result = type(original).model_validate(
                     {

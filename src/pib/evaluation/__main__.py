@@ -27,7 +27,10 @@ def main() -> None:
     grader_acceptance.add_argument("--model", default=settings.model)
     grader_acceptance.add_argument("--output", type=type(settings.corpus_path), required=True)
     baseline = subcommands.add_parser("run", help="complete real-model Development evaluator")
-    baseline.add_argument("--partition", choices=["development"], default="development")
+    baseline.add_argument(
+        "--partition", choices=["development", "validation"], default="development"
+    )
+    baseline.add_argument("--corpus", type=type(settings.corpus_path), default=settings.corpus_path)
     baseline.add_argument("--scenario", action="append")
     baseline.add_argument("--trials", type=int, default=1)
     baseline.add_argument("--agent-model", default=settings.model)
@@ -84,6 +87,7 @@ def main() -> None:
                     **settings.model_dump(),
                     "model": args.agent_model,
                     "model_provider": args.agent_provider,
+                    "corpus_path": args.corpus,
                 }
             )
             grader_settings = Settings.model_validate(
@@ -101,6 +105,7 @@ def main() -> None:
                     ids=args.scenario,
                     trials=args.trials,
                     concurrency=args.grader_concurrency,
+                    partition=Partition(args.partition.upper()),
                 )
             )
             return

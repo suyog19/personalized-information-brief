@@ -77,15 +77,22 @@ def write_json(path: Path, value: Any) -> None:
         target.write(data)
 
 
-def select_scenarios(settings: Settings, ids: list[str] | None) -> tuple[Scenario, ...]:
-    scenarios = load_corpus(settings.corpus_path, Partition.DEVELOPMENT)
+def select_scenarios(
+    settings: Settings, ids: list[str] | None, partition: Partition = Partition.DEVELOPMENT
+) -> tuple[Scenario, ...]:
+    if partition not in (Partition.DEVELOPMENT, Partition.VALIDATION):
+        raise ValueError("no HOLDOUT execution")
+    if partition == Partition.VALIDATION and ids is not None:
+        raise ValueError("Validation requires the complete frozen partition")
+    scenarios = load_corpus(settings.corpus_path, partition)
     by_id = {s.scenario_id: s for s in scenarios}
     if ids is not None:
         if not ids or len(ids) != len(set(ids)) or any(i not in by_id for i in ids):
             raise ValueError("select distinct Development scenario IDs")
         scenarios = tuple(by_id[i] for i in sorted(ids))
-    if any(not re.fullmatch(r"IF-DEV-\d{3}", s.scenario_id) for s in scenarios):
-        raise ValueError("unsafe/non-Development scenario identifier")
+    prefix = "DEV" if partition == Partition.DEVELOPMENT else "VAL"
+    if any(not re.fullmatch(rf"IF-{prefix}-\d{{3}}", s.scenario_id) for s in scenarios):
+        raise ValueError("unsafe/wrong-partition scenario identifier")
     return scenarios
 
 
@@ -186,12 +193,12 @@ async def measure(
         grades,
         asks=terminal(record) == "NEEDS_USER_INPUT",
         proposed=terminal(record) == "PROPOSAL_READY",
-        expected_clarification=scenario.expected_clarification,
+        expected_clarification=scenario.clarification_for(terminal(record)),
     )
     result = EvaluationResult(
         evaluation_run_id=run_id,
         scenario_id=scenario.scenario_id,
-        partition=Partition.DEVELOPMENT,
+        partition=scenario.partition,
         trial_index=trial,
         agent_run_id=record["trusted_input"]["agent_run_id"],
         timestamp=datetime.now(UTC).isoformat(),
@@ -223,7 +230,12 @@ async def measure(
         hard_violation_codes=hard,
         failure_classes=failures,
         whole_intent_result=outcome,
-        notes=tuple(notes) + bases + ("Uncalibrated model judgments; human review pending",),
+        notes=tuple(notes)
+        + bases
+        + (
+            "Generalization beyond accepted fixed 12-case calibration; "
+            "new judgments not human-validated",
+        ),
     )
     validate_result(result)
     record["grader_calls"] = calls
@@ -241,8 +253,11 @@ async def run(
     ids: list[str] | None = None,
     trials: int = 1,
     concurrency: int = 4,
+    partition: Partition = Partition.DEVELOPMENT,
 ) -> None:
-    scenarios = select_scenarios(settings, ids)
+    scenarios = select_scenarios(settings, ids, partition)
+    if partition == Partition.VALIDATION and trials != 3:
+        raise ValueError("Validation requires exactly three trials per scenario")
     if trials < 1 or concurrency not in range(1, 11):
         raise ValueError("positive trials and grader concurrency between 1 and 10 required")
     commit, dirty = git_state()
@@ -251,8 +266,13 @@ async def run(
     if output.exists():
         raise ValueError("output must be new; overwrite/resume is deliberately unsupported")
     rubric = rubric_text()
+    if any(s.corpus_version == "v0.2" for s in scenarios):
+        rubric += "\n" + Path(
+            "evals/intent-formation/corpus-v0.2/outcome-guidance-v0.2.md"
+        ).read_text(encoding="utf-8")
     schema = SCHEMA_PATH.read_bytes()
-    run_id = f"development-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}-{uuid4().hex[:8]}"
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    run_id = f"{partition.value.lower()}-{stamp}-{uuid4().hex[:8]}"
     started = time.monotonic()
     records: list[dict[str, Any]] = []
     results: list[EvaluationResult] = []
@@ -268,7 +288,9 @@ async def run(
                 "evaluation_run_id": run_id,
                 "implementation_sha": commit,
                 "worktree_dirty": False,
-                "partition": "DEVELOPMENT",
+                "partition": partition,
+                "corpus_support_version": "v0.2",
+                "calibration_scope": "Human-accepted grader-v0.2.2 on calibration-v0.1-r2 only",
                 "scenario_ids": [s.scenario_id for s in scenarios],
                 "trials": trials,
                 "agent_configuration": settings.model_dump(mode="json"),
@@ -281,7 +303,7 @@ async def run(
                 "corpus_sha256": hashlib.sha256(settings.corpus_path.read_bytes()).hexdigest(),
                 "estimated_agent_calls": {
                     "typical": len(scenarios) * trials * 2,
-                    "ceiling": len(scenarios) * trials * 8,
+                    "ceiling": len(scenarios) * trials * min(8, settings.limits.max_model_calls),
                 },
                 "estimated_grader_calls": len(scenarios) * trials * len(Criterion),
                 "human_calibrated": False,
@@ -332,7 +354,7 @@ async def run(
                         ),
                         flush=True,
                     )
-        report = aggregate(results, {s.scenario_id: s for s in scenarios})
+        report = aggregate(results, {s.scenario_id: s for s in scenarios}, expected_trials=trials)
         report["usage"] = usage_totals(records)
         report["fidelity_review_catch_rate"] = report["usage"]["fidelity_review_catch_rate"]
         report["wall_time_ms"] = round((time.monotonic() - started) * 1000)
