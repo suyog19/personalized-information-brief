@@ -1,7 +1,9 @@
 # Canonical Intent Semantic Contract v0.1
 
-**Status:** Initial shared contract; production prompt integration deferred  
-**Semantic version:** `v0.1`  
+**Status:** Initial shared contract; production prompt integration deferred
+
+**Semantic version:** `v0.1`
+
 **Governing documents:** [Core invariants](../architecture/core-invariants.md),
 [Intent Formation Agent contract](intent-formation-agent-v0.1.md)
 
