@@ -8,6 +8,10 @@
 **Companion contract:** `docs/contracts/intent-formation-agent-v0.1.md`  
 **Companion flow:** `docs/architecture/intent-formation-agent-flow-v0.1.md`
 
+Shared definitions for production, canonicalization and downstream consumption:
+[Canonical Intent Semantic Contract v0.1](../contracts/canonical-intent-semantics-v0.1.md).
+Production prompt integration is deferred; this link does not change current Agent behavior.
+
 ---
 
 ## 1. Purpose
