@@ -49,3 +49,28 @@ These six documents are the initial architecture authority for implementation wo
 - [First Implementation Build Plan v0.1](docs/implementation/first-build-plan-v0.1.md)
 
 Codex should follow the repository-level instructions in [AGENTS.md](AGENTS.md).
+
+## Python foundation
+
+Requires Python 3.11 or later. Create and activate a virtual environment, then:
+
+```text
+python -m pip install -e ".[dev]"
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy
+python -m pib.evaluation inspect-corpus --partition development
+python -m build
+```
+
+This foundation provides PII-owned Agent/Runtime/model/memory/persistence/identity/
+telemetry contracts, explicit composition and a validated corpus-inspection command.
+It does not yet execute a semantic Agent or a durable Runtime. Real-model semantic
+execution, graders and provider schema acceptance are the next implementation work.
+
+Set `PIB_MODEL` explicitly for the next model adapter; settings have no assumed
+production model. Optional bootstrap settings are `PIB_MODEL_PROVIDER` and
+`PIB_CORPUS_PATH`. Secrets remain outside printable settings.
+
+See [foundation decisions and limits](docs/implementation/foundation-v0.1.md).
