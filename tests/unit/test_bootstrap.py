@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from pib.bootstrap.composition import AgentDependencies, compose
 from pib.bootstrap.settings import Settings
-from pib.model.ports import ModelRequest, ModelResponse, ModelUsage
+from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 
 
 def test_settings_only_read_explicit_application_environment():

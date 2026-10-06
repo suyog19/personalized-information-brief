@@ -30,6 +30,17 @@ copied, and no architecture, corpus, rubric or result schema was weakened.
 
 ## Contract choices and their limits
 
+`WorkingIntent`, `Requirement`, `Meaning`, `Lifecycle` and related types are
+**v0.1 candidate semantic schemas expected to evolve based on real-model evaluation
+evidence**. Geography, temporal scope, delivery, source requirements and
+lifecycle/cadence fields are not a permanently frozen ontology. Freeze
+architectural boundaries early; let semantic schema detail evolve from broad
+real-model evidence.
+
+Identity, memory, model, observability and persistence data contracts live in
+their respective `models.py` modules; `ports.py` modules define protocol interfaces.
+Semantic/domain code imports PII-owned data models directly.
+
 Pydantic is the sole production dependency, already anticipated in the structure
 policy. It supplies local validation, JSON round trips and schema export instead
 of a custom schema system. It adds no service or operational infrastructure. The

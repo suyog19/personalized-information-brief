@@ -1,3 +1,9 @@
+"""v0.1 candidate semantic schemas, expected to evolve from real-model evaluation.
+
+Freeze architectural boundaries early; let semantic schema detail evolve from
+broad real-model evidence. Fields here are not a permanently frozen ontology.
+"""
+
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
@@ -12,8 +18,8 @@ from pib.core.types import (
     Text,
     VersionEnvelope,
 )
-from pib.identity.ports import Principal
-from pib.memory.ports import ContextRequest
+from pib.identity.models import Principal
+from pib.memory.models import ContextRequest
 
 
 class Authority(StrEnum):

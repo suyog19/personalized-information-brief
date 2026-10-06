@@ -18,6 +18,8 @@ def test_production_dependency_boundaries():
     for path in root.rglob("*.py"):
         area = path.relative_to(root).parts[0]
         for module in imported_modules(path):
+            if path.name == "models.py":
+                assert not module.endswith(".ports"), (path, module)
             if area != "evaluation":
                 assert not module.startswith("pib.evaluation"), (path, module)
             if area not in {"adapters", "bootstrap"}:

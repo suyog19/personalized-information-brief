@@ -13,7 +13,7 @@ from pib.core.types import (
     Text,
     VersionEnvelope,
 )
-from pib.identity.ports import Principal
+from pib.identity.models import Principal
 
 
 class RunStatus(StrEnum):
