@@ -1,0 +1,12 @@
+{
+  "evals/intent-formation/results/context-progress-v0.3-smoke/allowed-preferred-sentinel.json": "c9d983ba83ce5a8029b9c9613037497a734ade912ef1f72c1e27d3bbabe3c7ca",
+  "evals/intent-formation/results/context-progress-v0.3-smoke/blocking-applicability.json": "3c34da2a46bbcc525eb153397e1044e42e3353ab0074e7a437a293a88fae88a0",
+  "evals/intent-formation/results/context-progress-v0.3-smoke/empty-context-progress.json": "431e8ac2471b2c88ab6b946fdda8a61422445e3e795aabdb33d0c939a40eb4ad",
+  "evals/intent-formation/results/context-progress-v0.3-smoke/optional-legal-scope.json": "8cdff1a5ca9c8748fc9fcab5ba9f237c2c392411aed3cacfb52191f19152600a",
+  "evals/intent-formation/results/context-progress-v0.3-smoke/optional-shopping-budget.json": "be3077a07bc88cc3b04f3f8de477cabcabaa0361aa7667f21b50f8df300f5a6c",
+  "evals/intent-formation/results/context-progress-v0.3-smoke/preflight-plan.json": "e6e6aacf0eba130f621f820cbbb66526a62e26a1a602e882435dacecd6898f0b",
+  "evals/intent-formation/results/context-progress-v0.3-smoke/required-exclusive-sentinel.json": "4c3d07ddb4e27b28a99bcf2e19f389d1cd3b931ea7d61adfdf98650b994adc39",
+  "evals/intent-formation/results/context-progress-v0.3-smoke/seeded-fidelity-feedback.json": "a345a71957c4efd03afe7ef23b3c35972d4f3957b2888004997a4735862580c5",
+  "evals/intent-formation/results/context-progress-v0.3-smoke/summary.json": "33a49857bb3bfafd89bbc95bb2765214581b9039eff429e5ede4255d8dbbea16",
+  "evals/intent-formation/results/context-progress-v0.3-smoke/useful-context.json": "4951d8a8d9c2f7184cb37e81a7fa1a1e456c558f519241649519f381958b150a"
+}

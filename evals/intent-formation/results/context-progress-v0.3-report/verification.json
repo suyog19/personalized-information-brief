@@ -1,0 +1,34 @@
+{
+  "final_implementation_sha": "32ad9c36493646bcbfbe287cf14c3d40ddd65b21",
+  "unit_integration_tests": {
+    "passed": 285,
+    "failed": 0
+  },
+  "ruff_lint": "PASS",
+  "ruff_format": "PASS",
+  "mypy": "PASS",
+  "sdist_wheel": "PASS",
+  "semantic_contract_integrity": "PASS",
+  "prompt_integrity": "PASS",
+  "working_intent_and_provider_response_schemas": "UNCHANGED",
+  "shared_contract_version": "v0.1",
+  "fragment_sha256": "18e316990ad5808db4d0614fecae0b2c8e166e7c0def9f4057c19d92effbf928",
+  "appended_shared_block_sha256": "0e63e3fed7d6123fd768fd42c3a403506c07f47c9e0986b667cb44c944928364",
+  "ci_measured_implementation": {
+    "python_versions": [
+      "3.11",
+      "3.14"
+    ],
+    "status": "PASS",
+    "url": "https://github.com/suyog19/personalized-information-brief/actions/runs/37492818723"
+  },
+  "ci_corrected_implementation": {
+    "python_versions": [
+      "3.11",
+      "3.14"
+    ],
+    "status": "PASS",
+    "url": "https://github.com/suyog19/personalized-information-brief/actions/runs/37493411166"
+  },
+  "ci_evidence_head": "See current PR #13 checks/body; evidence SHA cannot self-embed"
+}
