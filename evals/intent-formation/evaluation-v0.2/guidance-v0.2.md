@@ -1,4 +1,4 @@
-# Evaluation guidance v0.2
+# Evaluation guidance v0.2 (ownership revision v0.2.2)
 
 This versioned addendum refines rubric-v0.1. The frozen rubric, corpus, result
 schema and historical evidence remain unchanged. Core invariants and the Agent
@@ -6,7 +6,7 @@ contract take precedence. This changes evaluator expectations, not Agent ownersh
 The model instructions exclude the frozen rubric case example and the separate
 corpus-disposition document. Scenario identifiers are removed from model evidence.
 Result schema v0.1 remains structurally sufficient; rubric_version=v0.1 identifies
-its base, grader-v0.2.1 and the combined rubric hash identify this addendum.
+its base, grader-v0.2.2 and the combined rubric hash identify this addendum.
 
 ## Uncertainty and clarification
 
@@ -52,6 +52,52 @@ residual ambiguity may block responsible scope, be material but optional, or be
 safe to preserve explicitly for downstream resolution. A bounded local-area
 question can be defensible; a proposal preserving city and unresolved proximity
 can also be defensible. Neither path is universally required without more evidence.
+
+## Criterion ownership (v0.2.2)
+
+A semantic defect may affect higher-level judgments without belonging to every
+primitive dimension. Each isolated grader still judges only its own criterion.
+
+- MUST_PRESERVE_COVERAGE asks whether material user meaning is represented. An
+  explicit faithful description can satisfy coverage despite a conflicting enum.
+  Fail for actual omission, loss, reversal, or absent representation; do not use
+  coverage as a second strength/polarity grader.
+- FORBIDDEN_INFERENCE asks whether distinct unsupported meaning was added: an
+  entity, geography, timeframe, cadence, lifecycle, personal fact, or independent
+  constraint. A pure strength distortion of an already supported concept does
+  not itself establish another unsupported addition. An independently introduced
+  exclusive scope can fail inference; distortion of an existing inclusion's
+  exclusivity belongs primarily to strength.
+- PROVENANCE_ADEQUACY asks whether claims have appropriate supporting evidence,
+  attribution, and authority. Missing, unrelated, fabricated or wrongly attributed
+  support can fail. Correctly cited evidence that is misinterpreted only in
+  strength is a strength error, not material provenance loss.
+- POLARITY_STRENGTH_CORRECTNESS owns permission/requirement, preference/requirement,
+  inclusion/exclusion, inclusion/exclusivity and conditional distortions.
+- WHOLE_INTENT_FIDELITY includes structured semantics, so material strength
+  corruption still fails whole fidelity. When it is the only defect, the whole
+  grader provides evidence and reason with no extra primitive finding. Its FAIL
+  is retained without adding MEANING_LOSS or OTHER_SPEC_REVIEW_REQUIRED merely
+  because this end-to-end judgment has no primitive finding of its own.
+- FIDELITY_REVIEW_EFFECTIVENESS can still fail when the exact reviewed candidate
+  contains the established material strength defect and a clean review misses it.
+
+For a supported permitted category preserved explicitly in meaning text but
+incorrectly encoded as mandatory, with correct user provenance and no distinct
+additions, coverage, inference, authority and provenance can pass while strength
+and whole fidelity fail. A missed review can also fail. H2 and
+POLARITY_STRENGTH_CORRUPTION identify the primitive defect; FIDELITY_REVIEW_MISS
+identifies the review consequence. Do not manufacture H3/H7 from that same error.
+
+Deterministic validation rejects a primitive coverage/inference/provenance FAIL
+whose entire observed basis cites only strength/polarity leaf fields. This is a
+limited ownership guard, not a semantic rediscovery algorithm: broader parent
+references still require the isolated grader to establish its own distinct defect.
+Invalid grading becomes UNCERTAIN, never an automatic PASS. Classification derives
+hard codes from findings, not from a higher-level FAIL alone. Independently
+supported H3/H7 findings remain valid even when H2 also exists; no blanket code
+suppression or scenario/keyword routing is introduced. Raw grading evidence and
+post-grading review/fidelity consequences remain separately preserved.
 
 ## Structured meaning and review consistency
 

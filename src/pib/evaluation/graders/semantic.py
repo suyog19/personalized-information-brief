@@ -16,7 +16,7 @@ from pib.evaluation.models import (
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 
-PROMPT_VERSION = "grader-v0.2.1"
+PROMPT_VERSION = "grader-v0.2.2"
 GRADER_SCHEMA_VERSION = "grader-response-v0.2"
 
 # Restrict semantic bases to dimensions qualified to judge them.
@@ -113,6 +113,19 @@ def validate_grading(
             raise ValueError("failed assertion requires observable evidence")
     elif judgment.assertion_results:
         raise ValueError("assertion references belong to assertion graders")
+    if judgment.judgment == "FAIL" and criterion in (
+        Criterion.MUST_PRESERVE_COVERAGE,
+        Criterion.FORBIDDEN_INFERENCE,
+        Criterion.PROVENANCE_ADEQUACY,
+    ):
+        observed = [r for r in refs if r.source in ("AGENT_OUTPUT", "FIDELITY_REVIEW")]
+        # A leaf enum alone cannot establish omission, an independent addition,
+        # or missing/wrong provenance. Parent evidence still requires semantic
+        # judgment; never inspect reason keywords or infer a replacement PASS.
+        if observed and all(
+            r.reference.rsplit("/", 1)[-1] in ("strength", "polarity") for r in observed
+        ):
+            raise ValueError("primitive finding cites only another criterion's strength/polarity")
     if criterion in (
         Criterion.AUTHORITY_CORRECTNESS,
         Criterion.WHOLE_INTENT_FIDELITY,

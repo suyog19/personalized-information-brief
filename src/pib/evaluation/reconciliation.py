@@ -128,7 +128,11 @@ def reconcile(
                                 "reason": whole_reason,
                             }
                         ),
-                        findings=(
+                        # H2 already owns pure strength/polarity corruption.
+                        # Whole fidelity is its consequence, not new meaning loss.
+                        findings=()
+                        if hard_code == "H2"
+                        else (
                             GraderFinding(
                                 kind="MEANING_LOSS",
                                 evidence=evidence,

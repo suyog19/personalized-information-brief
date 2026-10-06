@@ -68,7 +68,9 @@ def classify(
     for grade in grades:
         judgment = grade.judgment
         if judgment.judgment == "FAIL" and judgment.material:
-            if not grade.findings:
+            # End-to-end fidelity may fail from an owned primitive defect without
+            # inventing a second primitive finding or a specification problem.
+            if not grade.findings and judgment.criterion != Criterion.WHOLE_INTENT_FIDELITY:
                 failures.add(FailureClass.OTHER_SPEC_REVIEW_REQUIRED)
             for finding in grade.findings:
                 code, failure = FINDING_RULES[finding.kind]
