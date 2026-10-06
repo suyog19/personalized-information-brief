@@ -2,10 +2,14 @@ name: Foundation checks
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: runtime-checks-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   checks:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.11", "3.14"]
     steps:
@@ -23,6 +27,7 @@ jobs:
   durable-runtime:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.11", "3.14"]
     env:

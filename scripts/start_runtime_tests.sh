@@ -10,11 +10,12 @@ done
 docker exec pib-runtime-postgres createdb -U postgres pib_runtime_tests
 mkdir -p /tmp/pib-dapr
 for binary in daprd placement scheduler; do
-  url="https://github.com/dapr/dapr/releases/download/v1.18.4/${binary}_linux_amd64.tar.gz"
-  curl --fail --location --retry 3 "$url" -o "/tmp/pib-dapr/${binary}.tar.gz"
-  curl --fail --location --retry 3 "$url.sha256" -o "/tmp/pib-dapr/${binary}.tar.gz.sha256"
-  (cd /tmp/pib-dapr && sha256sum --check "${binary}.tar.gz.sha256")
-  tar -xzf "/tmp/pib-dapr/${binary}.tar.gz" -C /tmp/pib-dapr
+  archive="${binary}_linux_amd64.tar.gz"
+  url="https://github.com/dapr/dapr/releases/download/v1.18.4/$archive"
+  curl --fail --location --retry 3 "$url" -o "/tmp/pib-dapr/$archive"
+  curl --fail --location --retry 3 "$url.sha256" -o "/tmp/pib-dapr/$archive.sha256"
+  (cd /tmp/pib-dapr && sha256sum --check "$archive.sha256")
+  tar -xzf "/tmp/pib-dapr/$archive" -C /tmp/pib-dapr
 done
 nohup /tmp/pib-dapr/placement --port 50006 >/tmp/pib-dapr/placement.log 2>&1 &
 nohup /tmp/pib-dapr/scheduler --port 50007 \

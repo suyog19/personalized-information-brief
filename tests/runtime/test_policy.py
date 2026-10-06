@@ -14,16 +14,18 @@ from pib.runtime.policy import compatible, fingerprint, retryable
 
 @pytest.mark.parametrize(
     "category,code",
-    product(
-        ErrorCategory,
-        [
-            "provider_http_429",
-            "provider_http_503",
-            "provider_connection",
-            "provider_timeout",
-            "STALE_REVISION",
-            "IDEMPOTENCY_CONFLICT",
-        ],
+    tuple(
+        product(
+            ErrorCategory,
+            [
+                "provider_http_429",
+                "provider_http_503",
+                "provider_connection",
+                "provider_timeout",
+                "STALE_REVISION",
+                "IDEMPOTENCY_CONFLICT",
+            ],
+        )
     ),
 )
 def test_only_known_transient_outcomes_retry(category, code):

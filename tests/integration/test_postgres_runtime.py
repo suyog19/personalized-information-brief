@@ -491,7 +491,10 @@ def test_operation_replay_and_budget_survive_repository_restart(database, princi
         )
         await repository.finish_operation(principal, succeeded, {"input_tokens": 10})
         repository = PostgresRuntimeRepository(Database(DSN), versions())
-        assert await repository.begin_operation(principal, operation) == succeeded
+        replay = await repository.begin_operation(principal, operation)
+        assert replay.result == succeeded.result
+        assert replay.attempt_count == 1
+        assert replay.usage == {"input_tokens": 10}
         assert (
             await repository.get(principal, request.agent_run_id)
         ).snapshot.usage.model_calls == 1
