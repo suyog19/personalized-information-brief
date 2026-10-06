@@ -1,0 +1,133 @@
+{
+  "development": {
+    "usage": {
+      "agent": {
+        "calls": 67,
+        "responses": 67,
+        "input_tokens": 182314,
+        "input_tokens_reported_calls": 67,
+        "output_tokens": 22108,
+        "output_tokens_reported_calls": 67,
+        "latency_ms": 468172,
+        "latency_ms_reported_calls": 67,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "grader": {
+        "calls": 350,
+        "responses": 350,
+        "input_tokens": 4227760,
+        "input_tokens_reported_calls": 350,
+        "output_tokens": 112360,
+        "output_tokens_reported_calls": 350,
+        "latency_ms": 3079892,
+        "latency_ms_reported_calls": 350,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "fidelity_review_catch_rate": {
+        "numerator": 1,
+        "denominator": 3,
+        "rate": 0.3333333333333333
+      }
+    },
+    "wall_time_ms": 966321,
+    "estimated_usd": {
+      "agent": 0.585708,
+      "grader": 9.57912
+    }
+  },
+  "validation": {
+    "usage": {
+      "agent": {
+        "calls": 64,
+        "responses": 64,
+        "input_tokens": 175801,
+        "input_tokens_reported_calls": 64,
+        "output_tokens": 22807,
+        "output_tokens_reported_calls": 64,
+        "latency_ms": 445659,
+        "latency_ms_reported_calls": 64,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "grader": {
+        "calls": 360,
+        "responses": 360,
+        "input_tokens": 4339852,
+        "input_tokens_reported_calls": 360,
+        "output_tokens": 124125,
+        "output_tokens_reported_calls": 360,
+        "latency_ms": 2437673,
+        "latency_ms_reported_calls": 360,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "fidelity_review_catch_rate": {
+        "numerator": 1,
+        "denominator": 2,
+        "rate": 0.5
+      }
+    },
+    "wall_time_ms": 822084,
+    "estimated_usd": {
+      "agent": 0.579672,
+      "grader": 9.920954
+    }
+  },
+  "smoke": {
+    "usage": {
+      "agent": {
+        "calls": 19,
+        "responses": 19,
+        "input_tokens": 46551,
+        "input_tokens_reported_calls": 19,
+        "output_tokens": 4363,
+        "output_tokens_reported_calls": 19,
+        "latency_ms": 101348,
+        "latency_ms_reported_calls": 19,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "grader": {
+        "calls": 0,
+        "responses": 0,
+        "input_tokens": null,
+        "input_tokens_reported_calls": 0,
+        "output_tokens": null,
+        "output_tokens_reported_calls": 0,
+        "latency_ms": null,
+        "latency_ms_reported_calls": 0,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "fidelity_review_catch_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      }
+    },
+    "wall_time_ms": 102160,
+    "estimated_usd": {
+      "agent": 0.136732,
+      "grader": 0.0
+    }
+  },
+  "totals": {
+    "agent_calls": 150,
+    "agent_input_tokens": 404666,
+    "agent_output_tokens": 49278,
+    "grader_calls": 710,
+    "grader_input_tokens": 8567612,
+    "grader_output_tokens": 236485,
+    "wall_time_ms": 1890565
+  },
+  "estimated_total_usd": 20.802186,
+  "pricing_assumption": {
+    "input_usd_per_million": 2,
+    "output_usd_per_million": 10,
+    "basis": "Archived 2026-10-06 repository pricing evidence; uncached short-context standard-rate estimate; not billed cost",
+    "source": "evals/intent-formation/results/shared-semantics-model-comparison-v0.3/comparison.json"
+  },
+  "provider_reported_usd": null
+}

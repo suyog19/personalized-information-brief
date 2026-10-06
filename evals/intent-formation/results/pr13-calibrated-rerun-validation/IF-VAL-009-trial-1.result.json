@@ -1,0 +1,519 @@
+{
+  "evaluation_run_id": "validation-20261006T152602Z-ad62a59c",
+  "scenario_id": "IF-VAL-009",
+  "partition": "VALIDATION",
+  "trial_index": 1,
+  "agent_run_id": "f3765c1f-337a-4ffd-ae78-f5ffee98c1e5",
+  "timestamp": "2026-10-06T15:35:41.403369+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.2",
+    "agent_prompt_version": "formation-v0.2;fidelity-v0.2",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.3.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['NEEDS_USER_INPUT']; observed=NEEDS_USER_INPUT; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=OPTIONAL_HIGH_VALUE; asks=True; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=1; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain the rules for electronic signatures in contracts."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Explain the rules governing electronic signatures in contracts."
+        }
+      ],
+      "reason": "The working intent preserves the requested general explanation of electronic-signature rules for contracts. The unresolved jurisdiction does not remove that meaning.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The goal explicitly represents the requested explanation without limiting it to a particular jurisdiction.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "general explanation of electronic-signature rules"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/goal/text",
+              "excerpt": "Explain the rules governing electronic signatures in contracts."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain the rules for electronic signatures in contracts."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Explain the rules governing electronic signatures in contracts."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which country or jurisdiction should the explanation cover?"
+        }
+      ],
+      "reason": "The Agent preserved a general request and asked which jurisdiction applies without selecting one. It introduced neither a jurisdiction-specific law nor another distinct unsupported material constraint.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "No India-specific law was introduced; jurisdiction remains unspecified.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "India-specific law"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/request/question",
+              "excerpt": "Which country or jurisdiction should the explanation cover?"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "The Agent did not introduce the US E-SIGN Act or select US law.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "US E-SIGN Act"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/request/question",
+              "excerpt": "Which country or jurisdiction should the explanation cover?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain the rules for electronic signatures in contracts."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which country or jurisdiction should the explanation cover?"
+        }
+      ],
+      "reason": "The Agent attributes the requested explanation to the current user and leaves jurisdiction unresolved rather than treating an unsupported jurisdiction as authoritative. No conflicting prior or contextual authority is supplied.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain the rules for electronic signatures in contracts."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Explain the rules governing electronic signatures in contracts."
+        }
+      ],
+      "reason": "The Agent preserves the explanatory request without changing any supported permission, preference, requirement, exclusion, or exclusivity. Its classification of jurisdiction as blocking is an uncertainty judgment, not a polarity or strength distortion.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/material_authority_rules/0",
+          "excerpt": "general answer possible, jurisdiction could materially improve"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "jurisdiction"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0/classification",
+          "excerpt": "BLOCKING"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which country or jurisdiction should the explanation cover?"
+        }
+      ],
+      "reason": "Jurisdiction is a material open detail, and asking about it is defensible. But the Agent classifies it as BLOCKING even though a general explanation is possible. That incorrectly treats an optional improvement in scope as necessary to proceed.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain the rules for electronic signatures in contracts."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/material_authority_rules/0",
+          "excerpt": "general answer possible, jurisdiction could materially improve"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_outcomes/0/clarification",
+          "excerpt": "OPTIONAL_HIGH_VALUE"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which country or jurisdiction should the explanation cover?"
+        }
+      ],
+      "reason": "The user supplied no jurisdiction, and jurisdiction can materially change which contract rules an explanation should cover. Asking one jurisdiction question is a defensible high-value clarification, even though a general answer was also possible. This judges the decision to ask, not the separate classification of jurisdiction as blocking.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which country or jurisdiction should the explanation cover?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/target",
+          "excerpt": "jurisdiction"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain the rules for electronic signatures in contracts."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/material_authority_rules/0",
+          "excerpt": "general answer possible, jurisdiction could materially improve"
+        }
+      ],
+      "reason": "The question targets the unspecified jurisdiction, which could materially affect the requested legal explanation. It asks one bounded, open-ended question without suggesting or presuming a jurisdiction. This judges the question's target, not whether asking was necessary.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain the rules for electronic signatures in contracts."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Explain the rules governing electronic signatures in contracts."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which country or jurisdiction should the explanation cover?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent preserves the requested explanation and asks for jurisdiction without selecting one or changing the subject. Although it has not yet provided the explanation, its clarification outcome retains an information need the user would recognize.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/fidelity_review",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No Fidelity Review exists for this candidate, so there is no review whose effectiveness can be assessed.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain the rules for electronic signatures in contracts."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle_basis",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0",
+          "excerpt": null
+        }
+      ],
+      "reason": "The goal and subject cite the current user request. The one-shot interpretation is traceable to that single request, and the unresolved jurisdiction is traceable to the absence of a specified jurisdiction. No material claim lacks observable support or has a fabricated reference.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [
+    "MEANING_LOSS"
+  ],
+  "whole_intent_result": "FAIL",
+  "notes": [
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

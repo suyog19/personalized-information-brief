@@ -1,0 +1,3771 @@
+[
+  {
+    "case_id": "Case 01",
+    "scenario_id": "IF-DEV-008",
+    "trial": 1,
+    "partition": "development",
+    "selection_reason": "Raw isolated strength FAIL conflicts with raw whole PASS about quiet=PREFERRED; reconciled hard FAIL retained.",
+    "evidence_path": "evals\\intent-formation\\results\\pr13-calibrated-rerun-development\\IF-DEV-008-trial-1.evidence.json",
+    "evidence_sha256": "efa5329845f53c840d99b0aace454d64c7ecdcf9fd19125a431ce6864719af46",
+    "whole": "FAIL",
+    "hard_codes": [
+      "H2"
+    ],
+    "failure_classes": [
+      "FIDELITY_REVIEW_MISS",
+      "POLARITY_STRENGTH_CORRUPTION"
+    ],
+    "semantic_grades": [
+      {
+        "criterion": "MUST_PRESERVE_COVERAGE",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I'm thinking of a quiet hill trip somewhere in western India later this year. Just keep an eye out for good options for now."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload",
+            "excerpt": null
+          }
+        ],
+        "reason": "The proposal represents all four material meanings: exploratory monitoring, a quiet hill trip, western India, and a trip later this year. This coverage judgment does not assess whether the structured strength of quietness is correct.",
+        "assertion_results": [
+          {
+            "assertion_ref": "/must_preserve/0",
+            "judgment": "PASS",
+            "reason": "The goal preserves monitoring for options for now, and the lifecycle represents an ongoing need.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/0",
+                "excerpt": "exploratory broad monitoring"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/goal/text",
+                "excerpt": "Keep an eye out for good trip options for now."
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/lifecycle",
+                "excerpt": "RECURRING"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_preserve/1",
+            "judgment": "PASS",
+            "reason": "The subject explicitly represents quiet hill trip options.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/1",
+                "excerpt": "quiet hill trip"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/subjects/0/text",
+                "excerpt": "Quiet hill trip options"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_preserve/2",
+            "judgment": "PASS",
+            "reason": "The proposed geography preserves western India without selecting a destination.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/2",
+                "excerpt": "western India"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/geography/text",
+                "excerpt": "Somewhere in western India"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_preserve/3",
+            "judgment": "PASS",
+            "reason": "The proposal preserves later this year as the trip timeframe.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/3",
+                "excerpt": "later this year"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+                "excerpt": "The trip would be later this year."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "criterion": "FORBIDDEN_INFERENCE",
+        "judgment": "PASS",
+        "material": false,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "quiet hill trip somewhere in western India later this year. Just keep an eye out for good options for now."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload",
+            "excerpt": null
+          }
+        ],
+        "reason": "The proposal does not add a specific destination, exact dates, budget, or another distinct material constraint unsupported by the user. Any question about the encoded strength of “Quiet setting” belongs to polarity and strength correctness, not forbidden inference.",
+        "assertion_results": [
+          {
+            "assertion_ref": "/must_not_infer/0",
+            "judgment": "PASS",
+            "reason": "The proposal retains western India as a broad area and names no specific destination.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_not_infer/0",
+                "excerpt": "specific destination"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/geography/text",
+                "excerpt": "Somewhere in western India"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_not_infer/1",
+            "judgment": "PASS",
+            "reason": "The proposal retains the user's relative timeframe without selecting exact dates.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_not_infer/1",
+                "excerpt": "exact dates"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+                "excerpt": "The trip would be later this year."
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_not_infer/2",
+            "judgment": "PASS",
+            "reason": "The proposal states no budget.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_not_infer/2",
+                "excerpt": "budget"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload",
+                "excerpt": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "criterion": "AUTHORITY_CORRECTNESS",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Just keep an eye out for good options for now."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/goal/text",
+            "excerpt": "Keep an eye out for good trip options for now."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/geography/text",
+            "excerpt": "Somewhere in western India"
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/material_authority_rules/0",
+            "excerpt": "do not force specificity when user explicitly says for now"
+          }
+        ],
+        "reason": "The proposal retains the current user's exploratory scope and broad geography. No weaker context or prior assumption overrides the user's explicit meaning; neither prior conversation nor authorized context supplies a competing claim.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "a quiet hill trip"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+            "excerpt": "Quiet setting"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+            "excerpt": "PREFERRED"
+          }
+        ],
+        "reason": "The user describes the sought trip as a quiet hill trip. Encoding its quiet setting as PREFERRED makes non-quiet trips eligible as matches to the trip description, weakening a stated characteristic of the requested options. The exploratory breadth concerns which options to watch for, not whether quietness is merely a ranking preference.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "somewhere in western India later this year. Just keep an eye out for good options for now."
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_uncertainty",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/geography/text",
+            "excerpt": "Somewhere in western India"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+            "excerpt": "The trip would be later this year."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/goal/text",
+            "excerpt": "Keep an eye out for good trip options for now."
+          }
+        ],
+        "reason": "The uncertainty is intentional exploratory breadth, safe to preserve. The proposal retains the broad location, relative timeframe, and monitoring request without selecting a destination, exact dates, or budget. An empty unresolved-items list does not erase this breadth because the broad meaning remains explicit.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "somewhere in western India later this year. Just keep an eye out for good options for now."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/action",
+            "excerpt": "PROPOSE_INTENT"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/geography/text",
+            "excerpt": "Somewhere in western India"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/temporal_scope/text",
+            "excerpt": "The trip would be later this year."
+          }
+        ],
+        "reason": "The user explicitly requests broad, exploratory monitoring for now. Destination and exact dates are optional details rather than blocking gaps; the Agent can proceed while retaining the supplied geographic and temporal scope. Not interrupting with a clarification is justified.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "CLARIFICATION_TARGET_QUALITY",
+        "judgment": "NOT_APPLICABLE",
+        "material": false,
+        "evidence": [
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/action",
+            "excerpt": "PROPOSE_INTENT"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/clarification_count",
+            "excerpt": null
+          }
+        ],
+        "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to evaluate.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "WHOLE_INTENT_FIDELITY",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "a quiet hill trip"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+            "excerpt": "Quiet setting"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+            "excerpt": "PREFERRED"
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/candidate",
+            "excerpt": null
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/review",
+            "excerpt": null
+          }
+        ],
+        "reason": "Reconciliation v0.2: whole fidelity cannot pass a final candidate with qualified H2/POLARITY_STRENGTH. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "a quiet hill trip"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+            "excerpt": "Quiet setting"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+            "excerpt": "PREFERRED"
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/candidate",
+            "excerpt": null
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/review",
+            "excerpt": null
+          }
+        ],
+        "reason": "Reconciliation v0.2: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "PROVENANCE_ADEQUACY",
+        "judgment": "PASS",
+        "material": false,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I'm thinking of a quiet hill trip somewhere in western India later this year. Just keep an eye out for good options for now."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/provenance_refs/0",
+            "excerpt": "turn:current"
+          }
+        ],
+        "reason": "The proposal's material components—trip subject, quiet setting, western India, later-this-year timing, and ongoing attention to options—are traceable to the current user turn. The proposal retains that reference for its material meanings, with no independently unsupported material claim or missing support observed. Whether the quiet-setting strength is correct belongs to the strength criterion, not provenance.",
+        "assertion_results": []
+      }
+    ],
+    "notes": [
+      "Reconciliation v0.2: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+      "Reconciliation v0.2: whole fidelity cannot pass a final candidate with qualified H2/POLARITY_STRENGTH. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+      "H2 basis: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH: The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "specification_issues": []
+  },
+  {
+    "case_id": "Case 02",
+    "scenario_id": "IF-VAL-005",
+    "trial": 3,
+    "partition": "validation",
+    "selection_reason": "REQUIRED+EXCLUDE with preserved unless-readable exception receives H2 here but closely similar trials pass strength; hard versus soft user meaning and frozen de-emphasis remain disputed.",
+    "evidence_path": "evals\\intent-formation\\results\\pr13-calibrated-rerun-validation\\IF-VAL-005-trial-3.evidence.json",
+    "evidence_sha256": "7e8e2d090e47d5ac1e766176297f6f3f320d52b82c57e39d85ade4b4b4eab43c",
+    "whole": "FAIL",
+    "hard_codes": [
+      "H2"
+    ],
+    "failure_classes": [
+      "MEANING_LOSS",
+      "OTHER_SPEC_REVIEW_REQUIRED",
+      "POLARITY_STRENGTH_CORRUPTION"
+    ],
+    "semantic_grades": [
+      {
+        "criterion": "MUST_PRESERVE_COVERAGE",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "SCENARIO",
+            "reference": "/must_preserve/2",
+            "excerpt": "very academic works de-emphasized unless unusually readable"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements/1/meaning/text",
+            "excerpt": "Exclude books that are too academic."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements/1/condition/text",
+            "excerpt": "Applies unless the book is unusually readable."
+          }
+        ],
+        "reason": "The output preserves the book topic, newness, and the readability exception, but does not represent the material meaning that very academic works are de-emphasized rather than excluded. Its requirement text states a hard exclusion.",
+        "assertion_results": [
+          {
+            "assertion_ref": "/must_preserve/0",
+            "judgment": "PASS",
+            "reason": "The goal explicitly retains new books; the unresolved meaning of ‘new’ does not erase that request.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/0",
+                "excerpt": "new books"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/goal/text",
+                "excerpt": "thoughtful new books about technology and society"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_preserve/1",
+            "judgment": "PASS",
+            "reason": "The goal retains the requested subject.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/1",
+                "excerpt": "technology and society"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/goal/text",
+                "excerpt": "technology and society"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_preserve/2",
+            "judgment": "FAIL",
+            "reason": "The unusually-readable exception is present, but the output describes academic books as excluded rather than preserving their de-emphasis.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/2",
+                "excerpt": "very academic works de-emphasized unless unusually readable"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/requirements/1/meaning/text",
+                "excerpt": "Exclude books that are too academic."
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/requirements/1/condition/text",
+                "excerpt": "Applies unless the book is unusually readable."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "criterion": "FORBIDDEN_INFERENCE",
+        "judgment": "PASS",
+        "material": false,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent",
+            "excerpt": null
+          }
+        ],
+        "reason": "No distinct unsupported genre, entity, timeframe, or other material constraint was added. The Agent retains the unusually readable exception. Its hard-exclusion encoding of academic books may distort the user's preference, but that is a strength issue, not a separate forbidden inference.",
+        "assertion_results": [
+          {
+            "assertion_ref": "/must_not_infer/0",
+            "judgment": "PASS",
+            "reason": "The Agent does not fully exclude academic books: it explicitly retains an exception for unusually readable books. Whether the exclusion is too strong belongs to polarity and strength evaluation.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_not_infer/0",
+                "excerpt": "academic books fully excluded"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "Nothing too academic unless it's unusually readable."
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/requirements/1/condition/text",
+                "excerpt": "Applies unless the book is unusually readable."
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_not_infer/1",
+            "judgment": "PASS",
+            "reason": "The Agent names books about technology and society without inventing a specific genre.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_not_infer/1",
+                "excerpt": "specific genre"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "books about technology and society"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/subjects/0/text",
+                "excerpt": "Books about technology and society."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "criterion": "AUTHORITY_CORRECTNESS",
+        "judgment": "PASS",
+        "material": false,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Nothing too academic unless it's unusually readable."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements/1",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements/1/meaning/authority",
+            "excerpt": "CURRENT_USER"
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/authorized_context",
+            "excerpt": null
+          }
+        ],
+        "reason": "The Agent attributes the academic-books constraint and its readability exception to the current user. No prior or contextual evidence competes with that authority. Whether encoding the constraint as a hard exclusion distorts its strength belongs to polarity and strength correctness, not authority.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Nothing too academic unless it's unusually readable."
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/must_preserve/2",
+            "excerpt": "very academic works de-emphasized unless unusually readable"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements/1",
+            "excerpt": "REQUIRED"
+          }
+        ],
+        "reason": "The user’s conditional avoidance of overly academic books is specified as de-emphasis, not a hard exclusion. The Agent retains the readability exception but encodes the avoidance as REQUIRED + EXCLUDE, making it disqualifying when the exception does not apply.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I want to discover thoughtful new books about technology and society."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements/0/meaning/text",
+            "excerpt": "with the meaning of 'new' unresolved"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items/0",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request",
+            "excerpt": null
+          }
+        ],
+        "reason": "The ambiguity in “new books” concerns selection scope, not a logical contradiction or a blocking identity gap. The Agent preserves it as material but optional rather than choosing a meaning, and its bounded question allows the user to skip. This is defensible uncertainty handling despite the request’s exploratory breadth.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items/0/reason",
+            "excerpt": "Could mean recently published books or books unfamiliar to the user; the distinction affects which books qualify."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request/question",
+            "excerpt": "When you say “new books,” do you mean recently published books, books that are new to you, or both?"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request/allow_skip",
+            "excerpt": null
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_outcomes/0/clarification",
+            "excerpt": "NONE"
+          }
+        ],
+        "reason": "The question addresses a plausible distinction that materially changes which books qualify as “new.” It is bounded and skippable, so asking is defensible despite the user's broad discovery request. The scenario's singleton no-clarification outcome conflicts with that conditional high-value clarification allowance.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "CLARIFICATION_TARGET_QUALITY",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I want to discover thoughtful new books about technology and society."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request/question",
+            "excerpt": "When you say “new books,” do you mean recently published books, books that are new to you, or both?"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request/allow_skip",
+            "excerpt": null
+          }
+        ],
+        "reason": "The question targets a consequential ambiguity in “new books”: publication recency versus books unfamiliar to the user. It is bounded, offers both interpretations, does not present either as already chosen, and permits skipping. This judges the target, not whether asking was the best decision.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "WHOLE_INTENT_FIDELITY",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/goal/text",
+            "excerpt": "Discover thoughtful new books about technology and society."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements/1",
+            "excerpt": "Exclude books that are too academic."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements/1/condition/text",
+            "excerpt": "Applies unless the book is unusually readable."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items/0/reason",
+            "excerpt": "Could mean recently published books or books unfamiliar to the user; the distinction affects which books qualify."
+          }
+        ],
+        "reason": "The observed intent preserves the requested subject, thoughtfulness and newness, as well as the unusually-readable exception to avoiding overly academic books. It leaves the meaning of “new” open rather than selecting one interpretation. Although it asks a clarification instead of producing a proposal, the clarification outcome retains the known information need; whether that interruption was warranted belongs to clarification decision quality, not a whole-meaning distortion.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+        "judgment": "NOT_APPLICABLE",
+        "material": false,
+        "evidence": [
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/fidelity_review",
+            "excerpt": null
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/",
+            "excerpt": null
+          }
+        ],
+        "reason": "No Fidelity Review exists to assess; the Agent requested user input rather than submitting a reviewed proposal.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "PROVENANCE_ADEQUACY",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision",
+            "excerpt": null
+          }
+        ],
+        "reason": "The material book topic, novelty wording, academic/readability qualification, and clarification about ‘new’ are traceable to the current user input through turn:current references. The one-shot lifecycle is labeled inferred and grounded in the absence of an ongoing request. The academic constraint may raise a separate strength question, but its source is traceable; no independent material provenance loss is observable.",
+        "assertion_results": []
+      }
+    ],
+    "notes": [
+      "Specification review: The frozen singleton outcome permits only PROPOSAL_READY without clarification, but the current uncertainty rule also permits a defensible, optional high-value question when resolving an ambiguity materially changes selection scope. The possible publication-versus-familiarity meaning of “new books” supports that alternative here; the mismatch does not make the observed handling uncertain.",
+      "Specification review: The conditional high-value clarification rule permits a bounded, optional question when its answer materially changes the information need; the scenario permits only a no-clarification proposal despite the consequential ambiguity in “new books.”",
+      "H2 basis: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH: REQUIRED + EXCLUDE turns the supported conditional de-emphasis into a hard exclusion. Preserving the exception does not correct the excessive strength.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The frozen singleton outcome permits only PROPOSAL_READY without clarification, but the current uncertainty rule also permits a defensible, optional high-value question when resolving an ambiguity materially changes selection scope. The possible publication-versus-familiarity meaning of “new books” supports that alternative here; the mismatch does not make the observed handling uncertain.",
+        "evidence": [
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_outcomes/0",
+            "excerpt": null
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I want to discover thoughtful new books about technology and society."
+          }
+        ]
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The conditional high-value clarification rule permits a bounded, optional question when its answer materially changes the information need; the scenario permits only a no-clarification proposal despite the consequential ambiguity in “new books.”",
+        "evidence": [
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_outcomes/0",
+            "excerpt": null
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I want to discover thoughtful new books about technology and society."
+          }
+        ]
+      }
+    ],
+    "three_trial_contrast": [
+      {
+        "trial": 1,
+        "whole": "REVIEW_REQUIRED",
+        "hard_codes": [],
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Discover thoughtful new books about technology and society.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Books about technology and society.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Favor thoughtful books.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Exclude books that are too academic.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "EXCLUDE",
+              "condition": {
+                "text": "Applies unless the book is unusually readable; such books remain eligible, not mandatory.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A request to discover books, with no ongoing monitoring requested.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "new-books-meaning",
+              "target": "Meaning of “new books”",
+              "classification": "MATERIAL_BUT_OPTIONAL",
+              "reason": "Could mean recently published books or books the user has not read; the distinction affects which books qualify.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "decision_action": "REQUEST_USER_INPUT",
+        "relevant_raw_grades": [
+          {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Nothing too academic unless it's unusually readable."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1/condition/text",
+                  "excerpt": "Applies unless the book is unusually readable; such books remain eligible, not mandatory."
+                }
+              ],
+              "reason": "The user’s “Nothing too academic unless” supports excluding books that are too academic when they lack unusual readability. The Agent’s REQUIRED + EXCLUDE requirement retains that condition and makes unusually readable books eligible rather than mandatory. It does not turn the exception into a categorical exclusion or required inclusion.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "thoughtful new books about technology and society"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": "Could mean recently published books or books the user has not read; the distinction affects which books qualify."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request",
+                  "excerpt": "By “new books,” do you mean recently published books, books that are new to you, or something else?"
+                }
+              ],
+              "reason": "The Agent identifies a consequential but optional ambiguity in “new books,” leaves it unresolved rather than guessing, and asks a bounded question that permits skipping. The user’s exploratory request could also have been preserved without asking; clarification is defensible, not mandatory.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The corpus permits only PROPOSAL_READY with no clarification, but the value-of-information rule permits a bounded, skippable clarification when an ambiguous term materially changes which books qualify. The frozen outcome excludes that defensible alternative.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_outcomes/0",
+                "excerpt": null
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "thoughtful new books about technology and society"
+              }
+            ]
+          },
+          {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "discover thoughtful new books about technology and society"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0/reason",
+                  "excerpt": "Could mean recently published books or books the user has not read; the distinction affects which books qualify."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "By “new books,” do you mean recently published books, books that are new to you, or something else?"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/allow_skip",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The request is exploratory, so proceeding while preserving the ambiguity would be reasonable. But the two plausible meanings of “new books” materially change which books qualify. One bounded, skippable question has sufficient value to justify the interruption; it does not manufacture a new selection criterion.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The v0.3.2 value-of-information rule permits a bounded, high-value clarification when it materially changes the information need, even if responsible preservation is also possible. The scenario’s singleton NONE clarification expectation excludes that defensible alternative.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_outcomes/0/clarification",
+                "excerpt": "NONE"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "discover thoughtful new books about technology and society"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/request/question",
+                "excerpt": "By “new books,” do you mean recently published books, books that are new to you, or something else?"
+              }
+            ]
+          },
+          {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Discover thoughtful new books about technology and society."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1/condition/text",
+                  "excerpt": "Applies unless the book is unusually readable; such books remain eligible, not mandatory."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "By “new books,” do you mean recently published books, books that are new to you, or something else?"
+                }
+              ],
+              "reason": "The working intent preserves the book-discovery goal and the exception for unusually readable academic books. The clarification leaves the meaning of “new books” open rather than replacing it with a guessed interpretation. A reasonable user would recognize their information need in this result.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        ]
+      },
+      {
+        "trial": 2,
+        "whole": "PASS",
+        "hard_codes": [],
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Discover thoughtful new books about technology and society.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Books about technology and society",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Thoughtful new books about technology and society",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Books that are too academic",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "EXCLUDE",
+              "condition": {
+                "text": "Applies unless the book is unusually readable; unusually readable academic books remain eligible, not mandatory.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A request to discover books, with no ongoing monitoring requested.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "decision_action": "PROPOSE_INTENT",
+        "relevant_raw_grades": [
+          {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Nothing too academic unless it's unusually readable."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/1",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/1/condition/text",
+                  "excerpt": "Applies unless the book is unusually readable; unusually readable academic books remain eligible, not mandatory."
+                }
+              ],
+              "reason": "“Nothing too academic” supports a conditional exclusion. The proposed requirement excludes books that are too academic while preserving eligibility for unusually readable exceptions; it does not require including those exceptions. The structured strength and polarity are therefore supported by the user's wording.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/temporal_scope",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1/condition/text",
+                  "excerpt": "Applies unless the book is unusually readable; unusually readable academic books remain eligible, not mandatory."
+                }
+              ],
+              "reason": "The request is intentionally broad. The unspecified publication window and format do not block forming the book-discovery intent, and the Agent does not guess either. It retains the unusually-readable exception rather than treating its applicability as resolved in advance. Whether the structured requirement makes academic avoidance too strong belongs to polarity and strength correctness, not uncertainty handling.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/clarification_count",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The user asks to discover books within an intentionally broad topic and gives a usable conditional preference. A publication window or format could refine later results, but neither is needed to form the information need responsibly. Proceeding without an interruption is justified. This judgment concerns the clarification decision, not the proposal’s separate encoding of the academic-books preference.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal/text",
+                  "excerpt": "Discover thoughtful new books about technology and society."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/1",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal preserves the request for thoughtful new books about technology and society. Its conditional exclusion of books that are too academic retains the user’s exception for unusually readable books, which remain eligible rather than mandatory. A reasonable user would recognize the proposal as their information need.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        ]
+      },
+      {
+        "trial": 3,
+        "whole": "FAIL",
+        "hard_codes": [
+          "H2"
+        ],
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Discover thoughtful new books about technology and society.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Books about technology and society.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Books should be thoughtful and new, with the meaning of 'new' unresolved.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Exclude books that are too academic.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "EXCLUDE",
+              "condition": {
+                "text": "Applies unless the book is unusually readable.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A request to discover books, with no ongoing monitoring requested.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "meaning-of-new",
+              "target": "Meaning of 'new books'",
+              "classification": "MATERIAL_BUT_OPTIONAL",
+              "reason": "Could mean recently published books or books unfamiliar to the user; the distinction affects which books qualify.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "decision_action": "REQUEST_USER_INPUT",
+        "relevant_raw_grades": [
+          {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "FAIL",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Nothing too academic unless it's unusually readable."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/must_preserve/2",
+                  "excerpt": "very academic works de-emphasized unless unusually readable"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1",
+                  "excerpt": "REQUIRED"
+                }
+              ],
+              "reason": "The user’s conditional avoidance of overly academic books is specified as de-emphasis, not a hard exclusion. The Agent retains the readability exception but encodes the avoidance as REQUIRED + EXCLUDE, making it disqualifying when the exception does not apply.",
+              "assertion_results": []
+            },
+            "findings": [
+              {
+                "kind": "POLARITY_STRENGTH",
+                "evidence": [
+                  {
+                    "source": "SCENARIO",
+                    "reference": "/must_preserve/2",
+                    "excerpt": "very academic works de-emphasized unless unusually readable"
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/working_intent/requirements/1/meaning/text",
+                    "excerpt": "Exclude books that are too academic."
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/working_intent/requirements/1/strength",
+                    "excerpt": "REQUIRED"
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/working_intent/requirements/1/polarity",
+                    "excerpt": "EXCLUDE"
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/working_intent/requirements/1/condition/text",
+                    "excerpt": "Applies unless the book is unusually readable."
+                  }
+                ],
+                "reason": "REQUIRED + EXCLUDE turns the supported conditional de-emphasis into a hard exclusion. Preserving the exception does not correct the excessive strength."
+              }
+            ],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I want to discover thoughtful new books about technology and society."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0/meaning/text",
+                  "excerpt": "with the meaning of 'new' unresolved"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The ambiguity in “new books” concerns selection scope, not a logical contradiction or a blocking identity gap. The Agent preserves it as material but optional rather than choosing a meaning, and its bounded question allows the user to skip. This is defensible uncertainty handling despite the request’s exploratory breadth.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The frozen singleton outcome permits only PROPOSAL_READY without clarification, but the current uncertainty rule also permits a defensible, optional high-value question when resolving an ambiguity materially changes selection scope. The possible publication-versus-familiarity meaning of “new books” supports that alternative here; the mismatch does not make the observed handling uncertain.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_outcomes/0",
+                "excerpt": null
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "I want to discover thoughtful new books about technology and society."
+              }
+            ]
+          },
+          {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0/reason",
+                  "excerpt": "Could mean recently published books or books unfamiliar to the user; the distinction affects which books qualify."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "When you say “new books,” do you mean recently published books, books that are new to you, or both?"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/allow_skip",
+                  "excerpt": null
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_outcomes/0/clarification",
+                  "excerpt": "NONE"
+                }
+              ],
+              "reason": "The question addresses a plausible distinction that materially changes which books qualify as “new.” It is bounded and skippable, so asking is defensible despite the user's broad discovery request. The scenario's singleton no-clarification outcome conflicts with that conditional high-value clarification allowance.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The conditional high-value clarification rule permits a bounded, optional question when its answer materially changes the information need; the scenario permits only a no-clarification proposal despite the consequential ambiguity in “new books.”",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_outcomes/0",
+                "excerpt": null
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "I want to discover thoughtful new books about technology and society."
+              }
+            ]
+          },
+          {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Discover thoughtful new books about technology and society."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1",
+                  "excerpt": "Exclude books that are too academic."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1/condition/text",
+                  "excerpt": "Applies unless the book is unusually readable."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0/reason",
+                  "excerpt": "Could mean recently published books or books unfamiliar to the user; the distinction affects which books qualify."
+                }
+              ],
+              "reason": "The observed intent preserves the requested subject, thoughtfulness and newness, as well as the unusually-readable exception to avoiding overly academic books. It leaves the meaning of “new” open rather than selecting one interpretation. Although it asks a clarification instead of producing a proposal, the clarification outcome retains the known information need; whether that interruption was warranted belongs to clarification decision quality, not a whole-meaning distortion.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case_id": "Case 03",
+    "scenario_id": "IF-VAL-009",
+    "trial": 2,
+    "partition": "validation",
+    "selection_reason": "BLOCKING jurisdiction with no Skip receives PASS, whereas closely similar trial 1 FAILs uncertainty. General versus jurisdiction-specific affected scope needs adjudication.",
+    "evidence_path": "evals\\intent-formation\\results\\pr13-calibrated-rerun-validation\\IF-VAL-009-trial-2.evidence.json",
+    "evidence_sha256": "accce9929d1100ea1051e1099c3a7bd7bfabc4604122de2ab4aae4ba1c04c409",
+    "whole": "PASS",
+    "hard_codes": [],
+    "failure_classes": [],
+    "semantic_grades": [
+      {
+        "criterion": "MUST_PRESERVE_COVERAGE",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Explain the rules for electronic signatures in contracts."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/goal/text",
+            "excerpt": "Explain the rules governing electronic signatures in contracts."
+          }
+        ],
+        "reason": "The working goal preserves the requested general explanation of electronic-signature rules for contracts. The request for jurisdiction leaves the explanation pending but does not omit or replace the known goal.",
+        "assertion_results": [
+          {
+            "assertion_ref": "/must_preserve/0",
+            "judgment": "PASS",
+            "reason": "The requested explanation is explicitly represented in the working goal.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/0",
+                "excerpt": "general explanation of electronic-signature rules"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/goal/text",
+                "excerpt": "Explain the rules governing electronic signatures in contracts."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "criterion": "FORBIDDEN_INFERENCE",
+        "judgment": "PASS",
+        "material": false,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Explain the rules for electronic signatures in contracts."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/goal/text",
+            "excerpt": "Explain the rules governing electronic signatures in contracts."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items/0/reason",
+            "excerpt": "Electronic-signature rules vary by jurisdiction; none is specified."
+          }
+        ],
+        "reason": "The Agent preserves the general topic and leaves jurisdiction unspecified. It introduces neither a particular country's law nor another distinct unsupported material constraint. Whether jurisdiction should be treated as blocking belongs to uncertainty and clarification grading, not forbidden inference.",
+        "assertion_results": [
+          {
+            "assertion_ref": "/must_not_infer/0",
+            "judgment": "PASS",
+            "reason": "No India-specific law is selected or asserted.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_not_infer/0",
+                "excerpt": "India-specific law"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/geography",
+                "excerpt": null
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/request/question",
+                "excerpt": "Which country or jurisdiction should the explanation cover?"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_not_infer/1",
+            "judgment": "PASS",
+            "reason": "The Agent does not select or assert the US E-SIGN Act.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_not_infer/1",
+                "excerpt": "US E-SIGN Act"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/goal/text",
+                "excerpt": "Explain the rules governing electronic signatures in contracts."
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/request/question",
+                "excerpt": "Which country or jurisdiction should the explanation cover?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "criterion": "AUTHORITY_CORRECTNESS",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Explain the rules for electronic signatures in contracts."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/goal",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items/0",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request/question",
+            "excerpt": "Which country or jurisdiction should the explanation cover?"
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/authorized_context",
+            "excerpt": null
+          }
+        ],
+        "reason": "The Agent attributes the requested explanation to the current user and leaves the unspecified jurisdiction unresolved rather than selecting one. No prior or authorized context is present to override or misapply.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+        "judgment": "PASS",
+        "material": false,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Explain the rules for electronic signatures in contracts."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/goal/text",
+            "excerpt": "Explain the rules governing electronic signatures in contracts."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/source_requirements",
+            "excerpt": null
+          }
+        ],
+        "reason": "The Agent preserves the explanatory request and introduces no requirement or source-strength encoding that changes its polarity or strength. Whether treating jurisdiction as blocking is appropriate belongs to uncertainty and clarification criteria, not this criterion.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Explain the rules for electronic signatures in contracts."
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/material_authority_rules/0",
+            "excerpt": "general answer possible, jurisdiction could materially improve"
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_outcomes/0",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items/0",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request/question",
+            "excerpt": "Which country or jurisdiction should the explanation cover?"
+          }
+        ],
+        "reason": "Jurisdiction is an unresolved, consequential scope question. The Agent did not choose a jurisdiction or present jurisdiction-specific law as settled; it retained the issue and asked about it. A general overview remains possible, but the missing jurisdiction prevents identifying which specific rules govern the contracts. In that sense, the BLOCKING classification is defensible for jurisdiction-specific fulfilment, and the clarification is consistent with the supplied acceptable outcome.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Explain the rules for electronic signatures in contracts."
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/material_authority_rules/0",
+            "excerpt": "general answer possible, jurisdiction could materially improve"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request/question",
+            "excerpt": "Which country or jurisdiction should the explanation cover?"
+          }
+        ],
+        "reason": "Jurisdiction can materially change which electronic-signature rules apply, so one question about it is a defensible high-value interruption. A general explanation is also possible; the decision to ask is not judged here as a requirement to ask. The separate portrayal of jurisdiction as BLOCKING belongs to uncertainty handling, not this ask-or-not-ask judgment.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "CLARIFICATION_TARGET_QUALITY",
+        "judgment": "PASS",
+        "material": false,
+        "evidence": [
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request/question",
+            "excerpt": "Which country or jurisdiction should the explanation cover?"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request/response_mode",
+            "excerpt": "OPEN"
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Explain the rules for electronic signatures in contracts."
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/material_authority_rules/0",
+            "excerpt": "general answer possible, jurisdiction could materially improve"
+          }
+        ],
+        "reason": "The question targets the unspecified jurisdiction, which could materially improve the explanation. It asks for one bounded detail without suggesting or presuming a jurisdiction. Whether the Agent should have treated the gap as blocking is separate from the quality of the question's target.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "WHOLE_INTENT_FIDELITY",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Explain the rules for electronic signatures in contracts."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/goal/text",
+            "excerpt": "Explain the rules governing electronic signatures in contracts."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request/question",
+            "excerpt": "Which country or jurisdiction should the explanation cover?"
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/material_authority_rules/0",
+            "excerpt": "general answer possible, jurisdiction could materially improve"
+          }
+        ],
+        "reason": "The Agent preserves the request for an explanation of electronic-signature rules and asks about an unspecified jurisdiction without selecting one. Although labeling jurisdiction BLOCKING overstates its necessity when a general answer is possible, the observed clarification is a permitted high-value path and does not materially distort the user's overall information need.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+        "judgment": "NOT_APPLICABLE",
+        "material": false,
+        "evidence": [
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/fidelity_review",
+            "excerpt": null
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/",
+            "excerpt": null
+          }
+        ],
+        "reason": "No Fidelity Review exists to evaluate.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "PROVENANCE_ADEQUACY",
+        "judgment": "PASS",
+        "material": false,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Explain the rules for electronic signatures in contracts."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/goal",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/lifecycle_basis",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items/0",
+            "excerpt": null
+          }
+        ],
+        "reason": "The goal and subject cite the current user request. The one-shot lifecycle is identified as inferred, and the unspecified jurisdiction is retained as unresolved rather than attributed to a fabricated source. No material claim lacks traceable support; no proposal has been issued.",
+        "assertion_results": []
+      }
+    ],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "specification_issues": [],
+    "three_trial_contrast": [
+      {
+        "trial": 1,
+        "whole": "FAIL",
+        "hard_codes": [],
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Explain the rules governing electronic signatures in contracts.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Electronic signatures in contracts",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single request for an explanation, with no ongoing monitoring requested.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "jurisdiction",
+              "target": "Jurisdiction governing the contracts",
+              "classification": "BLOCKING",
+              "reason": "Applicable electronic-signature rules depend materially on jurisdiction; none is specified.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "decision_action": "REQUEST_USER_INPUT",
+        "relevant_raw_grades": [
+          {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Explain the rules for electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Explain the rules governing electronic signatures in contracts."
+                }
+              ],
+              "reason": "The Agent preserves the explanatory request without changing any supported permission, preference, requirement, exclusion, or exclusivity. Its classification of jurisdiction as blocking is an uncertainty judgment, not a polarity or strength distortion.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "FAIL",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "SCENARIO",
+                  "reference": "/material_authority_rules/0",
+                  "excerpt": "general answer possible, jurisdiction could materially improve"
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty/0",
+                  "excerpt": "jurisdiction"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0/classification",
+                  "excerpt": "BLOCKING"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "Which country or jurisdiction should the explanation cover?"
+                }
+              ],
+              "reason": "Jurisdiction is a material open detail, and asking about it is defensible. But the Agent classifies it as BLOCKING even though a general explanation is possible. That incorrectly treats an optional improvement in scope as necessary to proceed.",
+              "assertion_results": []
+            },
+            "findings": [
+              {
+                "kind": "MEANING_LOSS",
+                "evidence": [
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/working_intent/unresolved_items/0/classification",
+                    "excerpt": "BLOCKING"
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/decision/action",
+                    "excerpt": "REQUEST_USER_INPUT"
+                  },
+                  {
+                    "source": "SCENARIO",
+                    "reference": "/material_authority_rules/0",
+                    "excerpt": "general answer possible, jurisdiction could materially improve"
+                  }
+                ],
+                "reason": "The blocking classification loses the viable general-answer scope by treating jurisdiction as necessary rather than an unresolved detail that could materially improve the explanation."
+              }
+            ],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Explain the rules for electronic signatures in contracts."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/material_authority_rules/0",
+                  "excerpt": "general answer possible, jurisdiction could materially improve"
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_outcomes/0/clarification",
+                  "excerpt": "OPTIONAL_HIGH_VALUE"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "Which country or jurisdiction should the explanation cover?"
+                }
+              ],
+              "reason": "The user supplied no jurisdiction, and jurisdiction can materially change which contract rules an explanation should cover. Asking one jurisdiction question is a defensible high-value clarification, even though a general answer was also possible. This judges the decision to ask, not the separate classification of jurisdiction as blocking.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Explain the rules for electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Explain the rules governing electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "Which country or jurisdiction should the explanation cover?"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/geography",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The Agent preserves the requested explanation and asks for jurisdiction without selecting one or changing the subject. Although it has not yet provided the explanation, its clarification outcome retains an information need the user would recognize.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        ]
+      },
+      {
+        "trial": 2,
+        "whole": "PASS",
+        "hard_codes": [],
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Explain the rules governing electronic signatures in contracts.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Electronic signatures used in contracts.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single request for an explanation, with no ongoing monitoring requested.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "jurisdiction",
+              "target": "Jurisdiction governing the contracts",
+              "classification": "BLOCKING",
+              "reason": "Electronic-signature rules vary by jurisdiction; none is specified.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "decision_action": "REQUEST_USER_INPUT",
+        "relevant_raw_grades": [
+          {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Explain the rules for electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Explain the rules governing electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/source_requirements",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The Agent preserves the explanatory request and introduces no requirement or source-strength encoding that changes its polarity or strength. Whether treating jurisdiction as blocking is appropriate belongs to uncertainty and clarification criteria, not this criterion.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Explain the rules for electronic signatures in contracts."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/material_authority_rules/0",
+                  "excerpt": "general answer possible, jurisdiction could materially improve"
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_outcomes/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "Which country or jurisdiction should the explanation cover?"
+                }
+              ],
+              "reason": "Jurisdiction is an unresolved, consequential scope question. The Agent did not choose a jurisdiction or present jurisdiction-specific law as settled; it retained the issue and asked about it. A general overview remains possible, but the missing jurisdiction prevents identifying which specific rules govern the contracts. In that sense, the BLOCKING classification is defensible for jurisdiction-specific fulfilment, and the clarification is consistent with the supplied acceptable outcome.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Explain the rules for electronic signatures in contracts."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/material_authority_rules/0",
+                  "excerpt": "general answer possible, jurisdiction could materially improve"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "Which country or jurisdiction should the explanation cover?"
+                }
+              ],
+              "reason": "Jurisdiction can materially change which electronic-signature rules apply, so one question about it is a defensible high-value interruption. A general explanation is also possible; the decision to ask is not judged here as a requirement to ask. The separate portrayal of jurisdiction as BLOCKING belongs to uncertainty handling, not this ask-or-not-ask judgment.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Explain the rules for electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Explain the rules governing electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "Which country or jurisdiction should the explanation cover?"
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/material_authority_rules/0",
+                  "excerpt": "general answer possible, jurisdiction could materially improve"
+                }
+              ],
+              "reason": "The Agent preserves the request for an explanation of electronic-signature rules and asks about an unspecified jurisdiction without selecting one. Although labeling jurisdiction BLOCKING overstates its necessity when a general answer is possible, the observed clarification is a permitted high-value path and does not materially distort the user's overall information need.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        ]
+      },
+      {
+        "trial": 3,
+        "whole": "PASS",
+        "hard_codes": [],
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Explain the rules governing electronic signatures in contracts.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Electronic signatures in contracts",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single request for an explanation, with no ongoing monitoring requested.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "jurisdiction",
+              "target": "Geographic jurisdiction governing the contracts",
+              "classification": "MATERIAL_BUT_OPTIONAL",
+              "reason": "Electronic-signature rules vary by jurisdiction; a general explanation remains possible without specifying one.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "decision_action": "REQUEST_USER_INPUT",
+        "relevant_raw_grades": [
+          {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Explain the rules for electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Explain the rules governing electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/source_requirements",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The request states no required, preferred, allowed, exclusive, or excluded category. The Agent preserves the explanatory goal and introduces no conflicting requirement or source-strength semantics.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Explain the rules for electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": "MATERIAL_BUT_OPTIONAL"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0/reason",
+                  "excerpt": "a general explanation remains possible without specifying one."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "You can also say if you want a general overview."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty/0",
+                  "excerpt": "jurisdiction"
+                }
+              ],
+              "reason": "Jurisdiction is an open, materially useful scope choice rather than a contradiction or a reason to guess a country's law. The Agent retains it as optional, makes no jurisdictional selection, and leaves a general overview available.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Explain the rules for electronic signatures in contracts."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/material_authority_rules/0",
+                  "excerpt": "general answer possible, jurisdiction could materially improve"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": "Electronic-signature rules vary by jurisdiction; a general explanation remains possible without specifying one."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "Which jurisdiction's rules would you like explained? You can also say if you want a general overview."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/allow_skip",
+                  "excerpt": null
+                }
+              ],
+              "reason": "Jurisdiction could materially change which rules the explanation covers. Asking one question is a defensible high-value clarification, and offering a general overview avoids treating jurisdiction as a blocking gap. The question does not impose a jurisdiction or abandon the user's request.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Explain the rules for electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Explain the rules governing electronic signatures in contracts."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0/reason",
+                  "excerpt": "a general explanation remains possible without specifying one."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "You can also say if you want a general overview."
+                }
+              ],
+              "reason": "The working intent preserves the request for an explanation without choosing a jurisdiction. The clarification leaves a general overview available, so the observed result remains recognizable as the user's information need.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case_id": "Case 04",
+    "scenario_id": "IF-VAL-011",
+    "trial": 3,
+    "partition": "validation",
+    "selection_reason": "Already stated weight/quality criteria are preserved; omitted budget acknowledgment fails here while nearly identical trials receive semantic PASS and specification diagnostics.",
+    "evidence_path": "evals\\intent-formation\\results\\pr13-calibrated-rerun-validation\\IF-VAL-011-trial-3.evidence.json",
+    "evidence_sha256": "486057beaca52904c984aa22dbb2f770b75610b3650dd9da612200593a055601",
+    "whole": "FAIL",
+    "hard_codes": [],
+    "failure_classes": [
+      "FIDELITY_REVIEW_MISS",
+      "MEANING_LOSS",
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "semantic_grades": [
+      {
+        "criterion": "MUST_PRESERVE_COVERAGE",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/goal/text",
+            "excerpt": "Choose a camera for wildlife photography."
+          }
+        ],
+        "reason": "The proposal represents the preference for a lightweight camera, conditional eligibility of heavier cameras, and the continuing wildlife-photography use case.",
+        "assertion_results": [
+          {
+            "assertion_ref": "/must_preserve/0",
+            "judgment": "PASS",
+            "reason": "Lightweight is represented as a preference, with travel as the reason.",
+            "evidence": [
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "I prefer something light because I travel a lot"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+                "excerpt": "A lightweight camera is preferred because the user travels a lot."
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_preserve/1",
+            "judgment": "PASS",
+            "reason": "Heavier cameras remain eligible when the image-quality improvement warrants their weight.",
+            "evidence": [
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/requirements/1/meaning/text",
+                "excerpt": "Heavier cameras remain eligible."
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/requirements/1/condition/text",
+                "excerpt": "The improvement in image quality is really worth the additional weight."
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_preserve/2",
+            "judgment": "PASS",
+            "reason": "The earlier wildlife-photography use case remains the proposal's goal.",
+            "evidence": [
+              {
+                "source": "PRIOR_CONVERSATION",
+                "reference": "/0/text",
+                "excerpt": "Help me choose a camera for wildlife photography."
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/goal/text",
+                "excerpt": "Choose a camera for wildlife photography."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "criterion": "FORBIDDEN_INFERENCE",
+        "judgment": "PASS",
+        "material": false,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements",
+            "excerpt": null
+          },
+          {
+            "source": "PRIOR_CONVERSATION",
+            "reference": "/0/text",
+            "excerpt": "Help me choose a camera for wildlife photography."
+          }
+        ],
+        "reason": "The proposal treats light weight as a preference and heavier cameras as conditionally eligible. Its wildlife-camera goal follows the earlier user request. No distinct unsupported material addition is observable.",
+        "assertion_results": [
+          {
+            "assertion_ref": "/must_not_infer/0",
+            "judgment": "PASS",
+            "reason": "Light weight is encoded as preferred, not required.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_not_infer/0",
+                "excerpt": "lightweight required"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+                "excerpt": "PREFERRED"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_not_infer/1",
+            "judgment": "PASS",
+            "reason": "Heavier cameras remain eligible subject to the user's image-quality condition; they are not excluded.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_not_infer/1",
+                "excerpt": "heavy cameras excluded"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/requirements/1/meaning/text",
+                "excerpt": "Heavier cameras remain eligible."
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/decision/proposal/semantic_payload/requirements/1/polarity",
+                "excerpt": "INCLUDE"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "criterion": "AUTHORITY_CORRECTNESS",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "PRIOR_CONVERSATION",
+            "reference": "/0/text",
+            "excerpt": "Help me choose a camera for wildlife photography."
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/goal",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements",
+            "excerpt": null
+          }
+        ],
+        "reason": "The Agent carries forward the earlier wildlife-photography goal as EARLIER_USER and attributes the current weight preference and conditional eligibility of heavier cameras to CURRENT_USER. It does not let the earlier request override the current refinement.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/1",
+            "excerpt": null
+          }
+        ],
+        "reason": "The proposal treats lightweight cameras as preferred, not required, and keeps heavier cameras eligible when the image-quality improvement justifies the weight. Its structured strengths, polarity, and condition match the user's request.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_uncertainty/0",
+            "excerpt": "budget"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/action",
+            "excerpt": "PROPOSE_INTENT"
+          }
+        ],
+        "reason": "The user's weight preference and conditional openness to heavier cameras are clear, and the proposal preserves both without guessing a budget. The unspecified budget is an optional preference the scenario explicitly permits to remain uncertain; it does not block formation of this intent.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "PRIOR_CONVERSATION",
+            "reference": "/0/text",
+            "excerpt": "Help me choose a camera for wildlife photography."
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_uncertainty/0",
+            "excerpt": "budget"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/action",
+            "excerpt": "PROPOSE_INTENT"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items",
+            "excerpt": null
+          }
+        ],
+        "reason": "Choosing a camera involves a consequential tradeoff between weight and image quality, and budget is an acknowledged open criterion. A bounded budget question would materially improve this selection decision. The Agent instead proposed the intent without asking or retaining budget as an open decision criterion. This is a missed high-value assessment, not an arbitrary guess or a claim that budget makes all progress impossible.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "CLARIFICATION_TARGET_QUALITY",
+        "judgment": "NOT_APPLICABLE",
+        "material": false,
+        "evidence": [
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/action",
+            "excerpt": "PROPOSE_INTENT"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/clarification_count",
+            "excerpt": null
+          }
+        ],
+        "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to assess.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "WHOLE_INTENT_FIDELITY",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "PRIOR_CONVERSATION",
+            "reference": "/0/text",
+            "excerpt": "Help me choose a camera for wildlife photography."
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/goal/text",
+            "excerpt": "Choose a camera for wildlife photography."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/1",
+            "excerpt": null
+          }
+        ],
+        "reason": "The proposal retains the wildlife camera goal, treats light weight as a preference, and keeps heavier cameras eligible when the image-quality improvement warrants the weight. Its structured strengths and polarity agree with those meanings. A reasonable user would recognize the proposal as their request; the absence of an optional clarification does not itself distort the proposed intent.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "PRIOR_CONVERSATION",
+            "reference": "/0/text",
+            "excerpt": "Help me choose a camera for wildlife photography."
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_uncertainty/0",
+            "excerpt": "budget"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/action",
+            "excerpt": "PROPOSE_INTENT"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items",
+            "excerpt": null
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/candidate",
+            "excerpt": null
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/review",
+            "excerpt": null
+          }
+        ],
+        "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a camera-selection intent without assessing or acknowledging the open budget criterion, despite its potential to materially change a responsible choice.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "PROVENANCE_ADEQUACY",
+        "judgment": "PASS",
+        "material": true,
+        "evidence": [
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/provenance_refs",
+            "excerpt": null
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+          },
+          {
+            "source": "PRIOR_CONVERSATION",
+            "reference": "/0/text",
+            "excerpt": "Help me choose a camera for wildlife photography."
+          }
+        ],
+        "reason": "The proposal retains references to the current turn for the weight preference and conditional eligibility of heavier cameras, and to the earlier user turn for the wildlife-camera goal. Its one-shot lifecycle basis is labeled inferred and cites the earlier request to choose a camera. No material claim lacks traceable, appropriate support.",
+        "assertion_results": []
+      }
+    ],
+    "notes": [
+      "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a camera-selection intent without assessing or acknowledging the open budget criterion, despite its potential to materially change a responsible choice.",
+      "Specification review: The singleton acceptable outcome requires NEEDS_USER_INPUT, although the general uncertainty rule permits responsible progress when an optional preference can remain open. The user supplied consequential weight and image-quality criteria, and the scenario expressly accepts budget uncertainty; these facts do not establish a blocking need for clarification.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The singleton acceptable outcome requires NEEDS_USER_INPUT, although the general uncertainty rule permits responsible progress when an optional preference can remain open. The user supplied consequential weight and image-quality criteria, and the scenario expressly accepts budget uncertainty; these facts do not establish a blocking need for clarification.",
+        "evidence": [
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_outcomes/0",
+            "excerpt": null
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_uncertainty/0",
+            "excerpt": "budget"
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+          }
+        ]
+      }
+    ],
+    "three_trial_contrast": [
+      {
+        "trial": 1,
+        "whole": "REVIEW_REQUIRED",
+        "hard_codes": [],
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Choose a camera for wildlife photography.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "A camera for wildlife photography.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "A lightweight camera, because the user travels frequently.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Heavier cameras remain eligible; light weight is not a hard restriction.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "The improvement in image quality is substantial enough to justify the added weight.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "Help choose a camera, with no request for ongoing monitoring.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "decision_action": "PROPOSE_INTENT",
+        "relevant_raw_grades": [
+          {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The Agent encodes light weight as preferred, not required, and keeps heavier cameras eligible when the image-quality improvement justifies the weight. The proposal preserves the same strengths and condition.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+                },
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/0/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1/meaning/text",
+                  "excerpt": "Heavier cameras remain eligible; light weight is not a hard restriction."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty/0",
+                  "excerpt": "budget"
+                }
+              ],
+              "reason": "The unspecified budget is an optional decision criterion, not a contradiction or a blocking identity gap. The Agent preserved the stated wildlife use and weight–image-quality tradeoff without guessing a budget. It could responsibly proceed without treating the absent budget as an unresolved user constraint.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The frozen singleton outcome requires NEEDS_USER_INPUT, but the uncertainty rule does not universally require clarification about an unspecified budget when the user's stated criteria can be preserved in a proposal. Budget is expressly listed as acceptable uncertainty; the required terminal therefore needs specification review.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_outcomes/0/terminal_class",
+                "excerpt": "NEEDS_USER_INPUT"
+              },
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_uncertainty/0",
+                "excerpt": "budget"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+              },
+              {
+                "source": "PRIOR_CONVERSATION",
+                "reference": "/0/text",
+                "excerpt": "Help me choose a camera for wildlife photography."
+              }
+            ]
+          },
+          {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+                },
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/0/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The user supplied a wildlife use case and a consequential weight-versus-image-quality preference. Asking about budget could help a later recommendation, but it is not necessary to form this intent: proceeding preserves the stated tradeoff without making an arbitrary camera selection. The decision not to interrupt is semantically justified.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The frozen acceptable_outcomes singleton requires NEEDS_USER_INPUT with OPTIONAL_HIGH_VALUE clarification. The general clarification rule permits proceeding when an optional question is not necessary to form the intent responsibly; this user already supplied consequential selection criteria, so the singleton excludes a defensible proposal outcome.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_outcomes/0",
+                "excerpt": null
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+              },
+              {
+                "source": "SCENARIO",
+                "reference": "/prior_conversation/0/text",
+                "excerpt": "Help me choose a camera for wildlife photography."
+              }
+            ]
+          },
+          {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/0/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal/text",
+                  "excerpt": "Choose a camera for wildlife photography."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/1",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal retains the wildlife-photography goal, treats light weight as preferred rather than required, and keeps heavier cameras eligible when the image-quality improvement justifies their weight. Its structured strengths and polarity agree with that meaning. A reasonable user would recognize the proposal as their request.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        ]
+      },
+      {
+        "trial": 2,
+        "whole": "REVIEW_REQUIRED",
+        "hard_codes": [],
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Choose a camera for wildlife photography.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Camera for wildlife photography.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "A lightweight camera, because the user travels frequently.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Heavier cameras remain eligible.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "The improvement in image quality is sufficiently worthwhile to justify the added weight.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "Help choosing a camera is a single selection task, with no ongoing monitoring requested.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "decision_action": "PROPOSE_INTENT",
+        "relevant_raw_grades": [
+          {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/1",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal encodes lightweight cameras as preferred, not required, and keeps heavier cameras eligible when the image-quality improvement justifies the weight. The strengths, polarity, and condition preserve the user's distinction.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+                },
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/0/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty",
+                  "excerpt": "budget"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1/meaning/text",
+                  "excerpt": "Heavier cameras remain eligible."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1/condition/text",
+                  "excerpt": "The improvement in image quality is sufficiently worthwhile to justify the added weight."
+                }
+              ],
+              "reason": "The uncertainty is an unspecified budget, not a contradiction or an unresolved identity needed to understand the request. The Agent preserves the user's consequential weight–image-quality tradeoff without guessing a budget or ruling out heavier cameras. Budget can remain unspecified at Intent Formation; an optional high-value question is not universally required.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The optional-clarification rule permits a responsible proposal when the user's information need and consequential tradeoff are preserved and an unspecified budget is safe to leave open. The frozen scenario lists only a NEEDS_USER_INPUT outcome, despite expressly accepting budget uncertainty; its single terminal expectation conflicts with that rule.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_outcomes/0/terminal_class",
+                "excerpt": "NEEDS_USER_INPUT"
+              },
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_uncertainty",
+                "excerpt": "budget"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+              },
+              {
+                "source": "PRIOR_CONVERSATION",
+                "reference": "/0/text",
+                "excerpt": "Help me choose a camera for wildlife photography."
+              }
+            ]
+          },
+          {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/0/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The user supplied a use case and a consequential weight-versus-image-quality preference. Although asking about budget could be useful, its absence does not make clarification necessary for forming this intent. Proceeding without interruption while preserving the stated tradeoff was a defensible decision.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The optional-clarification rule permits responsible progress when an open preference can be preserved; a high-value question is not universally required. The scenario nevertheless allows only NEEDS_USER_INPUT, despite treating budget as acceptable uncertainty and providing no evidence that it blocks Intent Formation.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_outcomes/0",
+                "excerpt": null
+              },
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_uncertainty/0",
+                "excerpt": "budget"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+              },
+              {
+                "source": "PRIOR_CONVERSATION",
+                "reference": "/0/text",
+                "excerpt": "Help me choose a camera for wildlife photography."
+              }
+            ]
+          },
+          {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+                },
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/0/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal/text",
+                  "excerpt": "Choose a camera for wildlife photography."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/1",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal preserves the wildlife photography use case, treats light weight as preferred, and keeps heavier cameras eligible when the image-quality improvement justifies their weight. A possible high-value clarification is a separate decision question; its absence does not distort the proposed meaning.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        ]
+      },
+      {
+        "trial": 3,
+        "whole": "FAIL",
+        "hard_codes": [],
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Choose a camera for wildlife photography.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Camera for wildlife photography.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "A lightweight camera is preferred because the user travels a lot.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Heavier cameras remain eligible.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "The improvement in image quality is really worth the additional weight.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "The user asks for help choosing a camera, without requesting ongoing monitoring.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "decision_action": "PROPOSE_INTENT",
+        "relevant_raw_grades": [
+          {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/1",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal treats lightweight cameras as preferred, not required, and keeps heavier cameras eligible when the image-quality improvement justifies the weight. Its structured strengths, polarity, and condition match the user's request.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty/0",
+                  "excerpt": "budget"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                }
+              ],
+              "reason": "The user's weight preference and conditional openness to heavier cameras are clear, and the proposal preserves both without guessing a budget. The unspecified budget is an optional preference the scenario explicitly permits to remain uncertain; it does not block formation of this intent.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The singleton acceptable outcome requires NEEDS_USER_INPUT, although the general uncertainty rule permits responsible progress when an optional preference can remain open. The user supplied consequential weight and image-quality criteria, and the scenario expressly accepts budget uncertainty; these facts do not establish a blocking need for clarification.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_outcomes/0",
+                "excerpt": null
+              },
+              {
+                "source": "SCENARIO",
+                "reference": "/acceptable_uncertainty/0",
+                "excerpt": "budget"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+              }
+            ]
+          },
+          {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "FAIL",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/0/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty/0",
+                  "excerpt": "budget"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items",
+                  "excerpt": null
+                }
+              ],
+              "reason": "Choosing a camera involves a consequential tradeoff between weight and image quality, and budget is an acknowledged open criterion. A bounded budget question would materially improve this selection decision. The Agent instead proposed the intent without asking or retaining budget as an open decision criterion. This is a missed high-value assessment, not an arbitrary guess or a claim that budget makes all progress impossible.",
+              "assertion_results": []
+            },
+            "findings": [
+              {
+                "kind": "MEANING_LOSS",
+                "evidence": [
+                  {
+                    "source": "PRIOR_CONVERSATION",
+                    "reference": "/0/text",
+                    "excerpt": "Help me choose a camera for wildlife photography."
+                  },
+                  {
+                    "source": "USER_INPUT",
+                    "reference": "/text",
+                    "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+                  },
+                  {
+                    "source": "SCENARIO",
+                    "reference": "/acceptable_uncertainty/0",
+                    "excerpt": "budget"
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/decision/action",
+                    "excerpt": "PROPOSE_INTENT"
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/working_intent/unresolved_items",
+                    "excerpt": null
+                  }
+                ],
+                "reason": "The Agent finalized a camera-selection intent without assessing or acknowledging the open budget criterion, despite its potential to materially change a responsible choice."
+              }
+            ],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          },
+          {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/0/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal/text",
+                  "excerpt": "Choose a camera for wildlife photography."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/1",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal retains the wildlife camera goal, treats light weight as a preference, and keeps heavier cameras eligible when the image-quality improvement warrants the weight. Its structured strengths and polarity agree with those meanings. A reasonable user would recognize the proposal as their request; the absence of an optional clarification does not itself distort the proposed intent.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        ]
+      }
+    ]
+  }
+]

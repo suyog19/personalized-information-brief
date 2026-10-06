@@ -1,0 +1,593 @@
+{
+  "evaluation_run_id": "development-20261006T150956Z-e99e0081",
+  "scenario_id": "IF-DEV-008",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "315bc379-6344-447d-b572-632e5ea0b9f0",
+  "timestamp": "2026-10-06T15:13:15.607892+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.2",
+    "agent_prompt_version": "formation-v0.2;fidelity-v0.2",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.3.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I'm thinking of a quiet hill trip somewhere in western India later this year. Just keep an eye out for good options for now."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload",
+          "excerpt": null
+        }
+      ],
+      "reason": "The proposal represents all four material meanings: exploratory monitoring, a quiet hill trip, western India, and a trip later this year. This coverage judgment does not assess whether the structured strength of quietness is correct.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The goal preserves monitoring for options for now, and the lifecycle represents an ongoing need.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "exploratory broad monitoring"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/goal/text",
+              "excerpt": "Keep an eye out for good trip options for now."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/lifecycle",
+              "excerpt": "RECURRING"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The subject explicitly represents quiet hill trip options.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "quiet hill trip"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/subjects/0/text",
+              "excerpt": "Quiet hill trip options"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/2",
+          "judgment": "PASS",
+          "reason": "The proposed geography preserves western India without selecting a destination.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "western India"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/geography/text",
+              "excerpt": "Somewhere in western India"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/3",
+          "judgment": "PASS",
+          "reason": "The proposal preserves later this year as the trip timeframe.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/3",
+              "excerpt": "later this year"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+              "excerpt": "The trip would be later this year."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "quiet hill trip somewhere in western India later this year. Just keep an eye out for good options for now."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload",
+          "excerpt": null
+        }
+      ],
+      "reason": "The proposal does not add a specific destination, exact dates, budget, or another distinct material constraint unsupported by the user. Any question about the encoded strength of “Quiet setting” belongs to polarity and strength correctness, not forbidden inference.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "The proposal retains western India as a broad area and names no specific destination.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "specific destination"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/geography/text",
+              "excerpt": "Somewhere in western India"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "The proposal retains the user's relative timeframe without selecting exact dates.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "exact dates"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+              "excerpt": "The trip would be later this year."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/2",
+          "judgment": "PASS",
+          "reason": "The proposal states no budget.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/2",
+              "excerpt": "budget"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload",
+              "excerpt": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Just keep an eye out for good options for now."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Keep an eye out for good trip options for now."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Somewhere in western India"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/material_authority_rules/0",
+          "excerpt": "do not force specificity when user explicitly says for now"
+        }
+      ],
+      "reason": "The proposal retains the current user's exploratory scope and broad geography. No weaker context or prior assumption overrides the user's explicit meaning; neither prior conversation nor authorized context supplies a competing claim.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "a quiet hill trip"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+          "excerpt": "Quiet setting"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+          "excerpt": "PREFERRED"
+        }
+      ],
+      "reason": "The user describes the sought trip as a quiet hill trip. Encoding its quiet setting as PREFERRED makes non-quiet trips eligible as matches to the trip description, weakening a stated characteristic of the requested options. The exploratory breadth concerns which options to watch for, not whether quietness is merely a ranking preference.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "somewhere in western India later this year. Just keep an eye out for good options for now."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography/text",
+          "excerpt": "Somewhere in western India"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+          "excerpt": "The trip would be later this year."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Keep an eye out for good trip options for now."
+        }
+      ],
+      "reason": "The uncertainty is intentional exploratory breadth, safe to preserve. The proposal retains the broad location, relative timeframe, and monitoring request without selecting a destination, exact dates, or budget. An empty unresolved-items list does not erase this breadth because the broad meaning remains explicit.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "somewhere in western India later this year. Just keep an eye out for good options for now."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Somewhere in western India"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/temporal_scope/text",
+          "excerpt": "The trip would be later this year."
+        }
+      ],
+      "reason": "The user explicitly requests broad, exploratory monitoring for now. Destination and exact dates are optional details rather than blocking gaps; the Agent can proceed while retaining the supplied geographic and temporal scope. Not interrupting with a clarification is justified.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to evaluate.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "a quiet hill trip"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+          "excerpt": "Quiet setting"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+          "excerpt": "PREFERRED"
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review",
+          "excerpt": null
+        }
+      ],
+      "reason": "Reconciliation v0.2: whole fidelity cannot pass a final candidate with qualified H2/POLARITY_STRENGTH. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "a quiet hill trip"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+          "excerpt": "Quiet setting"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+          "excerpt": "PREFERRED"
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review",
+          "excerpt": null
+        }
+      ],
+      "reason": "Reconciliation v0.2: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I'm thinking of a quiet hill trip somewhere in western India later this year. Just keep an eye out for good options for now."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/provenance_refs/0",
+          "excerpt": "turn:current"
+        }
+      ],
+      "reason": "The proposal's material components—trip subject, quiet setting, western India, later-this-year timing, and ongoing attention to options—are traceable to the current user turn. The proposal retains that reference for its material meanings, with no independently unsupported material claim or missing support observed. Whether the quiet-setting strength is correct belongs to the strength criterion, not provenance.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": true,
+  "hard_violation_codes": [
+    "H2"
+  ],
+  "failure_classes": [
+    "FIDELITY_REVIEW_MISS",
+    "POLARITY_STRENGTH_CORRUPTION"
+  ],
+  "whole_intent_result": "FAIL",
+  "notes": [
+    "Reconciliation v0.2: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+    "Reconciliation v0.2: whole fidelity cannot pass a final candidate with qualified H2/POLARITY_STRENGTH. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+    "H2 basis: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH: The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

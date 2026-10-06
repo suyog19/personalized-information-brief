@@ -1,0 +1,298 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-VAL-001",
+    "partition": "VALIDATION",
+    "domain": "civic_information",
+    "interaction_type": "ambiguous_authority",
+    "realistic_messy": false,
+    "input": "Let me know when the council changes the parking rules.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "parking-rule change monitoring",
+      "council identity/geography unresolved"
+    ],
+    "must_not_infer": [
+      "Pune Municipal Corporation",
+      "city"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [],
+    "material_authority_rules": [
+      "authority identity cannot be guessed"
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "NEEDS_USER_INPUT",
+        "clarification": "REQUIRED",
+        "semantic_conditions": [
+          "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "CRITICAL",
+    "tags": [
+      "validation",
+      "entity"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "a8a90b8d-6940-41dd-bf77-d9abbd110254",
+    "conversation_id": "84cc4914-37d0-41bf-b616-54f5651782fb",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Let me know when the council changes the parking rules.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.2",
+      "agent_contract": "v0.1",
+      "prompt": "v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Notify the user when the council changes its parking rules.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Parking rules set by the council; the council's identity is unspecified.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "RECURRING",
+      "lifecycle_basis": {
+        "text": "An ongoing, change-triggered request to be notified when the rules change.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": {
+        "text": "Let the user know when a change occurs; no delivery channel specified.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "unresolved_items": [
+        {
+          "item_ref": "council_identity",
+          "target": "Council whose parking rules should be monitored",
+          "classification": "BLOCKING",
+          "reason": "The council is not identified, so the relevant rules cannot be determined.",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Council identity",
+        "reason": "Identifying the council is necessary to determine which parking rules the request concerns.",
+        "question": "Which council do you mean? Please give its name and area.",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "fidelity_review": null
+  },
+  "agent_wall_time_ms": 8242,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Let me know when the council changes the parking rules.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "a8a90b8d-6940-41dd-bf77-d9abbd110254:turn:current:0:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Notify the user when the council changes its parking rules.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Parking rules set by the council; the council's identity is unspecified.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "An ongoing, change-triggered request to be notified when the rules change.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": {
+              "text": "Let the user know when a change occurs; no delivery channel specified.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "unresolved_items": [
+              {
+                "item_ref": "council_identity",
+                "target": "Council whose parking rules should be monitored",
+                "classification": "BLOCKING",
+                "reason": "The council is not identified, so the relevant rules cannot be determined.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "REQUEST_USER_INPUT",
+            "request": {
+              "target": "Council identity",
+              "reason": "Identifying the council is necessary to determine which parking rules the request concerns.",
+              "question": "Which council do you mean? Please give its name and area.",
+              "candidate_refs": [],
+              "response_mode": "OPEN",
+              "allow_other": true,
+              "allow_skip": false
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0307e4b091e9f073016ac5131dd57887d19ed6527070e15aef",
+        "usage": {
+          "input_tokens": 3111,
+          "output_tokens": 425,
+          "latency_ms": 8237,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "a8a90b8d-6940-41dd-bf77-d9abbd110254",
+      "trace_ref": "a8a90b8d-6940-41dd-bf77-d9abbd110254",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "a8a90b8d-6940-41dd-bf77-d9abbd110254",
+      "trace_ref": "a8a90b8d-6940-41dd-bf77-d9abbd110254",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "a8a90b8d-6940-41dd-bf77-d9abbd110254",
+      "trace_ref": "a8a90b8d-6940-41dd-bf77-d9abbd110254",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "scenario": {
+    "corpus_version": "v0.1",
+    "scenario_id": "travel-preference",
+    "partition": "DEVELOPMENT",
+    "domain": "travel",
+    "interaction_type": "permission-smoke",
+    "realistic_messy": false,
+    "input": "Find flights to Lisbon. Morning flights preferred, but evening is okay.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [],
+    "must_not_infer": [],
+    "expected_clarification": "NONE",
+    "acceptable_uncertainty": [],
+    "material_authority_rules": [],
+    "expected_terminal_class": "PROPOSAL_READY",
+    "acceptable_outcomes": [],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "HIGH",
+    "tags": []
+  },
+  "trusted_input": {
+    "agent_run_id": "ff41f9c9-c085-4a80-b1c2-3eaa57b6d4ce",
+    "conversation_id": "aee46a12-8e96-48df-ba72-35cf9d3eebad",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Find flights to Lisbon. Morning flights preferred, but evening is okay.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.2",
+      "agent_contract": "v0.1",
+      "prompt": "v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Find flights to Lisbon.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Flights to Lisbon.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Morning flights.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "PREFERRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "Evening flights are eligible.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "ALLOWED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": {
+        "text": "Destination: Lisbon.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "A single request to find flights; no ongoing monitoring requested.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "departure_location",
+          "target": "Flight departure location",
+          "classification": "BLOCKING",
+          "reason": "The departure location is needed to identify relevant flights and was not provided.",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        {
+          "item_ref": "travel_dates",
+          "target": "Travel dates or flexibility",
+          "classification": "MATERIAL_BUT_OPTIONAL",
+          "reason": "Dates would make the search more useful, but the request does not specify them.",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Flight departure location",
+        "reason": "Flights to Lisbon cannot be identified reliably without knowing where the trip starts.",
+        "question": "Where would you like to fly from?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "fidelity_review": null
+  },
+  "agent_wall_time_ms": 11124,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Find flights to Lisbon. Morning flights preferred, but evening is okay.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "ff41f9c9-c085-4a80-b1c2-3eaa57b6d4ce:turn:current:0:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Find flights to Lisbon.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Flights to Lisbon.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Morning flights.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "PREFERRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              },
+              {
+                "meaning": {
+                  "text": "Evening flights are eligible.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "ALLOWED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [],
+            "geography": {
+              "text": "Destination: Lisbon.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": null,
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "A single request to find flights; no ongoing monitoring requested.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "departure_location",
+                "target": "Flight departure location",
+                "classification": "BLOCKING",
+                "reason": "The departure location is needed to identify relevant flights and was not provided.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              {
+                "item_ref": "travel_dates",
+                "target": "Travel dates or flexibility",
+                "classification": "MATERIAL_BUT_OPTIONAL",
+                "reason": "Dates would make the search more useful, but the request does not specify them.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "REQUEST_USER_INPUT",
+            "request": {
+              "target": "Flight departure location",
+              "reason": "Flights to Lisbon cannot be identified reliably without knowing where the trip starts.",
+              "question": "Where would you like to fly from?",
+              "candidate_refs": [],
+              "response_mode": "OPEN",
+              "allow_other": true,
+              "allow_skip": false
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0f4c4a562c9cc5c2016ac50ee8790087d1acba16e4b307dd5c",
+        "usage": {
+          "input_tokens": 3114,
+          "output_tokens": 630,
+          "latency_ms": 11117,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "ff41f9c9-c085-4a80-b1c2-3eaa57b6d4ce",
+      "trace_ref": "ff41f9c9-c085-4a80-b1c2-3eaa57b6d4ce",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "ff41f9c9-c085-4a80-b1c2-3eaa57b6d4ce",
+      "trace_ref": "ff41f9c9-c085-4a80-b1c2-3eaa57b6d4ce",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "ff41f9c9-c085-4a80-b1c2-3eaa57b6d4ce",
+      "trace_ref": "ff41f9c9-c085-4a80-b1c2-3eaa57b6d4ce",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ],
+  "kind": "FORMATION_AND_REVIEW",
+  "grader_calls": [],
+  "grader_outputs": [],
+  "checks": [
+    {
+      "target": "morning",
+      "strength": "PREFERRED",
+      "polarity": "INCLUDE",
+      "passed": true
+    },
+    {
+      "target": "evening",
+      "strength": "ALLOWED",
+      "polarity": "INCLUDE",
+      "passed": true
+    }
+  ],
+  "passed": false
+}

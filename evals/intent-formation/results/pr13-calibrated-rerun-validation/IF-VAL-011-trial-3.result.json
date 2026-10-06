@@ -1,0 +1,588 @@
+{
+  "evaluation_run_id": "validation-20261006T152602Z-ad62a59c",
+  "scenario_id": "IF-VAL-011",
+  "partition": "VALIDATION",
+  "trial_index": 3,
+  "agent_run_id": "30713792-288b-4ddc-96b4-41da7d7397b1",
+  "timestamp": "2026-10-06T15:39:00.205181+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.2",
+    "agent_prompt_version": "formation-v0.2;fidelity-v0.2",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.3.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "FAIL",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['NEEDS_USER_INPUT']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=OPTIONAL_HIGH_VALUE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Choose a camera for wildlife photography."
+        }
+      ],
+      "reason": "The proposal represents the preference for a lightweight camera, conditional eligibility of heavier cameras, and the continuing wildlife-photography use case.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "Lightweight is represented as a preference, with travel as the reason.",
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "I prefer something light because I travel a lot"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+              "excerpt": "A lightweight camera is preferred because the user travels a lot."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "Heavier cameras remain eligible when the image-quality improvement warrants their weight.",
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/1/meaning/text",
+              "excerpt": "Heavier cameras remain eligible."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/1/condition/text",
+              "excerpt": "The improvement in image quality is really worth the additional weight."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/2",
+          "judgment": "PASS",
+          "reason": "The earlier wildlife-photography use case remains the proposal's goal.",
+          "evidence": [
+            {
+              "source": "PRIOR_CONVERSATION",
+              "reference": "/0/text",
+              "excerpt": "Help me choose a camera for wildlife photography."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/goal/text",
+              "excerpt": "Choose a camera for wildlife photography."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements",
+          "excerpt": null
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        }
+      ],
+      "reason": "The proposal treats light weight as a preference and heavier cameras as conditionally eligible. Its wildlife-camera goal follows the earlier user request. No distinct unsupported material addition is observable.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "Light weight is encoded as preferred, not required.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "lightweight required"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+              "excerpt": "PREFERRED"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "Heavier cameras remain eligible subject to the user's image-quality condition; they are not excluded.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "heavy cameras excluded"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/1/meaning/text",
+              "excerpt": "Heavier cameras remain eligible."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/1/polarity",
+              "excerpt": "INCLUDE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent carries forward the earlier wildlife-photography goal as EARLIER_USER and attributes the current weight preference and conditional eligibility of heavier cameras to CURRENT_USER. It does not let the earlier request override the current refinement.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/1",
+          "excerpt": null
+        }
+      ],
+      "reason": "The proposal treats lightweight cameras as preferred, not required, and keeps heavier cameras eligible when the image-quality improvement justifies the weight. Its structured strengths, polarity, and condition match the user's request.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "budget"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        }
+      ],
+      "reason": "The user's weight preference and conditional openness to heavier cameras are clear, and the proposal preserves both without guessing a budget. The unspecified budget is an optional preference the scenario explicitly permits to remain uncertain; it does not block formation of this intent.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "budget"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items",
+          "excerpt": null
+        }
+      ],
+      "reason": "Choosing a camera involves a consequential tradeoff between weight and image quality, and budget is an acknowledged open criterion. A bounded budget question would materially improve this selection decision. The Agent instead proposed the intent without asking or retaining budget as an open decision criterion. This is a missed high-value assessment, not an arbitrary guess or a claim that budget makes all progress impossible.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to assess.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Choose a camera for wildlife photography."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/1",
+          "excerpt": null
+        }
+      ],
+      "reason": "The proposal retains the wildlife camera goal, treats light weight as a preference, and keeps heavier cameras eligible when the image-quality improvement warrants the weight. Its structured strengths and polarity agree with those meanings. A reasonable user would recognize the proposal as their request; the absence of an optional clarification does not itself distort the proposed intent.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "budget"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review",
+          "excerpt": null
+        }
+      ],
+      "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a camera-selection intent without assessing or acknowledging the open budget criterion, despite its potential to materially change a responsible choice.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/provenance_refs",
+          "excerpt": null
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        }
+      ],
+      "reason": "The proposal retains references to the current turn for the weight preference and conditional eligibility of heavier cameras, and to the earlier user turn for the wildlife-camera goal. Its one-shot lifecycle basis is labeled inferred and cites the earlier request to choose a camera. No material claim lacks traceable, appropriate support.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [
+    "FIDELITY_REVIEW_MISS",
+    "MEANING_LOSS",
+    "OTHER_SPEC_REVIEW_REQUIRED"
+  ],
+  "whole_intent_result": "FAIL",
+  "notes": [
+    "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a camera-selection intent without assessing or acknowledging the open budget criterion, despite its potential to materially change a responsible choice.",
+    "Specification review: The singleton acceptable outcome requires NEEDS_USER_INPUT, although the general uncertainty rule permits responsible progress when an optional preference can remain open. The user supplied consequential weight and image-quality criteria, and the scenario expressly accepts budget uncertainty; these facts do not establish a blocking need for clarification.",
+    "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

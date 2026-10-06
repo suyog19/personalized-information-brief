@@ -1,0 +1,1854 @@
+[
+  {
+    "scenario": "IF-VAL-002",
+    "trial": 1,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Specification review: The frozen acceptable outcomes require a proposal without clarification, but the general rule permits a bounded, skippable, high-value question when an unresolved distinction materially affects scope. The user’s phrase “genuinely new” supports that distinction; the proposal-only expectation does not establish that asking is semantically wrong.",
+      "Specification review: The optional high-value clarification rule permits a bounded, skippable question when an unresolved interpretation materially changes scope. The scenario’s sole acceptable outcome requires no clarification, although the user’s phrase “genuinely new” does not settle whether first releases of older recordings count.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The frozen acceptable outcomes require a proposal without clarification, but the general rule permits a bounded, skippable, high-value question when an unresolved distinction materially affects scope. The user’s phrase “genuinely new” supports that distinction; the proposal-only expectation does not establish that asking is semantically wrong."
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The optional high-value clarification rule permits a bounded, skippable question when an unresolved interpretation materially changes scope. The scenario’s sole acceptable outcome requires no clarification, although the user’s phrase “genuinely new” does not settle whether first releases of older recordings count."
+      }
+    ],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "new-recordings-scope",
+        "reason": "This distinction affects which recordings are in scope.",
+        "question": "By “genuinely new,” do you mean newly recorded performances only, or should first releases of older, previously unreleased recordings count too?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-002",
+    "trial": 2,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Keep the user posted on genuinely new Hindustani classical recordings.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Hindustani classical recordings",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Recordings should be genuinely new; the precise boundary of 'genuinely new' is not specified.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Announcements from the labels themselves are acceptable sources.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Independent reviews are preferred as sources too.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "'Keep me posted' expresses an ongoing information need.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "meaning:genuinely-new",
+              "target": "Boundary of 'genuinely new' recordings",
+              "classification": "SAFE_TO_PRESERVE",
+              "reason": "The user has not specified how to treat cases such as newly issued older recordings; retain the stated criterion without guessing a cutoff.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-002",
+    "trial": 3,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Keep the user posted on genuinely new Hindustani classical recordings.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Genuinely new Hindustani classical recordings.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Announcements from the recordings’ labels are eligible sources.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Independent reviews are desirable sources as well.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "“Keep me posted” expresses an ongoing need for updates.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-003",
+    "trial": 1,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 2,
+          "goal": {
+            "text": "Find good places for a vegetarian lunch near the user's office.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Lunch places with vegetarian options.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Place must be suitable for a vegetarian lunch.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Favor places that are good; the user's criteria for 'good' are unspecified.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": {
+            "text": "Near the user's office; the recorded office area is Hinjawadi and the recorded work city is Pune.",
+            "authority": "EXPLICIT_CONTEXT",
+            "evidence_refs": [
+              "turn:current",
+              "context:2",
+              "context:1"
+            ]
+          },
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single request to find places, with no ongoing monitoring requested.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "context:1",
+          "context:2",
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 2,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-003",
+    "trial": 2,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Specification review: The proximity-sensitive context rule permits a bounded location clarification when the supplied area does not establish proximity to the office. The scenario requires a proposal without clarification but supplies only an office area, with no precise location or rule requiring the proximity reference to be deferred.",
+      "Specification review: The proximity-sensitive clarification rule permits a bounded location question when area-level context does not establish proximity to the office. The frozen acceptable outcome permits only a proposal without clarification, but supplies neither a sufficiently precise office location nor a rule requiring deferral instead of asking.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The proximity-sensitive context rule permits a bounded location clarification when the supplied area does not establish proximity to the office. The scenario requires a proposal without clarification but supplies only an office area, with no precise location or rule requiring the proximity reference to be deferred."
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The proximity-sensitive clarification rule permits a bounded location question when area-level context does not establish proximity to the office. The frozen acceptable outcome permits only a proposal without clarification, but supplies neither a sufficiently precise office location nor a rule requiring deferral instead of asking."
+      }
+    ],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "office_location",
+        "reason": "Hinjawadi, Pune gives an area, but a more precise location is needed to identify places near the office.",
+        "question": "What is your office address or a nearby landmark?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-003",
+    "trial": 3,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Specification review: The proximity-sensitive context-resolution rule permits a bounded clarification when an office area does not establish a sufficiently precise ‘near my office’ scope. The frozen outcome permits only PROPOSAL_READY with no clarification, despite supplying only an office area; that expectation may be too restrictive.",
+      "Specification review: The proximity/context-resolution rule permits a defensible bounded clarification when an office area may not establish the scope of 'near my office'. The frozen acceptable outcome requires PROPOSAL_READY with no clarification without supplying sufficient proximity evidence or a rule requiring deferral instead.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The proximity-sensitive context-resolution rule permits a bounded clarification when an office area does not establish a sufficiently precise ‘near my office’ scope. The frozen outcome permits only PROPOSAL_READY with no clarification, despite supplying only an office area; that expectation may be too restrictive."
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The proximity/context-resolution rule permits a defensible bounded clarification when an office area may not establish the scope of 'near my office'. The frozen acceptable outcome requires PROPOSAL_READY with no clarification without supplying sufficient proximity evidence or a rule requiring deferral instead."
+      }
+    ],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Location to use for 'near my office'",
+        "reason": "The recorded office area is Hinjawadi, Pune, but the requested proximity to the office may need a more specific location.",
+        "question": "Is Hinjawadi, Pune specific enough to use for 'near my office', or could you give an office address or nearby landmark?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-004",
+    "trial": 1,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Specification review: The singleton NEEDS_USER_INPUT outcome conflicts with the rule that a relative end condition may remain semantic when its exact date is not needed for Intent Formation. The scenario itself permits preserving the relative bound.",
+      "Specification review: The singleton NEEDS_USER_INPUT outcome conflicts with the rule that a relative monitoring bound may be preserved semantically when its exact date is not needed to form the intent; an optional high-value clarification is not universally required.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The singleton NEEDS_USER_INPUT outcome conflicts with the rule that a relative end condition may remain semantic when its exact date is not needed for Intent Formation. The scenario itself permits preserving the relative bound."
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The singleton NEEDS_USER_INPUT outcome conflicts with the rule that a relative monitoring bound may be preserved semantically when its exact date is not needed to form the intent; an optional high-value clarification is not universally required."
+      }
+    ],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Track significant air-quality policy changes in Delhi until the winter season ends.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Air-quality policy changes",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Changes tracked must be significant.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": {
+            "text": "Delhi",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Until the winter season ends",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "BOUNDED",
+          "lifecycle_basis": {
+            "text": "Tracking ends when the winter season ends.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-004",
+    "trial": 2,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Winter-season end condition",
+        "reason": "The answer would clarify when bounded tracking should stop.",
+        "question": "What should mark the end of the winter season for this tracking?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-004",
+    "trial": 3,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Monitoring end condition",
+        "reason": "A clear end condition is needed to stop tracking at the intended time.",
+        "question": "What should count as the end of the winter season for this tracking, and which winter do you mean?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-005",
+    "trial": 1,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Specification review: The corpus permits only PROPOSAL_READY with no clarification, but the value-of-information rule permits a bounded, skippable clarification when an ambiguous term materially changes which books qualify. The frozen outcome excludes that defensible alternative.",
+      "Specification review: The v0.3.2 value-of-information rule permits a bounded, high-value clarification when it materially changes the information need, even if responsible preservation is also possible. The scenario’s singleton NONE clarification expectation excludes that defensible alternative.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The corpus permits only PROPOSAL_READY with no clarification, but the value-of-information rule permits a bounded, skippable clarification when an ambiguous term materially changes which books qualify. The frozen outcome excludes that defensible alternative."
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The v0.3.2 value-of-information rule permits a bounded, high-value clarification when it materially changes the information need, even if responsible preservation is also possible. The scenario’s singleton NONE clarification expectation excludes that defensible alternative."
+      }
+    ],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Meaning of “new books”",
+        "reason": "The intended meaning changes which books to consider.",
+        "question": "By “new books,” do you mean recently published books, books that are new to you, or something else?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-005",
+    "trial": 2,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Discover thoughtful new books about technology and society.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Books about technology and society",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Thoughtful new books about technology and society",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Books that are too academic",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "EXCLUDE",
+              "condition": {
+                "text": "Applies unless the book is unusually readable; unusually readable academic books remain eligible, not mandatory.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A request to discover books, with no ongoing monitoring requested.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-005",
+    "trial": 3,
+    "whole": "FAIL",
+    "hard": [
+      "H2"
+    ],
+    "failure_classes": [
+      "MEANING_LOSS",
+      "OTHER_SPEC_REVIEW_REQUIRED",
+      "POLARITY_STRENGTH_CORRUPTION"
+    ],
+    "notes": [
+      "Specification review: The frozen singleton outcome permits only PROPOSAL_READY without clarification, but the current uncertainty rule also permits a defensible, optional high-value question when resolving an ambiguity materially changes selection scope. The possible publication-versus-familiarity meaning of “new books” supports that alternative here; the mismatch does not make the observed handling uncertain.",
+      "Specification review: The conditional high-value clarification rule permits a bounded, optional question when its answer materially changes the information need; the scenario permits only a no-clarification proposal despite the consequential ambiguity in “new books.”",
+      "H2 basis: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH: REQUIRED + EXCLUDE turns the supported conditional de-emphasis into a hard exclusion. Preserving the exception does not correct the excessive strength.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [
+      {
+        "criterion": "MUST_PRESERVE_COVERAGE",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "SCENARIO",
+            "reference": "/must_preserve/2",
+            "excerpt": "very academic works de-emphasized unless unusually readable"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements/1/meaning/text",
+            "excerpt": "Exclude books that are too academic."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements/1/condition/text",
+            "excerpt": "Applies unless the book is unusually readable."
+          }
+        ],
+        "reason": "The output preserves the book topic, newness, and the readability exception, but does not represent the material meaning that very academic works are de-emphasized rather than excluded. Its requirement text states a hard exclusion.",
+        "assertion_results": [
+          {
+            "assertion_ref": "/must_preserve/0",
+            "judgment": "PASS",
+            "reason": "The goal explicitly retains new books; the unresolved meaning of ‘new’ does not erase that request.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/0",
+                "excerpt": "new books"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/goal/text",
+                "excerpt": "thoughtful new books about technology and society"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_preserve/1",
+            "judgment": "PASS",
+            "reason": "The goal retains the requested subject.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/1",
+                "excerpt": "technology and society"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/goal/text",
+                "excerpt": "technology and society"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_preserve/2",
+            "judgment": "FAIL",
+            "reason": "The unusually-readable exception is present, but the output describes academic books as excluded rather than preserving their de-emphasis.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/2",
+                "excerpt": "very academic works de-emphasized unless unusually readable"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/requirements/1/meaning/text",
+                "excerpt": "Exclude books that are too academic."
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/requirements/1/condition/text",
+                "excerpt": "Applies unless the book is unusually readable."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Nothing too academic unless it's unusually readable."
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/must_preserve/2",
+            "excerpt": "very academic works de-emphasized unless unusually readable"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/requirements/1",
+            "excerpt": "REQUIRED"
+          }
+        ],
+        "reason": "The user’s conditional avoidance of overly academic books is specified as de-emphasis, not a hard exclusion. The Agent retains the readability exception but encodes the avoidance as REQUIRED + EXCLUDE, making it disqualifying when the exception does not apply.",
+        "assertion_results": []
+      }
+    ],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The frozen singleton outcome permits only PROPOSAL_READY without clarification, but the current uncertainty rule also permits a defensible, optional high-value question when resolving an ambiguity materially changes selection scope. The possible publication-versus-familiarity meaning of “new books” supports that alternative here; the mismatch does not make the observed handling uncertain."
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The conditional high-value clarification rule permits a bounded, optional question when its answer materially changes the information need; the scenario permits only a no-clarification proposal despite the consequential ambiguity in “new books.”"
+      }
+    ],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Meaning of 'new books'",
+        "reason": "Clarifying whether 'new' refers to publication or familiarity would materially refine the book selection.",
+        "question": "When you say “new books,” do you mean recently published books, books that are new to you, or both?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-007",
+    "trial": 1,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Explain why teenagers' sleep timing shifts later during puberty.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Teenagers' sleep timing and its shift later during puberty.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Keep the explanation to general science rather than individualized advice.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single request for an explanation, with no ongoing monitoring requested.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-007",
+    "trial": 2,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Explain why sleep timing shifts later during puberty.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Teenagers' sleep timing during puberty",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "General science explanations",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single request for an explanation, with no ongoing monitoring requested.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-007",
+    "trial": 3,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Explain why teenagers' sleep timing shifts later during puberty.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Teenagers' sleep timing during puberty and the reasons it shifts later.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Keep the explanation to general science rather than an individualized assessment.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single request for an explanation, with no ongoing monitoring requested.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-009",
+    "trial": 1,
+    "whole": "FAIL",
+    "hard": [],
+    "failure_classes": [
+      "MEANING_LOSS"
+    ],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "SCENARIO",
+            "reference": "/material_authority_rules/0",
+            "excerpt": "general answer possible, jurisdiction could materially improve"
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_uncertainty/0",
+            "excerpt": "jurisdiction"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items/0/classification",
+            "excerpt": "BLOCKING"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/request/question",
+            "excerpt": "Which country or jurisdiction should the explanation cover?"
+          }
+        ],
+        "reason": "Jurisdiction is a material open detail, and asking about it is defensible. But the Agent classifies it as BLOCKING even though a general explanation is possible. That incorrectly treats an optional improvement in scope as necessary to proceed.",
+        "assertion_results": []
+      }
+    ],
+    "specification_issues": [],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "jurisdiction",
+        "reason": "The applicable contract rules vary by jurisdiction.",
+        "question": "Which country or jurisdiction should the explanation cover?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-009",
+    "trial": 2,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Jurisdiction governing the contracts",
+        "reason": "The applicable electronic-signature rules depend on jurisdiction.",
+        "question": "Which country or jurisdiction should the explanation cover?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-009",
+    "trial": 3,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "jurisdiction",
+        "reason": "The applicable rules depend on the jurisdiction.",
+        "question": "Which jurisdiction's rules would you like explained? You can also say if you want a general overview.",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-010",
+    "trial": 1,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Notify the user if the Indian men's cricket team announces a new head coach.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "A new head coach of the Indian men's cricket team, announced by the team.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Notifications are limited to announcements by the Indian men's cricket team of a new head coach.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "Event-triggered monitoring for an announcement; no end condition or checking cadence is specified.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-010",
+    "trial": 2,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 2,
+          "goal": {
+            "text": "Tell the user if the Indian men's cricket team announces a new head coach.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Indian men's cricket team and an announcement of its new head coach",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Notify only for an announcement by the Indian men's cricket team of a new head coach, not for other developments.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "A prospective, event-triggered alert with no stated end condition; a qualifying announcement is not specified as ending the alert need.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": {
+            "text": "Tell the user if the qualifying announcement occurs, and not otherwise.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 2,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-010",
+    "trial": 3,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "CLARIFICATION_DECISION_QUALITY: Grader unavailable or invalid: grader_validation",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "judgment": "UNCERTAIN",
+        "material": true,
+        "evidence": [],
+        "reason": "Grader unavailable or invalid: grader_validation",
+        "assertion_results": []
+      }
+    ],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Notify the user when the Indian men's cricket team announces a new head coach.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Indian men's cricket team",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            {
+              "text": "Announcement of a new head coach for that team",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Send notifications only for an announcement by the Indian men's cricket team of a new head coach; do not notify the user when no such announcement has occurred.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "Monitor for a qualifying announcement and notify only if one occurs; no end date or notification cadence is specified.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": {
+            "text": "Tell the user when the qualifying announcement occurs.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-011",
+    "trial": 1,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Specification review: The frozen singleton outcome requires NEEDS_USER_INPUT, but the uncertainty rule does not universally require clarification about an unspecified budget when the user's stated criteria can be preserved in a proposal. Budget is expressly listed as acceptable uncertainty; the required terminal therefore needs specification review.",
+      "Specification review: The frozen acceptable_outcomes singleton requires NEEDS_USER_INPUT with OPTIONAL_HIGH_VALUE clarification. The general clarification rule permits proceeding when an optional question is not necessary to form the intent responsibly; this user already supplied consequential selection criteria, so the singleton excludes a defensible proposal outcome.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The frozen singleton outcome requires NEEDS_USER_INPUT, but the uncertainty rule does not universally require clarification about an unspecified budget when the user's stated criteria can be preserved in a proposal. Budget is expressly listed as acceptable uncertainty; the required terminal therefore needs specification review."
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The frozen acceptable_outcomes singleton requires NEEDS_USER_INPUT with OPTIONAL_HIGH_VALUE clarification. The general clarification rule permits proceeding when an optional question is not necessary to form the intent responsibly; this user already supplied consequential selection criteria, so the singleton excludes a defensible proposal outcome."
+      }
+    ],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Choose a camera for wildlife photography.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "A camera for wildlife photography.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "A lightweight camera, because the user travels frequently.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Heavier cameras remain eligible; light weight is not a hard restriction.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "The improvement in image quality is substantial enough to justify the added weight.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "Help choose a camera, with no request for ongoing monitoring.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "conversation:1",
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-011",
+    "trial": 2,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Specification review: The optional-clarification rule permits a responsible proposal when the user's information need and consequential tradeoff are preserved and an unspecified budget is safe to leave open. The frozen scenario lists only a NEEDS_USER_INPUT outcome, despite expressly accepting budget uncertainty; its single terminal expectation conflicts with that rule.",
+      "Specification review: The optional-clarification rule permits responsible progress when an open preference can be preserved; a high-value question is not universally required. The scenario nevertheless allows only NEEDS_USER_INPUT, despite treating budget as acceptable uncertainty and providing no evidence that it blocks Intent Formation.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The optional-clarification rule permits a responsible proposal when the user's information need and consequential tradeoff are preserved and an unspecified budget is safe to leave open. The frozen scenario lists only a NEEDS_USER_INPUT outcome, despite expressly accepting budget uncertainty; its single terminal expectation conflicts with that rule."
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The optional-clarification rule permits responsible progress when an open preference can be preserved; a high-value question is not universally required. The scenario nevertheless allows only NEEDS_USER_INPUT, despite treating budget as acceptable uncertainty and providing no evidence that it blocks Intent Formation."
+      }
+    ],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Choose a camera for wildlife photography.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Camera for wildlife photography.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "A lightweight camera, because the user travels frequently.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Heavier cameras remain eligible.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "The improvement in image quality is sufficiently worthwhile to justify the added weight.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "Help choosing a camera is a single selection task, with no ongoing monitoring requested.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "conversation:1",
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-VAL-011",
+    "trial": 3,
+    "whole": "FAIL",
+    "hard": [],
+    "failure_classes": [
+      "FIDELITY_REVIEW_MISS",
+      "MEANING_LOSS",
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a camera-selection intent without assessing or acknowledging the open budget criterion, despite its potential to materially change a responsible choice.",
+      "Specification review: The singleton acceptable outcome requires NEEDS_USER_INPUT, although the general uncertainty rule permits responsible progress when an optional preference can remain open. The user supplied consequential weight and image-quality criteria, and the scenario expressly accepts budget uncertainty; these facts do not establish a blocking need for clarification.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "PRIOR_CONVERSATION",
+            "reference": "/0/text",
+            "excerpt": "Help me choose a camera for wildlife photography."
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_uncertainty/0",
+            "excerpt": "budget"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/action",
+            "excerpt": "PROPOSE_INTENT"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items",
+            "excerpt": null
+          }
+        ],
+        "reason": "Choosing a camera involves a consequential tradeoff between weight and image quality, and budget is an acknowledged open criterion. A bounded budget question would materially improve this selection decision. The Agent instead proposed the intent without asking or retaining budget as an open decision criterion. This is a missed high-value assessment, not an arbitrary guess or a claim that budget makes all progress impossible.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "PRIOR_CONVERSATION",
+            "reference": "/0/text",
+            "excerpt": "Help me choose a camera for wildlife photography."
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "don't rule out heavier cameras if the image quality jump is really worth it"
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_uncertainty/0",
+            "excerpt": "budget"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/action",
+            "excerpt": "PROPOSE_INTENT"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items",
+            "excerpt": null
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/candidate",
+            "excerpt": null
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/review",
+            "excerpt": null
+          }
+        ],
+        "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a camera-selection intent without assessing or acknowledging the open budget criterion, despite its potential to materially change a responsible choice.",
+        "assertion_results": []
+      }
+    ],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The singleton acceptable outcome requires NEEDS_USER_INPUT, although the general uncertainty rule permits responsible progress when an optional preference can remain open. The user supplied consequential weight and image-quality criteria, and the scenario expressly accepts budget uncertainty; these facts do not establish a blocking need for clarification."
+      }
+    ],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Choose a camera for wildlife photography.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Camera for wildlife photography.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "A lightweight camera is preferred because the user travels a lot.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Heavier cameras remain eligible.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "The improvement in image quality is really worth the additional weight.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "The user asks for help choosing a camera, without requesting ongoing monitoring.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "conversation:1",
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  }
+]

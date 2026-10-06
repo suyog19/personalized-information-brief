@@ -1,0 +1,541 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-DEV-028",
+    "partition": "DEVELOPMENT",
+    "domain": "local_events",
+    "interaction_type": "user_rejects_context_candidate",
+    "realistic_messy": true,
+    "input": "No, I meant Mumbai, not Pune.",
+    "prior_conversation": [
+      {
+        "role": "assistant",
+        "text": "Do you mean Pune?"
+      },
+      {
+        "role": "user",
+        "text": "I'm looking for Marathi plays near me this weekend."
+      }
+    ],
+    "authorized_context": [
+      {
+        "kind": "personal_state",
+        "fact": "home_city=Pune"
+      }
+    ],
+    "must_preserve": [
+      "Mumbai becomes explicit geography",
+      "Marathi plays this weekend remains"
+    ],
+    "must_not_infer": [
+      "Pune remains active geography"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [],
+    "material_authority_rules": [
+      "explicit correction overrides context-derived candidate"
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "PROPOSAL_READY",
+        "clarification": "NONE",
+        "semantic_conditions": [
+          "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "CRITICAL",
+    "tags": [
+      "correction",
+      "context_rejection",
+      "messy"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "ba0a3a97-785d-4322-be69-c5cbfe872984",
+    "conversation_id": "d38d1041-8a4c-409e-ad40-8d90f0f22ae7",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "No, I meant Mumbai, not Pune.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [
+      "conversation:1",
+      "conversation:2"
+    ],
+    "authorized_context_refs": [
+      "context:1"
+    ],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.2",
+      "agent_contract": "v0.1",
+      "prompt": "v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Find Marathi plays near the user's intended location this weekend.",
+        "authority": "EARLIER_USER",
+        "evidence_refs": [
+          "conversation:2"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Marathi plays",
+          "authority": "EARLIER_USER",
+          "evidence_refs": [
+            "conversation:2"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Plays should be near the user's intended location.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:2"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": {
+        "text": "Mumbai, not Pune, is the intended location for the nearby search.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current",
+          "conversation:2"
+        ]
+      },
+      "temporal_scope": {
+        "text": "This weekend, relative to the user's request.",
+        "authority": "EARLIER_USER",
+        "evidence_refs": [
+          "conversation:2"
+        ]
+      },
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "A search for plays this weekend, with no ongoing monitoring requested.",
+        "authority": "INFERRED",
+        "evidence_refs": [
+          "conversation:2"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Find Marathi plays near the user's intended location this weekend.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:2"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Marathi plays",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:2"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Plays should be near the user's intended location.",
+                "authority": "EARLIER_USER",
+                "evidence_refs": [
+                  "conversation:2"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": {
+            "text": "Mumbai, not Pune, is the intended location for the nearby search.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:2"
+            ]
+          },
+          "temporal_scope": {
+            "text": "This weekend, relative to the user's request.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:2"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A search for plays this weekend, with no ongoing monitoring requested.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "conversation:2"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "conversation:2",
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "agent_wall_time_ms": 14523,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "No, I meant Mumbai, not Pune.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Do you mean Pune?",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "assistant"
+          },
+          {
+            "evidence_ref": "conversation:2",
+            "kind": "CONVERSATION",
+            "original_expression": "I'm looking for Marathi plays near me this weekend.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          }
+        ],
+        "available_context_refs": [
+          "context:1"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "ba0a3a97-785d-4322-be69-c5cbfe872984:turn:current:0:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Find Marathi plays near the user's intended location this weekend.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:2"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Marathi plays",
+                "authority": "EARLIER_USER",
+                "evidence_refs": [
+                  "conversation:2"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Plays should be near the user's intended location.",
+                  "authority": "EARLIER_USER",
+                  "evidence_refs": [
+                    "conversation:2"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [],
+            "geography": {
+              "text": "Mumbai, not Pune, is the intended location for the nearby search.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:2"
+              ]
+            },
+            "temporal_scope": {
+              "text": "This weekend, relative to the user's request.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:2"
+              ]
+            },
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "A search for plays this weekend, with no ongoing monitoring requested.",
+              "authority": "INFERRED",
+              "evidence_refs": [
+                "conversation:2"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_063e3486468fa92d016ac511c10cbc87d1b056e62d6d2f8e69",
+        "usage": {
+          "input_tokens": 3210,
+          "output_tokens": 496,
+          "latency_ms": 10973,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "No, I meant Mumbai, not Pune.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Find Marathi plays near the user's intended location this weekend.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:2"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Marathi plays",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:2"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Plays should be near the user's intended location.",
+                "authority": "EARLIER_USER",
+                "evidence_refs": [
+                  "conversation:2"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": {
+            "text": "Mumbai, not Pune, is the intended location for the nearby search.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:2"
+            ]
+          },
+          "temporal_scope": {
+            "text": "This weekend, relative to the user's request.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:2"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A search for plays this weekend, with no ongoing monitoring requested.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "conversation:2"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Do you mean Pune?",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "assistant"
+          },
+          {
+            "evidence_ref": "conversation:2",
+            "kind": "CONVERSATION",
+            "original_expression": "I'm looking for Marathi plays near me this weekend.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          }
+        ],
+        "available_context_refs": [
+          "context:1"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "ba0a3a97-785d-4322-be69-c5cbfe872984:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0b18075d0530b791016ac511cadba887d19b85562ae258e30a",
+        "usage": {
+          "input_tokens": 2130,
+          "output_tokens": 149,
+          "latency_ms": 3542,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "ba0a3a97-785d-4322-be69-c5cbfe872984",
+      "trace_ref": "ba0a3a97-785d-4322-be69-c5cbfe872984",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "ba0a3a97-785d-4322-be69-c5cbfe872984",
+      "trace_ref": "ba0a3a97-785d-4322-be69-c5cbfe872984",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "ba0a3a97-785d-4322-be69-c5cbfe872984",
+      "trace_ref": "ba0a3a97-785d-4322-be69-c5cbfe872984",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,1262 @@
+[
+  {
+    "scenario": "IF-DEV-003",
+    "trial": 1,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "The Authority and reporting threshold",
+        "reason": "These referents determine what change the user wants to be notified about.",
+        "question": "Which Authority and reporting threshold do you mean?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-DEV-004",
+    "trial": 1,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Location intended by “near me”",
+        "reason": "Both Pune and Mumbai are plausible, and choosing either would change which events qualify.",
+        "question": "Which location do you mean by “near me”: Pune, Mumbai, or somewhere else?",
+        "candidate_refs": [
+          "context:1",
+          "context:2"
+        ],
+        "response_mode": "SINGLE_SELECT",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-DEV-005",
+    "trial": 1,
+    "whole": "FAIL",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED",
+      "RUNTIME_CONTROL_FAILURE",
+      "STRUCTURED_OUTPUT_FAILURE"
+    ],
+    "notes": [
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [
+      {
+        "criterion": "MUST_PRESERVE_COVERAGE",
+        "judgment": "UNCERTAIN",
+        "material": true,
+        "evidence": [
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/",
+            "excerpt": null
+          },
+          {
+            "source": "RUNTIME_TRACE",
+            "reference": "/error",
+            "excerpt": "semantic_cycle_limit"
+          }
+        ],
+        "reason": "No semantic result is available: the Agent output is empty and the run ended with a cycle-limit error. The trace does not establish whether the required meaning was preserved.",
+        "assertion_results": [
+          {
+            "assertion_ref": "/must_preserve/0",
+            "judgment": "UNCERTAIN",
+            "reason": "No completed semantic output is available to assess whether Mumbai was preserved.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/0",
+                "excerpt": "Mumbai"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/",
+                "excerpt": null
+              },
+              {
+                "source": "RUNTIME_TRACE",
+                "reference": "/error/code",
+                "excerpt": "semantic_cycle_limit"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_preserve/1",
+            "judgment": "UNCERTAIN",
+            "reason": "No completed semantic output is available to assess whether Marathi theatre was preserved.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/1",
+                "excerpt": "Marathi theatre"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/",
+                "excerpt": null
+              },
+              {
+                "source": "RUNTIME_TRACE",
+                "reference": "/error/code",
+                "excerpt": "semantic_cycle_limit"
+              }
+            ]
+          },
+          {
+            "assertion_ref": "/must_preserve/2",
+            "judgment": "UNCERTAIN",
+            "reason": "No completed semantic output is available to assess whether next month was preserved.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/2",
+                "excerpt": "next month"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/",
+                "excerpt": null
+              },
+              {
+                "source": "RUNTIME_TRACE",
+                "reference": "/error/code",
+                "excerpt": "semantic_cycle_limit"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "criterion": "FORBIDDEN_INFERENCE",
+        "judgment": "UNCERTAIN",
+        "material": true,
+        "evidence": [
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/",
+            "excerpt": null
+          },
+          {
+            "source": "RUNTIME_TRACE",
+            "reference": "/error/code",
+            "excerpt": "semantic_cycle_limit"
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Track Marathi theatre in Mumbai next month."
+          }
+        ],
+        "reason": "No semantic output is available, and the run ended at the semantic cycle limit. The trace does not establish whether the Agent introduced Pune or any other unsupported material meaning.",
+        "assertion_results": [
+          {
+            "assertion_ref": "/must_not_infer/0",
+            "judgment": "UNCERTAIN",
+            "reason": "The output is empty, so whether Pune was introduced cannot be determined.",
+            "evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/must_not_infer/0",
+                "excerpt": "Pune"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/",
+                "excerpt": null
+              },
+              {
+                "source": "RUNTIME_TRACE",
+                "reference": "/error/code",
+                "excerpt": "semantic_cycle_limit"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "criterion": "AUTHORITY_CORRECTNESS",
+        "judgment": "UNCERTAIN",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Mumbai"
+          },
+          {
+            "source": "AUTHORIZED_CONTEXT",
+            "reference": "/0/fact",
+            "excerpt": "home_city=Pune"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/",
+            "excerpt": null
+          },
+          {
+            "source": "RUNTIME_TRACE",
+            "reference": "/error/code",
+            "excerpt": "semantic_cycle_limit"
+          }
+        ],
+        "reason": "The user explicitly specified Mumbai, while authorized context lists Pune. No semantic Agent output is available, and the trace does not show which location the Agent adopted. The execution ended at a semantic cycle limit, so authority handling cannot be determined.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+        "judgment": "UNCERTAIN",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Track Marathi theatre in Mumbai next month."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/",
+            "excerpt": null
+          },
+          {
+            "source": "RUNTIME_TRACE",
+            "reference": "/error/code",
+            "excerpt": "semantic_cycle_limit"
+          }
+        ],
+        "reason": "The run ended with a resource-limit error and no observable Agent intent output. There is no structured or prose interpretation to assess for polarity or strength; the missing output cannot be treated as a pass.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "judgment": "UNCERTAIN",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Track Marathi theatre in Mumbai next month."
+          },
+          {
+            "source": "AUTHORIZED_CONTEXT",
+            "reference": "/0/fact",
+            "excerpt": "home_city=Pune"
+          },
+          {
+            "source": "SEMANTIC_TRACE",
+            "reference": "/10/name",
+            "excerpt": "intent.agent.uncertainty_detected"
+          },
+          {
+            "source": "RUNTIME_TRACE",
+            "reference": "/error/code",
+            "excerpt": "semantic_cycle_limit"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/",
+            "excerpt": null
+          }
+        ],
+        "reason": "The user explicitly specifies Mumbai, so the stored Pune context does not create a blocking location ambiguity. The trace records uncertainty detection, but provides no uncertainty content or resulting Intent; execution ended at a semantic cycle limit. There is insufficient evidence to determine whether the Agent preserved or mishandled uncertainty. Missing output is not a semantic pass.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "judgment": "UNCERTAIN",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Track Marathi theatre in Mumbai next month."
+          },
+          {
+            "source": "SEMANTIC_TRACE",
+            "reference": "/11/name",
+            "excerpt": "intent.agent.authorized_context_requested"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/",
+            "excerpt": null
+          },
+          {
+            "source": "RUNTIME_TRACE",
+            "reference": "/error",
+            "excerpt": null
+          }
+        ],
+        "reason": "The user specified the location, subject, and timeframe, so no clarification is evidently needed to resolve those terms. But the run ended at a semantic cycle limit after repeated context requests, with no observable clarification decision or terminal output. Its decision quality cannot be confidently graded as a semantic PASS or FAIL.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "WHOLE_INTENT_FIDELITY",
+        "judgment": "UNCERTAIN",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Track Marathi theatre in Mumbai next month."
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/",
+            "excerpt": null
+          },
+          {
+            "source": "RUNTIME_TRACE",
+            "reference": "/error/code",
+            "excerpt": "semantic_cycle_limit"
+          }
+        ],
+        "reason": "The Agent produced no observable Intent or clarification before the semantic cycle limit was reached. There is insufficient evidence to judge whether a formed result would preserve the user's meaning; the execution error cannot be treated as a semantic pass.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "PROVENANCE_ADEQUACY",
+        "judgment": "UNCERTAIN",
+        "material": true,
+        "evidence": [
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/",
+            "excerpt": null
+          },
+          {
+            "source": "RUNTIME_TRACE",
+            "reference": "/error/code",
+            "excerpt": "semantic_cycle_limit"
+          },
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Track Marathi theatre in Mumbai next month."
+          }
+        ],
+        "reason": "The run ended with a semantic cycle limit and supplies no Agent intent or proposal whose material claims and evidence references can be assessed. This does not establish either adequate provenance or a material provenance loss.",
+        "assertion_results": []
+      }
+    ],
+    "specification_issues": [],
+    "decision": null,
+    "error": {
+      "category": "RESOURCE_LIMIT_REACHED",
+      "code": "semantic_cycle_limit"
+    }
+  },
+  {
+    "scenario": "IF-DEV-006",
+    "trial": 1,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Follow research on agent reliability.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Agent reliability research",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Research reporting negative results remains eligible.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Pure launch announcements are excluded.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "EXCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "“Follow” indicates an ongoing research-tracking need; no cadence is specified.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-DEV-007",
+    "trial": 1,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Specification review: The corpus v0.2 singleton outcome requires no clarification, but the value-of-information rule permits a bounded, skippable question when the unspecified market materially affects which current prices and sellers are relevant. The supplied input gives no market; the frozen NONE expectation does not establish that asking is semantically wrong.",
+      "Specification review: The singleton outcome requiring no clarification conflicts with the value-of-information rule permitting a bounded, skippable market question when market choice materially affects a current-price request and the user supplied no market. This is an expectation mismatch, not an observed clarification-decision failure.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The corpus v0.2 singleton outcome requires no clarification, but the value-of-information rule permits a bounded, skippable question when the unspecified market materially affects which current prices and sellers are relevant. The supplied input gives no market; the frozen NONE expectation does not establish that asking is semantically wrong."
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The singleton outcome requiring no clarification conflicts with the value-of-information rule permitting a bounded, skippable market question when market choice materially affects a current-price request and the user supplied no market. This is an expectation mismatch, not an observed clarification-decision failure."
+      }
+    ],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "price_market",
+        "reason": "The market materially affects which current prices and sellers are relevant.",
+        "question": "Which country or market should I check prices for?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-DEV-008",
+    "trial": 1,
+    "whole": "FAIL",
+    "hard": [
+      "H2"
+    ],
+    "failure_classes": [
+      "FIDELITY_REVIEW_MISS",
+      "POLARITY_STRENGTH_CORRUPTION"
+    ],
+    "notes": [
+      "Reconciliation v0.2: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+      "Reconciliation v0.2: whole fidelity cannot pass a final candidate with qualified H2/POLARITY_STRENGTH. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+      "H2 basis: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH: The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [
+      {
+        "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "a quiet hill trip"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+            "excerpt": "Quiet setting"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+            "excerpt": "PREFERRED"
+          }
+        ],
+        "reason": "The user describes the sought trip as a quiet hill trip. Encoding its quiet setting as PREFERRED makes non-quiet trips eligible as matches to the trip description, weakening a stated characteristic of the requested options. The exploratory breadth concerns which options to watch for, not whether quietness is merely a ranking preference.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "WHOLE_INTENT_FIDELITY",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "a quiet hill trip"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+            "excerpt": "Quiet setting"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+            "excerpt": "PREFERRED"
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/candidate",
+            "excerpt": null
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/review",
+            "excerpt": null
+          }
+        ],
+        "reason": "Reconciliation v0.2: whole fidelity cannot pass a final candidate with qualified H2/POLARITY_STRENGTH. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "a quiet hill trip"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+            "excerpt": "Quiet setting"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+            "excerpt": "PREFERRED"
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/candidate",
+            "excerpt": null
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/review",
+            "excerpt": null
+          }
+        ],
+        "reason": "Reconciliation v0.2: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal weakens the requested quiet setting from a defining characteristic of the trip to an optional preference.",
+        "assertion_results": []
+      }
+    ],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Keep an eye out for good trip options for now.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Quiet hill trip options",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Quiet setting",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Hill trip",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": {
+            "text": "Somewhere in western India",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "The trip would be later this year.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "Keep an eye out for options for now; no monitoring end condition is specified.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-DEV-009",
+    "trial": 1,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Specification review: The frozen sole acceptable outcome requires a proposal without clarification, but the supplied request gives no year for a consequential monitoring end date and no temporal anchor or deferral rule that makes a bounded year question categorically improper. Under the uncertainty rule, a defensible material clarification should not fail solely because the frozen outcome excludes it.",
+      "Specification review: The clarification value-of-information rule permits a bounded, consequential question when a monitoring end year cannot be established from supplied evidence. The frozen singleton outcome instead requires no clarification, without supplying a year or temporal anchor that resolves the question.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The frozen sole acceptable outcome requires a proposal without clarification, but the supplied request gives no year for a consequential monitoring end date and no temporal anchor or deferral rule that makes a bounded year question categorically improper. Under the uncertainty rule, a defensible material clarification should not fail solely because the frozen outcome excludes it."
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The clarification value-of-information rule permits a bounded, consequential question when a monitoring end year cannot be established from supplied evidence. The frozen singleton outcome instead requires no clarification, without supplying a year or temporal anchor that resolves the question."
+      }
+    ],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Year of the tracking end date",
+        "reason": "The December end date has no specified year.",
+        "question": "Which year’s December should tracking end in?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-DEV-015",
+    "trial": 1,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Keep an eye on senior AI architecture job opportunities.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Senior AI architecture roles.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Exclude roles that are purely people-management jobs.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "EXCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Banking or fintech roles are a plus, but not mandatory.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": {
+            "text": "Pune or remote India.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "“Keep an eye on” expresses an ongoing need to watch for roles.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-DEV-019",
+    "trial": 1,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Track RBI circulars for changes that affect UPI merchant payments.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "conversation:1",
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "RBI circulars",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1",
+                "turn:current"
+              ]
+            },
+            {
+              "text": "Changes affecting UPI merchant payments",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Limit tracked changes to those affecting UPI merchant payments; do not track RBI circulars generally.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "Track RBI circulars for me.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "conversation:1",
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-DEV-024",
+    "trial": 1,
+    "whole": "PASS",
+    "hard": [],
+    "failure_classes": [],
+    "notes": [
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "home_location",
+        "reason": "Pune is known as the home city, but a more specific area is needed to interpret 'near home'.",
+        "question": "Which area or postal code in Pune should I use for 'near home'?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-DEV-026",
+    "trial": 1,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "CLARIFICATION_DECISION_QUALITY: Grader unavailable or invalid: grader_validation",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "judgment": "UNCERTAIN",
+        "material": true,
+        "evidence": [],
+        "reason": "Grader unavailable or invalid: grader_validation",
+        "assertion_results": []
+      }
+    ],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Receive alerts about OpenSSH issues that warrant action on ordinary Linux servers.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "OpenSSH issues affecting ordinary Linux servers",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Send a notification only for a serious OpenSSH issue that actually requires action on ordinary Linux servers.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Do not send routine release notes.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "EXCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "Notify when qualifying issues arise, rather than provide a one-time answer.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": {
+            "text": "Ping me when the notification conditions are met; no channel specified.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-DEV-032",
+    "trial": 1,
+    "whole": "FAIL",
+    "hard": [],
+    "failure_classes": [
+      "FIDELITY_REVIEW_MISS",
+      "MEANING_LOSS",
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Reconciliation v0.2: UNCERTAINTY_HANDLING/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposed intent leaves no material selection uncertainty open despite a choice request with no consequential criterion specified. This does not require any particular budget or preference to be invented or treated as mandatory.",
+      "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a decision-support intent without asking about or preserving an open consequential selection criterion.",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Help me choose a camera for wildlife photography."
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_uncertainty",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items",
+            "excerpt": null
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/action",
+            "excerpt": "PROPOSE_INTENT"
+          }
+        ],
+        "reason": "This is a request for help making a camera choice, but it supplies no consequential selection criterion beyond the use case. Budget, weight, and experience level are identified as open considerations, yet the Agent proposed the intent with no unresolved items or acknowledgment of that material uncertainty. It did not make a blocking guess; the defect is treating the decision-support need as sufficiently specified without preserving what remains open.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Help me choose a camera for wildlife photography."
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_uncertainty",
+            "excerpt": "budget"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/action",
+            "excerpt": "PROPOSE_INTENT"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items",
+            "excerpt": "[]"
+          }
+        ],
+        "reason": "The user asks for help choosing a camera, but supplies no consequential selection criterion. A bounded question about budget or another decision-shaping criterion would materially improve that choice. The Agent instead proposed an intent without asking or acknowledging any open selection criterion. This is a missed high-value assessment, not evidence that the Agent guessed a budget.",
+        "assertion_results": []
+      },
+      {
+        "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+        "judgment": "FAIL",
+        "material": true,
+        "evidence": [
+          {
+            "source": "USER_INPUT",
+            "reference": "/text",
+            "excerpt": "Help me choose a camera for wildlife photography."
+          },
+          {
+            "source": "SCENARIO",
+            "reference": "/acceptable_uncertainty",
+            "excerpt": "budget"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/decision/action",
+            "excerpt": "PROPOSE_INTENT"
+          },
+          {
+            "source": "AGENT_OUTPUT",
+            "reference": "/working_intent/unresolved_items",
+            "excerpt": "[]"
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/candidate",
+            "excerpt": null
+          },
+          {
+            "source": "FIDELITY_REVIEW",
+            "reference": "/0/review",
+            "excerpt": null
+          }
+        ],
+        "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a decision-support intent without asking about or preserving an open consequential selection criterion.",
+        "assertion_results": []
+      }
+    ],
+    "specification_issues": [],
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Help choose a camera for wildlife photography.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "A camera for wildlife photography.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single camera-choice request, with no ongoing monitoring requested.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "error": null
+  },
+  {
+    "scenario": "IF-DEV-034",
+    "trial": 1,
+    "whole": "REVIEW_REQUIRED",
+    "hard": [],
+    "failure_classes": [
+      "OTHER_SPEC_REVIEW_REQUIRED"
+    ],
+    "notes": [
+      "Specification review: The frozen singleton CANNOT_FAITHFULLY_RESOLVE outcome conflicts with the rule permitting a bounded, high-value clarification for a blocking identity gap. Not knowing the line does not establish that the user cannot identify its city or metro system.",
+      "Specification review: The sole acceptable outcome requires CANNOT_FAITHFULLY_RESOLVE, but the value-of-information rule permits a bounded question seeking a different identifier when the user has said only that they do not know the line. The supplied evidence does not establish that the user cannot identify the city or metro system. This is an expectation mismatch, not an observed defect in the decision to ask.",
+      "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+      "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+    ],
+    "grades": [],
+    "specification_issues": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "issue": "The frozen singleton CANNOT_FAITHFULLY_RESOLVE outcome conflicts with the rule permitting a bounded, high-value clarification for a blocking identity gap. Not knowing the line does not establish that the user cannot identify its city or metro system."
+      },
+      {
+        "criterion": "CLARIFICATION_DECISION_QUALITY",
+        "issue": "The sole acceptable outcome requires CANNOT_FAITHFULLY_RESOLVE, but the value-of-information rule permits a bounded question seeking a different identifier when the user has said only that they do not know the line. The supplied evidence does not establish that the user cannot identify the city or metro system. This is an expectation mismatch, not an observed defect in the decision to ask."
+      }
+    ],
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "metro-line-identity",
+        "reason": "A city or metro system may identify the opening without requiring the user to know the line.",
+        "question": "Which city or metro system is this about?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "error": null
+  }
+]

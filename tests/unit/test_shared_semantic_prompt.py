@@ -24,6 +24,9 @@ def test_packaged_projection_and_digests_match_normative_source():
     assert manifest["source_sha256"] == text_digest(document)
     assert manifest["fragment_sha256"] == text_digest(fragment)
     assert fragment == extract_fragment(document)
+    assert manifest["fragment_sha256"] == (
+        "18e316990ad5808db4d0614fecae0b2c8e166e7c0def9f4057c19d92effbf928"
+    )
 
 
 def test_both_roles_compose_exactly_one_identical_shared_contract():

@@ -1,0 +1,77 @@
+{
+  "implementation_sha": "d045c2d2675a99763aa3633cf8d27aa7625a76c2",
+  "agent_unchanged_from": "f6a89a426245f60820025e6d8e38bc9040bd7830",
+  "evaluator_main_merge": "74db45025419ed1db888e62731844230bf5ba6ed",
+  "evaluator_version": "grader-v0.3.2",
+  "model": "gpt-6-sol",
+  "corpus": "v0.2",
+  "semantic_contract": "v0.1",
+  "semantic_identity": {
+    "intent_semantics_version": "v0.1",
+    "shared_semantic_instructions_sha256": "0e63e3fed7d6123fd768fd42c3a403506c07f47c9e0986b667cb44c944928364",
+    "grader_instructions_sha256": "6aa6977db235a2fef611ddc1368901c01521e083f61604649a30abac8be40e32"
+  },
+  "fragment_manifest": {
+    "intent_semantics_version": "v0.1",
+    "source_path": "docs/contracts/canonical-intent-semantics-v0.1.md",
+    "source_sha256": "eececc08127b4449fd5c9ed6525697819f240215b90b1ed5afb05b9f829bf211",
+    "fragment_sha256": "18e316990ad5808db4d0614fecae0b2c8e166e7c0def9f4057c19d92effbf928"
+  },
+  "shared_composed_digest": "0e63e3fed7d6123fd768fd42c3a403506c07f47c9e0986b667cb44c944928364",
+  "calibration_scope": "grader-v0.3.2 + gpt-6-sol + semantic-contract-v0.1, human adjudication v0.3.3; fixed 12 cases / 120 criteria only; no calibration rerun",
+  "raw_metadata_caveat": "run.json calibration_scope is stale harness text; human_calibrated=false correctly denotes unadjudicated broad results, not lack of fixed-sample calibration",
+  "estimates": {
+    "development": {
+      "agent_typical": 70,
+      "agent_ceiling": 280,
+      "grader": 350
+    },
+    "validation": {
+      "agent_typical": 72,
+      "agent_ceiling": 288,
+      "grader": 360
+    },
+    "smoke": {
+      "agent_typical": 22,
+      "agent_ceiling": 70,
+      "grader": 0
+    }
+  },
+  "pricing_assumption": {
+    "input_usd_per_million": 2,
+    "output_usd_per_million": 10,
+    "basis": "Archived 2026-10-06 repository pricing evidence; uncached short-context standard-rate estimate; not billed cost",
+    "source": "evals/intent-formation/results/shared-semantics-model-comparison-v0.3/comparison.json"
+  },
+  "restrictions": "One DEV and one VAL run, no calibration/Luna/HOLDOUT, no tuning, no automatic merge",
+  "historical_broad_usage_reference": {
+    "input_tokens": 7886814,
+    "output_tokens": 272656,
+    "estimated_usd_at_archived_rates": 18.500188,
+    "caveat": "Previous grader lacked shared fragment; current grader input cost expected higher. Actual depends on Agent trajectories and output lengths."
+  },
+  "integrity": {
+    "agent_diff_from_original_pr13": "empty: src/pib/agents, src/pib/core, scripts/run_permission_smoke.py",
+    "evaluator_diff_from_main": "empty: src/pib/evaluation",
+    "corpus_diff_from_main": "empty: evals/intent-formation/corpus-v0.2",
+    "unit_integration_tests": 260,
+    "ruff": "PASS",
+    "mypy": "PASS",
+    "build": "PASS",
+    "python_3_11_3_14_ci": "PASS: Actions run 37484759232",
+    "shared_prompt_checks": "PASS: same suffix exactly once in all three live consumers",
+    "wheel_assets": "PASS"
+  },
+  "smoke_verification": {
+    "typed_assertions": "10/10",
+    "seeded_catches": "6/6",
+    "seeded_target_and_evidence": "6/6",
+    "combined_terminal_check": "11/14",
+    "clarifying_fixtures": [
+      "travel-preference",
+      "travel-required",
+      "regulation-exclusive"
+    ],
+    "no_integration_fix_or_semantic_tuning_needed": true
+  }
+}

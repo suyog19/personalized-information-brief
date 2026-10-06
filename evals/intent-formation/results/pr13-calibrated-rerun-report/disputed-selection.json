@@ -1,0 +1,26 @@
+[
+  {
+    "partition": "development",
+    "scenario_id": "IF-DEV-008",
+    "trial": 1,
+    "reason": "Raw isolated strength FAIL conflicts with raw whole PASS about quiet=PREFERRED; reconciled hard FAIL retained."
+  },
+  {
+    "partition": "validation",
+    "scenario_id": "IF-VAL-005",
+    "trial": 3,
+    "reason": "REQUIRED+EXCLUDE with preserved unless-readable exception receives H2 here but closely similar trials pass strength; hard versus soft user meaning and frozen de-emphasis remain disputed."
+  },
+  {
+    "partition": "validation",
+    "scenario_id": "IF-VAL-009",
+    "trial": 2,
+    "reason": "BLOCKING jurisdiction with no Skip receives PASS, whereas closely similar trial 1 FAILs uncertainty. General versus jurisdiction-specific affected scope needs adjudication."
+  },
+  {
+    "partition": "validation",
+    "scenario_id": "IF-VAL-011",
+    "trial": 3,
+    "reason": "Already stated weight/quality criteria are preserved; omitted budget acknowledgment fails here while nearly identical trials receive semantic PASS and specification diagnostics."
+  }
+]

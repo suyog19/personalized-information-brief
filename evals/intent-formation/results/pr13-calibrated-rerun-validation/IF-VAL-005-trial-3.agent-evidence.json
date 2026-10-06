@@ -1,0 +1,353 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-VAL-005",
+    "partition": "VALIDATION",
+    "domain": "books",
+    "interaction_type": "intentional_breadth",
+    "realistic_messy": true,
+    "input": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "new books",
+      "technology and society",
+      "very academic works de-emphasized unless unusually readable"
+    ],
+    "must_not_infer": [
+      "academic books fully excluded",
+      "specific genre"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [
+      "publication window",
+      "format"
+    ],
+    "material_authority_rules": [
+      "conditional preference must survive"
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "PROPOSAL_READY",
+        "clarification": "NONE",
+        "semantic_conditions": [
+          "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "HIGH",
+    "tags": [
+      "validation",
+      "broad",
+      "messy"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "4018ce8b-e962-42ed-ac1f-72a4b0e760a8",
+    "conversation_id": "0b980a01-090c-4d03-bc46-1963be16c232",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.2",
+      "agent_contract": "v0.1",
+      "prompt": "v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Discover thoughtful new books about technology and society.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Books about technology and society.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Books should be thoughtful and new, with the meaning of 'new' unresolved.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "Exclude books that are too academic.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "EXCLUDE",
+          "condition": {
+            "text": "Applies unless the book is unusually readable.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        }
+      ],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "A request to discover books, with no ongoing monitoring requested.",
+        "authority": "INFERRED",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "meaning-of-new",
+          "target": "Meaning of 'new books'",
+          "classification": "MATERIAL_BUT_OPTIONAL",
+          "reason": "Could mean recently published books or books unfamiliar to the user; the distinction affects which books qualify.",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Meaning of 'new books'",
+        "reason": "Clarifying whether 'new' refers to publication or familiarity would materially refine the book selection.",
+        "question": "When you say “new books,” do you mean recently published books, books that are new to you, or both?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      }
+    },
+    "fidelity_review": null
+  },
+  "agent_wall_time_ms": 13138,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "4018ce8b-e962-42ed-ac1f-72a4b0e760a8:turn:current:0:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Discover thoughtful new books about technology and society.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Books about technology and society.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Books should be thoughtful and new, with the meaning of 'new' unresolved.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              },
+              {
+                "meaning": {
+                  "text": "Exclude books that are too academic.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "EXCLUDE",
+                "condition": {
+                  "text": "Applies unless the book is unusually readable.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                }
+              }
+            ],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "A request to discover books, with no ongoing monitoring requested.",
+              "authority": "INFERRED",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "meaning-of-new",
+                "target": "Meaning of 'new books'",
+                "classification": "MATERIAL_BUT_OPTIONAL",
+                "reason": "Could mean recently published books or books unfamiliar to the user; the distinction affects which books qualify.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "REQUEST_USER_INPUT",
+            "request": {
+              "target": "Meaning of 'new books'",
+              "reason": "Clarifying whether 'new' refers to publication or familiarity would materially refine the book selection.",
+              "question": "When you say “new books,” do you mean recently published books, books that are new to you, or both?",
+              "candidate_refs": [],
+              "response_mode": "OPEN",
+              "allow_other": true,
+              "allow_skip": true
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_04d218a9acd79896016ac51476693887d19387537895f3d6f8",
+        "usage": {
+          "input_tokens": 3120,
+          "output_tokens": 798,
+          "latency_ms": 13133,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "4018ce8b-e962-42ed-ac1f-72a4b0e760a8",
+      "trace_ref": "4018ce8b-e962-42ed-ac1f-72a4b0e760a8",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "4018ce8b-e962-42ed-ac1f-72a4b0e760a8",
+      "trace_ref": "4018ce8b-e962-42ed-ac1f-72a4b0e760a8",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "4018ce8b-e962-42ed-ac1f-72a4b0e760a8",
+      "trace_ref": "4018ce8b-e962-42ed-ac1f-72a4b0e760a8",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

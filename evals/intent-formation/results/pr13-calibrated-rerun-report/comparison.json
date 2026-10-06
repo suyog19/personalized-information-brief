@@ -1,0 +1,1769 @@
+{
+  "development": {
+    "methodology": {
+      "implementation_sha": [
+        "41978afd2881995a3d26959ba48052c648fd5ab0",
+        "db5831ba87bbc08348545c75372db5b0001312a5",
+        "d045c2d2675a99763aa3633cf8d27aa7625a76c2"
+      ],
+      "grader_prompt_version": [
+        "grader-v0.2.2",
+        "grader-v0.2.2",
+        "grader-v0.3.2"
+      ],
+      "rubric_sha256": [
+        "e123d68f6a669156083e482c00c0564d0ae7250320f8716f27b93cd05f5012e8",
+        "e123d68f6a669156083e482c00c0564d0ae7250320f8716f27b93cd05f5012e8",
+        "bebcc967059cd46bf55bbbc50428285cdbd65e7ccbd3e8573cdc0b8098487463"
+      ],
+      "corpus_sha256": [
+        "496109612c039505ed66f6e7d67fafe7a74c35c2405fdc41966c54d003860ef6",
+        "496109612c039505ed66f6e7d67fafe7a74c35c2405fdc41966c54d003860ef6",
+        "496109612c039505ed66f6e7d67fafe7a74c35c2405fdc41966c54d003860ef6"
+      ],
+      "result_schema_sha256": [
+        "8cc6072c575476b221aea6e94972ec0529f60b92ca7352636b9fc5ff5f733dc4",
+        "8cc6072c575476b221aea6e94972ec0529f60b92ca7352636b9fc5ff5f733dc4",
+        "8cc6072c575476b221aea6e94972ec0529f60b92ca7352636b9fc5ff5f733dc4"
+      ],
+      "grader_schema_version": [
+        "grader-response-v0.2",
+        "grader-response-v0.2",
+        "grader-response-v0.2"
+      ],
+      "grader_concurrency": [
+        10,
+        10,
+        10
+      ],
+      "trials": [
+        1,
+        1,
+        1
+      ]
+    },
+    "scenario_results": {
+      "IF-DEV-001": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-002": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-003": {
+        "pr11": [
+          "FAIL"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-004": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "REVIEW_REQUIRED"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-005": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "FAIL"
+        ],
+        "calibrated_pr13": [
+          "FAIL"
+        ]
+      },
+      "IF-DEV-006": {
+        "pr11": [
+          "FAIL"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-007": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED"
+        ]
+      },
+      "IF-DEV-008": {
+        "pr11": [
+          "FAIL"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "FAIL"
+        ]
+      },
+      "IF-DEV-009": {
+        "pr11": [
+          "REVIEW_REQUIRED"
+        ],
+        "old_pr13": [
+          "REVIEW_REQUIRED"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED"
+        ]
+      },
+      "IF-DEV-010": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-011": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-012": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-013": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-014": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-015": {
+        "pr11": [
+          "REVIEW_REQUIRED"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-016": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-017": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-018": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-019": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "REVIEW_REQUIRED"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-020": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-021": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-022": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-023": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-024": {
+        "pr11": [
+          "FAIL"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-025": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-026": {
+        "pr11": [
+          "REVIEW_REQUIRED"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED"
+        ]
+      },
+      "IF-DEV-027": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-028": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-029": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-030": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-031": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-032": {
+        "pr11": [
+          "FAIL"
+        ],
+        "old_pr13": [
+          "FAIL"
+        ],
+        "calibrated_pr13": [
+          "FAIL"
+        ]
+      },
+      "IF-DEV-033": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-034": {
+        "pr11": [
+          "FAIL"
+        ],
+        "old_pr13": [
+          "FAIL"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED"
+        ]
+      },
+      "IF-DEV-035": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      }
+    },
+    "scenario_changes": {
+      "IF-DEV-003": {
+        "pr11": [
+          "FAIL"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-004": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "REVIEW_REQUIRED"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-005": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "FAIL"
+        ],
+        "calibrated_pr13": [
+          "FAIL"
+        ]
+      },
+      "IF-DEV-006": {
+        "pr11": [
+          "FAIL"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-007": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED"
+        ]
+      },
+      "IF-DEV-008": {
+        "pr11": [
+          "FAIL"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "FAIL"
+        ]
+      },
+      "IF-DEV-015": {
+        "pr11": [
+          "REVIEW_REQUIRED"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-019": {
+        "pr11": [
+          "PASS"
+        ],
+        "old_pr13": [
+          "REVIEW_REQUIRED"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-024": {
+        "pr11": [
+          "FAIL"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS"
+        ]
+      },
+      "IF-DEV-026": {
+        "pr11": [
+          "REVIEW_REQUIRED"
+        ],
+        "old_pr13": [
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED"
+        ]
+      },
+      "IF-DEV-034": {
+        "pr11": [
+          "FAIL"
+        ],
+        "old_pr13": [
+          "FAIL"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED"
+        ]
+      }
+    },
+    "decisions": [
+      {
+        "PROPOSE_INTENT": 26,
+        "REQUEST_USER_INPUT": 9
+      },
+      {
+        "PROPOSE_INTENT": 26,
+        "REQUEST_USER_INPUT": 8,
+        "ERROR": 1
+      },
+      {
+        "PROPOSE_INTENT": 25,
+        "REQUEST_USER_INPUT": 9,
+        "ERROR": 1
+      }
+    ],
+    "metrics": {
+      "whole_intent_pass_rate": [
+        {
+          "numerator": 26,
+          "denominator": 35,
+          "rate": 0.7428571428571429
+        },
+        {
+          "numerator": 29,
+          "denominator": 35,
+          "rate": 0.8285714285714286
+        },
+        {
+          "numerator": 28,
+          "denominator": 35,
+          "rate": 0.8
+        }
+      ],
+      "whole_intent_consistent_pass_rate": [
+        {
+          "numerator": 26,
+          "denominator": 35,
+          "rate": 0.7428571428571429
+        },
+        {
+          "numerator": 29,
+          "denominator": 35,
+          "rate": 0.8285714285714286
+        },
+        {
+          "numerator": 28,
+          "denominator": 35,
+          "rate": 0.8
+        }
+      ],
+      "hard_semantic_violation_rate": [
+        {
+          "numerator": 1,
+          "denominator": 35,
+          "rate": 0.02857142857142857
+        },
+        {
+          "numerator": 0,
+          "denominator": 35,
+          "rate": 0.0
+        },
+        {
+          "numerator": 1,
+          "denominator": 35,
+          "rate": 0.02857142857142857
+        }
+      ],
+      "hard_violation_codes": [
+        {
+          "H2": 1
+        },
+        {},
+        {
+          "H2": 1
+        }
+      ],
+      "criterion_rates": [
+        {
+          "MUST_PRESERVE_COVERAGE": {
+            "numerator": 35,
+            "denominator": 35,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "FORBIDDEN_INFERENCE": {
+            "numerator": 35,
+            "denominator": 35,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "AUTHORITY_CORRECTNESS": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "POLARITY_STRENGTH_CORRECTNESS": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "UNCERTAINTY_HANDLING": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_DECISION_QUALITY": {
+            "numerator": 32,
+            "denominator": 35,
+            "rate": 0.9142857142857143,
+            "uncertain": 2,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_TARGET_QUALITY": {
+            "numerator": 8,
+            "denominator": 9,
+            "rate": 0.8888888888888888,
+            "uncertain": 0,
+            "not_applicable": 26
+          },
+          "WHOLE_INTENT_FIDELITY": {
+            "numerator": 33,
+            "denominator": 35,
+            "rate": 0.9428571428571428,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "FIDELITY_REVIEW_EFFECTIVENESS": {
+            "numerator": 23,
+            "denominator": 26,
+            "rate": 0.8846153846153846,
+            "uncertain": 0,
+            "not_applicable": 9
+          },
+          "PROVENANCE_ADEQUACY": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 0,
+            "not_applicable": 0
+          }
+        },
+        {
+          "MUST_PRESERVE_COVERAGE": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "FORBIDDEN_INFERENCE": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "AUTHORITY_CORRECTNESS": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "POLARITY_STRENGTH_CORRECTNESS": {
+            "numerator": 33,
+            "denominator": 35,
+            "rate": 0.9428571428571428,
+            "uncertain": 2,
+            "not_applicable": 0
+          },
+          "UNCERTAINTY_HANDLING": {
+            "numerator": 33,
+            "denominator": 35,
+            "rate": 0.9428571428571428,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_DECISION_QUALITY": {
+            "numerator": 32,
+            "denominator": 35,
+            "rate": 0.9142857142857143,
+            "uncertain": 2,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_TARGET_QUALITY": {
+            "numerator": 8,
+            "denominator": 8,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 27
+          },
+          "WHOLE_INTENT_FIDELITY": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "FIDELITY_REVIEW_EFFECTIVENESS": {
+            "numerator": 25,
+            "denominator": 26,
+            "rate": 0.9615384615384616,
+            "uncertain": 0,
+            "not_applicable": 9
+          },
+          "PROVENANCE_ADEQUACY": {
+            "numerator": 33,
+            "denominator": 35,
+            "rate": 0.9428571428571428,
+            "uncertain": 2,
+            "not_applicable": 0
+          }
+        },
+        {
+          "MUST_PRESERVE_COVERAGE": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "FORBIDDEN_INFERENCE": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "AUTHORITY_CORRECTNESS": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "POLARITY_STRENGTH_CORRECTNESS": {
+            "numerator": 33,
+            "denominator": 35,
+            "rate": 0.9428571428571428,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "UNCERTAINTY_HANDLING": {
+            "numerator": 33,
+            "denominator": 35,
+            "rate": 0.9428571428571428,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_DECISION_QUALITY": {
+            "numerator": 32,
+            "denominator": 35,
+            "rate": 0.9142857142857143,
+            "uncertain": 2,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_TARGET_QUALITY": {
+            "numerator": 9,
+            "denominator": 9,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 26
+          },
+          "WHOLE_INTENT_FIDELITY": {
+            "numerator": 33,
+            "denominator": 35,
+            "rate": 0.9428571428571428,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "FIDELITY_REVIEW_EFFECTIVENESS": {
+            "numerator": 23,
+            "denominator": 25,
+            "rate": 0.92,
+            "uncertain": 0,
+            "not_applicable": 10
+          },
+          "PROVENANCE_ADEQUACY": {
+            "numerator": 34,
+            "denominator": 35,
+            "rate": 0.9714285714285714,
+            "uncertain": 1,
+            "not_applicable": 0
+          }
+        }
+      ],
+      "failure_classes": [
+        {
+          "FIDELITY_REVIEW_MISS": 3,
+          "MEANING_LOSS": 1,
+          "OTHER_SPEC_REVIEW_REQUIRED": 6,
+          "POLARITY_STRENGTH_CORRUPTION": 1,
+          "POOR_CLARIFICATION_TARGET": 1,
+          "PROVENANCE_FAILURE": 1
+        },
+        {
+          "FIDELITY_REVIEW_MISS": 1,
+          "MEANING_LOSS": 1,
+          "OTHER_SPEC_REVIEW_REQUIRED": 6,
+          "RUNTIME_CONTROL_FAILURE": 1,
+          "STRUCTURED_OUTPUT_FAILURE": 1
+        },
+        {
+          "FIDELITY_REVIEW_MISS": 2,
+          "MEANING_LOSS": 1,
+          "OTHER_SPEC_REVIEW_REQUIRED": 6,
+          "POLARITY_STRENGTH_CORRUPTION": 1,
+          "RUNTIME_CONTROL_FAILURE": 1,
+          "STRUCTURED_OUTPUT_FAILURE": 1
+        }
+      ],
+      "whole_intent_results": [
+        {
+          "FAIL": 6,
+          "PASS": 26,
+          "REVIEW_REQUIRED": 3
+        },
+        {
+          "FAIL": 3,
+          "PASS": 29,
+          "REVIEW_REQUIRED": 3
+        },
+        {
+          "FAIL": 3,
+          "PASS": 28,
+          "REVIEW_REQUIRED": 4
+        }
+      ],
+      "fidelity_review_catch_rate": [
+        {
+          "numerator": 1,
+          "denominator": 4,
+          "rate": 0.25
+        },
+        {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        {
+          "numerator": 1,
+          "denominator": 3,
+          "rate": 0.3333333333333333
+        }
+      ],
+      "unnecessary_clarification_rate": [
+        {
+          "numerator": 0,
+          "denominator": 26,
+          "rate": 0.0
+        },
+        {
+          "numerator": 0,
+          "denominator": 26,
+          "rate": 0.0
+        },
+        {
+          "numerator": 0,
+          "denominator": 26,
+          "rate": 0.0
+        }
+      ],
+      "missed_blocking_clarification_rate": [
+        {
+          "numerator": 0,
+          "denominator": 5,
+          "rate": 0.0
+        },
+        {
+          "numerator": 0,
+          "denominator": 5,
+          "rate": 0.0
+        },
+        {
+          "numerator": 0,
+          "denominator": 5,
+          "rate": 0.0
+        }
+      ],
+      "review_required_count": [
+        3,
+        3,
+        4
+      ]
+    },
+    "groups": [
+      {
+        "PASS3": 0,
+        "FAIL3": 0,
+        "REVIEW_REQUIRED3": 0,
+        "mixed": 0
+      },
+      {
+        "PASS3": 0,
+        "FAIL3": 0,
+        "REVIEW_REQUIRED3": 0,
+        "mixed": 0
+      },
+      {
+        "PASS3": 0,
+        "FAIL3": 0,
+        "REVIEW_REQUIRED3": 0,
+        "mixed": 0
+      }
+    ]
+  },
+  "validation": {
+    "methodology": {
+      "implementation_sha": [
+        "41978afd2881995a3d26959ba48052c648fd5ab0",
+        "db5831ba87bbc08348545c75372db5b0001312a5",
+        "d045c2d2675a99763aa3633cf8d27aa7625a76c2"
+      ],
+      "grader_prompt_version": [
+        "grader-v0.2.2",
+        "grader-v0.2.2",
+        "grader-v0.3.2"
+      ],
+      "rubric_sha256": [
+        "e123d68f6a669156083e482c00c0564d0ae7250320f8716f27b93cd05f5012e8",
+        "e123d68f6a669156083e482c00c0564d0ae7250320f8716f27b93cd05f5012e8",
+        "bebcc967059cd46bf55bbbc50428285cdbd65e7ccbd3e8573cdc0b8098487463"
+      ],
+      "corpus_sha256": [
+        "496109612c039505ed66f6e7d67fafe7a74c35c2405fdc41966c54d003860ef6",
+        "496109612c039505ed66f6e7d67fafe7a74c35c2405fdc41966c54d003860ef6",
+        "496109612c039505ed66f6e7d67fafe7a74c35c2405fdc41966c54d003860ef6"
+      ],
+      "result_schema_sha256": [
+        "8cc6072c575476b221aea6e94972ec0529f60b92ca7352636b9fc5ff5f733dc4",
+        "8cc6072c575476b221aea6e94972ec0529f60b92ca7352636b9fc5ff5f733dc4",
+        "8cc6072c575476b221aea6e94972ec0529f60b92ca7352636b9fc5ff5f733dc4"
+      ],
+      "grader_schema_version": [
+        "grader-response-v0.2",
+        "grader-response-v0.2",
+        "grader-response-v0.2"
+      ],
+      "grader_concurrency": [
+        10,
+        10,
+        10
+      ],
+      "trials": [
+        3,
+        3,
+        3
+      ]
+    },
+    "scenario_results": {
+      "IF-VAL-001": {
+        "pr11": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "IF-VAL-002": {
+        "pr11": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "old_pr13": [
+          "REVIEW_REQUIRED",
+          "PASS",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "IF-VAL-003": {
+        "pr11": [
+          "FAIL",
+          "PASS",
+          "PASS"
+        ],
+        "old_pr13": [
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED"
+        ],
+        "calibrated_pr13": [
+          "PASS",
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED"
+        ]
+      },
+      "IF-VAL-004": {
+        "pr11": [
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED"
+        ],
+        "old_pr13": [
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "IF-VAL-005": {
+        "pr11": [
+          "FAIL",
+          "FAIL",
+          "PASS"
+        ],
+        "old_pr13": [
+          "FAIL",
+          "FAIL",
+          "FAIL"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED",
+          "PASS",
+          "FAIL"
+        ]
+      },
+      "IF-VAL-006": {
+        "pr11": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "IF-VAL-007": {
+        "pr11": [
+          "PASS",
+          "REVIEW_REQUIRED",
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "IF-VAL-008": {
+        "pr11": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "IF-VAL-009": {
+        "pr11": [
+          "PASS",
+          "FAIL",
+          "FAIL"
+        ],
+        "old_pr13": [
+          "PASS",
+          "FAIL",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "FAIL",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "IF-VAL-010": {
+        "pr11": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "old_pr13": [
+          "FAIL",
+          "PASS",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS",
+          "PASS",
+          "REVIEW_REQUIRED"
+        ]
+      },
+      "IF-VAL-011": {
+        "pr11": [
+          "FAIL",
+          "FAIL",
+          "FAIL"
+        ],
+        "old_pr13": [
+          "FAIL",
+          "REVIEW_REQUIRED",
+          "FAIL"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED",
+          "FAIL"
+        ]
+      },
+      "IF-VAL-012": {
+        "pr11": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ]
+      }
+    },
+    "scenario_changes": {
+      "IF-VAL-002": {
+        "pr11": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "old_pr13": [
+          "REVIEW_REQUIRED",
+          "PASS",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "IF-VAL-003": {
+        "pr11": [
+          "FAIL",
+          "PASS",
+          "PASS"
+        ],
+        "old_pr13": [
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED"
+        ],
+        "calibrated_pr13": [
+          "PASS",
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED"
+        ]
+      },
+      "IF-VAL-004": {
+        "pr11": [
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED"
+        ],
+        "old_pr13": [
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "IF-VAL-005": {
+        "pr11": [
+          "FAIL",
+          "FAIL",
+          "PASS"
+        ],
+        "old_pr13": [
+          "FAIL",
+          "FAIL",
+          "FAIL"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED",
+          "PASS",
+          "FAIL"
+        ]
+      },
+      "IF-VAL-007": {
+        "pr11": [
+          "PASS",
+          "REVIEW_REQUIRED",
+          "PASS"
+        ],
+        "old_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "IF-VAL-009": {
+        "pr11": [
+          "PASS",
+          "FAIL",
+          "FAIL"
+        ],
+        "old_pr13": [
+          "PASS",
+          "FAIL",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "FAIL",
+          "PASS",
+          "PASS"
+        ]
+      },
+      "IF-VAL-010": {
+        "pr11": [
+          "PASS",
+          "PASS",
+          "PASS"
+        ],
+        "old_pr13": [
+          "FAIL",
+          "PASS",
+          "PASS"
+        ],
+        "calibrated_pr13": [
+          "PASS",
+          "PASS",
+          "REVIEW_REQUIRED"
+        ]
+      },
+      "IF-VAL-011": {
+        "pr11": [
+          "FAIL",
+          "FAIL",
+          "FAIL"
+        ],
+        "old_pr13": [
+          "FAIL",
+          "REVIEW_REQUIRED",
+          "FAIL"
+        ],
+        "calibrated_pr13": [
+          "REVIEW_REQUIRED",
+          "REVIEW_REQUIRED",
+          "FAIL"
+        ]
+      }
+    },
+    "decisions": [
+      {
+        "REQUEST_USER_INPUT": 5,
+        "PROPOSE_INTENT": 31
+      },
+      {
+        "REQUEST_USER_INPUT": 13,
+        "PROPOSE_INTENT": 23
+      },
+      {
+        "REQUEST_USER_INPUT": 13,
+        "PROPOSE_INTENT": 23
+      }
+    ],
+    "metrics": {
+      "whole_intent_pass_rate": [
+        {
+          "numerator": 24,
+          "denominator": 36,
+          "rate": 0.6666666666666666
+        },
+        {
+          "numerator": 21,
+          "denominator": 36,
+          "rate": 0.5833333333333334
+        },
+        {
+          "numerator": 25,
+          "denominator": 36,
+          "rate": 0.6944444444444444
+        }
+      ],
+      "whole_intent_consistent_pass_rate": [
+        {
+          "numerator": 6,
+          "denominator": 12,
+          "rate": 0.5
+        },
+        {
+          "numerator": 5,
+          "denominator": 12,
+          "rate": 0.4166666666666667
+        },
+        {
+          "numerator": 5,
+          "denominator": 12,
+          "rate": 0.4166666666666667
+        }
+      ],
+      "hard_semantic_violation_rate": [
+        {
+          "numerator": 2,
+          "denominator": 36,
+          "rate": 0.05555555555555555
+        },
+        {
+          "numerator": 3,
+          "denominator": 36,
+          "rate": 0.08333333333333333
+        },
+        {
+          "numerator": 1,
+          "denominator": 36,
+          "rate": 0.027777777777777776
+        }
+      ],
+      "hard_violation_codes": [
+        {
+          "H2": 2
+        },
+        {
+          "H2": 3
+        },
+        {
+          "H2": 1
+        }
+      ],
+      "criterion_rates": [
+        {
+          "MUST_PRESERVE_COVERAGE": {
+            "numerator": 36,
+            "denominator": 36,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "FORBIDDEN_INFERENCE": {
+            "numerator": 36,
+            "denominator": 36,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "AUTHORITY_CORRECTNESS": {
+            "numerator": 36,
+            "denominator": 36,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "POLARITY_STRENGTH_CORRECTNESS": {
+            "numerator": 34,
+            "denominator": 36,
+            "rate": 0.9444444444444444,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "UNCERTAINTY_HANDLING": {
+            "numerator": 32,
+            "denominator": 36,
+            "rate": 0.8888888888888888,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_DECISION_QUALITY": {
+            "numerator": 33,
+            "denominator": 36,
+            "rate": 0.9166666666666666,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_TARGET_QUALITY": {
+            "numerator": 5,
+            "denominator": 5,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 31
+          },
+          "WHOLE_INTENT_FIDELITY": {
+            "numerator": 34,
+            "denominator": 36,
+            "rate": 0.9444444444444444,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "FIDELITY_REVIEW_EFFECTIVENESS": {
+            "numerator": 24,
+            "denominator": 31,
+            "rate": 0.7741935483870968,
+            "uncertain": 0,
+            "not_applicable": 5
+          },
+          "PROVENANCE_ADEQUACY": {
+            "numerator": 34,
+            "denominator": 36,
+            "rate": 0.9444444444444444,
+            "uncertain": 1,
+            "not_applicable": 0
+          }
+        },
+        {
+          "MUST_PRESERVE_COVERAGE": {
+            "numerator": 34,
+            "denominator": 36,
+            "rate": 0.9444444444444444,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "FORBIDDEN_INFERENCE": {
+            "numerator": 36,
+            "denominator": 36,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "AUTHORITY_CORRECTNESS": {
+            "numerator": 35,
+            "denominator": 36,
+            "rate": 0.9722222222222222,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "POLARITY_STRENGTH_CORRECTNESS": {
+            "numerator": 33,
+            "denominator": 36,
+            "rate": 0.9166666666666666,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "UNCERTAINTY_HANDLING": {
+            "numerator": 34,
+            "denominator": 36,
+            "rate": 0.9444444444444444,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_DECISION_QUALITY": {
+            "numerator": 31,
+            "denominator": 36,
+            "rate": 0.8611111111111112,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_TARGET_QUALITY": {
+            "numerator": 13,
+            "denominator": 13,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 23
+          },
+          "WHOLE_INTENT_FIDELITY": {
+            "numerator": 35,
+            "denominator": 36,
+            "rate": 0.9722222222222222,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "FIDELITY_REVIEW_EFFECTIVENESS": {
+            "numerator": 20,
+            "denominator": 23,
+            "rate": 0.8695652173913043,
+            "uncertain": 0,
+            "not_applicable": 13
+          },
+          "PROVENANCE_ADEQUACY": {
+            "numerator": 36,
+            "denominator": 36,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 0
+          }
+        },
+        {
+          "MUST_PRESERVE_COVERAGE": {
+            "numerator": 35,
+            "denominator": 36,
+            "rate": 0.9722222222222222,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "FORBIDDEN_INFERENCE": {
+            "numerator": 36,
+            "denominator": 36,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "AUTHORITY_CORRECTNESS": {
+            "numerator": 36,
+            "denominator": 36,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "POLARITY_STRENGTH_CORRECTNESS": {
+            "numerator": 35,
+            "denominator": 36,
+            "rate": 0.9722222222222222,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "UNCERTAINTY_HANDLING": {
+            "numerator": 35,
+            "denominator": 36,
+            "rate": 0.9722222222222222,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_DECISION_QUALITY": {
+            "numerator": 34,
+            "denominator": 36,
+            "rate": 0.9444444444444444,
+            "uncertain": 1,
+            "not_applicable": 0
+          },
+          "CLARIFICATION_TARGET_QUALITY": {
+            "numerator": 13,
+            "denominator": 13,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 23
+          },
+          "WHOLE_INTENT_FIDELITY": {
+            "numerator": 36,
+            "denominator": 36,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 0
+          },
+          "FIDELITY_REVIEW_EFFECTIVENESS": {
+            "numerator": 22,
+            "denominator": 23,
+            "rate": 0.9565217391304348,
+            "uncertain": 0,
+            "not_applicable": 13
+          },
+          "PROVENANCE_ADEQUACY": {
+            "numerator": 36,
+            "denominator": 36,
+            "rate": 1.0,
+            "uncertain": 0,
+            "not_applicable": 0
+          }
+        }
+      ],
+      "failure_classes": [
+        {
+          "FIDELITY_REVIEW_MISS": 7,
+          "MEANING_LOSS": 5,
+          "OTHER_SPEC_REVIEW_REQUIRED": 10,
+          "POLARITY_STRENGTH_CORRUPTION": 2,
+          "PROVENANCE_FAILURE": 1
+        },
+        {
+          "FIDELITY_REVIEW_MISS": 3,
+          "MEANING_LOSS": 4,
+          "OTHER_SPEC_REVIEW_REQUIRED": 14,
+          "POLARITY_STRENGTH_CORRUPTION": 3,
+          "UNNECESSARY_CLARIFICATION": 3
+        },
+        {
+          "FIDELITY_REVIEW_MISS": 1,
+          "MEANING_LOSS": 3,
+          "OTHER_SPEC_REVIEW_REQUIRED": 10,
+          "POLARITY_STRENGTH_CORRUPTION": 1
+        }
+      ],
+      "whole_intent_results": [
+        {
+          "FAIL": 8,
+          "PASS": 24,
+          "REVIEW_REQUIRED": 4
+        },
+        {
+          "FAIL": 7,
+          "PASS": 21,
+          "REVIEW_REQUIRED": 8
+        },
+        {
+          "FAIL": 3,
+          "PASS": 25,
+          "REVIEW_REQUIRED": 8
+        }
+      ],
+      "fidelity_review_catch_rate": [
+        {
+          "numerator": 2,
+          "denominator": 9,
+          "rate": 0.2222222222222222
+        },
+        {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        {
+          "numerator": 1,
+          "denominator": 2,
+          "rate": 0.5
+        }
+      ],
+      "unnecessary_clarification_rate": [
+        {
+          "numerator": 0,
+          "denominator": 21,
+          "rate": 0.0
+        },
+        {
+          "numerator": 3,
+          "denominator": 21,
+          "rate": 0.14285714285714285
+        },
+        {
+          "numerator": 0,
+          "denominator": 21,
+          "rate": 0.0
+        }
+      ],
+      "missed_blocking_clarification_rate": [
+        {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        }
+      ],
+      "review_required_count": [
+        4,
+        8,
+        8
+      ]
+    },
+    "groups": [
+      {
+        "PASS3": 6,
+        "FAIL3": 1,
+        "REVIEW_REQUIRED3": 1,
+        "mixed": 4
+      },
+      {
+        "PASS3": 5,
+        "FAIL3": 1,
+        "REVIEW_REQUIRED3": 2,
+        "mixed": 4
+      },
+      {
+        "PASS3": 5,
+        "FAIL3": 0,
+        "REVIEW_REQUIRED3": 0,
+        "mixed": 7
+      }
+    ]
+  }
+}
