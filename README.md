@@ -33,3 +33,8 @@ These six documents are the initial architecture authority for implementation wo
 ## Development strategy
 
 - [Intent Formation Agent Development & Evaluation Strategy v0.1](docs/strategy/intent-formation-agent-development-evaluation-strategy-v0.1.md)
+
+
+## Evaluation
+
+- [Intent Formation Agent Evaluation Corpus v0.1](evals/intent-formation/corpus-v0.1/README.md)
