@@ -10,6 +10,10 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, model_validator
 
 from pib.core.canonicalization import CanonicalReceipt
+from pib.core.intent import IntentSemanticPayload
+from pib.core.intent import Meaning as Meaning
+from pib.core.intent import Requirement as Requirement
+from pib.core.intent import UnresolvedItem as UnresolvedItem
 from pib.core.intent_semantics import (
     Authority as Authority,
 )
@@ -37,54 +41,14 @@ from pib.identity.models import Principal
 from pib.memory.models import ContextRequest
 
 
-class Meaning(Contract):
-    """Interpretation retains original evidence via references, never replaces it."""
-
-    text: Text
-    authority: Authority
-    evidence_refs: tuple[Reference, ...] = ()
-
-    @model_validator(mode="after")
-    def supported(self) -> Self:
-        if self.authority != Authority.UNRESOLVED and not self.evidence_refs:
-            raise ValueError("resolved meaning requires evidence")
-        return self
-
-
-class Requirement(Contract):
-    meaning: Meaning
-    strength: Strength
-    polarity: Polarity
-    condition: Meaning | None = None
-
-
-class UnresolvedItem(Contract):
-    item_ref: Reference
-    target: Text
-    classification: UncertaintyKind
-    reason: Text
-    evidence_refs: tuple[Reference, ...] = ()
-
-
-class WorkingIntent(Contract):
+class _WorkingRevision(Contract):
     revision: NonNegativeInt = 0
-    goal: Meaning | None = None
-    subjects: tuple[Meaning, ...] = ()
-    requirements: tuple[Requirement, ...] = ()
-    source_requirements: tuple[Requirement, ...] = ()
-    geography: Meaning | None = None
-    temporal_scope: Meaning | None = None
-    lifecycle: Lifecycle = Lifecycle.UNRESOLVED
-    lifecycle_basis: Meaning | None = None
-    cadence: Meaning | None = None
-    delivery: Meaning | None = None
-    unresolved_items: tuple[UnresolvedItem, ...] = ()
 
-    @model_validator(mode="after")
-    def lifecycle_provenance(self) -> Self:
-        if self.lifecycle != Lifecycle.UNRESOLVED and self.lifecycle_basis is None:
-            raise ValueError("resolved lifecycle requires provenance")
-        return self
+
+class WorkingIntent(IntentSemanticPayload, _WorkingRevision):
+    # Keep revision first in the existing model-facing schema while sharing
+    # semantic fields with canonical state. Provider schemas remain byte-identical.
+    pass
 
 
 class ResponseMode(StrEnum):
