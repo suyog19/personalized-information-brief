@@ -10,6 +10,21 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, model_validator
 
 from pib.core.canonicalization import CanonicalReceipt
+from pib.core.intent_semantics import (
+    Authority as Authority,
+)
+from pib.core.intent_semantics import (
+    Lifecycle as Lifecycle,
+)
+from pib.core.intent_semantics import (
+    Polarity as Polarity,
+)
+from pib.core.intent_semantics import (
+    Strength as Strength,
+)
+from pib.core.intent_semantics import (
+    UncertaintyKind as UncertaintyKind,
+)
 from pib.core.types import (
     AgentRunId,
     Contract,
@@ -20,15 +35,6 @@ from pib.core.types import (
 )
 from pib.identity.models import Principal
 from pib.memory.models import ContextRequest
-
-
-class Authority(StrEnum):
-    CURRENT_USER = "CURRENT_USER"
-    CURRENT_STRUCTURED_RESPONSE = "CURRENT_STRUCTURED_RESPONSE"
-    EARLIER_USER = "EARLIER_USER"
-    EXPLICIT_CONTEXT = "EXPLICIT_CONTEXT"
-    INFERRED = "INFERRED"
-    UNRESOLVED = "UNRESOLVED"
 
 
 class Meaning(Contract):
@@ -45,29 +51,11 @@ class Meaning(Contract):
         return self
 
 
-class Strength(StrEnum):
-    REQUIRED = "REQUIRED"
-    PREFERRED = "PREFERRED"
-    ALLOWED = "ALLOWED"
-    EXCLUSIVE = "EXCLUSIVE"
-
-
-class Polarity(StrEnum):
-    INCLUDE = "INCLUDE"
-    EXCLUDE = "EXCLUDE"
-
-
 class Requirement(Contract):
     meaning: Meaning
     strength: Strength
     polarity: Polarity
     condition: Meaning | None = None
-
-
-class UncertaintyKind(StrEnum):
-    BLOCKING = "BLOCKING"
-    MATERIAL_BUT_OPTIONAL = "MATERIAL_BUT_OPTIONAL"
-    SAFE_TO_PRESERVE = "SAFE_TO_PRESERVE"
 
 
 class UnresolvedItem(Contract):
@@ -76,13 +64,6 @@ class UnresolvedItem(Contract):
     classification: UncertaintyKind
     reason: Text
     evidence_refs: tuple[Reference, ...] = ()
-
-
-class Lifecycle(StrEnum):
-    ONE_SHOT = "ONE_SHOT"
-    BOUNDED = "BOUNDED"
-    RECURRING = "RECURRING"
-    UNRESOLVED = "UNRESOLVED"
 
 
 class WorkingIntent(Contract):

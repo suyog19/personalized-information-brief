@@ -8,6 +8,10 @@
 **Runtime capability dependency:** `docs/architecture/pii-agent-runtime-capability-contract-v0.1.md`  
 **Runtime implementation ADR:** `docs/architecture/adr-pii-agent-runtime-framework-selection-v1.md`
 
+Shared definitions for production, canonicalization and downstream consumption:
+[Canonical Intent Semantic Contract v0.1](../contracts/canonical-intent-semantics-v0.1.md).
+Production prompt integration is deferred; this link does not change current Agent behavior.
+
 ---
 
 ## 1. Purpose
