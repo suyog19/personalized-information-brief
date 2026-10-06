@@ -1,0 +1,241 @@
+{
+  "grader_prompt_version": "grader-v0.3.2",
+  "model": "gpt-6-sol",
+  "intent_semantics_version": "v0.1",
+  "human_adjudication_version": "v0.3.3",
+  "human_calibrated": true,
+  "calibration_scope": "Only the fixed 12 calibration-v0.1-r2 Agent records, recorded grader-v0.3.2 gpt-6-sol outputs, semantic contract v0.1 and human adjudication v0.3.3. This does not establish broader DEV/VAL/HOLDOUT accuracy or repeated-trial evaluator reliability.",
+  "new_agent_calls": 0,
+  "new_grader_calls": 0,
+  "new_llm_calls": 0,
+  "reused_recorded_grader_calls": 120,
+  "whole_result_agreement": {
+    "numerator": 12,
+    "denominator": 12,
+    "rate": 1.0
+  },
+  "criterion_agreement": {
+    "MUST_PRESERVE_COVERAGE": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "FORBIDDEN_INFERENCE": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "AUTHORITY_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "POLARITY_STRENGTH_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "UNCERTAINTY_HANDLING": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "CLARIFICATION_DECISION_QUALITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "CLARIFICATION_TARGET_QUALITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "model_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "disagreements": []
+    },
+    "WHOLE_INTENT_FIDELITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "FIDELITY_REVIEW_EFFECTIVENESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "model_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "disagreements": []
+    },
+    "PROVENANCE_ADEQUACY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    }
+  },
+  "total_criterion_agreement": 120,
+  "hard_code_set_agreement_with_accepted": 12,
+  "failure_class_set_agreement_with_accepted": 12,
+  "remaining_disagreements": [],
+  "human_labels_path": "evals\\intent-formation\\results\\calibration-human-adjudication-v0.3.3\\labels.jsonl",
+  "human_labels_sha256": "77735acae2ecec9c739dd4066ccd79ea02cddeb55ed590c7320fe8d5a40682df",
+  "run_sha256": "9767aa6d7ecf46a834ebc1dc55a7bac4604f67e615a5e39351f6585fc7a9862e",
+  "results_sha256": "b9101ef2ab53bc654ea0b02f5f69ecf182870bc34ced5658cedc6cf3f8a2428c",
+  "accepted_diagnoses_path": "evals\\intent-formation\\results\\calibration-v0.2.2\\results.jsonl",
+  "accepted_diagnoses_sha256": "c302f29baa452c3b33de478589ddc484f2cb4e95be3b13fabbe6c581a9e082ac",
+  "recommendation": "MERGE_PR_14",
+  "historical_artifacts_immutable": true
+}
