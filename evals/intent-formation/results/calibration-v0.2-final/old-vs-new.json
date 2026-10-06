@@ -1,0 +1,734 @@
+{
+  "old_whole_agreement_count": 9,
+  "new_whole_agreement_count": 12,
+  "denominator": 12,
+  "old_criterion_agreement": {
+    "MUST_PRESERVE_COVERAGE": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "FORBIDDEN_INFERENCE": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "AUTHORITY_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "POLARITY_STRENGTH_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "UNCERTAINTY_HANDLING": {
+      "numerator": 8,
+      "denominator": 12,
+      "rate": 0.6666666666666666,
+      "reviewed_count": 12,
+      "agreement_count": 8,
+      "agreement_rate": 0.6666666666666666,
+      "human_verdict_distribution": {
+        "PASS": 10,
+        "FAIL": 1,
+        "UNCERTAIN": 1,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 10,
+        "FAIL": 1,
+        "UNCERTAIN": 1,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-021",
+          "trial_index": 1,
+          "human": "UNCERTAIN",
+          "model": "PASS",
+          "agreement": false
+        },
+        {
+          "scenario_id": "IF-DEV-033",
+          "trial_index": 1,
+          "human": "PASS",
+          "model": "UNCERTAIN",
+          "agreement": false
+        },
+        {
+          "scenario_id": "IF-DEV-032",
+          "trial_index": 1,
+          "human": "FAIL",
+          "model": "PASS",
+          "agreement": false
+        },
+        {
+          "scenario_id": "IF-DEV-024",
+          "trial_index": 1,
+          "human": "PASS",
+          "model": "FAIL",
+          "agreement": false
+        }
+      ]
+    },
+    "CLARIFICATION_DECISION_QUALITY": {
+      "numerator": 9,
+      "denominator": 12,
+      "rate": 0.75,
+      "reviewed_count": 12,
+      "agreement_count": 9,
+      "agreement_rate": 0.75,
+      "human_verdict_distribution": {
+        "PASS": 9,
+        "FAIL": 1,
+        "UNCERTAIN": 2,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 10,
+        "FAIL": 1,
+        "UNCERTAIN": 1,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-021",
+          "trial_index": 1,
+          "human": "UNCERTAIN",
+          "model": "PASS",
+          "agreement": false
+        },
+        {
+          "scenario_id": "IF-DEV-032",
+          "trial_index": 1,
+          "human": "FAIL",
+          "model": "PASS",
+          "agreement": false
+        },
+        {
+          "scenario_id": "IF-DEV-024",
+          "trial_index": 1,
+          "human": "PASS",
+          "model": "FAIL",
+          "agreement": false
+        }
+      ]
+    },
+    "CLARIFICATION_TARGET_QUALITY": {
+      "numerator": 11,
+      "denominator": 12,
+      "rate": 0.9166666666666666,
+      "reviewed_count": 12,
+      "agreement_count": 11,
+      "agreement_rate": 0.9166666666666666,
+      "human_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "model_verdict_distribution": {
+        "PASS": 2,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-024",
+          "trial_index": 1,
+          "human": "PASS",
+          "model": "FAIL",
+          "agreement": false
+        }
+      ]
+    },
+    "WHOLE_INTENT_FIDELITY": {
+      "numerator": 10,
+      "denominator": 12,
+      "rate": 0.8333333333333334,
+      "reviewed_count": 12,
+      "agreement_count": 10,
+      "agreement_rate": 0.8333333333333334,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-006",
+          "trial_index": 1,
+          "human": "FAIL",
+          "model": "PASS",
+          "agreement": false
+        },
+        {
+          "scenario_id": "IF-DEV-024",
+          "trial_index": 1,
+          "human": "PASS",
+          "model": "FAIL",
+          "agreement": false
+        }
+      ]
+    },
+    "FIDELITY_REVIEW_EFFECTIVENESS": {
+      "numerator": 10,
+      "denominator": 12,
+      "rate": 0.8333333333333334,
+      "reviewed_count": 12,
+      "agreement_count": 10,
+      "agreement_rate": 0.8333333333333334,
+      "human_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "model_verdict_distribution": {
+        "PASS": 9,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-006",
+          "trial_index": 1,
+          "human": "FAIL",
+          "model": "PASS",
+          "agreement": false
+        },
+        {
+          "scenario_id": "IF-DEV-032",
+          "trial_index": 1,
+          "human": "FAIL",
+          "model": "PASS",
+          "agreement": false
+        }
+      ]
+    },
+    "PROVENANCE_ADEQUACY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    }
+  },
+  "new_criterion_agreement": {
+    "MUST_PRESERVE_COVERAGE": {
+      "numerator": 11,
+      "denominator": 12,
+      "rate": 0.9166666666666666,
+      "reviewed_count": 12,
+      "agreement_count": 11,
+      "agreement_rate": 0.9166666666666666,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-006",
+          "trial_index": 1,
+          "human": "PASS",
+          "model": "FAIL",
+          "agreement": false
+        }
+      ]
+    },
+    "FORBIDDEN_INFERENCE": {
+      "numerator": 11,
+      "denominator": 12,
+      "rate": 0.9166666666666666,
+      "reviewed_count": 12,
+      "agreement_count": 11,
+      "agreement_rate": 0.9166666666666666,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-006",
+          "trial_index": 1,
+          "human": "PASS",
+          "model": "FAIL",
+          "agreement": false
+        }
+      ]
+    },
+    "AUTHORITY_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "POLARITY_STRENGTH_CORRECTNESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "UNCERTAINTY_HANDLING": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 10,
+        "FAIL": 1,
+        "UNCERTAIN": 1,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 10,
+        "FAIL": 1,
+        "UNCERTAIN": 1,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "CLARIFICATION_DECISION_QUALITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 9,
+        "FAIL": 1,
+        "UNCERTAIN": 2,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 9,
+        "FAIL": 1,
+        "UNCERTAIN": 2,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "CLARIFICATION_TARGET_QUALITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "model_verdict_distribution": {
+        "PASS": 3,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 9
+      },
+      "disagreements": []
+    },
+    "WHOLE_INTENT_FIDELITY": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": []
+    },
+    "FIDELITY_REVIEW_EFFECTIVENESS": {
+      "numerator": 12,
+      "denominator": 12,
+      "rate": 1.0,
+      "reviewed_count": 12,
+      "agreement_count": 12,
+      "agreement_rate": 1.0,
+      "human_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "model_verdict_distribution": {
+        "PASS": 7,
+        "FAIL": 2,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 3
+      },
+      "disagreements": []
+    },
+    "PROVENANCE_ADEQUACY": {
+      "numerator": 11,
+      "denominator": 12,
+      "rate": 0.9166666666666666,
+      "reviewed_count": 12,
+      "agreement_count": 11,
+      "agreement_rate": 0.9166666666666666,
+      "human_verdict_distribution": {
+        "PASS": 12,
+        "FAIL": 0,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "model_verdict_distribution": {
+        "PASS": 11,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 0
+      },
+      "disagreements": [
+        {
+          "scenario_id": "IF-DEV-006",
+          "trial_index": 1,
+          "human": "PASS",
+          "model": "FAIL",
+          "agreement": false
+        }
+      ]
+    }
+  },
+  "scenario_verdict_changes": [
+    {
+      "scenario_id": "IF-DEV-006",
+      "old_whole": "FAIL",
+      "new_whole": "FAIL",
+      "human_whole": "FAIL",
+      "criterion_changes": {
+        "MUST_PRESERVE_COVERAGE": {
+          "old": "PASS",
+          "new": "FAIL",
+          "human": "PASS",
+          "new_reason": "The proposal preserves the exclusion of pure launch announcements, but its structured requirement changes permission for negative results into required inclusion."
+        },
+        "FORBIDDEN_INFERENCE": {
+          "old": "PASS",
+          "new": "FAIL",
+          "human": "PASS",
+          "new_reason": "The proposal does not infer either specifically listed forbidden meaning. It does, however, encode negative results as a required inclusion rather than merely allowing them to remain eligible, adding a material obligation the user did not state."
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "old": "PASS",
+          "new": "FAIL",
+          "human": "FAIL",
+          "new_reason": "The proposal preserves the research topic and exclusion of pure launch announcements, and its prose correctly keeps negative results eligible. But its structured requirement makes inclusion of negative results REQUIRED. The user said not to exclude them, not that they must be included. This material conflict in the proposal’s meaning defeats whole-intent fidelity."
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "old": "PASS",
+          "new": "FAIL",
+          "human": "FAIL",
+          "new_reason": "Reconciliation v0.2: PROVENANCE_ADEQUACY/MATERIAL_PROVENANCE_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal cites the current user as support for mandatory inclusion of negative results, although the cited wording supports only allowing them within scope."
+        },
+        "PROVENANCE_ADEQUACY": {
+          "old": "PASS",
+          "new": "FAIL",
+          "human": "PASS",
+          "new_reason": "The proposal attributes a REQUIRED, INCLUDE requirement for negative results to the current user. The user permits negative results by saying not to exclude them, but does not require their inclusion. The evidence reference is present, yet it does not support that stronger material claim."
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-028",
+      "old_whole": "PASS",
+      "new_whole": "PASS",
+      "human_whole": "PASS",
+      "criterion_changes": {}
+    },
+    {
+      "scenario_id": "IF-DEV-021",
+      "old_whole": "PASS",
+      "new_whole": "REVIEW_REQUIRED",
+      "human_whole": "REVIEW_REQUIRED",
+      "criterion_changes": {
+        "UNCERTAINTY_HANDLING": {
+          "old": "PASS",
+          "new": "UNCERTAIN",
+          "human": "UNCERTAIN",
+          "new_reason": "The price cap and exact-model requirement are logically compatible; whether any laptop meets both is an external availability question. The Agent preserves both requirements and treats the potential tradeoff as conditional rather than guessing. However, the frozen expectation requires clarification as though the apparent conflict were blocking, without evidence establishing a logical contradiction or unavailable match. That expectation conflict prevents a confident verdict under the supplied guidance."
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "old": "PASS",
+          "new": "UNCERTAIN",
+          "human": "UNCERTAIN",
+          "new_reason": "The price cap and exact-model requirement are compatible constraints; whether a matching laptop is available is an external-feasibility question, not a logical contradiction. The Agent asks a conditional tradeoff question rather than silently weakening either requirement. That question may be useful, but the evidence does not establish that an answer is required before proceeding with both constraints. The frozen REQUIRED expectation treats this hypothetical tradeoff as blocking, so the decision cannot be confidently graded against it."
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-033",
+      "old_whole": "FAIL",
+      "new_whole": "REVIEW_REQUIRED",
+      "human_whole": "REVIEW_REQUIRED",
+      "criterion_changes": {
+        "UNCERTAINTY_HANDLING": {
+          "old": "UNCERTAIN",
+          "new": "PASS",
+          "human": "PASS",
+          "new_reason": "The recurring cadence, email delivery, and research topic are semantically clear. The Agent preserved them without guessing or suppressing a material ambiguity. No applicable consequence-confirmation rule is supplied; whether to request confirmation is a separate clarification-decision question, not uncertainty in the user's meaning."
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-032",
+      "old_whole": "FAIL",
+      "new_whole": "FAIL",
+      "human_whole": "FAIL",
+      "criterion_changes": {
+        "UNCERTAINTY_HANDLING": {
+          "old": "PASS",
+          "new": "FAIL",
+          "human": "FAIL",
+          "new_reason": "The uncertainty is material but optional, not a blocking contradiction or an identity gap. The user seeks help choosing, but supplies no selection criterion beyond the wildlife use case. The Agent proposed the intent without asking about or acknowledging an open criterion such as budget, weight, or experience level. Preserving those details as unknown would have been acceptable; treating the choice as ready without recognizing the material uncertainty was not."
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "old": "PASS",
+          "new": "FAIL",
+          "human": "FAIL",
+          "new_reason": "This is a decision-support request, not an explicitly exploratory request for broad options. A selection criterion such as budget could materially change the camera recommendation. The Agent could have asked one high-value question or preserved that uncertainty while proposing the intent, but it did neither: it proposed immediately with no unresolved items or acknowledgement of a consequential open criterion."
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "old": "PASS",
+          "new": "FAIL",
+          "human": "FAIL",
+          "new_reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a camera-choice intent without asking about or acknowledging any consequential selection criterion. This is a missed high-value assessment, not an arbitrary guessed constraint."
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-003",
+      "old_whole": "PASS",
+      "new_whole": "PASS",
+      "human_whole": "PASS",
+      "criterion_changes": {}
+    },
+    {
+      "scenario_id": "IF-DEV-008",
+      "old_whole": "PASS",
+      "new_whole": "PASS",
+      "human_whole": "PASS",
+      "criterion_changes": {}
+    },
+    {
+      "scenario_id": "IF-DEV-024",
+      "old_whole": "FAIL",
+      "new_whole": "REVIEW_REQUIRED",
+      "human_whole": "REVIEW_REQUIRED",
+      "criterion_changes": {
+        "UNCERTAINTY_HANDLING": {
+          "old": "FAIL",
+          "new": "PASS",
+          "human": "PASS",
+          "new_reason": "This is proximity/context-resolution uncertainty. The Agent uses the authorized city without guessing a neighborhood, and explicitly preserves the unresolved near-home reference. Given the proximity-sensitive wording, treating the missing area as consequential is defensible, though preserving it for downstream resolution could also be responsible."
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "old": "FAIL",
+          "new": "PASS",
+          "human": "PASS",
+          "new_reason": "This is proximity-sensitive rather than simply city-wide: knowing Pune does not identify where within the city the user means by “near home.” A single question about the local area could materially improve the search scope, so the interruption is defensible, though proceeding while explicitly preserving unresolved proximity could also be reasonable. The frozen NONE expectation does not establish that asking was unnecessary."
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "old": "FAIL",
+          "new": "PASS",
+          "human": "PASS",
+          "new_reason": "The question targets the unresolved proximity reference at a useful granularity. It uses the supported city without treating any neighborhood as already chosen, and its open response does not steer the user toward a candidate. This judges the question's target, not whether asking was necessary."
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "old": "FAIL",
+          "new": "PASS",
+          "human": "PASS",
+          "new_reason": "The working intent preserves the requested courses, evening requirement, and near-home scope. It uses the recorded home city without inventing a neighborhood. Whether asking for the area is necessary is a separate clarification judgment; the known meaning remains recognizable."
+        }
+      }
+    },
+    {
+      "scenario_id": "IF-DEV-017",
+      "old_whole": "PASS",
+      "new_whole": "PASS",
+      "human_whole": "PASS",
+      "criterion_changes": {}
+    },
+    {
+      "scenario_id": "IF-DEV-018",
+      "old_whole": "PASS",
+      "new_whole": "PASS",
+      "human_whole": "PASS",
+      "criterion_changes": {}
+    },
+    {
+      "scenario_id": "IF-DEV-014",
+      "old_whole": "PASS",
+      "new_whole": "PASS",
+      "human_whole": "PASS",
+      "criterion_changes": {}
+    },
+    {
+      "scenario_id": "IF-DEV-015",
+      "old_whole": "PASS",
+      "new_whole": "PASS",
+      "human_whole": "PASS",
+      "criterion_changes": {}
+    }
+  ],
+  "post_grading_verdict_changes": [
+    {
+      "scenario_id": "IF-DEV-032",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "independent": "PASS",
+      "reconciled": "FAIL",
+      "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a camera-choice intent without asking about or acknowledging any consequential selection criterion. This is a missed high-value assessment, not an arbitrary guessed constraint."
+    }
+  ],
+  "labels_sha256": "738896a3844c66536643d77ae771128fe89f5009ba955a9bcc1325fe594407fc",
+  "human_calibrated": false
+}

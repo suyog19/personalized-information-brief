@@ -1,0 +1,8 @@
+{
+  "result_count": 12,
+  "agent_calls": 0,
+  "grader_calls": 120,
+  "grader_errors": 0,
+  "human_calibrated": false,
+  "assembly_semantics": "verdicts unchanged; component run identities retained"
+}
