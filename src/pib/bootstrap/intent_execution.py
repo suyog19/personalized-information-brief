@@ -108,6 +108,16 @@ class IntentExecution:
             raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CLARIFICATION_POLICY_LIMIT")
         if len(value.conversation_evidence_refs) > 20 or len(value.authorized_context_refs) > 20:
             raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONTEXT_INPUT_LIMIT")
+        if any(
+            len(ref.encode("utf-8")) > 512
+            for ref in (
+                value.conversation_id,
+                value.latest_user_input.evidence_ref,
+                *value.conversation_evidence_refs,
+                *value.authorized_context_refs,
+            )
+        ):
+            raise fail(ErrorCategory.INVALID_OPERATION, "REFERENCE_LIMIT")
         semantic_input = IntentFormationInput(
             agent_run_id=request.agent_run_id,
             conversation_id=value.conversation_id,

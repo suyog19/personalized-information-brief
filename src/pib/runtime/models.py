@@ -62,10 +62,36 @@ class StartRequest(Contract):
     versions: VersionEnvelope
     limits: ResourceLimits
 
+    @model_validator(mode="after")
+    def bounded_request(self) -> Self:
+        if (
+            len(self.agent_run_id.encode("utf-8")) > 512
+            or len(self.idempotency_key.encode("utf-8")) > 512
+            or len(self.principal.model_dump_json()) > 2048
+            or len(self.versions.model_dump_json()) > 8192
+            or len(self.model_dump_json().encode("utf-8")) > 262144
+        ):
+            raise ValueError("bounded runtime request exceeded")
+        return self
+
 
 class RunRequest(Contract):
     agent_run_id: AgentRunId
     principal: Principal
+
+    @model_validator(mode="after")
+    def bounded_request(self) -> Self:
+        if (
+            len(self.agent_run_id.encode("utf-8")) > 512
+            or len(self.principal.model_dump_json()) > 2048
+        ):
+            raise ValueError("bounded runtime identity exceeded")
+        key = getattr(self, "idempotency_key", "")
+        if len(key.encode("utf-8")) > 512:
+            raise ValueError("bounded idempotency key exceeded")
+        if len(self.model_dump_json().encode("utf-8")) > 262144:
+            raise ValueError("bounded runtime request exceeded")
+        return self
 
 
 class HumanInputRequest(Contract):
@@ -79,6 +105,19 @@ class HumanInputResponse(Contract):
     evidence_ref: Reference
     input_schema_version: Text
     payload: dict[str, JsonValue]
+
+    @model_validator(mode="after")
+    def bounded_response(self) -> Self:
+        if any(
+            len(ref.encode("utf-8")) > 512
+            for ref in (
+                self.interaction_ref,
+                self.evidence_ref,
+                self.input_schema_version,
+            )
+        ):
+            raise ValueError("bounded interaction identity exceeded")
+        return self
 
 
 class ResumeRequest(RunRequest):
