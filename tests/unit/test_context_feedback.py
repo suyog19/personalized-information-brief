@@ -183,6 +183,51 @@ def test_empty_lookup_then_paraphrased_repeat_is_suppressed_and_can_complete():
     assert any(e.name.endswith("repeated_context_lookup_suppressed") for e in telemetry.events)
 
 
+def test_review_can_cite_actual_feedback_without_adding_world_provenance():
+    critic = {
+        "status": "REVISE",
+        "reviewed_revision": 2,
+        "findings": [
+            {
+                "code": "CONTEXT_FEEDBACK_IGNORED",
+                "target_ref": "goal",
+                "evidence_refs": ["turn:current", "capability_feedback:0"],
+            }
+        ],
+    }
+    result, model, _, _ = execute(
+        [lookup(), formation(2), critic, formation(3), review(3)],
+        [ContextResult(evidence=(), truncated=False)],
+    )
+    assert model.payloads[2]["capability_feedback"][0]["feedback_ref"] == "capability_feedback:0"
+    assert model.payloads[3]["previous_review"] == {
+        **critic,
+        "unresolved_material_items": [],
+    }
+    assert result.decision.proposal.provenance_refs == ("turn:current",)
+
+
+@pytest.mark.parametrize("ref", ["capability_feedback:99", "context:invented"])
+def test_review_still_rejects_unsupplied_feedback_or_evidence(ref):
+    critic = {
+        "status": "REVISE",
+        "reviewed_revision": 2,
+        "findings": [{"code": "DEFECT", "evidence_refs": [ref]}],
+    }
+    with pytest.raises(PortError) as caught:
+        execute([lookup(), formation(2), critic], [ContextResult(evidence=(), truncated=False)])
+    assert caught.value.error.code == "unknown_evidence_reference"
+
+
+def test_feedback_cannot_support_formation_facts():
+    with pytest.raises(PortError) as caught:
+        execute(
+            [lookup(), formation(2, goal=meaning("Invented fact", ("capability_feedback:0",)))],
+            [ContextResult(evidence=(), truncated=False)],
+        )
+    assert caught.value.error.code == "unknown_evidence_reference"
+
+
 def test_implicit_all_refs_and_explicit_reordered_scope_are_the_same_lookup():
     _, _, memory, _ = execute(
         [

@@ -41,6 +41,9 @@ CONTEXT_FEEDBACK_IGNORED when the candidate disregards that feedback; if user
 authority truly is needed, CLARIFY may be appropriate. Review semantic dependency
 and uncertainty only; do not schedule tools, enforce retries or run a control loop.
 Feedback does not establish user authority or substitute for supporting evidence.
+Findings about capability history may cite the supplied feedback_ref. Cite only
+actual supplied user/context evidence refs or feedback_ref values; feedback refs
+cannot support WorkingIntent facts or proposal provenance.
 
 PASS: no material fidelity defect remains; unresolved items are safe to preserve.
 REVISE: a supported correction can fix a material interpretation/provenance defect

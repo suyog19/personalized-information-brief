@@ -143,6 +143,7 @@ class IntentFormationAgent:
                 # evidence. Give semantic feedback without repeating capability I/O.
                 capability_feedback.append(
                     ContextLookupFeedback(
+                        feedback_ref=f"capability_feedback:{len(capability_feedback)}",
                         request=request,
                         outcome=ContextLookupOutcome.REPEATED_LOOKUP_SUPPRESSED,
                         available_basis_refs=tuple(sorted(known_refs)),
@@ -178,6 +179,7 @@ class IntentFormationAgent:
             )
             capability_feedback.append(
                 ContextLookupFeedback(
+                    feedback_ref=f"capability_feedback:{len(capability_feedback)}",
                     request=request,
                     outcome=outcome,
                     returned_evidence_refs=tuple(item.evidence_ref for item in result.evidence),
@@ -246,7 +248,14 @@ class IntentFormationAgent:
                     value = output_type.model_validate_json(json.dumps(response.output))
                 except ValidationError:
                     raise invalid("agent_schema_validation") from None
-                if not _support_refs(value).issubset(known_refs):
+                allowed_support_refs = known_refs
+                if output_type is FidelityReview:
+                    # Capability history can support review findings, never
+                    # WorkingIntent facts or proposal provenance.
+                    allowed_support_refs = known_refs | {
+                        feedback.feedback_ref for feedback in capability_feedback
+                    }
+                if not _support_refs(value).issubset(allowed_support_refs):
                     raise invalid("unknown_evidence_reference")
                 return value
 

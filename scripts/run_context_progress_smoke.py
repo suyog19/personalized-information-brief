@@ -369,9 +369,14 @@ async def seeded_review(model):
     }
     feedback = [
         ContextLookupFeedback.model_validate(
-            {"request": request, "outcome": outcome, "available_basis_refs": ["turn:current"]}
+            {
+                "feedback_ref": f"capability_feedback:{index}",
+                "request": request,
+                "outcome": outcome,
+                "available_basis_refs": ["turn:current"],
+            }
         ).model_dump(mode="json")
-        for outcome in ["NO_RELEVANT_EVIDENCE", "REPEATED_LOOKUP_SUPPRESSED"]
+        for index, outcome in enumerate(["NO_RELEVANT_EVIDENCE", "REPEATED_LOOKUP_SUPPRESSED"])
     ]
     payload = {
         "latest_user_input": {

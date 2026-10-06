@@ -7,7 +7,7 @@ architecture, canonicalization or downstream responsibility.
 
 ## Capability feedback
 
-`ContextLookupFeedback` is an Agent-owned input-only PII type. Its request,
+`ContextLookupFeedback` is an Agent-owned input-only PII type. Its feedback ref, request,
 outcome, returned refs, post-attempt available basis refs and truncation status
 are supplied to both Formation and Fidelity. Outcomes distinguish returned
 candidate evidence, successful empty (`NO_RELEVANT_EVIDENCE`), successful but
@@ -18,6 +18,11 @@ The existing MemoryPort and ContextResult are unchanged. PortError and invalid
 capability results propagate as controlled errors before successful feedback;
 no technical error becomes empty evidence or a semantic guess. Feedback cannot
 be cited as user/world facts. Authorization and provenance validation are unchanged.
+Fidelity findings can cite only actual supplied feedback refs in addition to user/context
+evidence. Formation cannot cite feedback refs as WorkingIntent evidence; the two
+support sets remain separate. This integration was checked deterministically after
+the paid smoke exposed invented feedback citations in its direct seeded review.
+The final citation integration has not received a second paid smoke.
 
 The Agent keeps bounded feedback during one step, including initial conversation
 lookup. It does not add durable state, persistence, retries or a generic Runtime

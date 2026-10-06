@@ -14,6 +14,7 @@ class ContextLookupOutcome(StrEnum):
 
 
 class ContextLookupFeedback(Contract):
+    feedback_ref: Reference
     request: ContextRequest
     outcome: ContextLookupOutcome
     returned_evidence_refs: tuple[Reference, ...] = ()
