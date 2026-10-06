@@ -333,7 +333,7 @@ async def focused_grade(record, model):
     record["grader_calls"] = observed.calls
 
 
-async def seeded_review(model):
+def seeded_feedback_payload():
     original = (
         "Explain electronic signatures generally. "
         "A general overview is fine if my saved context does not help."
@@ -378,7 +378,7 @@ async def seeded_review(model):
         ).model_dump(mode="json")
         for index, outcome in enumerate(["NO_RELEVANT_EVIDENCE", "REPEATED_LOOKUP_SUPPRESSED"])
     ]
-    payload = {
+    return {
         "latest_user_input": {
             "kind": "NATURAL_LANGUAGE",
             "evidence_ref": "turn:current",
@@ -390,6 +390,10 @@ async def seeded_review(model):
         "remaining_clarifications": 3,
         "policy": {"clarification_budget": 3, "consequence_confirmation_rules": []},
     }
+
+
+async def seeded_review(model):
+    payload = seeded_feedback_payload()
     observed = ObservedModel(model, 1)
     record = {
         "case_id": "seeded-fidelity-feedback",
