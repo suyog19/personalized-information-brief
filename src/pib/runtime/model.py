@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import time
 
 from pydantic import BaseModel, ValidationError
 
@@ -122,6 +123,7 @@ class DurableModelGateway:
                 self._event("replayed", request.operation_ref, claimed.attempt_count)
                 return response
             self._event("requested", request.operation_ref, claimed.attempt_count)
+            started = time.monotonic()
             try:
                 async with asyncio.timeout(self.timeout_seconds):
                     response = await self.provider.generate(request, output_type)
@@ -137,15 +139,23 @@ class DurableModelGateway:
                     "MODEL_TIMEOUT" if isinstance(error, TimeoutError) else "MODEL_OUTPUT_SCHEMA",
                     request.operation_ref,
                 )
-                await self._failure(claimed, control)
+                await self._failure(claimed, control, round((time.monotonic() - started) * 1000))
                 raise control from None
             except PortError as error:
-                await self._failure(claimed, error)
+                await self._failure(claimed, error, round((time.monotonic() - started) * 1000))
                 if not retryable(error.error):
                     raise
                 self._event("retried", request.operation_ref, claimed.attempt_count)
                 await asyncio.sleep(min(self.backoff_seconds * 2 ** (claimed.attempt_count - 1), 5))
                 continue
+            reservation = claimed.attribution["token_reservation"]
+            assert isinstance(reservation, int)
+            input_tokens = response.usage.input_tokens
+            if input_tokens is None:
+                input_tokens = reservation - request.max_output_tokens
+            output_tokens = response.usage.output_tokens
+            if output_tokens is None:
+                output_tokens = request.max_output_tokens
             succeeded = RuntimeOperationRecord.model_validate(
                 {
                     **claimed.model_dump(),
@@ -156,30 +166,36 @@ class DurableModelGateway:
                         "provider": response.provider,
                         "model": response.model,
                         "provider_response_ref": response.provider_response_ref,
+                        "usage_estimated": response.usage.input_tokens is None
+                        or response.usage.output_tokens is None,
                     },
                 }
             )
             cost = response.usage.cost_usd
             if cost is None:
-                cost = (response.usage.input_tokens or 0) * self.input_token_price_usd + (
-                    response.usage.output_tokens or 0
-                ) * self.output_token_price_usd
+                cost = (
+                    input_tokens * self.input_token_price_usd
+                    + output_tokens * self.output_token_price_usd
+                )
             # A persistence failure must never restart the provider attempt. Leave
             # STARTED ambiguous for operator/provider reconciliation instead.
             await self.repository.finish_operation(
                 self.principal,
                 succeeded,
                 {
-                    "input_tokens": response.usage.input_tokens or 0,
-                    "output_tokens": response.usage.output_tokens or 0,
+                    "input_tokens": input_tokens,
+                    "output_tokens": output_tokens,
                     "cost_usd": cost,
-                    "latency_ms": response.usage.latency_ms or 0,
+                    "latency_ms": response.usage.latency_ms
+                    or round((time.monotonic() - started) * 1000),
                 },
             )
             self._event("succeeded", request.operation_ref, claimed.attempt_count)
             return response
 
-    async def _failure(self, operation: RuntimeOperationRecord, error: PortError) -> None:
+    async def _failure(
+        self, operation: RuntimeOperationRecord, error: PortError, latency_ms: int
+    ) -> None:
         failed = RuntimeOperationRecord.model_validate(
             {
                 **operation.model_dump(),
@@ -188,5 +204,5 @@ class DurableModelGateway:
                 "error_code": error.error.code,
             }
         )
-        await self.repository.finish_operation(self.principal, failed)
+        await self.repository.finish_operation(self.principal, failed, {"latency_ms": latency_ms})
         self._event("failed", operation.operation_ref, operation.attempt_count)

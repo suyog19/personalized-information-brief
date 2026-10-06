@@ -177,7 +177,7 @@ def main():
                 }
                 evidence["cases"].append(result)
                 Path("docs/implementation/runtime-semantic-smoke-evidence.json").write_text(
-                    json.dumps(evidence, indent=2) + "\n", encoding="utf-8"
+                    json.dumps(evidence, indent=2) + "\n", encoding="utf-8", newline="\n"
                 )
                 print(json.dumps(result), flush=True)
                 assert snapshot.status == RunStatus.COMPLETED and canonical is not None
@@ -193,7 +193,7 @@ def main():
                 item["usage"]["cost_usd"] for item in evidence["cases"]
             )
             Path("docs/implementation/runtime-semantic-smoke-evidence.json").write_text(
-                json.dumps(evidence, indent=2) + "\n", encoding="utf-8"
+                json.dumps(evidence, indent=2) + "\n", encoding="utf-8", newline="\n"
             )
         finally:
             for process, log in processes:

@@ -610,3 +610,76 @@ def test_pre_call_budget_reservation_is_atomic(
         )
 
     run(scenario())
+
+
+def test_model_gateway_replay_fingerprint_and_missing_usage_accounting(database, principal):
+    from pydantic import BaseModel
+
+    from pib.adapters.postgres.telemetry import PostgresTelemetry
+    from pib.model.models import ModelRequest, ModelResponse, ModelUsage
+    from pib.runtime.model import DurableModelGateway
+
+    class Output(BaseModel):
+        value: int
+
+    class Provider:
+        calls = 0
+
+        async def generate(self, request, output_type):
+            self.calls += 1
+            return ModelResponse(
+                output={"value": 1}, provider="test", model="test", usage=ModelUsage()
+            )
+
+    async def scenario():
+        repository, start, snapshot = await admitted(
+            database, principal, ResourceLimits(max_model_calls=1)
+        )
+        record = await repository.get(principal, start.agent_run_id)
+        await repository.checkpoint(
+            AgentRunRecord.model_validate(
+                {
+                    **record.model_dump(),
+                    "snapshot": {
+                        **snapshot.model_dump(),
+                        "status": RunStatus.RUNNING,
+                        "revision": 1,
+                    },
+                }
+            ),
+            0,
+        )
+        provider = Provider()
+        gateway = DurableModelGateway(
+            provider=provider,
+            repository=repository,
+            principal=principal,
+            agent_run_id=start.agent_run_id,
+            conversation_id="conversation:1",
+            versions=versions(),
+            telemetry=PostgresTelemetry(database.dsn),
+            input_token_price_usd=0.000002,
+            output_token_price_usd=0.00001,
+        )
+        request = ModelRequest(
+            operation_ref="model:durable",
+            instructions="Frozen instructions",
+            input_json='{"a":1,"b":2}',
+            prompt_version="v1",
+            output_schema_version="v1",
+            max_output_tokens=2,
+        )
+        first = await gateway.generate(request, Output)
+        reordered = request.model_copy(update={"input_json": '{"b":2, "a":1}'})
+        assert await gateway.generate(reordered, Output) == first
+        assert provider.calls == 1
+        usage = (await repository.get(principal, start.agent_run_id)).snapshot.usage
+        assert usage.input_tokens > 0 and usage.output_tokens == 2 and usage.cost_usd > 0
+        stored = await repository.operation(principal, start.agent_run_id, request.operation_ref)
+        assert stored.attribution["usage_estimated"] is True
+        assert stored.usage["cost_usd"] == usage.cost_usd
+        with pytest.raises(PortError, match="IDEMPOTENCY_CONFLICT"):
+            await gateway.generate(request.model_copy(update={"instructions": "Changed"}), Output)
+        assert provider.calls == 1
+
+    run(scenario())
