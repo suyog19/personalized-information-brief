@@ -5,6 +5,7 @@
 **Scope:** Shared PII Agent Runtime implementation framework  
 **Decision owner:** PII architecture  
 **Governing capability contract:** `docs/architecture/pii-agent-runtime-capability-contract-v0.1.md`
+**Responsibility #1 full integration contract:** [Intent Formation Agent — Full Runtime Integration v0.1](intent-formation-runtime-integration-v0.1.md)
 
 ---
 
