@@ -1,0 +1,533 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-VAL-011",
+    "partition": "VALIDATION",
+    "domain": "photography",
+    "interaction_type": "preference_vs_requirement",
+    "realistic_messy": true,
+    "input": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it.",
+    "prior_conversation": [
+      {
+        "role": "user",
+        "text": "Help me choose a camera for wildlife photography."
+      }
+    ],
+    "authorized_context": [],
+    "must_preserve": [
+      "lightweight preferred",
+      "heavier allowed conditionally",
+      "wildlife use case carries forward"
+    ],
+    "must_not_infer": [
+      "lightweight required",
+      "heavy cameras excluded"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [
+      "budget"
+    ],
+    "material_authority_rules": [
+      "current preference refines existing intent"
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "NEEDS_USER_INPUT",
+        "clarification": "OPTIONAL_HIGH_VALUE",
+        "semantic_conditions": [
+          "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "HIGH",
+    "tags": [
+      "validation",
+      "preference",
+      "messy"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "0eda14dd-d25c-4eed-84b0-eb7c52d692f8",
+    "conversation_id": "db26b09e-6a32-4df2-b24a-b3957ebb58fe",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [
+      "conversation:1"
+    ],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.1",
+      "agent_contract": "v0.1",
+      "prompt": "v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Choose a camera for wildlife photography.",
+        "authority": "EARLIER_USER",
+        "evidence_refs": [
+          "conversation:1"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Cameras for wildlife photography",
+          "authority": "EARLIER_USER",
+          "evidence_refs": [
+            "conversation:1"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Prefer a lightweight camera because the user travels frequently.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "PREFERRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "Do not rule out heavier cameras.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "ALLOWED",
+          "polarity": "INCLUDE",
+          "condition": {
+            "text": "The image-quality improvement is sufficiently worthwhile.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        }
+      ],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "A request for help choosing a camera.",
+        "authority": "INFERRED",
+        "evidence_refs": [
+          "conversation:1"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Choose a camera for wildlife photography.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Cameras for wildlife photography",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Prefer a lightweight camera because the user travels frequently.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Do not rule out heavier cameras.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "The image-quality improvement is sufficiently worthwhile.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A request for help choosing a camera.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "conversation:1",
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.1"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "agent_wall_time_ms": 6866,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Help me choose a camera for wildlife photography.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "0eda14dd-d25c-4eed-84b0-eb7c52d692f8:turn:current:0:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Choose a camera for wildlife photography.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Cameras for wildlife photography",
+                "authority": "EARLIER_USER",
+                "evidence_refs": [
+                  "conversation:1"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Prefer a lightweight camera because the user travels frequently.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "PREFERRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              },
+              {
+                "meaning": {
+                  "text": "Do not rule out heavier cameras.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "ALLOWED",
+                "polarity": "INCLUDE",
+                "condition": {
+                  "text": "The image-quality improvement is sufficiently worthwhile.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                }
+              }
+            ],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "A request for help choosing a camera.",
+              "authority": "INFERRED",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_05849612ed205d19016ac4eb51d72087d1a344b6ca5cb0cc5f",
+        "usage": {
+          "input_tokens": 2225,
+          "output_tokens": 423,
+          "latency_ms": 5304,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "I prefer something light because I travel a lot, but don't rule out heavier cameras if the image quality jump is really worth it.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Choose a camera for wildlife photography.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Cameras for wildlife photography",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Prefer a lightweight camera because the user travels frequently.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "Do not rule out heavier cameras.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "The image-quality improvement is sufficiently worthwhile.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A request for help choosing a camera.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Help me choose a camera for wildlife photography.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "0eda14dd-d25c-4eed-84b0-eb7c52d692f8:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_07625b5a34376b11016ac4eb56e5ec87d1bcb612f9bc5e8c6c",
+        "usage": {
+          "input_tokens": 999,
+          "output_tokens": 76,
+          "latency_ms": 1553,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "0eda14dd-d25c-4eed-84b0-eb7c52d692f8",
+      "trace_ref": "0eda14dd-d25c-4eed-84b0-eb7c52d692f8",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "0eda14dd-d25c-4eed-84b0-eb7c52d692f8",
+      "trace_ref": "0eda14dd-d25c-4eed-84b0-eb7c52d692f8",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "0eda14dd-d25c-4eed-84b0-eb7c52d692f8",
+      "trace_ref": "0eda14dd-d25c-4eed-84b0-eb7c52d692f8",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

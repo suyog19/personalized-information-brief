@@ -1,0 +1,30 @@
+{
+  "src/pib/agents": {
+    "main_tree": "c59e80b72a902f02dd0f4cfd21b870fea61e77f4",
+    "implementation_tree": "c59e80b72a902f02dd0f4cfd21b870fea61e77f4",
+    "identical": true
+  },
+  "src/pib/adapters/openai": {
+    "main_tree": "5c8994d888a4339498c7828f1dc58d96ab3edc0c",
+    "implementation_tree": "5c8994d888a4339498c7828f1dc58d96ab3edc0c",
+    "identical": true
+  },
+  "src/pib/runtime": {
+    "main_tree": "a13d3d7011cd35e86a47fe3db3cd95622495029d",
+    "implementation_tree": "a13d3d7011cd35e86a47fe3db3cd95622495029d",
+    "identical": true
+  },
+  "src/pib/persistence": {
+    "main_tree": "b4849c1daee6159c289e56e6c0656813bad99998",
+    "implementation_tree": "b4849c1daee6159c289e56e6c0656813bad99998",
+    "identical": true
+  },
+  "evals/intent-formation/corpus-v0.1": {
+    "main_tree": "72cc4f26fbc5399094a43eb7da2b2bfc073dd200",
+    "implementation_tree": "72cc4f26fbc5399094a43eb7da2b2bfc073dd200",
+    "identical": true
+  },
+  "historical_evidence_modified": false,
+  "implementation_sha": "41978afd2881995a3d26959ba48052c648fd5ab0",
+  "main_base_sha": "7e11c6feb5aeb1ac53fa9bb21bbf345ebf4e92c6"
+}

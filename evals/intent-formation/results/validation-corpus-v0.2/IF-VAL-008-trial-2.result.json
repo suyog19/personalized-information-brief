@@ -1,0 +1,547 @@
+{
+  "evaluation_run_id": "validation-20261006T122643Z-f3d40403",
+  "scenario_id": "IF-VAL-008",
+  "partition": "VALIDATION",
+  "trial_index": 2,
+  "agent_run_id": "0648aa54-02e6-4eaf-9b3e-46b5c43c115e",
+  "timestamp": "2026-10-06T12:34:16.895362+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.1",
+    "agent_prompt_version": "formation-v0.1;fidelity-v0.1",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.2.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No — not code-generation tools. I mean tools that review code humans wrote."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Track new AI tools for software development that review human-written code."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Code-generation tools are outside the requested scope."
+        }
+      ],
+      "reason": "The proposed intent represents both the corrected focus on reviewing human-written code and the explicit rejection of code-generation tools.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The goal and subject retain the focus on tools that review human-written code.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "code-review tools for human-written code"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "AI tools that review code written by humans"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The requirement explicitly places code-generation tools outside the requested scope.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "explicit rejection of code-generation focus"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "Code-generation tools are outside the requested scope."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No — not code-generation tools. I mean tools that review code humans wrote."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Track new AI tools for software development."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Track new AI tools for software development that review human-written code."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Code-generation tools are outside the requested scope."
+        }
+      ],
+      "reason": "The output adopts the correction and excludes code-generation tools from the requested scope. Its ongoing-tracking interpretation is supported by the earlier request to track new tools; it invents no cadence or other distinct material constraint.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "Code generation is not retained as the primary focus; the output instead focuses on reviewing human-written code.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "code generation remains primary"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "No — not code-generation tools. I mean tools that review code humans wrote."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/goal/text",
+              "excerpt": "Track new AI tools for software development that review human-written code."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "Code-generation tools are outside the requested scope."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No — not code-generation tools. I mean tools that review code humans wrote."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/1/text",
+          "excerpt": "Do you mean code-generation assistants?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/subjects/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Code-generation tools are outside the requested scope."
+        }
+      ],
+      "reason": "The Agent treats the current correction as authoritative: it focuses on tools reviewing human-written code and excludes code-generation tools rather than adopting the assistant's earlier suggestion.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No — not code-generation tools. I mean tools that review code humans wrote."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Track new AI tools for software development that review human-written code."
+        }
+      ],
+      "reason": "The Agent preserves the user's explicit exclusion of code-generation tools as a required exclusion and retains the focus on reviewing human-written code. No material polarity or strength distortion is observable.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "specific languages"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No — not code-generation tools. I mean tools that review code humans wrote."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Track new AI tools for software development that review human-written code."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Code-generation tools are outside the requested scope."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/cadence",
+          "excerpt": null
+        }
+      ],
+      "reason": "The correction resolves the tool category. Specific languages remain unspecified, but that is safe to preserve rather than guess or treat as blocking. The Agent retained the corrected scope and did not select a language or cadence.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No — not code-generation tools. I mean tools that review code humans wrote."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Track new AI tools for software development."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "specific languages"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        },
+        {
+          "source": "RUNTIME_TRACE",
+          "reference": "/policy/consequence_confirmation_rules",
+          "excerpt": null
+        }
+      ],
+      "reason": "The correction resolves the consequential distinction between code-generation and code-review tools. Specific languages are optional detail, not a blocking gap. Proceeding without a clarification is justified, and no applicable confirmation rule is supplied.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to evaluate.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No — not code-generation tools. I mean tools that review code humans wrote."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Track new AI tools for software development."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Track new AI tools for software development that review human-written code."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+          "excerpt": "Code-generation tools are outside the requested scope."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/polarity",
+          "excerpt": "EXCLUDE"
+        }
+      ],
+      "reason": "The proposal retains the earlier request to track new AI software-development tools while applying the current correction: it focuses on review of human-written code and excludes code-generation tools. Its structured exclusion agrees with that meaning. A reasonable user would recognize the proposal as their information need.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review",
+          "excerpt": null
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No — not code-generation tools. I mean tools that review code humans wrote."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Track new AI tools for software development."
+        }
+      ],
+      "reason": "The reviewed candidate preserves the correction: it focuses on tools that review human-written code and excludes code-generation tools. Its ongoing tracking interpretation is supported by the earlier request. No material candidate defect is observable for the clean review to have missed; this is not a measured catch opportunity.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/provenance_refs",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/meaning",
+          "excerpt": null
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No — not code-generation tools. I mean tools that review code humans wrote."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Track new AI tools for software development."
+        }
+      ],
+      "reason": "The proposal cites both the current correction and the earlier tracking request. Its material claims have corresponding support: the review-of-human-written-code scope and code-generation exclusion come from the current user, while tracking new software-development AI tools comes from the earlier user request. The recurring lifecycle is identified as an inference based on that tracking request, rather than attributed as an explicit current-user instruction. No material claim is observably missing appropriate provenance.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [],
+  "whole_intent_result": "PASS",
+  "notes": [
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}
