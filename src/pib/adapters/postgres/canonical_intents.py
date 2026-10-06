@@ -53,11 +53,16 @@ class PostgresCanonicalIntentRepository:
                 # Order cancel vs canonical commit at the same PostgreSQL row.
                 # A previously committed receipt is still replayable after cancel.
                 cursor = await connection.execute(
-                    "SELECT status,owner_scope FROM pii.runs WHERE run_id=%s FOR UPDATE",
+                    "SELECT status,owner_scope,conversation_id FROM pii.runs "
+                    "WHERE run_id=%s FOR UPDATE",
                     (self.runtime_run_id,),
                 )
                 run = await cursor.fetchone()
-                if run is None or run["owner_scope"] != scope:
+                if (
+                    run is None
+                    or run["owner_scope"] != scope
+                    or run["conversation_id"] != conversation
+                ):
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RUN_UNAVAILABLE")
                 if run["status"] != "RUNNING":
                     cursor = await connection.execute(

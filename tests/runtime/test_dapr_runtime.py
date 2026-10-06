@@ -280,6 +280,21 @@ def test_A4_duplicate_response_one_logical_effect(worker):
     assert completed.usage.clarifications == 1
 
 
+def test_duplicate_dapr_external_events_have_one_logical_effect(worker):
+    worker()
+    app = application(DSN)
+    start = request("clarify")
+    run(app.runtime.start(start))
+    waiting = wait_status(app, start, RunStatus.WAITING_FOR_USER)
+    run(app.service.resume(response(start, waiting)))
+    payload = {"interaction_ref": waiting.pending_input.interaction_ref}
+    run(app.runtime._deliver(start.agent_run_id, "RESUME", payload))
+    run(app.runtime._deliver(start.agent_run_id, "RESUME", payload))
+    completed = wait_status(app, start, RunStatus.COMPLETED)
+    assert completed.usage.model_calls == 3
+    assert completed.usage.clarifications == 1
+
+
 def test_A6_simultaneous_resumes_one_transition(worker):
     from concurrent.futures import ThreadPoolExecutor
 

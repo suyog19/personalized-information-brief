@@ -4,11 +4,23 @@ from datetime import timedelta
 from typing import Any, Protocol
 
 import grpc
-from dapr.ext.workflow import DaprWorkflowClient, DaprWorkflowContext, WorkflowRuntime
+from dapr.ext.workflow import (
+    DaprWorkflowClient,
+    DaprWorkflowContext,
+    WorkflowRuntime,
+    WorkflowStatus,
+)
 
 from pib.core.errors import ErrorCategory
 from pib.runtime.execution import RuntimeService
-from pib.runtime.models import CancelRequest, ResumeRequest, RunRequest, RunSnapshot, StartRequest
+from pib.runtime.models import (
+    CancelRequest,
+    ResumeRequest,
+    RunRequest,
+    RunSnapshot,
+    RunStatus,
+    StartRequest,
+)
 from pib.runtime.policy import fail, fingerprint
 
 
@@ -78,6 +90,13 @@ class DaprAgentRuntimeAdapter:
 
     async def _deliver(self, run_id: str, kind: str, payload: dict[str, Any]) -> None:
         instance_id = "pib-" + fingerprint(run_id)
+        record = await self.service.repository.load_for_worker(run_id)
+        if kind != "CANCEL" and record.snapshot.status in {
+            RunStatus.COMPLETED,
+            RunStatus.CANCELLED,
+            RunStatus.FAILED,
+        }:
+            return  # obsolete accepted commands must not poison outbox recovery
         try:
             if kind == "START":
                 state = await asyncio.to_thread(
@@ -101,7 +120,11 @@ class DaprAgentRuntimeAdapter:
                 state = await asyncio.to_thread(
                     self.client.get_workflow_state, instance_id, fetch_payloads=False
                 )
-                if state is not None:
+                if state is not None and state.runtime_status not in {
+                    WorkflowStatus.COMPLETED,
+                    WorkflowStatus.FAILED,
+                    WorkflowStatus.TERMINATED,
+                }:
                     await asyncio.to_thread(
                         self.client.terminate_workflow, instance_id, output={"status": "CANCELLED"}
                     )

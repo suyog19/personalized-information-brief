@@ -519,3 +519,42 @@ def test_database_failure_is_bounded():
         assert exception.value.error.category == ErrorCategory.PERSISTENCE_UNAVAILABLE
 
     run(scenario())
+
+
+@pytest.mark.parametrize("commit_first", [True, False])
+def test_running_cancel_orders_canonical_commit(database, principal, commit_first):
+    async def scenario():
+        runtime, start, snapshot = await admitted(database, principal)
+        record = await runtime.get(principal, start.agent_run_id)
+        await runtime.checkpoint(
+            AgentRunRecord.model_validate(
+                {
+                    **record.model_dump(),
+                    "snapshot": {
+                        **snapshot.model_dump(),
+                        "status": RunStatus.RUNNING,
+                        "revision": 1,
+                    },
+                }
+            ),
+            0,
+        )
+        canonical = PostgresCanonicalIntentRepository(database, runtime_run_id=start.agent_run_id)
+        receipt = await canonical.commit_next(command(principal)) if commit_first else None
+        cancellation = CancelRequest(
+            agent_run_id=start.agent_run_id,
+            principal=principal,
+            idempotency_key="cancel:running",
+            expected_revision=1,
+        )
+        cancelled = await runtime.cancel(cancellation)
+        assert cancelled.status == RunStatus.CANCELLED
+        assert await runtime.cancel(cancellation) == cancelled
+        if commit_first:
+            assert (await canonical.commit_next(command(principal))).receipt == receipt.receipt
+        else:
+            with pytest.raises(PortError, match="CANONICAL_RUN_NOT_RUNNING"):
+                await canonical.commit_next(command(principal))
+            assert await canonical.current(principal, "conversation:1") is None
+
+    run(scenario())
