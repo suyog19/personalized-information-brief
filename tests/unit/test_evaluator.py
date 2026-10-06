@@ -11,7 +11,13 @@ from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
 from pib.bootstrap.settings import Settings
-from pib.evaluation.calibration import export_packet, import_labels, sample
+from pib.evaluation.calibration import (
+    HumanLabel,
+    criterion_comparison,
+    export_packet,
+    import_labels,
+    sample,
+)
 from pib.evaluation.classification import FINDING_RULES, classify
 from pib.evaluation.corpus import load_corpus
 from pib.evaluation.graders.deterministic import deterministic_checks
@@ -385,6 +391,21 @@ def test_human_review_packet_import_comparison_does_not_fabricate_calibration(tm
     )
     packet = tmp_path / "packet"
     export_packet(directory, packet)
+    blind = (packet / "review-blind.md").read_text(encoding="utf-8")
+    assert "Observable Agent output" in blind and "Fidelity Review candidates" in blind
+    for forbidden in (
+        '"semantic_graders"',
+        '"hard_violation_codes"',
+        '"failure_classes"',
+        '"whole_intent_result"',
+        '"deterministic_checks"',
+        '"assertion_results"',
+    ):
+        assert forbidden not in blind
+    model_packet = (packet / "model-judgments.md").read_text(encoding="utf-8")
+    frozen = [json.loads(block.split("```", 1)[0]) for block in model_packet.split("```json\n")[1:]]
+    by_id = {r.scenario_id: r.model_dump(mode="json") for r in results}
+    assert all(item == by_id[item["scenario_id"]] for item in frozen)
     labels = [json.loads(line) for line in (packet / "labels.jsonl").read_text().splitlines()]
     assert all(label["result"] is None for label in labels)
     empty_output = tmp_path / "empty-comparison"
@@ -394,7 +415,7 @@ def test_human_review_packet_import_comparison_does_not_fabricate_calibration(tm
         reviewer_id="human-reviewer",
         result="FAIL",
         reason="manual finding",
-        criteria={"WHOLE_INTENT_FIDELITY": "FAIL"},
+        criteria={c: "FAIL" if c == Criterion.WHOLE_INTENT_FIDELITY else "PASS" for c in Criterion},
     )
     (packet / "labels.jsonl").write_text("\n".join(json.dumps(label) for label in labels))
     output = tmp_path / "adjudicated"
@@ -402,7 +423,132 @@ def test_human_review_packet_import_comparison_does_not_fabricate_calibration(tm
     comparison = json.loads((output / "comparison.json").read_text())
     assert comparison["reviewed"] == 1 and comparison["human_calibrated"] is False
     assert comparison["criterion_agreement"]["WHOLE_INTENT_FIDELITY"]["rate"] == 0
+    whole = comparison["criterion_agreement"]["WHOLE_INTENT_FIDELITY"]
+    assert whole["reviewed_count"] == 1 and whole["agreement_count"] == 0
+    assert whole["human_verdict_distribution"]["FAIL"] == 1
+    assert whole["model_verdict_distribution"]["PASS"] == 1
+    assert whole["disagreements"][0]["scenario_id"] == labels[0]["scenario_id"]
+    assert comparison["whole_result_confusion"]["PASS"]["FAIL"] == 1
+    assert comparison["criterion_agreement"]["AUTHORITY_CORRECTNESS"]["agreement_rate"] == 1
     assert load_results(directory)[0].human_adjudication is None
+
+
+@pytest.mark.parametrize("missing", ["reviewer_id", "result", "reason", *Criterion])
+def test_partial_human_reviews_rejected(missing):
+    label = {
+        "scenario_id": "IF-DEV-001",
+        "trial_index": 1,
+        "reviewer_id": "reviewer",
+        "result": "PASS",
+        "reason": "independent review",
+        "criteria": dict.fromkeys(Criterion, "PASS"),
+    }
+    if missing in set(Criterion):
+        label["criteria"].pop(missing)
+    else:
+        label.pop(missing)
+    with pytest.raises(ValidationError, match="all ten criteria"):
+        HumanLabel.model_validate(label)
+
+
+def test_unreviewed_null_criteria_allowed_but_null_in_review_invalid():
+    label = HumanLabel(scenario_id="IF-DEV-001", trial_index=1, criteria=dict.fromkeys(Criterion))
+    assert label.result is None
+    with pytest.raises(ValidationError):
+        HumanLabel.model_validate(
+            {**label.model_dump(), "reviewer_id": "r", "result": "PASS", "reason": "review"}
+        )
+
+
+def test_criterion_agreement_counts_each_verdict_and_disagreement():
+    criterion = Criterion.FIDELITY_REVIEW_EFFECTIVENESS
+    pairs = [("PASS", "PASS"), ("FAIL", "UNCERTAIN"), ("NOT_APPLICABLE", "NOT_APPLICABLE")]
+    comparisons = [
+        {
+            "scenario_id": f"IF-DEV-{i:03}",
+            "trial_index": 1,
+            "criteria": {criterion: {"human": human, "model": model, "agreement": human == model}},
+        }
+        for i, (human, model) in enumerate(pairs, 1)
+    ]
+    report = criterion_comparison(comparisons, criterion)
+    assert report["reviewed_count"] == 3 and report["agreement_count"] == 2
+    assert report["agreement_rate"] == pytest.approx(2 / 3)
+    assert report["human_verdict_distribution"] == {
+        "PASS": 1,
+        "FAIL": 1,
+        "UNCERTAIN": 0,
+        "NOT_APPLICABLE": 1,
+    }
+    assert report["model_verdict_distribution"] == {
+        "PASS": 1,
+        "FAIL": 0,
+        "UNCERTAIN": 1,
+        "NOT_APPLICABLE": 1,
+    }
+    assert [d["scenario_id"] for d in report["disagreements"]] == ["IF-DEV-002"]
+
+
+def test_blind_export_does_not_leak_grader_reasons_or_claims(tmp_path):
+    directory = tmp_path / "run"
+    directory.mkdir()
+    results = []
+    for scenario in SCENARIOS[:15]:
+        result, record = fixture_result(scenario)
+        data = result.model_dump(mode="json")
+        for judgment in data["semantic_graders"]:
+            judgment["reason"] = "MODEL_REASON_SENTINEL"
+        data.update(
+            whole_intent_result="FAIL",
+            hard_violation=True,
+            hard_violation_codes=["H2"],
+            failure_classes=["POLARITY_STRENGTH_CORRUPTION"],
+        )
+        results.append(EvaluationResult.model_validate(data))
+        record["grader_outputs"] = {"reason": "MODEL_REASON_SENTINEL"}
+        write_json(directory / f"{scenario.scenario_id}-trial-1.evidence.json", record)
+    (directory / "results.jsonl").write_text("\n".join(r.model_dump_json() for r in results))
+    export_packet(directory, tmp_path / "packet")
+    blind = (tmp_path / "packet" / "review-blind.md").read_text()
+    model = (tmp_path / "packet" / "model-judgments.md").read_text()
+    for forbidden in ("MODEL_REASON_SENTINEL", "POLARITY_STRENGTH_CORRUPTION", '"H2"'):
+        assert forbidden not in blind and forbidden in model
+    labels_path = tmp_path / "packet" / "labels.jsonl"
+    labels = [json.loads(line) for line in labels_path.read_text().splitlines()]
+    labels[0].update(
+        reviewer_id="reviewer",
+        result="PASS",
+        reason="independent",
+        criteria=dict.fromkeys(Criterion, "PASS"),
+    )
+    labels[0]["criteria"]["AUTHORITY_CORRECTNESS"] = "NOT_APPLICABLE"
+    labels_path.write_text("\n".join(json.dumps(label) for label in labels))
+    with pytest.raises(ValueError, match="NOT_APPLICABLE"):
+        import_labels(directory, labels_path, tmp_path / "invalid")
+    labels[0]["criteria"]["AUTHORITY_CORRECTNESS"] = "UNCERTAIN"
+    labels[0]["criteria"]["CLARIFICATION_TARGET_QUALITY"] = "NOT_APPLICABLE"
+    labels_path.write_text("\n".join(json.dumps(label) for label in labels))
+    import_labels(directory, labels_path, tmp_path / "valid")
+    comparison = json.loads((tmp_path / "valid" / "comparison.json").read_text())
+    assert comparison["human_calibrated"] is False
+    assert (
+        comparison["criterion_agreement"]["AUTHORITY_CORRECTNESS"]["human_verdict_distribution"][
+            "UNCERTAIN"
+        ]
+        == 1
+    )
+
+
+def test_calibration_rejects_holdout_before_reading_evidence(tmp_path):
+    result, _ = fixture_result()
+    directory = tmp_path / "run"
+    directory.mkdir()
+    data = result.model_dump(mode="json")
+    data["partition"] = "HOLDOUT"
+    (directory / "results.jsonl").write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="Development"):
+        export_packet(directory, tmp_path / "never")
+    assert not (tmp_path / "never").exists()
 
 
 @pytest.mark.parametrize("ids", [["IF-HOLDOUT-001"], ["IF-VAL-001"], [], ["IF-DEV-001"] * 2])

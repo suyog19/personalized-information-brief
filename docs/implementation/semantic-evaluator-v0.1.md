@@ -106,19 +106,33 @@ authority, polarity/strength, recurrence/lifecycle, contradiction and correction
 tag strata. It then uses deterministic weighted feature coverage with diminishing
 returns across verdict, expected/observed clarification,
 messiness, context, severity, domains, interactions and tags. Ties use scenario ID;
-the first trial is selected. The packet records the method and IDs and contains
-scenario/context, Agent output, grader judgments and hard/failure claims. A human
-should assess independently before comparing claims. `labels.jsonl` starts with
-null verdicts; edit reviewer_id, result, reason and optional criteria, then run:
+the first trial is selected. The selection artifact records the method and IDs.
+`review-blind.md` contains only scenario/context, Agent output and observable
+Fidelity Review candidates/findings. It contains no model-grader verdicts, reasons,
+hard codes or failure classes, and no link to combined evidence. Review it first.
+`model-judgments.md` preserves the selected canonical model results separately;
+consult it after recording independent human judgments.
+
+`labels.jsonl` starts with null verdicts for all ten criteria. A reviewed case
+requires a nonblank reviewer_id, whole result (PASS/FAIL/REVIEW_REQUIRED), reason,
+and every criterion (PASS/FAIL/UNCERTAIN/NOT_APPLICABLE). Partial reviews fail
+validation. Per rubric S7/S9, NOT_APPLICABLE is allowed only for clarification
+target quality without clarification, or review effectiveness without structured
+review evidence; import checks this against Agent evidence, not model judgments.
+Unreviewed rows may remain blank/null. Then run:
 
 ```text
 python -m pib.evaluation adjudicate --run evals/intent-formation/results/development-baseline-v0.1 --labels evals/intent-formation/results/calibration-v0.1/labels.jsonl --output evals/intent-formation/results/human-comparison-v0.1
 ```
 
 Import rejects duplicate/unknown keys and incomplete labeled judgments. It emits
-schema-valid adjudicated results and whole/criterion agreement without overwriting
-the model baseline. Reviewers explicitly supply human truth. Agreement does not
-automatically certify reliability or flip `human_calibrated` to true.
+schema-valid adjudicated results and `comparison.json` without overwriting the
+model baseline. Whole-result comparison includes agreement, human/model verdict
+distributions and a PASS/FAIL/REVIEW_REQUIRED confusion matrix. Each of the ten
+criteria has reviewed count, agreement count/rate, human/model verdict
+distributions and disagreements by scenario/trial. No average criterion score is
+created. The tool always reports `human_calibrated=false`: agreement provides
+evidence for a separate explicit human acceptance decision, never certification.
 
 ## Dependency and cost decision
 

@@ -3,13 +3,13 @@
 import json
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from pib.core.types import Contract
 from pib.evaluation.corpus import Scenario
-from pib.evaluation.harness import load_results, write_json
+from pib.evaluation.harness import evidence_sources, load_results, write_json
 from pib.evaluation.metrics import fraction
 from pib.evaluation.models import (
     Criterion,
@@ -27,7 +27,24 @@ class HumanLabel(Contract):
     reviewer_id: str | None = None
     result: WholeResult | None = None
     reason: str = ""
-    criteria: dict[Criterion, Verdict] = Field(default_factory=dict)
+    criteria: dict[Criterion, Verdict | None] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def complete_review(self) -> Self:
+        started = bool(self.reviewer_id and self.reviewer_id.strip()) or bool(self.reason.strip())
+        started = started or self.result is not None or any(self.criteria.values())
+        if started and (
+            self.result is None
+            or not self.reviewer_id
+            or not self.reviewer_id.strip()
+            or not self.reason.strip()
+            or set(self.criteria) != set(Criterion)
+            or any(value is None for value in self.criteria.values())
+        ):
+            raise ValueError(
+                "reviewed labels require reviewer_id, result, reason and all ten criteria"
+            )
+        return self
 
 
 def sample(
@@ -142,25 +159,31 @@ def export_packet(directory: Path, output: Path, size: int = 12) -> None:
             "human_calibrated": False,
         },
     )
-    with (output / "labels.jsonl").open("x", encoding="utf-8") as labels:
+    with (output / "labels.jsonl").open("x", encoding="utf-8", newline="\n") as labels:
         for result in selected:
             labels.write(
                 HumanLabel(
-                    scenario_id=result.scenario_id, trial_index=result.trial_index
+                    scenario_id=result.scenario_id,
+                    trial_index=result.trial_index,
+                    criteria=dict.fromkeys(Criterion),
                 ).model_dump_json()
                 + "\n"
             )
     lines = [
-        "# Human calibration packet",
+        "# Blind human calibration packet",
         "",
         "Model grader baseline complete; human calibration packet ready; grader not yet "
         "considered calibrated.",
         "",
-        "First assess the scenario and output independently, then compare model claims. "
-        "Edit labels.jsonl with reviewer_id, PASS/FAIL/REVIEW_REQUIRED, reason and optional "
-        "criterion judgments. Null means unreviewed. Do not label unreviewed cases as truth.",
+        "Assess the supplied scenario and Agent evidence independently using rubric-v0.1. "
+        "Complete labels.jsonl with reviewer_id, whole result (PASS/FAIL/REVIEW_REQUIRED), "
+        "reason and every one of the ten criteria (PASS/FAIL/UNCERTAIN/NOT_APPLICABLE). "
+        "NOT_APPLICABLE is permitted for clarification target quality only when no "
+        "clarification occurs, and review effectiveness only without structured review. "
+        "Leave unreviewed rows null. Partial reviews are invalid.",
         "",
     ]
+    model_lines = ["# Frozen model judgments (uncalibrated)", ""]
     for result in selected:
         name = f"{result.scenario_id}-trial-{result.trial_index}"
         record = evidence[name]
@@ -183,25 +206,25 @@ def export_packet(directory: Path, output: Path, size: int = 12) -> None:
                 ),
                 "```",
                 "",
-                "### Model judgments (uncalibrated)",
-                "",
-                f"Whole: **{result.whole_intent_result}**; hard codes: "
-                f"{', '.join(result.hard_violation_codes) or 'none'}; failures: "
-                f"{', '.join(result.failure_classes) or 'none'}.",
+                "### Observable Fidelity Review candidates and findings",
                 "",
                 "```json",
                 json.dumps(
-                    [g.model_dump(mode="json") for g in result.semantic_graders],
+                    evidence_sources(record)["FIDELITY_REVIEW"],
                     ensure_ascii=False,
                     indent=2,
                 ),
                 "```",
                 "",
-                f"Full evidence: ../{directory.name}/{name}.evidence.json",
-                "",
             ]
         )
-    (output / "review.md").write_text("\n".join(lines), encoding="utf-8")
+        model_lines.extend(
+            [f"## {name}", "", "```json", result.model_dump_json(indent=2), "```", ""]
+        )
+    (output / "review-blind.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    (output / "model-judgments.md").write_text(
+        "\n".join(model_lines), encoding="utf-8", newline="\n"
+    )
 
 
 def import_labels(directory: Path, labels_path: Path, output: Path) -> None:
@@ -216,14 +239,21 @@ def import_labels(directory: Path, labels_path: Path, output: Path) -> None:
     if len(keys) != len(set(keys)) or any(key not in by_key for key in keys):
         raise ValueError("labels must refer to unique existing Development results")
     reviewed = [label for label in labels if label.result is not None]
-    if any(not label.reviewer_id or not label.reason for label in reviewed):
-        raise ValueError("reviewed labels require human reviewer_id and reason")
-    if any(label.criteria and label.result is None for label in labels):
-        raise ValueError("criterion labels require completed human judgment")
     comparisons: list[dict[str, Any]] = []
     updated: list[EvaluationResult] = []
     for label in reviewed:
         result = by_key[(label.scenario_id, label.trial_index)]
+        name = f"{result.scenario_id}-trial-{result.trial_index}"
+        record = json.loads((directory / f"{name}.evidence.json").read_text(encoding="utf-8"))
+        sources = evidence_sources(record)
+        step = sources["AGENT_OUTPUT"] or {}
+        inapplicable = set()
+        if step.get("decision", {}).get("action") != "REQUEST_USER_INPUT":
+            inapplicable.add(Criterion.CLARIFICATION_TARGET_QUALITY)
+        if not sources["FIDELITY_REVIEW"]:
+            inapplicable.add(Criterion.FIDELITY_REVIEW_EFFECTIVENESS)
+        if any(v == "NOT_APPLICABLE" and c not in inapplicable for c, v in label.criteria.items()):
+            raise ValueError("NOT_APPLICABLE is not supported by rubric and observable evidence")
         assert label.result is not None and label.reviewer_id is not None
         adjudication = HumanAdjudication(
             reviewer_id=label.reviewer_id,
@@ -251,7 +281,7 @@ def import_labels(directory: Path, labels_path: Path, output: Path) -> None:
             }
         )
     output.mkdir(parents=True, exist_ok=False)
-    with (output / "adjudicated-results.jsonl").open("x", encoding="utf-8") as target:
+    with (output / "adjudicated-results.jsonl").open("x", encoding="utf-8", newline="\n") as target:
         for result in updated:
             target.write(result.model_dump_json() + "\n")
     write_json(
@@ -262,16 +292,22 @@ def import_labels(directory: Path, labels_path: Path, output: Path) -> None:
             "whole_result_agreement": fraction(
                 sum(c["agreement"] for c in comparisons), len(comparisons)
             ),
+            "whole_result_distribution": {
+                role: {
+                    verdict: sum(c[role] == verdict for c in comparisons)
+                    for verdict in ("PASS", "FAIL", "REVIEW_REQUIRED")
+                }
+                for role in ("human", "model")
+            },
+            "whole_result_confusion": {
+                model: {
+                    human: sum(c["model"] == model and c["human"] == human for c in comparisons)
+                    for human in ("PASS", "FAIL", "REVIEW_REQUIRED")
+                }
+                for model in ("PASS", "FAIL", "REVIEW_REQUIRED")
+            },
             "criterion_agreement": {
-                criterion: fraction(
-                    sum(
-                        c["criteria"][criterion]["agreement"]
-                        for c in comparisons
-                        if criterion in c["criteria"]
-                    ),
-                    sum(criterion in c["criteria"] for c in comparisons),
-                )
-                for criterion in Criterion
+                criterion: criterion_comparison(comparisons, criterion) for criterion in Criterion
             },
             "comparisons": comparisons,
             "human_calibrated": False,
@@ -279,3 +315,30 @@ def import_labels(directory: Path, labels_path: Path, output: Path) -> None:
             "a human decision",
         },
     )
+
+
+def criterion_comparison(comparisons: list[dict[str, Any]], criterion: Criterion) -> dict[str, Any]:
+    agreements = sum(c["criteria"][criterion]["agreement"] for c in comparisons)
+    rate = fraction(agreements, len(comparisons))
+    return {
+        **rate,
+        "reviewed_count": len(comparisons),
+        "agreement_count": agreements,
+        "agreement_rate": rate["rate"],
+        **{
+            f"{role}_verdict_distribution": {
+                verdict: sum(c["criteria"][criterion][role] == verdict for c in comparisons)
+                for verdict in ("PASS", "FAIL", "UNCERTAIN", "NOT_APPLICABLE")
+            }
+            for role in ("human", "model")
+        },
+        "disagreements": [
+            {
+                "scenario_id": c["scenario_id"],
+                "trial_index": c["trial_index"],
+                **c["criteria"][criterion],
+            }
+            for c in comparisons
+            if not c["criteria"][criterion]["agreement"]
+        ],
+    }

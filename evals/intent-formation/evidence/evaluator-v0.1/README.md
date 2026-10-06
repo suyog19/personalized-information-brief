@@ -152,7 +152,9 @@ The sampler first guarantees available authority, polarity/strength, recurrence/
 
 Sample coverage: 11 domains; verdicts {'PASS': 8, 'FAIL': 4}; severities {'CRITICAL': 4, 'HIGH': 4, 'MEDIUM': 4}; messy {False: 8, True: 4}; context present {False: 9, True: 3}.
 
-Start with [review.md](../../results/calibration-v0.1-r2/review.md) and edit [labels.jsonl](../../results/calibration-v0.1-r2/labels.jsonl). All labels are null/unreviewed; no human truth or calibration completion is fabricated. The adjudicate CLI validates manual whole/criterion labels, emits canonical adjudicated results separately, and compares human/model agreement. No agreement metrics are available yet.
+Start with [review-blind.md](../../results/calibration-v0.1-r2/review-blind.md) and edit [labels.jsonl](../../results/calibration-v0.1-r2/labels.jsonl) independently. The blind packet contains only scenario/context and observable Agent/Fidelity Review evidence. [model-judgments.md](../../results/calibration-v0.1-r2/model-judgments.md) preserves the selected frozen model results separately for comparison after human labeling. These packets were derived from the committed baseline without rerunning or altering any model judgment or failure classification.
+
+All labels are null/unreviewed. A reviewed case requires reviewer ID, whole-result judgment, reason and all ten criterion judgments; partial reviews fail validation. Criterion verdicts are PASS/FAIL/UNCERTAIN/NOT_APPLICABLE, with applicability checked against rubric S7/S9 and observable execution. The adjudicate CLI emits canonical adjudicated results separately and `comparison.json` with whole-result agreement/confusion and individual criterion counts, rates, human/model distributions and disagreements by scenario. No human labels or agreement metrics are available yet. `human_calibrated=false` remains in effect; acceptance requires a separate explicit human decision.
 
 ```text
 python -m pib.evaluation adjudicate --run evals/intent-formation/results/development-baseline-v0.1-r2 --labels evals/intent-formation/results/calibration-v0.1-r2/labels.jsonl --output evals/intent-formation/results/human-comparison-v0.1
