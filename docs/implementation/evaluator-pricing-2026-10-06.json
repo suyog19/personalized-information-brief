@@ -1,0 +1,16 @@
+{
+  "verified_at": "2026-10-06",
+  "basis": "Standard short-context uncached estimate; no provider-reported bill or cache/tier breakdown; no regional/account uplifts assumed",
+  "models": {
+    "gpt-6-sol": {
+      "input_usd_per_million": 2.0,
+      "output_usd_per_million": 10.0,
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-sol"
+    },
+    "gpt-6-luna": {
+      "input_usd_per_million": 0.1,
+      "output_usd_per_million": 0.5,
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+    }
+  }
+}

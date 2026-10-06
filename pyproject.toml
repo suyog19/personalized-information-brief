@@ -21,6 +21,7 @@ where = ["src"]
 pib = ["py.typed"]
 "pib.agents.intent_formation.prompts" = ["*.txt"]
 "pib.evaluation.graders" = ["*.txt"]
+"pib.core.semantic_contract" = ["*.txt", "*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
