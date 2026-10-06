@@ -10,7 +10,7 @@
 
 Shared definitions for production, canonicalization and downstream consumption:
 [Canonical Intent Semantic Contract v0.1](../contracts/canonical-intent-semantics-v0.1.md).
-Production prompt integration is deferred; this link does not change current Agent behavior.
+Formation and Fidelity v0.2 use the same packaged projection of this semantic contract.
 
 ---
 
