@@ -80,3 +80,16 @@ strength corruption without suspicious propagation into coverage, inference or p
 Keep human_calibrated=false until the user explicitly accepts calibration. This small reused
 sample is not independent generalization evidence. Next: human review, then broader
 Development/Validation evaluation after the outstanding corpus specification decisions.
+
+
+## Human acceptance
+
+Human calibration accepted on 2026-10-06 for the defined fixed-sample scope:
+
+- evaluator/grader: grader-v0.2.2
+- calibration sample: calibration-v0.1-r2 (12 Development cases)
+- whole-result agreement: 12/12
+- criterion agreement: 12/12 for all ten semantic criteria
+
+This acceptance is intentionally scoped. It does not establish broader Development,
+Validation, repeated-trial, HOLDOUT, or production generalization.
