@@ -1,6 +1,6 @@
 # Shared semantics evaluator calibration: Sol versus Luna
 
-**Recommendation: KEEP_SOL.** Luna does not preserve accepted calibration under the same prompts and validator. The shared-source Sol control also falls short of the previously accepted 12/12 whole and 12/12 in every criterion, so **do not transfer calibration acceptance automatically to grader-v0.3**. Human review of two control disagreements is required. `human_calibrated=false` remains intentional.
+**Recommendation: KEEP_SOL.** Luna does not preserve accepted calibration under the same prompts and validator. The shared-source Sol control also falls short of the previously accepted 12/12 whole and 12/12 in every criterion, so **do not transfer calibration acceptance automatically to grader-v0.3**. Human review has now settled both semantic decisions; see the [versioned v0.3 adjudication](../calibration-human-adjudication-v0.3/report.md). The original comparison below remains historical. Against the new labels, unchanged Sol predictions agree on 11/12 whole and 119/120 criteria; the recorded composite-provenance false positive remains. `human_calibrated=false` remains intentional under the requested agreement gate.
 
 ## Frozen execution boundary
 

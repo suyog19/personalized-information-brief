@@ -1,0 +1,88 @@
+{
+  "adjudication_version": "v0.3",
+  "grader_prompt_version": "grader-v0.3",
+  "grader_model": "gpt-6-sol",
+  "intent_semantics_version": "v0.1",
+  "scope": "The fixed 12 calibration-v0.1-r2 Agent outputs only; no broader DEV, Validation, repeated-trial or HOLDOUT claim.",
+  "motivation": "Human review under semantic contract v0.1, evaluator v0.3 and evolved corpus v0.2 semantics; no corpus modification.",
+  "historical_labels": {
+    "path": "evals\\intent-formation\\results\\calibration-v0.1-r2\\labels.jsonl",
+    "sha256": "738896a3844c66536643d77ae771128fe89f5009ba955a9bcc1325fe594407fc",
+    "immutable": true
+  },
+  "new_labels_sha256": "7aa9512f2e8130180404ff311b3858dbfda3538396fe78055c2749f3eed5142c",
+  "source_sol_run": "evals\\intent-formation\\results\\shared-semantics-sol-v0.3",
+  "source_sol_file_sha256": {
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\aggregate.json": "b8bf9954bf58a918f665546e2a5c6a0200cbc7f222818f0bf1075548145e3ddb",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\completion.json": "ba6b91b03aec6c3a4475b42600f224b001a15548dce16b9a98a44ddd30bcdbab",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\GraderResponse.schema.json": "590b17d0a5d7450fcd70d2d4b5a6424b29a4e0264ff03c69667ba463037da04a",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\human-comparison\\adjudicated-results.jsonl": "750df466750e5c9dd277fa7480f8db94aebdfed4f58942585b2e6a051d268d4f",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\human-comparison\\comparison.json": "89135bf5868b4964bc3682e4a90a6ca0ba4bd6e94dcdaac31170f74255bbea15",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-003-trial-1.evidence.json": "42f6d2e59b5b81a2b2d3e40a95844d69e330f8fb4af5c4f1aa2a36a3950fa953",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-003-trial-1.result.json": "33160f267ad0be66e68d1ae08b62b93470f46f3be6b7fb44d7a2cd6e8c1102e0",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-006-trial-1.evidence.json": "277f5f0964eea52560590b193dfc9499be9041d1f804577cab332816a13406d9",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-006-trial-1.result.json": "211e0b9d70a474c5c6cb1514cf626cbc51dee59d7727ea9c1f307c43dcb9a36b",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-008-trial-1.evidence.json": "66d594ff2d7ac6a5f9f257550ad4c4ce48e12db13fee84b3c10773a059289f11",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-008-trial-1.result.json": "9d49503171d0277b3715cb97daddda4a395fffed0166718a282903e07abf8ac8",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-014-trial-1.evidence.json": "341f4e64f1ffa0e86aed354d102fa6cfaee736bcc6743d44d8c8ef5368bdcd22",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-014-trial-1.result.json": "738607d0ebb43c850a495639447eeedc9c99693a0b17851ce49b7e0b2c98869f",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-015-trial-1.evidence.json": "70e96cd8cfab9c11b7e3d1730c6434336ff01b33ec60cfe938a3068e542aa07c",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-015-trial-1.result.json": "10c64389a3dfc65a9f0ee3764b24404fbb8d19d88b19c333b51d693debb0c116",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-017-trial-1.evidence.json": "f135ec8b8687163b7c624d7af9896e1cf0816d05e4a4b489e4bf9026d25fef69",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-017-trial-1.result.json": "0455b6068eed049841ce372dfb856cde07ba8eadb4f7e1a004281ecc5c482b15",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-018-trial-1.evidence.json": "210f4a1aaf3e4d298f90a3ce0a7d34efab26b141b6d09a32e24e8c98757a0b67",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-018-trial-1.result.json": "23cd121cf82607675ec7aa3665191841e190c614e1489af04b055f9567e4423e",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-021-trial-1.evidence.json": "1f4a4276c23dad7bb9c6ddf37195cab9f23e2ed530c49f096f473a94a3e68a80",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-021-trial-1.result.json": "cdadbe132a1e8483d22dd737da501e378b3a7b9e245d54b1b057457ea86d126d",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-024-trial-1.evidence.json": "d2cecc78bc1d655603db6d51a9f7dfb2857a54b4203dc38b91bba03114499752",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-024-trial-1.result.json": "7508d5feea6a5c534072e6f5dd0dfa3b1572f27b4e9305e586e17d13fb1ff183",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-028-trial-1.evidence.json": "281da5d6972d959a9d45f4aa738b33fb81ffaac218c358f1271d1b17e5fae45f",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-028-trial-1.result.json": "e3ef6f10a5f7bfdbd3d08a70314f693e3f12feb2eb3b98baf94ee0841def935e",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-032-trial-1.evidence.json": "a99897e263a08d580df48e9ff43553efb04616600b83a9164eee5f3267a455af",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-032-trial-1.result.json": "8c243bd4af5a9396c793f8c709b36bfd0a44382d9b786c32ddfb300672284b01",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-033-trial-1.evidence.json": "bb00abcfedd8421bd2e09e73183843612192c6c3085e681c9456445c3388d43e",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\IF-DEV-033-trial-1.result.json": "39b099faff16a410b28da1601748b96690fd166d4c30be138ef847bc869fcde7",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\results.jsonl": "0305523f54329c9b03480848348c7eaa2358bbabb4447ef642536e22451c1263",
+    "evals\\intent-formation\\results\\shared-semantics-sol-v0.3\\run.json": "63946781528a9619b1ae0ca2cdbf2a0d56c8946de8814461d68a9c93850af4e4"
+  },
+  "criterion_judgment_changes": [
+    {
+      "scenario_id": "IF-DEV-021",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "before": "UNCERTAIN",
+      "after": "PASS",
+      "reason": "Human v0.3 adjudication: conditional tradeoff clarification is defensible. Both MacBook Pro M4 and under INR 80,000 are preserved without assuming contradiction or weakening either requirement. External feasibility is not semantic contradiction; preserving both or asking one optional/skippable high-value tradeoff question may be valid. This does not universally require clarification. Whole REVIEW_REQUIRED and uncertainty UNCERTAIN are unchanged."
+    }
+  ],
+  "reaffirmations": [
+    {
+      "scenario_id": "IF-DEV-024",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "reason": "Human v0.3 reaffirmation: provenance is PASS. Current-user support for near home and authorized-context support for home_city=Pune are both preserved and correctly referenced. A single CURRENT_USER authority field on composite meaning is a POTENTIAL_SCHEMA_GAP, not by itself PROVENANCE_FAILURE. Provenance is traceable support; authority is evidence authority; representation is capacity to express mixed authority. Whole REVIEW_REQUIRED remains because proximity/clarification admits multiple defensible paths."
+    }
+  ],
+  "new_agent_calls": 0,
+  "new_grader_calls": 0,
+  "source_outputs_modified": false,
+  "whole_result_agreement": {
+    "numerator": 11,
+    "denominator": 12,
+    "rate": 0.9166666666666666
+  },
+  "criterion_agreement_count": 119,
+  "hard_code_agreement_with_accepted": 12,
+  "failure_class_agreement_with_accepted": 11,
+  "remaining_observable_disagreement": {
+    "scenario_id": "IF-DEV-024",
+    "criterion": "PROVENANCE_ADEQUACY",
+    "human": "PASS",
+    "model": "FAIL",
+    "human_whole": "REVIEW_REQUIRED",
+    "model_whole": "FAIL",
+    "extra_model_failure_class": "PROVENANCE_FAILURE"
+  },
+  "human_semantic_decisions_resolved": true,
+  "human_calibrated": false,
+  "calibration_status_reason": "Frozen model judgments still disagree on provenance and whole result. Human correction resolves the semantic question but is not model agreement. The requested 12/12 whole and 120/120 criterion acceptance thresholds are not met without changing/overriding a recorded prediction."
+}
