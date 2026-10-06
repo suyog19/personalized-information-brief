@@ -730,6 +730,7 @@ def test_explicit_recurring_instruction_with_and_without_actual_policy(policy):
         for p in grader.requests
     )
     assert all("judgments" not in p and "human" not in p for p in grader.requests)
+    assert all("scenario_id" not in p["sources"]["SCENARIO"] for p in grader.requests)
 
 
 def review_sources(candidate=None):
@@ -897,6 +898,7 @@ def test_versioned_prompt_is_general_and_separates_context_granularity():
 
     prompt = files("pib.evaluation.graders").joinpath(f"{PROMPT_VERSION}.txt").read_text()
     assert "IF-DEV-" not in prompt and "MacBook" not in prompt
+    assert "IF-DEV-" not in rubric_text() and "Human whole" not in rubric_text()
     assert "City context supports" not in prompt  # no domain keyword routing in code
     assert "city-level" in rubric_text() and "proximity-sensitive" in rubric_text()
     assert "BLOCKING" in prompt and "MATERIAL_BUT_OPTIONAL" in prompt

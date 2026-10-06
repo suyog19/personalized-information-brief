@@ -16,7 +16,7 @@ from pib.evaluation.models import (
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 
-PROMPT_VERSION = "grader-v0.2"
+PROMPT_VERSION = "grader-v0.2.1"
 GRADER_SCHEMA_VERSION = "grader-response-v0.2"
 
 # Restrict semantic bases to dimensions qualified to judge them.
@@ -163,6 +163,11 @@ async def grade(
     observed = ObservedModel(model, len(Criterion))
     semaphore = asyncio.Semaphore(concurrency)
     notes: list[str] = []
+    # Identifiers are bookkeeping, never semantic evidence or instructions.
+    model_sources = {
+        **sources,
+        "SCENARIO": {k: v for k, v in sources["SCENARIO"].items() if k != "scenario_id"},
+    }
     prompt = (
         files("pib.evaluation.graders")
         .joinpath(f"{PROMPT_VERSION}.txt")
@@ -181,7 +186,7 @@ async def grade(
                                 "criterion": criterion,
                                 "allowed_findings": ALLOWED_FINDINGS[criterion],
                                 "rubric": rubric,
-                                "sources": sources,
+                                "sources": model_sources,
                             },
                             ensure_ascii=False,
                         ),

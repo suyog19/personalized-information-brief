@@ -3,8 +3,10 @@
 This versioned addendum refines rubric-v0.1. The frozen rubric, corpus, result
 schema and historical evidence remain unchanged. Core invariants and the Agent
 contract take precedence. This changes evaluator expectations, not Agent ownership.
+The model instructions exclude the frozen rubric case example and the separate
+corpus-disposition document. Scenario identifiers are removed from model evidence.
 Result schema v0.1 remains structurally sufficient; rubric_version=v0.1 identifies
-its base, grader-v0.2 and the combined rubric hash identify this addendum.
+its base, grader-v0.2.1 and the combined rubric hash identify this addendum.
 
 ## Uncertainty and clarification
 
@@ -84,30 +86,6 @@ record why they did not establish an Agent failure. Other deterministic failures
 and hard violations always retain effect. An uncertainty-only mismatch in those
 two dependent checks also requires review unless another confident defect exists.
 Do not use review status to hide ordinary semantic failures.
-
-## Frozen corpus disposition
-
-No corpus v0.2 is created in this PR. This calibration measures new graders on the
-same frozen v0.1 scenarios and Agent outputs against unchanged human labels.
-The following rows are explicitly unsuitable as confident single-outcome tuning
-oracles until their expectation contracts are revised in a separately versioned
-corpus; none of their expectations or historical results are silently rewritten:
-
-- IF-DEV-021: practical feasibility is not logical contradiction. Its required wait
-  is over-specified. Preserve both requirements; nonblocking clarification or
-  preserved feasibility uncertainty needs multiple accepted outcomes.
-- IF-DEV-033: the expected wait lacks an actual applicable confirmation policy.
-  A future scenario must supply one if it tests confirmation, or permit a proposal.
-- IF-DEV-024: city context alone does not settle proximity to home. Its prohibition
-  on local clarification is over-specified. Future expectations must accept an
-  evidenced question or safely preserved uncertainty, or provide sufficient local
-  context/a downstream deferral rule.
-
-The current single-terminal corpus format cannot faithfully encode those accepted
-alternatives. Keeping these cases under specification review preserves the human
-calibration target without pretending that the human REVIEW_REQUIRED labels are
-new PASS labels. This is an explicit deferral of corpus contract redesign, not a
-claim that the old expectations were correct. No unrelated row is changed.
 
 ## Evidence and acceptance
 

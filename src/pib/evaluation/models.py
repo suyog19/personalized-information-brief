@@ -16,9 +16,21 @@ GUIDANCE_PATH = Path("evals/intent-formation/evaluation-v0.2/guidance-v0.2.md")
 
 
 def rubric_text() -> str:
-    """Frozen rubric plus explicitly versioned clarifications; retain both hashes."""
+    """General rubric only: exclude historical case example and corpus dispositions.
+
+    The full frozen files stay available to human reviewers. They are not all
+    appropriate model instructions: scenario-specific examples would contaminate
+    calibration, even when they predate the human review.
+    """
+    base = RUBRIC_PATH.read_text(encoding="utf-8")
+    before, after = base.split("## 19. Example Result", 1)
+    _, summary = after.split("## 20. Governing Summary", 1)
     return (
-        RUBRIC_PATH.read_text(encoding="utf-8") + "\n" + GUIDANCE_PATH.read_text(encoding="utf-8")
+        before
+        + "## 20. Governing Summary"
+        + summary
+        + "\n"
+        + GUIDANCE_PATH.read_text(encoding="utf-8")
     )
 
 
