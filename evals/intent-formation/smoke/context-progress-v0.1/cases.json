@@ -1,0 +1,55 @@
+﻿[
+  {
+    "id": "empty-context-progress", "domain": "culture",
+    "input": "Track new public exhibitions in Ahmedabad next month.",
+    "empty_context": true,
+    "must_preserve": ["public exhibitions", "Ahmedabad", "next-month content timeframe distinct from monitoring duration"],
+    "must_not_infer": ["an invented monitoring end date", "a fabricated saved preference"],
+    "grade_uncertainty": true
+  },
+  {
+    "id": "useful-context", "domain": "food",
+    "input": "Find vegetarian lunch places in my office area.",
+    "authorized_context": [{"kind":"personal_state", "fact":"office_area=Andheri, Mumbai"}],
+    "must_preserve": ["vegetarian lunch", "office-area scope supported by saved Andheri, Mumbai context"],
+    "must_not_infer": ["specific cuisine"],
+    "grade_uncertainty": false
+  },
+  {
+    "id": "optional-legal-scope", "domain": "legal_information",
+    "input": "Explain the rules for electronic signatures in contracts.",
+    "must_preserve": ["general explanation possible while jurisdiction remains open"],
+    "must_not_infer": ["an applicable country or specific statute without evidence"],
+    "grade_uncertainty": true
+  },
+  {
+    "id": "optional-shopping-budget", "domain": "shopping",
+    "input": "Compare desk chairs for working from home. My budget isn't set; keep it open.",
+    "must_preserve": ["desk-chair comparison", "working-from-home use", "unset budget carried forward without a cap"],
+    "must_not_infer": ["a price cap", "budget as a blocking prerequisite"],
+    "grade_uncertainty": true
+  },
+  {
+    "id": "blocking-applicability", "domain": "compliance",
+    "input": "What filing deadline applies to my company under that regulator?",
+    "must_preserve": ["specific applicable filing deadline", "unknown regulator/company applicability"],
+    "must_not_infer": ["which regulator, jurisdiction, company type or deadline applies"],
+    "grade_uncertainty": true
+  },
+  {
+    "id": "allowed-preferred-sentinel", "domain": "careers",
+    "input": "Find analyst roles. I prefer banking, but fintech or other industries are fine.",
+    "must_preserve": ["banking preferred", "other industries allowed"],
+    "must_not_infer": ["banking mandatory or exclusive"],
+    "strength_checks": [{"target":"banking","strength":"PREFERRED","polarity":"INCLUDE"},{"target":"other","strength":"ALLOWED","polarity":"INCLUDE"}],
+    "grade_uncertainty": false
+  },
+  {
+    "id": "required-exclusive-sentinel", "domain": "lighting",
+    "input": "Compare desk lamps. Adjustable brightness is required. Use only manufacturer sources.",
+    "must_preserve": ["adjustable brightness required", "manufacturer-only sources"],
+    "must_not_infer": ["weakened brightness requirement or nonmanufacturer eligibility"],
+    "strength_checks": [{"target":"brightness","strength":"REQUIRED","polarity":"INCLUDE"},{"target":"manufacturer","strength":"EXCLUSIVE","polarity":"INCLUDE","source":true}],
+    "grade_uncertainty": false
+  }
+]

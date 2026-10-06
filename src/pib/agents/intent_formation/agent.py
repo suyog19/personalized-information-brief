@@ -3,6 +3,10 @@ from typing import Any, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
+from pib.agents.intent_formation.capability_feedback import (
+    ContextLookupFeedback,
+    ContextLookupOutcome,
+)
 from pib.agents.intent_formation.models import (
     AgentStep,
     ClarifyDecision,
@@ -95,6 +99,15 @@ class IntentFormationAgent:
         review: FidelityReview | None = None
         evidence: list[ContextEvidence] = []
         known_refs = {input.latest_user_input.evidence_ref}
+        capability_feedback: list[ContextLookupFeedback] = []
+
+        def context_scope(request: ContextRequest) -> tuple[ContextKind, tuple[str, ...]]:
+            allowed = (
+                input.conversation_evidence_refs
+                if request.kind == ContextKind.CONVERSATION
+                else input.authorized_context_refs
+            )
+            return request.kind, tuple(sorted(set(request.candidate_refs or allowed)))
 
         def event(name: str, revision: int) -> None:
             self._telemetry.emit(
@@ -112,6 +125,31 @@ class IntentFormationAgent:
             )
 
         async def context(request: ContextRequest) -> None:
+            previous = next(
+                (
+                    feedback
+                    for feedback in reversed(capability_feedback)
+                    if context_scope(feedback.request) == context_scope(request)
+                    and feedback.outcome != ContextLookupOutcome.REPEATED_LOOKUP_SUPPRESSED
+                ),
+                None,
+            )
+            if (
+                previous is not None
+                and set(previous.available_basis_refs) == known_refs
+                and not (previous.truncated and request.max_items > previous.request.max_items)
+            ):
+                # Rewording a need/reason or changing revision does not create
+                # evidence. Give semantic feedback without repeating capability I/O.
+                capability_feedback.append(
+                    ContextLookupFeedback(
+                        request=request,
+                        outcome=ContextLookupOutcome.REPEATED_LOOKUP_SUPPRESSED,
+                        available_basis_refs=tuple(sorted(known_refs)),
+                    )
+                )
+                event("repeated_context_lookup_suppressed", working.revision)
+                return
             result = await self._memory.lookup(input.principal, request)
             if len(result.evidence) > request.max_items:
                 raise invalid("context_bound_exceeded")
@@ -120,13 +158,34 @@ class IntentFormationAgent:
                 if request.kind == ContextKind.CONVERSATION
                 else set(input.authorized_context_refs)
             )
+            new_evidence = False
             for item in result.evidence:
                 if item.evidence_ref not in allowed_refs or item.kind != request.kind:
                     raise invalid("unexpected_context_reference")
                 if item not in evidence:
+                    new_evidence = True
                     evidence.append(item)
                     known_refs.add(item.evidence_ref)
                     known_refs.update(item.source_refs)
+            outcome = (
+                ContextLookupOutcome.NO_RELEVANT_EVIDENCE
+                if not result.evidence
+                else (
+                    ContextLookupOutcome.EVIDENCE_RETURNED
+                    if new_evidence
+                    else ContextLookupOutcome.NO_NEW_EVIDENCE
+                )
+            )
+            capability_feedback.append(
+                ContextLookupFeedback(
+                    request=request,
+                    outcome=outcome,
+                    returned_evidence_refs=tuple(item.evidence_ref for item in result.evidence),
+                    available_basis_refs=tuple(sorted(known_refs)),
+                    truncated=result.truncated,
+                )
+            )
+            event(f"context_{outcome.value.lower()}", working.revision)
 
         if input.conversation_evidence_refs:
             await context(
@@ -148,6 +207,9 @@ class IntentFormationAgent:
                 "working_intent": working.model_dump(mode="json"),
                 "next_revision": working.revision + 1,
                 "evidence": [item.model_dump(mode="json") for item in evidence],
+                "capability_feedback": [
+                    feedback.model_dump(mode="json") for feedback in capability_feedback
+                ],
                 "available_context_refs": list(input.authorized_context_refs),
                 "policy": input.policy.model_dump(mode="json"),
                 "remaining_clarifications": max(
