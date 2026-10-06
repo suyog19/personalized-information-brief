@@ -28,3 +28,8 @@ Additional historical contracts, implementation code, and evaluation assets shou
 - [Intent Formation Agent Flow](docs/architecture/intent-formation-agent-flow-v0.1.md)
 
 These six documents are the initial architecture authority for implementation work in this repository.
+
+
+## Development strategy
+
+- [Intent Formation Agent Development & Evaluation Strategy v0.1](docs/strategy/intent-formation-agent-development-evaluation-strategy-v0.1.md)
