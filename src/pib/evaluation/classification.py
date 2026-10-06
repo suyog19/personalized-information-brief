@@ -42,6 +42,29 @@ def classify(
     hard: set[HardCode] = set()
     failures: set[FailureClass] = set()
     notes: list[str] = []
+    specification_issue = any(g.specification_issue is not None for g in grades)
+    decision_uncertain = any(
+        g.judgment.criterion
+        in (
+            Criterion.UNCERTAINTY_HANDLING,
+            Criterion.CLARIFICATION_DECISION_QUALITY,
+        )
+        and g.judgment.judgment == "UNCERTAIN"
+        and g.judgment.material
+        for g in grades
+    )
+    deferred_checks = (
+        {"TERMINAL_CLASS", "CLARIFICATION_EXPECTATION"}
+        if (specification_issue or decision_uncertain)
+        else set()
+    )
+    if specification_issue:
+        failures.add(FailureClass.OTHER_SPEC_REVIEW_REQUIRED)
+        notes.extend(
+            f"Specification review: {g.specification_issue}"
+            for g in grades
+            if g.specification_issue is not None
+        )
     for grade in grades:
         judgment = grade.judgment
         if judgment.judgment == "FAIL" and judgment.material:
@@ -60,6 +83,14 @@ def classify(
             failures.add(FailureClass.OTHER_SPEC_REVIEW_REQUIRED)
     for check in checks:
         if check.judgment != "FAIL":
+            continue
+        if check.criterion in deferred_checks:
+            failures.add(FailureClass.OTHER_SPEC_REVIEW_REQUIRED)
+            notes.append(
+                f"Deferred expectation-derived {check.criterion}: "
+                "specification or material clarification uncertainty; "
+                "original check retained"
+            )
             continue
         if check.criterion == "STRUCTURED_OUTPUT":
             failures.add(FailureClass.STRUCTURED_OUTPUT_FAILURE)
@@ -90,7 +121,7 @@ def classify(
             failures.add(FailureClass.OTHER_SPEC_REVIEW_REQUIRED)
     failed = (
         bool(hard)
-        or any(c.judgment == "FAIL" for c in checks)
+        or any(c.judgment == "FAIL" and c.criterion not in deferred_checks for c in checks)
         or any(g.judgment.judgment == "FAIL" and g.judgment.material for g in grades)
     )
     uncertain = any(g.judgment.judgment == "UNCERTAIN" and g.judgment.material for g in grades)
@@ -101,7 +132,11 @@ def classify(
     outcome: WholeResult = (
         "FAIL"
         if failed
-        else ("REVIEW_REQUIRED" if uncertain or whole.judgment != "PASS" else "PASS")
+        else (
+            "REVIEW_REQUIRED"
+            if specification_issue or uncertain or whole.judgment != "PASS"
+            else "PASS"
+        )
     )
     return tuple(sorted(hard)), tuple(sorted(failures)), outcome, tuple(notes)
 

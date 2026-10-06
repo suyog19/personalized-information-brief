@@ -44,8 +44,30 @@ def main() -> None:
     adjudicate.add_argument("--run", type=type(settings.corpus_path), required=True)
     adjudicate.add_argument("--labels", type=type(settings.corpus_path), required=True)
     adjudicate.add_argument("--output", type=type(settings.corpus_path), required=True)
+    regrade = subcommands.add_parser("regrade", help="real graders on frozen Development evidence")
+    regrade.add_argument("--run", type=type(settings.corpus_path), required=True)
+    regrade.add_argument("--selection", type=type(settings.corpus_path), required=True)
+    regrade.add_argument("--output", type=type(settings.corpus_path), required=True)
+    regrade.add_argument("--model", default=settings.model)
+    regrade.add_argument("--grader-concurrency", type=int, default=4)
     args = parser.parse_args()
     try:
+        if args.command == "regrade":
+            from pib.evaluation.regrade import regrade as regrade_evidence
+
+            grader_settings = Settings.model_validate(
+                {**settings.model_dump(), "model": args.model}
+            )
+            asyncio.run(
+                regrade_evidence(
+                    args.run,
+                    args.selection,
+                    args.output,
+                    grader_settings,
+                    concurrency=args.grader_concurrency,
+                )
+            )
+            return
         if args.command == "check-grader-schema":
             from pib.evaluation.graders.acceptance import check_grader_schema
 

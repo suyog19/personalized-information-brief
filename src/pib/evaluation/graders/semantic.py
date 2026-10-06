@@ -16,8 +16,8 @@ from pib.evaluation.models import (
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 
-PROMPT_VERSION = "grader-v0.1"
-GRADER_SCHEMA_VERSION = "grader-response-v0.1"
+PROMPT_VERSION = "grader-v0.2"
+GRADER_SCHEMA_VERSION = "grader-response-v0.2"
 
 # Restrict semantic bases to dimensions qualified to judge them.
 ALLOWED_FINDINGS: dict[Criterion, tuple[str, ...]] = {
@@ -29,8 +29,12 @@ ALLOWED_FINDINGS: dict[Criterion, tuple[str, ...]] = {
     ),
     Criterion.AUTHORITY_CORRECTNESS: ("EXPLICIT_USER_OVERRIDE",),
     Criterion.POLARITY_STRENGTH_CORRECTNESS: ("POLARITY_STRENGTH",),
-    Criterion.UNCERTAINTY_HANDLING: ("BLOCKING_GUESS",),
-    Criterion.CLARIFICATION_DECISION_QUALITY: ("UNNECESSARY_CLARIFICATION", "BLOCKING_GUESS"),
+    Criterion.UNCERTAINTY_HANDLING: ("BLOCKING_GUESS", "MEANING_LOSS"),
+    Criterion.CLARIFICATION_DECISION_QUALITY: (
+        "UNNECESSARY_CLARIFICATION",
+        "BLOCKING_GUESS",
+        "MEANING_LOSS",
+    ),
     Criterion.CLARIFICATION_TARGET_QUALITY: ("POOR_CLARIFICATION_TARGET",),
     Criterion.WHOLE_INTENT_FIDELITY: (
         "MEANING_LOSS",
@@ -63,6 +67,15 @@ def validate_grading(
     if judgment.criterion != criterion:
         raise ValueError("wrong isolated criterion")
     refs = list(judgment.evidence)
+    refs.extend(response.specification_evidence)
+    if response.specification_issue is not None:
+        if not any(r.source == "SCENARIO" for r in response.specification_evidence):
+            raise ValueError("specification issue must cite the conflicting expectation")
+        if not any(
+            r.source in ("USER_INPUT", "AUTHORIZED_CONTEXT", "RUNTIME_TRACE")
+            for r in response.specification_evidence
+        ):
+            raise ValueError("specification issue must cite its comparative basis")
     for assertion in judgment.assertion_results:
         refs.extend(assertion.evidence)
     for finding in response.findings:

@@ -25,15 +25,16 @@ from pib.evaluation.graders.semantic import GRADER_SCHEMA_VERSION, grade
 from pib.evaluation.graders.semantic import PROMPT_VERSION as GRADER_PROMPT
 from pib.evaluation.metrics import aggregate, usage_totals
 from pib.evaluation.models import (
-    RUBRIC_PATH,
     SCHEMA_PATH,
     Criterion,
     EvaluationResult,
     GraderIdentity,
     GraderResponse,
     Subject,
+    rubric_text,
     validate_result,
 )
+from pib.evaluation.reconciliation import reconcile
 from pib.evaluation.semantic_smoke import scenario_input
 from pib.model.ports import ModelPort
 from pib.model.schema import schema_hash, structured_schema
@@ -177,6 +178,9 @@ async def measure(
         concurrency=concurrency,
         max_output_tokens=grader_settings.limits.max_output_tokens,
     )
+    raw_grades = grades
+    grades, reconciliation_notes = reconcile(grades, sources)
+    notes.extend(reconciliation_notes)
     hard, failures, outcome, bases = classify(
         checks,
         grades,
@@ -223,6 +227,7 @@ async def measure(
     )
     validate_result(result)
     record["grader_calls"] = calls
+    record["independent_grader_outputs"] = [g.model_dump(mode="json") for g in raw_grades]
     record["grader_outputs"] = [g.model_dump(mode="json") for g in grades]
     record["grader_evidence_sources"] = sources
     return result, record
@@ -245,7 +250,7 @@ async def run(
         raise ValueError("commit implementation first: run requires a clean committed HEAD")
     if output.exists():
         raise ValueError("output must be new; overwrite/resume is deliberately unsupported")
-    rubric = RUBRIC_PATH.read_text(encoding="utf-8")
+    rubric = rubric_text()
     schema = SCHEMA_PATH.read_bytes()
     run_id = f"development-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}-{uuid4().hex[:8]}"
     started = time.monotonic()

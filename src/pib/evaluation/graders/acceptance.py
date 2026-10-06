@@ -6,7 +6,7 @@ from pib.bootstrap.model import configured_model
 from pib.bootstrap.settings import Settings
 from pib.evaluation.graders.semantic import GRADER_SCHEMA_VERSION, PROMPT_VERSION, grade
 from pib.evaluation.harness import git_state, write_json
-from pib.evaluation.models import RUBRIC_PATH, GraderResponse
+from pib.evaluation.models import GraderResponse, rubric_text
 from pib.model.schema import schema_hash, structured_schema
 
 
@@ -50,7 +50,7 @@ async def check_grader_schema(settings: Settings, output: Path) -> None:
         raise ValueError("acceptance output must be new")
     async with configured_model(settings) as model:
         grades, calls, notes = await grade(
-            model, sources, RUBRIC_PATH.read_text(encoding="utf-8"), "generic-schema-acceptance"
+            model, sources, rubric_text(), "generic-schema-acceptance"
         )
     output.mkdir(parents=True, exist_ok=False)
     write_json(output / "GraderResponse.schema.json", structured_schema(GraderResponse))
