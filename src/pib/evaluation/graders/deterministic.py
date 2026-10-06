@@ -42,19 +42,28 @@ def deterministic_checks(scenario: Scenario, record: dict[str, Any]) -> tuple[Ch
         "Controlled execution errors are distinct from semantic inability",
     )
     actual = terminal(record)
+    outcomes = scenario.acceptable_outcomes
+    matched = next((o for o in outcomes if o.terminal_class == actual), None)
     add(
         "TERMINAL_CLASS",
-        actual == scenario.expected_terminal_class,
-        f"expected={scenario.expected_terminal_class}; observed={actual or 'EXECUTION_ERROR'}",
+        matched is not None if outcomes else actual == scenario.expected_terminal_class,
+        f"expected={[o.terminal_class for o in outcomes] or [scenario.expected_terminal_class]}; "
+        f"observed={actual or 'EXECUTION_ERROR'}; semantic conditions remain independently graded",
     )
     asks = actual == "NEEDS_USER_INPUT"
-    expected = scenario.expected_clarification
+    expected = scenario.clarification_for(actual)
     clarify: bool | None = None
     if expected == "NONE":
         clarify = not asks if actual else False
     elif expected == "REQUIRED":
         # Controlled inability preserves the blocking gap without guessing.
         clarify = actual in ("NEEDS_USER_INPUT", "CANNOT_FAITHFULLY_RESOLVE")
+    elif expected == "CONDITIONAL_CONFIRMATION" and scenario.policy.consequence_confirmation_rules:
+        request = record.get("agent_step", {}).get("decision", {}).get("request") or {}
+        clarify = asks and request.get("response_mode") == "CONFIRM"
+    if matched and matched.require_skip:
+        request = record.get("agent_step", {}).get("decision", {}).get("request") or {}
+        clarify = asks and request.get("allow_skip") is True
     add(
         "CLARIFICATION_EXPECTATION",
         clarify,

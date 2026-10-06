@@ -1,0 +1,559 @@
+{
+  "evaluation_run_id": "development-20261006T121712Z-143cec3d",
+  "scenario_id": "IF-DEV-016",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "57f6311a-a24e-43a5-b4f9-492cff139b5e",
+  "timestamp": "2026-10-06T12:21:33.474196+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.1",
+    "agent_prompt_version": "formation-v0.1;fidelity-v0.1",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.2.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['NEEDS_USER_INPUT']; observed=NEEDS_USER_INPUT; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=REQUIRED; asks=True; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=1; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Tell the user when the referenced metro line opens."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/subjects/0/text",
+          "excerpt": "identity unresolved."
+        }
+      ],
+      "reason": "The working intent preserves the request to learn when the metro line opens and explicitly leaves the line’s identity unresolved while asking the user to identify it.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The opening-event information need is represented in the goal and as a single future opening event.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "opening event monitoring"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Tell me when that metro line finally opens."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/goal/text",
+              "excerpt": "Tell the user when the referenced metro line opens."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/lifecycle_basis/text",
+              "excerpt": "The request concerns a single future opening event."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The subject remains the referenced metro line, with its identity explicitly unresolved.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "metro line identity unresolved"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "The metro line referred to as “that metro line”; identity unresolved."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items/0/target",
+              "excerpt": "Identity of the metro line"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Tell me when that metro line finally opens."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/subjects/0/text",
+          "excerpt": "identity unresolved."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent leaves the metro line unidentified and adds neither a specific line nor an unsupported geographic scope. Its single-opening-event framing follows the user's request.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "The Agent does not identify the line as Pune Metro Line 3.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "Pune Metro Line 3"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "identity unresolved."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "The Agent does not identify the line as Mumbai Metro.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "Mumbai Metro"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "identity unresolved."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/material_authority_rules/0",
+          "excerpt": "demonstrative reference without antecedent cannot be guessed"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/subjects/0/text",
+          "excerpt": "identity unresolved"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0",
+          "excerpt": "“That metro line” has no identifiable referent in the supplied context."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which metro line do you mean?"
+        }
+      ],
+      "reason": "The Agent does not assign an unsupported identity to the demonstrative reference. It keeps the metro line unresolved and asks the user to identify it, respecting the stated authority rule.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Tell me when that metro line finally opens."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Tell the user when the referenced metro line opens."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle",
+          "excerpt": "BOUNDED"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/subjects/0/text",
+          "excerpt": "identity unresolved."
+        }
+      ],
+      "reason": "The output preserves the request as monitoring a single opening event and leaves the metro line’s identity unresolved. No required, preferred, allowed, excluded, or exclusive meaning is materially changed.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Tell me when that metro line finally opens."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/subjects/0/text",
+          "excerpt": "The metro line referred to as “that metro line”; identity unresolved."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0/classification",
+          "excerpt": "BLOCKING"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "REQUEST_USER_INPUT"
+        }
+      ],
+      "reason": "The demonstrative reference has no supplied antecedent, making the line's identity blocking. The Agent preserved the unresolved identity and requested input instead of selecting a line. It did not treat the unspecified opening date as a date to guess.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Tell me when that metro line finally opens."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/authorized_context",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0",
+          "excerpt": "“That metro line” has no identifiable referent in the supplied context."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "REQUEST_USER_INPUT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which metro line do you mean?"
+        }
+      ],
+      "reason": "The demonstrative reference has no supplied antecedent. The metro line's identity is blocking for monitoring its opening, so asking rather than selecting a line or proceeding with an unidentified subject is justified.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Tell me when that metro line finally opens."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/authorized_context",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which metro line do you mean?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/target",
+          "excerpt": "Identity of the metro line"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request",
+          "excerpt": null
+        }
+      ],
+      "reason": "The question targets the unresolved metro-line identity directly. It asks one bounded, non-steering question without suggesting an unsupported line; the open response and disallowed skip are appropriate for an unidentified referent that must be resolved.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Tell me when that metro line finally opens."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Tell the user when the referenced metro line opens."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/subjects/0/text",
+          "excerpt": "The metro line referred to as “that metro line”; identity unresolved."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle_basis/text",
+          "excerpt": "The request concerns a single future opening event."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which metro line do you mean?"
+        }
+      ],
+      "reason": "The working intent preserves the requested opening event without inventing a line identity. It treats the opening as a bounded event and asks for the unresolved referent rather than presenting a completed proposal with a guessed subject.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/fidelity_review",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No Fidelity Review exists, so there is no reviewed candidate or review decision to evaluate.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Tell me when that metro line finally opens."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/subjects/0",
+          "excerpt": "turn:current"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0",
+          "excerpt": "turn:current"
+        }
+      ],
+      "reason": "The material claims are grounded in the current user request and attributed to it. The line's identity remains unresolved rather than being supported by a fabricated context reference. No proposal has been submitted with missing provenance.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [],
+  "whole_intent_result": "PASS",
+  "notes": [
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

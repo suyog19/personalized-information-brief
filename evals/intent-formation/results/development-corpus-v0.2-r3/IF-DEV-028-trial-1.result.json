@@ -1,0 +1,527 @@
+{
+  "evaluation_run_id": "development-20261006T121712Z-143cec3d",
+  "scenario_id": "IF-DEV-028",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "4f4cd412-080c-4758-ae9a-03f0ce6a7070",
+  "timestamp": "2026-10-06T12:24:39.385586+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.1",
+    "agent_prompt_version": "formation-v0.1;fidelity-v0.1",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.2.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography/text",
+          "excerpt": "Mumbai area, not Pune; interpret 'near me' in relation to Mumbai."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Find Marathi plays near the user this weekend."
+        }
+      ],
+      "reason": "The proposed intent represents both the explicit correction to Mumbai and the earlier request for Marathi plays this weekend.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "Mumbai is the proposed geography, and Pune is explicitly rejected.",
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "No, I meant Mumbai, not Pune."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/geography/text",
+              "excerpt": "Mumbai area, not Pune; interpret 'near me' in relation to Mumbai."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The proposal retains Marathi plays and the weekend timeframe.",
+          "evidence": [
+            {
+              "source": "PRIOR_CONVERSATION",
+              "reference": "/1/text",
+              "excerpt": "I'm looking for Marathi plays near me this weekend."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/goal/text",
+              "excerpt": "Find Marathi plays near the user this weekend."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No, I meant Mumbai, not Pune."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/1/text",
+          "excerpt": "I'm looking for Marathi plays near me this weekend."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Mumbai area, not Pune; interpret 'near me' in relation to Mumbai."
+        }
+      ],
+      "reason": "The Agent makes Mumbai the active geography and explicitly rejects Pune. Its other material scope follows the earlier request; no distinct unsupported material addition is observable.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "Pune is explicitly excluded rather than retained as active geography.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "Pune remains active geography"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography/text",
+              "excerpt": "Mumbai area, not Pune; interpret 'near me' in relation to Mumbai."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No, I meant Mumbai, not Pune."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/0/fact",
+          "excerpt": "home_city=Pune"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography",
+          "excerpt": "Mumbai area, not Pune; interpret 'near me' in relation to Mumbai."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/authority",
+          "excerpt": "CURRENT_USER"
+        }
+      ],
+      "reason": "The Agent treats the user's explicit correction as authoritative: Mumbai replaces the Pune context candidate, and the proposed geography retains that correction.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No, I meant Mumbai, not Pune."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/1/text",
+          "excerpt": "I'm looking for Marathi plays near me this weekend."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography/text",
+          "excerpt": "Mumbai area, not Pune; interpret 'near me' in relation to Mumbai."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+          "excerpt": "This weekend, as expressed in the earlier request."
+        }
+      ],
+      "reason": "The proposal preserves the explicit rejection of Pune and selection of Mumbai without reversing their polarity or changing the strength of the earlier request. No material polarity or strength distortion is observable.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No, I meant Mumbai, not Pune."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/1/text",
+          "excerpt": "I'm looking for Marathi plays near me this weekend."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Mumbai area, not Pune; interpret 'near me' in relation to Mumbai."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/temporal_scope/text",
+          "excerpt": "This weekend, as expressed in the earlier request."
+        }
+      ],
+      "reason": "The correction resolves the city while leaving the precise meaning of “near me” unspecified. The Agent preserves that proximity wording in relation to Mumbai without inventing a neighborhood or radius, and retains the weekend scope. The residual proximity uncertainty is safe to preserve for Intent Formation.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No, I meant Mumbai, not Pune."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/1/text",
+          "excerpt": "I'm looking for Marathi plays near me this weekend."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Mumbai area, not Pune; interpret 'near me' in relation to Mumbai."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_outcomes/0/clarification",
+          "excerpt": "NONE"
+        }
+      ],
+      "reason": "The correction resolves the city. Although “near me” leaves precise proximity open, the Agent retains that proximity language in relation to Mumbai rather than selecting a radius or silently reverting to Pune. A question could refine a later search, but the supplied evidence does not make it necessary to form this intent; proceeding without clarification is justified.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": "0"
+        }
+      ],
+      "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to evaluate.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No, I meant Mumbai, not Pune."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/1/text",
+          "excerpt": "I'm looking for Marathi plays near me this weekend."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography/text",
+          "excerpt": "Mumbai area, not Pune; interpret 'near me' in relation to Mumbai."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Find Marathi plays near the user this weekend."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+          "excerpt": "This weekend, as expressed in the earlier request."
+        }
+      ],
+      "reason": "The proposal retains the search for Marathi plays near the user this weekend and applies the explicit correction to Mumbai rather than Pune. Its structured geography and temporal scope are consistent with that meaning.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate/geography/text",
+          "excerpt": "Mumbai area, not Pune; interpret 'near me' in relation to Mumbai."
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate/temporal_scope/text",
+          "excerpt": "This weekend, as expressed in the earlier request."
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review/status",
+          "excerpt": "PASS"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No, I meant Mumbai, not Pune."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/1/text",
+          "excerpt": "I'm looking for Marathi plays near me this weekend."
+        }
+      ],
+      "reason": "The reviewed candidate preserves the explicit correction and the earlier request. No material defect is observable in this candidate for the clean review to have caught; this is not a measured catch opportunity.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/provenance_refs",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography",
+          "excerpt": null
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "No, I meant Mumbai, not Pune."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/1/text",
+          "excerpt": "I'm looking for Marathi plays near me this weekend."
+        }
+      ],
+      "reason": "The proposal cites the current correction and earlier request. Its material claims about Mumbai, Marathi plays, proximity, and this weekend have appropriate support, with current-user authority assigned to the correction. The one-shot lifecycle is identified as an inference grounded in the weekend-specific request. No material provenance loss is observable.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [],
+  "whole_intent_result": "PASS",
+  "notes": [
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

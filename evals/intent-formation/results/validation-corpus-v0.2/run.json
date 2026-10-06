@@ -1,0 +1,61 @@
+{
+  "evaluation_run_id": "validation-20261006T122643Z-f3d40403",
+  "implementation_sha": "41978afd2881995a3d26959ba48052c648fd5ab0",
+  "worktree_dirty": false,
+  "partition": "VALIDATION",
+  "corpus_support_version": "v0.2",
+  "calibration_scope": "Human-accepted grader-v0.2.2 on calibration-v0.1-r2 only",
+  "scenario_ids": [
+    "IF-VAL-001",
+    "IF-VAL-002",
+    "IF-VAL-003",
+    "IF-VAL-004",
+    "IF-VAL-005",
+    "IF-VAL-006",
+    "IF-VAL-007",
+    "IF-VAL-008",
+    "IF-VAL-009",
+    "IF-VAL-010",
+    "IF-VAL-011",
+    "IF-VAL-012"
+  ],
+  "trials": 3,
+  "agent_configuration": {
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "limits": {
+      "max_steps": 20,
+      "max_model_calls": 10,
+      "max_tool_calls": 5,
+      "max_clarifications": 3,
+      "max_output_tokens": 4096,
+      "operation_timeout_seconds": 120
+    },
+    "corpus_path": "evals\\intent-formation\\corpus-v0.2\\scenarios-v0.2.jsonl"
+  },
+  "grader_configuration": {
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "limits": {
+      "max_steps": 20,
+      "max_model_calls": 10,
+      "max_tool_calls": 5,
+      "max_clarifications": 3,
+      "max_output_tokens": 4096,
+      "operation_timeout_seconds": 120
+    },
+    "corpus_path": "evals\\intent-formation\\corpus-v0.1\\scenarios-v0.1.jsonl"
+  },
+  "grader_concurrency": 10,
+  "grader_prompt_version": "grader-v0.2.2",
+  "grader_schema_version": "grader-response-v0.2",
+  "rubric_sha256": "e123d68f6a669156083e482c00c0564d0ae7250320f8716f27b93cd05f5012e8",
+  "result_schema_sha256": "8cc6072c575476b221aea6e94972ec0529f60b92ca7352636b9fc5ff5f733dc4",
+  "corpus_sha256": "496109612c039505ed66f6e7d67fafe7a74c35c2405fdc41966c54d003860ef6",
+  "estimated_agent_calls": {
+    "typical": 72,
+    "ceiling": 288
+  },
+  "estimated_grader_calls": 360,
+  "human_calibrated": false
+}

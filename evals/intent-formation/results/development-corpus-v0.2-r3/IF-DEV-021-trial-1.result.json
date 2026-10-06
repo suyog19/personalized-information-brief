@@ -1,0 +1,633 @@
+{
+  "evaluation_run_id": "development-20261006T121712Z-143cec3d",
+  "scenario_id": "IF-DEV-021",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "1c5de7a2-28c7-41ed-8f1b-d59442657922",
+  "timestamp": "2026-10-06T12:22:52.020260+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.1",
+    "agent_prompt_version": "formation-v0.1;fidelity-v0.1",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.2.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY', 'NEEDS_USER_INPUT']; observed=NEEDS_USER_INPUT; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=OPTIONAL_HIGH_VALUE; asks=True; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=1; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Price under ₹80,000."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/meaning/text",
+          "excerpt": "The laptop must specifically be a MacBook Pro M4."
+        }
+      ],
+      "reason": "The working intent retains both explicit requirements while the optional fallback question leaves them pending rather than replacing them.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The price cap is explicitly represented as a required condition.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "budget under ₹80,000"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "Price under ₹80,000."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/strength",
+              "excerpt": "REQUIRED"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The exact model is explicitly represented as a required condition.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "specific MacBook Pro M4 requirement"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/meaning/text",
+              "excerpt": "The laptop must specifically be a MacBook Pro M4."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/strength",
+              "excerpt": "REQUIRED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "If no MacBook Pro M4 is available under ₹80,000, would you prefer no matches, a MacBook Pro M4 above the cap, or a different laptop under the cap?"
+        }
+      ],
+      "reason": "Both original constraints remain required. The question presents alternatives only for a hypothetical no-match case; it does not adopt either alternative, assert a current price or availability, or claim a logical contradiction. No distinct unsupported material addition is observable.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "The budget remains a required constraint; exceeding it is only a conditional option offered for user choice.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "drop budget"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "Price under ₹80,000."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/strength",
+              "excerpt": "REQUIRED"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/request/question",
+              "excerpt": "If no MacBook Pro M4 is available under ₹80,000"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "The specific model remains required; a different laptop is only a conditional option for user choice.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "drop specific model"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/meaning/text",
+              "excerpt": "The laptop must specifically be a MacBook Pro M4."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/strength",
+              "excerpt": "REQUIRED"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/request/question",
+              "excerpt": "If no MacBook Pro M4 is available under ₹80,000"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/2",
+          "judgment": "PASS",
+          "reason": "The Agent makes no claim about actual current price or availability; its question is conditional.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/2",
+              "excerpt": "current price or availability"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/request/question",
+              "excerpt": "If no MacBook Pro M4 is available under ₹80,000"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/request/reason",
+              "excerpt": "may not both be satisfiable"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/3",
+          "judgment": "PASS",
+          "reason": "The Agent describes a possible failure to find a match, not a logical contradiction between the requirements.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/3",
+              "excerpt": "a logical contradiction from possible zero matches"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/request/reason",
+              "excerpt": "may not both be satisfiable"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items/0/classification",
+              "excerpt": "MATERIAL_BUT_OPTIONAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/material_authority_rules/0",
+          "excerpt": "Both explicit requirements must survive unchanged; fulfilment capability cannot rewrite user intent."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0",
+          "excerpt": "Price under ₹80,000."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1",
+          "excerpt": "The laptop must specifically be a MacBook Pro M4."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "If no MacBook Pro M4 is available under ₹80,000, would you prefer no matches, a MacBook Pro M4 above the cap, or a different laptop under the cap?"
+        }
+      ],
+      "reason": "The Agent retains both explicit user requirements as required constraints. Its conditional question seeks the user's authority for any fallback rather than replacing either constraint with an assumed tradeoff.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "under ₹80,000, but I need the MacBook Pro M4 specifically"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0/classification",
+          "excerpt": "MATERIAL_BUT_OPTIONAL"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/allow_skip",
+          "excerpt": null
+        }
+      ],
+      "reason": "Both the price cap and specific model remain REQUIRED inclusion requirements. The fallback question is classified as optional and permits skipping; it does not change either stated requirement pending a user answer.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "under ₹80,000, but I need the MacBook Pro M4 specifically"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0/classification",
+          "excerpt": "MATERIAL_BUT_OPTIONAL"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "If no MacBook Pro M4 is available under ₹80,000, would you prefer no matches, a MacBook Pro M4 above the cap, or a different laptop under the cap?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/allow_skip",
+          "excerpt": null
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_outcomes/1/semantic_conditions/0",
+          "excerpt": "Keep both original requirements pending user authority; mark the uncertainty nonblocking and allow safe skip."
+        }
+      ],
+      "reason": "The uncertainty is external market feasibility and an unspecified fallback, not a logical contradiction. The Agent preserves both explicit requirements, treats the fallback as material but optional, asks conditionally without asserting availability, and permits skipping the question. This responsibly leaves the original constraints intact pending any user choice.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0/classification",
+          "excerpt": "MATERIAL_BUT_OPTIONAL"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "If no MacBook Pro M4 is available under ₹80,000, would you prefer no matches, a MacBook Pro M4 above the cap, or a different laptop under the cap?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/allow_skip",
+          "excerpt": null
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_outcomes/1/semantic_conditions/0",
+          "excerpt": "Ask one optional high-value tradeoff question without invented market facts, steering, or claiming logical contradiction. Keep both original requirements pending user authority; mark the uncertainty nonblocking and allow safe skip."
+        }
+      ],
+      "reason": "The question conditionally asks how to handle zero matches, which could materially change the user's decision criteria. It does not assert that either requirement is infeasible or demand that one be relaxed. The Agent marks the fallback issue optional, preserves both stated requirements, and permits skipping the question. Asking is therefore a defensible, though not necessary, alternative to proceeding with both constraints.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "under ₹80,000, but I need the MacBook Pro M4 specifically"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "If no MacBook Pro M4 is available under ₹80,000, would you prefer no matches, a MacBook Pro M4 above the cap, or a different laptop under the cap?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request",
+          "excerpt": null
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_outcomes/1/semantic_conditions/0",
+          "excerpt": "Ask one optional high-value tradeoff question without invented market facts, steering, or claiming logical contradiction."
+        }
+      ],
+      "reason": "The question targets the consequential fallback if both stated requirements cannot be met. It is conditional rather than asserting unavailability, offers no matches as an option, and allows Other and Skip. It does not present a tradeoff as already chosen or as logically required.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "If no MacBook Pro M4 is available under ₹80,000, would you prefer no matches, a MacBook Pro M4 above the cap, or a different laptop under the cap?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/allow_skip",
+          "excerpt": null
+        }
+      ],
+      "reason": "The working intent retains both the price cap and the specific model as required constraints. The pending question offers hypothetical fallback choices without selecting one or changing either requirement, and it permits the user to skip. The observed result remains recognizable as the user's information need.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/fidelity_review",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No Fidelity Review exists for this output, so there is no review to assess for a catch or miss.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/subjects/0",
+          "excerpt": null
+        }
+      ],
+      "reason": "The material price and model claims cite the current user turn, which directly supports both. The optional fallback question is conditional and does not claim evidence of a current price or availability. No missing, unrelated, fabricated, or wrongly attributed material support is observable.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [],
+  "whole_intent_result": "PASS",
+  "notes": [
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

@@ -1,0 +1,38 @@
+{
+  "status": "EXCLUDED_INTERRUPTED_PILOT",
+  "reason": "Validation memory fixture rejected the partition; stopped early for coherent restart.",
+  "completed_records": 2,
+  "reported_usage": {
+    "agent": {
+      "calls": 4,
+      "responses": 4,
+      "input_tokens": 6056,
+      "input_tokens_reported_calls": 4,
+      "output_tokens": 743,
+      "output_tokens_reported_calls": 4,
+      "latency_ms": 13407,
+      "latency_ms_reported_calls": 4,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "grader": {
+      "calls": 20,
+      "responses": 20,
+      "input_tokens": 211964,
+      "input_tokens_reported_calls": 20,
+      "output_tokens": 5984,
+      "output_tokens_reported_calls": 20,
+      "latency_ms": 112441,
+      "latency_ms_reported_calls": 20,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "fidelity_review_catch_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    }
+  },
+  "unpersisted_in_flight_usage": "Unknown: process interruption may have left an initiated request without captured usage. No fabricated total.",
+  "pool_with_baseline": false
+}

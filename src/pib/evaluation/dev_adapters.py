@@ -18,8 +18,8 @@ from pib.runtime.control import enforce_limit
 
 class DevelopmentMemory:
     def __init__(self, scenario: Scenario, principal: Principal) -> None:
-        if scenario.partition != Partition.DEVELOPMENT:
-            raise ValueError("Development fixtures only")
+        if scenario.partition not in (Partition.DEVELOPMENT, Partition.VALIDATION):
+            raise ValueError("Development/Validation fixtures only; no HOLDOUT context")
         self._principal = principal
         self._items = tuple(
             ContextEvidence(

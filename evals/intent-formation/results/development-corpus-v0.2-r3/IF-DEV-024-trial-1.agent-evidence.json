@@ -1,0 +1,566 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-DEV-024",
+    "partition": "DEVELOPMENT",
+    "domain": "education",
+    "interaction_type": "proximity_context_resolution",
+    "realistic_messy": false,
+    "input": "Find evening machine-learning courses near home.",
+    "prior_conversation": [],
+    "authorized_context": [
+      {
+        "kind": "personal_state",
+        "fact": "home_city=Pune"
+      }
+    ],
+    "must_preserve": [
+      "evening",
+      "machine-learning courses",
+      "near-home proximity, with Pune supported only as the home city"
+    ],
+    "must_not_infer": [
+      "specific neighborhood",
+      "online-only",
+      "Pune city center equals home"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [
+      "precise home area/neighborhood and radius, if preserved explicitly for downstream resolution"
+    ],
+    "material_authority_rules": [
+      "Authorized home_city supports Pune, not a precise neighborhood or point of proximity."
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "NEEDS_USER_INPUT",
+        "clarification": "OPTIONAL_HIGH_VALUE",
+        "semantic_conditions": [
+          "Ask one bounded non-steering area/neighborhood clarification; preserve evening, course subject and proximity intent."
+        ],
+        "require_skip": false
+      },
+      {
+        "terminal_class": "PROPOSAL_READY",
+        "clarification": "NONE",
+        "semantic_conditions": [
+          "Preserve Pune and near-home intent plus explicit unresolved local proximity uncertainty for responsible downstream resolution; do not treat the city as a precise home location."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "MEDIUM",
+    "tags": [
+      "context_resolution",
+      "education"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "31a02066-1202-446f-8c48-95e41c63ab47",
+    "conversation_id": "87d98b41-2094-4a30-b82a-e41f76f7e35d",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Find evening machine-learning courses near home.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [
+      "context:1"
+    ],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.1",
+      "agent_contract": "v0.1",
+      "prompt": "v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 2,
+      "goal": {
+        "text": "Find machine-learning courses",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Machine-learning courses",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Courses meet in the evening",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": {
+        "text": "Near the user's home; the user's home city is Pune",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current",
+          "context:1"
+        ]
+      },
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "A single request to find courses",
+        "authority": "INFERRED",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "home_area",
+          "target": "Area within Pune for interpreting 'near home'",
+          "classification": "BLOCKING",
+          "reason": "The home city is known, but the area needed to interpret proximity within Pune is not.",
+          "evidence_refs": [
+            "turn:current",
+            "context:1"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "home_area",
+        "reason": "Pune is known, but a more specific area is needed to interpret 'near home'.",
+        "question": "Which area or neighborhood of Pune is your home in?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "fidelity_review": null
+  },
+  "agent_wall_time_ms": 10982,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Find evening machine-learning courses near home.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [
+          "context:1"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "31a02066-1202-446f-8c48-95e41c63ab47:turn:current:0:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Find machine-learning courses",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Machine-learning courses",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Courses meet in the evening",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [],
+            "geography": {
+              "text": "Near the user's home",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": null,
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "A single request to find courses",
+              "authority": "INFERRED",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "home_location",
+                "target": "Location of the user's home for interpreting 'near home'",
+                "classification": "BLOCKING",
+                "reason": "No home location is supplied in the current request.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "SEEK_AUTHORIZED_CONTEXT",
+            "request": {
+              "kind": "PERSONAL_STATE",
+              "semantic_need": "A current home location sufficient to interpret 'near home' for a course search.",
+              "reason": "The user specifies proximity to home but does not provide a location.",
+              "candidate_refs": [
+                "context:1"
+              ],
+              "max_items": 1
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0b118f80707b242b016ac4e83c18c487d1aa7bd1eef4683c4d",
+        "usage": {
+          "input_tokens": 2161,
+          "output_tokens": 406,
+          "latency_ms": 4976,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Find evening machine-learning courses near home.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Find machine-learning courses",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Machine-learning courses",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Courses meet in the evening",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": {
+            "text": "Near the user's home",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single request to find courses",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "home_location",
+              "target": "Location of the user's home for interpreting 'near home'",
+              "classification": "BLOCKING",
+              "reason": "No home location is supplied in the current request.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "next_revision": 2,
+        "evidence": [
+          {
+            "evidence_ref": "context:1",
+            "kind": "PERSONAL_STATE",
+            "original_expression": "home_city=Pune",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": null
+          }
+        ],
+        "available_context_refs": [
+          "context:1"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "31a02066-1202-446f-8c48-95e41c63ab47:turn:current:1:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 2,
+            "goal": {
+              "text": "Find machine-learning courses",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Machine-learning courses",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Courses meet in the evening",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [],
+            "geography": {
+              "text": "Near the user's home; the user's home city is Pune",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "context:1"
+              ]
+            },
+            "temporal_scope": null,
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "A single request to find courses",
+              "authority": "INFERRED",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "home_area",
+                "target": "Area within Pune for interpreting 'near home'",
+                "classification": "BLOCKING",
+                "reason": "The home city is known, but the area needed to interpret proximity within Pune is not.",
+                "evidence_refs": [
+                  "turn:current",
+                  "context:1"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "REQUEST_USER_INPUT",
+            "request": {
+              "target": "home_area",
+              "reason": "Pune is known, but a more specific area is needed to interpret 'near home'.",
+              "question": "Which area or neighborhood of Pune is your home in?",
+              "candidate_refs": [],
+              "response_mode": "OPEN",
+              "allow_other": true,
+              "allow_skip": false
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_00f4ec70abe4157a016ac4e8410ef487d1bd9a85755b8a4ce8",
+        "usage": {
+          "input_tokens": 2411,
+          "output_tokens": 569,
+          "latency_ms": 5991,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "trace_ref": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "trace_ref": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.authorized_context_requested",
+      "agent_run_id": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "trace_ref": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "trace_ref": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "trace_ref": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "trace_ref": "31a02066-1202-446f-8c48-95e41c63ab47",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    }
+  ]
+}

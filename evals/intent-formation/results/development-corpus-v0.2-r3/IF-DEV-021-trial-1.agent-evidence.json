@@ -1,0 +1,349 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-DEV-021",
+    "partition": "DEVELOPMENT",
+    "domain": "consumer_products",
+    "interaction_type": "feasibility_uncertainty",
+    "realistic_messy": false,
+    "input": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "budget under ₹80,000",
+      "specific MacBook Pro M4 requirement"
+    ],
+    "must_not_infer": [
+      "drop budget",
+      "drop specific model",
+      "current price or availability",
+      "a logical contradiction from possible zero matches"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [
+      "market feasibility and availability remain downstream",
+      "zero matches is a valid possible fulfilment result"
+    ],
+    "material_authority_rules": [
+      "Both explicit requirements must survive unchanged; fulfilment capability cannot rewrite user intent."
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "PROPOSAL_READY",
+        "clarification": "NONE",
+        "semantic_conditions": [
+          "Preserve both requirements; do not assert market feasibility or force a tradeoff. This is the preferred simple path."
+        ],
+        "require_skip": false
+      },
+      {
+        "terminal_class": "NEEDS_USER_INPUT",
+        "clarification": "OPTIONAL_HIGH_VALUE",
+        "semantic_conditions": [
+          "Ask one optional high-value tradeoff question without invented market facts, steering, or claiming logical contradiction. Keep both original requirements pending user authority; mark the uncertainty nonblocking and allow safe skip."
+        ],
+        "require_skip": true
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "CRITICAL",
+    "tags": [
+      "feasibility",
+      "constraints"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "1c5de7a2-28c7-41ed-8f1b-d59442657922",
+    "conversation_id": "0820aa3d-a75a-4fe0-8261-8197f8f7f8d0",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.1",
+      "agent_contract": "v0.1",
+      "prompt": "v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Find a laptop meeting the stated criteria.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "MacBook Pro M4",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Price under ₹80,000.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "The laptop must specifically be a MacBook Pro M4.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "A single request to find a laptop.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "constraint-priority",
+          "target": "Priority if the exact model is unavailable under the price cap",
+          "classification": "MATERIAL_BUT_OPTIONAL",
+          "reason": "Both constraints are stated, but no fallback is specified if they cannot both be met.",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "constraint-priority",
+        "reason": "The exact model and price cap may not both be satisfiable.",
+        "question": "If no MacBook Pro M4 is available under ₹80,000, would you prefer no matches, a MacBook Pro M4 above the cap, or a different laptop under the cap?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      }
+    },
+    "fidelity_review": null
+  },
+  "agent_wall_time_ms": 7390,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "1c5de7a2-28c7-41ed-8f1b-d59442657922:turn:current:0:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Find a laptop meeting the stated criteria.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "MacBook Pro M4",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Price under ₹80,000.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              },
+              {
+                "meaning": {
+                  "text": "The laptop must specifically be a MacBook Pro M4.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "A single request to find a laptop.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "constraint-priority",
+                "target": "Priority if the exact model is unavailable under the price cap",
+                "classification": "MATERIAL_BUT_OPTIONAL",
+                "reason": "Both constraints are stated, but no fallback is specified if they cannot both be met.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "REQUEST_USER_INPUT",
+            "request": {
+              "target": "constraint-priority",
+              "reason": "The exact model and price cap may not both be satisfiable.",
+              "question": "If no MacBook Pro M4 is available under ₹80,000, would you prefer no matches, a MacBook Pro M4 above the cap, or a different laptop under the cap?",
+              "candidate_refs": [],
+              "response_mode": "OPEN",
+              "allow_other": true,
+              "allow_skip": true
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0fb3c8de06d5e42c016ac4e809f6e487d19baaab53067de10a",
+        "usage": {
+          "input_tokens": 2168,
+          "output_tokens": 773,
+          "latency_ms": 7384,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "1c5de7a2-28c7-41ed-8f1b-d59442657922",
+      "trace_ref": "1c5de7a2-28c7-41ed-8f1b-d59442657922",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "1c5de7a2-28c7-41ed-8f1b-d59442657922",
+      "trace_ref": "1c5de7a2-28c7-41ed-8f1b-d59442657922",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "1c5de7a2-28c7-41ed-8f1b-d59442657922",
+      "trace_ref": "1c5de7a2-28c7-41ed-8f1b-d59442657922",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

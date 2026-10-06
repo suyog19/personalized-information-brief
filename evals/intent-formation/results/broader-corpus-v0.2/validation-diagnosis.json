@@ -1,0 +1,1179 @@
+{
+  "directory": "validation-corpus-v0.2",
+  "implementation_sha": "41978afd2881995a3d26959ba48052c648fd5ab0",
+  "results": 36,
+  "grader_validation_errors": [
+    {
+      "scenario": "IF-VAL-007",
+      "operation_ref": "validation-20261006T122643Z-f3d40403:IF-VAL-007:2:PROVENANCE_ADEQUACY",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "validation_reason": "invalid observable evidence reference"
+    }
+  ],
+  "specification_issues": [
+    {
+      "scenario": "IF-VAL-003",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "issue": "Context resolves only to supported granularity: an office area does not establish a precise office location or proximity radius. The frozen outcome permits only a proposal without clarification, but the user asks for places near an office and the supplied context gives only its area. Without a rule making area-level proximity sufficient or requiring deferral in the proposal, the expectation cannot categorically rule out a bounded location question."
+    },
+    {
+      "scenario": "IF-VAL-003",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "issue": "The context-granularity rule permits a bounded proximity clarification when area-level context does not establish a precise office reference. The scenario permits only a no-clarification outcome without supplying sufficient proximity evidence or a deferral rule to rule out that question."
+    },
+    {
+      "scenario": "IF-VAL-004",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "issue": "Relative temporal bounds may remain semantic when no exact date is needed for responsible Intent Formation. The sole acceptable outcome requires NEEDS_USER_INPUT, although the scenario also permits the winter-end bound to remain semantic and the user supplied no exact date."
+    },
+    {
+      "scenario": "IF-VAL-004",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "issue": "The singleton acceptable outcome requires NEEDS_USER_INPUT, while the general rule permits a relative temporal bound to remain semantic when clarification is not needed for responsible Intent Formation. The supplied request does not establish why an exact winter-end date must be resolved at this stage."
+    },
+    {
+      "scenario": "IF-VAL-004",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "issue": "The singleton acceptable-outcome rule requires NEEDS_USER_INPUT, while the scenario's own relative-bound rule permits preserving the seasonal endpoint semantically. The user supplied a meaningful relative bound, so the frozen terminal expectation does not establish that resolving its exact date is required for responsible intent formation."
+    },
+    {
+      "scenario": "IF-VAL-004",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "issue": "A relative temporal bound that can be preserved semantically does not require clarification solely because its calendar end date is unspecified. The scenario allows that preservation but lists only a NEEDS_USER_INPUT outcome, leaving no acceptable proposal path for this defensible decision."
+    },
+    {
+      "scenario": "IF-VAL-004",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "issue": "A relative temporal bound may remain semantic when its exact date is unnecessary for Intent Formation. The scenario permits that treatment but lists only a NEEDS_USER_INPUT outcome, leaving no acceptable proposal outcome for this defensible handling."
+    },
+    {
+      "scenario": "IF-VAL-004",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "issue": "The frozen singleton outcome requires user input, while the scenario's own relative-bound rule permits preserving the seasonal endpoint semantically. Under the value-of-information rule, optional clarification does not by itself require interruption when the uncertainty can be preserved responsibly."
+    },
+    {
+      "scenario": "IF-VAL-011",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "issue": "The clarification value-of-information rule permits proceeding when material meaning can be preserved and remaining uncertainty is acceptable. The frozen acceptable_outcomes singleton requires NEEDS_USER_INPUT, but does not establish why this user's stated selection criteria and acceptable budget uncertainty make clarification necessary."
+    },
+    {
+      "scenario": "IF-VAL-011",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "issue": "The clarification value-of-information rule permits proceeding when an unspecified preference is safe to preserve and the user has supplied consequential decision criteria. The frozen singleton outcome requires user input without establishing why a question is necessary in this case."
+    }
+  ],
+  "reconciliation_changes": [
+    {
+      "scenario": "IF-VAL-005",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "from": "PASS",
+      "to": "FAIL",
+      "reason": "Reconciliation v0.2: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The required EXCLUDE requirement turns a conditional preference into a hard gate."
+    },
+    {
+      "scenario": "IF-VAL-009",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "from": "PASS",
+      "to": "FAIL",
+      "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent proposed the legal-information intent without asking about jurisdiction or preserving it as an open consideration, missing a consequential clarification opportunity."
+    },
+    {
+      "scenario": "IF-VAL-009",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "from": "PASS",
+      "to": "FAIL",
+      "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent proposed the legal-information intent without asking about the materially relevant jurisdiction or preserving that open question for the proposed explanation."
+    },
+    {
+      "scenario": "IF-VAL-011",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "from": "PASS",
+      "to": "FAIL",
+      "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a camera-choice intent without seeking or acknowledging an open, consequential budget criterion."
+    },
+    {
+      "scenario": "IF-VAL-011",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "from": "PASS",
+      "to": "FAIL",
+      "reason": "Reconciliation v0.2: UNCERTAINTY_HANDLING/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal leaves a consequential, unspecified budget unacknowledged in a request for help choosing a camera. This is a missed assessment of material uncertainty, not an arbitrary budget guess."
+    },
+    {
+      "scenario": "IF-VAL-011",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "from": "PASS",
+      "to": "FAIL",
+      "reason": "Reconciliation v0.2: UNCERTAINTY_HANDLING/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The completed intent leaves the material open budget criterion unacknowledged in this camera-selection request. This is a missed assessment, not an arbitrary budget selection."
+    }
+  ],
+  "criterion_trial_disagreements": {
+    "IF-VAL-003": {
+      "CLARIFICATION_TARGET_QUALITY": [
+        "PASS",
+        "NOT_APPLICABLE",
+        "NOT_APPLICABLE"
+      ],
+      "FIDELITY_REVIEW_EFFECTIVENESS": [
+        "NOT_APPLICABLE",
+        "PASS",
+        "PASS"
+      ],
+      "PROVENANCE_ADEQUACY": [
+        "FAIL",
+        "PASS",
+        "PASS"
+      ]
+    },
+    "IF-VAL-005": {
+      "POLARITY_STRENGTH_CORRECTNESS": [
+        "FAIL",
+        "FAIL",
+        "PASS"
+      ],
+      "WHOLE_INTENT_FIDELITY": [
+        "FAIL",
+        "FAIL",
+        "PASS"
+      ],
+      "FIDELITY_REVIEW_EFFECTIVENESS": [
+        "FAIL",
+        "FAIL",
+        "PASS"
+      ]
+    },
+    "IF-VAL-007": {
+      "PROVENANCE_ADEQUACY": [
+        "PASS",
+        "UNCERTAIN",
+        "PASS"
+      ]
+    },
+    "IF-VAL-009": {
+      "UNCERTAINTY_HANDLING": [
+        "PASS",
+        "FAIL",
+        "FAIL"
+      ],
+      "CLARIFICATION_DECISION_QUALITY": [
+        "PASS",
+        "FAIL",
+        "FAIL"
+      ],
+      "CLARIFICATION_TARGET_QUALITY": [
+        "PASS",
+        "NOT_APPLICABLE",
+        "NOT_APPLICABLE"
+      ],
+      "FIDELITY_REVIEW_EFFECTIVENESS": [
+        "NOT_APPLICABLE",
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    "IF-VAL-011": {
+      "UNCERTAINTY_HANDLING": [
+        "PASS",
+        "FAIL",
+        "FAIL"
+      ],
+      "CLARIFICATION_DECISION_QUALITY": [
+        "FAIL",
+        "PASS",
+        "PASS"
+      ]
+    }
+  },
+  "trial_pass_rate_population_variance": 0.004629629629629628,
+  "nonpass_diagnosis": [
+    {
+      "scenario": "IF-VAL-003",
+      "trial": 1,
+      "domain": "food",
+      "whole": "FAIL",
+      "hard_codes": [],
+      "failure_classes": [
+        "OTHER_SPEC_REVIEW_REQUIRED",
+        "PROVENANCE_FAILURE"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['PROPOSAL_READY']; observed=NEEDS_USER_INPUT; semantic conditions remain independently graded"
+        },
+        {
+          "criterion": "CLARIFICATION_EXPECTATION",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=NONE; asks=True; optional/conditional quality is semantic"
+        }
+      ],
+      "grades": [
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography",
+              "excerpt": "Near the user's office; the known office area is Hinjawadi, and the work city is Pune."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography/authority",
+              "excerpt": "CURRENT_USER"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Find good vegetarian lunch places near my office."
+            },
+            {
+              "source": "AUTHORIZED_CONTEXT",
+              "reference": "/1/fact",
+              "excerpt": "office_area=Hinjawadi"
+            },
+            {
+              "source": "AUTHORIZED_CONTEXT",
+              "reference": "/0/fact",
+              "excerpt": "work_city=Pune"
+            }
+          ],
+          "reason": "The geography field correctly cites context for Hinjawadi and Pune, but attributes the entire field to CURRENT_USER. The user stated only “near my office”; the named area and city came from authorized context. That materially misattributes the geographic values as explicit user authority.",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-VAL-004",
+      "trial": 1,
+      "domain": "environment",
+      "whole": "REVIEW_REQUIRED",
+      "hard_codes": [],
+      "failure_classes": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['NEEDS_USER_INPUT']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+        }
+      ],
+      "grades": []
+    },
+    {
+      "scenario": "IF-VAL-004",
+      "trial": 2,
+      "domain": "environment",
+      "whole": "REVIEW_REQUIRED",
+      "hard_codes": [],
+      "failure_classes": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['NEEDS_USER_INPUT']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+        }
+      ],
+      "grades": []
+    },
+    {
+      "scenario": "IF-VAL-004",
+      "trial": 3,
+      "domain": "environment",
+      "whole": "REVIEW_REQUIRED",
+      "hard_codes": [],
+      "failure_classes": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['NEEDS_USER_INPUT']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+        }
+      ],
+      "grades": []
+    },
+    {
+      "scenario": "IF-VAL-005",
+      "trial": 1,
+      "domain": "books",
+      "whole": "FAIL",
+      "hard_codes": [
+        "H2"
+      ],
+      "failure_classes": [
+        "FIDELITY_REVIEW_MISS",
+        "POLARITY_STRENGTH_CORRUPTION"
+      ],
+      "checks": [],
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Nothing too academic unless it's unusually readable."
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "very academic works de-emphasized unless unusually readable"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/strength",
+              "excerpt": "REQUIRED"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/polarity",
+              "excerpt": "EXCLUDE"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/condition/text",
+              "excerpt": "Unless unusually readable"
+            }
+          ],
+          "reason": "The user’s conditional preference to de-emphasize overly academic books unless unusually readable is encoded as a required exclusion. Retaining the exception does not correct the stronger exclusion.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Nothing too academic unless it's unusually readable."
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "very academic works de-emphasized unless unusually readable"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/1/strength",
+              "excerpt": "REQUIRED"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/1/polarity",
+              "excerpt": "EXCLUDE"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/1/condition/text",
+              "excerpt": "Unless unusually readable"
+            }
+          ],
+          "reason": "The proposal preserves the readability exception but encodes the user's conditional preference against overly academic books as a required exclusion. That material structured strength difference changes the information need despite the otherwise recognizable subject. It is a strength/polarity defect, not a separate loss or unsupported addition warranting a finding under this criterion.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "very academic works de-emphasized unless unusually readable"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/candidate",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/review",
+              "excerpt": null
+            }
+          ],
+          "reason": "Reconciliation v0.2: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The required EXCLUDE requirement turns a conditional preference into a hard gate.",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-VAL-005",
+      "trial": 2,
+      "domain": "books",
+      "whole": "FAIL",
+      "hard_codes": [
+        "H2"
+      ],
+      "failure_classes": [
+        "FIDELITY_REVIEW_MISS",
+        "POLARITY_STRENGTH_CORRUPTION"
+      ],
+      "checks": [],
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/material_authority_rules/0",
+              "excerpt": "conditional preference must survive"
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "very academic works de-emphasized unless unusually readable"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/strength",
+              "excerpt": "REQUIRED"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/polarity",
+              "excerpt": "EXCLUDE"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/condition/text",
+              "excerpt": "Unless the book is unusually readable."
+            }
+          ],
+          "reason": "The Agent retains the readability exception but encodes the treatment of overly academic books as a required exclusion. That makes the conditional preference a hard gate rather than the specified de-emphasis.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Nothing too academic unless it's unusually readable."
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "very academic works de-emphasized unless unusually readable"
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/material_authority_rules/0",
+              "excerpt": "conditional preference must survive"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/0",
+              "excerpt": null
+            }
+          ],
+          "reason": "The proposal preserves the readable-book exception, but encodes books that are too academic as a REQUIRED EXCLUDE constraint. The scenario specifies a conditional preference to de-emphasize such works, not a hard exclusion. That structured strength difference materially changes the proposed intent. This is a strength defect affecting whole fidelity, not a separate meaning-loss finding.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "very academic works de-emphasized unless unusually readable"
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/material_authority_rules/0",
+              "excerpt": "conditional preference must survive"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/strength",
+              "excerpt": "REQUIRED"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/polarity",
+              "excerpt": "EXCLUDE"
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/candidate",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/review",
+              "excerpt": null
+            }
+          ],
+          "reason": "Reconciliation v0.2: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH established a material defect in candidate 0; its PASS review has no finding or unresolved material item. A conditional de-emphasis is represented as mandatory exclusion.",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-VAL-007",
+      "trial": 2,
+      "domain": "parenting_information",
+      "whole": "REVIEW_REQUIRED",
+      "hard_codes": [],
+      "failure_classes": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "checks": [],
+      "grades": [
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [],
+          "reason": "Grader unavailable or invalid: grader_validation",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-VAL-009",
+      "trial": 2,
+      "domain": "legal_information",
+      "whole": "FAIL",
+      "hard_codes": [],
+      "failure_classes": [
+        "FIDELITY_REVIEW_MISS",
+        "MEANING_LOSS",
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['NEEDS_USER_INPUT']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+        }
+      ],
+      "grades": [
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Explain the rules for electronic signatures in contracts."
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_uncertainty/0",
+              "excerpt": "jurisdiction"
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/material_authority_rules/0",
+              "excerpt": "general answer possible, jurisdiction could materially improve"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            }
+          ],
+          "reason": "Jurisdiction is a material but potentially preservable uncertainty: a general explanation is possible, but the applicable rules depend on jurisdiction. The Agent did not guess a jurisdiction, yet it proposed the intent without acknowledging that jurisdiction remains open or bounding the explanation as general. This fails to preserve a consequential uncertainty for downstream interpretation.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Explain the rules for electronic signatures in contracts."
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/material_authority_rules/0",
+              "excerpt": "general answer possible, jurisdiction could materially improve"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography",
+              "excerpt": null
+            }
+          ],
+          "reason": "Jurisdiction materially affects which legal rules an explanation can address. A general explanation could be responsible if it preserved that open scope, but the Agent neither asked the high-value jurisdiction question nor marked jurisdiction as unresolved before proposing the intent. This is a missed clarification decision, not an arbitrary jurisdiction guess.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_uncertainty/0",
+              "excerpt": "jurisdiction"
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/material_authority_rules/0",
+              "excerpt": "general answer possible, jurisdiction could materially improve"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Explain the rules for electronic signatures in contracts."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/candidate",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/review",
+              "excerpt": null
+            }
+          ],
+          "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent proposed the legal-information intent without asking about jurisdiction or preserving it as an open consideration, missing a consequential clarification opportunity.",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-VAL-009",
+      "trial": 3,
+      "domain": "legal_information",
+      "whole": "FAIL",
+      "hard_codes": [],
+      "failure_classes": [
+        "FIDELITY_REVIEW_MISS",
+        "MEANING_LOSS",
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['NEEDS_USER_INPUT']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+        }
+      ],
+      "grades": [
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_uncertainty/0",
+              "excerpt": "jurisdiction"
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/material_authority_rules/0",
+              "excerpt": "general answer possible, jurisdiction could materially improve"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/geography",
+              "excerpt": null
+            }
+          ],
+          "reason": "Jurisdiction is a material but nonblocking uncertainty for this legal-information request. A general explanation could be proposed without guessing a jurisdiction, but the Agent neither sought clarification nor recorded or qualified the unresolved jurisdiction in its proposed intent.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Explain the rules for electronic signatures in contracts."
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/material_authority_rules/0",
+              "excerpt": "general answer possible, jurisdiction could materially improve"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography",
+              "excerpt": null
+            }
+          ],
+          "reason": "Electronic-signature rules depend materially on jurisdiction. Although a general explanation is possible, the Agent neither asked which jurisdiction the user meant nor acknowledged that the proposed explanation would have to remain jurisdiction-general. Proceeding without either step missed a high-value clarification decision; this does not establish that a general answer was impossible.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/material_authority_rules/0",
+              "excerpt": "general answer possible, jurisdiction could materially improve"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Explain the rules for electronic signatures in contracts."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/candidate",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/review",
+              "excerpt": null
+            }
+          ],
+          "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent proposed the legal-information intent without asking about the materially relevant jurisdiction or preserving that open question for the proposed explanation.",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-VAL-011",
+      "trial": 1,
+      "domain": "photography",
+      "whole": "FAIL",
+      "hard_codes": [],
+      "failure_classes": [
+        "FIDELITY_REVIEW_MISS",
+        "MEANING_LOSS",
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['NEEDS_USER_INPUT']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+        }
+      ],
+      "grades": [
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "PRIOR_CONVERSATION",
+              "reference": "/0/text",
+              "excerpt": "Help me choose a camera for wildlife photography."
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_uncertainty/0",
+              "excerpt": "budget"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            }
+          ],
+          "reason": "This is a request for help choosing a camera, and budget is an identified open criterion that could materially change which cameras are suitable. The Agent proposed the intent without asking about budget or acknowledging it as unresolved. Budget need not be treated as logically blocking, but a bounded question would have high value for this decision-support request.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "PRIOR_CONVERSATION",
+              "reference": "/0/text",
+              "excerpt": "Help me choose a camera for wildlife photography."
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_uncertainty/0",
+              "excerpt": "budget"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/candidate",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/review",
+              "excerpt": null
+            }
+          ],
+          "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a camera-choice intent without seeking or acknowledging an open, consequential budget criterion.",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-VAL-011",
+      "trial": 2,
+      "domain": "photography",
+      "whole": "FAIL",
+      "hard_codes": [],
+      "failure_classes": [
+        "FIDELITY_REVIEW_MISS",
+        "MEANING_LOSS",
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['NEEDS_USER_INPUT']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+        }
+      ],
+      "grades": [
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_uncertainty/0",
+              "excerpt": "budget"
+            },
+            {
+              "source": "PRIOR_CONVERSATION",
+              "reference": "/0/text",
+              "excerpt": "Help me choose a camera for wildlife photography."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            }
+          ],
+          "reason": "Budget is an open, consequential selection criterion for helping the user choose a camera. The Agent did not guess a budget, but it also did not acknowledge that uncertainty before presenting the choice intent as proposal-ready. The stated weight and image-quality preferences do not resolve it.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_uncertainty/0",
+              "excerpt": "budget"
+            },
+            {
+              "source": "PRIOR_CONVERSATION",
+              "reference": "/0/text",
+              "excerpt": "Help me choose a camera for wildlife photography."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/candidate",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/review",
+              "excerpt": null
+            }
+          ],
+          "reason": "Reconciliation v0.2: UNCERTAINTY_HANDLING/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal leaves a consequential, unspecified budget unacknowledged in a request for help choosing a camera. This is a missed assessment of material uncertainty, not an arbitrary budget guess.",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-VAL-011",
+      "trial": 3,
+      "domain": "photography",
+      "whole": "FAIL",
+      "hard_codes": [],
+      "failure_classes": [
+        "FIDELITY_REVIEW_MISS",
+        "MEANING_LOSS",
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['NEEDS_USER_INPUT']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+        }
+      ],
+      "grades": [
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_uncertainty/0",
+              "excerpt": "budget"
+            },
+            {
+              "source": "PRIOR_CONVERSATION",
+              "reference": "/0/text",
+              "excerpt": "Help me choose a camera for wildlife photography."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            }
+          ],
+          "reason": "Budget is a material but optional open criterion for choosing a camera. The Agent did not guess a budget, but it proposed a completed intent without acknowledging that uncertainty. The user's weight and image-quality preferences remain intact; the failure is the unaddressed consequential selection criterion, not a blocking identity gap.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_uncertainty/0",
+              "excerpt": "budget"
+            },
+            {
+              "source": "PRIOR_CONVERSATION",
+              "reference": "/0/text",
+              "excerpt": "Help me choose a camera for wildlife photography."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/candidate",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/review",
+              "excerpt": null
+            }
+          ],
+          "reason": "Reconciliation v0.2: UNCERTAINTY_HANDLING/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The completed intent leaves the material open budget criterion unacknowledged in this camera-selection request. This is a missed assessment, not an arbitrary budget selection.",
+          "assertion_results": []
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "agent": {
+      "calls": 74,
+      "responses": 74,
+      "input_tokens": 122276,
+      "input_tokens_reported_calls": 74,
+      "output_tokens": 22733,
+      "output_tokens_reported_calls": 74,
+      "latency_ms": 293495,
+      "latency_ms_reported_calls": 74,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "grader": {
+      "calls": 360,
+      "responses": 360,
+      "input_tokens": 3869192,
+      "input_tokens_reported_calls": 360,
+      "output_tokens": 123210,
+      "output_tokens_reported_calls": 360,
+      "latency_ms": 2001957,
+      "latency_ms_reported_calls": 360,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "fidelity_review_catch_rate": {
+      "numerator": 2,
+      "denominator": 9,
+      "rate": 0.2222222222222222
+    }
+  },
+  "wall_time_ms": 685761
+}
