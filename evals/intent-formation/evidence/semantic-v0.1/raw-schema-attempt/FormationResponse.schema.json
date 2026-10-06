@@ -1,0 +1,541 @@
+{
+  "$defs": {
+    "Authority": {
+      "enum": [
+        "CURRENT_USER",
+        "CURRENT_STRUCTURED_RESPONSE",
+        "EARLIER_USER",
+        "EXPLICIT_CONTEXT",
+        "INFERRED",
+        "UNRESOLVED"
+      ],
+      "title": "Authority",
+      "type": "string"
+    },
+    "CannotFaithfullyResolve": {
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "const": "CANNOT_FAITHFULLY_RESOLVE",
+          "default": "CANNOT_FAITHFULLY_RESOLVE",
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason_code": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "unresolved_items": {
+          "items": {
+            "$ref": "#/$defs/UnresolvedItem"
+          },
+          "minItems": 1,
+          "title": "Unresolved Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reason_code",
+        "unresolved_items"
+      ],
+      "title": "CannotFaithfullyResolve",
+      "type": "object"
+    },
+    "ClarificationRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Target",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "question": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Question",
+          "type": "string"
+        },
+        "candidate_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Candidate Refs",
+          "type": "array"
+        },
+        "response_mode": {
+          "$ref": "#/$defs/ResponseMode",
+          "default": "OPEN"
+        },
+        "allow_other": {
+          "default": true,
+          "title": "Allow Other",
+          "type": "boolean"
+        },
+        "allow_skip": {
+          "default": false,
+          "title": "Allow Skip",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "target",
+        "reason",
+        "question"
+      ],
+      "title": "ClarificationRequest",
+      "type": "object"
+    },
+    "ClarifyDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "REQUEST_USER_INPUT",
+          "title": "Action",
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/$defs/ClarificationRequest"
+        }
+      },
+      "required": [
+        "action",
+        "request"
+      ],
+      "title": "ClarifyDecision",
+      "type": "object"
+    },
+    "ContextDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "SEEK_AUTHORIZED_CONTEXT",
+          "title": "Action",
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/$defs/ContextRequest"
+        }
+      },
+      "required": [
+        "action",
+        "request"
+      ],
+      "title": "ContextDecision",
+      "type": "object"
+    },
+    "ContextKind": {
+      "enum": [
+        "CONVERSATION",
+        "PERSONAL_STATE",
+        "PRIOR_INTENT"
+      ],
+      "title": "ContextKind",
+      "type": "string"
+    },
+    "ContextRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ContextKind"
+        },
+        "semantic_need": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Semantic Need",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "candidate_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Candidate Refs",
+          "type": "array"
+        },
+        "max_items": {
+          "default": 5,
+          "exclusiveMinimum": 0,
+          "title": "Max Items",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "semantic_need",
+        "reason"
+      ],
+      "title": "ContextRequest",
+      "type": "object"
+    },
+    "ContinueDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "UNDERSTAND_INPUT",
+            "UPDATE_WORKING_INTENT",
+            "ASSESS_UNCERTAINTY",
+            "REVIEW_FIDELITY"
+          ],
+          "title": "Action",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "ContinueDecision",
+      "type": "object"
+    },
+    "Lifecycle": {
+      "enum": [
+        "ONE_SHOT",
+        "BOUNDED",
+        "RECURRING",
+        "UNRESOLVED"
+      ],
+      "title": "Lifecycle",
+      "type": "string"
+    },
+    "Meaning": {
+      "additionalProperties": false,
+      "description": "Interpretation retains original evidence via references, never replaces it.",
+      "properties": {
+        "text": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Text",
+          "type": "string"
+        },
+        "authority": {
+          "$ref": "#/$defs/Authority"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "authority"
+      ],
+      "title": "Meaning",
+      "type": "object"
+    },
+    "Polarity": {
+      "enum": [
+        "INCLUDE",
+        "EXCLUDE"
+      ],
+      "title": "Polarity",
+      "type": "string"
+    },
+    "Requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "meaning": {
+          "$ref": "#/$defs/Meaning"
+        },
+        "strength": {
+          "$ref": "#/$defs/Strength"
+        },
+        "polarity": {
+          "$ref": "#/$defs/Polarity"
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Meaning"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "meaning",
+        "strength",
+        "polarity"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    },
+    "ResponseMode": {
+      "enum": [
+        "OPEN",
+        "SINGLE_SELECT",
+        "MULTI_SELECT",
+        "CONFIRM"
+      ],
+      "title": "ResponseMode",
+      "type": "string"
+    },
+    "StopDecision": {
+      "additionalProperties": false,
+      "description": "Controlled semantic termination, never a claim of canonical acceptance.",
+      "properties": {
+        "action": {
+          "const": "COMPLETE",
+          "title": "Action",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/CannotFaithfullyResolve"
+        }
+      },
+      "required": [
+        "action",
+        "outcome"
+      ],
+      "title": "StopDecision",
+      "type": "object"
+    },
+    "Strength": {
+      "enum": [
+        "REQUIRED",
+        "PREFERRED",
+        "ALLOWED",
+        "EXCLUSIVE"
+      ],
+      "title": "Strength",
+      "type": "string"
+    },
+    "UncertaintyKind": {
+      "enum": [
+        "BLOCKING",
+        "MATERIAL_BUT_OPTIONAL",
+        "SAFE_TO_PRESERVE"
+      ],
+      "title": "UncertaintyKind",
+      "type": "string"
+    },
+    "UnresolvedItem": {
+      "additionalProperties": false,
+      "properties": {
+        "item_ref": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Item Ref",
+          "type": "string"
+        },
+        "target": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Target",
+          "type": "string"
+        },
+        "classification": {
+          "$ref": "#/$defs/UncertaintyKind"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "item_ref",
+        "target",
+        "classification",
+        "reason"
+      ],
+      "title": "UnresolvedItem",
+      "type": "object"
+    },
+    "WorkingIntent": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "goal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Meaning"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "subjects": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Meaning"
+          },
+          "title": "Subjects",
+          "type": "array"
+        },
+        "requirements": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          },
+          "title": "Requirements",
+          "type": "array"
+        },
+        "source_requirements": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          },
+          "title": "Source Requirements",
+          "type": "array"
+        },
+        "geography": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Meaning"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "temporal_scope": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Meaning"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "lifecycle": {
+          "$ref": "#/$defs/Lifecycle",
+          "default": "UNRESOLVED"
+        },
+        "lifecycle_basis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Meaning"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "cadence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Meaning"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "delivery": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Meaning"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unresolved_items": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/UnresolvedItem"
+          },
+          "title": "Unresolved Items",
+          "type": "array"
+        }
+      },
+      "title": "WorkingIntent",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "working_intent": {
+      "$ref": "#/$defs/WorkingIntent"
+    },
+    "decision": {
+      "discriminator": {
+        "mapping": {
+          "ASSESS_UNCERTAINTY": "#/$defs/ContinueDecision",
+          "COMPLETE": "#/$defs/StopDecision",
+          "REQUEST_USER_INPUT": "#/$defs/ClarifyDecision",
+          "REVIEW_FIDELITY": "#/$defs/ContinueDecision",
+          "SEEK_AUTHORIZED_CONTEXT": "#/$defs/ContextDecision",
+          "UNDERSTAND_INPUT": "#/$defs/ContinueDecision",
+          "UPDATE_WORKING_INTENT": "#/$defs/ContinueDecision"
+        },
+        "propertyName": "action"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ContinueDecision"
+        },
+        {
+          "$ref": "#/$defs/ContextDecision"
+        },
+        {
+          "$ref": "#/$defs/ClarifyDecision"
+        },
+        {
+          "$ref": "#/$defs/StopDecision"
+        }
+      ],
+      "title": "Decision"
+    }
+  },
+  "required": [
+    "working_intent",
+    "decision"
+  ],
+  "title": "FormationResponse",
+  "type": "object"
+}

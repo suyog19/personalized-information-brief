@@ -1,0 +1,261 @@
+import json
+from typing import Any, TypeVar
+
+from pydantic import BaseModel, ValidationError
+
+from pib.agents.intent_formation.models import (
+    AgentStep,
+    ClarifyDecision,
+    ContextDecision,
+    FidelityReview,
+    IntentFormationInput,
+    IntentProposal,
+    ProposeDecision,
+    ReviewStatus,
+    SemanticAction,
+    StopDecision,
+    WorkingIntent,
+)
+from pib.agents.intent_formation.prompt_assets import (
+    AGENT_VERSION,
+    PROMPT_VERSION,
+    SCHEMA_VERSION,
+    load_prompt,
+)
+from pib.agents.intent_formation.semantic_models import FormationResponse
+from pib.core.errors import ControlError, ErrorCategory, PortError
+from pib.memory.models import ContextEvidence, ContextKind, ContextRequest
+from pib.memory.ports import MemoryPort
+from pib.model.models import ModelRequest
+from pib.model.ports import ModelPort
+from pib.observability.models import TelemetryEvent
+from pib.observability.ports import TelemetryPort
+from pib.runtime.control import enforce_limit
+
+Output = TypeVar("Output", bound=BaseModel)
+
+
+def _support_refs(value: BaseModel) -> set[str]:
+    """Structural provenance inventory; does not claim semantic entailment."""
+    refs: set[str] = set()
+
+    def visit(item: object) -> None:
+        if isinstance(item, dict):
+            for key, child in item.items():
+                if key == "evidence_refs" and isinstance(child, list):
+                    refs.update(ref for ref in child if isinstance(ref, str))
+                else:
+                    visit(child)
+        elif isinstance(item, list):
+            for child in item:
+                visit(child)
+
+    visit(value.model_dump(mode="json"))
+    return refs
+
+
+class IntentFormationAgent:
+    """PII-owned bounded semantic loop. No infrastructure retries or canonical writes.
+
+    A step may combine formation, context use and explicit review. Caller supplies
+    trusted counts/evidence; Runtime will later make capability execution durable.
+    """
+
+    def __init__(
+        self,
+        *,
+        model: ModelPort,
+        memory: MemoryPort,
+        telemetry: TelemetryPort,
+        max_cycles: int = 4,
+        max_output_tokens: int = 4096,
+    ) -> None:
+        if max_cycles < 1 or max_output_tokens < 1:
+            raise ValueError("positive Agent operation limits required")
+        self._model = model
+        self._memory = memory
+        self._telemetry = telemetry
+        self._max_cycles = max_cycles
+        self._max_output_tokens = max_output_tokens
+
+    async def step(self, input: IntentFormationInput) -> AgentStep:
+        # Revalidate, including nested values, at semantic ingress.
+        input = IntentFormationInput.model_validate_json(input.model_dump_json())
+        if (
+            input.versions.agent_definition != AGENT_VERSION
+            or input.versions.prompt != PROMPT_VERSION
+            or input.versions.schema_version != SCHEMA_VERSION
+        ):
+            raise PortError(
+                ControlError(
+                    category=ErrorCategory.VERSION_INCOMPATIBLE, code="agent_version_mismatch"
+                )
+            )
+        working = input.working_intent or WorkingIntent()
+        review: FidelityReview | None = None
+        evidence: list[ContextEvidence] = []
+        known_refs = {input.latest_user_input.evidence_ref}
+
+        def event(name: str, revision: int) -> None:
+            self._telemetry.emit(
+                TelemetryEvent(
+                    name=f"intent.agent.{name}",
+                    agent_run_id=input.agent_run_id,
+                    trace_ref=input.agent_run_id,
+                    attributes={"revision": revision},
+                )
+            )
+
+        def invalid(code: str) -> PortError:
+            return PortError(
+                ControlError(category=ErrorCategory.INVALID_STRUCTURED_OUTPUT, code=code)
+            )
+
+        async def context(request: ContextRequest) -> None:
+            result = await self._memory.lookup(input.principal, request)
+            if len(result.evidence) > request.max_items:
+                raise invalid("context_bound_exceeded")
+            allowed_refs = (
+                set(input.conversation_evidence_refs)
+                if request.kind == ContextKind.CONVERSATION
+                else set(input.authorized_context_refs)
+            )
+            for item in result.evidence:
+                if item.evidence_ref not in allowed_refs or item.kind != request.kind:
+                    raise invalid("unexpected_context_reference")
+                if item not in evidence:
+                    evidence.append(item)
+                    known_refs.add(item.evidence_ref)
+                    known_refs.update(item.source_refs)
+
+        if input.conversation_evidence_refs:
+            await context(
+                ContextRequest(
+                    kind=ContextKind.CONVERSATION,
+                    semantic_need="applicable conversation evidence",
+                    reason="interpret the latest expression in its supplied conversation",
+                    candidate_refs=input.conversation_evidence_refs,
+                    max_items=len(input.conversation_evidence_refs),
+                )
+            )
+        if input.pending_interaction is not None:
+            event("user_response_applied", working.revision)
+
+        for cycle in range(self._max_cycles):
+            payload = {
+                # No principal or trusted identity is supplied to or obtained from model output.
+                "latest_user_input": input.latest_user_input.model_dump(mode="json"),
+                "working_intent": working.model_dump(mode="json"),
+                "next_revision": working.revision + 1,
+                "evidence": [item.model_dump(mode="json") for item in evidence],
+                "available_context_refs": list(input.authorized_context_refs),
+                "policy": input.policy.model_dump(mode="json"),
+                "remaining_clarifications": max(
+                    0, input.policy.clarification_budget - input.clarification_count
+                ),
+                "pending_interaction": (
+                    input.pending_interaction.model_dump(mode="json")
+                    if input.pending_interaction
+                    else None
+                ),
+                "previous_review": review.model_dump(mode="json") if review else None,
+            }
+
+            async def call(
+                operation: str,
+                output_type: type[Output],
+                call_payload: dict[str, Any],
+                operation_ref: str,
+            ) -> Output:
+                instructions = load_prompt("formation" if operation == "formation" else "fidelity")
+                response = await self._model.generate(
+                    ModelRequest(
+                        operation_ref=operation_ref,
+                        instructions=instructions,
+                        input_json=json.dumps(call_payload, ensure_ascii=False),
+                        prompt_version=f"{operation}-{PROMPT_VERSION}",
+                        output_schema_version=SCHEMA_VERSION,
+                        max_output_tokens=self._max_output_tokens,
+                    ),
+                    output_type,
+                )
+                # Defense in depth even if a replaceable adapter fails to validate.
+                try:
+                    value = output_type.model_validate_json(json.dumps(response.output))
+                except ValidationError:
+                    raise invalid("agent_schema_validation") from None
+                if not _support_refs(value).issubset(known_refs):
+                    raise invalid("unknown_evidence_reference")
+                return value
+
+            operation_prefix = (
+                f"{input.agent_run_id}:{input.latest_user_input.evidence_ref}:{cycle}"
+            )
+            formed = await call(
+                "formation", FormationResponse, payload, f"{operation_prefix}:formation"
+            )
+            if formed.working_intent.revision != working.revision + 1:
+                raise invalid("working_revision_mismatch")
+            working = formed.working_intent
+            event("input_understood", working.revision)
+            if working.unresolved_items:
+                event("uncertainty_detected", working.revision)
+            decision = formed.decision
+            # A former review refers to the previous revision. It is feedback,
+            # never a passing certification of the newly formed working state.
+            if isinstance(decision, ContextDecision):
+                event("authorized_context_requested", working.revision)
+                await context(decision.request)
+                continue
+            if isinstance(decision, ClarifyDecision):
+                enforce_limit(
+                    input.clarification_count,
+                    input.policy.clarification_budget,
+                    input.agent_run_id,
+                    "clarification_budget_exhausted",
+                )
+                if not set(decision.request.candidate_refs).issubset(known_refs):
+                    raise invalid("unknown_candidate_reference")
+                event("clarification_requested", working.revision)
+                return AgentStep(working_intent=working, decision=decision)
+            if isinstance(decision, StopDecision):
+                event("cannot_faithfully_resolve", working.revision)
+                return AgentStep(working_intent=working, decision=decision)
+            if decision.action != SemanticAction.REVIEW_FIDELITY:
+                continue
+            if review is not None and review.status == ReviewStatus.CLARIFY:
+                raise invalid("review_clarify_not_addressed")
+            payload["working_intent"] = working.model_dump(mode="json")
+            review = await call("fidelity", FidelityReview, payload, f"{operation_prefix}:fidelity")
+            if review.reviewed_revision != working.revision:
+                raise invalid("fidelity_revision_mismatch")
+            event(f"fidelity_review_{review.status.value.lower()}", working.revision)
+            if review.status != ReviewStatus.PASS:
+                continue
+            refs = tuple(sorted(_support_refs(working)))
+            try:
+                proposal = IntentProposal(
+                    semantic_payload=working,
+                    provenance_refs=refs,
+                    fidelity_review=review,
+                    clarification_count=input.clarification_count,
+                    agent_definition_version=input.versions.agent_definition,
+                )
+                step = AgentStep(
+                    working_intent=working,
+                    decision=ProposeDecision(
+                        action=SemanticAction.PROPOSE_INTENT, proposal=proposal
+                    ),
+                    fidelity_review=review,
+                )
+            except ValidationError:
+                raise invalid("proposal_validation") from None
+            event("proposal_ready", working.revision)
+            return step
+        raise PortError(
+            ControlError(
+                category=ErrorCategory.RESOURCE_LIMIT_REACHED,
+                code="semantic_cycle_limit",
+                operation_ref=input.agent_run_id,
+            )
+        )

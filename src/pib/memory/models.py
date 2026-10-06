@@ -1,4 +1,5 @@
 from enum import StrEnum
+from typing import Literal
 
 from pib.core.types import Contract, PositiveInt, Reference, Text
 
@@ -23,6 +24,7 @@ class ContextEvidence(Contract):
     original_expression: Text
     inferred: bool
     source_refs: tuple[Reference, ...]
+    conversation_role: Literal["user", "assistant"] | None = None
 
 
 class ContextResult(Contract):

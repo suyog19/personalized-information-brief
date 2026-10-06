@@ -55,7 +55,7 @@ Codex should follow the repository-level instructions in [AGENTS.md](AGENTS.md).
 Requires Python 3.11 or later. Create and activate a virtual environment, then:
 
 ```text
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,openai]"
 python -m pytest
 python -m ruff check .
 python -m ruff format --check .
@@ -66,11 +66,29 @@ python -m build
 
 This foundation provides PII-owned Agent/Runtime/model/memory/persistence/identity/
 telemetry contracts, explicit composition and a validated corpus-inspection command.
-It does not yet execute a semantic Agent or a durable Runtime. Real-model semantic
-execution, graders and provider schema acceptance are the next implementation work.
+The first semantic Agent now executes real structured model calls and explicit
+Fidelity Review. Durable Runtime execution and semantic graders remain subsequent work.
 
-Set `PIB_MODEL` explicitly for the next model adapter; settings have no assumed
+Set `PIB_MODEL` explicitly for the model adapter; settings have no assumed
 production model. Optional bootstrap settings are `PIB_MODEL_PROVIDER` and
 `PIB_CORPUS_PATH`. Secrets remain outside printable settings.
 
 See [foundation decisions and limits](docs/implementation/foundation-v0.1.md).
+
+## Real Development observations
+
+Supply `OPENAI_API_KEY` through the environment and set `PIB_MODEL` to an available
+OpenAI model. On PowerShell, for the model used in the recorded first observations:
+
+```powershell
+$env:PIB_MODEL = 'gpt-6-sol'
+python -m pib.evaluation check-schemas --output evals/intent-formation/results/schema-check
+python -m pib.evaluation run-agent --scenario IF-DEV-001 --scenario IF-DEV-004 --output evals/intent-formation/results/smoke.jsonl
+```
+
+Output paths must be new. `run-agent` accepts 1–10 distinct Development IDs only.
+These commands incur real API usage and preserve bounded structured observations;
+they do not grade or score semantic quality. Keys are never part of printable settings.
+
+See [semantic implementation and limits](docs/implementation/real-semantic-agent-v0.1.md)
+and [first real-model evidence](evals/intent-formation/evidence/semantic-v0.1/README.md).

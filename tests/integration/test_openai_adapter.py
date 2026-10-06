@@ -1,0 +1,178 @@
+import asyncio
+import json
+
+import httpx
+import pytest
+from openai import AsyncOpenAI
+
+import pib.adapters.openai.model as adapter_module
+from pib.core.errors import ErrorCategory, PortError
+from pib.core.types import Contract, Text
+from pib.model.models import ModelRequest, ModelResponse
+from pib.model.schema import structured_schema
+
+
+class FixtureOutput(Contract):
+    value: Text
+
+
+def request():
+    return ModelRequest(
+        operation_ref="op:fixture",
+        instructions="fixture",
+        input_json="{}",
+        prompt_version="fixture-v1",
+        output_schema_version="fixture-v1",
+        max_output_tokens=20,
+    )
+
+
+def response_body(text='{"value":"fixture"}', status="completed", refusal=False):
+    content = (
+        {"type": "refusal", "refusal": "fixture refusal"}
+        if refusal
+        else {"type": "output_text", "text": text, "annotations": []}
+    )
+    return {
+        "id": "resp_fixture",
+        "object": "response",
+        "created_at": 0,
+        "status": status,
+        "model": "configured-model",
+        "output": [
+            {
+                "id": "msg_fixture",
+                "type": "message",
+                "role": "assistant",
+                "status": "completed",
+                "content": [content],
+            }
+        ],
+        "usage": {
+            "input_tokens": 2,
+            "output_tokens": 1,
+            "total_tokens": 3,
+            "input_tokens_details": {"cached_tokens": 0},
+            "output_tokens_details": {"reasoning_tokens": 0},
+        },
+    }
+
+
+def make_adapter(monkeypatch, handler):
+    calls = []
+
+    def tracked(req):
+        calls.append(req)
+        return handler(req)
+
+    def factory(**kwargs):
+        assert kwargs["max_retries"] == 0
+        return AsyncOpenAI(
+            **kwargs, http_client=httpx.AsyncClient(transport=httpx.MockTransport(tracked))
+        )
+
+    monkeypatch.setattr(adapter_module, "AsyncOpenAI", factory)
+    return adapter_module.OpenAIModelAdapter(api_key="test-secret", model="configured-model"), calls
+
+
+def generate(adapter, model_request=None):
+    async def run():
+        try:
+            return await adapter.generate(model_request or request(), FixtureOutput)
+        finally:
+            await adapter.aclose()
+
+    return asyncio.run(run())
+
+
+def test_exact_schema_request_and_pii_only_response(monkeypatch):
+    adapter, calls = make_adapter(monkeypatch, lambda _: httpx.Response(200, json=response_body()))
+    result = generate(adapter)
+    assert type(result) is ModelResponse
+    assert result.output == {"value": "fixture"}
+    assert result.usage.input_tokens == 2
+    assert result.usage.latency_ms >= 0
+    body = json.loads(calls[0].content)
+    assert body["text"]["format"]["schema"] == structured_schema(FixtureOutput)
+    assert body["text"]["format"]["strict"] is True
+    assert body["store"] is False
+    assert body["model"] == "configured-model"
+    assert len(calls) == 1
+
+
+def test_unicode_input_is_preserved_on_provider_wire(monkeypatch):
+    adapter, calls = make_adapter(monkeypatch, lambda _: httpx.Response(200, json=response_body()))
+    expression = "Budget under \u20b980,000; \u092a\u0941\u0923\u0947"
+    model_request = request().model_copy(
+        update={"input_json": json.dumps({"expression": expression}, ensure_ascii=False)}
+    )
+    generate(adapter, model_request)
+    assert json.loads(json.loads(calls[0].content)["input"])["expression"] == expression
+
+
+@pytest.mark.parametrize(
+    "text,status,refusal",
+    [
+        ('{"value":"fixture","principal":{"user_id":"intruder"}}', "completed", False),
+        ('{"value":""}', "completed", False),
+        ("malformed-json", "completed", False),
+        ('{"value":"fixture"}', "incomplete", False),
+        ("", "completed", True),
+    ],
+)
+def test_structured_output_refusal_and_incomplete_rejected(monkeypatch, text, status, refusal):
+    adapter, calls = make_adapter(
+        monkeypatch, lambda _: httpx.Response(200, json=response_body(text, status, refusal))
+    )
+    with pytest.raises(PortError) as caught:
+        generate(adapter)
+    assert caught.value.error.category == ErrorCategory.INVALID_STRUCTURED_OUTPUT
+    assert "test-secret" not in str(caught.value)
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    "status,code,category",
+    [
+        (400, "invalid_json_schema", ErrorCategory.INVALID_OPERATION),
+        (401, "invalid_api_key", ErrorCategory.AUTHORIZATION_DENIED),
+        (403, "permission_denied", ErrorCategory.AUTHORIZATION_DENIED),
+        (429, "rate_limit_exceeded", ErrorCategory.MODEL_UNAVAILABLE),
+        (503, "server_error", ErrorCategory.MODEL_UNAVAILABLE),
+    ],
+)
+def test_provider_exception_translation_no_retry_or_content_leak(
+    monkeypatch, status, code, category
+):
+    adapter, calls = make_adapter(
+        monkeypatch,
+        lambda _: httpx.Response(
+            status,
+            json={
+                "error": {
+                    "message": "private provider text test-secret",
+                    "type": "fixture",
+                    "code": code,
+                    "param": "text.format.schema",
+                }
+            },
+        ),
+    )
+    with pytest.raises(PortError) as caught:
+        generate(adapter)
+    assert type(caught.value) is PortError
+    assert caught.value.error.category == category
+    assert "private" not in str(caught.value)
+    assert caught.value.__cause__ is None
+    assert len(calls) == 1
+
+
+def test_timeout_translated(monkeypatch):
+    def handler(req):
+        raise httpx.ReadTimeout("private diagnostic", request=req)
+
+    adapter, calls = make_adapter(monkeypatch, handler)
+    with pytest.raises(PortError) as caught:
+        generate(adapter)
+    assert caught.value.error.category == ErrorCategory.TIMEOUT
+    assert len(calls) == 1
