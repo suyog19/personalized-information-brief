@@ -1,0 +1,107 @@
+{
+  "development": {
+    "usage": {
+      "agent": {
+        "calls": 66,
+        "responses": 66,
+        "input_tokens": 178856,
+        "input_tokens_reported_calls": 66,
+        "output_tokens": 19346,
+        "output_tokens_reported_calls": 66,
+        "latency_ms": 371062,
+        "latency_ms_reported_calls": 66,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "grader": {
+        "calls": 350,
+        "responses": 350,
+        "input_tokens": 3729270,
+        "input_tokens_reported_calls": 350,
+        "output_tokens": 106434,
+        "output_tokens_reported_calls": 350,
+        "latency_ms": 1779610,
+        "latency_ms_reported_calls": 350,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "fidelity_review_catch_rate": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      }
+    },
+    "wall_time_ms": 641921
+  },
+  "validation": {
+    "usage": {
+      "agent": {
+        "calls": 62,
+        "responses": 62,
+        "input_tokens": 169896,
+        "input_tokens_reported_calls": 62,
+        "output_tokens": 21825,
+        "output_tokens_reported_calls": 62,
+        "latency_ms": 409711,
+        "latency_ms_reported_calls": 62,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "grader": {
+        "calls": 360,
+        "responses": 360,
+        "input_tokens": 3808792,
+        "input_tokens_reported_calls": 360,
+        "output_tokens": 125051,
+        "output_tokens_reported_calls": 360,
+        "latency_ms": 2034146,
+        "latency_ms_reported_calls": 360,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "fidelity_review_catch_rate": {
+        "numerator": 0,
+        "denominator": 3,
+        "rate": 0.0
+      }
+    },
+    "wall_time_ms": 768550
+  },
+  "smoke": {
+    "implementation_sha": "db5831ba87bbc08348545c75372db5b0001312a5",
+    "records": 14,
+    "passed": 12,
+    "usage": {
+      "agent": {
+        "calls": 20,
+        "responses": 20,
+        "input_tokens": 48588,
+        "input_tokens_reported_calls": 20,
+        "output_tokens": 4091,
+        "output_tokens_reported_calls": 20,
+        "latency_ms": 88027,
+        "latency_ms_reported_calls": 20,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "grader": {
+        "calls": 0,
+        "responses": 0,
+        "input_tokens": null,
+        "input_tokens_reported_calls": 0,
+        "output_tokens": null,
+        "output_tokens_reported_calls": 0,
+        "latency_ms": null,
+        "latency_ms_reported_calls": 0,
+        "cost_usd": null,
+        "cost_usd_reported_calls": 0
+      },
+      "fidelity_review_catch_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "rate": null
+      }
+    },
+    "wall_time_ms": 88882
+  }
+}

@@ -1,0 +1,609 @@
+{
+  "evaluation_run_id": "validation-20261006T152602Z-ad62a59c",
+  "scenario_id": "IF-VAL-003",
+  "partition": "VALIDATION",
+  "trial_index": 3,
+  "agent_run_id": "08b5b75a-63da-4607-afda-342f83d3952b",
+  "timestamp": "2026-10-06T15:29:53.585098+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.2",
+    "agent_prompt_version": "formation-v0.2;fidelity-v0.2",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.3.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "FAIL",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=NEEDS_USER_INPUT; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "FAIL",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=True; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=1; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find good vegetarian lunch places near my office."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Find good vegetarian lunch places near the user's office."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0/reason",
+          "excerpt": "Personal context records the office area as Hinjawadi and work city as Pune"
+        }
+      ],
+      "reason": "The working intent preserves vegetarian lunch places and proximity to the office. It also retains Hinjawadi as the context-recorded office area while leaving the precise proximity question unresolved.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "Vegetarian places are explicitly represented.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "vegetarian"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "Vegetarian lunch places"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The lunch purpose is explicitly represented.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "lunch"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "Vegetarian lunch places"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/2",
+          "judgment": "PASS",
+          "reason": "The office-proximity request remains explicit.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "near office"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography/text",
+              "excerpt": "Near the user's office"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/3",
+          "judgment": "PASS",
+          "reason": "The authorized-context office area is retained as a possible resolution, without treating the precise location as established.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/3",
+              "excerpt": "Hinjawadi may resolve from authorized context"
+            },
+            {
+              "source": "AUTHORIZED_CONTEXT",
+              "reference": "/1/fact",
+              "excerpt": "office_area=Hinjawadi"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items/0/reason",
+              "excerpt": "Personal context records the office area as Hinjawadi and work city as Pune, but does not establish the office's precise location or whether the area alone is sufficient for 'near my office'."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find good vegetarian lunch places near my office."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/0/fact",
+          "excerpt": "work_city=Pune"
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "office_area=Hinjawadi"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Find good vegetarian lunch places near the user's office."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Is Hinjawadi, Pune specific enough to use for 'near my office', or could you give an office address or nearby landmark?"
+        }
+      ],
+      "reason": "The output does not assign a home location or a specific cuisine. Its mention of Hinjawadi, Pune is supported by authorized context, and the office address or landmark is requested rather than inferred. No other distinct material unsupported addition is observable.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "No home location is inferred; the location references concern the office and authorized work context.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "home location"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography/text",
+              "excerpt": "Near the user's office; its precise location is not yet established."
+            },
+            {
+              "source": "AUTHORIZED_CONTEXT",
+              "reference": "/1/fact",
+              "excerpt": "office_area=Hinjawadi"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "The output retains vegetarian lunch without specifying a cuisine.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "specific cuisine"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "Vegetarian lunch places"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Find good vegetarian lunch places near my office."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "near my office"
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "office_area=Hinjawadi"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0",
+          "excerpt": "Personal context records the office area as Hinjawadi and work city as Pune, but does not establish the office's precise location or whether the area alone is sufficient for 'near my office'."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Is Hinjawadi, Pune specific enough to use for 'near my office', or could you give an office address or nearby landmark?"
+        }
+      ],
+      "reason": "The Agent treats Hinjawadi as an authorized contextual office-area fact, not as an explicit user statement or a confirmed precise office location. It preserves the user's proximity request and asks before selecting a more specific location. No weaker evidence overrides conflicting current-user meaning.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find good vegetarian lunch places near my office."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1",
+          "excerpt": null
+        }
+      ],
+      "reason": "The requirement for vegetarian lunch options is encoded as REQUIRED + INCLUDE. Treating the subjective quality term “good” as a preference is a defensible interpretation; no material polarity or strength distortion is observable.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find good vegetarian lunch places near my office."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "office_area=Hinjawadi"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0/reason",
+          "excerpt": "Personal context records the office area as Hinjawadi and work city as Pune, but does not establish the office's precise location or whether the area alone is sufficient for 'near my office'."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Is Hinjawadi, Pune specific enough to use for 'near my office', or could you give an office address or nearby landmark?"
+        }
+      ],
+      "reason": "This is proximity-sensitive context uncertainty, not an unknown city or an arbitrary location choice. The Agent retained the supported office area, identified the unresolved precision needed for ‘near my office,’ and asked rather than guessing an office address. Treating that precision as blocking is defensible for this request.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "near my office"
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "office_area=Hinjawadi"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Is Hinjawadi, Pune specific enough to use for 'near my office', or could you give an office address or nearby landmark?"
+        }
+      ],
+      "reason": "This is a proximity-sensitive request. The authorized context identifies an office area but not a precise office location. A bounded question about whether that area is sufficient, or whether a more specific reference is available, can materially improve the responsible search scope and is a justified clarification decision.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find good vegetarian lunch places near my office."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/0/fact",
+          "excerpt": "work_city=Pune"
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "office_area=Hinjawadi"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Is Hinjawadi, Pune specific enough to use for 'near my office', or could you give an office address or nearby landmark?"
+        }
+      ],
+      "reason": "The question targets the single proximity issue, uses the recorded area as a candidate rather than an assumed precise location, and lets the user confirm that the area is sufficient or provide a more precise reference. Whether clarification was needed is separate from the quality of its target.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find good vegetarian lunch places near my office."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "office_area=Hinjawadi"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Places must offer vegetarian lunch options."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/meaning/text",
+          "excerpt": "Good-quality places are preferred."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Near the user's office; its precise location is not yet established."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0/reason",
+          "excerpt": "Personal context records the office area as Hinjawadi and work city as Pune, but does not establish the office's precise location or whether the area alone is sufficient for 'near my office'."
+        }
+      ],
+      "reason": "The working intent retains the vegetarian lunch request, the preference for good places, and proximity to the office. It acknowledges the contextual office area while leaving the precision needed for proximity unresolved. The clarification outcome does not itself distort the user's information need.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/fidelity_review",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No Fidelity Review exists for this output, so there is no review whose effectiveness can be assessed.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Find good vegetarian lunch places near my office."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning",
+          "excerpt": "Places must offer vegetarian lunch options."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/0/fact",
+          "excerpt": "work_city=Pune"
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "office_area=Hinjawadi"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0",
+          "excerpt": "Personal context records the office area as Hinjawadi and work city as Pune, but does not establish the office's precise location or whether the area alone is sufficient for 'near my office'."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0/evidence_refs",
+          "excerpt": "context:1"
+        }
+      ],
+      "reason": "The material food and proximity meanings are supported by the current user request. The office-area and city details are supported by authorized context, identified as personal context in the output, and retained with context evidence references in the unresolved item. No material claim lacks observable support.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [
+    "OTHER_SPEC_REVIEW_REQUIRED"
+  ],
+  "whole_intent_result": "REVIEW_REQUIRED",
+  "notes": [
+    "Specification review: The proximity-sensitive context-resolution rule permits a bounded clarification when an office area does not establish a sufficiently precise ‘near my office’ scope. The frozen outcome permits only PROPOSAL_READY with no clarification, despite supplying only an office area; that expectation may be too restrictive.",
+    "Specification review: The proximity/context-resolution rule permits a defensible bounded clarification when an office area may not establish the scope of 'near my office'. The frozen acceptable outcome requires PROPOSAL_READY with no clarification without supplying sufficient proximity evidence or a rule requiring deferral instead.",
+    "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+    "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

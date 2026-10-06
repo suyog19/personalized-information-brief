@@ -1,0 +1,423 @@
+{
+  "scenario": {
+    "corpus_version": "v0.1",
+    "scenario_id": "regulation-exclusive",
+    "partition": "DEVELOPMENT",
+    "domain": "regulation",
+    "interaction_type": "permission-smoke",
+    "realistic_messy": false,
+    "input": "Explain customs regulations. Use only official government sources.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [],
+    "must_not_infer": [],
+    "expected_clarification": "NONE",
+    "acceptable_uncertainty": [],
+    "material_authority_rules": [],
+    "expected_terminal_class": "PROPOSAL_READY",
+    "acceptable_outcomes": [],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "HIGH",
+    "tags": []
+  },
+  "trusted_input": {
+    "agent_run_id": "6c706cb0-1d29-4bd8-a1df-8aa1c1f2c0ef",
+    "conversation_id": "8ce085ee-9383-4019-87ef-ab996ae01be6",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Explain customs regulations. Use only official government sources.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.2",
+      "agent_contract": "v0.1",
+      "prompt": "v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Explain customs regulations.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Customs regulations generally; no jurisdiction or particular customs activity specified.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [],
+      "source_requirements": [
+        {
+          "meaning": {
+            "text": "Official government sources are the only permitted sources.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "EXCLUSIVE",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "A single request for an explanation, with no ongoing monitoring requested.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Explain customs regulations.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Customs regulations generally; no jurisdiction or particular customs activity specified.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Official government sources are the only permitted sources.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single request for an explanation, with no ongoing monitoring requested.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "agent_wall_time_ms": 8659,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Explain customs regulations. Use only official government sources.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "6c706cb0-1d29-4bd8-a1df-8aa1c1f2c0ef:turn:current:0:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Explain customs regulations.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Customs regulations generally; no jurisdiction or particular customs activity specified.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [
+              {
+                "meaning": {
+                  "text": "Official government sources are the only permitted sources.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "EXCLUSIVE",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "A single request for an explanation, with no ongoing monitoring requested.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0a7c3db7f96d17f8016ac4f931978487d1830a66a95b8f3a77",
+        "usage": {
+          "input_tokens": 3110,
+          "output_tokens": 274,
+          "latency_ms": 5268,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Explain customs regulations. Use only official government sources.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Explain customs regulations.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Customs regulations generally; no jurisdiction or particular customs activity specified.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Official government sources are the only permitted sources.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single request for an explanation, with no ongoing monitoring requested.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "6c706cb0-1d29-4bd8-a1df-8aa1c1f2c0ef:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0546aefc4b50754d016ac4f936d71087d186c868c6facdc9fd",
+        "usage": {
+          "input_tokens": 1954,
+          "output_tokens": 112,
+          "latency_ms": 3383,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "6c706cb0-1d29-4bd8-a1df-8aa1c1f2c0ef",
+      "trace_ref": "6c706cb0-1d29-4bd8-a1df-8aa1c1f2c0ef",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "6c706cb0-1d29-4bd8-a1df-8aa1c1f2c0ef",
+      "trace_ref": "6c706cb0-1d29-4bd8-a1df-8aa1c1f2c0ef",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "6c706cb0-1d29-4bd8-a1df-8aa1c1f2c0ef",
+      "trace_ref": "6c706cb0-1d29-4bd8-a1df-8aa1c1f2c0ef",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ],
+  "kind": "FORMATION_AND_REVIEW",
+  "grader_calls": [],
+  "grader_outputs": [],
+  "checks": [
+    {
+      "target": "government",
+      "strength": "EXCLUSIVE",
+      "polarity": "INCLUDE",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

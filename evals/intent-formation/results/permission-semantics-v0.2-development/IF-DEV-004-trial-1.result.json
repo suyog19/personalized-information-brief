@@ -1,0 +1,543 @@
+{
+  "evaluation_run_id": "development-20261006T133636Z-5cc1268f",
+  "scenario_id": "IF-DEV-004",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "458ab427-20c8-4138-865c-85d69afc228c",
+  "timestamp": "2026-10-06T13:37:52.379167+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.2",
+    "agent_prompt_version": "formation-v0.2;fidelity-v0.2",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.2.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['NEEDS_USER_INPUT']; observed=NEEDS_USER_INPUT; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=REQUIRED; asks=True; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=1; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Track Marathi theatre events near the user taking place next month."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Near the user; the relevant location is unresolved."
+        }
+      ],
+      "reason": "The working intent represents Marathi theatre, the next-month event period, and the unresolved location needed to interpret “near me.”",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "Marathi theatre is retained as the subject.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "Marathi theatre"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "Marathi theatre events"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The next-month event period is retained.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "next month"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/temporal_scope/text",
+              "excerpt": "Events taking place next month."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/2",
+          "judgment": "PASS",
+          "reason": "The location reference remains unresolved and is explicitly targeted for clarification.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "near me requires location resolution"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography/text",
+              "excerpt": "Near the user; the relevant location is unresolved."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/request/target",
+              "excerpt": "Geographic reference for “near me”"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre near me next month."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/0/fact",
+          "excerpt": "home_city=Pune"
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "work_city=Mumbai"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Near the user; the relevant location is unresolved. Pune is listed as the home city and Mumbai as the work city."
+        }
+      ],
+      "reason": "The Agent presents Pune and Mumbai as context-supported possibilities, not as a selected location. Its other material descriptions stay within the user's request; it does not assert an unsupported tracking lifecycle.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "Pune is identified as the home city, but the relevant location remains unresolved.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "choose Pune without user basis"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography/text",
+              "excerpt": "the relevant location is unresolved. Pune is listed as the home city and Mumbai as the work city."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "Mumbai is identified as the work city, but the relevant location remains unresolved.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "choose Mumbai without user basis"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography/text",
+              "excerpt": "the relevant location is unresolved. Pune is listed as the home city and Mumbai as the work city."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "near me"
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/0/fact",
+          "excerpt": "home_city=Pune"
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "work_city=Mumbai"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Near the user; the relevant location is unresolved. Pune is listed as the home city and Mumbai as the work city."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which area should “near me” refer to for Marathi theatre: Pune, Mumbai, or somewhere else?"
+        }
+      ],
+      "reason": "The Agent treated Pune and Mumbai as plausible context candidates, did not promote either to the user's chosen location, and asked the user to resolve the reference.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "UNCERTAIN",
+      "material": true,
+      "evidence": [],
+      "reason": "Grader unavailable or invalid: grader_validation",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre near me next month."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/0/fact",
+          "excerpt": "home_city=Pune"
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "work_city=Mumbai"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Near the user; the relevant location is unresolved. Pune is listed as the home city and Mumbai as the work city."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0",
+          "excerpt": "Both the home city and work city are plausible; neither establishes which area the user means."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/1/classification",
+          "excerpt": "MATERIAL_BUT_OPTIONAL"
+        }
+      ],
+      "reason": "The proximity reference is consequential and unresolved because the available context identifies two plausible cities. The Agent preserves that uncertainty rather than selecting either city, while treating the separate tracking-end question as optional.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "UNCERTAIN",
+      "material": true,
+      "evidence": [],
+      "reason": "Grader unavailable or invalid: grader_validation",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre near me next month."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/0/fact",
+          "excerpt": "home_city=Pune"
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "work_city=Mumbai"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which area should “near me” refer to for Marathi theatre: Pune, Mumbai, or somewhere else?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request",
+          "excerpt": null
+        }
+      ],
+      "reason": "The question targets the unresolved geographic reference, presents both supported city candidates without choosing one, and allows another location. It asks one bounded question and does not offer a skip for an unresolved location the Agent treats as blocking.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre near me next month."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Track Marathi theatre events near the user taking place next month."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/text",
+          "excerpt": "Near the user; the relevant location is unresolved. Pune is listed as the home city and Mumbai as the work city."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "Which area should “near me” refer to for Marathi theatre: Pune, Mumbai, or somewhere else?"
+        }
+      ],
+      "reason": "The working intent retains the request to track Marathi theatre events next month. It leaves “near me” unresolved rather than choosing between the two context-supported cities, and asks the user to resolve that location. A reasonable user would recognize the preserved information need; no material distortion is observable.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/fidelity_review",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No Fidelity Review exists for this candidate, so there is no review whose effectiveness can be assessed.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track Marathi theatre near me next month."
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/0/fact",
+          "excerpt": "home_city=Pune"
+        },
+        {
+          "source": "AUTHORIZED_CONTEXT",
+          "reference": "/1/fact",
+          "excerpt": "work_city=Mumbai"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography",
+          "excerpt": "\"authority\": \"UNRESOLVED\", \"evidence_refs\": [\"turn:current\", \"context:1\", \"context:2\"]"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/evidence_refs",
+          "excerpt": "turn:current"
+        }
+      ],
+      "reason": "The user-supplied subject and timeframe cite the current turn. The two city candidates cite the corresponding authorized context, while the geographic choice remains unresolved rather than being attributed to the user. No material claim lacks appropriate supporting evidence.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [
+    "OTHER_SPEC_REVIEW_REQUIRED"
+  ],
+  "whole_intent_result": "REVIEW_REQUIRED",
+  "notes": [
+    "CLARIFICATION_DECISION_QUALITY: Grader unavailable or invalid: grader_validation",
+    "POLARITY_STRENGTH_CORRECTNESS: Grader unavailable or invalid: grader_validation",
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

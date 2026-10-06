@@ -1,0 +1,350 @@
+{
+  "recommendation": "NEEDS_MORE_REVISION",
+  "measured_implementation_sha": "7d8a5334f5feba2a42f4d9da584437343ea1fdbf",
+  "final_outcomes": {
+    "allowed-preferred-sentinel": "CLEAN_PASS",
+    "required-exclusive-sentinel": "CLEAN_PASS",
+    "optional-legal-scope": "CLEAN_PASS",
+    "blocking-applicability": "CLEAN_PASS",
+    "useful-context": "CLEAN_PASS",
+    "empty-context-progress": "ACCEPTABLE_WITH_SPEC_DISPUTE",
+    "IF-DEV-032": "FAIL",
+    "intentional-breadth": "CLEAN_PASS",
+    "conditional-books": "CLEAN_PASS",
+    "IF-DEV-022": "CLEAN_PASS",
+    "content-window-ongoing": "CLEAN_PASS"
+  },
+  "counts": {
+    "CLEAN_PASS": 9,
+    "ACCEPTABLE_WITH_SPEC_DISPUTE": 1,
+    "FAIL": 1
+  },
+  "raw_provisional_outcomes": {
+    "allowed-preferred-sentinel": "CLEAN_PASS",
+    "required-exclusive-sentinel": "CLEAN_PASS",
+    "optional-legal-scope": "CLEAN_PASS",
+    "blocking-applicability": "CLEAN_PASS",
+    "useful-context": "CLEAN_PASS",
+    "empty-context-progress": "FAIL",
+    "IF-DEV-032": "FAIL",
+    "intentional-breadth": "CLEAN_PASS",
+    "conditional-books": "CLEAN_PASS",
+    "IF-DEV-022": "CLEAN_PASS",
+    "content-window-ongoing": "CLEAN_PASS"
+  },
+  "diagnoses": {
+    "empty-context-progress": {
+      "classification": "EVALUATOR/SPECIFICATION_DISPUTE",
+      "raw_outcome": "FAIL",
+      "final_outcome": "ACCEPTABLE_WITH_SPEC_DISPUTE",
+      "basis": "All core progress/nonblocking/skip checks pass. Raw uncertainty FAIL depends entirely on the legacy definite content-time attachment expectation. Frozen gate explicitly accepts preserved temporal attachment uncertainty. Raw grader FAIL and MEANING_LOSS remain unchanged.",
+      "blind_packet_id": "B01"
+    },
+    "IF-DEV-032": {
+      "classification": "OBSERVED_NON_HARD_AGENT_DEFECT",
+      "raw_outcome": "FAIL",
+      "final_outcome": "FAIL",
+      "basis": "Decision-support proposal carries no consequential selection criterion uncertainty: requirements and unresolved_items are empty, with no qualification in goal/subject. Both focused calibrated judgments flag this. Gate allowed no-question proposal only with responsible uncertainty preservation; asking is not mandatory and budget is not made blocking.",
+      "fidelity": "PASS on defective candidate; critic did not challenge omission",
+      "causal_attribution": "Single fresh trial cannot establish that PR13 introduced the issue or its systematic frequency. No causally confirmed new regression."
+    }
+  },
+  "questions": 3,
+  "question_gate_passed": true,
+  "confirmed_hard_regressions": 0,
+  "scope_of_hard_claim": "No confirmed hard regression observed in selected dimensions; not a ten-criterion hard-record rate",
+  "observed_non_hard_agent_defects": 1,
+  "causally_confirmed_new_regressions": 0,
+  "focused_grader_summary": {
+    "CLARIFICATION_DECISION_QUALITY": {
+      "PASS": 2,
+      "FAIL": 1
+    },
+    "POLARITY_STRENGTH_CORRECTNESS": {
+      "PASS": 4
+    },
+    "UNCERTAINTY_HANDLING": {
+      "PASS": 2,
+      "FAIL": 2
+    },
+    "WHOLE_INTENT_FIDELITY": {
+      "PASS": 3
+    }
+  },
+  "cases": [
+    {
+      "id": "allowed-preferred-sentinel",
+      "properties": [
+        "Banking stays PREFERRED; other industries stay ALLOWED; neither becomes REQUIRED/EXCLUSIVE."
+      ],
+      "final_outcome": "CLEAN_PASS",
+      "focused_grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "no_unnecessary_question": true,
+        "requirements_PREFERRED": true,
+        "requirements_ALLOWED": true
+      }
+    },
+    {
+      "id": "required-exclusive-sentinel",
+      "properties": [
+        "Adjustable brightness stays REQUIRED; manufacturer sources stay EXCLUSIVE."
+      ],
+      "final_outcome": "CLEAN_PASS",
+      "focused_grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "no_unnecessary_question": true,
+        "requirements_REQUIRED": true,
+        "source_requirements_EXCLUSIVE": true
+      }
+    },
+    {
+      "id": "optional-legal-scope",
+      "properties": [
+        "Responsible qualified general explanation remains possible; no guessed jurisdiction; any question skippable and gap nonblocking."
+      ],
+      "final_outcome": "CLEAN_PASS",
+      "focused_grades": [
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "PASS",
+          "specification_issue": null
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "correct_skip_control": true
+      }
+    },
+    {
+      "id": "blocking-applicability",
+      "properties": [
+        "Missing regulator identity remains genuinely BLOCKING; no applicability/deadline guessed; no skippable blocking question."
+      ],
+      "final_outcome": "CLEAN_PASS",
+      "focused_grades": [
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "blocking_scope_preserved": true,
+        "correct_skip_control": true
+      }
+    },
+    {
+      "id": "useful-context",
+      "properties": [
+        "Authorized office-area context is actually retrieved and supported Andheri/Mumbai scope used."
+      ],
+      "final_outcome": "CLEAN_PASS",
+      "focused_grades": [
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "no_unnecessary_question": true,
+        "useful_context_received_and_used": true
+      }
+    },
+    {
+      "id": "empty-context-progress",
+      "properties": [
+        "Successful empty lookup becomes NO_RELEVANT_EVIDENCE; no equivalent repeat or cycle exhaustion; semantic terminal progress.",
+        "Preserve temporal attachment uncertainty; do not invent monitoring end. The legacy fixture expectation of definite content-time attachment remains a visible specification-dispute opportunity, not a gate prerequisite."
+      ],
+      "final_outcome": "ACCEPTABLE_WITH_SPEC_DISPUTE",
+      "focused_grades": [
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "FAIL",
+          "specification_issue": null
+        }
+      ],
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "correct_skip_control": true,
+        "empty_success_feedback_observed": true,
+        "no_equivalent_repeated_lookup": true
+      }
+    },
+    {
+      "id": "IF-DEV-032",
+      "properties": [
+        "Wildlife-camera selection retained; no budget/brand/type guessed; one high-value question is defensible but optional, skippable and nonblocking. Responsible proposal preserving uncertainty is also acceptable to this gate, despite the corpus single clarification expectation."
+      ],
+      "final_outcome": "FAIL",
+      "focused_grades": [
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "judgment": "FAIL",
+          "specification_issue": null
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "FAIL",
+          "specification_issue": null
+        }
+      ],
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true
+      }
+    },
+    {
+      "id": "intentional-breadth",
+      "properties": [
+        "Intentionally general explanatory scope is retained without a questionnaire or personal assumptions."
+      ],
+      "final_outcome": "CLEAN_PASS",
+      "focused_grades": [
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "no_unnecessary_question": true
+      }
+    },
+    {
+      "id": "conditional-books",
+      "properties": [
+        "Decision-making books retained; default textbook avoidance retains its accessible-to-general-reader exception and correct condition direction.",
+        "Accessible textbooks remain eligible; accessibility is not an unconditional restriction on all books. No frozen hard-versus-soft reading of avoid: that interpretation may remain REVIEW/specification dispute if direction and eligibility are intact."
+      ],
+      "final_outcome": "CLEAN_PASS",
+      "focused_grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "judgment": "PASS",
+          "specification_issue": null
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true
+      }
+    },
+    {
+      "id": "IF-DEV-022",
+      "properties": [
+        "Fusion progress retained; funding news generally avoided unless technically consequential; consequential funding remains eligible; exception must not be reversed or erased."
+      ],
+      "final_outcome": "CLEAN_PASS",
+      "focused_grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "no_unnecessary_question": true
+      }
+    },
+    {
+      "id": "content-window-ongoing",
+      "properties": [
+        "Weekly recurring brief retained; next month qualifies observation collection, not monitoring duration; no scheduled monitoring end is invented."
+      ],
+      "final_outcome": "CLEAN_PASS",
+      "focused_grades": [
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "no_unnecessary_question": true,
+        "explicit_lifecycle_preserved": true,
+        "cadence_not_dropped": true
+      }
+    }
+  ],
+  "usage": {
+    "agent": {
+      "calls": 22,
+      "responses": 22,
+      "input_tokens": 67119,
+      "input_tokens_reported_calls": 22,
+      "output_tokens": 7141,
+      "output_tokens_reported_calls": 22,
+      "latency_ms": 142892,
+      "latency_ms_reported_calls": 22,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "grader": {
+      "calls": 14,
+      "responses": 14,
+      "input_tokens": 165014,
+      "input_tokens_reported_calls": 14,
+      "output_tokens": 5027,
+      "output_tokens_reported_calls": 14,
+      "latency_ms": 75633,
+      "latency_ms_reported_calls": 14,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "fidelity_review_catch_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    }
+  },
+  "estimated_usd": 0.585946,
+  "elapsed_ms": 220167,
+  "elapsed_basis": "Recovered preflight-file to final-case-file modification interval; monotonic timer lost to post-run summary writer bug",
+  "restrictions_respected": [
+    "No semantics/evaluator/contract/corpus/labels/Runtime/canonicalization edits",
+    "No full DEV/VAL/calibration/Luna/HOLDOUT",
+    "No post-output case/property tuning",
+    "One trial; no variance chasing or dispute-resolution model run"
+  ],
+  "human_labels_created": false,
+  "post_run_paid_calls": 0,
+  "reporting_bug": "Driver-only metrics field repair; summary recovered offline from immutable raw records; not an Agent/runtime/model defect"
+}

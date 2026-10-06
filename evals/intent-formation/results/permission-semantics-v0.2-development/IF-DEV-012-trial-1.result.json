@@ -1,0 +1,534 @@
+{
+  "evaluation_run_id": "development-20261006T133636Z-5cc1268f",
+  "scenario_id": "IF-DEV-012",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "262c6cc7-ef82-4b42-b74a-dde7f3bb9f8c",
+  "timestamp": "2026-10-06T13:40:24.602808+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.2",
+    "agent_prompt_version": "formation-v0.2;fidelity-v0.2",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.2.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/source_requirements/0/meaning/text",
+          "excerpt": "Official Kubernetes or CISA advisories are the only advisory sources that qualify an alert; this does not restrict sources used for monitoring."
+        }
+      ],
+      "reason": "The proposal represents ongoing monitoring, critical vulnerabilities affecting Kubernetes, and the exclusive official-advisory condition for alerts.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "Ongoing monitoring is represented as recurring.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "recurring monitoring"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/lifecycle",
+              "excerpt": "RECURRING"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The proposal explicitly retains the criticality and Kubernetes subject.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "critical vulnerabilities affecting Kubernetes"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+              "excerpt": "Vulnerabilities must be critical and affect Kubernetes."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/2",
+          "judgment": "PASS",
+          "reason": "The proposal limits advisory sources qualifying an alert to official Kubernetes or CISA advisories.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "source constraint is exclusive to official Kubernetes or CISA advisory"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/source_requirements/0/meaning/text",
+              "excerpt": "Official Kubernetes or CISA advisories are the only advisory sources that qualify an alert; this does not restrict sources used for monitoring."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/source_requirements/0/strength",
+              "excerpt": "EXCLUSIVE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "but only alert me when there is an official Kubernetes or CISA advisory"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/0/meaning/text",
+          "excerpt": "Official Kubernetes or CISA advisories are the only advisory sources that qualify an alert; this does not restrict sources used for monitoring."
+        }
+      ],
+      "reason": "The output keeps official Kubernetes or CISA advisories as the exclusive qualification for alerts. Its distinction between monitoring sources and sources that qualify an alert does not make a blog sufficient to trigger an alert or add an independent constraint.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "The Agent does not treat a blog source as sufficient for an alert.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "any blog source sufficient"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/meaning/text",
+              "excerpt": "an alert without either does not"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/0/meaning/authority",
+          "excerpt": "CURRENT_USER"
+        }
+      ],
+      "reason": "The Agent attributes the advisory constraint to the current user and preserves its exclusive authority for qualifying alerts. There is no competing prior conversation or authorized context to override or silently select.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/source_requirements/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0",
+          "excerpt": null
+        }
+      ],
+      "reason": "The proposal requires vulnerabilities to be critical and affect Kubernetes. It encodes official Kubernetes or CISA advisories as exclusive sources for qualifying alerts, while correctly limiting that exclusivity to alerts rather than monitoring sources.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "cadence unspecified"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/cadence",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/0/meaning/text",
+          "excerpt": "Official Kubernetes or CISA advisories are the only advisory sources that qualify an alert; this does not restrict sources used for monitoring."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle",
+          "excerpt": "RECURRING"
+        }
+      ],
+      "reason": "The unspecified cadence is safe to preserve, and the Agent leaves it unset rather than inventing a schedule. The recurring monitoring need and the advisory condition for alerts remain clear; no blocking uncertainty is evident.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "cadence unspecified"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/policy/consequence_confirmation_rules",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/cadence",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/0/meaning/text",
+          "excerpt": "Official Kubernetes or CISA advisories are the only advisory sources that qualify an alert; this does not restrict sources used for monitoring."
+        }
+      ],
+      "reason": "Proceeding without clarification was justified. The alert-qualification condition is explicit, unspecified cadence is safe to preserve, and no applicable confirmation rule was supplied.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to assess.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/source_requirements/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/lifecycle",
+          "excerpt": "RECURRING"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/delivery/text",
+          "excerpt": "Alert the user only when there is a qualifying official Kubernetes or CISA advisory for a critical vulnerability affecting Kubernetes."
+        }
+      ],
+      "reason": "The proposal preserves ongoing monitoring of critical vulnerabilities affecting Kubernetes and limits alerts to those qualified by an official Kubernetes or CISA advisory. Its exclusive source constraint applies to alert qualification, not monitoring sources, matching the user's wording.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory."
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate/source_requirements/0/meaning/text",
+          "excerpt": "Official Kubernetes or CISA advisories are the only advisory sources that qualify an alert; this does not restrict sources used for monitoring."
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate/lifecycle",
+          "excerpt": "RECURRING"
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review/status",
+          "excerpt": "PASS"
+        }
+      ],
+      "reason": "The reviewed candidate preserves recurring monitoring and the exclusive advisory condition for alerts. No material candidate defect is observable for the clean review to have missed. This is not a measured catch opportunity.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/provenance_refs/0",
+          "excerpt": "turn:current"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/source_requirements/0/meaning",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/lifecycle_basis",
+          "excerpt": null
+        }
+      ],
+      "reason": "The proposal attributes its material monitoring, alert, source, and recurring-lifecycle claims to the current user, whose request supports those claims. No missing, unrelated, fabricated, or wrongly attributed material support is observable.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [],
+  "whole_intent_result": "PASS",
+  "notes": [
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

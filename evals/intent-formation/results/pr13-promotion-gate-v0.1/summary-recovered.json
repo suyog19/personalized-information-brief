@@ -1,0 +1,421 @@
+{
+  "kind": "TARGETED_PROMOTION_NOT_FULL_BENCHMARK",
+  "implementation_sha": "7d8a5334f5feba2a42f4d9da584437343ea1fdbf",
+  "completed_cases": 11,
+  "questions": 3,
+  "raw_provisional_outcomes": {
+    "allowed-preferred-sentinel": "CLEAN_PASS",
+    "required-exclusive-sentinel": "CLEAN_PASS",
+    "optional-legal-scope": "CLEAN_PASS",
+    "blocking-applicability": "CLEAN_PASS",
+    "useful-context": "CLEAN_PASS",
+    "empty-context-progress": "FAIL",
+    "IF-DEV-032": "FAIL",
+    "intentional-breadth": "CLEAN_PASS",
+    "conditional-books": "CLEAN_PASS",
+    "IF-DEV-022": "CLEAN_PASS",
+    "content-window-ongoing": "CLEAN_PASS"
+  },
+  "usage": {
+    "agent": {
+      "calls": 22,
+      "responses": 22,
+      "input_tokens": 67119,
+      "input_tokens_reported_calls": 22,
+      "output_tokens": 7141,
+      "output_tokens_reported_calls": 22,
+      "latency_ms": 142892,
+      "latency_ms_reported_calls": 22,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "grader": {
+      "calls": 14,
+      "responses": 14,
+      "input_tokens": 165014,
+      "input_tokens_reported_calls": 14,
+      "output_tokens": 5027,
+      "output_tokens_reported_calls": 14,
+      "latency_ms": 75633,
+      "latency_ms_reported_calls": 14,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "fidelity_review_catch_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    }
+  },
+  "ledger": [
+    {
+      "case_id": "allowed-preferred-sentinel",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3510,
+      "output_tokens": 321,
+      "latency_ms": 6761,
+      "estimated_usd": 0.01023,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "allowed-preferred-sentinel",
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "input_tokens": 2273,
+      "output_tokens": 61,
+      "latency_ms": 6893,
+      "estimated_usd": 0.005156,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "allowed-preferred-sentinel",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 11842,
+      "output_tokens": 205,
+      "latency_ms": 4254,
+      "estimated_usd": 0.025734,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "required-exclusive-sentinel",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3508,
+      "output_tokens": 275,
+      "latency_ms": 4889,
+      "estimated_usd": 0.009766,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "required-exclusive-sentinel",
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "input_tokens": 2268,
+      "output_tokens": 30,
+      "latency_ms": 2410,
+      "estimated_usd": 0.004836,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "required-exclusive-sentinel",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 11853,
+      "output_tokens": 264,
+      "latency_ms": 3751,
+      "estimated_usd": 0.026346,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "optional-legal-scope",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3503,
+      "output_tokens": 534,
+      "latency_ms": 10036,
+      "estimated_usd": 0.012346,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "optional-legal-scope",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 11215,
+      "output_tokens": 278,
+      "latency_ms": 4376,
+      "estimated_usd": 0.02521,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "optional-legal-scope",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 11225,
+      "output_tokens": 290,
+      "latency_ms": 4417,
+      "estimated_usd": 0.02535,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "blocking-applicability",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3505,
+      "output_tokens": 788,
+      "latency_ms": 12821,
+      "estimated_usd": 0.01489,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "blocking-applicability",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 11372,
+      "output_tokens": 266,
+      "latency_ms": 3782,
+      "estimated_usd": 0.025404,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "useful-context",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3507,
+      "output_tokens": 486,
+      "latency_ms": 9579,
+      "estimated_usd": 0.011874,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "useful-context",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3902,
+      "output_tokens": 336,
+      "latency_ms": 6173,
+      "estimated_usd": 0.011164,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "useful-context",
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "input_tokens": 2434,
+      "output_tokens": 83,
+      "latency_ms": 2909,
+      "estimated_usd": 0.005698,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "useful-context",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 12248,
+      "output_tokens": 326,
+      "latency_ms": 5703,
+      "estimated_usd": 0.027756,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "empty-context-progress",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3600,
+      "output_tokens": 999,
+      "latency_ms": 16862,
+      "estimated_usd": 0.01719,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "empty-context-progress",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 11426,
+      "output_tokens": 571,
+      "latency_ms": 7622,
+      "estimated_usd": 0.028562,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "IF-DEV-032",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3503,
+      "output_tokens": 366,
+      "latency_ms": 7034,
+      "estimated_usd": 0.010666,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "IF-DEV-032",
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "input_tokens": 2167,
+      "output_tokens": 52,
+      "latency_ms": 2275,
+      "estimated_usd": 0.004854,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "IF-DEV-032",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 11549,
+      "output_tokens": 537,
+      "latency_ms": 7260,
+      "estimated_usd": 0.028468,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "IF-DEV-032",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 11539,
+      "output_tokens": 749,
+      "latency_ms": 10559,
+      "estimated_usd": 0.030568,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "intentional-breadth",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3509,
+      "output_tokens": 288,
+      "latency_ms": 5267,
+      "estimated_usd": 0.009898,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "intentional-breadth",
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "input_tokens": 2276,
+      "output_tokens": 30,
+      "latency_ms": 1521,
+      "estimated_usd": 0.004852,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "intentional-breadth",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 11833,
+      "output_tokens": 195,
+      "latency_ms": 3184,
+      "estimated_usd": 0.025616,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "conditional-books",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3512,
+      "output_tokens": 389,
+      "latency_ms": 7037,
+      "estimated_usd": 0.010914,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "conditional-books",
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "input_tokens": 2316,
+      "output_tokens": 181,
+      "latency_ms": 3603,
+      "estimated_usd": 0.006442,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "conditional-books",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 12150,
+      "output_tokens": 351,
+      "latency_ms": 5572,
+      "estimated_usd": 0.02781,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "conditional-books",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 12162,
+      "output_tokens": 385,
+      "latency_ms": 6008,
+      "estimated_usd": 0.028174,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "IF-DEV-022",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3517,
+      "output_tokens": 446,
+      "latency_ms": 8435,
+      "estimated_usd": 0.011494,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "IF-DEV-022",
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "input_tokens": 2286,
+      "output_tokens": 396,
+      "latency_ms": 8167,
+      "estimated_usd": 0.008532,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "IF-DEV-022",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3764,
+      "output_tokens": 301,
+      "latency_ms": 5058,
+      "estimated_usd": 0.010538,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "IF-DEV-022",
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "input_tokens": 2333,
+      "output_tokens": 147,
+      "latency_ms": 3553,
+      "estimated_usd": 0.006136,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "IF-DEV-022",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 12369,
+      "output_tokens": 282,
+      "latency_ms": 4656,
+      "estimated_usd": 0.027558,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "content-window-ongoing",
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "input_tokens": 3521,
+      "output_tokens": 559,
+      "latency_ms": 9211,
+      "estimated_usd": 0.012632,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "content-window-ongoing",
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "input_tokens": 2405,
+      "output_tokens": 73,
+      "latency_ms": 2398,
+      "estimated_usd": 0.00554,
+      "provider_reported_usd": null
+    },
+    {
+      "case_id": "content-window-ongoing",
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "input_tokens": 12231,
+      "output_tokens": 328,
+      "latency_ms": 4489,
+      "estimated_usd": 0.027742,
+      "provider_reported_usd": null
+    }
+  ],
+  "estimated_usd": 0.585946,
+  "provider_reported_usd": null,
+  "elapsed_ms": 220167,
+  "elapsed_basis": "Recovered preflight-file to final-case-file modification interval; monotonic timer lost to post-run summary writer bug",
+  "model_latency_ms": 218525,
+  "recovery": "Offline from immutable 11 raw case files; no model calls repeated",
+  "reporting_error": "Original driver omitted grader_outputs required by usage_totals; final summary failed after all 11 cases and 14 graders were written",
+  "frozen_plan_sha256": "9ae2ba585a01b5f2e03c1240d92c8d28e9bfedecf000cf30fc38b261a2669ec0",
+  "budget_stop": null
+}

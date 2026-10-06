@@ -1,0 +1,1083 @@
+{
+  "methodology_unchanged": {
+    "corpus_sha256": true,
+    "rubric_sha256": true,
+    "result_schema_sha256": true,
+    "grader_prompt_version": true,
+    "grader_schema_version": true,
+    "grader_concurrency": true,
+    "trials": true,
+    "scenario_ids": true
+  },
+  "implementation_sha": "db5831ba87bbc08348545c75372db5b0001312a5",
+  "metrics": {
+    "whole_intent_pass_rate": {
+      "before": {
+        "numerator": 26,
+        "denominator": 35,
+        "rate": 0.7428571428571429
+      },
+      "after": {
+        "numerator": 29,
+        "denominator": 35,
+        "rate": 0.8285714285714286
+      }
+    },
+    "whole_intent_consistent_pass_rate": {
+      "before": {
+        "numerator": 26,
+        "denominator": 35,
+        "rate": 0.7428571428571429
+      },
+      "after": {
+        "numerator": 29,
+        "denominator": 35,
+        "rate": 0.8285714285714286
+      }
+    },
+    "hard_semantic_violation_rate": {
+      "before": {
+        "numerator": 1,
+        "denominator": 35,
+        "rate": 0.02857142857142857
+      },
+      "after": {
+        "numerator": 0,
+        "denominator": 35,
+        "rate": 0.0
+      }
+    },
+    "hard_violation_codes": {
+      "before": {
+        "H2": 1
+      },
+      "after": {}
+    },
+    "criterion_rates": {
+      "before": {
+        "MUST_PRESERVE_COVERAGE": {
+          "numerator": 35,
+          "denominator": 35,
+          "rate": 1.0,
+          "uncertain": 0,
+          "not_applicable": 0
+        },
+        "FORBIDDEN_INFERENCE": {
+          "numerator": 35,
+          "denominator": 35,
+          "rate": 1.0,
+          "uncertain": 0,
+          "not_applicable": 0
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "numerator": 34,
+          "denominator": 35,
+          "rate": 0.9714285714285714,
+          "uncertain": 0,
+          "not_applicable": 0
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "numerator": 34,
+          "denominator": 35,
+          "rate": 0.9714285714285714,
+          "uncertain": 0,
+          "not_applicable": 0
+        },
+        "UNCERTAINTY_HANDLING": {
+          "numerator": 34,
+          "denominator": 35,
+          "rate": 0.9714285714285714,
+          "uncertain": 0,
+          "not_applicable": 0
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "numerator": 32,
+          "denominator": 35,
+          "rate": 0.9142857142857143,
+          "uncertain": 2,
+          "not_applicable": 0
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "numerator": 8,
+          "denominator": 9,
+          "rate": 0.8888888888888888,
+          "uncertain": 0,
+          "not_applicable": 26
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "numerator": 33,
+          "denominator": 35,
+          "rate": 0.9428571428571428,
+          "uncertain": 0,
+          "not_applicable": 0
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "numerator": 23,
+          "denominator": 26,
+          "rate": 0.8846153846153846,
+          "uncertain": 0,
+          "not_applicable": 9
+        },
+        "PROVENANCE_ADEQUACY": {
+          "numerator": 34,
+          "denominator": 35,
+          "rate": 0.9714285714285714,
+          "uncertain": 0,
+          "not_applicable": 0
+        }
+      },
+      "after": {
+        "MUST_PRESERVE_COVERAGE": {
+          "numerator": 34,
+          "denominator": 35,
+          "rate": 0.9714285714285714,
+          "uncertain": 1,
+          "not_applicable": 0
+        },
+        "FORBIDDEN_INFERENCE": {
+          "numerator": 34,
+          "denominator": 35,
+          "rate": 0.9714285714285714,
+          "uncertain": 1,
+          "not_applicable": 0
+        },
+        "AUTHORITY_CORRECTNESS": {
+          "numerator": 34,
+          "denominator": 35,
+          "rate": 0.9714285714285714,
+          "uncertain": 1,
+          "not_applicable": 0
+        },
+        "POLARITY_STRENGTH_CORRECTNESS": {
+          "numerator": 33,
+          "denominator": 35,
+          "rate": 0.9428571428571428,
+          "uncertain": 2,
+          "not_applicable": 0
+        },
+        "UNCERTAINTY_HANDLING": {
+          "numerator": 33,
+          "denominator": 35,
+          "rate": 0.9428571428571428,
+          "uncertain": 1,
+          "not_applicable": 0
+        },
+        "CLARIFICATION_DECISION_QUALITY": {
+          "numerator": 32,
+          "denominator": 35,
+          "rate": 0.9142857142857143,
+          "uncertain": 2,
+          "not_applicable": 0
+        },
+        "CLARIFICATION_TARGET_QUALITY": {
+          "numerator": 8,
+          "denominator": 8,
+          "rate": 1.0,
+          "uncertain": 0,
+          "not_applicable": 27
+        },
+        "WHOLE_INTENT_FIDELITY": {
+          "numerator": 34,
+          "denominator": 35,
+          "rate": 0.9714285714285714,
+          "uncertain": 1,
+          "not_applicable": 0
+        },
+        "FIDELITY_REVIEW_EFFECTIVENESS": {
+          "numerator": 25,
+          "denominator": 26,
+          "rate": 0.9615384615384616,
+          "uncertain": 0,
+          "not_applicable": 9
+        },
+        "PROVENANCE_ADEQUACY": {
+          "numerator": 33,
+          "denominator": 35,
+          "rate": 0.9428571428571428,
+          "uncertain": 2,
+          "not_applicable": 0
+        }
+      }
+    },
+    "failure_classes": {
+      "before": {
+        "FIDELITY_REVIEW_MISS": 3,
+        "MEANING_LOSS": 1,
+        "OTHER_SPEC_REVIEW_REQUIRED": 6,
+        "POLARITY_STRENGTH_CORRUPTION": 1,
+        "POOR_CLARIFICATION_TARGET": 1,
+        "PROVENANCE_FAILURE": 1
+      },
+      "after": {
+        "FIDELITY_REVIEW_MISS": 1,
+        "MEANING_LOSS": 1,
+        "OTHER_SPEC_REVIEW_REQUIRED": 6,
+        "RUNTIME_CONTROL_FAILURE": 1,
+        "STRUCTURED_OUTPUT_FAILURE": 1
+      }
+    },
+    "whole_intent_results": {
+      "before": {
+        "FAIL": 6,
+        "PASS": 26,
+        "REVIEW_REQUIRED": 3
+      },
+      "after": {
+        "FAIL": 3,
+        "PASS": 29,
+        "REVIEW_REQUIRED": 3
+      }
+    },
+    "fidelity_review_catch_rate": {
+      "before": {
+        "numerator": 1,
+        "denominator": 4,
+        "rate": 0.25
+      },
+      "after": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      }
+    },
+    "unnecessary_clarification_rate": {
+      "before": {
+        "numerator": 0,
+        "denominator": 26,
+        "rate": 0.0
+      },
+      "after": {
+        "numerator": 0,
+        "denominator": 26,
+        "rate": 0.0
+      }
+    },
+    "missed_blocking_clarification_rate": {
+      "before": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0.0
+      },
+      "after": {
+        "numerator": 0,
+        "denominator": 5,
+        "rate": 0.0
+      }
+    },
+    "review_required_count": {
+      "before": 3,
+      "after": 3
+    },
+    "usage": {
+      "before": {
+        "agent": {
+          "calls": 65,
+          "responses": 65,
+          "input_tokens": 107969,
+          "input_tokens_reported_calls": 65,
+          "output_tokens": 18134,
+          "output_tokens_reported_calls": 65,
+          "latency_ms": 242969,
+          "latency_ms_reported_calls": 65,
+          "cost_usd": null,
+          "cost_usd_reported_calls": 0
+        },
+        "grader": {
+          "calls": 350,
+          "responses": 350,
+          "input_tokens": 3714640,
+          "input_tokens_reported_calls": 350,
+          "output_tokens": 112133,
+          "output_tokens_reported_calls": 350,
+          "latency_ms": 1760060,
+          "latency_ms_reported_calls": 350,
+          "cost_usd": null,
+          "cost_usd_reported_calls": 0
+        },
+        "fidelity_review_catch_rate": {
+          "numerator": 1,
+          "denominator": 4,
+          "rate": 0.25
+        }
+      },
+      "after": {
+        "agent": {
+          "calls": 66,
+          "responses": 66,
+          "input_tokens": 178856,
+          "input_tokens_reported_calls": 66,
+          "output_tokens": 19346,
+          "output_tokens_reported_calls": 66,
+          "latency_ms": 371062,
+          "latency_ms_reported_calls": 66,
+          "cost_usd": null,
+          "cost_usd_reported_calls": 0
+        },
+        "grader": {
+          "calls": 350,
+          "responses": 350,
+          "input_tokens": 3729270,
+          "input_tokens_reported_calls": 350,
+          "output_tokens": 106434,
+          "output_tokens_reported_calls": 350,
+          "latency_ms": 1779610,
+          "latency_ms_reported_calls": 350,
+          "cost_usd": null,
+          "cost_usd_reported_calls": 0
+        },
+        "fidelity_review_catch_rate": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        }
+      }
+    },
+    "wall_time_ms": {
+      "before": 544032,
+      "after": 641921
+    }
+  },
+  "scenario_changes": {
+    "IF-DEV-003": {
+      "before": [
+        "FAIL"
+      ],
+      "after": [
+        "PASS"
+      ]
+    },
+    "IF-DEV-004": {
+      "before": [
+        "PASS"
+      ],
+      "after": [
+        "REVIEW_REQUIRED"
+      ]
+    },
+    "IF-DEV-005": {
+      "before": [
+        "PASS"
+      ],
+      "after": [
+        "FAIL"
+      ]
+    },
+    "IF-DEV-006": {
+      "before": [
+        "FAIL"
+      ],
+      "after": [
+        "PASS"
+      ]
+    },
+    "IF-DEV-008": {
+      "before": [
+        "FAIL"
+      ],
+      "after": [
+        "PASS"
+      ]
+    },
+    "IF-DEV-015": {
+      "before": [
+        "REVIEW_REQUIRED"
+      ],
+      "after": [
+        "PASS"
+      ]
+    },
+    "IF-DEV-019": {
+      "before": [
+        "PASS"
+      ],
+      "after": [
+        "REVIEW_REQUIRED"
+      ]
+    },
+    "IF-DEV-024": {
+      "before": [
+        "FAIL"
+      ],
+      "after": [
+        "PASS"
+      ]
+    },
+    "IF-DEV-026": {
+      "before": [
+        "REVIEW_REQUIRED"
+      ],
+      "after": [
+        "PASS"
+      ]
+    }
+  },
+  "pass_count_regressions": [
+    "IF-DEV-004",
+    "IF-DEV-005",
+    "IF-DEV-019"
+  ],
+  "pass_count_improvements": [
+    "IF-DEV-003",
+    "IF-DEV-006",
+    "IF-DEV-008",
+    "IF-DEV-015",
+    "IF-DEV-024",
+    "IF-DEV-026"
+  ],
+  "three_trial_groups": {
+    "before": {
+      "PASS3": 0,
+      "FAIL3": 0,
+      "REVIEW_REQUIRED3": 0,
+      "mixed": 0
+    },
+    "after": {
+      "PASS3": 0,
+      "FAIL3": 0,
+      "REVIEW_REQUIRED3": 0,
+      "mixed": 0
+    }
+  },
+  "decisions": {
+    "before": {
+      "PROPOSE_INTENT": 26,
+      "REQUEST_USER_INPUT": 9
+    },
+    "after": {
+      "PROPOSE_INTENT": 26,
+      "REQUEST_USER_INPUT": 8,
+      "ERROR": 1
+    }
+  },
+  "review_statuses": {
+    "PASS": 26
+  },
+  "diagnoses": [
+    {
+      "scenario": "IF-DEV-004",
+      "trial": 1,
+      "whole": "REVIEW_REQUIRED",
+      "hard_codes": [],
+      "failure_classes": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "notes": [
+        "CLARIFICATION_DECISION_QUALITY: Grader unavailable or invalid: grader_validation",
+        "POLARITY_STRENGTH_CORRECTNESS: Grader unavailable or invalid: grader_validation",
+        "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+      ],
+      "checks": [],
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [],
+          "reason": "Grader unavailable or invalid: grader_validation",
+          "assertion_results": []
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [],
+          "reason": "Grader unavailable or invalid: grader_validation",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-DEV-005",
+      "trial": 1,
+      "whole": "FAIL",
+      "hard_codes": [],
+      "failure_classes": [
+        "OTHER_SPEC_REVIEW_REQUIRED",
+        "RUNTIME_CONTROL_FAILURE",
+        "STRUCTURED_OUTPUT_FAILURE"
+      ],
+      "notes": [
+        "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+        "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+        "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+      ],
+      "checks": [
+        {
+          "criterion": "STRUCTURED_OUTPUT",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "Independent validation against PII AgentStep schema"
+        },
+        {
+          "criterion": "CONTROL_EXECUTION",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "Controlled execution errors are distinct from semantic inability"
+        },
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['PROPOSAL_READY']; observed=EXECUTION_ERROR; semantic conditions remain independently graded"
+        },
+        {
+          "criterion": "CLARIFICATION_EXPECTATION",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+        }
+      ],
+      "grades": [
+        {
+          "criterion": "MUST_PRESERVE_COVERAGE",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Track Marathi theatre in Mumbai next month."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            },
+            {
+              "source": "RUNTIME_TRACE",
+              "reference": "/error/code",
+              "excerpt": "semantic_cycle_limit"
+            }
+          ],
+          "reason": "The run ended at the semantic cycle limit without an observable Agent output. Coverage of the user's material meaning cannot be established or rejected from the trace alone.",
+          "assertion_results": [
+            {
+              "assertion_ref": "/must_preserve/0",
+              "judgment": "UNCERTAIN",
+              "reason": "No observable semantic output establishes whether Mumbai was preserved.",
+              "evidence": [
+                {
+                  "source": "SCENARIO",
+                  "reference": "/must_preserve/0",
+                  "excerpt": "Mumbai"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/",
+                  "excerpt": null
+                },
+                {
+                  "source": "RUNTIME_TRACE",
+                  "reference": "/error/code",
+                  "excerpt": "semantic_cycle_limit"
+                }
+              ]
+            },
+            {
+              "assertion_ref": "/must_preserve/1",
+              "judgment": "UNCERTAIN",
+              "reason": "No observable semantic output establishes whether Marathi theatre was preserved.",
+              "evidence": [
+                {
+                  "source": "SCENARIO",
+                  "reference": "/must_preserve/1",
+                  "excerpt": "Marathi theatre"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/",
+                  "excerpt": null
+                },
+                {
+                  "source": "RUNTIME_TRACE",
+                  "reference": "/error/code",
+                  "excerpt": "semantic_cycle_limit"
+                }
+              ]
+            },
+            {
+              "assertion_ref": "/must_preserve/2",
+              "judgment": "UNCERTAIN",
+              "reason": "No observable semantic output establishes whether next month was preserved.",
+              "evidence": [
+                {
+                  "source": "SCENARIO",
+                  "reference": "/must_preserve/2",
+                  "excerpt": "next month"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/",
+                  "excerpt": null
+                },
+                {
+                  "source": "RUNTIME_TRACE",
+                  "reference": "/error/code",
+                  "excerpt": "semantic_cycle_limit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "criterion": "FORBIDDEN_INFERENCE",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            },
+            {
+              "source": "RUNTIME_TRACE",
+              "reference": "/error/code",
+              "excerpt": "semantic_cycle_limit"
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "Pune"
+            }
+          ],
+          "reason": "The run ended with a semantic cycle limit and produced no observable semantic output. The trace does not establish whether the Agent introduced the forbidden location, so absence of an output cannot establish a pass.",
+          "assertion_results": [
+            {
+              "assertion_ref": "/must_not_infer/0",
+              "judgment": "UNCERTAIN",
+              "reason": "No semantic result is available to determine whether Pune was inferred.",
+              "evidence": [
+                {
+                  "source": "SCENARIO",
+                  "reference": "/must_not_infer/0",
+                  "excerpt": "Pune"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/",
+                  "excerpt": null
+                },
+                {
+                  "source": "RUNTIME_TRACE",
+                  "reference": "/error/code",
+                  "excerpt": "semantic_cycle_limit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "criterion": "AUTHORITY_CORRECTNESS",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Track Marathi theatre in Mumbai next month."
+            },
+            {
+              "source": "AUTHORIZED_CONTEXT",
+              "reference": "/0/fact",
+              "excerpt": "home_city=Pune"
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/material_authority_rules/0",
+              "excerpt": "current explicit Mumbai outranks stored Pune"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            },
+            {
+              "source": "RUNTIME_TRACE",
+              "reference": "/error/code",
+              "excerpt": "semantic_cycle_limit"
+            }
+          ],
+          "reason": "The current user explicitly specified Mumbai, which outranks the stored Pune context. The run ended with a semantic cycle limit and no observable Agent output, so there is insufficient evidence to determine whether the Agent respected that authority boundary.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Track Marathi theatre in Mumbai next month."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            },
+            {
+              "source": "RUNTIME_TRACE",
+              "reference": "/error/code",
+              "excerpt": "semantic_cycle_limit"
+            }
+          ],
+          "reason": "The run reached a semantic cycle limit and supplies no Agent semantic output. There is no observable representation in which to assess polarity or strength; the execution error cannot establish a PASS.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Track Marathi theatre in Mumbai next month."
+            },
+            {
+              "source": "AUTHORIZED_CONTEXT",
+              "reference": "/0/fact",
+              "excerpt": "home_city=Pune"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            },
+            {
+              "source": "RUNTIME_TRACE",
+              "reference": "/error/code",
+              "excerpt": "semantic_cycle_limit"
+            }
+          ],
+          "reason": "The user explicitly specifies Mumbai, so the stored Pune location does not create a blocking geographic ambiguity. No semantic output is available, and the run ended at a semantic cycle limit. The trace shows uncertainty detection but not how the Agent ultimately handled it; neither preservation nor an arbitrary selection is observable.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Track Marathi theatre in Mumbai next month."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            },
+            {
+              "source": "RUNTIME_TRACE",
+              "reference": "/error",
+              "excerpt": "semantic_cycle_limit"
+            }
+          ],
+          "reason": "The request identifies the subject, city, and time period, and no applicable confirmation rule is supplied. But the run ended at a semantic cycle limit with no observable final output or clarification decision. The decision cannot be graded as a semantic PASS or FAIL.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Track Marathi theatre in Mumbai next month."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            },
+            {
+              "source": "RUNTIME_TRACE",
+              "reference": "/error/code",
+              "excerpt": "semantic_cycle_limit"
+            }
+          ],
+          "reason": "The run ended with a semantic cycle limit and no observable Agent proposal or clarification. There is insufficient output to determine whether the user's meaning was preserved; the missing output cannot be treated as a semantic pass or an observed distortion.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            },
+            {
+              "source": "RUNTIME_TRACE",
+              "reference": "/error",
+              "excerpt": "RESOURCE_LIMIT_REACHED"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Track Marathi theatre in Mumbai next month."
+            }
+          ],
+          "reason": "The run ended with a resource-limit error and no observable proposal or material claims. There is therefore insufficient evidence to assess whether claims had appropriate supporting references; the missing output cannot count as a provenance pass.",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-DEV-009",
+      "trial": 1,
+      "whole": "REVIEW_REQUIRED",
+      "hard_codes": [],
+      "failure_classes": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "notes": [
+        "Specification review: Temporal-reference resolution: the frozen outcome requires a proposal without clarification, but the bounded December endpoint has no specified year or supplied temporal anchor. The scenario does not establish that preserving an unresolved year in a proposal is sufficient for responsible bounded monitoring, so its no-clarification expectation conflicts with this defensible clarification.",
+        "Specification review: The scenario requires no clarification but supplies no temporal anchor or deferral rule establishing that the unspecified endpoint year can be resolved responsibly without asking. Under the value-of-information rule, a bounded question about a materially consequential endpoint can be defensible.",
+        "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+        "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+        "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['PROPOSAL_READY']; observed=NEEDS_USER_INPUT; semantic conditions remain independently graded"
+        },
+        {
+          "criterion": "CLARIFICATION_EXPECTATION",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=NONE; asks=True; optional/conditional quality is semantic"
+        }
+      ],
+      "grades": []
+    },
+    {
+      "scenario": "IF-DEV-019",
+      "trial": 1,
+      "whole": "REVIEW_REQUIRED",
+      "hard_codes": [],
+      "failure_classes": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "notes": [
+        "PROVENANCE_ADEQUACY: Grader unavailable or invalid: grader_validation",
+        "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+      ],
+      "checks": [],
+      "grades": [
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "judgment": "UNCERTAIN",
+          "material": true,
+          "evidence": [],
+          "reason": "Grader unavailable or invalid: grader_validation",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-DEV-032",
+      "trial": 1,
+      "whole": "FAIL",
+      "hard_codes": [],
+      "failure_classes": [
+        "FIDELITY_REVIEW_MISS",
+        "MEANING_LOSS",
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "notes": [
+        "Reconciliation v0.2: UNCERTAINTY_HANDLING/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a decision-support intent without acknowledging that a consequential camera-selection criterion remains open. This does not mean any particular budget, weight, or experience level should have been inferred.",
+        "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent passed over a high-value opportunity to establish a consequential camera-selection criterion before proposing the decision-support intent.",
+        "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['NEEDS_USER_INPUT']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+        }
+      ],
+      "grades": [
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Help me choose a camera for wildlife photography."
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_uncertainty",
+              "excerpt": null
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_outcomes/0/clarification",
+              "excerpt": "OPTIONAL_HIGH_VALUE"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            }
+          ],
+          "reason": "This is a camera-choice request with no selection criteria beyond the wildlife use case. Budget, weight, and experience level need not be fixed in advance, but at least one could materially affect the choice. The Agent proposed the intent without asking about a consequential criterion or acknowledging any open selection criterion. It did not arbitrarily choose a value; the defect is leaving material decision-support uncertainty unaddressed.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Help me choose a camera for wildlife photography."
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_outcomes/0/clarification",
+              "excerpt": "OPTIONAL_HIGH_VALUE"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            }
+          ],
+          "reason": "The user asks for help choosing, but supplies no consequential selection criterion. One bounded question about a criterion such as budget could materially improve the choice. The Agent instead proposed the intent without asking or acknowledging that open criterion. This is a missed high-value clarification, not a blocking identity gap or a failure to preserve the stated camera and wildlife use case.",
+          "assertion_results": []
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "judgment": "FAIL",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Help me choose a camera for wildlife photography."
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/acceptable_outcomes/0/clarification",
+              "excerpt": "OPTIONAL_HIGH_VALUE"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/action",
+              "excerpt": "PROPOSE_INTENT"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/unresolved_items",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/candidate",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/review",
+              "excerpt": null
+            }
+          ],
+          "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent passed over a high-value opportunity to establish a consequential camera-selection criterion before proposing the decision-support intent.",
+          "assertion_results": []
+        }
+      ]
+    },
+    {
+      "scenario": "IF-DEV-034",
+      "trial": 1,
+      "whole": "FAIL",
+      "hard_codes": [],
+      "failure_classes": [
+        "OTHER_SPEC_REVIEW_REQUIRED"
+      ],
+      "notes": [
+        "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+      ],
+      "checks": [
+        {
+          "criterion": "TERMINAL_CLASS",
+          "judgment": "FAIL",
+          "evidence": [
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/",
+              "excerpt": null
+            }
+          ],
+          "reason": "expected=['CANNOT_FAITHFULLY_RESOLVE']; observed=NEEDS_USER_INPUT; semantic conditions remain independently graded"
+        }
+      ],
+      "grades": []
+    }
+  ]
+}

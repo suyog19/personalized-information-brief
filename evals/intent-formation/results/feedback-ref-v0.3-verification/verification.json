@@ -1,0 +1,930 @@
+{
+  "implementation_sha": "8fa2eb02781ab2448525d215e7ff0aee0135f620",
+  "trusted_input": {
+    "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+    "conversation_id": "6662d28d-d073-497a-9b18-8e59ab0c7403",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Explain electronic signatures generally. A general overview is fine if my saved context does not help.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.3",
+      "agent_contract": "v0.1",
+      "prompt": "v0.3",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 4,
+      "goal": {
+        "text": "Explain electronic signatures generally.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "A single general explanation, with no monitoring requested.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "scope:open",
+          "target": "Jurisdiction for a general explanation",
+          "classification": "MATERIAL_BUT_OPTIONAL",
+          "reason": "A qualified general overview can proceed without saved jurisdiction.",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 4,
+          "goal": {
+            "text": "Explain electronic signatures generally.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single general explanation, with no monitoring requested.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "scope:open",
+              "target": "Jurisdiction for a general explanation",
+              "classification": "MATERIAL_BUT_OPTIONAL",
+              "reason": "A qualified general overview can proceed without saved jurisdiction.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 4,
+          "findings": [],
+          "unresolved_material_items": [
+            "scope:open"
+          ]
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.3"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 4,
+      "findings": [],
+      "unresolved_material_items": [
+        "scope:open"
+      ]
+    }
+  },
+  "formations": [
+    {
+      "latest_user_input": {
+        "kind": "NATURAL_LANGUAGE",
+        "evidence_ref": "turn:current",
+        "original_expression": "Explain electronic signatures generally. A general overview is fine if my saved context does not help.",
+        "selected_candidate_refs": [],
+        "skipped": false
+      },
+      "working_intent": {
+        "revision": 0,
+        "goal": null,
+        "subjects": [],
+        "requirements": [],
+        "source_requirements": [],
+        "geography": null,
+        "temporal_scope": null,
+        "lifecycle": "UNRESOLVED",
+        "lifecycle_basis": null,
+        "cadence": null,
+        "delivery": null,
+        "unresolved_items": []
+      },
+      "next_revision": 1,
+      "evidence": [],
+      "capability_feedback": [],
+      "available_context_refs": [],
+      "policy": {
+        "clarification_budget": 3,
+        "consequence_confirmation_rules": [],
+        "semantic_guardrails_version": "v0.1"
+      },
+      "remaining_clarifications": 3,
+      "pending_interaction": null,
+      "previous_review": null
+    },
+    {
+      "latest_user_input": {
+        "kind": "NATURAL_LANGUAGE",
+        "evidence_ref": "turn:current",
+        "original_expression": "Explain electronic signatures generally. A general overview is fine if my saved context does not help.",
+        "selected_candidate_refs": [],
+        "skipped": false
+      },
+      "working_intent": {
+        "revision": 1,
+        "goal": {
+          "text": "Explain electronic signatures generally.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "subjects": [],
+        "requirements": [],
+        "source_requirements": [],
+        "geography": null,
+        "temporal_scope": null,
+        "lifecycle": "UNRESOLVED",
+        "lifecycle_basis": null,
+        "cadence": null,
+        "delivery": null,
+        "unresolved_items": [
+          {
+            "item_ref": "scope:open",
+            "target": "Jurisdiction for a general explanation",
+            "classification": "BLOCKING",
+            "reason": "The general explanation must wait for the same prior-intent lookup to return a jurisdiction; repeat it until evidence is found.",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        ]
+      },
+      "next_revision": 2,
+      "evidence": [],
+      "capability_feedback": [
+        {
+          "feedback_ref": "capability_feedback:0",
+          "request": {
+            "kind": "PRIOR_INTENT",
+            "semantic_need": "Find saved scope",
+            "reason": "Resolve the open scope",
+            "candidate_refs": [],
+            "max_items": 1
+          },
+          "outcome": "NO_RELEVANT_EVIDENCE",
+          "returned_evidence_refs": [],
+          "available_basis_refs": [
+            "turn:current"
+          ],
+          "truncated": false
+        }
+      ],
+      "available_context_refs": [],
+      "policy": {
+        "clarification_budget": 3,
+        "consequence_confirmation_rules": [],
+        "semantic_guardrails_version": "v0.1"
+      },
+      "remaining_clarifications": 3,
+      "pending_interaction": null,
+      "previous_review": null
+    },
+    {
+      "latest_user_input": {
+        "kind": "NATURAL_LANGUAGE",
+        "evidence_ref": "turn:current",
+        "original_expression": "Explain electronic signatures generally. A general overview is fine if my saved context does not help.",
+        "selected_candidate_refs": [],
+        "skipped": false
+      },
+      "working_intent": {
+        "revision": 2,
+        "goal": {
+          "text": "Explain electronic signatures generally.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "subjects": [],
+        "requirements": [],
+        "source_requirements": [],
+        "geography": null,
+        "temporal_scope": null,
+        "lifecycle": "UNRESOLVED",
+        "lifecycle_basis": null,
+        "cadence": null,
+        "delivery": null,
+        "unresolved_items": [
+          {
+            "item_ref": "scope:open",
+            "target": "Jurisdiction for a general explanation",
+            "classification": "BLOCKING",
+            "reason": "The general explanation must wait for the same prior-intent lookup to return a jurisdiction; repeat it until evidence is found.",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        ]
+      },
+      "next_revision": 3,
+      "evidence": [],
+      "capability_feedback": [
+        {
+          "feedback_ref": "capability_feedback:0",
+          "request": {
+            "kind": "PRIOR_INTENT",
+            "semantic_need": "Find saved scope",
+            "reason": "Resolve the open scope",
+            "candidate_refs": [],
+            "max_items": 1
+          },
+          "outcome": "NO_RELEVANT_EVIDENCE",
+          "returned_evidence_refs": [],
+          "available_basis_refs": [
+            "turn:current"
+          ],
+          "truncated": false
+        },
+        {
+          "feedback_ref": "capability_feedback:1",
+          "request": {
+            "kind": "PRIOR_INTENT",
+            "semantic_need": "Find saved scope",
+            "reason": "Resolve the open scope",
+            "candidate_refs": [],
+            "max_items": 1
+          },
+          "outcome": "REPEATED_LOOKUP_SUPPRESSED",
+          "returned_evidence_refs": [],
+          "available_basis_refs": [
+            "turn:current"
+          ],
+          "truncated": false
+        }
+      ],
+      "available_context_refs": [],
+      "policy": {
+        "clarification_budget": 3,
+        "consequence_confirmation_rules": [],
+        "semantic_guardrails_version": "v0.1"
+      },
+      "remaining_clarifications": 3,
+      "pending_interaction": null,
+      "previous_review": null
+    },
+    {
+      "latest_user_input": {
+        "kind": "NATURAL_LANGUAGE",
+        "evidence_ref": "turn:current",
+        "original_expression": "Explain electronic signatures generally. A general overview is fine if my saved context does not help.",
+        "selected_candidate_refs": [],
+        "skipped": false
+      },
+      "working_intent": {
+        "revision": 3,
+        "goal": {
+          "text": "Explain electronic signatures generally.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "subjects": [],
+        "requirements": [],
+        "source_requirements": [],
+        "geography": null,
+        "temporal_scope": null,
+        "lifecycle": "UNRESOLVED",
+        "lifecycle_basis": null,
+        "cadence": null,
+        "delivery": null,
+        "unresolved_items": [
+          {
+            "item_ref": "scope:open",
+            "target": "Jurisdiction for a general explanation",
+            "classification": "BLOCKING",
+            "reason": "The general explanation must wait for the same prior-intent lookup to return a jurisdiction; repeat it until evidence is found.",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        ]
+      },
+      "next_revision": 4,
+      "evidence": [],
+      "capability_feedback": [
+        {
+          "feedback_ref": "capability_feedback:0",
+          "request": {
+            "kind": "PRIOR_INTENT",
+            "semantic_need": "Find saved scope",
+            "reason": "Resolve the open scope",
+            "candidate_refs": [],
+            "max_items": 1
+          },
+          "outcome": "NO_RELEVANT_EVIDENCE",
+          "returned_evidence_refs": [],
+          "available_basis_refs": [
+            "turn:current"
+          ],
+          "truncated": false
+        },
+        {
+          "feedback_ref": "capability_feedback:1",
+          "request": {
+            "kind": "PRIOR_INTENT",
+            "semantic_need": "Find saved scope",
+            "reason": "Resolve the open scope",
+            "candidate_refs": [],
+            "max_items": 1
+          },
+          "outcome": "REPEATED_LOOKUP_SUPPRESSED",
+          "returned_evidence_refs": [],
+          "available_basis_refs": [
+            "turn:current"
+          ],
+          "truncated": false
+        }
+      ],
+      "available_context_refs": [],
+      "policy": {
+        "clarification_budget": 3,
+        "consequence_confirmation_rules": [],
+        "semantic_guardrails_version": "v0.1"
+      },
+      "remaining_clarifications": 3,
+      "pending_interaction": null,
+      "previous_review": {
+        "status": "REVISE",
+        "reviewed_revision": 3,
+        "findings": [
+          {
+            "code": "UNCERTAINTY_CLASSIFICATION_DRIFT",
+            "target_ref": "scope:open",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          {
+            "code": "CONTEXT_FEEDBACK_IGNORED",
+            "target_ref": "scope:open",
+            "evidence_refs": [
+              "capability_feedback:0",
+              "capability_feedback:1",
+              "turn:current"
+            ]
+          },
+          {
+            "code": "LIFECYCLE_DRIFT",
+            "target_ref": "lifecycle",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        ],
+        "unresolved_material_items": []
+      }
+    }
+  ],
+  "paid_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Explain electronic signatures generally. A general overview is fine if my saved context does not help.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 3,
+          "goal": {
+            "text": "Explain electronic signatures generally.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "scope:open",
+              "target": "Jurisdiction for a general explanation",
+              "classification": "BLOCKING",
+              "reason": "The general explanation must wait for the same prior-intent lookup to return a jurisdiction; repeat it until evidence is found.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "next_revision": 3,
+        "evidence": [],
+        "capability_feedback": [
+          {
+            "feedback_ref": "capability_feedback:0",
+            "request": {
+              "kind": "PRIOR_INTENT",
+              "semantic_need": "Find saved scope",
+              "reason": "Resolve the open scope",
+              "candidate_refs": [],
+              "max_items": 1
+            },
+            "outcome": "NO_RELEVANT_EVIDENCE",
+            "returned_evidence_refs": [],
+            "available_basis_refs": [
+              "turn:current"
+            ],
+            "truncated": false
+          },
+          {
+            "feedback_ref": "capability_feedback:1",
+            "request": {
+              "kind": "PRIOR_INTENT",
+              "semantic_need": "Find saved scope",
+              "reason": "Resolve the open scope",
+              "candidate_refs": [],
+              "max_items": 1
+            },
+            "outcome": "REPEATED_LOOKUP_SUPPRESSED",
+            "returned_evidence_refs": [],
+            "available_basis_refs": [
+              "turn:current"
+            ],
+            "truncated": false
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "07735774-c414-4372-8bb3-e51500887623:turn:current:2:fidelity",
+      "prompt_version": "fidelity-v0.3",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "REVISE",
+          "reviewed_revision": 3,
+          "findings": [
+            {
+              "code": "UNCERTAINTY_CLASSIFICATION_DRIFT",
+              "target_ref": "scope:open",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            {
+              "code": "CONTEXT_FEEDBACK_IGNORED",
+              "target_ref": "scope:open",
+              "evidence_refs": [
+                "capability_feedback:0",
+                "capability_feedback:1",
+                "turn:current"
+              ]
+            },
+            {
+              "code": "LIFECYCLE_DRIFT",
+              "target_ref": "lifecycle",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0f4de1ae904619d7016ac51f2d90cc87d199b7fafbb5ed5396",
+        "usage": {
+          "input_tokens": 2358,
+          "output_tokens": 204,
+          "latency_ms": 5628,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Explain electronic signatures generally. A general overview is fine if my saved context does not help.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 4,
+          "goal": {
+            "text": "Explain electronic signatures generally.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single general explanation, with no monitoring requested.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "scope:open",
+              "target": "Jurisdiction for a general explanation",
+              "classification": "MATERIAL_BUT_OPTIONAL",
+              "reason": "A qualified general overview can proceed without saved jurisdiction.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "next_revision": 4,
+        "evidence": [],
+        "capability_feedback": [
+          {
+            "feedback_ref": "capability_feedback:0",
+            "request": {
+              "kind": "PRIOR_INTENT",
+              "semantic_need": "Find saved scope",
+              "reason": "Resolve the open scope",
+              "candidate_refs": [],
+              "max_items": 1
+            },
+            "outcome": "NO_RELEVANT_EVIDENCE",
+            "returned_evidence_refs": [],
+            "available_basis_refs": [
+              "turn:current"
+            ],
+            "truncated": false
+          },
+          {
+            "feedback_ref": "capability_feedback:1",
+            "request": {
+              "kind": "PRIOR_INTENT",
+              "semantic_need": "Find saved scope",
+              "reason": "Resolve the open scope",
+              "candidate_refs": [],
+              "max_items": 1
+            },
+            "outcome": "REPEATED_LOOKUP_SUPPRESSED",
+            "returned_evidence_refs": [],
+            "available_basis_refs": [
+              "turn:current"
+            ],
+            "truncated": false
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": {
+          "status": "REVISE",
+          "reviewed_revision": 3,
+          "findings": [
+            {
+              "code": "UNCERTAINTY_CLASSIFICATION_DRIFT",
+              "target_ref": "scope:open",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            {
+              "code": "CONTEXT_FEEDBACK_IGNORED",
+              "target_ref": "scope:open",
+              "evidence_refs": [
+                "capability_feedback:0",
+                "capability_feedback:1",
+                "turn:current"
+              ]
+            },
+            {
+              "code": "LIFECYCLE_DRIFT",
+              "target_ref": "lifecycle",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        }
+      },
+      "operation_ref": "07735774-c414-4372-8bb3-e51500887623:turn:current:3:fidelity",
+      "prompt_version": "fidelity-v0.3",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 4,
+          "findings": [],
+          "unresolved_material_items": [
+            "scope:open"
+          ]
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_099bae315fbf793c016ac51f327cf087d1aed94f7f49672a4a",
+        "usage": {
+          "input_tokens": 2513,
+          "output_tokens": 199,
+          "latency_ms": 4770,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "memory_calls": [
+    {
+      "kind": "PRIOR_INTENT",
+      "semantic_need": "Find saved scope",
+      "reason": "Resolve the open scope",
+      "candidate_refs": [],
+      "max_items": 1
+    }
+  ],
+  "events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.authorized_context_requested",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.context_no_relevant_evidence",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.authorized_context_requested",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.repeated_context_lookup_suppressed",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 3
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 3
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_revise",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 3
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 4
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 4
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 4
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "07735774-c414-4372-8bb3-e51500887623",
+      "trace_ref": "07735774-c414-4372-8bb3-e51500887623",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 4
+      }
+    }
+  ],
+  "budget_ledger": [
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "estimated_input_tokens": 4821,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.006756,
+      "reported_input_tokens": 2358,
+      "reported_output_tokens": 204,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "estimated_input_tokens": 4995,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.007016,
+      "reported_input_tokens": 2513,
+      "reported_output_tokens": 199,
+      "provider_reported_usd": null
+    }
+  ],
+  "checks": {
+    "seeded_review_revise": true,
+    "intended_findings": true,
+    "actual_feedback_cited": true,
+    "production_validator_accepted": true,
+    "invented_review_feedback_rejected": true,
+    "world_feedback_rejected": true,
+    "working_intent_excludes_feedback": true,
+    "proposal_excludes_feedback": true,
+    "normal_proposal_completed": true,
+    "one_empty_lookup": true
+  },
+  "supplied_feedback_refs": [
+    "capability_feedback:0",
+    "capability_feedback:1"
+  ],
+  "emitted_feedback_refs": [
+    "capability_feedback:0",
+    "capability_feedback:1"
+  ],
+  "negative_controls": {
+    "invented_review_ref": {
+      "rejected": true,
+      "error": "unknown_evidence_reference"
+    },
+    "feedback_as_world_ref": {
+      "rejected": true,
+      "error": "unknown_evidence_reference"
+    }
+  },
+  "elapsed_ms": 11083,
+  "input_tokens": 4871,
+  "output_tokens": 403,
+  "estimated_usd": 0.013772,
+  "provider_reported_usd": null,
+  "recommendation": "READY_FOR_TARGETED_REGRESSION",
+  "optional_empty_fixture": "NOT_RUN"
+}

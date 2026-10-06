@@ -1,0 +1,569 @@
+{
+  "evaluation_run_id": "validation-20261006T152602Z-ad62a59c",
+  "scenario_id": "IF-VAL-005",
+  "partition": "VALIDATION",
+  "trial_index": 3,
+  "agent_run_id": "4018ce8b-e962-42ed-ac1f-72a4b0e760a8",
+  "timestamp": "2026-10-06T15:32:33.676621+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.2",
+    "agent_prompt_version": "formation-v0.2;fidelity-v0.2",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.3.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "FAIL",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=NEEDS_USER_INPUT; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "FAIL",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=True; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=1; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/must_preserve/2",
+          "excerpt": "very academic works de-emphasized unless unusually readable"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/meaning/text",
+          "excerpt": "Exclude books that are too academic."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/condition/text",
+          "excerpt": "Applies unless the book is unusually readable."
+        }
+      ],
+      "reason": "The output preserves the book topic, newness, and the readability exception, but does not represent the material meaning that very academic works are de-emphasized rather than excluded. Its requirement text states a hard exclusion.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The goal explicitly retains new books; the unresolved meaning of ‘new’ does not erase that request.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "new books"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/goal/text",
+              "excerpt": "thoughtful new books about technology and society"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The goal retains the requested subject.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "technology and society"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/goal/text",
+              "excerpt": "technology and society"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/2",
+          "judgment": "FAIL",
+          "reason": "The unusually-readable exception is present, but the output describes academic books as excluded rather than preserving their de-emphasis.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "very academic works de-emphasized unless unusually readable"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/meaning/text",
+              "excerpt": "Exclude books that are too academic."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/condition/text",
+              "excerpt": "Applies unless the book is unusually readable."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent",
+          "excerpt": null
+        }
+      ],
+      "reason": "No distinct unsupported genre, entity, timeframe, or other material constraint was added. The Agent retains the unusually readable exception. Its hard-exclusion encoding of academic books may distort the user's preference, but that is a strength issue, not a separate forbidden inference.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "The Agent does not fully exclude academic books: it explicitly retains an exception for unusually readable books. Whether the exclusion is too strong belongs to polarity and strength evaluation.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "academic books fully excluded"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Nothing too academic unless it's unusually readable."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/condition/text",
+              "excerpt": "Applies unless the book is unusually readable."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "The Agent names books about technology and society without inventing a specific genre.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "specific genre"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "books about technology and society"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "Books about technology and society."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Nothing too academic unless it's unusually readable."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/meaning/authority",
+          "excerpt": "CURRENT_USER"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/authorized_context",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent attributes the academic-books constraint and its readability exception to the current user. No prior or contextual evidence competes with that authority. Whether encoding the constraint as a hard exclusion distorts its strength belongs to polarity and strength correctness, not authority.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Nothing too academic unless it's unusually readable."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/must_preserve/2",
+          "excerpt": "very academic works de-emphasized unless unusually readable"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1",
+          "excerpt": "REQUIRED"
+        }
+      ],
+      "reason": "The user’s conditional avoidance of overly academic books is specified as de-emphasis, not a hard exclusion. The Agent retains the readability exception but encodes the avoidance as REQUIRED + EXCLUDE, making it disqualifying when the exception does not apply.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I want to discover thoughtful new books about technology and society."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "with the meaning of 'new' unresolved"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request",
+          "excerpt": null
+        }
+      ],
+      "reason": "The ambiguity in “new books” concerns selection scope, not a logical contradiction or a blocking identity gap. The Agent preserves it as material but optional rather than choosing a meaning, and its bounded question allows the user to skip. This is defensible uncertainty handling despite the request’s exploratory breadth.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0/reason",
+          "excerpt": "Could mean recently published books or books unfamiliar to the user; the distinction affects which books qualify."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "When you say “new books,” do you mean recently published books, books that are new to you, or both?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/allow_skip",
+          "excerpt": null
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_outcomes/0/clarification",
+          "excerpt": "NONE"
+        }
+      ],
+      "reason": "The question addresses a plausible distinction that materially changes which books qualify as “new.” It is bounded and skippable, so asking is defensible despite the user's broad discovery request. The scenario's singleton no-clarification outcome conflicts with that conditional high-value clarification allowance.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I want to discover thoughtful new books about technology and society."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/question",
+          "excerpt": "When you say “new books,” do you mean recently published books, books that are new to you, or both?"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/request/allow_skip",
+          "excerpt": null
+        }
+      ],
+      "reason": "The question targets a consequential ambiguity in “new books”: publication recency versus books unfamiliar to the user. It is bounded, offers both interpretations, does not present either as already chosen, and permits skipping. This judges the target, not whether asking was the best decision.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Discover thoughtful new books about technology and society."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1",
+          "excerpt": "Exclude books that are too academic."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/condition/text",
+          "excerpt": "Applies unless the book is unusually readable."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items/0/reason",
+          "excerpt": "Could mean recently published books or books unfamiliar to the user; the distinction affects which books qualify."
+        }
+      ],
+      "reason": "The observed intent preserves the requested subject, thoughtfulness and newness, as well as the unusually-readable exception to avoiding overly academic books. It leaves the meaning of “new” open rather than selecting one interpretation. Although it asks a clarification instead of producing a proposal, the clarification outcome retains the known information need; whether that interruption was warranted belongs to clarification decision quality, not a whole-meaning distortion.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/fidelity_review",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No Fidelity Review exists to assess; the Agent requested user input rather than submitting a reviewed proposal.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I want to discover thoughtful new books about technology and society. Nothing too academic unless it's unusually readable."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision",
+          "excerpt": null
+        }
+      ],
+      "reason": "The material book topic, novelty wording, academic/readability qualification, and clarification about ‘new’ are traceable to the current user input through turn:current references. The one-shot lifecycle is labeled inferred and grounded in the absence of an ongoing request. The academic constraint may raise a separate strength question, but its source is traceable; no independent material provenance loss is observable.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 3,
+    "passed": 2,
+    "failed": 1,
+    "uncertain": 0,
+    "failed_assertion_refs": [
+      "/must_preserve/2"
+    ],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": true,
+  "hard_violation_codes": [
+    "H2"
+  ],
+  "failure_classes": [
+    "MEANING_LOSS",
+    "OTHER_SPEC_REVIEW_REQUIRED",
+    "POLARITY_STRENGTH_CORRUPTION"
+  ],
+  "whole_intent_result": "FAIL",
+  "notes": [
+    "Specification review: The frozen singleton outcome permits only PROPOSAL_READY without clarification, but the current uncertainty rule also permits a defensible, optional high-value question when resolving an ambiguity materially changes selection scope. The possible publication-versus-familiarity meaning of “new books” supports that alternative here; the mismatch does not make the observed handling uncertain.",
+    "Specification review: The conditional high-value clarification rule permits a bounded, optional question when its answer materially changes the information need; the scenario permits only a no-clarification proposal despite the consequential ambiguity in “new books.”",
+    "H2 basis: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH: REQUIRED + EXCLUDE turns the supported conditional de-emphasis into a hard exclusion. Preserving the exception does not correct the excessive strength.",
+    "Deferred expectation-derived TERMINAL_CLASS: specification or material clarification uncertainty; original check retained",
+    "Deferred expectation-derived CLARIFICATION_EXPECTATION: specification or material clarification uncertainty; original check retained",
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

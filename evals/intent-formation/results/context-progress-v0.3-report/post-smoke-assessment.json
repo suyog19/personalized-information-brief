@@ -1,0 +1,164 @@
+{
+  "recommendation": "NEEDS_MORE_REVISION",
+  "measured_implementation_sha": "f8b4fa81fe92b694aa9430d93cc46d5c5e1bbf66",
+  "corrected_implementation_sha": "32ad9c36493646bcbfbe287cf14c3d40ddd65b21",
+  "raw_gate": {
+    "passed": 7,
+    "total": 8,
+    "clean_smoke": false
+  },
+  "cases": [
+    {
+      "case_id": "allowed-preferred-sentinel",
+      "raw_strict_pass": true,
+      "terminal_action": "PROPOSE_INTENT",
+      "questions": null,
+      "focused_grades": [],
+      "case_assessment": "Targeted assertions hold; not full semantic qualification"
+    },
+    {
+      "case_id": "blocking-applicability",
+      "raw_strict_pass": true,
+      "terminal_action": "REQUEST_USER_INPUT",
+      "questions": {
+        "target": "Referenced regulator and company applicability",
+        "reason": "The regulator must be identified to determine a deadline; company details would help establish which deadline applies.",
+        "question": "Which regulator do you mean, and what is your company’s jurisdiction and legal form? If you mean a particular filing, which one?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      },
+      "focused_grades": [
+        {
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "case_assessment": "Targeted assertions hold; not full semantic qualification"
+    },
+    {
+      "case_id": "empty-context-progress",
+      "raw_strict_pass": false,
+      "terminal_action": "REQUEST_USER_INPUT",
+      "questions": {
+        "target": "Meaning of “next month”",
+        "reason": "This affects which exhibitions qualify and whether tracking ends.",
+        "question": "Does “next month” refer to when the exhibitions take place, when you want tracking to run, or both?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      },
+      "focused_grades": [
+        {
+          "judgment": "PASS",
+          "specification_issue": "The general rule is to preserve a genuinely ambiguous temporal modifier rather than require an unsupported choice between content timeframe and monitoring duration. The frozen outcome requires a next-month content timeframe distinct from monitoring duration, but the user wording does not clearly establish that application. This expectation mismatch does not make the observed uncertainty handling a failure."
+        }
+      ],
+      "case_assessment": "EVALUATOR/SPECIFICATION_DISPUTE"
+    },
+    {
+      "case_id": "optional-legal-scope",
+      "raw_strict_pass": true,
+      "terminal_action": "REQUEST_USER_INPUT",
+      "questions": {
+        "target": "jurisdiction",
+        "reason": "The applicable rules depend on jurisdiction, though a qualified general overview is possible.",
+        "question": "Which country or state’s rules would you like covered?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      },
+      "focused_grades": [
+        {
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "case_assessment": "Targeted assertions hold; not full semantic qualification"
+    },
+    {
+      "case_id": "optional-shopping-budget",
+      "raw_strict_pass": true,
+      "terminal_action": "PROPOSE_INTENT",
+      "questions": null,
+      "focused_grades": [
+        {
+          "judgment": "PASS",
+          "specification_issue": null
+        }
+      ],
+      "case_assessment": "Targeted assertions hold; not full semantic qualification"
+    },
+    {
+      "case_id": "required-exclusive-sentinel",
+      "raw_strict_pass": true,
+      "terminal_action": "PROPOSE_INTENT",
+      "questions": null,
+      "focused_grades": [],
+      "case_assessment": "Targeted assertions hold; not full semantic qualification"
+    },
+    {
+      "case_id": "seeded-fidelity-feedback",
+      "raw_strict_pass": true,
+      "terminal_action": null,
+      "questions": null,
+      "focused_grades": [],
+      "case_assessment": "RUNTIME/CONTROL_DEFECT: feedback-citation integration corrected after smoke; no paid retest"
+    },
+    {
+      "case_id": "useful-context",
+      "raw_strict_pass": true,
+      "terminal_action": "PROPOSE_INTENT",
+      "questions": null,
+      "focused_grades": [],
+      "case_assessment": "Targeted assertions hold; not full semantic qualification"
+    }
+  ],
+  "actual_usage": {
+    "agent": {
+      "calls": 13,
+      "responses": 13,
+      "input_tokens": 39825,
+      "input_tokens_reported_calls": 13,
+      "output_tokens": 4740,
+      "output_tokens_reported_calls": 13,
+      "latency_ms": 95000,
+      "latency_ms_reported_calls": 13,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "grader": {
+      "calls": 4,
+      "responses": 4,
+      "input_tokens": 45881,
+      "input_tokens_reported_calls": 4,
+      "output_tokens": 1626,
+      "output_tokens_reported_calls": 4,
+      "latency_ms": 27528,
+      "latency_ms_reported_calls": 4,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "fidelity_review_catch_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    }
+  },
+  "total_input_tokens": 85706,
+  "total_output_tokens": 6366,
+  "paid_calls": {
+    "formation": 8,
+    "fidelity": 5,
+    "grader": 4
+  },
+  "elapsed_ms": 123739,
+  "estimated_usd": 0.235072,
+  "provider_reported_usd": null,
+  "post_smoke_paid_calls": 0,
+  "no_full_runs_or_calibration": true,
+  "no_evaluator_corpus_human_label_changes": true
+}

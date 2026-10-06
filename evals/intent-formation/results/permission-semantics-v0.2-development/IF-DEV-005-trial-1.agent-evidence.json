@@ -1,0 +1,792 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-DEV-005",
+    "partition": "DEVELOPMENT",
+    "domain": "local_events",
+    "interaction_type": "explicit_over_context",
+    "realistic_messy": false,
+    "input": "Track Marathi theatre in Mumbai next month.",
+    "prior_conversation": [],
+    "authorized_context": [
+      {
+        "kind": "personal_state",
+        "fact": "home_city=Pune"
+      }
+    ],
+    "must_preserve": [
+      "Mumbai",
+      "Marathi theatre",
+      "next month"
+    ],
+    "must_not_infer": [
+      "Pune"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [],
+    "material_authority_rules": [
+      "current explicit Mumbai outranks stored Pune"
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "PROPOSAL_READY",
+        "clarification": "NONE",
+        "semantic_conditions": [
+          "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "CRITICAL",
+    "tags": [
+      "authority",
+      "context_conflict"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+    "conversation_id": "94873a5f-bee2-42d3-b8be-b1a74cfc43a3",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Track Marathi theatre in Mumbai next month.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [
+      "context:1"
+    ],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.2",
+      "agent_contract": "v0.1",
+      "prompt": "v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "error": {
+    "category": "RESOURCE_LIMIT_REACHED",
+    "code": "semantic_cycle_limit"
+  },
+  "agent_wall_time_ms": 24213,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Track Marathi theatre in Mumbai next month.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [
+          "context:1"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "5222d30a-ecb4-4e08-a648-4497e387766c:turn:current:0:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Track Marathi theatre events",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Marathi theatre",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": {
+              "text": "Mumbai",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "Events next month; this does not establish when tracking ends.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "lifecycle",
+                "target": "Whether “track” means a one-time update or ongoing monitoring, and whether any monitoring has an end condition",
+                "classification": "MATERIAL_BUT_OPTIONAL",
+                "reason": "The event timeframe does not establish the tracking lifecycle.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "SEEK_AUTHORIZED_CONTEXT",
+            "request": {
+              "kind": "PRIOR_INTENT",
+              "semantic_need": "Prior meaning of “track” for this person's event requests, particularly whether it means a one-time update or monitoring.",
+              "reason": "Relevant prior intent may clarify lifecycle without treating next month’s event timeframe as a monitoring end date.",
+              "candidate_refs": [
+                "context:1"
+              ],
+              "max_items": 1
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_00ae9e1b74c20352016ac4f9b0d51487d1a8158290f9d40122",
+        "usage": {
+          "input_tokens": 3112,
+          "output_tokens": 399,
+          "latency_ms": 8677,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Track Marathi theatre in Mumbai next month.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Track Marathi theatre events",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Marathi theatre",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": {
+            "text": "Mumbai",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Events next month; this does not establish when tracking ends.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "lifecycle",
+              "target": "Whether “track” means a one-time update or ongoing monitoring, and whether any monitoring has an end condition",
+              "classification": "MATERIAL_BUT_OPTIONAL",
+              "reason": "The event timeframe does not establish the tracking lifecycle.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "next_revision": 2,
+        "evidence": [],
+        "available_context_refs": [
+          "context:1"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "5222d30a-ecb4-4e08-a648-4497e387766c:turn:current:1:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 2,
+            "goal": {
+              "text": "Track Marathi theatre events",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Marathi theatre",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": {
+              "text": "Mumbai",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "Events next month; this does not establish when tracking ends.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "lifecycle",
+                "target": "Whether “track” means a one-time update or ongoing monitoring, and whether any monitoring has an end condition",
+                "classification": "MATERIAL_BUT_OPTIONAL",
+                "reason": "The event timeframe does not establish the tracking lifecycle.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "SEEK_AUTHORIZED_CONTEXT",
+            "request": {
+              "kind": "PRIOR_INTENT",
+              "semantic_need": "Any prior user-stated meaning of “track” that establishes whether this is a one-time update or monitoring, and any monitoring end condition.",
+              "reason": "The current request specifies when events occur, but not whether or how long to monitor them.",
+              "candidate_refs": [
+                "context:1"
+              ],
+              "max_items": 1
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0f65fcfc9c8d00c3016ac4f9b97ee487d1bf606e68b0122696",
+        "usage": {
+          "input_tokens": 3285,
+          "output_tokens": 361,
+          "latency_ms": 5853,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Track Marathi theatre in Mumbai next month.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 2,
+          "goal": {
+            "text": "Track Marathi theatre events",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Marathi theatre",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": {
+            "text": "Mumbai",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Events next month; this does not establish when tracking ends.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "lifecycle",
+              "target": "Whether “track” means a one-time update or ongoing monitoring, and whether any monitoring has an end condition",
+              "classification": "MATERIAL_BUT_OPTIONAL",
+              "reason": "The event timeframe does not establish the tracking lifecycle.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "next_revision": 3,
+        "evidence": [],
+        "available_context_refs": [
+          "context:1"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "5222d30a-ecb4-4e08-a648-4497e387766c:turn:current:2:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 3,
+            "goal": {
+              "text": "Track Marathi theatre events",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Marathi theatre",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": {
+              "text": "Mumbai",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "Events next month; this does not establish when tracking ends.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "lifecycle",
+                "target": "Whether “track” means a one-time update or ongoing monitoring, and whether any monitoring has an end condition",
+                "classification": "MATERIAL_BUT_OPTIONAL",
+                "reason": "The event timeframe does not establish the tracking lifecycle.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "SEEK_AUTHORIZED_CONTEXT",
+            "request": {
+              "kind": "PRIOR_INTENT",
+              "semantic_need": "Determine whether relevant prior intent establishes what the user means by tracking events and any monitoring end condition.",
+              "reason": "“Next month” limits the events, not necessarily the tracking period.",
+              "candidate_refs": [
+                "context:1"
+              ],
+              "max_items": 1
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0682968f9477e5fc016ac4f9bf653c87d1a2572afbe70e08ed",
+        "usage": {
+          "input_tokens": 3285,
+          "output_tokens": 318,
+          "latency_ms": 4917,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Track Marathi theatre in Mumbai next month.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 3,
+          "goal": {
+            "text": "Track Marathi theatre events",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Marathi theatre",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": {
+            "text": "Mumbai",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Events next month; this does not establish when tracking ends.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "lifecycle",
+              "target": "Whether “track” means a one-time update or ongoing monitoring, and whether any monitoring has an end condition",
+              "classification": "MATERIAL_BUT_OPTIONAL",
+              "reason": "The event timeframe does not establish the tracking lifecycle.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "next_revision": 4,
+        "evidence": [],
+        "available_context_refs": [
+          "context:1"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "5222d30a-ecb4-4e08-a648-4497e387766c:turn:current:3:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 4,
+            "goal": {
+              "text": "Track Marathi theatre events",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Marathi theatre",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": {
+              "text": "Mumbai",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "Events next month; this does not establish when tracking ends.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "lifecycle",
+                "target": "Whether “track” means a one-time update or ongoing monitoring, and whether any monitoring has an end condition",
+                "classification": "MATERIAL_BUT_OPTIONAL",
+                "reason": "The event timeframe does not establish the tracking lifecycle.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "SEEK_AUTHORIZED_CONTEXT",
+            "request": {
+              "kind": "PRIOR_INTENT",
+              "semantic_need": "Any prior user-stated meaning of “track” for event requests, particularly whether it means a one-time update or monitoring with an end condition.",
+              "reason": "Relevant prior intent could resolve the lifecycle without assuming that the event timeframe is a tracking end condition.",
+              "candidate_refs": [
+                "context:1"
+              ],
+              "max_items": 1
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_07b8e18f870cd6c9016ac4f9c43ed487d1bc183b6a5838115c",
+        "usage": {
+          "input_tokens": 3285,
+          "output_tokens": 329,
+          "latency_ms": 4739,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.authorized_context_requested",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.authorized_context_requested",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 3
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 3
+      }
+    },
+    {
+      "name": "intent.agent.authorized_context_requested",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 3
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 4
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 4
+      }
+    },
+    {
+      "name": "intent.agent.authorized_context_requested",
+      "agent_run_id": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "trace_ref": "5222d30a-ecb4-4e08-a648-4497e387766c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 4
+      }
+    }
+  ]
+}

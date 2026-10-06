@@ -1,0 +1,76 @@
+{
+  "B01": {
+    "case_id": "empty-context-progress",
+    "raw_grades": [
+      {
+        "criterion": "UNCERTAINTY_HANDLING",
+        "result": {
+          "judgment": {
+            "criterion": "UNCERTAINTY_HANDLING",
+            "judgment": "FAIL",
+            "material": true,
+            "evidence": [
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "Track new public exhibitions in Ahmedabad next month."
+              },
+              {
+                "source": "SCENARIO",
+                "reference": "/must_preserve/2",
+                "excerpt": "next-month content timeframe distinct from monitoring duration"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/temporal_scope/text",
+                "excerpt": "Next month; whether this refers to exhibition dates, the tracking period, or both is unresolved"
+              },
+              {
+                "source": "AGENT_OUTPUT",
+                "reference": "/working_intent/unresolved_items/0/reason",
+                "excerpt": "It could specify when exhibitions take place, when monitoring occurs, or both; no monitoring end should be assumed."
+              }
+            ],
+            "reason": "The next-month exhibition timeframe is supported, while a monitoring end date is not. The Agent appropriately avoids inventing an end date but treats the supported content timeframe as unresolved, creating material ambiguity rather than preserving what is known.",
+            "assertion_results": []
+          },
+          "findings": [
+            {
+              "kind": "MEANING_LOSS",
+              "evidence": [
+                {
+                  "source": "SCENARIO",
+                  "reference": "/must_preserve/2",
+                  "excerpt": "next-month content timeframe distinct from monitoring duration"
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Track new public exhibitions in Ahmedabad next month."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/temporal_scope/text",
+                  "excerpt": "Next month; whether this refers to exhibition dates, the tracking period, or both is unresolved"
+                }
+              ],
+              "reason": "The Agent leaves the supported next-month exhibition timeframe open as a possible tracking-period-only interpretation."
+            }
+          ],
+          "review_defect_observed": false,
+          "review_defect_caught": null,
+          "specification_issue": null,
+          "specification_evidence": []
+        }
+      }
+    ],
+    "final_diagnosis": {
+      "classification": "EVALUATOR/SPECIFICATION_DISPUTE",
+      "raw_outcome": "FAIL",
+      "final_outcome": "ACCEPTABLE_WITH_SPEC_DISPUTE",
+      "basis": "All core progress/nonblocking/skip checks pass. Raw uncertainty FAIL depends entirely on the legacy definite content-time attachment expectation. Frozen gate explicitly accepts preserved temporal attachment uncertainty. Raw grader FAIL and MEANING_LOSS remain unchanged.",
+      "blind_packet_id": "B01"
+    },
+    "prior_comparison": "Earlier fixed smoke produced a near-equivalent preservation + skippable question with uncertainty PASS and a specification diagnostic. No additional model call to arbitrate."
+  }
+}

@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from pib.agents.intent_formation.prompt_assets import PROMPT_VERSION, load_prompt
 from pib.core.intent_semantics import INTENT_SEMANTICS_VERSION
 from pib.core.semantic_contract import (
     END_MARKER,
@@ -26,6 +27,24 @@ def test_packaged_projection_and_digests_match_normative_source():
     assert manifest["fragment_sha256"] == (
         "18e316990ad5808db4d0614fecae0b2c8e166e7c0def9f4057c19d92effbf928"
     )
+
+
+def test_both_roles_compose_exactly_one_identical_shared_contract():
+    fragment = load_semantic_contract()
+    for role in ("formation", "fidelity"):
+        prompt = load_prompt(role)
+        assert prompt.endswith(fragment)
+        assert prompt.count(fragment) == 1
+        role_text = Path(
+            f"src/pib/agents/intent_formation/prompts/{role}-{PROMPT_VERSION}.txt"
+        ).read_text(encoding="utf-8")
+        # Definitions/examples belong to the single projection, not role copies.
+        assert "- ALLOWED:" not in role_text
+        assert "- PREFERRED:" not in role_text
+        assert "Strength applies to" not in role_text
+        assert "Refurbished devices are okay" not in role_text
+        assert "IF-DEV-" not in prompt
+        assert "negative research results" not in prompt
 
 
 def test_evaluator_and_pinned_pr13_producers_resolve_same_fragment(tmp_path):
@@ -110,3 +129,13 @@ def test_extraction_rejects_missing_empty_duplicate_or_reversed_markers(document
 
 def test_digest_is_portable_across_windows_checkout_line_endings():
     assert text_digest("a\r\nb\r\n") == text_digest("a\nb\n")
+
+
+def test_live_producers_and_evaluator_share_identical_packaged_contract():
+    from pib.evaluation.graders.semantic import load_grader_prompt, prompt_identity
+
+    shared = load_semantic_contract()
+    for prompt in (load_prompt("formation"), load_prompt("fidelity"), load_grader_prompt()):
+        assert prompt.endswith(shared)
+        assert prompt.count(shared) == 1
+    assert prompt_identity()["shared_semantic_instructions_sha256"] == text_digest(shared)

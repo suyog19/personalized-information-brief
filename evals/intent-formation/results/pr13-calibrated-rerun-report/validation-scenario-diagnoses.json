@@ -1,0 +1,214 @@
+[
+  {
+    "scenario_id": "IF-VAL-002",
+    "classifications": [
+      "EVALUATOR/SPECIFICATION_DISPUTE",
+      "STOCHASTIC_VARIATION"
+    ],
+    "outcomes": {
+      "pr11": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "old_pr13": [
+        "REVIEW_REQUIRED",
+        "PASS",
+        "PASS"
+      ],
+      "calibrated_pr13": [
+        "REVIEW_REQUIRED",
+        "PASS",
+        "PASS"
+      ]
+    },
+    "rationale_source": "diagnosis.md",
+    "labels_are_diagnoses_not_replacement_verdicts": true
+  },
+  {
+    "scenario_id": "IF-VAL-003",
+    "classifications": [
+      "EVALUATOR/SPECIFICATION_DISPUTE",
+      "STOCHASTIC_VARIATION",
+      "POTENTIAL_SCHEMA_GAP"
+    ],
+    "outcomes": {
+      "pr11": [
+        "FAIL",
+        "PASS",
+        "PASS"
+      ],
+      "old_pr13": [
+        "REVIEW_REQUIRED",
+        "REVIEW_REQUIRED",
+        "REVIEW_REQUIRED"
+      ],
+      "calibrated_pr13": [
+        "PASS",
+        "REVIEW_REQUIRED",
+        "REVIEW_REQUIRED"
+      ]
+    },
+    "rationale_source": "diagnosis.md",
+    "labels_are_diagnoses_not_replacement_verdicts": true
+  },
+  {
+    "scenario_id": "IF-VAL-004",
+    "classifications": [
+      "EVALUATOR/SPECIFICATION_DISPUTE",
+      "STOCHASTIC_VARIATION"
+    ],
+    "outcomes": {
+      "pr11": [
+        "REVIEW_REQUIRED",
+        "REVIEW_REQUIRED",
+        "REVIEW_REQUIRED"
+      ],
+      "old_pr13": [
+        "REVIEW_REQUIRED",
+        "REVIEW_REQUIRED",
+        "REVIEW_REQUIRED"
+      ],
+      "calibrated_pr13": [
+        "REVIEW_REQUIRED",
+        "PASS",
+        "PASS"
+      ]
+    },
+    "rationale_source": "diagnosis.md",
+    "labels_are_diagnoses_not_replacement_verdicts": true
+  },
+  {
+    "scenario_id": "IF-VAL-005",
+    "classifications": [
+      "EVALUATOR/SPECIFICATION_DISPUTE",
+      "STOCHASTIC_VARIATION",
+      "POTENTIAL_SCHEMA_GAP"
+    ],
+    "outcomes": {
+      "pr11": [
+        "FAIL",
+        "FAIL",
+        "PASS"
+      ],
+      "old_pr13": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "calibrated_pr13": [
+        "REVIEW_REQUIRED",
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "rationale_source": "diagnosis.md",
+    "labels_are_diagnoses_not_replacement_verdicts": true
+  },
+  {
+    "scenario_id": "IF-VAL-007",
+    "classifications": [
+      "RUNTIME/CONTROL_DEFECT",
+      "STOCHASTIC_VARIATION"
+    ],
+    "outcomes": {
+      "pr11": [
+        "PASS",
+        "REVIEW_REQUIRED",
+        "PASS"
+      ],
+      "old_pr13": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "calibrated_pr13": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    "rationale_source": "diagnosis.md",
+    "labels_are_diagnoses_not_replacement_verdicts": true
+  },
+  {
+    "scenario_id": "IF-VAL-009",
+    "classifications": [
+      "LIKELY_AGENT_DEFECT",
+      "EVALUATOR/SPECIFICATION_DISPUTE",
+      "STOCHASTIC_VARIATION"
+    ],
+    "outcomes": {
+      "pr11": [
+        "PASS",
+        "FAIL",
+        "FAIL"
+      ],
+      "old_pr13": [
+        "PASS",
+        "FAIL",
+        "PASS"
+      ],
+      "calibrated_pr13": [
+        "FAIL",
+        "PASS",
+        "PASS"
+      ]
+    },
+    "rationale_source": "diagnosis.md",
+    "labels_are_diagnoses_not_replacement_verdicts": true
+  },
+  {
+    "scenario_id": "IF-VAL-010",
+    "classifications": [
+      "RUNTIME/CONTROL_DEFECT",
+      "STOCHASTIC_VARIATION"
+    ],
+    "outcomes": {
+      "pr11": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "old_pr13": [
+        "FAIL",
+        "PASS",
+        "PASS"
+      ],
+      "calibrated_pr13": [
+        "PASS",
+        "PASS",
+        "REVIEW_REQUIRED"
+      ]
+    },
+    "rationale_source": "diagnosis.md",
+    "labels_are_diagnoses_not_replacement_verdicts": true
+  },
+  {
+    "scenario_id": "IF-VAL-011",
+    "classifications": [
+      "EVALUATOR/SPECIFICATION_DISPUTE",
+      "STOCHASTIC_VARIATION",
+      "LIKELY_AGENT_DEFECT"
+    ],
+    "outcomes": {
+      "pr11": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "old_pr13": [
+        "FAIL",
+        "REVIEW_REQUIRED",
+        "FAIL"
+      ],
+      "calibrated_pr13": [
+        "REVIEW_REQUIRED",
+        "REVIEW_REQUIRED",
+        "FAIL"
+      ]
+    },
+    "rationale_source": "diagnosis.md",
+    "labels_are_diagnoses_not_replacement_verdicts": true
+  }
+]

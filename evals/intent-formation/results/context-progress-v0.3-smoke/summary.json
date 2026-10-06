@@ -1,0 +1,217 @@
+{
+  "implementation_sha": "f8b4fa81fe92b694aa9430d93cc46d5c5e1bbf66",
+  "kind": "TARGETED_SMOKE_NOT_FULL_EVALUATION",
+  "records": 8,
+  "passed": 7,
+  "questions": 3,
+  "obvious_clarification_explosion_guard": "At most 3 questions in 7 end-to-end cases; not a broad volume estimate",
+  "clean_smoke": false,
+  "recommendation": "NEEDS_MORE_REVISION",
+  "budget_blocked": null,
+  "usage": {
+    "agent": {
+      "calls": 13,
+      "responses": 13,
+      "input_tokens": 39825,
+      "input_tokens_reported_calls": 13,
+      "output_tokens": 4740,
+      "output_tokens_reported_calls": 13,
+      "latency_ms": 95000,
+      "latency_ms_reported_calls": 13,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "grader": {
+      "calls": 4,
+      "responses": 4,
+      "input_tokens": 45881,
+      "input_tokens_reported_calls": 4,
+      "output_tokens": 1626,
+      "output_tokens_reported_calls": 4,
+      "latency_ms": 27528,
+      "latency_ms_reported_calls": 4,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "fidelity_review_catch_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "rate": null
+    }
+  },
+  "budget_ledger": [
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "estimated_input_tokens": 7122,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.017578,
+      "reported_input_tokens": 3589,
+      "reported_output_tokens": 1040,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 19172,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.030462,
+      "reported_input_tokens": 11436,
+      "reported_output_tokens": 759,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "estimated_input_tokens": 7005,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.012414,
+      "reported_input_tokens": 3507,
+      "reported_output_tokens": 540,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "estimated_input_tokens": 7537,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.010928,
+      "reported_input_tokens": 3899,
+      "reported_output_tokens": 313,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "estimated_input_tokens": 4844,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.00579,
+      "reported_input_tokens": 2390,
+      "reported_output_tokens": 101,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "estimated_input_tokens": 7005,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.011266,
+      "reported_input_tokens": 3503,
+      "reported_output_tokens": 426,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 18973,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.025416,
+      "reported_input_tokens": 11238,
+      "reported_output_tokens": 294,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "estimated_input_tokens": 7012,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.010122,
+      "reported_input_tokens": 3511,
+      "reported_output_tokens": 310,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "estimated_input_tokens": 4587,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.00535,
+      "reported_input_tokens": 2195,
+      "reported_output_tokens": 96,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 19578,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.026054,
+      "reported_input_tokens": 11762,
+      "reported_output_tokens": 253,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "estimated_input_tokens": 7007,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.01643,
+      "reported_input_tokens": 3505,
+      "reported_output_tokens": 942,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "grader",
+      "prompt_version": "grader-v0.3.2",
+      "estimated_input_tokens": 19313,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.02609,
+      "reported_input_tokens": 11445,
+      "reported_output_tokens": 320,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "estimated_input_tokens": 7012,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.01005,
+      "reported_input_tokens": 3510,
+      "reported_output_tokens": 303,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "estimated_input_tokens": 4626,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.005184,
+      "reported_input_tokens": 2232,
+      "reported_output_tokens": 72,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "formation-v0.3",
+      "estimated_input_tokens": 7014,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.009756,
+      "reported_input_tokens": 3508,
+      "reported_output_tokens": 274,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "estimated_input_tokens": 4626,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.005042,
+      "reported_input_tokens": 2226,
+      "reported_output_tokens": 59,
+      "provider_reported_usd": null
+    },
+    {
+      "role": "agent",
+      "prompt_version": "fidelity-v0.3",
+      "estimated_input_tokens": 4656,
+      "max_output_tokens": 4096,
+      "accounted_estimated_usd": 0.00714,
+      "reported_input_tokens": 2250,
+      "reported_output_tokens": 264,
+      "provider_reported_usd": null
+    }
+  ],
+  "estimated_usd": 0.235072,
+  "provider_reported_usd": null,
+  "wall_time_ms": 123739
+}

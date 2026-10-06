@@ -1,0 +1,32 @@
+{
+  "agent_unchanged": {
+    "reference": "f6a89a426245f60820025e6d8e38bc9040bd7830",
+    "paths": [
+      "src/pib/agents",
+      "src/pib/core",
+      "scripts/run_permission_smoke.py"
+    ],
+    "diff": "empty"
+  },
+  "evaluator_unchanged": {
+    "reference": "origin/main",
+    "paths": [
+      "src/pib/evaluation"
+    ],
+    "diff": "empty"
+  },
+  "corpus_unchanged": {
+    "reference": "origin/main",
+    "paths": [
+      "evals/intent-formation/corpus-v0.2"
+    ],
+    "diff": "empty"
+  },
+  "historical_labels_unchanged": {
+    "reference": "origin/main",
+    "paths": [
+      "evals/intent-formation/results/calibration-human-adjudication-v0.3.3"
+    ],
+    "diff": "empty"
+  }
+}

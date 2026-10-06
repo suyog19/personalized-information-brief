@@ -1,0 +1,30 @@
+{
+  "recommendation": "REVISE_PR13",
+  "agent_semantics_unchanged": true,
+  "measured_implementation_head": "d045c2d2675a99763aa3633cf8d27aa7625a76c2",
+  "actual_provider_models": [
+    "gpt-6-sol"
+  ],
+  "development_records": 35,
+  "validation_records": 36,
+  "smoke_records": 14,
+  "calibration_calls": 0,
+  "luna_calls": 0,
+  "holdout_calls": 0,
+  "full_run_repeats": 0,
+  "validation_partial_judgments_inspected": false,
+  "new_human_labels": 0,
+  "blind_packet_records": 4,
+  "merge_performed": false,
+  "post_run_integration_test_note": "Restore main exact fixed-fragment digest assertion in merged integrity test; no Agent/evaluator semantic changes",
+  "final_local_checks": {
+    "tests": 260,
+    "ruff_lint": "PASS",
+    "ruff_format": "PASS",
+    "mypy": "PASS",
+    "sdist_wheel": "PASS",
+    "evidence_sha256": "PASS",
+    "blind_separation": "PASS",
+    "record_counts_and_unchanged_semantics": "PASS"
+  }
+}

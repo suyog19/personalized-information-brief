@@ -1,0 +1,32 @@
+{
+  "implementation_sha": "db5831ba87bbc08348545c75372db5b0001312a5",
+  "semantic_contract": {
+    "intent_semantics_version": "v0.1",
+    "source_path": "docs/contracts/canonical-intent-semantics-v0.1.md",
+    "source_sha256": "eececc08127b4449fd5c9ed6525697819f240215b90b1ed5afb05b9f829bf211",
+    "fragment_sha256": "18e316990ad5808db4d0614fecae0b2c8e166e7c0def9f4057c19d92effbf928"
+  },
+  "composed_prompt_sha256": {
+    "formation": "0bac3b34fca3562c7c0ceffb5a1ec6ad71c58b4b89d6c9cdd1d813529c8661f9",
+    "fidelity": "e309cf7ab728397c7a9a41501606f1029c6861f18e39b9cc689b4bd14d738cb9"
+  },
+  "planned_model": "gpt-6-sol",
+  "grader_concurrency": 10,
+  "development": {
+    "scenarios": 35,
+    "trials": 1,
+    "typical_agent_calls": 70,
+    "agent_ceiling": 280,
+    "grader_calls": 350
+  },
+  "validation": {
+    "scenarios": 12,
+    "trials": 3,
+    "typical_agent_calls": 72,
+    "agent_ceiling": 288,
+    "grader_calls": 360
+  },
+  "no_duplicate_full_runs": true,
+  "holdout_inspected": false,
+  "provider_cost_policy": "report normalized provider cost only; unknown if absent"
+}

@@ -1,0 +1,15 @@
+{
+  "seeded_cases": 1,
+  "trials": 1,
+  "paid_formation_calls": 0,
+  "paid_fidelity_calls": 2,
+  "paid_grader_calls": 0,
+  "estimated_input_tokens": 24000,
+  "maximum_output_tokens": 8192,
+  "estimated_usd": 0.12992,
+  "hard_estimated_budget_usd": 0.25,
+  "pricing": "Archived same-day uncached Sol assumptions: $2/M input, $10/M output",
+  "optional_empty_case": "Not run: narrow evidence gap only; preserve budget headroom",
+  "scope": "Scripted Formation injects the existing seed and supported correction; two real Fidelity calls traverse the unmodified production Agent validator. Negative controls replay the same responses without paid calls.",
+  "implementation_sha": "8fa2eb02781ab2448525d215e7ff0aee0135f620"
+}
