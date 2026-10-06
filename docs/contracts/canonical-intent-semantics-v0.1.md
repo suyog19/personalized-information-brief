@@ -5,7 +5,8 @@
 **Semantic version:** `v0.1`
 
 **Governing documents:** [Core invariants](../architecture/core-invariants.md),
-[Intent Formation Agent contract](intent-formation-agent-v0.1.md)
+[Intent Formation Agent contract](intent-formation-agent-v0.1.md),
+[Canonical Intent Canonicalization Boundary v0.1](../architecture/canonical-intent-canonicalization-boundary-v0.1.md)
 
 ## 1. Boundary and obligations
 
