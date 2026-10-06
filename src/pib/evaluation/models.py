@@ -12,7 +12,7 @@ from pib.evaluation.corpus import Partition
 
 SCHEMA_PATH = Path("evals/intent-formation/evaluation-v0.1/evaluation-result.schema.json")
 RUBRIC_PATH = SCHEMA_PATH.with_name("rubric-v0.1.md")
-GUIDANCE_PATH = Path("evals/intent-formation/evaluation-v0.3/guidance-v0.3.md")
+GUIDANCE_PATH = Path("evals/intent-formation/evaluation-v0.3.1/guidance-v0.3.1.md")
 
 
 def rubric_text() -> str:
