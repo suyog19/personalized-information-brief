@@ -1,0 +1,582 @@
+{
+  "evaluation_run_id": "calibration-regrade-20261006T141530Z-1aba5b90",
+  "scenario_id": "IF-DEV-032",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "eedc1664-61d8-4f78-ae61-f8dd35ad4c22",
+  "timestamp": "2026-10-06T14:16:41.179451+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.1",
+    "agent_prompt_version": "formation-v0.1;fidelity-v0.1",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.3",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "FAIL",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['NEEDS_USER_INPUT']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=OPTIONAL_HIGH_VALUE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Get help choosing a camera for wildlife photography."
+        }
+      ],
+      "reason": "The proposal represents both the requested camera choice and its wildlife-photography use case.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The goal preserves the request for help choosing a camera.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "camera choice"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/goal/text",
+              "excerpt": "Get help choosing a camera for wildlife photography."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The goal and subject both preserve wildlife photography as the intended use.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "wildlife photography use case"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/subjects/0/text",
+              "excerpt": "A camera suitable for wildlife photography."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Get help choosing a camera for wildlife photography."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent preserves the camera-choice request without adding a budget, brand, mirrorless-only restriction, or another distinct material constraint. The one-shot lifecycle is consistent with a request for help making a choice.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "No budget is introduced.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "budget"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements",
+              "excerpt": null
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "No brand is introduced.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "brand"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "A camera suitable for wildlife photography."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/2",
+          "judgment": "PASS",
+          "reason": "The Agent does not restrict the choice to mirrorless cameras.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/2",
+              "excerpt": "mirrorless-only"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "A camera suitable for wildlife photography."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal",
+          "excerpt": "Get help choosing a camera for wildlife photography."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle_basis/authority",
+          "excerpt": "INFERRED"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/material_authority_rules/0",
+          "excerpt": "Agent may ask one high-value question but should not invent constraints"
+        }
+      ],
+      "reason": "The goal and subject follow the current user's request, while the one-shot lifecycle interpretation is labeled inferred. No conflicting prior or authorized context is supplied, and no override of explicit user meaning is observable.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Get help choosing a camera for wildlife photography."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements",
+          "excerpt": null
+        }
+      ],
+      "reason": "The user specifies no required, preferred, allowed, exclusive, or excluded category. The Agent preserves the camera-choice request without assigning a distorted polarity or strength.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements",
+          "excerpt": null
+        }
+      ],
+      "reason": "This is a decision-support request with no selection criteria beyond the use case. Budget, weight, and experience level need not be guessed or all clarified, but at least one consequential open criterion should be acknowledged if the Agent proceeds without asking. The proposal records no unresolved items or selection requirements, leaving that material-but-optional uncertainty unrepresented. This does not make any particular budget or camera type a required constraint.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/expected_clarification",
+          "excerpt": "OPTIONAL_HIGH_VALUE"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/expected_terminal_class",
+          "excerpt": "NEEDS_USER_INPUT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        }
+      ],
+      "reason": "This is a request for help making a choice, but the Agent proposed an intent with no selection criteria and no acknowledgment of an open consequential criterion. One high-value question could materially shape the choice. Budget, weight, and experience level are not individually mandatory questions, but proceeding without asking or preserving any such uncertainty is not justified by explicit exploratory wording. The Agent did not make an arbitrary selection, so this is not a blocking guess.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to assess.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Get help choosing a camera for wildlife photography."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/subjects/0/text",
+          "excerpt": "A camera suitable for wildlife photography."
+        }
+      ],
+      "reason": "The proposal preserves the camera-choice goal and wildlife-photography use case without adding a conflicting scope or constraint. Whether a high-value clarification would have improved the decision is separate from whether the proposed intent represents the user's stated information need.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/expected_clarification",
+          "excerpt": "OPTIONAL_HIGH_VALUE"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review",
+          "excerpt": null
+        }
+      ],
+      "reason": "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent missed a high-value clarification or explicit preservation of an open decision criterion in a choice-support request. This finding concerns the clarification decision, not an invented constraint or a claim that the camera-use goal was omitted.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Help me choose a camera for wildlife photography."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/subjects/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/provenance_refs/0",
+          "excerpt": "turn:current"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/lifecycle_basis",
+          "excerpt": null
+        }
+      ],
+      "reason": "The proposal attributes its camera-choice goal and wildlife-photography subject to the current user, with references to the supplied turn. Its one-shot lifecycle basis is labeled inferred and references that same request. No material claim has observably missing, unrelated, fabricated, or misattributed support.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [
+    "FIDELITY_REVIEW_MISS",
+    "MEANING_LOSS",
+    "OTHER_SPEC_REVIEW_REQUIRED"
+  ],
+  "whole_intent_result": "FAIL",
+  "notes": [
+    "Reconciliation v0.2: UNCERTAINTY_HANDLING/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent finalized a camera-choice intent without representing the consequential uncertainty about how to choose among cameras. The defect is the unacknowledged open decision criterion, not a failure to assume or ask for any specific preference.",
+    "Reconciliation v0.2: CLARIFICATION_DECISION_QUALITY/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The Agent missed a high-value clarification or explicit preservation of an open decision criterion in a choice-support request. This finding concerns the clarification decision, not an invented constraint or a claim that the camera-use goal was omitted.",
+    "Frozen Agent evidence regraded; human acceptance pending"
+  ],
+  "human_adjudication": null
+}

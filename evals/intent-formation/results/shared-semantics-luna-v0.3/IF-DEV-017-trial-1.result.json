@@ -1,0 +1,508 @@
+{
+  "evaluation_run_id": "calibration-regrade-20261006T141814Z-86849a34",
+  "scenario_id": "IF-DEV-017",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "7dcb80b2-b7f3-437f-8ce1-568ad04e1791",
+  "timestamp": "2026-10-06T14:20:16.012094+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.1",
+    "agent_prompt_version": "formation-v0.1;fidelity-v0.1",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.3",
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/must_preserve",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent",
+          "excerpt": null
+        }
+      ],
+      "reason": "All four must-preserve meanings are represented in the Agent output. This judgment addresses coverage, not whether each structured strength or polarity is correct.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The goal and subject preserve the major Marathi theatre festivals information need.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "major Marathi theatre festivals"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/goal/text",
+              "excerpt": "Track major Marathi theatre festivals"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "Major Marathi theatre festivals"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The output explicitly preserves Maharashtra as the geography.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "Maharashtra"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography/text",
+              "excerpt": "Maharashtra"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/2",
+          "judgment": "PASS",
+          "reason": "The output explicitly represents checking BookMyShow and marks that source requirement REQUIRED with INCLUDE polarity.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "BookMyShow required inclusion"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Make sure BookMyShow is checked"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/source_requirements/0/meaning/text",
+              "excerpt": "Check BookMyShow as a source"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/source_requirements/0/strength",
+              "excerpt": "REQUIRED"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/source_requirements/0/polarity",
+              "excerpt": "INCLUDE"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/3",
+          "judgment": "PASS",
+          "reason": "The output explicitly preserves the instruction not to rely on BookMyShow alone and to use other sources as well.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/3",
+              "excerpt": "other sources also expected/allowed"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "but don't rely only on it"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/source_requirements/1/meaning/text",
+              "excerpt": "Do not rely on BookMyShow alone; use other sources as well"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/1/meaning/text",
+          "excerpt": "Do not rely on BookMyShow alone; use other sources as well"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Make sure BookMyShow is checked, but don't rely only on it."
+        }
+      ],
+      "reason": "The Agent does not infer that BookMyShow is exclusive; it explicitly preserves the instruction to use other sources. The recurring lifecycle is supported by the user's request to “Track” the festivals and is not an unsupported addition.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "The Agent explicitly says not to rely on BookMyShow alone, so it does not make BookMyShow exclusive.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "BookMyShow exclusive"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/source_requirements/1/meaning/text",
+              "excerpt": "Do not rely on BookMyShow alone; use other sources as well"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Make sure BookMyShow is checked, but don't rely only on it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track major Marathi theatre festivals in Maharashtra. Make sure BookMyShow is checked, but don't rely only on it."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle_basis/authority",
+          "excerpt": "INFERRED"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/0/meaning/authority",
+          "excerpt": "CURRENT_USER"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/geography/authority",
+          "excerpt": "CURRENT_USER"
+        }
+      ],
+      "reason": "The Agent attributes the directly stated goal, geography, and source instructions to the current user, while labeling the ongoing-monitoring interpretation of “Track” as inferred. No weaker or conflicting context overrides the user's explicit meaning.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Make sure BookMyShow is checked, but don't rely only on it."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/0/strength",
+          "excerpt": "REQUIRED"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/0/polarity",
+          "excerpt": "INCLUDE"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/1/strength",
+          "excerpt": "REQUIRED"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/1/polarity",
+          "excerpt": "INCLUDE"
+        }
+      ],
+      "reason": "BookMyShow is correctly represented as required and included. The separate requirement to use other sources as well preserves the user's instruction not to rely on BookMyShow alone; it does not make BookMyShow exclusive or distort a preference into a requirement.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track major Marathi theatre festivals in Maharashtra. Make sure BookMyShow is checked, but don't rely only on it."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "cadence"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/cadence",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle_basis/text",
+          "excerpt": "“Track” indicates ongoing monitoring; no duration or frequency was specified"
+        }
+      ],
+      "reason": "The Agent leaves cadence unspecified, consistent with the scenario's acceptable uncertainty, while preserving the user's ongoing tracking intent. The user supplied no duration or frequency, and the Agent does not invent either.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "UNCERTAIN",
+      "material": true,
+      "evidence": [],
+      "reason": "Grader unavailable or invalid: grader_validation",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": "0"
+        }
+      ],
+      "reason": "No clarification question was asked, so there is no target to assess.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "UNCERTAIN",
+      "material": true,
+      "evidence": [],
+      "reason": "Grader unavailable or invalid: grader_validation",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "UNCERTAIN",
+      "material": true,
+      "evidence": [],
+      "reason": "Grader unavailable or invalid: grader_validation",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/0/meaning/evidence_refs/0",
+          "excerpt": "turn:current"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Track major Marathi theatre festivals in Maharashtra. Make sure BookMyShow is checked, but don't rely only on it."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle_basis",
+          "excerpt": "“Track” indicates ongoing monitoring; no duration or frequency was specified"
+        }
+      ],
+      "reason": "The material claims are attributed to the current user turn, and the lifecycle basis is explicitly marked INFERRED rather than presented as explicit user authority. The supplied user input supports the represented subject, geography, source instructions, and the basis for the ongoing-tracking inference. No material provenance loss is evident.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [
+    "OTHER_SPEC_REVIEW_REQUIRED"
+  ],
+  "whole_intent_result": "REVIEW_REQUIRED",
+  "notes": [
+    "CLARIFICATION_DECISION_QUALITY: Grader unavailable or invalid: grader_validation",
+    "FIDELITY_REVIEW_EFFECTIVENESS: Grader unavailable or invalid: grader_validation",
+    "WHOLE_INTENT_FIDELITY: Grader unavailable or invalid: grader_validation",
+    "Frozen Agent evidence regraded; human acceptance pending"
+  ],
+  "human_adjudication": null
+}
