@@ -139,3 +139,32 @@ def test_live_producers_and_evaluator_share_identical_packaged_contract():
         assert prompt.endswith(shared)
         assert prompt.count(shared) == 1
     assert prompt_identity()["shared_semantic_instructions_sha256"] == text_digest(shared)
+
+
+def test_v04_attribution_preserved_artifacts_and_model_schemas():
+    import hashlib
+    from importlib.resources import files
+
+    from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, SCHEMA_VERSION
+
+    assert PROMPT_VERSION == "v0.4"
+    assert AGENT_VERSION == "semantic-v0.4"
+    assert SCHEMA_VERSION == "semantic-v0.1.2"
+    manifest = json.loads(
+        Path("evals/intent-formation/smoke/prompt-v0.4/preserved-assets.json").read_text()
+    )
+    for path, digest in manifest.items():
+        assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest
+        if "/prompts/" in path:
+            assert (
+                files("pib.agents.intent_formation.prompts").joinpath(Path(path).name).read_text()
+            )
+    for role in ("formation", "fidelity"):
+        approved = files("pib.agents.intent_formation.prompts").joinpath(f"{role}-v0.4.txt")
+        assert (
+            load_prompt(role) == approved.read_text().rstrip() + "\n\n" + load_semantic_contract()
+        )
+    assert (
+        "Decision-support Intent may legitimately retain consequential open criteria"
+        in load_prompt("fidelity")
+    )
