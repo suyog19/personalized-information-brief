@@ -22,7 +22,7 @@ CancelRequest and RunSnapshot. The Runtime remains Intent-domain-neutral;
 
 ## Database and migrations
 
-Apply `migrations/0001_runtime.sql` and `0002_context.sql`, in order, using
+Apply `migrations/0001_runtime.sql` , `0002_context.sql` and `0003_runtime_constraints.sql`, in order, using
 `pib-runtime --migrate --migrations /path/to/migrations`. Migration files are
 deployment assets in this repository, not wheel package resources. The runner
 uses a PostgreSQL transaction advisory lock and an applied-version registry.
