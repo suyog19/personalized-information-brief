@@ -661,6 +661,8 @@ class PostgresRuntimeRepository:
                 previous.status != OperationStatus.STARTED
                 or previous.attempt_count != operation.attempt_count
                 or previous.request_fingerprint != operation.request_fingerprint
+                or previous.kind != operation.kind
+                or previous.request_snapshot != operation.request_snapshot
             ):
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_OPERATION")
             usage = record.snapshot.usage.model_dump()

@@ -148,6 +148,43 @@ def test_dapr_one_shot_reaches_postgres_canonical(worker):
     assert completed.usage.model_calls == 2
 
 
+def test_authenticated_http_to_real_workflow_canonical_completion(worker):
+    import httpx
+
+    from pib.bootstrap.runtime_server import RuntimeAPI
+    from pib.core.errors import ErrorCategory
+    from pib.runtime.policy import fail
+
+    worker()
+    app = application(DSN)
+    start = request()
+
+    class Session:
+        async def authenticate(self, token):
+            if token != "test-session-secret":
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "DENIED")
+            return start.principal
+
+    async def submit():
+        api = RuntimeAPI(app, Session())
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=api), base_url="http://test"
+        ) as client:
+            result = await client.post(
+                "/v0.1/runs",
+                headers={"Authorization": "Bearer test-session-secret"},
+                json=start.model_dump(mode="json", exclude={"principal"}),
+            )
+            assert result.status_code == 202
+            assert result.json()["agent_run_id"] == start.agent_run_id
+
+    run(submit())
+    completed = wait_status(app, start, RunStatus.COMPLETED)
+    assert completed.result_ref.startswith("intent:")
+    record = run(app.repository.get(start.principal, start.agent_run_id))
+    assert "test-session-secret" not in record.model_dump_json()
+
+
 def test_optional_skip_survives_durable_wait(worker):
     worker()
     app = application(DSN)

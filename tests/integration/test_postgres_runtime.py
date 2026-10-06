@@ -558,3 +558,55 @@ def test_running_cancel_orders_canonical_commit(database, principal, commit_firs
             assert await canonical.current(principal, "conversation:1") is None
 
     run(scenario())
+
+
+@pytest.mark.parametrize(
+    "limits,attribution,kind,code",
+    [
+        ({"max_total_tokens": 50}, {"token_reservation": 51}, OperationKind.MODEL, "TOKEN_LIMIT"),
+        ({"max_cost_usd": 0.01}, {"cost_reservation": 0.02}, OperationKind.MODEL, "COST_LIMIT"),
+        (
+            {"max_output_tokens": 5},
+            {"max_output_tokens": 6},
+            OperationKind.MODEL,
+            "OUTPUT_TOKEN_LIMIT",
+        ),
+        ({"max_tool_calls": 0}, {}, OperationKind.CONTEXT, "CAPABILITY_CALL_LIMIT"),
+    ],
+)
+def test_pre_call_budget_reservation_is_atomic(
+    database, principal, limits, attribution, kind, code
+):
+    async def scenario():
+        repository, start, snapshot = await admitted(database, principal, ResourceLimits(**limits))
+        record = await repository.get(principal, start.agent_run_id)
+        await repository.checkpoint(
+            AgentRunRecord.model_validate(
+                {
+                    **record.model_dump(),
+                    "snapshot": {
+                        **snapshot.model_dump(),
+                        "status": RunStatus.RUNNING,
+                        "revision": 1,
+                    },
+                }
+            ),
+            0,
+        )
+        operation = RuntimeOperationRecord(
+            agent_run_id=start.agent_run_id,
+            operation_ref="budget:1",
+            kind=kind,
+            request_fingerprint="digest",
+            status=OperationStatus.STARTED,
+            attribution=attribution,
+        )
+        with pytest.raises(PortError, match=code):
+            await repository.begin_operation(principal, operation)
+        assert (await repository.get(principal, start.agent_run_id)).snapshot.usage.attempts == 0
+        assert (
+            await repository.operation(principal, start.agent_run_id, operation.operation_ref)
+            is None
+        )
+
+    run(scenario())

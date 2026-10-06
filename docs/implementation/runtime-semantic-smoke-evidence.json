@@ -26,7 +26,20 @@
       "process_killed_after_paid_result": true,
       "same_run_resumed": false,
       "model_replays": 1,
-      "canonical_version": 1
+      "canonical_version": 1,
+      "semantic_summary": {
+        "lifecycle": "ONE_SHOT",
+        "goal": "Explain what a database transaction is.",
+        "subjects": [
+          "Database transactions"
+        ],
+        "cadence": null,
+        "geography": null
+      },
+      "provider_response_refs": [
+        "resp_096a35f8ebaaa815016ac53a9a12f087d1b5a4751aed5a739e",
+        "resp_0f55a552c7b87216016ac53aa20fe887d1bde008934c3fba3b"
+      ]
     },
     {
       "case": "recurring",
@@ -52,7 +65,20 @@
       "process_killed_after_paid_result": false,
       "same_run_resumed": false,
       "model_replays": 0,
-      "canonical_version": 1
+      "canonical_version": 1,
+      "semantic_summary": {
+        "lifecycle": "RECURRING",
+        "goal": "Keep the user informed with a broad overview of important clean-energy developments.",
+        "subjects": [
+          "Important developments in clean energy"
+        ],
+        "cadence": "Every week.",
+        "geography": "No restriction by region."
+      },
+      "provider_response_refs": [
+        "resp_0544891e86af6d2a016ac53aa686d887d189576a01e485bd16",
+        "resp_09760256dfdce941016ac53aaef0b887d194c2f081c2169725"
+      ]
     },
     {
       "case": "clarification",
@@ -78,7 +104,24 @@
       "process_killed_after_paid_result": false,
       "same_run_resumed": true,
       "model_replays": 0,
-      "canonical_version": 1
+      "canonical_version": 1,
+      "semantic_summary": {
+        "lifecycle": "RECURRING",
+        "goal": "Receive updates about the specified subject.",
+        "subjects": [
+          "Clean energy research and deployment."
+        ],
+        "cadence": "Every week.",
+        "geography": null
+      },
+      "provider_response_refs": [
+        "resp_0bbe5efcd2c41862016ac53aba5cf887d18d88e89c05f5055a",
+        "resp_07252712ecea8316016ac53ab2d5f487d1a73da4a624c7e12b",
+        "resp_0afa1a40c8e4e5da016ac53ac0a79487d19887bd58f2bd9d7a",
+        "resp_0827f4d578ff27dd016ac53ac510a487d19f22f93ebf95d364",
+        "resp_01d8fabcf4a0e833016ac53acaa9bc87d1adda6015037dbdea",
+        "resp_0ad476452a471b1b016ac53ad0486887d1be799c60c669bd09"
+      ]
     }
   ],
   "estimated_total_cost_usd": 0.0941
