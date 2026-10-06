@@ -1,0 +1,88 @@
+{
+  "$defs": {
+    "FidelityFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Code",
+          "type": "string"
+        },
+        "target_ref": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Ref"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "FidelityFinding",
+      "type": "object"
+    },
+    "ReviewStatus": {
+      "enum": [
+        "PASS",
+        "REVISE",
+        "CLARIFY"
+      ],
+      "title": "ReviewStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "$ref": "#/$defs/ReviewStatus"
+    },
+    "reviewed_revision": {
+      "minimum": 0,
+      "title": "Reviewed Revision",
+      "type": "integer"
+    },
+    "findings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/FidelityFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "unresolved_material_items": {
+      "default": [],
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Unresolved Material Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "status",
+    "reviewed_revision"
+  ],
+  "title": "FidelityReview",
+  "type": "object"
+}

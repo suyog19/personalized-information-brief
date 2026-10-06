@@ -274,6 +274,7 @@ class IntentFormationInput(Contract):
     pending_interaction: PendingClarification | None = None
     policy: FormationPolicy
     versions: VersionEnvelope
+    clarification_count: NonNegativeInt = 0
 
 
 class AgentStep(Contract):

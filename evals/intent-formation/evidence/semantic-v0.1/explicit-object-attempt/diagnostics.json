@@ -1,0 +1,9 @@
+{
+  "schema_identity": "FormationResponse",
+  "schema_sha256": "873f39b2707a9574e6bdfd3a03a2516ec71ad732955b3956108e81ff5aef6a99",
+  "http_status": 400,
+  "request_id": "req_861f05a97dfd4a6f89e6f37638ebb053",
+  "provider_error_code": "invalid_json_schema",
+  "parameter": "text.format.schema",
+  "schema_error_message": "Invalid schema for response_format 'FormationResponse': In context=('properties', 'decision'), 'oneOf' is not permitted."
+}

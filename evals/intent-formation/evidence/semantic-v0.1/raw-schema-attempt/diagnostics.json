@@ -1,0 +1,20 @@
+[
+  {
+    "schema_identity": "FormationResponse",
+    "schema_sha256": "943cfeef1a381823722531e05dc1301aede786c62482aceb206ac33f4ec2620b",
+    "http_status": 400,
+    "request_id": "req_a27c8867412a4caeac529b2f255857cf",
+    "provider_error_code": "invalid_json_schema",
+    "parameter": "text.format.schema",
+    "schema_error_message": "Invalid schema for response_format 'FormationResponse': In context=(), 'required' is required to be supplied and to be an array including every key in properties. Missing 'outcome'."
+  },
+  {
+    "schema_identity": "FidelityReview",
+    "schema_sha256": "fed1ef4bbec2758ada7af562910b2be6973013e85543ae38d418b399f98c039e",
+    "http_status": 400,
+    "request_id": "req_be92ac9594474a32ac463cf8d520d5ad",
+    "provider_error_code": "invalid_json_schema",
+    "parameter": "text.format.schema",
+    "schema_error_message": "Invalid schema for response_format 'FidelityReview': In context=(), 'required' is required to be supplied and to be an array including every key in properties. Missing 'target_ref'."
+  }
+]
