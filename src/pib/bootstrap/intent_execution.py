@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import time
 from collections.abc import Callable
 
 from pydantic import BaseModel
@@ -298,6 +299,7 @@ class IntentExecution:
             attribution={"capability": "canonicalize-v0.1"},
         )
         claimed = await self.operations.begin_operation(record.principal, operation)
+        canonical_started = time.monotonic()
         # Independent canonical authorization is required even on ledger replay.
         service: CanonicalizationService = self.canonical_factory(record.snapshot.agent_run_id)
         try:
@@ -335,6 +337,7 @@ class IntentExecution:
                         "result": result.model_dump(mode="json"),
                     }
                 ),
+                {"latency_ms": round((time.monotonic() - canonical_started) * 1000)},
             )
         state["canonical_request"] = request.model_dump(mode="json")
         state["canonical_receipt"] = result.receipt.model_dump(mode="json")
