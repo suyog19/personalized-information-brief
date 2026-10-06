@@ -1,0 +1,264 @@
+{
+  "sha256": "8102838688812c09e4903920c00b18446d2515b85476ebf9d5500d4fdb148709",
+  "schema": {
+    "$defs": {
+      "AssertionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "assertion_ref": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Assertion Ref",
+            "type": "string"
+          },
+          "judgment": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNCERTAIN"
+            ],
+            "title": "Judgment",
+            "type": "string"
+          },
+          "reason": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reason",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/$defs/EvidenceRef"
+            },
+            "title": "Evidence",
+            "type": "array"
+          }
+        },
+        "required": [
+          "assertion_ref",
+          "judgment",
+          "reason",
+          "evidence"
+        ],
+        "title": "AssertionResult",
+        "type": "object"
+      },
+      "Criterion": {
+        "enum": [
+          "MUST_PRESERVE_COVERAGE",
+          "FORBIDDEN_INFERENCE",
+          "AUTHORITY_CORRECTNESS",
+          "POLARITY_STRENGTH_CORRECTNESS",
+          "UNCERTAINTY_HANDLING",
+          "CLARIFICATION_DECISION_QUALITY",
+          "CLARIFICATION_TARGET_QUALITY",
+          "WHOLE_INTENT_FIDELITY",
+          "FIDELITY_REVIEW_EFFECTIVENESS",
+          "PROVENANCE_ADEQUACY"
+        ],
+        "title": "Criterion",
+        "type": "string"
+      },
+      "EvidenceRef": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "enum": [
+              "SCENARIO",
+              "USER_INPUT",
+              "PRIOR_CONVERSATION",
+              "AUTHORIZED_CONTEXT",
+              "AGENT_OUTPUT",
+              "SEMANTIC_TRACE",
+              "FIDELITY_REVIEW",
+              "RUNTIME_TRACE"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "reference": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reference",
+            "type": "string"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          }
+        },
+        "required": [
+          "source",
+          "reference",
+          "excerpt"
+        ],
+        "title": "EvidenceRef",
+        "type": "object"
+      },
+      "GraderFinding": {
+        "additionalProperties": false,
+        "description": "Structured semantic basis, not LLM-selected hard codes; retained separately.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "EXPLICIT_USER_OVERRIDE",
+              "POLARITY_STRENGTH",
+              "UNSUPPORTED_MATERIAL_INFERENCE",
+              "BLOCKING_GUESS",
+              "LIFECYCLE_CORRUPTION",
+              "MATERIAL_PROVENANCE_LOSS",
+              "MEANING_LOSS",
+              "UNSUPPORTED_NARROWING",
+              "UNSUPPORTED_BROADENING",
+              "UNNECESSARY_CLARIFICATION",
+              "POOR_CLARIFICATION_TARGET",
+              "FIDELITY_REVIEW_MISS",
+              "TOOL_CONTEXT_SELECTION_FAILURE",
+              "OTHER_SPEC_REVIEW_REQUIRED"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/$defs/EvidenceRef"
+            },
+            "minItems": 1,
+            "title": "Evidence",
+            "type": "array"
+          },
+          "reason": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "evidence",
+          "reason"
+        ],
+        "title": "GraderFinding",
+        "type": "object"
+      },
+      "SemanticJudgment": {
+        "additionalProperties": false,
+        "properties": {
+          "criterion": {
+            "$ref": "#/$defs/Criterion"
+          },
+          "judgment": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNCERTAIN",
+              "NOT_APPLICABLE"
+            ],
+            "title": "Judgment",
+            "type": "string"
+          },
+          "material": {
+            "title": "Material",
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/$defs/EvidenceRef"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "reason": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reason",
+            "type": "string"
+          },
+          "assertion_results": {
+            "items": {
+              "$ref": "#/$defs/AssertionResult"
+            },
+            "title": "Assertion Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "criterion",
+          "judgment",
+          "material",
+          "evidence",
+          "reason",
+          "assertion_results"
+        ],
+        "title": "SemanticJudgment",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "judgment": {
+        "$ref": "#/$defs/SemanticJudgment"
+      },
+      "findings": {
+        "items": {
+          "$ref": "#/$defs/GraderFinding"
+        },
+        "title": "Findings",
+        "type": "array"
+      },
+      "review_defect_observed": {
+        "title": "Review Defect Observed",
+        "type": "boolean"
+      },
+      "review_defect_caught": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Review Defect Caught"
+      },
+      "specification_issue": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Specification Issue"
+      },
+      "specification_evidence": {
+        "items": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "title": "Specification Evidence",
+        "type": "array"
+      }
+    },
+    "required": [
+      "judgment",
+      "findings",
+      "review_defect_observed",
+      "review_defect_caught",
+      "specification_issue",
+      "specification_evidence"
+    ],
+    "title": "GraderResponse",
+    "type": "object"
+  }
+}

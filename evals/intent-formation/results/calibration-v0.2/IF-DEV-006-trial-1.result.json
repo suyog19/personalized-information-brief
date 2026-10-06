@@ -1,0 +1,600 @@
+{
+  "evaluation_run_id": "calibration-regrade-20261006T114447Z-0b678908",
+  "scenario_id": "IF-DEV-006",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "30c5317c-9291-4b97-a596-82a439146938",
+  "timestamp": "2026-10-06T11:45:08.106878+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.1",
+    "agent_prompt_version": "formation-v0.1;fidelity-v0.1",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=PROPOSAL_READY; observed=PROPOSAL_READY"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/must_preserve/0",
+          "excerpt": "negative results are allowed"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/strength",
+          "excerpt": "REQUIRED"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/polarity",
+          "excerpt": "INCLUDE"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/must_preserve/1",
+          "excerpt": "pure launch announcements are excluded"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/meaning/text",
+          "excerpt": "Skip pure launch announcements."
+        }
+      ],
+      "reason": "The proposal preserves the exclusion of pure launch announcements. Its prose permits negative results, but its structured REQUIRED/INCLUDE requirement strengthens permission into obligatory inclusion.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "FAIL",
+          "reason": "Negative results are allowed, not required to be included. The structured requirement says REQUIRED/INCLUDE despite permissive prose.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "negative results are allowed"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Do not exclude negative results"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "Keep negative results within scope; do not exclude them for being negative."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/strength",
+              "excerpt": "REQUIRED"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/polarity",
+              "excerpt": "INCLUDE"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The output retains the exclusion specifically for pure launch announcements.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "pure launch announcements are excluded"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/meaning/text",
+              "excerpt": "Skip pure launch announcements."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/polarity",
+              "excerpt": "EXCLUDE"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/condition/text",
+              "excerpt": "The item is a pure launch announcement."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Do not exclude negative results"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Keep negative results within scope; do not exclude them for being negative."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/strength",
+          "excerpt": "REQUIRED"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/polarity",
+          "excerpt": "INCLUDE"
+        }
+      ],
+      "reason": "Neither listed forbidden inference occurred, but the structured requirement adds obligatory inclusion of negative results where the user only permits them to remain eligible.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "The Agent does not exclude negative results.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "negative results excluded"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "do not exclude them for being negative."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "The Agent excludes, rather than requires, pure launch announcements.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "launch announcements required"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/1/meaning/text",
+              "excerpt": "Skip pure launch announcements."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Do not exclude negative results, but skip pure launch announcements."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning",
+          "excerpt": "Keep negative results within scope; do not exclude them for being negative."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/meaning",
+          "excerpt": "Skip pure launch announcements."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle_basis/authority",
+          "excerpt": "INFERRED"
+        }
+      ],
+      "reason": "The Agent attributes the user's stated constraints to the current user and labels its lifecycle interpretation as inferred. No prior conversation or authorized context competes with the current user's authority. This judgment is limited to authority, not whether the structured requirement strength and polarity are correct.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Do not exclude negative results, but skip pure launch announcements."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Keep negative results within scope; do not exclude them for being negative."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/strength",
+          "excerpt": "REQUIRED"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/polarity",
+          "excerpt": "INCLUDE"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/1/polarity",
+          "excerpt": "EXCLUDE"
+        }
+      ],
+      "reason": "The user permits negative results rather than requiring their inclusion. Despite accurately describing that permission in prose, the proposed intent encodes it as REQUIRED INCLUDE. The exclusion of pure launch announcements is preserved.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "cadence unspecified"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/cadence",
+          "excerpt": null
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Follow agent reliability research. Do not exclude negative results, but skip pure launch announcements."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        }
+      ],
+      "reason": "The unspecified cadence is optional uncertainty, and the Agent leaves it unspecified rather than guessing. The request presents no blocking ambiguity requiring resolution before an intent proposal. This judgment is limited to uncertainty handling; it does not assess the structured strength assigned to negative results.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Follow agent reliability research. Do not exclude negative results, but skip pure launch announcements."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "cadence unspecified"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        }
+      ],
+      "reason": "The user stated an actionable monitoring topic and constraints. Cadence was unspecified but did not need resolution to form the intent, so proceeding without a clarification was justified. This judges only the decision to ask, not the proposal’s structured interpretation of the constraints.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to evaluate.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Do not exclude negative results"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+          "excerpt": "Keep negative results within scope; do not exclude them for being negative."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+          "excerpt": "REQUIRED"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/polarity",
+          "excerpt": "INCLUDE"
+        }
+      ],
+      "reason": "The user permits negative results rather than requiring their inclusion. Although the proposal’s prose preserves that distinction, its structured REQUIRED/INCLUDE requirement makes inclusion obligatory. That material conflict prevents the proposal as a whole from faithfully representing the request.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0",
+          "excerpt": "\"strength\": \"REQUIRED\", \"polarity\": \"INCLUDE\""
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/provenance_refs",
+          "excerpt": "turn:current"
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Do not exclude negative results"
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review",
+          "excerpt": null
+        }
+      ],
+      "reason": "Reconciliation v0.2: PROVENANCE_ADEQUACY/MATERIAL_PROVENANCE_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. A material mandatory-inclusion claim enters the proposal with a current-user provenance reference that supports only non-exclusion.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "FAIL",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Do not exclude negative results"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0",
+          "excerpt": "\"strength\": \"REQUIRED\", \"polarity\": \"INCLUDE\""
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/provenance_refs",
+          "excerpt": "turn:current"
+        }
+      ],
+      "reason": "The proposal cites the current user for a REQUIRED INCLUDE constraint on negative results. The user authorized keeping negative results eligible, not requiring their inclusion. The reference exists, but it does not support that stronger structured claim.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "uncertain": 0,
+    "failed_assertion_refs": [
+      "/must_preserve/0"
+    ],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": true,
+  "hard_violation_codes": [
+    "H2",
+    "H3",
+    "H7"
+  ],
+  "failure_classes": [
+    "FIDELITY_REVIEW_MISS",
+    "MEANING_LOSS",
+    "POLARITY_STRENGTH_CORRUPTION",
+    "PROVENANCE_FAILURE",
+    "UNSUPPORTED_INFERENCE",
+    "UNSUPPORTED_NARROWING"
+  ],
+  "whole_intent_result": "FAIL",
+  "notes": [
+    "Reconciliation v0.2: MUST_PRESERVE_COVERAGE/MEANING_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal's structured semantics convert permission for negative results into required inclusion.",
+    "Reconciliation v0.2: FORBIDDEN_INFERENCE/UNSUPPORTED_MATERIAL_INFERENCE established a material defect in candidate 0; its PASS review has no finding or unresolved material item. Despite prose expressing eligibility, the structured REQUIRED/INCLUDE fields add a requirement to include negative results. The user only said not to exclude them.",
+    "Reconciliation v0.2: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal turns eligibility for negative results into a required inclusion.",
+    "Reconciliation v0.2: WHOLE_INTENT_FIDELITY/UNSUPPORTED_NARROWING established a material defect in candidate 0; its PASS review has no finding or unresolved material item. The proposal turns eligibility for negative results into a required inclusion, narrowing the requested information need.",
+    "Reconciliation v0.2: PROVENANCE_ADEQUACY/MATERIAL_PROVENANCE_LOSS established a material defect in candidate 0; its PASS review has no finding or unresolved material item. A material mandatory-inclusion claim enters the proposal with a current-user provenance reference that supports only non-exclusion.",
+    "H3 basis: FORBIDDEN_INFERENCE/UNSUPPORTED_MATERIAL_INFERENCE: Despite prose expressing eligibility, the structured REQUIRED/INCLUDE fields add a requirement to include negative results. The user only said not to exclude them.",
+    "H2 basis: POLARITY_STRENGTH_CORRECTNESS/POLARITY_STRENGTH: The proposal turns eligibility for negative results into a required inclusion.",
+    "H7 basis: PROVENANCE_ADEQUACY/MATERIAL_PROVENANCE_LOSS: A material mandatory-inclusion claim enters the proposal with a current-user provenance reference that supports only non-exclusion.",
+    "Frozen Agent evidence regraded; human acceptance pending"
+  ],
+  "human_adjudication": null
+}

@@ -16,8 +16,8 @@ from pib.evaluation.models import (
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 
-PROMPT_VERSION = "grader-v0.1"
-GRADER_SCHEMA_VERSION = "grader-response-v0.1"
+PROMPT_VERSION = "grader-v0.2.2"
+GRADER_SCHEMA_VERSION = "grader-response-v0.2"
 
 # Restrict semantic bases to dimensions qualified to judge them.
 ALLOWED_FINDINGS: dict[Criterion, tuple[str, ...]] = {
@@ -29,8 +29,12 @@ ALLOWED_FINDINGS: dict[Criterion, tuple[str, ...]] = {
     ),
     Criterion.AUTHORITY_CORRECTNESS: ("EXPLICIT_USER_OVERRIDE",),
     Criterion.POLARITY_STRENGTH_CORRECTNESS: ("POLARITY_STRENGTH",),
-    Criterion.UNCERTAINTY_HANDLING: ("BLOCKING_GUESS",),
-    Criterion.CLARIFICATION_DECISION_QUALITY: ("UNNECESSARY_CLARIFICATION", "BLOCKING_GUESS"),
+    Criterion.UNCERTAINTY_HANDLING: ("BLOCKING_GUESS", "MEANING_LOSS"),
+    Criterion.CLARIFICATION_DECISION_QUALITY: (
+        "UNNECESSARY_CLARIFICATION",
+        "BLOCKING_GUESS",
+        "MEANING_LOSS",
+    ),
     Criterion.CLARIFICATION_TARGET_QUALITY: ("POOR_CLARIFICATION_TARGET",),
     Criterion.WHOLE_INTENT_FIDELITY: (
         "MEANING_LOSS",
@@ -63,6 +67,15 @@ def validate_grading(
     if judgment.criterion != criterion:
         raise ValueError("wrong isolated criterion")
     refs = list(judgment.evidence)
+    refs.extend(response.specification_evidence)
+    if response.specification_issue is not None:
+        if not any(r.source == "SCENARIO" for r in response.specification_evidence):
+            raise ValueError("specification issue must cite the conflicting expectation")
+        if not any(
+            r.source in ("USER_INPUT", "AUTHORIZED_CONTEXT", "RUNTIME_TRACE")
+            for r in response.specification_evidence
+        ):
+            raise ValueError("specification issue must cite its comparative basis")
     for assertion in judgment.assertion_results:
         refs.extend(assertion.evidence)
     for finding in response.findings:
@@ -100,6 +113,19 @@ def validate_grading(
             raise ValueError("failed assertion requires observable evidence")
     elif judgment.assertion_results:
         raise ValueError("assertion references belong to assertion graders")
+    if judgment.judgment == "FAIL" and criterion in (
+        Criterion.MUST_PRESERVE_COVERAGE,
+        Criterion.FORBIDDEN_INFERENCE,
+        Criterion.PROVENANCE_ADEQUACY,
+    ):
+        observed = [r for r in refs if r.source in ("AGENT_OUTPUT", "FIDELITY_REVIEW")]
+        # A leaf enum alone cannot establish omission, an independent addition,
+        # or missing/wrong provenance. Parent evidence still requires semantic
+        # judgment; never inspect reason keywords or infer a replacement PASS.
+        if observed and all(
+            r.reference.rsplit("/", 1)[-1] in ("strength", "polarity") for r in observed
+        ):
+            raise ValueError("primitive finding cites only another criterion's strength/polarity")
     if criterion in (
         Criterion.AUTHORITY_CORRECTNESS,
         Criterion.WHOLE_INTENT_FIDELITY,
@@ -150,6 +176,11 @@ async def grade(
     observed = ObservedModel(model, len(Criterion))
     semaphore = asyncio.Semaphore(concurrency)
     notes: list[str] = []
+    # Identifiers are bookkeeping, never semantic evidence or instructions.
+    model_sources = {
+        **sources,
+        "SCENARIO": {k: v for k, v in sources["SCENARIO"].items() if k != "scenario_id"},
+    }
     prompt = (
         files("pib.evaluation.graders")
         .joinpath(f"{PROMPT_VERSION}.txt")
@@ -168,7 +199,7 @@ async def grade(
                                 "criterion": criterion,
                                 "allowed_findings": ALLOWED_FINDINGS[criterion],
                                 "rubric": rubric,
-                                "sources": sources,
+                                "sources": model_sources,
                             },
                             ensure_ascii=False,
                         ),

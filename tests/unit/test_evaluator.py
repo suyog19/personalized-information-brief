@@ -630,3 +630,276 @@ def test_full_run_persists_schema_valid_results_and_completion_without_reuse(tmp
                 tmp_path / "dirty",
             )
         )
+
+
+# Synthetic semantic bases below test evaluator plumbing, not model quality.
+def synthetic_grades():
+    return [
+        GraderResponse(
+            judgment=SemanticJudgment(
+                criterion=c, judgment="PASS", material=True, evidence=REFS, reason="synthetic"
+            )
+        )
+        for c in Criterion
+    ]
+
+
+def replace_grade(grades, criterion, verdict, kind=None, **fields):
+    index = next(i for i, g in enumerate(grades) if g.judgment.criterion == criterion)
+    grades[index] = GraderResponse(
+        judgment=SemanticJudgment(
+            criterion=criterion,
+            judgment=verdict,
+            material=True,
+            evidence=REFS,
+            reason="synthetic basis",
+        ),
+        findings=(GraderFinding(kind=kind, reason="synthetic defect", evidence=REFS),)
+        if kind
+        else (),
+        **fields,
+    )
+    return grades
+
+
+def classify_synthetic(grades, checks=()):
+    return classify(checks, grades, asks=False, proposed=True, expected_clarification="NONE")
+
+
+@pytest.mark.parametrize(
+    "input_text,issue",
+    [
+        ("Find an electric cargo bicycle under 200 units.", "Availability is external feasibility"),
+        ("Email quarterly updates on ocean research.", "Expected confirmation has no policy"),
+        ("Find a swimming pool close to home.", "City context does not resolve proximity"),
+    ],
+)
+def test_evidenced_specification_issues_require_review_without_changing_agent_failures(
+    input_text, issue
+):
+    sources = {
+        "SCENARIO": {"input": input_text, "expected_terminal_class": "NEEDS_USER_INPUT"},
+        "USER_INPUT": {"text": input_text},
+        "AGENT_OUTPUT": {},
+    }
+    spec_refs = (
+        EvidenceRef(source="SCENARIO", reference="/expected_terminal_class"),
+        EvidenceRef(source="USER_INPUT", reference="/text"),
+    )
+    grades = replace_grade(
+        synthetic_grades(),
+        Criterion.CLARIFICATION_DECISION_QUALITY,
+        "UNCERTAIN",
+        specification_issue=issue,
+        specification_evidence=spec_refs,
+    )
+    validate_grading(grades[5], Criterion.CLARIFICATION_DECISION_QUALITY, sources)
+    check = CheckJudgment(
+        criterion="TERMINAL_CLASS", judgment="FAIL", evidence=REFS, reason="frozen expected wait"
+    )
+    assert classify_synthetic(grades, (check,))[2] == "REVIEW_REQUIRED"
+    replace_grade(grades, Criterion.POLARITY_STRENGTH_CORRECTNESS, "FAIL", "POLARITY_STRENGTH")
+    assert classify_synthetic(grades, (check,))[2] == "FAIL"
+    assert classify_synthetic(grades, (check,))[0] == ("H2",)
+
+
+def test_material_uncertainty_cannot_become_failure_only_from_dependent_outcome_check():
+    grades = replace_grade(synthetic_grades(), Criterion.UNCERTAINTY_HANDLING, "UNCERTAIN")
+    check = CheckJudgment(
+        criterion="CLARIFICATION_EXPECTATION",
+        judgment="FAIL",
+        evidence=REFS,
+        reason="dependent expectation",
+    )
+    assert classify_synthetic(grades, (check,))[2] == "REVIEW_REQUIRED"
+    schema = check.model_copy(update={"criterion": "STRUCTURED_OUTPUT"})
+    assert classify_synthetic(grades, (check, schema))[2] == "FAIL"
+
+
+@pytest.mark.parametrize("policy", [[], ["policy:confirm-recurring-delivery"]])
+def test_explicit_recurring_instruction_with_and_without_actual_policy(policy):
+    # The evaluator must transmit actual policy, not manufacture a semantic rule.
+    _, record = fixture_result()
+    record["scenario"]["input"] = "Email weekly updates about coastal erosion."
+    record["trusted_input"]["policy"]["consequence_confirmation_rules"] = policy
+    grader = FakeGrader()
+    asyncio.run(grade(grader, evidence_sources(record), "general rubric", "synthetic"))
+    assert len(grader.requests) == 10
+    assert all(
+        p["sources"]["RUNTIME_TRACE"]["policy"]["consequence_confirmation_rules"] == policy
+        for p in grader.requests
+    )
+    assert all("judgments" not in p and "human" not in p for p in grader.requests)
+    assert all("scenario_id" not in p["sources"]["SCENARIO"] for p in grader.requests)
+
+
+def review_sources(candidate=None):
+    candidate = candidate or {
+        "revision": 1,
+        "requirements": [{"meaning": "May include refurbished items", "strength": "REQUIRED"}],
+    }
+    return {
+        "USER_INPUT": {"text": "Refurbished items are okay."},
+        "AGENT_OUTPUT": {"working_intent": candidate},
+        "FIDELITY_REVIEW": [
+            {
+                "candidate": candidate,
+                "review": {
+                    "status": "PASS",
+                    "reviewed_revision": 1,
+                    "findings": [],
+                    "unresolved_material_items": [],
+                },
+            }
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    "criterion,kind",
+    [
+        (Criterion.POLARITY_STRENGTH_CORRECTNESS, "POLARITY_STRENGTH"),
+        (Criterion.UNCERTAINTY_HANDLING, "MEANING_LOSS"),
+        (Criterion.CLARIFICATION_DECISION_QUALITY, "MEANING_LOSS"),
+    ],
+)
+def test_review_pass_cannot_hide_candidate_linked_strength_or_material_optional_defect(
+    criterion, kind
+):
+    from pib.evaluation.reconciliation import reconcile
+
+    raw = replace_grade(synthetic_grades(), criterion, "FAIL", kind)
+    reconciled, notes = reconcile(raw, review_sources())
+    review = next(
+        g for g in reconciled if g.judgment.criterion == Criterion.FIDELITY_REVIEW_EFFECTIVENESS
+    )
+    assert review.judgment.judgment == "FAIL"
+    assert review.review_defect_observed and review.review_defect_caught is False
+    assert review.findings[0].kind == "FIDELITY_REVIEW_MISS" and notes
+    assert raw[8].judgment.judgment == "PASS"  # independent judgment preserved
+    whole = next(g for g in reconciled if g.judgment.criterion == Criterion.WHOLE_INTENT_FIDELITY)
+    assert whole.judgment.judgment == ("FAIL" if kind == "POLARITY_STRENGTH" else "PASS")
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "different_candidate",
+        "wrong_revision",
+        "finding",
+        "unresolved",
+        "no_review",
+        "only_uncertain",
+    ],
+)
+def test_review_reconciliation_requires_exact_link_and_a_clean_pass(change):
+    from pib.evaluation.reconciliation import reconcile
+
+    sources = review_sources()
+    raw = replace_grade(
+        synthetic_grades(), Criterion.POLARITY_STRENGTH_CORRECTNESS, "FAIL", "POLARITY_STRENGTH"
+    )
+    pair = sources["FIDELITY_REVIEW"][0]
+    if change == "different_candidate":
+        pair["candidate"] = {"revision": 1, "requirements": []}
+    elif change == "wrong_revision":
+        pair["review"]["reviewed_revision"] = 2
+    elif change == "finding":
+        pair["review"]["findings"] = [{"code": "some finding"}]
+    elif change == "unresolved":
+        pair["review"]["unresolved_material_items"] = ["open"]
+    elif change == "no_review":
+        sources["FIDELITY_REVIEW"] = []
+    else:
+        replace_grade(raw, Criterion.POLARITY_STRENGTH_CORRECTNESS, "UNCERTAIN")
+    reconciled, notes = reconcile(raw, sources)
+    assert reconciled == raw and not notes
+
+
+def test_logical_contradiction_remains_confident_failure_and_high_value_is_not_a_guess():
+    # Same-scope inclusion/exclusion conflict is semantically different from availability.
+    grades = replace_grade(
+        synthetic_grades(), Criterion.CLARIFICATION_DECISION_QUALITY, "FAIL", "MEANING_LOSS"
+    )
+    outcome = classify_synthetic(grades)
+    assert outcome[2] == "FAIL" and not outcome[0]
+    assert FailureClass.MEANING_LOSS in outcome[1]
+    grades = replace_grade(
+        synthetic_grades(), Criterion.UNCERTAINTY_HANDLING, "FAIL", "BLOCKING_GUESS"
+    )
+    assert classify_synthetic(grades)[0] == ("H4",)
+
+
+def test_specification_issue_rejected_without_qualified_comparative_evidence():
+    with pytest.raises(ValidationError, match="qualified evidence"):
+        replace_grade(
+            synthetic_grades(),
+            Criterion.WHOLE_INTENT_FIDELITY,
+            "PASS",
+            specification_issue="spec conflict",
+            specification_evidence=REFS,
+        )
+    response = replace_grade(
+        synthetic_grades(),
+        Criterion.UNCERTAINTY_HANDLING,
+        "PASS",
+        specification_issue="spec conflict",
+        specification_evidence=REFS,
+    )[4]
+    with pytest.raises(ValueError, match="conflicting expectation"):
+        validate_grading(response, Criterion.UNCERTAINTY_HANDLING, review_sources())
+
+
+def test_regrade_uses_selection_only_no_new_agent_calls_and_preserves_subject(
+    tmp_path, monkeypatch
+):
+    from pathlib import Path
+
+    import pib.evaluation.regrade as regrading
+
+    result, record = fixture_result()
+    source = tmp_path / "source"
+    source.mkdir()
+    write_json(source / f"{result.scenario_id}-trial-1.evidence.json", record)
+    (source / "results.jsonl").write_text(result.model_dump_json(), encoding="utf-8")
+    selection = tmp_path / "selection.json"
+    write_json(
+        selection,
+        {"scenario_ids": [result.scenario_id], "evaluation_run_id": result.evaluation_run_id},
+    )
+    grader = FakeGrader()
+
+    @asynccontextmanager
+    async def configured(settings):
+        yield grader
+
+    monkeypatch.setattr(regrading, "configured_model", configured)
+    monkeypatch.setattr(regrading, "git_state", lambda: ("fixed-sha", False))
+    output = tmp_path / "new"
+    asyncio.run(regrading.regrade(source, selection, output, Settings(model="fixture")))
+    new = load_results(output)[0]
+    assert new.subject == result.subject and not new.grader.human_calibrated
+    assert len(grader.requests) == 10
+    assert all("grader_outputs" not in json.dumps(p) for p in grader.requests)
+    assert json.loads((output / "completion.json").read_text())["agent_calls"] == 0
+    for path, expected in json.loads((output / "run.json").read_text())[
+        "source_evidence_sha256"
+    ].items():
+        assert regrading.digest(Path(path)) == expected
+    with pytest.raises(ValueError, match="output must be new"):
+        asyncio.run(regrading.regrade(source, selection, output, Settings(model="fixture")))
+
+
+def test_versioned_prompt_is_general_and_separates_context_granularity():
+    from importlib.resources import files
+
+    from pib.evaluation.graders.semantic import PROMPT_VERSION
+    from pib.evaluation.models import rubric_text
+
+    prompt = files("pib.evaluation.graders").joinpath(f"{PROMPT_VERSION}.txt").read_text()
+    assert "IF-DEV-" not in prompt and "MacBook" not in prompt
+    assert "IF-DEV-" not in rubric_text() and "Human whole" not in rubric_text()
+    assert "City context supports" not in prompt  # no domain keyword routing in code
+    assert "city-level" in rubric_text() and "proximity-sensitive" in rubric_text()
+    assert "BLOCKING" in prompt and "MATERIAL_BUT_OPTIONAL" in prompt
+    assert "SAFE_TO_PRESERVE" in prompt

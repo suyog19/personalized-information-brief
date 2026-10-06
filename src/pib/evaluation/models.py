@@ -12,6 +12,26 @@ from pib.evaluation.corpus import Partition
 
 SCHEMA_PATH = Path("evals/intent-formation/evaluation-v0.1/evaluation-result.schema.json")
 RUBRIC_PATH = SCHEMA_PATH.with_name("rubric-v0.1.md")
+GUIDANCE_PATH = Path("evals/intent-formation/evaluation-v0.2/guidance-v0.2.md")
+
+
+def rubric_text() -> str:
+    """General rubric only: exclude historical case example and corpus dispositions.
+
+    The full frozen files stay available to human reviewers. They are not all
+    appropriate model instructions: scenario-specific examples would contaminate
+    calibration, even when they predate the human review.
+    """
+    base = RUBRIC_PATH.read_text(encoding="utf-8")
+    before, after = base.split("## 19. Example Result", 1)
+    _, summary = after.split("## 20. Governing Summary", 1)
+    return (
+        before
+        + "## 20. Governing Summary"
+        + summary
+        + "\n"
+        + GUIDANCE_PATH.read_text(encoding="utf-8")
+    )
 
 
 class Criterion(StrEnum):
@@ -195,9 +215,25 @@ class GraderResponse(Contract):
     # Catch rate denominator requires an observed defect, not every clean review.
     review_defect_observed: bool = False
     review_defect_caught: bool | None = None
+    specification_issue: Text | None = None
+    specification_evidence: tuple[EvidenceRef, ...] = ()
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
+        if self.specification_issue is not None:
+            if (
+                self.judgment.criterion
+                not in (
+                    Criterion.UNCERTAINTY_HANDLING,
+                    Criterion.CLARIFICATION_DECISION_QUALITY,
+                )
+                or not self.specification_evidence
+            ):
+                raise ValueError("specification issues require qualified evidence")
+            if self.judgment.judgment == "FAIL":
+                raise ValueError("separate specification doubt from confident Agent failure")
+        elif self.specification_evidence:
+            raise ValueError("specification evidence requires an issue")
         if self.findings and (self.judgment.judgment != "FAIL" or not self.judgment.material):
             raise ValueError("failure findings require material FAIL")
         if self.judgment.judgment == "FAIL" and not self.judgment.evidence:
