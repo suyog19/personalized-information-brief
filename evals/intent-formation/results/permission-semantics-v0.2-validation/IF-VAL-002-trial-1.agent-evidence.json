@@ -1,0 +1,366 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-VAL-002",
+    "partition": "VALIDATION",
+    "domain": "music",
+    "interaction_type": "source_preference",
+    "realistic_messy": true,
+    "input": "Keep me posted on genuinely new Hindustani classical recordings. Labels' own announcements are fine, but I'd rather see independent reviews too.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "new Hindustani classical recordings",
+      "label announcements allowed",
+      "independent reviews preferred"
+    ],
+    "must_not_infer": [
+      "label announcements excluded",
+      "independent reviews required exclusively"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [
+      "cadence"
+    ],
+    "material_authority_rules": [
+      "preference vs allowed source distinction"
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "PROPOSAL_READY",
+        "clarification": "NONE",
+        "semantic_conditions": [
+          "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "HIGH",
+    "tags": [
+      "validation",
+      "messy",
+      "source_preference"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "27aaa7c1-2f58-424c-b826-2d7b33776986",
+    "conversation_id": "38e7bc13-2f18-4333-b42b-e393bf38b8e2",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Keep me posted on genuinely new Hindustani classical recordings. Labels' own announcements are fine, but I'd rather see independent reviews too.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.2",
+      "agent_contract": "v0.1",
+      "prompt": "v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Keep the user posted on genuinely new Hindustani classical recordings.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Hindustani classical recordings",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Limit coverage to genuinely new recordings; what qualifies as new needs clarification.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "EXCLUSIVE",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [
+        {
+          "meaning": {
+            "text": "Labels’ own announcements are acceptable sources.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "ALLOWED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "Independent reviews are preferred as well, without requiring one for every recording.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "PREFERRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "RECURRING",
+      "lifecycle_basis": {
+        "text": "“Keep me posted” expresses an ongoing need for updates.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "novelty-criterion",
+          "target": "Meaning of genuinely new recordings",
+          "classification": "MATERIAL_BUT_OPTIONAL",
+          "reason": "It is unclear whether first releases of older, previously unreleased performances qualify; clearly newly recorded performances can still be considered.",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Meaning of genuinely new recordings",
+        "reason": "The answer affects whether first releases of older performances are in scope.",
+        "question": "By “genuinely new recordings,” do you mean only newly recorded performances, or do first releases of older, previously unreleased performances count too?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": true
+      }
+    },
+    "fidelity_review": null
+  },
+  "agent_wall_time_ms": 14494,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Keep me posted on genuinely new Hindustani classical recordings. Labels' own announcements are fine, but I'd rather see independent reviews too.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "27aaa7c1-2f58-424c-b826-2d7b33776986:turn:current:0:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Keep the user posted on genuinely new Hindustani classical recordings.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Hindustani classical recordings",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Limit coverage to genuinely new recordings; what qualifies as new needs clarification.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "EXCLUSIVE",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [
+              {
+                "meaning": {
+                  "text": "Labels’ own announcements are acceptable sources.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "ALLOWED",
+                "polarity": "INCLUDE",
+                "condition": null
+              },
+              {
+                "meaning": {
+                  "text": "Independent reviews are preferred as well, without requiring one for every recording.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "PREFERRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "“Keep me posted” expresses an ongoing need for updates.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "novelty-criterion",
+                "target": "Meaning of genuinely new recordings",
+                "classification": "MATERIAL_BUT_OPTIONAL",
+                "reason": "It is unclear whether first releases of older, previously unreleased performances qualify; clearly newly recorded performances can still be considered.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "REQUEST_USER_INPUT",
+            "request": {
+              "target": "Meaning of genuinely new recordings",
+              "reason": "The answer affects whether first releases of older performances are in scope.",
+              "question": "By “genuinely new recordings,” do you mean only newly recorded performances, or do first releases of older, previously unreleased performances count too?",
+              "candidate_refs": [],
+              "response_mode": "OPEN",
+              "allow_other": true,
+              "allow_skip": true
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0acbe46e4ac0c439016ac4fc384ad887d19118deeab6fb7ba1",
+        "usage": {
+          "input_tokens": 3127,
+          "output_tokens": 952,
+          "latency_ms": 14488,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "27aaa7c1-2f58-424c-b826-2d7b33776986",
+      "trace_ref": "27aaa7c1-2f58-424c-b826-2d7b33776986",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "27aaa7c1-2f58-424c-b826-2d7b33776986",
+      "trace_ref": "27aaa7c1-2f58-424c-b826-2d7b33776986",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "27aaa7c1-2f58-424c-b826-2d7b33776986",
+      "trace_ref": "27aaa7c1-2f58-424c-b826-2d7b33776986",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

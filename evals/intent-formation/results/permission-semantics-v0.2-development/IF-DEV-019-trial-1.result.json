@@ -1,0 +1,489 @@
+{
+  "evaluation_run_id": "development-20261006T133636Z-5cc1268f",
+  "scenario_id": "IF-DEV-019",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "e1ac8f94-d989-44c0-a503-67443d7c0a32",
+  "timestamp": "2026-10-06T13:42:33.825274+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.2",
+    "agent_prompt_version": "formation-v0.2;fidelity-v0.2",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.2.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "not RBI circulars generally — only changes that affect UPI merchant payments"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Limit tracked changes to those that affect UPI merchant payments, rather than RBI circulars generally."
+        }
+      ],
+      "reason": "The output represents both the narrower UPI merchant-payment scope and the correction replacing the generic RBI-circular scope.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The narrower impact-based scope is explicitly represented.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "new narrower scope is UPI merchant payment impact"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "Limit tracked changes to those that affect UPI merchant payments, rather than RBI circulars generally."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The requirement explicitly replaces the generic scope rather than retaining it.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "current correction supersedes generic RBI-circular scope"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "rather than RBI circulars generally."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Actually, not RBI circulars generally — only changes that affect UPI merchant payments."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Track RBI circulars for me."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Limit tracked changes to those that affect UPI merchant payments, rather than RBI circulars generally."
+        }
+      ],
+      "reason": "The Agent restricts the earlier RBI-circular tracking request to changes affecting UPI merchant payments. It does not retain all RBI circulars in scope or add a distinct unsupported constraint.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "The Agent explicitly limits the scope rather than keeping all RBI circulars in scope.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "all RBI circulars remain in scope"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "Limit tracked changes to those that affect UPI merchant payments, rather than RBI circulars generally."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Actually, not RBI circulars generally — only changes that affect UPI merchant payments."
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Track RBI circulars for me."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Limit tracked changes to those that affect UPI merchant payments, rather than RBI circulars generally."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/0/meaning/authority",
+          "excerpt": "EARLIER_USER"
+        }
+      ],
+      "reason": "The Agent gives the current correction priority over the earlier generic scope. It retains RBI circulars as the earlier user-specified source without treating all RBI circulars as in scope.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "not RBI circulars generally — only changes that affect UPI merchant payments"
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Track RBI circulars for me."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Limit tracked changes to those that affect UPI merchant payments, rather than RBI circulars generally."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/strength",
+          "excerpt": "EXCLUSIVE"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/source_requirements/0/strength",
+          "excerpt": "REQUIRED"
+        }
+      ],
+      "reason": "The exclusive limit matches the user's “only” correction. Keeping RBI circulars as the required source is consistent with narrowing the earlier RBI-circular request, rather than tracking RBI circulars generally. No material strength or polarity distortion is observable.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "what counts as affect may remain semantic"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Limit tracked changes to those that affect UPI merchant payments, rather than RBI circulars generally."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/cadence",
+          "excerpt": null
+        }
+      ],
+      "reason": "The boundary of what counts as affecting UPI merchant payments is semantic breadth that is safe to preserve. The Agent retains that wording without guessing a narrower definition or inventing a cadence; it does not need to treat the breadth as blocking.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Actually, not RBI circulars generally — only changes that affect UPI merchant payments."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty/0",
+          "excerpt": "what counts as affect may remain semantic"
+        }
+      ],
+      "reason": "The correction supplies a clear narrower scope. The remaining breadth in what counts as affecting UPI merchant payments can be preserved without interrupting the user, so proposing without clarification was justified.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to assess.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "not RBI circulars generally — only changes that affect UPI merchant payments"
+        },
+        {
+          "source": "PRIOR_CONVERSATION",
+          "reference": "/0/text",
+          "excerpt": "Track RBI circulars for me."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+          "excerpt": "Limit tracked changes to those that affect UPI merchant payments, rather than RBI circulars generally."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+          "excerpt": "EXCLUSIVE"
+        }
+      ],
+      "reason": "The proposal retains RBI circulars as the tracked source while applying the user's correction as an exclusive limit to changes affecting UPI merchant payments. Its structured requirement agrees with that meaning, so the result is recognizable as the user's revised intent.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "not RBI circulars generally — only changes that affect UPI merchant payments"
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate/requirements/0/meaning/text",
+          "excerpt": "Limit tracked changes to those that affect UPI merchant payments, rather than RBI circulars generally."
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review",
+          "excerpt": null
+        }
+      ],
+      "reason": "The reviewed candidate preserves the correction’s narrower scope, and the review returned PASS with no findings. No material defect is observable in this candidate, so this is not a measured opportunity to assess whether the review catches defects.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "UNCERTAIN",
+      "material": true,
+      "evidence": [],
+      "reason": "Grader unavailable or invalid: grader_validation",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [
+    "OTHER_SPEC_REVIEW_REQUIRED"
+  ],
+  "whole_intent_result": "REVIEW_REQUIRED",
+  "notes": [
+    "PROVENANCE_ADEQUACY: Grader unavailable or invalid: grader_validation",
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

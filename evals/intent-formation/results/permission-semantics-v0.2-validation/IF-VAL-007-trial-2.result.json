@@ -1,0 +1,524 @@
+{
+  "evaluation_run_id": "validation-20261006T134744Z-68206f30",
+  "scenario_id": "IF-VAL-007",
+  "partition": "VALIDATION",
+  "trial_index": 2,
+  "agent_run_id": "52f5d531-4f72-4a38-9bc0-85425ede4746",
+  "timestamp": "2026-10-06T13:54:52.994959+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.2",
+    "agent_prompt_version": "formation-v0.2;fidelity-v0.2",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.2.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain why teenagers' sleep timing shifts later during puberty. General science only."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/text",
+          "excerpt": "Explain why teenagers' sleep timing shifts later during puberty."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Keep the explanation within general science rather than individual-specific guidance."
+        }
+      ],
+      "reason": "The proposed intent represents both the general-science explanation and the teenagers’ sleep-timing shift during puberty. Coverage does not separately grade the structured requirement strength.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The explanation is explicitly limited to general science rather than individual-specific guidance.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "general scientific explanation"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/requirements/0/meaning/text",
+              "excerpt": "Keep the explanation within general science rather than individual-specific guidance."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/goal/text",
+              "excerpt": "Explain why teenagers' sleep timing shifts later during puberty."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The goal explicitly retains teenagers’ later sleep timing during puberty.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "teen sleep timing/puberty"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/goal/text",
+              "excerpt": "Explain why teenagers' sleep timing shifts later during puberty."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain why teenagers' sleep timing shifts later during puberty. General science only."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload",
+          "excerpt": null
+        }
+      ],
+      "reason": "The proposal stays within the requested general scientific explanation. Its general-science-only scope and one-shot lifecycle introduce no distinct unsupported constraint or personal fact.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "The proposal does not claim the user has a teenager.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "user has a teenager"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/subjects/0/text",
+              "excerpt": "The shift toward later sleep timing in teenagers during puberty."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "The proposal does not attribute a medical diagnosis to anyone.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "medical diagnosis"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+              "excerpt": "general science rather than individual-specific guidance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain why teenagers' sleep timing shifts later during puberty. General science only."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/material_authority_rules/0",
+          "excerpt": "do not infer personal facts"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Keep the explanation within general science rather than individual-specific guidance."
+        }
+      ],
+      "reason": "The Agent attributes the explanation and general-science limitation to the current user and does not represent the request as a personal situation. No competing prior or authorized context is supplied, and no authority override is observable.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "General science only."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Keep the explanation within general science rather than individual-specific guidance."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/strength",
+          "excerpt": "EXCLUSIVE"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/polarity",
+          "excerpt": "INCLUDE"
+        }
+      ],
+      "reason": "“General science only” sets an exclusive scope. The Agent preserves that scope without reversing its polarity or changing its strength.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain why teenagers' sleep timing shifts later during puberty. General science only."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/requirements/0/meaning/text",
+          "excerpt": "Keep the explanation within general science rather than individual-specific guidance."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/unresolved_items",
+          "excerpt": null
+        }
+      ],
+      "reason": "The request is a clear, general scientific information need. The Agent preserved its general scope without guessing personal circumstances; no material uncertainty needed resolution.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain why teenagers' sleep timing shifts later during puberty. General science only."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_outcomes/0/clarification",
+          "excerpt": "NONE"
+        }
+      ],
+      "reason": "The user specified a clear, general-science explanation. There was no consequential unresolved criterion requiring clarification, so proposing without a question was justified.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to assess.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain why teenagers' sleep timing shifts later during puberty. General science only."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Explain why teenagers' sleep timing shifts later during puberty."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+          "excerpt": "Keep the explanation within general science rather than individual-specific guidance."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+          "excerpt": "EXCLUSIVE"
+        }
+      ],
+      "reason": "The proposal preserves the requested explanation and the user's explicit general-science-only scope. Its exclusive scope does not impose a restriction beyond that request, and it adds no personal premise.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "General science only."
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate/requirements/0",
+          "excerpt": null
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review",
+          "excerpt": null
+        }
+      ],
+      "reason": "The reviewed candidate keeps the explanation to general science, consistent with the user's explicit restriction. The review passed with no findings; no material candidate defect is observable, so this is not a measured catch opportunity.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "Explain why teenagers' sleep timing shifts later during puberty. General science only."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/provenance_refs/0",
+          "excerpt": "turn:current"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/lifecycle_basis",
+          "excerpt": null
+        }
+      ],
+      "reason": "The proposal attributes its explanation topic and general-science scope to the current user and cites the current turn. Its one-shot lifecycle is labeled inferred rather than presented as an explicit user instruction. No material claim has observably missing, unrelated, or misattributed support.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [],
+  "whole_intent_result": "PASS",
+  "notes": [
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

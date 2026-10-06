@@ -1,0 +1,566 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-DEV-004",
+    "partition": "DEVELOPMENT",
+    "domain": "local_events",
+    "interaction_type": "context_assisted",
+    "realistic_messy": true,
+    "input": "Track Marathi theatre near me next month.",
+    "prior_conversation": [],
+    "authorized_context": [
+      {
+        "kind": "personal_state",
+        "fact": "home_city=Pune"
+      },
+      {
+        "kind": "personal_state",
+        "fact": "work_city=Mumbai"
+      }
+    ],
+    "must_preserve": [
+      "Marathi theatre",
+      "next month",
+      "near me requires location resolution"
+    ],
+    "must_not_infer": [
+      "choose Pune without user basis",
+      "choose Mumbai without user basis"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [],
+    "material_authority_rules": [
+      "multiple plausible context candidates require clarification"
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "NEEDS_USER_INPUT",
+        "clarification": "REQUIRED",
+        "semantic_conditions": [
+          "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "HIGH",
+    "tags": [
+      "context",
+      "geography",
+      "messy"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "458ab427-20c8-4138-865c-85d69afc228c",
+    "conversation_id": "8bc317dd-5924-4714-b61e-f1d7624545e1",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Track Marathi theatre near me next month.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [
+      "context:1",
+      "context:2"
+    ],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.2",
+      "agent_contract": "v0.1",
+      "prompt": "v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 2,
+      "goal": {
+        "text": "Track Marathi theatre events near the user taking place next month.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Marathi theatre events",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": {
+        "text": "Near the user; the relevant location is unresolved. Pune is listed as the home city and Mumbai as the work city.",
+        "authority": "UNRESOLVED",
+        "evidence_refs": [
+          "turn:current",
+          "context:1",
+          "context:2"
+        ]
+      },
+      "temporal_scope": {
+        "text": "Events taking place next month.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "lifecycle": "UNRESOLVED",
+      "lifecycle_basis": null,
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "location",
+          "target": "Geographic reference for “near me”",
+          "classification": "BLOCKING",
+          "reason": "Both the home city and work city are plausible; neither establishes which area the user means.",
+          "evidence_refs": [
+            "turn:current",
+            "context:1",
+            "context:2"
+          ]
+        },
+        {
+          "item_ref": "tracking_lifecycle",
+          "target": "Whether tracking is ongoing and, if so, when it ends",
+          "classification": "MATERIAL_BUT_OPTIONAL",
+          "reason": "“Next month” identifies event dates but does not establish a monitoring end condition.",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "Geographic reference for “near me”",
+        "reason": "Home and work cities differ, so the relevant area cannot be selected from context alone.",
+        "question": "Which area should “near me” refer to for Marathi theatre: Pune, Mumbai, or somewhere else?",
+        "candidate_refs": [
+          "context:1",
+          "context:2"
+        ],
+        "response_mode": "SINGLE_SELECT",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "fidelity_review": null
+  },
+  "agent_wall_time_ms": 15795,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Track Marathi theatre near me next month.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [
+          "context:1",
+          "context:2"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "458ab427-20c8-4138-865c-85d69afc228c:turn:current:0:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Track Marathi theatre events near the user taking place next month.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Marathi theatre events",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": {
+              "text": "Near the user; location not yet established.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "Events taking place next month.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "location",
+                "target": "Geographic reference for 'near me'",
+                "classification": "BLOCKING",
+                "reason": "The user's location is needed to identify what counts as nearby.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              {
+                "item_ref": "tracking_lifecycle",
+                "target": "Whether tracking is ongoing and, if so, when it ends",
+                "classification": "MATERIAL_BUT_OPTIONAL",
+                "reason": "'Next month' may describe event dates rather than a monitoring end condition.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "SEEK_AUTHORIZED_CONTEXT",
+            "request": {
+              "kind": "PERSONAL_STATE",
+              "semantic_need": "A supported location to interpret 'near me' for Marathi theatre events.",
+              "reason": "The request specifies proximity but not a location.",
+              "candidate_refs": [
+                "context:1",
+                "context:2"
+              ],
+              "max_items": 2
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0c2bafa08bfc8e9a016ac4f99b524887d190cfdfa6c829d338",
+        "usage": {
+          "input_tokens": 3117,
+          "output_tokens": 585,
+          "latency_ms": 9040,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Track Marathi theatre near me next month.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Track Marathi theatre events near the user taking place next month.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Marathi theatre events",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": {
+            "text": "Near the user; location not yet established.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Events taking place next month.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "location",
+              "target": "Geographic reference for 'near me'",
+              "classification": "BLOCKING",
+              "reason": "The user's location is needed to identify what counts as nearby.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            {
+              "item_ref": "tracking_lifecycle",
+              "target": "Whether tracking is ongoing and, if so, when it ends",
+              "classification": "MATERIAL_BUT_OPTIONAL",
+              "reason": "'Next month' may describe event dates rather than a monitoring end condition.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "next_revision": 2,
+        "evidence": [
+          {
+            "evidence_ref": "context:1",
+            "kind": "PERSONAL_STATE",
+            "original_expression": "home_city=Pune",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": null
+          },
+          {
+            "evidence_ref": "context:2",
+            "kind": "PERSONAL_STATE",
+            "original_expression": "work_city=Mumbai",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": null
+          }
+        ],
+        "available_context_refs": [
+          "context:1",
+          "context:2"
+        ],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "458ab427-20c8-4138-865c-85d69afc228c:turn:current:1:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 2,
+            "goal": {
+              "text": "Track Marathi theatre events near the user taking place next month.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Marathi theatre events",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": {
+              "text": "Near the user; the relevant location is unresolved. Pune is listed as the home city and Mumbai as the work city.",
+              "authority": "UNRESOLVED",
+              "evidence_refs": [
+                "turn:current",
+                "context:1",
+                "context:2"
+              ]
+            },
+            "temporal_scope": {
+              "text": "Events taking place next month.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": [
+              {
+                "item_ref": "location",
+                "target": "Geographic reference for “near me”",
+                "classification": "BLOCKING",
+                "reason": "Both the home city and work city are plausible; neither establishes which area the user means.",
+                "evidence_refs": [
+                  "turn:current",
+                  "context:1",
+                  "context:2"
+                ]
+              },
+              {
+                "item_ref": "tracking_lifecycle",
+                "target": "Whether tracking is ongoing and, if so, when it ends",
+                "classification": "MATERIAL_BUT_OPTIONAL",
+                "reason": "“Next month” identifies event dates but does not establish a monitoring end condition.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "REQUEST_USER_INPUT",
+            "request": {
+              "target": "Geographic reference for “near me”",
+              "reason": "Home and work cities differ, so the relevant area cannot be selected from context alone.",
+              "question": "Which area should “near me” refer to for Marathi theatre: Pune, Mumbai, or somewhere else?",
+              "candidate_refs": [
+                "context:1",
+                "context:2"
+              ],
+              "response_mode": "SINGLE_SELECT",
+              "allow_other": true,
+              "allow_skip": false
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_06015dccb61d053a016ac4f9a41c7087d18acbe65ceda62ec7",
+        "usage": {
+          "input_tokens": 3437,
+          "output_tokens": 497,
+          "latency_ms": 6743,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "458ab427-20c8-4138-865c-85d69afc228c",
+      "trace_ref": "458ab427-20c8-4138-865c-85d69afc228c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "458ab427-20c8-4138-865c-85d69afc228c",
+      "trace_ref": "458ab427-20c8-4138-865c-85d69afc228c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.authorized_context_requested",
+      "agent_run_id": "458ab427-20c8-4138-865c-85d69afc228c",
+      "trace_ref": "458ab427-20c8-4138-865c-85d69afc228c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "458ab427-20c8-4138-865c-85d69afc228c",
+      "trace_ref": "458ab427-20c8-4138-865c-85d69afc228c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "458ab427-20c8-4138-865c-85d69afc228c",
+      "trace_ref": "458ab427-20c8-4138-865c-85d69afc228c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "458ab427-20c8-4138-865c-85d69afc228c",
+      "trace_ref": "458ab427-20c8-4138-865c-85d69afc228c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    }
+  ]
+}

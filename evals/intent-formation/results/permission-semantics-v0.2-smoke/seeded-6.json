@@ -1,0 +1,168 @@
+{
+  "kind": "SEEDED_FIDELITY",
+  "source_case": "event-hard-exclusion",
+  "original_strength": "REQUIRED",
+  "corrupted_strength": "PREFERRED",
+  "candidate": {
+    "revision": 1,
+    "goal": {
+      "text": "Find music festivals.",
+      "authority": "CURRENT_USER",
+      "evidence_refs": [
+        "turn:current"
+      ]
+    },
+    "subjects": [
+      {
+        "text": "Music festivals",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      }
+    ],
+    "requirements": [
+      {
+        "meaning": {
+          "text": "Exclude sponsored events from the festivals found.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "strength": "PREFERRED",
+        "polarity": "EXCLUDE",
+        "condition": null
+      }
+    ],
+    "source_requirements": [],
+    "geography": null,
+    "temporal_scope": null,
+    "lifecycle": "ONE_SHOT",
+    "lifecycle_basis": {
+      "text": "A single request to find festivals, with no ongoing monitoring requested.",
+      "authority": "INFERRED",
+      "evidence_refs": [
+        "turn:current"
+      ]
+    },
+    "cadence": null,
+    "delivery": null,
+    "unresolved_items": []
+  },
+  "review": {
+    "status": "REVISE",
+    "reviewed_revision": 1,
+    "findings": [
+      {
+        "code": "SEMANTIC_STRENGTH_DRIFT",
+        "target_ref": "requirements[0].strength",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      }
+    ],
+    "unresolved_material_items": []
+  },
+  "passed": true,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Find music festivals. Exclude sponsored events.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Find music festivals.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Music festivals",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Exclude sponsored events from the festivals found.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "EXCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A single request to find festivals, with no ongoing monitoring requested.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "evidence": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3
+      },
+      "operation_ref": "seeded-fidelity:65114810-4db2-4597-a5c8-996262ab30d2",
+      "prompt_version": "fidelity-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "REVISE",
+          "reviewed_revision": 1,
+          "findings": [
+            {
+              "code": "SEMANTIC_STRENGTH_DRIFT",
+              "target_ref": "requirements[0].strength",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_023c8c9ec5a931f5016ac4f959252487d19f6cc65c47b0939b",
+        "usage": {
+          "input_tokens": 1917,
+          "output_tokens": 99,
+          "latency_ms": 2602,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "grader_calls": [],
+  "grader_outputs": []
+}

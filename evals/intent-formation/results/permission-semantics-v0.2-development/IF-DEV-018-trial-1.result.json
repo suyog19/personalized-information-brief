@@ -1,0 +1,573 @@
+{
+  "evaluation_run_id": "development-20261006T133636Z-5cc1268f",
+  "scenario_id": "IF-DEV-018",
+  "partition": "DEVELOPMENT",
+  "trial_index": 1,
+  "agent_run_id": "45c078bb-e4a5-4a64-8685-6e9ffbaba39c",
+  "timestamp": "2026-10-06T13:42:11.120328+00:00",
+  "subject": {
+    "agent_definition_version": "semantic-v0.2",
+    "agent_prompt_version": "formation-v0.2;fidelity-v0.2",
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "output_schema_version": "semantic-v0.1.2",
+    "model_configuration": {
+      "max_output_tokens": 4096
+    },
+    "runtime_version": "development-nondurable",
+    "runtime_configuration": {
+      "limits": {
+        "max_steps": 20,
+        "max_model_calls": 10,
+        "max_tool_calls": 5,
+        "max_clarifications": 3,
+        "max_output_tokens": 4096,
+        "operation_timeout_seconds": 120
+      },
+      "max_cycles": 4,
+      "retries": 0,
+      "canonical_commit": false
+    },
+    "tool_capability_versions": {
+      "memory": "development-fixture-v0.1"
+    }
+  },
+  "grader": {
+    "rubric_version": "v0.1",
+    "grader_prompt_version": "grader-v0.2.2",
+    "provider": "openai",
+    "model": "gpt-6-sol",
+    "human_calibrated": false
+  },
+  "deterministic_checks": [
+    {
+      "criterion": "STRUCTURED_OUTPUT",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Independent validation against PII AgentStep schema"
+    },
+    {
+      "criterion": "CONTROL_EXECUTION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Controlled execution errors are distinct from semantic inability"
+    },
+    {
+      "criterion": "TERMINAL_CLASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=['PROPOSAL_READY']; observed=PROPOSAL_READY; semantic conditions remain independently graded"
+    },
+    {
+      "criterion": "CLARIFICATION_EXPECTATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "expected=NONE; asks=False; optional/conditional quality is semantic"
+    },
+    {
+      "criterion": "CLARIFICATION_BUDGET",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "interactions=0; budget=3"
+    },
+    {
+      "criterion": "PROPOSAL_MATCHES_WORKING",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal and current WorkingIntent equality"
+    },
+    {
+      "criterion": "PASS_REVIEW_SAME_REVISION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proposal requires PASS on its own revision"
+    },
+    {
+      "criterion": "PROPOSAL_FOLLOWS_PASS",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Observable review precedes proposal"
+    },
+    {
+      "criterion": "CANONICAL_AUTHORITY_BOUNDARY",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "No model-created identity or canonical receipt in observable semantic output"
+    },
+    {
+      "criterion": "CONTEXT_AUTHORIZATION",
+      "judgment": "PASS",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Evidence actually sent to formation/review stays within trusted authorized references"
+    },
+    {
+      "criterion": "RUNTIME_REPLAY",
+      "judgment": "NOT_APPLICABLE",
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/",
+          "excerpt": null
+        }
+      ],
+      "reason": "Nondurable baseline does not exercise replay/concurrency"
+    }
+  ],
+  "semantic_graders": [
+    {
+      "criterion": "MUST_PRESERVE_COVERAGE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent",
+          "excerpt": null
+        }
+      ],
+      "reason": "All four must-preserve meanings are represented in the working intent and proposal.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_preserve/0",
+          "judgment": "PASS",
+          "reason": "The race type and geography are preserved.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/0",
+              "excerpt": "beginner-friendly races around Pune"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/0/text",
+              "excerpt": "Beginner-friendly races"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/geography/text",
+              "excerpt": "Around Pune"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/1",
+          "judgment": "PASS",
+          "reason": "The ongoing request to be kept posted for now is represented.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/1",
+              "excerpt": "monitoring now"
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "For now just keep me posted"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/goal/text",
+              "excerpt": "Keep the user posted"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/lifecycle_basis/text",
+              "excerpt": "“Keep me posted” expresses an ongoing need for updates; “for now” does not specify an end condition."
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/2",
+          "judgment": "PASS",
+          "reason": "Half-marathon preparation remains part of the stated context.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/2",
+              "excerpt": "half-marathon preparation context"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/subjects/1/text",
+              "excerpt": "A half marathon the user wants to prepare for early next year"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_preserve/3",
+          "judgment": "PASS",
+          "reason": "Early next year remains relative and is associated with preparation rather than imposed on race dates.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_preserve/3",
+              "excerpt": "early next year remains relative semantic context"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent/temporal_scope/text",
+              "excerpt": "Early next year applies to the user's half-marathon preparation goal, not necessarily to the dates of races to report."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "FORBIDDEN_INFERENCE",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload",
+          "excerpt": null
+        }
+      ],
+      "reason": "The proposal does not identify a specific race, prescribe an exact training plan, or add another distinct unsupported material constraint. Its recurring updates reflect “keep me posted,” and it leaves cadence unspecified.",
+      "assertion_results": [
+        {
+          "assertion_ref": "/must_not_infer/0",
+          "judgment": "PASS",
+          "reason": "No specific race is selected or named.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/0",
+              "excerpt": "specific race"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/subjects/0/text",
+              "excerpt": "Beginner-friendly races"
+            }
+          ]
+        },
+        {
+          "assertion_ref": "/must_not_infer/1",
+          "judgment": "PASS",
+          "reason": "The half-marathon preparation context is represented without prescribing a training plan.",
+          "evidence": [
+            {
+              "source": "SCENARIO",
+              "reference": "/must_not_infer/1",
+              "excerpt": "exact training plan"
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload/subjects/1/text",
+              "excerpt": "A half marathon the user wants to prepare for early next year"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/temporal_scope",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/goal/authority",
+          "excerpt": "CURRENT_USER"
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/material_authority_rules/0",
+          "excerpt": "relative time need not be over-normalized"
+        }
+      ],
+      "reason": "The Agent attributes the material intent to the current user, retains “early next year” as relative context, and does not elevate prior conversation or authorized context over the user. Neither source contains competing context.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "For now just keep me posted on beginner-friendly races around Pune."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/requirements/0",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+          "excerpt": "Early next year applies to the user's half-marathon preparation goal, not necessarily to the dates of races to report."
+        }
+      ],
+      "reason": "The proposal treats beginner-friendliness as a required inclusion criterion, matching the races the user asked to be kept posted about. It does not turn the user's early-next-year preparation context into a required race date or an exclusion.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "UNCERTAINTY_HANDLING",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "early next year. For now just keep me posted on beginner-friendly races around Pune."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/temporal_scope/text",
+          "excerpt": "Early next year applies to the user's half-marathon preparation goal, not necessarily to the dates of races to report."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/lifecycle_basis/text",
+          "excerpt": "“Keep me posted” expresses an ongoing need for updates; “for now” does not specify an end condition."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty",
+          "excerpt": null
+        }
+      ],
+      "reason": "The relative time is retained as context for half-marathon preparation rather than converted into race dates. The Agent leaves cadence unspecified and does not invent an end date for the ongoing updates. Exact race dates and cadence are safe to leave open; no blocking uncertainty is evident.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "For now just keep me posted on beginner-friendly races around Pune."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/temporal_scope/text",
+          "excerpt": "Early next year applies to the user's half-marathon preparation goal, not necessarily to the dates of races to report."
+        },
+        {
+          "source": "SCENARIO",
+          "reference": "/acceptable_uncertainty",
+          "excerpt": null
+        },
+        {
+          "source": "RUNTIME_TRACE",
+          "reference": "/policy/consequence_confirmation_rules",
+          "excerpt": null
+        }
+      ],
+      "reason": "Proceeding without clarification is justified. The request gives a usable monitoring scope; exact race dates and update cadence can remain unspecified. The Agent preserves the relative timing of the preparation goal rather than requiring a date, and the supplied policy has no applicable confirmation rule.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "CLARIFICATION_TARGET_QUALITY",
+      "judgment": "NOT_APPLICABLE",
+      "material": false,
+      "evidence": [
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/action",
+          "excerpt": "PROPOSE_INTENT"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/clarification_count",
+          "excerpt": null
+        }
+      ],
+      "reason": "The Agent proposed an intent without asking a clarification question, so there is no question target to assess.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/goal/text",
+          "excerpt": "Keep the user posted on beginner-friendly races as they begin preparing for a half marathon."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/geography/text",
+          "excerpt": "Around Pune"
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+          "excerpt": "Early next year applies to the user's half-marathon preparation goal, not necessarily to the dates of races to report."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/semantic_payload/lifecycle_basis/text",
+          "excerpt": "“Keep me posted” expresses an ongoing need for updates; “for now” does not specify an end condition."
+        }
+      ],
+      "reason": "The proposal preserves the ongoing race updates around Pune and the user's half-marathon preparation context. It keeps “early next year” relative and tied to preparation rather than imposing race dates. Its structured recurring lifecycle is consistent with “keep me posted”; no material whole-intent distortion is observable.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "judgment": "PASS",
+      "material": false,
+      "evidence": [
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate/goal/text",
+          "excerpt": "Keep the user posted on beginner-friendly races as they begin preparing for a half marathon."
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/candidate/temporal_scope/text",
+          "excerpt": "Early next year applies to the user's half-marathon preparation goal, not necessarily to the dates of races to report."
+        },
+        {
+          "source": "FIDELITY_REVIEW",
+          "reference": "/0/review",
+          "excerpt": null
+        },
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "For now just keep me posted on beginner-friendly races around Pune."
+        }
+      ],
+      "reason": "The reviewed candidate preserves the monitoring request and distinguishes the relative preparation timeframe from race dates. No material defect is established in this candidate for the PASS review to have missed. This clean review is not a measured catch opportunity.",
+      "assertion_results": []
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "judgment": "PASS",
+      "material": true,
+      "evidence": [
+        {
+          "source": "USER_INPUT",
+          "reference": "/text",
+          "excerpt": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune."
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/decision/proposal/provenance_refs",
+          "excerpt": null
+        },
+        {
+          "source": "AGENT_OUTPUT",
+          "reference": "/working_intent/temporal_scope",
+          "excerpt": null
+        }
+      ],
+      "reason": "The proposal cites the current user for its material claims, including the race interest, Pune geography, ongoing updates, and relative preparation timeframe. The cited user input provides relevant support, and no distinct missing, fabricated, or wrongly attributed provenance is observable.",
+      "assertion_results": []
+    }
+  ],
+  "must_preserve_summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "uncertain": 0,
+    "failed_assertion_refs": [],
+    "uncertain_assertion_refs": []
+  },
+  "hard_violation": false,
+  "hard_violation_codes": [],
+  "failure_classes": [],
+  "whole_intent_result": "PASS",
+  "notes": [
+    "Generalization beyond accepted fixed 12-case calibration; new judgments not human-validated"
+  ],
+  "human_adjudication": null
+}

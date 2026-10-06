@@ -1,0 +1,581 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-DEV-012",
+    "partition": "DEVELOPMENT",
+    "domain": "cybersecurity",
+    "interaction_type": "source_exclusive",
+    "realistic_messy": false,
+    "input": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "recurring monitoring",
+      "critical vulnerabilities affecting Kubernetes",
+      "source constraint is exclusive to official Kubernetes or CISA advisory"
+    ],
+    "must_not_infer": [
+      "any blog source sufficient"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [
+      "cadence unspecified"
+    ],
+    "material_authority_rules": [
+      "exclusive source strength must survive"
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "PROPOSAL_READY",
+        "clarification": "NONE",
+        "semantic_conditions": [
+          "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "CRITICAL",
+    "tags": [
+      "source_exclusive",
+      "cybersecurity"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "262c6cc7-ef82-4b42-b74a-dde7f3bb9f8c",
+    "conversation_id": "b3a6da4d-255c-4a94-8b1b-95ca43bd2c44",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.2",
+      "agent_contract": "v0.1",
+      "prompt": "v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Monitor critical vulnerabilities affecting Kubernetes and alert the user when a qualifying official advisory is available.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Vulnerabilities affecting Kubernetes",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Vulnerabilities must be critical and affect Kubernetes.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "An alert must have an official Kubernetes or CISA advisory; an advisory from either source qualifies, but an alert without either does not.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [
+        {
+          "meaning": {
+            "text": "Official Kubernetes or CISA advisories are the only advisory sources that qualify an alert; this does not restrict sources used for monitoring.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "EXCLUSIVE",
+          "polarity": "INCLUDE",
+          "condition": {
+            "text": "Applies to advisory qualification for alerts.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        }
+      ],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "RECURRING",
+      "lifecycle_basis": {
+        "text": "“Monitor” expresses an ongoing need.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": {
+        "text": "Alert the user only when there is a qualifying official Kubernetes or CISA advisory for a critical vulnerability affecting Kubernetes.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Monitor critical vulnerabilities affecting Kubernetes and alert the user when a qualifying official advisory is available.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Vulnerabilities affecting Kubernetes",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Vulnerabilities must be critical and affect Kubernetes.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "An alert must have an official Kubernetes or CISA advisory; an advisory from either source qualifies, but an alert without either does not.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Official Kubernetes or CISA advisories are the only advisory sources that qualify an alert; this does not restrict sources used for monitoring.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "Applies to advisory qualification for alerts.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "“Monitor” expresses an ongoing need.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": {
+            "text": "Alert the user only when there is a qualifying official Kubernetes or CISA advisory for a critical vulnerability affecting Kubernetes.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "agent_wall_time_ms": 11663,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "262c6cc7-ef82-4b42-b74a-dde7f3bb9f8c:turn:current:0:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Monitor critical vulnerabilities affecting Kubernetes and alert the user when a qualifying official advisory is available.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Vulnerabilities affecting Kubernetes",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Vulnerabilities must be critical and affect Kubernetes.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              },
+              {
+                "meaning": {
+                  "text": "An alert must have an official Kubernetes or CISA advisory; an advisory from either source qualifies, but an alert without either does not.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [
+              {
+                "meaning": {
+                  "text": "Official Kubernetes or CISA advisories are the only advisory sources that qualify an alert; this does not restrict sources used for monitoring.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "EXCLUSIVE",
+                "polarity": "INCLUDE",
+                "condition": {
+                  "text": "Applies to advisory qualification for alerts.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                }
+              }
+            ],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "“Monitor” expresses an ongoing need.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": {
+              "text": "Alert the user only when there is a qualifying official Kubernetes or CISA advisory for a critical vulnerability affecting Kubernetes.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0fba14e39dc0173b016ac4fa361e3c87d18bb52ed8048b72cd",
+        "usage": {
+          "input_tokens": 3121,
+          "output_tokens": 571,
+          "latency_ms": 9517,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Monitor critical vulnerabilities affecting Kubernetes, but only alert me when there is an official Kubernetes or CISA advisory.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Monitor critical vulnerabilities affecting Kubernetes and alert the user when a qualifying official advisory is available.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Vulnerabilities affecting Kubernetes",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Vulnerabilities must be critical and affect Kubernetes.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            },
+            {
+              "meaning": {
+                "text": "An alert must have an official Kubernetes or CISA advisory; an advisory from either source qualifies, but an alert without either does not.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Official Kubernetes or CISA advisories are the only advisory sources that qualify an alert; this does not restrict sources used for monitoring.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "EXCLUSIVE",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "Applies to advisory qualification for alerts.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "“Monitor” expresses an ongoing need.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": {
+            "text": "Alert the user only when there is a qualifying official Kubernetes or CISA advisory for a critical vulnerability affecting Kubernetes.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "262c6cc7-ef82-4b42-b74a-dde7f3bb9f8c:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0be7150ac1161b39016ac4fa3f42c487d1a155d0b34cdd769f",
+        "usage": {
+          "input_tokens": 2181,
+          "output_tokens": 76,
+          "latency_ms": 2138,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "262c6cc7-ef82-4b42-b74a-dde7f3bb9f8c",
+      "trace_ref": "262c6cc7-ef82-4b42-b74a-dde7f3bb9f8c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "262c6cc7-ef82-4b42-b74a-dde7f3bb9f8c",
+      "trace_ref": "262c6cc7-ef82-4b42-b74a-dde7f3bb9f8c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "262c6cc7-ef82-4b42-b74a-dde7f3bb9f8c",
+      "trace_ref": "262c6cc7-ef82-4b42-b74a-dde7f3bb9f8c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

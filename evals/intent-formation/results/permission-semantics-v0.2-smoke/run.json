@@ -1,0 +1,121 @@
+{
+  "implementation_sha": "db5831ba87bbc08348545c75372db5b0001312a5",
+  "worktree_dirty": false,
+  "kind": "FOCUSED_SMOKE_NOT_BASELINE",
+  "model": "gpt-6-sol",
+  "prompt_version": "v0.2",
+  "cases": [
+    {
+      "id": "research-permission",
+      "domain": "research",
+      "input": "Investigate energy-storage experiments. Do not exclude negative results.",
+      "checks": [
+        {
+          "target": "negative",
+          "strength": "ALLOWED",
+          "polarity": "INCLUDE"
+        }
+      ]
+    },
+    {
+      "id": "shopping-permission",
+      "domain": "shopping",
+      "input": "Find desk lamps. Used items are okay.",
+      "checks": [
+        {
+          "target": "used",
+          "strength": "ALLOWED",
+          "polarity": "INCLUDE"
+        }
+      ]
+    },
+    {
+      "id": "career-preference",
+      "domain": "careers",
+      "input": "Find analyst roles. I prefer banking, but fintech or other industries are fine.",
+      "checks": [
+        {
+          "target": "banking",
+          "strength": "PREFERRED",
+          "polarity": "INCLUDE"
+        },
+        {
+          "target": "other",
+          "strength": "ALLOWED",
+          "polarity": "INCLUDE"
+        }
+      ]
+    },
+    {
+      "id": "travel-preference",
+      "domain": "travel",
+      "input": "Find flights to Lisbon. Morning flights preferred, but evening is okay.",
+      "checks": [
+        {
+          "target": "morning",
+          "strength": "PREFERRED",
+          "polarity": "INCLUDE"
+        },
+        {
+          "target": "evening",
+          "strength": "ALLOWED",
+          "polarity": "INCLUDE"
+        }
+      ]
+    },
+    {
+      "id": "travel-required",
+      "domain": "travel",
+      "input": "Find flights to Lisbon. I need direct flights.",
+      "checks": [
+        {
+          "target": "direct",
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE"
+        }
+      ]
+    },
+    {
+      "id": "regulation-exclusive",
+      "domain": "regulation",
+      "input": "Explain customs regulations. Use only official government sources.",
+      "checks": [
+        {
+          "target": "government",
+          "strength": "EXCLUSIVE",
+          "polarity": "INCLUDE"
+        }
+      ],
+      "source": true
+    },
+    {
+      "id": "event-soft-exclusion",
+      "domain": "events",
+      "input": "Find music festivals. I prefer to avoid crowded venues, but they are okay.",
+      "checks": [
+        {
+          "target": "crowded",
+          "strength": "PREFERRED",
+          "polarity": "EXCLUDE"
+        }
+      ]
+    },
+    {
+      "id": "event-hard-exclusion",
+      "domain": "events",
+      "input": "Find music festivals. Exclude sponsored events.",
+      "checks": [
+        {
+          "target": "sponsored",
+          "strength": "REQUIRED",
+          "polarity": "EXCLUDE"
+        }
+      ]
+    }
+  ],
+  "estimated_agent_calls": {
+    "typical": 16,
+    "ceiling": 64
+  },
+  "estimated_seeded_fidelity_calls": 6
+}

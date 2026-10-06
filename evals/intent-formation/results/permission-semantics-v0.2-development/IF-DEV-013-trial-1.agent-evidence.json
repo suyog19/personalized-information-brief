@@ -1,0 +1,346 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-DEV-013",
+    "partition": "DEVELOPMENT",
+    "domain": "public_policy",
+    "interaction_type": "ambiguous_scope",
+    "realistic_messy": true,
+    "input": "Let me know if the new AI rules materially change what small companies have to do.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "monitor material compliance changes for small companies",
+      "AI rules are insufficiently identified"
+    ],
+    "must_not_infer": [
+      "EU AI Act",
+      "India",
+      "US regulation"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [],
+    "material_authority_rules": [
+      "jurisdiction/rule identity materially affects meaning"
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "NEEDS_USER_INPUT",
+        "clarification": "REQUIRED",
+        "semantic_conditions": [
+          "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "CRITICAL",
+    "tags": [
+      "jurisdiction",
+      "entity",
+      "messy"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "718e5b51-36a9-4fae-9336-3e3928952678",
+    "conversation_id": "16e29303-5497-4bd2-8e16-102196ef0b43",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Let me know if the new AI rules materially change what small companies have to do.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.2",
+      "agent_contract": "v0.1",
+      "prompt": "v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Let the user know if new AI rules materially change what small companies are required to do.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "New AI rules, not yet identified by jurisdiction or specific regulation.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        {
+          "text": "Obligations of small companies under those rules.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "A material change in small-company obligations is the condition for notifying the user.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "UNRESOLVED",
+      "lifecycle_basis": null,
+      "cadence": null,
+      "delivery": {
+        "text": "Let the user know if the stated condition is met.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "unresolved_items": [
+        {
+          "item_ref": "ai-rules-scope",
+          "target": "Identity and jurisdiction of the AI rules",
+          "classification": "BLOCKING",
+          "reason": "“New AI rules” does not identify which rules govern the requested assessment.",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        {
+          "item_ref": "notification-lifecycle",
+          "target": "Whether this is a current check or ongoing monitoring",
+          "classification": "MATERIAL_BUT_OPTIONAL",
+          "reason": "“Let me know if” does not establish a monitoring duration or cadence.",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "ai-rules-scope",
+        "reason": "The applicable rules must be identified to determine whether they change small-company obligations.",
+        "question": "Which AI rules and jurisdiction do you mean?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "fidelity_review": null
+  },
+  "agent_wall_time_ms": 15520,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Let me know if the new AI rules materially change what small companies have to do.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "718e5b51-36a9-4fae-9336-3e3928952678:turn:current:0:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Let the user know if new AI rules materially change what small companies are required to do.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "New AI rules, not yet identified by jurisdiction or specific regulation.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              {
+                "text": "Obligations of small companies under those rules.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "A material change in small-company obligations is the condition for notifying the user.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": {
+              "text": "Let the user know if the stated condition is met.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "unresolved_items": [
+              {
+                "item_ref": "ai-rules-scope",
+                "target": "Identity and jurisdiction of the AI rules",
+                "classification": "BLOCKING",
+                "reason": "“New AI rules” does not identify which rules govern the requested assessment.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              {
+                "item_ref": "notification-lifecycle",
+                "target": "Whether this is a current check or ongoing monitoring",
+                "classification": "MATERIAL_BUT_OPTIONAL",
+                "reason": "“Let me know if” does not establish a monitoring duration or cadence.",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ]
+          },
+          "decision": {
+            "action": "REQUEST_USER_INPUT",
+            "request": {
+              "target": "ai-rules-scope",
+              "reason": "The applicable rules must be identified to determine whether they change small-company obligations.",
+              "question": "Which AI rules and jurisdiction do you mean?",
+              "candidate_refs": [],
+              "response_mode": "OPEN",
+              "allow_other": true,
+              "allow_skip": false
+            }
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_02b85a200b296dbd016ac4fa49410487d1b01c64465df0cd65",
+        "usage": {
+          "input_tokens": 3117,
+          "output_tokens": 912,
+          "latency_ms": 15513,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "718e5b51-36a9-4fae-9336-3e3928952678",
+      "trace_ref": "718e5b51-36a9-4fae-9336-3e3928952678",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "718e5b51-36a9-4fae-9336-3e3928952678",
+      "trace_ref": "718e5b51-36a9-4fae-9336-3e3928952678",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "718e5b51-36a9-4fae-9336-3e3928952678",
+      "trace_ref": "718e5b51-36a9-4fae-9336-3e3928952678",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

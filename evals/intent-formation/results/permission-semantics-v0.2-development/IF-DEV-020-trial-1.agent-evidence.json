@@ -1,0 +1,461 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-DEV-020",
+    "partition": "DEVELOPMENT",
+    "domain": "ai_research",
+    "interaction_type": "change_of_mind",
+    "realistic_messy": false,
+    "input": "Make that monthly instead of weekly.",
+    "prior_conversation": [
+      {
+        "role": "user",
+        "text": "Send me a weekly briefing on AI agent evaluation research."
+      }
+    ],
+    "authorized_context": [],
+    "must_preserve": [
+      "same subject",
+      "cadence changes from weekly to monthly"
+    ],
+    "must_not_infer": [
+      "new subject",
+      "both weekly and monthly"
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [],
+    "material_authority_rules": [
+      "latest explicit cadence supersedes prior cadence"
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "PROPOSAL_READY",
+        "clarification": "NONE",
+        "semantic_conditions": [
+          "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "HIGH",
+    "tags": [
+      "revision",
+      "cadence"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "bc2d0fc3-eae2-40bf-90ac-64c116e182fa",
+    "conversation_id": "a4872656-8a4b-4e2b-a14f-e06415aac76a",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Make that monthly instead of weekly.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [
+      "conversation:1"
+    ],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.2",
+      "agent_contract": "v0.1",
+      "prompt": "v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Receive a briefing on AI agent evaluation research.",
+        "authority": "EARLIER_USER",
+        "evidence_refs": [
+          "conversation:1"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "AI agent evaluation research",
+          "authority": "EARLIER_USER",
+          "evidence_refs": [
+            "conversation:1"
+          ]
+        }
+      ],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "RECURRING",
+      "lifecycle_basis": {
+        "text": "An ongoing briefing, with its weekly cadence changed to monthly.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "conversation:1",
+          "turn:current"
+        ]
+      },
+      "cadence": {
+        "text": "Monthly, replacing weekly.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current",
+          "conversation:1"
+        ]
+      },
+      "delivery": {
+        "text": "Send the briefing to the user.",
+        "authority": "EARLIER_USER",
+        "evidence_refs": [
+          "conversation:1"
+        ]
+      },
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Receive a briefing on AI agent evaluation research.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "AI agent evaluation research",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "An ongoing briefing, with its weekly cadence changed to monthly.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "conversation:1",
+              "turn:current"
+            ]
+          },
+          "cadence": {
+            "text": "Monthly, replacing weekly.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "delivery": {
+            "text": "Send the briefing to the user.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "conversation:1",
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.2"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "agent_wall_time_ms": 8223,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Make that monthly instead of weekly.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Send me a weekly briefing on AI agent evaluation research.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "bc2d0fc3-eae2-40bf-90ac-64c116e182fa:turn:current:0:formation",
+      "prompt_version": "formation-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Receive a briefing on AI agent evaluation research.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "AI agent evaluation research",
+                "authority": "EARLIER_USER",
+                "evidence_refs": [
+                  "conversation:1"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "An ongoing briefing, with its weekly cadence changed to monthly.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "conversation:1",
+                "turn:current"
+              ]
+            },
+            "cadence": {
+              "text": "Monthly, replacing weekly.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            },
+            "delivery": {
+              "text": "Send the briefing to the user.",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            },
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_051f63aaf9431ba1016ac4faca4d4887d1a0ce5d4b482b72b6",
+        "usage": {
+          "input_tokens": 3159,
+          "output_tokens": 312,
+          "latency_ms": 6051,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Make that monthly instead of weekly.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Receive a briefing on AI agent evaluation research.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "AI agent evaluation research",
+              "authority": "EARLIER_USER",
+              "evidence_refs": [
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "An ongoing briefing, with its weekly cadence changed to monthly.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "conversation:1",
+              "turn:current"
+            ]
+          },
+          "cadence": {
+            "text": "Monthly, replacing weekly.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "delivery": {
+            "text": "Send the briefing to the user.",
+            "authority": "EARLIER_USER",
+            "evidence_refs": [
+              "conversation:1"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Send me a weekly briefing on AI agent evaluation research.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "bc2d0fc3-eae2-40bf-90ac-64c116e182fa:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.2",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_029860d98d1d67a0016ac4fad0477087d1be7fec0b410685b8",
+        "usage": {
+          "input_tokens": 2015,
+          "output_tokens": 68,
+          "latency_ms": 2158,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "bc2d0fc3-eae2-40bf-90ac-64c116e182fa",
+      "trace_ref": "bc2d0fc3-eae2-40bf-90ac-64c116e182fa",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "bc2d0fc3-eae2-40bf-90ac-64c116e182fa",
+      "trace_ref": "bc2d0fc3-eae2-40bf-90ac-64c116e182fa",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "bc2d0fc3-eae2-40bf-90ac-64c116e182fa",
+      "trace_ref": "bc2d0fc3-eae2-40bf-90ac-64c116e182fa",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

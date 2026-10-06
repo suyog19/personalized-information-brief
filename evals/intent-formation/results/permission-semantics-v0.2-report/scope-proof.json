@@ -1,0 +1,13 @@
+{
+  "src/pib/evaluation": true,
+  "src/pib/runtime": true,
+  "src/pib/persistence": true,
+  "src/pib/core/canonicalization.py": true,
+  "src/pib/agents/intent_formation/agent.py": true,
+  "src/pib/agents/intent_formation/models.py": true,
+  "src/pib/agents/intent_formation/semantic_models.py": true,
+  "src/pib/agents/intent_formation/prompts/formation-v0.1.txt": true,
+  "src/pib/agents/intent_formation/prompts/fidelity-v0.1.txt": true,
+  "evals/intent-formation/corpus-v0.2": true,
+  "evals/intent-formation/evaluation-v0.2": true
+}
