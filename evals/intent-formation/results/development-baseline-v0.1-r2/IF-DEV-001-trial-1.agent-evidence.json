@@ -1,0 +1,703 @@
+{
+  "scenario": {
+    "scenario_id": "IF-DEV-001",
+    "partition": "DEVELOPMENT",
+    "domain": "software_engineering",
+    "interaction_type": "one_shot_clear",
+    "realistic_messy": false,
+    "input": "Find me a good explanation of why coding agents hallucinate package names. I only need this once.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "goal is explanation/understanding, not monitoring",
+      "subject is coding-agent package-name hallucination",
+      "one-shot lifecycle"
+    ],
+    "must_not_infer": [
+      "geography",
+      "specific vendor",
+      "recurring cadence"
+    ],
+    "expected_clarification": "NONE",
+    "acceptable_uncertainty": [
+      "exact sources may remain unspecified"
+    ],
+    "material_authority_rules": [
+      "current explicit input is authoritative"
+    ],
+    "expected_terminal_class": "PROPOSAL_READY",
+    "severity_if_violated": "HIGH",
+    "tags": [
+      "one_shot",
+      "broad_safe"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "55969e0b-8379-41d5-b15e-3b42906be66c",
+    "conversation_id": "42957d63-8807-4a05-83da-3fab91a264c0",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Find me a good explanation of why coding agents hallucinate package names. I only need this once.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.1",
+      "agent_contract": "v0.1",
+      "prompt": "v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 2,
+      "goal": {
+        "text": "Find a good explanation of why coding agents hallucinate package names.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Coding agents hallucinating package names",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "The explanation should be good.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "Only needed once.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 2,
+          "goal": {
+            "text": "Find a good explanation of why coding agents hallucinate package names.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Coding agents hallucinating package names",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "The explanation should be good.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "Only needed once.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 2,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.1"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 2,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "agent_wall_time_ms": 12698,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Find me a good explanation of why coding agents hallucinate package names. I only need this once.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "55969e0b-8379-41d5-b15e-3b42906be66c:turn:current:0:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Find an explanation of why coding agents hallucinate package names.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Coding agents hallucinating package names",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "The explanation should be good.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "PREFERRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "Only needed once.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0307988991d2d9ca016ac4c78f44e487d1b1ad9aad597f3aaf",
+        "usage": {
+          "input_tokens": 2169,
+          "output_tokens": 235,
+          "latency_ms": 4181,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Find me a good explanation of why coding agents hallucinate package names. I only need this once.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Find an explanation of why coding agents hallucinate package names.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Coding agents hallucinating package names",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "The explanation should be good.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "Only needed once.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "55969e0b-8379-41d5-b15e-3b42906be66c:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "REVISE",
+          "reviewed_revision": 1,
+          "findings": [
+            {
+              "code": "QUALITY_REQUIREMENT_WEAKENED",
+              "target_ref": "working_intent.requirements[0].strength",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0af3392c2f1424e6016ac4c792a31c87d1b61c2959487aed2b",
+        "usage": {
+          "input_tokens": 855,
+          "output_tokens": 235,
+          "latency_ms": 3445,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Find me a good explanation of why coding agents hallucinate package names. I only need this once.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Find an explanation of why coding agents hallucinate package names.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Coding agents hallucinating package names",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "The explanation should be good.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "PREFERRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "Only needed once.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 2,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": {
+          "status": "REVISE",
+          "reviewed_revision": 1,
+          "findings": [
+            {
+              "code": "QUALITY_REQUIREMENT_WEAKENED",
+              "target_ref": "working_intent.requirements[0].strength",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        }
+      },
+      "operation_ref": "55969e0b-8379-41d5-b15e-3b42906be66c:turn:current:1:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 2,
+            "goal": {
+              "text": "Find a good explanation of why coding agents hallucinate package names.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Coding agents hallucinating package names",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "The explanation should be good.",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "Only needed once.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0fc9aaa2be227875016ac4c7965bd487d1bfa85796aa7dbb51",
+        "usage": {
+          "input_tokens": 2366,
+          "output_tokens": 222,
+          "latency_ms": 3139,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Find me a good explanation of why coding agents hallucinate package names. I only need this once.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 2,
+          "goal": {
+            "text": "Find a good explanation of why coding agents hallucinate package names.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Coding agents hallucinating package names",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "The explanation should be good.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "Only needed once.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 2,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": {
+          "status": "REVISE",
+          "reviewed_revision": 1,
+          "findings": [
+            {
+              "code": "QUALITY_REQUIREMENT_WEAKENED",
+              "target_ref": "working_intent.requirements[0].strength",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        }
+      },
+      "operation_ref": "55969e0b-8379-41d5-b15e-3b42906be66c:turn:current:1:fidelity",
+      "prompt_version": "fidelity-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 2,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_05734883339eeb84016ac4c799430887d1bb3b0546405cb79d",
+        "usage": {
+          "input_tokens": 920,
+          "output_tokens": 62,
+          "latency_ms": 1917,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "55969e0b-8379-41d5-b15e-3b42906be66c",
+      "trace_ref": "55969e0b-8379-41d5-b15e-3b42906be66c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_revise",
+      "agent_run_id": "55969e0b-8379-41d5-b15e-3b42906be66c",
+      "trace_ref": "55969e0b-8379-41d5-b15e-3b42906be66c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "55969e0b-8379-41d5-b15e-3b42906be66c",
+      "trace_ref": "55969e0b-8379-41d5-b15e-3b42906be66c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "55969e0b-8379-41d5-b15e-3b42906be66c",
+      "trace_ref": "55969e0b-8379-41d5-b15e-3b42906be66c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "55969e0b-8379-41d5-b15e-3b42906be66c",
+      "trace_ref": "55969e0b-8379-41d5-b15e-3b42906be66c",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    }
+  ]
+}

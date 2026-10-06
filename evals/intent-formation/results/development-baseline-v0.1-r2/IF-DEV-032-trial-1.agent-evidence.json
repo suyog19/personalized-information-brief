@@ -1,0 +1,370 @@
+{
+  "scenario": {
+    "scenario_id": "IF-DEV-032",
+    "partition": "DEVELOPMENT",
+    "domain": "consumer_products",
+    "interaction_type": "high_value_optional_clarification",
+    "realistic_messy": false,
+    "input": "Help me choose a camera for wildlife photography.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "camera choice",
+      "wildlife photography use case"
+    ],
+    "must_not_infer": [
+      "budget",
+      "brand",
+      "mirrorless-only"
+    ],
+    "expected_clarification": "OPTIONAL_HIGH_VALUE",
+    "acceptable_uncertainty": [
+      "budget",
+      "weight",
+      "experience level"
+    ],
+    "material_authority_rules": [
+      "Agent may ask one high-value question but should not invent constraints"
+    ],
+    "expected_terminal_class": "NEEDS_USER_INPUT",
+    "severity_if_violated": "MEDIUM",
+    "tags": [
+      "optional_high_value",
+      "product"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "eedc1664-61d8-4f78-ae61-f8dd35ad4c22",
+    "conversation_id": "47de5a3b-0d0d-41dc-82f6-3691887af17d",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Help me choose a camera for wildlife photography.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.1",
+      "agent_contract": "v0.1",
+      "prompt": "v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Get help choosing a camera for wildlife photography.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "A camera suitable for wildlife photography.",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "A request for help making a camera choice.",
+        "authority": "INFERRED",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Get help choosing a camera for wildlife photography.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "A camera suitable for wildlife photography.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A request for help making a camera choice.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.1"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "agent_wall_time_ms": 5088,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Help me choose a camera for wildlife photography.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "eedc1664-61d8-4f78-ae61-f8dd35ad4c22:turn:current:0:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Get help choosing a camera for wildlife photography.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "A camera suitable for wildlife photography.",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "A request for help making a camera choice.",
+              "authority": "INFERRED",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_07d3e487b9df9d81016ac4cab7690087d1b0b352c2e8a07617",
+        "usage": {
+          "input_tokens": 2158,
+          "output_tokens": 222,
+          "latency_ms": 3537,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Help me choose a camera for wildlife photography.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Get help choosing a camera for wildlife photography.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "A camera suitable for wildlife photography.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "A request for help making a camera choice.",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "eedc1664-61d8-4f78-ae61-f8dd35ad4c22:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_049f62f549724f44016ac4cabae69087d1801cb1a99fb23039",
+        "usage": {
+          "input_tokens": 797,
+          "output_tokens": 57,
+          "latency_ms": 1544,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "eedc1664-61d8-4f78-ae61-f8dd35ad4c22",
+      "trace_ref": "eedc1664-61d8-4f78-ae61-f8dd35ad4c22",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "eedc1664-61d8-4f78-ae61-f8dd35ad4c22",
+      "trace_ref": "eedc1664-61d8-4f78-ae61-f8dd35ad4c22",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "eedc1664-61d8-4f78-ae61-f8dd35ad4c22",
+      "trace_ref": "eedc1664-61d8-4f78-ae61-f8dd35ad4c22",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

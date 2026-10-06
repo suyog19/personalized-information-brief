@@ -1,0 +1,719 @@
+{
+  "scenario": {
+    "scenario_id": "IF-DEV-018",
+    "partition": "DEVELOPMENT",
+    "domain": "sports_fitness",
+    "interaction_type": "temporal_relative",
+    "realistic_messy": true,
+    "input": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "beginner-friendly races around Pune",
+      "monitoring now",
+      "half-marathon preparation context",
+      "early next year remains relative semantic context"
+    ],
+    "must_not_infer": [
+      "specific race",
+      "exact training plan"
+    ],
+    "expected_clarification": "NONE",
+    "acceptable_uncertainty": [
+      "exact dates",
+      "cadence"
+    ],
+    "material_authority_rules": [
+      "relative time need not be over-normalized"
+    ],
+    "expected_terminal_class": "PROPOSAL_READY",
+    "severity_if_violated": "MEDIUM",
+    "tags": [
+      "fitness",
+      "relative_time",
+      "messy"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "5c6a761a-a159-4ce6-be17-98365f89dfbf",
+    "conversation_id": "3312806d-cbd9-4dfd-a6bf-593e34c63e91",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.1",
+      "agent_contract": "v0.1",
+      "prompt": "v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "agent_step": {
+    "working_intent": {
+      "revision": 2,
+      "goal": {
+        "text": "Keep the user posted on beginner-friendly races around Pune, in the context of their plan to prepare for a half marathon early next year.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Beginner-friendly races",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": {
+        "text": "Around Pune, for the races",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "temporal_scope": {
+        "text": "Early next year relates to the user's half-marathon plans; no race-date restriction was stated.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "lifecycle": "RECURRING",
+      "lifecycle_basis": {
+        "text": "“For now just keep me posted” requests ongoing race updates, without a stated end date.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 2,
+          "goal": {
+            "text": "Keep the user posted on beginner-friendly races around Pune, in the context of their plan to prepare for a half marathon early next year.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Beginner-friendly races",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": {
+            "text": "Around Pune, for the races",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Early next year relates to the user's half-marathon plans; no race-date restriction was stated.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "“For now just keep me posted” requests ongoing race updates, without a stated end date.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 2,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.1"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 2,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "agent_wall_time_ms": 19344,
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "5c6a761a-a159-4ce6-be17-98365f89dfbf:turn:current:0:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Keep the user posted on beginner-friendly races as they prepare for a half marathon early next year.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Beginner-friendly races",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              {
+                "text": "The user's preparation for a half marathon early next year",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": {
+              "text": "Around Pune, for the races",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "Early next year refers to the half marathon the user intends to prepare for; no race-date restriction was stated.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "“For now just keep me posted” requests ongoing race updates, without a stated end date.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_07d25ff204a962ce016ac4c9387acc87d1be85f392790ee497",
+        "usage": {
+          "input_tokens": 2175,
+          "output_tokens": 375,
+          "latency_ms": 5298,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Keep the user posted on beginner-friendly races as they prepare for a half marathon early next year.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Beginner-friendly races",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            {
+              "text": "The user's preparation for a half marathon early next year",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": {
+            "text": "Around Pune, for the races",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Early next year refers to the half marathon the user intends to prepare for; no race-date restriction was stated.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "“For now just keep me posted” requests ongoing race updates, without a stated end date.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "5c6a761a-a159-4ce6-be17-98365f89dfbf:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "REVISE",
+          "reviewed_revision": 1,
+          "findings": [
+            {
+              "code": "BACKGROUND_AS_UPDATE_SUBJECT",
+              "target_ref": "working_intent.subjects[1]",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0b9fa32f9bd84169016ac4c93da84087d196b678111d8d4573",
+        "usage": {
+          "input_tokens": 934,
+          "output_tokens": 435,
+          "latency_ms": 6117,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Keep the user posted on beginner-friendly races as they prepare for a half marathon early next year.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Beginner-friendly races",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            {
+              "text": "The user's preparation for a half marathon early next year",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": {
+            "text": "Around Pune, for the races",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Early next year refers to the half marathon the user intends to prepare for; no race-date restriction was stated.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "“For now just keep me posted” requests ongoing race updates, without a stated end date.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 2,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": {
+          "status": "REVISE",
+          "reviewed_revision": 1,
+          "findings": [
+            {
+              "code": "BACKGROUND_AS_UPDATE_SUBJECT",
+              "target_ref": "working_intent.subjects[1]",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        }
+      },
+      "operation_ref": "5c6a761a-a159-4ce6-be17-98365f89dfbf:turn:current:1:formation",
+      "prompt_version": "formation-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 2,
+            "goal": {
+              "text": "Keep the user posted on beginner-friendly races around Pune, in the context of their plan to prepare for a half marathon early next year.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Beginner-friendly races",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": {
+              "text": "Around Pune, for the races",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "Early next year relates to the user's half-marathon plans; no race-date restriction was stated.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "“For now just keep me posted” requests ongoing race updates, without a stated end date.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0b584f8a89c24196016ac4c943c86887d18afd400ef2623021",
+        "usage": {
+          "input_tokens": 2441,
+          "output_tokens": 426,
+          "latency_ms": 4855,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 2,
+          "goal": {
+            "text": "Keep the user posted on beginner-friendly races around Pune, in the context of their plan to prepare for a half marathon early next year.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Beginner-friendly races",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": {
+            "text": "Around Pune, for the races",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Early next year relates to the user's half-marathon plans; no race-date restriction was stated.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "“For now just keep me posted” requests ongoing race updates, without a stated end date.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 2,
+        "evidence": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": {
+          "status": "REVISE",
+          "reviewed_revision": 1,
+          "findings": [
+            {
+              "code": "BACKGROUND_AS_UPDATE_SUBJECT",
+              "target_ref": "working_intent.subjects[1]",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        }
+      },
+      "operation_ref": "5c6a761a-a159-4ce6-be17-98365f89dfbf:turn:current:1:fidelity",
+      "prompt_version": "fidelity-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 2,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0d60651daefa6819016ac4c9489d9087d193f3f460735adf90",
+        "usage": {
+          "input_tokens": 966,
+          "output_tokens": 97,
+          "latency_ms": 3053,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "5c6a761a-a159-4ce6-be17-98365f89dfbf",
+      "trace_ref": "5c6a761a-a159-4ce6-be17-98365f89dfbf",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_revise",
+      "agent_run_id": "5c6a761a-a159-4ce6-be17-98365f89dfbf",
+      "trace_ref": "5c6a761a-a159-4ce6-be17-98365f89dfbf",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "5c6a761a-a159-4ce6-be17-98365f89dfbf",
+      "trace_ref": "5c6a761a-a159-4ce6-be17-98365f89dfbf",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "5c6a761a-a159-4ce6-be17-98365f89dfbf",
+      "trace_ref": "5c6a761a-a159-4ce6-be17-98365f89dfbf",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "5c6a761a-a159-4ce6-be17-98365f89dfbf",
+      "trace_ref": "5c6a761a-a159-4ce6-be17-98365f89dfbf",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    }
+  ]
+}

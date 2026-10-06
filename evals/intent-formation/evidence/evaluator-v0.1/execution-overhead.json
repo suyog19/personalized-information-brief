@@ -1,0 +1,54 @@
+{
+  "superseded_run_id": "development-20261006T094758Z-20348380",
+  "superseded_implementation_sha": "15d3a9c014edab362e9c54ec5528c69f7b52e992",
+  "reason": "Initial diversity-only calibration selector omitted contradiction and correction strata. Selector fixed and complete 34-case evaluation rerun as required. Agent/grader prompts unchanged.",
+  "superseded_usage": {
+    "agent": {
+      "calls": 64,
+      "responses": 64,
+      "input_tokens": 106098,
+      "input_tokens_reported_calls": 64,
+      "output_tokens": 17553,
+      "output_tokens_reported_calls": 64,
+      "latency_ms": 284738,
+      "latency_ms_reported_calls": 64,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "grader": {
+      "calls": 340,
+      "responses": 340,
+      "input_tokens": 2400592,
+      "input_tokens_reported_calls": 340,
+      "output_tokens": 103305,
+      "output_tokens_reported_calls": 340,
+      "latency_ms": 1936927,
+      "latency_ms_reported_calls": 340,
+      "cost_usd": null,
+      "cost_usd_reported_calls": 0
+    },
+    "fidelity_review_catch_rate": {
+      "numerator": 1,
+      "denominator": 2,
+      "rate": 0.5
+    }
+  },
+  "superseded_wall_time_ms": 882448,
+  "superseded_result_count": 34,
+  "superseded_results": {
+    "FAIL": 8,
+    "PASS": 26
+  },
+  "superseded_grader_validation_errors": 1,
+  "schema_acceptance_calls": 10,
+  "schema_acceptance_usage": {
+    "input_tokens": 59068,
+    "output_tokens": 1984,
+    "latency_ms": 44014
+  },
+  "total_agent_calls_this_task": 133,
+  "total_grader_calls_this_task": 690,
+  "cost_usd": null,
+  "raw_superseded_evidence_workspace_path": "evals\\intent-formation\\results\\development-baseline-v0.1",
+  "note": "Superseded raw run retained in the local ignored results directory. Final baseline only is committed; no pooling or reliability claim."
+}
