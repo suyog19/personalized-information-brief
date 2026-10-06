@@ -81,6 +81,7 @@ class ObservedModel:
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         enforce_limit(len(self.calls), self._max_calls, request.operation_ref, "model_call_limit")
         record: dict[str, Any] = {
+            "input": json.loads(request.input_json),
             "operation_ref": request.operation_ref,
             "prompt_version": request.prompt_version,
             "schema_version": request.output_schema_version,

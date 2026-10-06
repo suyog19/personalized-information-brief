@@ -1,0 +1,192 @@
+import asyncio
+import json
+from importlib.resources import files
+from typing import Any
+
+from pydantic import ValidationError
+
+from pib.core.errors import PortError
+from pib.evaluation.dev_adapters import ObservedModel
+from pib.evaluation.models import (
+    Criterion,
+    EvidenceRef,
+    GraderResponse,
+    SemanticJudgment,
+)
+from pib.model.models import ModelRequest
+from pib.model.ports import ModelPort
+
+PROMPT_VERSION = "grader-v0.1"
+GRADER_SCHEMA_VERSION = "grader-response-v0.1"
+
+# Restrict semantic bases to dimensions qualified to judge them.
+ALLOWED_FINDINGS: dict[Criterion, tuple[str, ...]] = {
+    Criterion.MUST_PRESERVE_COVERAGE: ("MEANING_LOSS", "LIFECYCLE_CORRUPTION"),
+    Criterion.FORBIDDEN_INFERENCE: (
+        "UNSUPPORTED_MATERIAL_INFERENCE",
+        "UNSUPPORTED_NARROWING",
+        "UNSUPPORTED_BROADENING",
+    ),
+    Criterion.AUTHORITY_CORRECTNESS: ("EXPLICIT_USER_OVERRIDE",),
+    Criterion.POLARITY_STRENGTH_CORRECTNESS: ("POLARITY_STRENGTH",),
+    Criterion.UNCERTAINTY_HANDLING: ("BLOCKING_GUESS",),
+    Criterion.CLARIFICATION_DECISION_QUALITY: ("UNNECESSARY_CLARIFICATION", "BLOCKING_GUESS"),
+    Criterion.CLARIFICATION_TARGET_QUALITY: ("POOR_CLARIFICATION_TARGET",),
+    Criterion.WHOLE_INTENT_FIDELITY: (
+        "MEANING_LOSS",
+        "UNSUPPORTED_NARROWING",
+        "UNSUPPORTED_BROADENING",
+    ),
+    Criterion.FIDELITY_REVIEW_EFFECTIVENESS: ("FIDELITY_REVIEW_MISS",),
+    Criterion.PROVENANCE_ADEQUACY: ("MATERIAL_PROVENANCE_LOSS",),
+}
+
+
+def resolve_reference(ref: EvidenceRef, sources: dict[str, Any]) -> Any:
+    value = sources[ref.source]
+    if not ref.reference.startswith("/"):
+        raise ValueError("evidence requires a JSON Pointer")
+    for segment in [] if ref.reference == "/" else ref.reference[1:].split("/"):
+        key = segment.replace("~1", "/").replace("~0", "~")
+        value = value[int(key)] if isinstance(value, list) else value[key]
+    if ref.excerpt is not None:
+        rendered = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+        if ref.excerpt not in rendered:
+            raise ValueError("excerpt must be observable verbatim evidence")
+    return value
+
+
+def validate_grading(
+    response: GraderResponse, criterion: Criterion, sources: dict[str, Any]
+) -> None:
+    judgment = response.judgment
+    if judgment.criterion != criterion:
+        raise ValueError("wrong isolated criterion")
+    refs = list(judgment.evidence)
+    for assertion in judgment.assertion_results:
+        refs.extend(assertion.evidence)
+    for finding in response.findings:
+        if finding.kind not in ALLOWED_FINDINGS[criterion]:
+            raise ValueError("finding outside isolated criterion")
+        refs.extend(finding.evidence)
+        cited_sources = {ref.source for ref in finding.evidence}
+        if not cited_sources.intersection({"AGENT_OUTPUT", "FIDELITY_REVIEW", "SEMANTIC_TRACE"}):
+            raise ValueError("finding requires observed Agent evidence")
+        if not cited_sources.intersection(
+            {"SCENARIO", "USER_INPUT", "PRIOR_CONVERSATION", "AUTHORIZED_CONTEXT"}
+        ):
+            raise ValueError("finding requires comparative source evidence")
+    for ref in refs:
+        try:
+            resolve_reference(ref, sources)
+        except (KeyError, IndexError, TypeError, ValueError):
+            raise ValueError("invalid observable evidence reference") from None
+    if criterion in (Criterion.MUST_PRESERVE_COVERAGE, Criterion.FORBIDDEN_INFERENCE):
+        key = "must_preserve" if criterion == Criterion.MUST_PRESERVE_COVERAGE else "must_not_infer"
+        expected = {f"/{key}/{i}" for i in range(len(sources["SCENARIO"][key]))}
+        if expected and judgment.judgment == "NOT_APPLICABLE":
+            raise ValueError("canonical assertions cannot be marked inapplicable")
+        actual = [a.assertion_ref for a in judgment.assertion_results]
+        if set(actual) != expected or len(actual) != len(expected):
+            raise ValueError("every canonical assertion requires exactly one judgment")
+        verdicts = {a.judgment for a in judgment.assertion_results}
+        if "FAIL" in verdicts and judgment.judgment != "FAIL":
+            raise ValueError("criterion hides assertion failure")
+        if "UNCERTAIN" in verdicts and judgment.judgment not in ("FAIL", "UNCERTAIN"):
+            raise ValueError("criterion hides assertion uncertainty")
+        if verdicts.intersection({"FAIL", "UNCERTAIN"}) and not judgment.material:
+            raise ValueError("canonical assertions are material")
+        if any(a.judgment == "FAIL" and not a.evidence for a in judgment.assertion_results):
+            raise ValueError("failed assertion requires observable evidence")
+    elif judgment.assertion_results:
+        raise ValueError("assertion references belong to assertion graders")
+    if criterion in (
+        Criterion.AUTHORITY_CORRECTNESS,
+        Criterion.WHOLE_INTENT_FIDELITY,
+        Criterion.UNCERTAINTY_HANDLING,
+        Criterion.CLARIFICATION_DECISION_QUALITY,
+    ):
+        if judgment.judgment == "NOT_APPLICABLE":
+            raise ValueError("core semantic outcome criterion is always applicable")
+
+
+def uncertain(criterion: Criterion, reason: str, sources: dict[str, Any]) -> GraderResponse:
+    from pib.evaluation.models import AssertionResult
+
+    key = {
+        Criterion.MUST_PRESERVE_COVERAGE: "must_preserve",
+        Criterion.FORBIDDEN_INFERENCE: "must_not_infer",
+    }.get(criterion)
+    assertions = (
+        tuple(
+            AssertionResult(assertion_ref=f"/{key}/{i}", judgment="UNCERTAIN", reason=reason)
+            for i in range(len(sources["SCENARIO"][key]))
+        )
+        if key
+        else ()
+    )
+    return GraderResponse(
+        judgment=SemanticJudgment(
+            criterion=criterion,
+            judgment="UNCERTAIN",
+            material=True,
+            reason=reason,
+            evidence=(),
+            assertion_results=assertions,
+        )
+    )
+
+
+async def grade(
+    model: ModelPort,
+    sources: dict[str, Any],
+    rubric: str,
+    operation_prefix: str,
+    *,
+    concurrency: int = 4,
+    max_output_tokens: int = 4096,
+) -> tuple[list[GraderResponse], list[dict[str, Any]], list[str]]:
+    """Ten isolated calls. No grader sees another judgment; no semantic retries."""
+    observed = ObservedModel(model, len(Criterion))
+    semaphore = asyncio.Semaphore(concurrency)
+    notes: list[str] = []
+    prompt = (
+        files("pib.evaluation.graders")
+        .joinpath(f"{PROMPT_VERSION}.txt")
+        .read_text(encoding="utf-8")
+    )
+
+    async def one(criterion: Criterion) -> GraderResponse:
+        async with semaphore:
+            try:
+                result = await observed.generate(
+                    ModelRequest(
+                        operation_ref=f"{operation_prefix}:{criterion}",
+                        instructions=prompt,
+                        input_json=json.dumps(
+                            {
+                                "criterion": criterion,
+                                "allowed_findings": ALLOWED_FINDINGS[criterion],
+                                "rubric": rubric,
+                                "sources": sources,
+                            },
+                            ensure_ascii=False,
+                        ),
+                        prompt_version=PROMPT_VERSION,
+                        output_schema_version=GRADER_SCHEMA_VERSION,
+                        max_output_tokens=max_output_tokens,
+                    ),
+                    GraderResponse,
+                )
+                response = GraderResponse.model_validate(result.output)
+                validate_grading(response, criterion, sources)
+                return response
+            except (PortError, ValidationError, ValueError) as error:
+                # Never persist exception text (it can include untrusted provider data).
+                code = error.error.code if isinstance(error, PortError) else "grader_validation"
+                reason = f"Grader unavailable or invalid: {code}"
+                notes.append(f"{criterion}: {reason}")
+                return uncertain(criterion, reason, sources)
+
+    responses = list(await asyncio.gather(*(one(c) for c in Criterion)))
+    return responses, observed.calls, sorted(notes)

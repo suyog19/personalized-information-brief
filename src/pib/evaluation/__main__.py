@@ -23,8 +23,73 @@ def main() -> None:
     run.add_argument("--output", type=type(settings.corpus_path), required=True)
     acceptance = subcommands.add_parser("check-schemas", help="real provider acceptance checks")
     acceptance.add_argument("--output", type=type(settings.corpus_path), required=True)
+    grader_acceptance = subcommands.add_parser("check-grader-schema")
+    grader_acceptance.add_argument("--model", default=settings.model)
+    grader_acceptance.add_argument("--output", type=type(settings.corpus_path), required=True)
+    baseline = subcommands.add_parser("run", help="complete real-model Development evaluator")
+    baseline.add_argument("--partition", choices=["development"], default="development")
+    baseline.add_argument("--scenario", action="append")
+    baseline.add_argument("--trials", type=int, default=1)
+    baseline.add_argument("--agent-model", default=settings.model)
+    baseline.add_argument("--grader-model", default=settings.model)
+    baseline.add_argument("--agent-provider", default=settings.model_provider)
+    baseline.add_argument("--grader-provider", default=settings.model_provider)
+    baseline.add_argument("--grader-concurrency", type=int, default=4)
+    baseline.add_argument("--output", type=type(settings.corpus_path), required=True)
+    packet = subcommands.add_parser("calibration-packet")
+    packet.add_argument("--run", type=type(settings.corpus_path), required=True)
+    packet.add_argument("--output", type=type(settings.corpus_path), required=True)
+    packet.add_argument("--size", type=int, default=12)
+    adjudicate = subcommands.add_parser("adjudicate")
+    adjudicate.add_argument("--run", type=type(settings.corpus_path), required=True)
+    adjudicate.add_argument("--labels", type=type(settings.corpus_path), required=True)
+    adjudicate.add_argument("--output", type=type(settings.corpus_path), required=True)
     args = parser.parse_args()
     try:
+        if args.command == "check-grader-schema":
+            from pib.evaluation.graders.acceptance import check_grader_schema
+
+            grader_settings = Settings.model_validate(
+                {**settings.model_dump(), "model": args.model}
+            )
+            asyncio.run(check_grader_schema(grader_settings, args.output))
+            return
+        if args.command == "run":
+            from pib.evaluation.harness import run as run_evaluation
+
+            agent_settings = Settings.model_validate(
+                {
+                    **settings.model_dump(),
+                    "model": args.agent_model,
+                    "model_provider": args.agent_provider,
+                }
+            )
+            grader_settings = Settings.model_validate(
+                {
+                    **settings.model_dump(),
+                    "model": args.grader_model,
+                    "model_provider": args.grader_provider,
+                }
+            )
+            asyncio.run(
+                run_evaluation(
+                    agent_settings,
+                    grader_settings,
+                    args.output,
+                    ids=args.scenario,
+                    trials=args.trials,
+                    concurrency=args.grader_concurrency,
+                )
+            )
+            return
+        if args.command in ("calibration-packet", "adjudicate"):
+            from pib.evaluation.calibration import export_packet, import_labels
+
+            if args.command == "calibration-packet":
+                export_packet(args.run, args.output, args.size)
+            else:
+                import_labels(args.run, args.labels, args.output)
+            return
         if args.command != "inspect-corpus":
             from pib.evaluation.semantic_smoke import check_schemas, run_scenarios
 
