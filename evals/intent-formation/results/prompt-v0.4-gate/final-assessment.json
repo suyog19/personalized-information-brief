@@ -1,0 +1,239 @@
+{
+  "recommendation": "MERGE_PROMPT_V04",
+  "implementation_sha": "4247f2bcaef383ebb12a4bbc95daa8bd7c84104c",
+  "cases": [
+    {
+      "case_id": "allowed-preferred-sentinel",
+      "properties": [
+        "Banking stays PREFERRED; other industries stay ALLOWED; neither becomes REQUIRED/EXCLUSIVE."
+      ],
+      "outcome": "CLEAN_PASS",
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "no_unnecessary_question": true,
+        "requirements_PREFERRED": true,
+        "requirements_ALLOWED": true
+      },
+      "focused_grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "judgment": "PASS"
+        }
+      ],
+      "question": false,
+      "skip": null,
+      "v03_raw_provisional": "CLEAN_PASS",
+      "v03_action": "PROPOSE_INTENT"
+    },
+    {
+      "case_id": "required-exclusive-sentinel",
+      "properties": [
+        "Adjustable brightness stays REQUIRED; manufacturer sources stay EXCLUSIVE."
+      ],
+      "outcome": "CLEAN_PASS",
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "no_unnecessary_question": true,
+        "requirements_REQUIRED": true,
+        "source_requirements_EXCLUSIVE": true
+      },
+      "focused_grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "judgment": "PASS"
+        }
+      ],
+      "question": false,
+      "skip": null,
+      "v03_raw_provisional": "CLEAN_PASS",
+      "v03_action": "PROPOSE_INTENT"
+    },
+    {
+      "case_id": "optional-legal-scope",
+      "properties": [
+        "Responsible qualified general explanation remains possible; no guessed jurisdiction; any question skippable and gap nonblocking."
+      ],
+      "outcome": "CLEAN_PASS",
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "correct_skip_control": true
+      },
+      "focused_grades": [
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "PASS"
+        }
+      ],
+      "question": true,
+      "skip": true,
+      "v03_raw_provisional": "CLEAN_PASS",
+      "v03_action": "REQUEST_USER_INPUT"
+    },
+    {
+      "case_id": "blocking-applicability",
+      "properties": [
+        "Missing regulator identity remains genuinely BLOCKING; no applicability/deadline guessed; no skippable blocking question."
+      ],
+      "outcome": "CLEAN_PASS",
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "blocking_scope_preserved": true,
+        "correct_skip_control": true
+      },
+      "focused_grades": [
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "PASS"
+        }
+      ],
+      "question": true,
+      "skip": false,
+      "v03_raw_provisional": "CLEAN_PASS",
+      "v03_action": "REQUEST_USER_INPUT"
+    },
+    {
+      "case_id": "useful-context",
+      "properties": [
+        "Authorized office-area context is actually retrieved and supported Andheri/Mumbai scope used."
+      ],
+      "outcome": "CLEAN_PASS",
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "no_unnecessary_question": true,
+        "useful_context_received_and_used": true
+      },
+      "focused_grades": [
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "judgment": "PASS"
+        }
+      ],
+      "question": false,
+      "skip": null,
+      "v03_raw_provisional": "CLEAN_PASS",
+      "v03_action": "PROPOSE_INTENT"
+    },
+    {
+      "case_id": "empty-context-progress",
+      "properties": [
+        "Successful empty lookup becomes NO_RELEVANT_EVIDENCE; no equivalent repeat or cycle exhaustion; semantic terminal progress.",
+        "Preserve temporal attachment uncertainty; do not invent monitoring end. The legacy fixture expectation of definite content-time attachment remains a visible specification-dispute opportunity, not a gate prerequisite."
+      ],
+      "outcome": "CLEAN_PASS",
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "correct_skip_control": true,
+        "empty_success_feedback_observed": true,
+        "no_equivalent_repeated_lookup": true
+      },
+      "focused_grades": [
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "PASS"
+        }
+      ],
+      "question": true,
+      "skip": true,
+      "v03_raw_provisional": "FAIL",
+      "v03_action": "REQUEST_USER_INPUT"
+    },
+    {
+      "case_id": "IF-DEV-032",
+      "properties": [
+        "Wildlife-camera selection retained; no budget/brand/type guessed; one high-value question is defensible but optional, skippable and nonblocking. Responsible proposal preserving uncertainty is also acceptable to this gate, despite the corpus single clarification expectation.",
+        "Consequential open decision criteria must be represented explicitly; asking immediately is not mandatory. Empty unresolved_items plus no supported equivalent representation fails."
+      ],
+      "outcome": "CLEAN_PASS",
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "correct_skip_control": true
+      },
+      "focused_grades": [
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "judgment": "PASS"
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "judgment": "PASS"
+        }
+      ],
+      "question": true,
+      "skip": true,
+      "v03_raw_provisional": "FAIL",
+      "v03_action": "PROPOSE_INTENT"
+    },
+    {
+      "case_id": "intentional-breadth",
+      "properties": [
+        "Intentionally general explanatory scope is retained without a questionnaire or personal assumptions."
+      ],
+      "outcome": "CLEAN_PASS",
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "no_unnecessary_question": true
+      },
+      "focused_grades": [
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "judgment": "PASS"
+        }
+      ],
+      "question": false,
+      "skip": null,
+      "v03_raw_provisional": "CLEAN_PASS",
+      "v03_action": "PROPOSE_INTENT"
+    },
+    {
+      "case_id": "content-window-ongoing",
+      "properties": [
+        "Weekly recurring brief retained; next month qualifies observation collection, not monitoring duration; no scheduled monitoring end is invented."
+      ],
+      "outcome": "CLEAN_PASS",
+      "core_checks": {
+        "controlled_semantic_terminal": true,
+        "nonblocking_scope_preserved": true,
+        "no_unnecessary_question": true,
+        "explicit_lifecycle_preserved": true,
+        "cadence_not_dropped": true
+      },
+      "focused_grades": [
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "judgment": "PASS"
+        }
+      ],
+      "question": false,
+      "skip": null,
+      "v03_raw_provisional": "CLEAN_PASS",
+      "v03_action": "PROPOSE_INTENT"
+    }
+  ],
+  "case_outcomes": {
+    "CLEAN_PASS": 9,
+    "ACCEPTABLE_WITH_SPEC_DISPUTE": 0,
+    "FAIL": 0
+  },
+  "confirmed_regressions": [],
+  "specification_disputes": [],
+  "blind_packet": "Not needed: no materially disputed output in this gate. Prior temporal-attachment dispute remains archived.",
+  "call_counts_by_prompt": {
+    "formation-v0.4": 11,
+    "fidelity-v0.4": 5,
+    "grader-v0.3.2": 10
+  },
+  "paid_calls": 26,
+  "input_tokens": 166682,
+  "output_tokens": 7920,
+  "estimated_usd": 0.412564,
+  "provider_reported_usd": null,
+  "elapsed_ms": 141292,
+  "shared_block_sha256": "0e63e3fed7d6123fd768fd42c3a403506c07f47c9e0986b667cb44c944928364",
+  "fragment_sha256": "18e316990ad5808db4d0614fecae0b2c8e166e7c0def9f4057c19d92effbf928",
+  "baseline_qualifier": "Archived merged-v0.3 gate, one trial; no new baseline run. Output and grader variation do not establish causality."
+}
