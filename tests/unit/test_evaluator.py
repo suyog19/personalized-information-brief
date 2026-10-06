@@ -361,6 +361,11 @@ def test_calibration_selection_is_deterministic_balanced_and_development_only():
     assert {s.realistic_messy for s in features} == {True, False}
     assert {bool(s.authorized_context) for s in features} == {True, False}
     assert len({s.domain for s in features}) >= 7
+    tags = {tag for scenario in features for tag in scenario.tags}
+    assert {"contradiction", "correction"} <= tags
+    assert tags.intersection({"authority", "context_conflict", "context_rejection"})
+    assert tags.intersection({"polarity", "source_strength", "source_exclusive", "preference"})
+    assert tags.intersection({"recurring", "bounded", "cadence"})
     data = results[0].model_dump()
     data["partition"] = "HOLDOUT"
     with pytest.raises(ValueError, match="Development-only"):

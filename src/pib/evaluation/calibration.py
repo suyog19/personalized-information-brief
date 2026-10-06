@@ -50,6 +50,21 @@ def sample(
             for c in result.deterministic_checks
             if c.criterion == "TERMINAL_CLASS"
         )
+        tags = set(scenario.tags)
+        semantic_strata = {
+            "authority": {"authority", "context_conflict", "context_rejection"},
+            "polarity_strength": {
+                "polarity",
+                "source_strength",
+                "source_exclusive",
+                "source_preference",
+                "preference",
+                "conditional_exclusion",
+            },
+            "recurrence_lifecycle": {"recurring", "bounded", "cadence"},
+            "contradiction": {"contradiction"},
+            "correction": {"correction"},
+        }
         return {
             f"verdict:{result.whole_intent_result}",
             f"messy:{scenario.realistic_messy}",
@@ -60,7 +75,16 @@ def sample(
             f"severity:{scenario.severity_if_violated}",
             f"interaction:{scenario.interaction_type}",
             *(f"tag:{t}" for t in scenario.tags),
+            *(
+                f"semantic:{name}"
+                for name, qualifying in semantic_strata.items()
+                if tags.intersection(qualifying)
+            ),
         }
+
+    # Diversity alone can omit rare, explicitly requested semantic strata.
+    # Prioritize their coverage, then fill the remaining slots by balanced diversity.
+    mandatory = {f for r in candidates for f in features(r) if f.startswith("semantic:")}
 
     counts: Counter[str] = Counter()
     selected: list[EvaluationResult] = []
@@ -77,11 +101,13 @@ def sample(
                 "severity": 4,
                 "interaction": 2,
                 "tag": 3,
+                "semantic": 3,
             }
             # Diminishing returns balances strata as well as adding coverage.
             value = sum(
                 weights[f.split(":", 1)[0]] / (1 + counts[f]) ** 2 for f in features(result)
             )
+            value += 1000 * len({f for f in features(result) & mandatory if counts[f] == 0})
             return -value, result.scenario_id
 
         choice = min(candidates, key=score)
@@ -105,9 +131,11 @@ def export_packet(directory: Path, output: Path, size: int = 12) -> None:
     write_json(
         output / "selection.json",
         {
-            "method": "stratification-v0.1: greedy weighted diminishing-return feature coverage; "
+            "method": "stratification-v0.1.1: first cover available authority, polarity/strength, "
+            "recurrence/lifecycle, contradiction and correction tag strata (priority=1000 per "
+            "uncovered stratum); then greedy weighted diminishing-return feature coverage; "
             "weights verdict=10,clarification/observed_asks=6,messy/context/severity=4,tag=3,"
-            "domain/interaction=2; ties scenario_id; earliest trial; no human labels",
+            "domain/interaction=2,semantic=3; ties scenario_id; earliest trial; no human labels",
             "evaluation_run_id": results[0].evaluation_run_id,
             "scenario_ids": [r.scenario_id for r in selected],
             "size": size,

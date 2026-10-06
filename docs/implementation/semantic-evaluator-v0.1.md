@@ -101,8 +101,10 @@ rate does not prove seeded-defect sensitivity. Missing cost remains null; report
 usage coverage is explicit. Summed call latency and run wall time are distinct.
 Breakdowns include partition, domain, interaction, messy, severity and tags.
 
-The default 12-case calibration sample uses deterministic weighted feature
-coverage with diminishing returns across verdict, expected/observed clarification,
+The default 12-case calibration sample first guarantees coverage of available
+authority, polarity/strength, recurrence/lifecycle, contradiction and correction
+tag strata. It then uses deterministic weighted feature coverage with diminishing
+returns across verdict, expected/observed clarification,
 messiness, context, severity, domains, interactions and tags. Ties use scenario ID;
 the first trial is selected. The packet records the method and IDs and contains
 scenario/context, Agent output, grader judgments and hard/failure claims. A human
