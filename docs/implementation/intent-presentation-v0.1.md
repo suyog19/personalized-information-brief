@@ -21,7 +21,11 @@ Two separate capability adapters use the existing ModelPort and structured outpu
 The renderer paraphrases accepted meaning; an independent reviewer checks additions,
 omissions, strength/polarity, scope, uncertainty, execution claims, internal narration
 and context effects. Correctable copy returns REVISE; unfaithful output returns FAIL.
-A detected canonical defect fails closed rather than invoking a repair engine.
+A detected canonical defect never invokes a repair engine. It is recorded as a terminal
+presentation failure and publishes the conservative direct-canonical fallback for
+that presentation key, so the background reconciler cannot repeatedly spend model
+calls on a persistent upstream defect. Regeneration requires explicit derived-state
+invalidation, a new canonical version, or a presentation-relevant version change.
 
 Generation is at most render/review/revised-render/final-review: four logical calls,
 3072 output tokens per call, 64 KiB request-data limit, 180 seconds per generation.
@@ -31,8 +35,9 @@ No user clarification is requested for presentation.
 
 Migration 0006 adds `pii.intent_presentations`. Owner scope and SHA-256 presentation
 key form the primary key. `key_metadata` retains canonical ref/version, contract
-version, context fingerprint, renderer version and fidelity version. Capability
-versions include deployed model/configuration attribution. `body` contains typed
+version, context fingerprint, renderer version and fidelity version. Capability versions include the presentation model provider/model identity. Unrelated
+Agent Runtime configuration changes are deliberately excluded so they do not
+invalidate otherwise identical presentation copy and trigger paid regeneration. `body` contains typed
 approved output or explicitly marked fallback, review and available usage/cost.
 The table has no foreign key or cascade capable of deleting canonical state.
 
