@@ -28,6 +28,10 @@ MAX_SPEND_MICRO_USD = 2_000_000
 RESERVATION_MICRO_USD = 150_000
 MAX_OUTPUT_TOKENS = 4096
 MAX_REQUEST_BYTES = 32768
+APPROVED_OUTPUT = Path("evals/intent-formation/results/issue-29-final-closure-v1")
+CAPTURED_SUMMARY = Path(
+    "evals/intent-formation/evidence/semantic-cleanliness-v0.1/final-closure/summary.json"
+)
 REVIEW_CHECKS = (
     "semantic_cleanliness",
     "user_meaning",
@@ -373,6 +377,10 @@ def next_case(plan, output):
 
 
 async def run(args):
+    if CAPTURED_SUMMARY.exists():
+        raise EvaluationUnavailable("Final closure evidence already captured; no paid rerun")
+    if args.output.resolve() != APPROVED_OUTPUT.resolve():
+        raise ValueError("Only the approved closure output directory is allowed; no budget reset")
     plan, scenarios = gate_plan()
     head, dirty = git_state()
     if dirty:

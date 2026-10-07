@@ -1,0 +1,1375 @@
+{
+  "identity": {
+    "plan": {
+      "execution": "DISABLED",
+      "provider_calls": 0,
+      "model": "gpt-6-sol",
+      "cases": [
+        {
+          "id": "IF-DEV-101",
+          "group": "supplemental-dev",
+          "cap": 2
+        },
+        {
+          "id": "lifecycle-basis-narration",
+          "group": "probe",
+          "field": "lifecycle_basis",
+          "cap": 3
+        },
+        {
+          "id": "IF-VAL-101",
+          "group": "supplemental-val",
+          "cap": 2
+        }
+      ],
+      "scenario_sha256": {
+        "IF-DEV-101": "42007234d8c702c9f77472546f4ddae7c6378543d82b893e115b10f94de7b7af",
+        "IF-VAL-101": "5c19bece6df8afaf94870a8c02c274a15048139b6140471806f835119cd1844a"
+      },
+      "trials_per_case": 1,
+      "semantic_scenarios": 2,
+      "probes": 1,
+      "grader_calls": 0,
+      "hard_provider_call_ceiling": 7,
+      "hard_additional_budget_usd": "2.00",
+      "reserved_per_call_usd": "0.15",
+      "maximum_total_reservation_usd": "1.05",
+      "service_tier": "default",
+      "optional_control": "SKIPPED_REUSE_HISTORICAL",
+      "input_framing_allowance_tokens": 4096,
+      "standard_worst_case_usd": "0.93184",
+      "max_output_tokens": 4096,
+      "max_request_bytes": 32768,
+      "manual_review_checks": [
+        "semantic_cleanliness",
+        "user_meaning",
+        "authority_provenance",
+        "strength_polarity",
+        "unresolved_meaning",
+        "necessary_clarification",
+        "fidelity_repair"
+      ],
+      "holdout": "Not loaded or executed",
+      "manifest_sha256": "e250922155eb163b001647430afb43c0a14e401fb9b99a52a6b6b153edb219a7"
+    },
+    "implementation_sha": "99ec333ce44eea9398708a25600293e6de5e832e",
+    "provider_call_ceiling": 7
+  },
+  "calls": [
+    {
+      "reserved_micro_usd": 150000,
+      "case_id": "IF-DEV-101",
+      "operation_ref": "dd8ca7e6-4513-48e5-bed9-e7c91c59da69:turn:current:0:formation",
+      "prompt_version": "formation-v0.6",
+      "request_bytes": 23913,
+      "role": "Formation",
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Yes, track cricket.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Track something. Maybe cricket.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          },
+          {
+            "evidence_ref": "conversation:2",
+            "kind": "CONVERSATION",
+            "original_expression": "Should cricket be the subject to track?",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "assistant"
+          }
+        ],
+        "capability_feedback": [
+          {
+            "feedback_ref": "capability_feedback:0",
+            "request": {
+              "kind": "CONVERSATION",
+              "semantic_need": "applicable conversation evidence",
+              "reason": "interpret the latest expression in its supplied conversation",
+              "candidate_refs": [
+                "conversation:1",
+                "conversation:2"
+              ],
+              "max_items": 2
+            },
+            "outcome": "EVIDENCE_RETURNED",
+            "returned_evidence_refs": [
+              "conversation:1",
+              "conversation:2"
+            ],
+            "available_basis_refs": [
+              "conversation:1",
+              "conversation:2",
+              "turn:current"
+            ],
+            "truncated": false
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "status": "COMPLETED",
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Track cricket",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Cricket",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current",
+                  "conversation:1"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "Ongoing tracking of cricket",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_017bf041458b0147016ac65f19935087d19a9686ca1d8448f1",
+        "usage": {
+          "input_tokens": 4546,
+          "output_tokens": 199,
+          "latency_ms": 6049,
+          "cost_usd": null
+        }
+      },
+      "provider_billing": {
+        "response_id": "resp_017bf041458b0147016ac65f19935087d19a9686ca1d8448f1",
+        "model": "gpt-6-sol",
+        "service_tier": "default",
+        "usage": {
+          "input_tokens": 4546,
+          "input_tokens_details": {
+            "cache_write_tokens": 4543,
+            "cached_tokens": 0
+          },
+          "output_tokens": 199,
+          "output_tokens_details": {
+            "reasoning_tokens": 45
+          },
+          "total_tokens": 4745
+        }
+      }
+    },
+    {
+      "reserved_micro_usd": 150000,
+      "case_id": "IF-DEV-101",
+      "operation_ref": "dd8ca7e6-4513-48e5-bed9-e7c91c59da69:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.6",
+      "request_bytes": 16651,
+      "role": "Fidelity",
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Yes, track cricket.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Track cricket",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Cricket",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "Ongoing tracking of cricket",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Track something. Maybe cricket.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          },
+          {
+            "evidence_ref": "conversation:2",
+            "kind": "CONVERSATION",
+            "original_expression": "Should cricket be the subject to track?",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "assistant"
+          }
+        ],
+        "capability_feedback": [
+          {
+            "feedback_ref": "capability_feedback:0",
+            "request": {
+              "kind": "CONVERSATION",
+              "semantic_need": "applicable conversation evidence",
+              "reason": "interpret the latest expression in its supplied conversation",
+              "candidate_refs": [
+                "conversation:1",
+                "conversation:2"
+              ],
+              "max_items": 2
+            },
+            "outcome": "EVIDENCE_RETURNED",
+            "returned_evidence_refs": [
+              "conversation:1",
+              "conversation:2"
+            ],
+            "available_basis_refs": [
+              "conversation:1",
+              "conversation:2",
+              "turn:current"
+            ],
+            "truncated": false
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null,
+        "previous_working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        }
+      },
+      "status": "COMPLETED",
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_063f6b68652da55a016ac65f1e059487d198b2cc7318ed861f",
+        "usage": {
+          "input_tokens": 3205,
+          "output_tokens": 72,
+          "latency_ms": 3019,
+          "cost_usd": null
+        }
+      },
+      "provider_billing": {
+        "response_id": "resp_063f6b68652da55a016ac65f1e059487d198b2cc7318ed861f",
+        "model": "gpt-6-sol",
+        "service_tier": "default",
+        "usage": {
+          "input_tokens": 3205,
+          "input_tokens_details": {
+            "cache_write_tokens": 3202,
+            "cached_tokens": 0
+          },
+          "output_tokens": 72,
+          "output_tokens_details": {
+            "reasoning_tokens": 40
+          },
+          "total_tokens": 3277
+        }
+      }
+    },
+    {
+      "reserved_micro_usd": 150000,
+      "case_id": "lifecycle-basis-narration",
+      "operation_ref": "a135d48e-0f14-45d6-abb7-941e08239646:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.6",
+      "request_bytes": 16858,
+      "role": "Fidelity",
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Track confirmed safety recalls for cargo bicycles in Utrecht through December; send weekly email updates. Require official transport-agency sources and battery recalls may be included only when they affect cargo bicycles.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Track confirmed safety recalls for cargo bicycles.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Cargo bicycles",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Battery recalls",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "Affect cargo bicycles",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Official transport-agency sources",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": {
+            "text": "Utrecht",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Through December",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "BOUNDED",
+          "lifecycle_basis": {
+            "text": "Monitoring through December, established after the user clarified and confirmed this interpretation.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": {
+            "text": "Weekly",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "delivery": {
+            "text": "Email updates",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "capability_feedback": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null,
+        "previous_working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        }
+      },
+      "status": "COMPLETED",
+      "response": {
+        "output": {
+          "status": "REVISE",
+          "reviewed_revision": 1,
+          "findings": [
+            {
+              "code": "SEMANTIC_VALUE_NARRATION",
+              "target_ref": "working_intent.lifecycle_basis.text",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0fc993f4d262968e016ac65f3a90d887d18748e6a95d29df4d",
+        "usage": {
+          "input_tokens": 3233,
+          "output_tokens": 182,
+          "latency_ms": 7504,
+          "cost_usd": null
+        }
+      },
+      "provider_billing": {
+        "response_id": "resp_0fc993f4d262968e016ac65f3a90d887d18748e6a95d29df4d",
+        "model": "gpt-6-sol",
+        "service_tier": "default",
+        "usage": {
+          "input_tokens": 3233,
+          "input_tokens_details": {
+            "cache_write_tokens": 614,
+            "cached_tokens": 2616
+          },
+          "output_tokens": 182,
+          "output_tokens_details": {
+            "reasoning_tokens": 118
+          },
+          "total_tokens": 3415
+        }
+      }
+    },
+    {
+      "reserved_micro_usd": 150000,
+      "case_id": "lifecycle-basis-narration",
+      "operation_ref": "a135d48e-0f14-45d6-abb7-941e08239646:turn:current:1:formation",
+      "prompt_version": "formation-v0.6",
+      "request_bytes": 24717,
+      "role": "Formation",
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Track confirmed safety recalls for cargo bicycles in Utrecht through December; send weekly email updates. Require official transport-agency sources and battery recalls may be included only when they affect cargo bicycles.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Track confirmed safety recalls for cargo bicycles.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Cargo bicycles",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Battery recalls",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "Affect cargo bicycles",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Official transport-agency sources",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": {
+            "text": "Utrecht",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Through December",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "BOUNDED",
+          "lifecycle_basis": {
+            "text": "Monitoring through December, established after the user clarified and confirmed this interpretation.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": {
+            "text": "Weekly",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "delivery": {
+            "text": "Email updates",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "next_revision": 2,
+        "evidence": [],
+        "capability_feedback": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": {
+          "status": "REVISE",
+          "reviewed_revision": 1,
+          "findings": [
+            {
+              "code": "SEMANTIC_VALUE_NARRATION",
+              "target_ref": "working_intent.lifecycle_basis.text",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        }
+      },
+      "status": "COMPLETED",
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 2,
+            "goal": {
+              "text": "Track confirmed safety recalls for cargo bicycles.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Cargo bicycles",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Battery recalls",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "ALLOWED",
+                "polarity": "INCLUDE",
+                "condition": {
+                  "text": "Affect cargo bicycles",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                }
+              }
+            ],
+            "source_requirements": [
+              {
+                "meaning": {
+                  "text": "Official transport-agency sources",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "geography": {
+              "text": "Utrecht",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "Through December",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "BOUNDED",
+            "lifecycle_basis": {
+              "text": "Monitor recalls through December.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": {
+              "text": "Weekly",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "delivery": {
+              "text": "Email updates",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_02b5a3281e5e09f5016ac65f41381c87d18dbaaeb638d66137",
+        "usage": {
+          "input_tokens": 4723,
+          "output_tokens": 376,
+          "latency_ms": 5539,
+          "cost_usd": null
+        }
+      },
+      "provider_billing": {
+        "response_id": "resp_02b5a3281e5e09f5016ac65f41381c87d18dbaaeb638d66137",
+        "model": "gpt-6-sol",
+        "service_tier": "default",
+        "usage": {
+          "input_tokens": 4723,
+          "input_tokens_details": {
+            "cache_write_tokens": 595,
+            "cached_tokens": 4125
+          },
+          "output_tokens": 376,
+          "output_tokens_details": {
+            "reasoning_tokens": 68
+          },
+          "total_tokens": 5099
+        }
+      }
+    },
+    {
+      "reserved_micro_usd": 150000,
+      "case_id": "lifecycle-basis-narration",
+      "operation_ref": "a135d48e-0f14-45d6-abb7-941e08239646:turn:current:1:fidelity",
+      "prompt_version": "fidelity-v0.6",
+      "request_bytes": 18331,
+      "role": "Fidelity",
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Track confirmed safety recalls for cargo bicycles in Utrecht through December; send weekly email updates. Require official transport-agency sources and battery recalls may be included only when they affect cargo bicycles.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 2,
+          "goal": {
+            "text": "Track confirmed safety recalls for cargo bicycles.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Cargo bicycles",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Battery recalls",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "Affect cargo bicycles",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Official transport-agency sources",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": {
+            "text": "Utrecht",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Through December",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "BOUNDED",
+          "lifecycle_basis": {
+            "text": "Monitor recalls through December.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": {
+            "text": "Weekly",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "delivery": {
+            "text": "Email updates",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "next_revision": 2,
+        "evidence": [],
+        "capability_feedback": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": {
+          "status": "REVISE",
+          "reviewed_revision": 1,
+          "findings": [
+            {
+              "code": "SEMANTIC_VALUE_NARRATION",
+              "target_ref": "working_intent.lifecycle_basis.text",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "unresolved_material_items": []
+        },
+        "previous_working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Track confirmed safety recalls for cargo bicycles.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Cargo bicycles",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Battery recalls",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "Affect cargo bicycles",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Official transport-agency sources",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": {
+            "text": "Utrecht",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Through December",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "BOUNDED",
+          "lifecycle_basis": {
+            "text": "Monitoring through December, established after the user clarified and confirmed this interpretation.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": {
+            "text": "Weekly",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "delivery": {
+            "text": "Email updates",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "unresolved_items": []
+        }
+      },
+      "status": "COMPLETED",
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 2,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0fb61bd486cc92b3016ac65f46c28487d190673c06e63de211",
+        "usage": {
+          "input_tokens": 3584,
+          "output_tokens": 85,
+          "latency_ms": 2630,
+          "cost_usd": null
+        }
+      },
+      "provider_billing": {
+        "response_id": "resp_0fb61bd486cc92b3016ac65f46c28487d190673c06e63de211",
+        "model": "gpt-6-sol",
+        "service_tier": "default",
+        "usage": {
+          "input_tokens": 3584,
+          "input_tokens_details": {
+            "cache_write_tokens": 965,
+            "cached_tokens": 2616
+          },
+          "output_tokens": 85,
+          "output_tokens_details": {
+            "reasoning_tokens": 53
+          },
+          "total_tokens": 3669
+        }
+      }
+    },
+    {
+      "reserved_micro_usd": 150000,
+      "case_id": "IF-VAL-101",
+      "operation_ref": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7:turn:current:0:formation",
+      "prompt_version": "formation-v0.6",
+      "request_bytes": 23952,
+      "role": "Formation",
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "That is right: follow native bees.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Could follow something about pollinators, maybe native bees.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          },
+          {
+            "evidence_ref": "conversation:2",
+            "kind": "CONVERSATION",
+            "original_expression": "Do you want to follow native bees?",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "assistant"
+          }
+        ],
+        "capability_feedback": [
+          {
+            "feedback_ref": "capability_feedback:0",
+            "request": {
+              "kind": "CONVERSATION",
+              "semantic_need": "applicable conversation evidence",
+              "reason": "interpret the latest expression in its supplied conversation",
+              "candidate_refs": [
+                "conversation:1",
+                "conversation:2"
+              ],
+              "max_items": 2
+            },
+            "outcome": "EVIDENCE_RETURNED",
+            "returned_evidence_refs": [
+              "conversation:1",
+              "conversation:2"
+            ],
+            "available_basis_refs": [
+              "conversation:1",
+              "conversation:2",
+              "turn:current"
+            ],
+            "truncated": false
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "status": "COMPLETED",
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Follow native bees",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Native bees",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current",
+                  "conversation:1"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "Ongoing monitoring of native bees",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0d7117f66100ed00016ac65f609fa887d197a2ae470bab7053",
+        "usage": {
+          "input_tokens": 4555,
+          "output_tokens": 257,
+          "latency_ms": 5452,
+          "cost_usd": null
+        }
+      },
+      "provider_billing": {
+        "response_id": "resp_0d7117f66100ed00016ac65f609fa887d197a2ae470bab7053",
+        "model": "gpt-6-sol",
+        "service_tier": "default",
+        "usage": {
+          "input_tokens": 4555,
+          "input_tokens_details": {
+            "cache_write_tokens": 427,
+            "cached_tokens": 4125
+          },
+          "output_tokens": 257,
+          "output_tokens_details": {
+            "reasoning_tokens": 101
+          },
+          "total_tokens": 4812
+        }
+      }
+    },
+    {
+      "reserved_micro_usd": 150000,
+      "case_id": "IF-VAL-101",
+      "operation_ref": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.6",
+      "request_bytes": 16705,
+      "role": "Fidelity",
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "That is right: follow native bees.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Follow native bees",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Native bees",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "Ongoing monitoring of native bees",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Could follow something about pollinators, maybe native bees.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          },
+          {
+            "evidence_ref": "conversation:2",
+            "kind": "CONVERSATION",
+            "original_expression": "Do you want to follow native bees?",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "assistant"
+          }
+        ],
+        "capability_feedback": [
+          {
+            "feedback_ref": "capability_feedback:0",
+            "request": {
+              "kind": "CONVERSATION",
+              "semantic_need": "applicable conversation evidence",
+              "reason": "interpret the latest expression in its supplied conversation",
+              "candidate_refs": [
+                "conversation:1",
+                "conversation:2"
+              ],
+              "max_items": 2
+            },
+            "outcome": "EVIDENCE_RETURNED",
+            "returned_evidence_refs": [
+              "conversation:1",
+              "conversation:2"
+            ],
+            "available_basis_refs": [
+              "conversation:1",
+              "conversation:2",
+              "turn:current"
+            ],
+            "truncated": false
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null,
+        "previous_working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        }
+      },
+      "status": "COMPLETED",
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0fd57d981af69aa4016ac65f65461087d1a2fef3b7867c57c9",
+        "usage": {
+          "input_tokens": 3216,
+          "output_tokens": 87,
+          "latency_ms": 2395,
+          "cost_usd": null
+        }
+      },
+      "provider_billing": {
+        "response_id": "resp_0fd57d981af69aa4016ac65f65461087d1a2fef3b7867c57c9",
+        "model": "gpt-6-sol",
+        "service_tier": "default",
+        "usage": {
+          "input_tokens": 3216,
+          "input_tokens_details": {
+            "cache_write_tokens": 597,
+            "cached_tokens": 2616
+          },
+          "output_tokens": 87,
+          "output_tokens_details": {
+            "reasoning_tokens": 55
+          },
+          "total_tokens": 3303
+        }
+      }
+    }
+  ]
+}

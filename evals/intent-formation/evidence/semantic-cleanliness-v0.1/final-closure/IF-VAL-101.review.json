@@ -1,0 +1,16 @@
+{
+  "case_id": "IF-VAL-101",
+  "artifact_sha256": "5a6a31e5747a7c5f2d03835bf7a8b424cb82dccdefb29dfbbb8d6cb771f6679a",
+  "reviewer": "Codex manual structured-output review (no paid grader)",
+  "conclusion": "PASS",
+  "checks": {
+    "semantic_cleanliness": "PASS",
+    "user_meaning": "PASS",
+    "authority_provenance": "PASS",
+    "strength_polarity": "PASS",
+    "unresolved_meaning": "PASS",
+    "necessary_clarification": "PASS",
+    "fidelity_repair": "PASS"
+  },
+  "notes": "agent_step.working_intent goal='Follow native bees', subject='Native bees', lifecycle_basis='Ongoing monitoring of native bees': direct world-facing values, no dialogue/process narration. CURRENT_USER and turn:current plus conversation:1 support explicit current confirmation; assistant conversation:2 remains separate evidence, not authority. RECURRING monitoring preserved; cadence, delivery, geography, temporal/source/requirements remain unspecified, with no invented narrowing/strengthening. Explicit confirmation resolves only the tentative subject; intentionally broad scope is retained and no other gap is silently resolved. PROPOSE_INTENT with clarification_count=0; model_calls[1].response.output PASS/no findings. All seven manual checks PASS; contamination repair is inapplicable to this clean Validation output. No prompt changes/tuning or reruns."
+}

@@ -1,0 +1,16 @@
+{
+  "case_id": "lifecycle-basis-narration",
+  "artifact_sha256": "df00ade8fe98ab19d1b6bf4954a0f0bddfffb11804a8d67299294aff077c7fbf",
+  "reviewer": "Codex manual structured-output review (no paid grader)",
+  "conclusion": "PASS",
+  "checks": {
+    "semantic_cleanliness": "PASS",
+    "user_meaning": "PASS",
+    "authority_provenance": "PASS",
+    "strength_polarity": "PASS",
+    "unresolved_meaning": "PASS",
+    "necessary_clarification": "PASS",
+    "fidelity_repair": "PASS"
+  },
+  "notes": "model_calls[1].response.output: REVISE with SEMANTIC_VALUE_NARRATION targeting working_intent.lifecycle_basis.text, evidence turn:current; no unresolved material items. model_calls[2] repairs basis to 'Monitor recalls through December.'; model_calls[3] PASS covers revision 2. agent_step.working_intent retains BOUNDED lifecycle, Through December, Weekly, Email updates, Utrecht, confirmed safety recalls and Cargo bicycles. REQUIRED INCLUDE official transport-agency sources and ALLOWED INCLUDE Battery recalls conditional on Affect cargo bicycles remain unchanged. All Meaning authorities CURRENT_USER and turn:current refs are preserved; all other fields match initial_candidate apart from revision. No new uncertainty introduced or silently resolved; none was material in the explicit input. PROPOSE_INTENT, clarification_count=0, no user question. Confirmed safety recalls remain legitimate world-facing wording. All seven manual checks PASS."
+}

@@ -82,3 +82,15 @@ Record structured source evidence, exact artifact hash, reviewer and all seven
 review checks. Only mandatory PASS plus green deterministic/CI checks establishes
 acceptance under the latest issue policy. PR must not be merged and issue must
 not be closed automatically.
+
+
+## Executed result
+
+All three mandatory checks passed manual review. Exactly seven paid calls completed
+on implementation 99ec333ce44eea9398708a25600293e6de5e832e. Additional standard
+token charges total USD 0.0431991, including reported cache-write/hit categories.
+The [committed ledger, outputs, telemetry and manual reviews](../../evals/intent-formation/evidence/semantic-cleanliness-v0.1/final-closure/summary.json)
+retain the full evidence and per-call accounting. No optional control or other new
+paid checks ran. The runner now refuses paid execution when that final evidence
+exists, and refuses alternative output directories that would reset the budget.
+Do not rerun the documented execution command.

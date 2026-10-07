@@ -230,6 +230,8 @@ def test_resume_preserves_budget_and_pending_review_opens_no_provider(tmp_path, 
     )
     monkeypatch.setattr("scripts.run_semantic_cleanliness.configured_model", fixture_provider)
     monkeypatch.setattr("scripts.run_semantic_cleanliness.capture", fixture_capture)
+    monkeypatch.setattr("scripts.run_semantic_cleanliness.APPROVED_OUTPUT", tmp_path)
+    monkeypatch.setattr("scripts.run_semantic_cleanliness.CAPTURED_SUMMARY", tmp_path / "absent")
     args = SimpleNamespace(output=tmp_path, max_provider_calls=7)
     asyncio.run(run(args))
     with pytest.raises(EvaluationUnavailable, match="requires manual review"):
@@ -238,6 +240,11 @@ def test_resume_preserves_budget_and_pending_review_opens_no_provider(tmp_path, 
     with pytest.raises(ValueError, match="budget changed"):
         asyncio.run(run(SimpleNamespace(output=tmp_path, max_provider_calls=6)))
     assert opened == ["gpt-6-sol"]
+
+
+def test_captured_final_evidence_forbids_further_execution(tmp_path):
+    with pytest.raises(EvaluationUnavailable, match="already captured"):
+        asyncio.run(run(SimpleNamespace(output=tmp_path, max_provider_calls=7)))
 
 
 @pytest.mark.parametrize(

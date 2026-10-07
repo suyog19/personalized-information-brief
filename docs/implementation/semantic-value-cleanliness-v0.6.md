@@ -49,15 +49,46 @@ and conclusions. No semantic cleaning, blacklist or deterministic narration
 acceptance test is added. Initial contaminated candidates are local fixtures;
 Fidelity detection, Formation repair and final Fidelity PASS require real calls.
 
-## Verification status: incomplete
+## Final closure result
 
-Bounded-runner verification: 436 unit/evaluation tests passed, including 20 focused
-tests for the frozen selection, offline default, role/token/byte/call limits,
-persisted attempts, review barriers and all five seeded production-loop paths.
-Repository Ruff lint/format and strict mypy passed. These are plumbing/boundary
-checks, not semantic-quality evidence. Earlier implementation verification also
-passed 513 tests (54 infrastructure tests skipped), lint, typing and package builds;
-those historical results are separate from the current runner preparation.
+All three mandatory fresh checks passed manual structured-output review:
+IF-DEV-101 (cricket confirmation), lifecycle-basis narration detection/repair,
+and IF-VAL-101 (native-bee confirmation). Each used one trial on the unchanged
+Formation/Fidelity v0.6 candidate; Validation was not tuned against or repeated.
+
+[Final captured evidence and manual reviews](../../evals/intent-formation/evidence/semantic-cleanliness-v0.1/final-closure/summary.json)
+records exactly seven additional provider calls: two initial Formation, one
+Formation repair and four Fidelity. Exact token-priced additional cost is
+**USD 0.0431991**, calculated with Decimal from provider usage, including cache
+write premiums/hit discounts at verified standard rates. This excludes any
+unexposed provider invoice/tax adjustment; it is not a claim of invoice access.
+The USD 2.00 allowance was respected; seven USD 0.15 reservations totaled USD 1.05.
+No optional clean control, new graders, baseline, regression sample, broad run,
+retry or HOLDOUT access occurred. Existing clean-control evidence was reused.
+
+The lifecycle probe's initial Fidelity returned REVISE with
+SEMANTIC_VALUE_NARRATION at working_intent.lifecycle_basis.text. Formation produced
+'Monitor recalls through December.' and final Fidelity passed revision 2.
+BOUNDED lifecycle, December end, weekly email, Utrecht, required official sources,
+conditional allowed battery recalls, CURRENT_USER and turn:current refs remained
+intact. No user clarification was requested; legitimate confirmed-safety-recall
+meaning remained present.
+
+Local deterministic verification: 526 passed, 54 PostgreSQL/Dapr infrastructure
+tests skipped for absent local configuration; repository Ruff lint/format and strict
+mypy passed. The subsequent no-rerun guard adds one local deterministic test.
+Final-head CI is tracked on PR #31; acceptance requires it green. The runner
+refuses fresh paid execution once the committed final evidence exists and rejects
+alternative output directories that would reset the approved budget.
+
+Under the latest issue's final closure policy, existing paid evidence plus these
+three fresh PASS results establishes the required semantic evidence; no material
+regression was observed in the permitted checks. Semantic coverage remains small
+and manual review is not statistical quality estimation. Historical broader issues
+are not claimed fixed. Architecture, canonicalization and schemas remain unchanged.
+The PR must remain unmerged and issue #29 open for user review.
+
+## Historical evidence (reused, not rerun)
 
 Retained [run metadata](../../evals/intent-formation/evidence/semantic-cleanliness-v0.1/run.json),
 [aggregate results](../../evals/intent-formation/evidence/semantic-cleanliness-v0.1/aggregate.json),
@@ -80,9 +111,7 @@ record two interrupted real-model attempts:
   The clean confirmed-safety-recall control passed. These probes predate the final
   lifecycle-basis clarification; these are historical diagnostics, not the final bounded gate.
 
-The interrupted broad runs are historical diagnostics only; the new policy does
-not require completing them or attaining their broad whole-intent pass rate.
-The final bounded gate remains unexecuted and semantically unaccepted. PR #31
-remains a draft and issue #29 remains open. No paid calls were made while preparing
-this gate. Explicit approval of the documented estimate is required before execution.
-Local checks verify machinery and boundaries, not semantic quality.
+The interrupted broad runs remain historical diagnostics only. The final closure
+policy does not require completing them or attaining their broad whole-intent pass
+rate. Their already-paid evidence is reused with the final checks above; no further
+paid execution is permitted without new authorization.
