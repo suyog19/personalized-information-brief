@@ -1,0 +1,121 @@
+{
+  "evaluation_run_id": "promotion-validation-7164b75ebf924bc4a1bd56f8a26cac89",
+  "implementation_sha": "6ff11a6ee21a7e632943e3a123d0f0711238a2fd",
+  "candidate": {
+    "recorded_date": "2026-10-07",
+    "implementation_head": "37d9a663e809bb8881afb79d775e9eb9eb72166d",
+    "clean_at_branch_creation": true,
+    "agent": "semantic-v0.4",
+    "formation_prompt": "formation-v0.4",
+    "fidelity_prompt": "fidelity-v0.4",
+    "semantic_schema": "semantic-v0.1.2",
+    "agent_contract": "v0.1",
+    "semantic_contract": "v0.1",
+    "canonicalization_contract": "v0.1",
+    "runtime": "pii-runtime-v0.1",
+    "agent_model": "gpt-6-sol",
+    "grader_model": "gpt-6-sol",
+    "grader_prompt": "grader-v0.3.2",
+    "grader_schema": "grader-response-v0.2",
+    "provider": "openai",
+    "model_settings": "Existing adapter defaults; no model execution in this task",
+    "resource_policy": {
+      "max_cycles": 4,
+      "max_model_calls": 10,
+      "max_output_tokens": 4096,
+      "semantic_retries": 0
+    },
+    "schema_hashes": {
+      "FormationResponse": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "FidelityReview": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "GraderResponse": "8102838688812c09e4903920c00b18446d2515b85476ebf9d5500d4fdb148709"
+    },
+    "composed_prompt_hashes": {
+      "formation": "845299572a94249aa1184bf343be260a1dfd95255b1eb67b857fdcf867102f6e",
+      "fidelity": "507adfb2a6d1d93a308cf3fb933d7a0facd23b52f3a3a0999e06acc09644c4d7"
+    },
+    "grader_identity": {
+      "intent_semantics_version": "v0.1",
+      "shared_semantic_instructions_sha256": "903325e60cad9377e8e1b7c887fcf9aa3e0a484797edfa8337613990f9e58294",
+      "grader_instructions_sha256": "e1f5accafce25ac59ca5f33612386503e9b788d12ce03005815a12d8482e6c45"
+    },
+    "validation_combined_rubric_sha256": "bebcc967059cd46bf55bbbc50428285cdbd65e7ccbd3e8573cdc0b8098487463",
+    "holdout_rubric_sha256": "da9ad296e8af793070ddc15f312064b61f0da4d52038e0b1496ad18305f912e2",
+    "file_sha256": {
+      "evals/intent-formation/corpus-v0.1/scenarios-v0.1.jsonl": "b16897c967668fb3f6631c0630f892511a2fef53dbed7b4da34c9530bb362dac",
+      "evals/intent-formation/corpus-v0.2/scenarios-v0.2.jsonl": "496109612c039505ed66f6e7d67fafe7a74c35c2405fdc41966c54d003860ef6",
+      "evals/intent-formation/corpus-v0.2/scenario-v0.2.schema.json": "9592f939662f9c6528452f60c7ea03063b5a54b7ef1f5da25f857ea42174b084",
+      "evals/intent-formation/evaluation-v0.1/rubric-v0.1.md": "6175c77bfe8a9dfbed8e2db1a97ce7312d78d8a0b2f404ab6f6ef82a73b55196",
+      "evals/intent-formation/evaluation-v0.1/evaluation-result.schema.json": "8cc6072c575476b221aea6e94972ec0529f60b92ca7352636b9fc5ff5f733dc4",
+      "evals/intent-formation/corpus-v0.2/outcome-guidance-v0.2.md": "09db3d0cb4e87d9d09566b00cd89f0876818840bc759e9e694f04eed5445deb1",
+      "evals/intent-formation/evaluation-v0.3.2/guidance-v0.3.2.md": "9a6221fd32f8029790a7257d6b155cafd53a0f009b48b97ee96662f0797ceb7d",
+      "docs/contracts/canonical-intent-semantics-v0.1.md": "511aef662e20558f26d5c76c16e611a172e8045228e0a8e67e6352573ddce598",
+      "docs/contracts/intent-formation-agent-v0.1.md": "027f788860b1bc95272ea08b27ca06358fa6f8c42cf633085b47c168b5d78d90",
+      "docs/architecture/canonical-intent-canonicalization-boundary-v0.1.md": "6c5e8894364d7e47b7fd5740ecae2c32dc83216459d33be7aa0f7e73db71cc45",
+      "src/pib/agents/intent_formation/agent.py": "2cdf07e9b31e56e898db11223435357593b63e35c2da1c859ec6ef96b7b58918",
+      "src/pib/agents/intent_formation/prompts/formation-v0.4.txt": "e045df99fac08680deba628463a04cccaeabb004d15f3648d5e0728a07bc11fc",
+      "src/pib/agents/intent_formation/prompts/fidelity-v0.4.txt": "44f1bbe89e47e1957a0055744f7e57a08c26c0eff62aa5af084654167f84e03a",
+      "src/pib/evaluation/graders/grader-v0.3.2.txt": "01261ca7af343deb117022b0517b0bd415a9cea0ac3a154ec47dcdaf8b5caf19",
+      "docs/development/local-docker-dev-smoke-evidence.json": "5e19d9119ba121a931ae303d9a8778c9ba4dcb5b30bd8ef115fa773e46c1a200",
+      "docs/implementation/runtime-semantic-smoke-evidence.json": "21fed12e440c53f4ba976f97e4fe9e093b4750dc5027ade55d13cf98fdceb61a"
+    },
+    "holdout": "SEALED_UNCONSUMED; whole-file hash only; no semantic rows selected, printed or inspected"
+  },
+  "partition": "VALIDATION",
+  "scenario_ids": [
+    "IF-VAL-001",
+    "IF-VAL-002",
+    "IF-VAL-003",
+    "IF-VAL-004",
+    "IF-VAL-005",
+    "IF-VAL-006",
+    "IF-VAL-007",
+    "IF-VAL-008",
+    "IF-VAL-009",
+    "IF-VAL-010",
+    "IF-VAL-011",
+    "IF-VAL-012"
+  ],
+  "trials": 3,
+  "agent_configuration": {
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "limits": {
+      "max_steps": 20,
+      "max_model_calls": 10,
+      "max_tool_calls": 5,
+      "max_clarifications": 3,
+      "max_output_tokens": 4096,
+      "operation_timeout_seconds": 120,
+      "max_attempts": 3,
+      "max_total_tokens": 100000,
+      "max_cost_usd": 2.0
+    },
+    "corpus_path": "evals\\intent-formation\\corpus-v0.2\\scenarios-v0.2.jsonl"
+  },
+  "grader_configuration": {
+    "model_provider": "openai",
+    "model": "gpt-6-sol",
+    "limits": {
+      "max_steps": 20,
+      "max_model_calls": 10,
+      "max_tool_calls": 5,
+      "max_clarifications": 3,
+      "max_output_tokens": 4096,
+      "operation_timeout_seconds": 120,
+      "max_attempts": 3,
+      "max_total_tokens": 100000,
+      "max_cost_usd": 2.0
+    },
+    "corpus_path": "evals\\intent-formation\\corpus-v0.1\\scenarios-v0.1.jsonl"
+  },
+  "grader_prompt_version": "grader-v0.3.2",
+  "grader_schema_version": "grader-response-v0.2",
+  "grader_concurrency": 6,
+  "rubric_sha256": "bebcc967059cd46bf55bbbc50428285cdbd65e7ccbd3e8573cdc0b8098487463",
+  "corpus_sha256": "496109612c039505ed66f6e7d67fafe7a74c35c2405fdc41966c54d003860ef6",
+  "policy_sha256": "a37ce19c15373bc6ef128d15a53bb2c9ee2f5b6e1b0f6eaef80bec5b59b3b6db",
+  "calibration_scope": "Accepted grader-v0.3.2 fixed 12-case sample only",
+  "human_calibrated": false,
+  "worktree_dirty": false
+}

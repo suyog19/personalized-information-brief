@@ -1,114 +1,123 @@
 # Responsibility #1 final promotion status
 
 Recorded 7 October 2026. Responsibility: Understand Information Need / Intent
-Formation. **DO_NOT_PROMOTE — promotion evidence incomplete; stopped at budget
-preflight.** This is an administrative evidence stop, not a finding that the
-current Agent has a semantic defect. Responsibility #1 is not formally COMPLETE.
+Formation. **DO_NOT_PROMOTE ? fresh Validation blocks the pre-Holdout gate.**
+Responsibility #1 is not formally COMPLETE / PROMOTED v1.
 
-## Frozen candidate
+## Frozen candidate and execution
 
-Clean merged implementation: `37d9a663e809bb8881afb79d775e9eb9eb72166d`.
-Branch: `eval/responsibility-one-final-promotion`. Agent `semantic-v0.4`, Formation
-and Fidelity prompts `v0.4`, schema `semantic-v0.1.2`, Agent contract and canonical
-semantics `v0.1`, Agent/grader model `gpt-6-sol`, calibrated grader `grader-v0.3.2`,
-grader schema `grader-response-v0.2`, Runtime `pii-runtime-v0.1`, canonicalization
-contract `v0.1`. Exact prompt/schema/corpus/rubric/source identities are in the
-[candidate manifest](../../evals/intent-formation/promotion-v1/candidate.json).
-The branch evidence commit is separate from this unchanged candidate identity.
+Semantic baseline: merged main `37d9a663e809bb8881afb79d775e9eb9eb72166d`.
+Clean execution HEAD: `6ff11a6ee21a7e632943e3a123d0f0711238a2fd`, unchanged throughout
+all 36 trials. Branch: `eval/responsibility-one-final-promotion`; PR #23 remains
+unmerged. The final evidence commit changes evidence/status only.
 
-The [promotion policy](../../evals/intent-formation/promotion-v1/policy.md) was
-written before any new paid execution or Holdout inspection. No semantic candidate,
-grader, corpus, Runtime, canonicalization or architecture change was made.
+Agent `semantic-v0.4`, Formation/Fidelity `v0.4`, schema `semantic-v0.1.2`, Agent
+contract/canonical semantics `v0.1`, gpt-6-sol Agent/grader, calibrated
+`grader-v0.3.2` / `grader-response-v0.2`, Runtime `pii-runtime-v0.1`, canonicalization
+contract `v0.1`. Exact hashes are in the [candidate manifest](../../evals/intent-formation/promotion-v1/candidate.json)
+and [production source freeze](../../evals/intent-formation/promotion-v1/semantic-source-sha256.json).
+No Agent, prompt, semantic schema, contract, Runtime or canonicalization change
+was made. No post-result tuning, grader revision or paid arbitration was performed.
 
-## Cost preflight and hard stop
+## Fresh evidence and decision
 
-The [machine-readable preflight](../../evals/intent-formation/promotion-v1/preflight.json)
-and [normalized historical usage](../../evals/intent-formation/promotion-v1/recent-usage.json)
-preserve the arithmetic and source hashes. Historical spend is excluded from this
-task's ledger. Estimates include Agent and all ten independent graders per trial.
+The [full Validation evidence](../../evals/intent-formation/promotion-v1/validation-evidence/README.md)
+contains all Agent/grader evidence, raw/reconciled judgments, incremental per-call
+artifacts, results, aggregate, schemas, version/hash attribution and cost ledger.
+[Analysis](../../evals/intent-formation/promotion-v1/validation-evidence/validation-analysis.md)
+and the [bound gate record](../../evals/intent-formation/promotion-v1/validation-evidence/validation-gate.json)
+were written only after all 36 trials completed.
 
-| Partition | Required trials | Expected USD | Conservative USD |
+| Fresh Validation metric | Result |
+| --- | --- |
+| Whole-intent PASS / FAIL / REVIEW_REQUIRED | 24 / 7 / 5 of 36 |
+| Raw whole-intent PASS rate | 66.7% |
+| Consistent raw PASS^3 | 6/12 (50.0%) |
+| FAIL^3 | IF-VAL-005 |
+| Mixed scenarios | 003, 004, 008, 010, 011 |
+| Hard-coded records | 4: H2 ? 3, H7 ? 1 |
+| Authority / forbidden-inference violations | 0 / 0 |
+| Missed blocking / unnecessary clarification | 0/3 / 0/21 |
+| Polarity/strength / whole-fidelity criterion | 33/36 / 32/36 |
+| Provenance adequacy | 35/36 |
+| Fidelity Review catches / identified opportunities | 4/9 |
+| Invalid grader outputs | 1/360 |
+
+The source-supported lifecycle issue in IF-VAL-010 trial 1 encodes a notification
+trigger as BOUNDED monitoring without a supported end condition; a clean Fidelity
+Review misses it. The repeated IF-VAL-011 uncertainty findings concern consequential
+open decision criteria disappearing when the Agent proceeds without clarification.
+These require general Agent/prompt diagnosis, not Validation-specific patches.
+
+H2 findings about qualitative quality (003) and conditional avoidance (005) require
+explicit semantic/evaluator adjudication; the book case has conflicting primitive
+and whole graders and an existing hard/soft specification dispute. They are retained
+as unresolved raw findings, not all asserted as confirmed Agent defects. One
+clarification-target grader cites a nonexistent field and becomes UNCERTAIN.
+The analysis separates these evaluator/spec issues from supported semantic issues.
+No metric average, specification dispute, or available budget waives the gate.
+
+**Validation gate: BLOCK. Holdout: NOT UNSEALED / SEALED_UNCONSUMED.** No Holdout
+metrics exist. There is no Holdout consumption marker and no completion document.
+The [frozen promotion policy](../../evals/intent-formation/promotion-v1/policy.md)
+therefore supports DO_NOT_PROMOTE, not v1 closure or a downstream promotion guarantee.
+
+## Budget and actual cost
+
+Preparation originally stopped because the conservative estimate exceeded USD 15.
+The user then explicitly approved USD 20 total. The original preflight/policy are
+preserved; [amended preflight](../../evals/intent-formation/promotion-v1/preflight-20usd.json)
+retains USD 13.483396 expected / USD 19.634640 conservative, including all ten grader
+dimensions. Semantic promotion thresholds were unchanged before execution.
+
+| Actual task usage | Agent | Grader | Total |
 | --- | ---: | ---: | ---: |
-| Full Validation | 12 × 3 = 36 | 10.550512 | 15.366240 |
-| Full Holdout | 10 × 1 = 10 | 2.932884 | 4.268400 |
-| Total | 46 | 13.483396 | 19.634640 |
+| Calls | 73 | 360 | 433 |
+| Input tokens | 224,329 | 4,408,832 | 4,633,161 |
+| Output tokens | 27,153 | 126,658 | 153,811 |
+| Estimated USD | 0.720188 | 10.084244 | 10.804432 |
 
-Expected counts are 64 + 18 Agent calls and 360 + 100 grader calls, based on the
-recent observed 16/9 and 64/36 Agent calls per trial. Expected token rates use the
-largest relevant recent per-call means. The conservative estimate uses four Agent
-calls per trial, observed in earlier Validation, and independently combined observed
-per-call token maxima: Agent 3,795 input / 909 output; grader 12,726 / 1,056. This
-is an empirical envelope, not a guarantee that no call can exceed those values.
-Configured resource ceilings would project a larger cost.
+Validation estimated cost: **USD 10.804432**. Holdout estimated cost: **USD 0**.
+Total task estimate: **USD 10.804432**; remaining **USD 9.195568** under the USD 20
+cap. All calls report tokens; no provider reports billed USD, and all reservations
+are settled. No extra exploratory or broad Development call was made.
 
-The standard uncached assumption is $2/M input and $10/M output, confirmed against
-the [official model pricing](https://developers.openai.com/api/docs/models/gpt-6-sol)
-on the recorded date. No cache discount or provider-reported billing is assumed.
-Holdout cost is extrapolated without selecting or reading its semantic rows.
+## Harness and checks
 
-The conservative combined estimate exceeds the explicitly approved **$15 hard
-cap**; even conservative Validation alone exceeds it. The governing instruction
-requires stopping before execution in this condition. No new Agent or grader
-call was made. Actual task ledger: **0 input tokens, 0 output tokens, $0 estimated
-Validation, $0 estimated Holdout, $0 total, $15 remaining**. Provider-reported cost
-is unavailable; it is not presented as a reported zero.
+The separate explicit [milestone command](../../evals/intent-formation/promotion-v1/execution.md)
+is implemented and tested. Ordinary evaluator execution still rejects Holdout.
+The milestone fixes complete partitions/trials, binds the same clean HEAD and
+frozen assets, rejects overwrite/resume/filtering, preserves evidence incrementally,
+and reserves cost before each Agent/grader call. Holdout requires a complete bound
+passing Validation gate, enough remaining projected budget and a fresh output.
+Consumption would be written before selecting Holdout rows, including in an
+interrupted attempt. This task never reached that command.
 
-## Gates and Holdout status
+Full pytest after the harness change: **445 passed, 45 infrastructure-dependent
+tests skipped**. Ruff lint/format, strict mypy (86 source files), wheel and sdist
+build passed. Tests cover cost reservations, failed-call accounting, dirty/changed
+HEAD, synthetic partition counts, gate rejection, exclusive output and consumption
+before synthetic unseal; no real Holdout contents enter test fixtures. Original
+production hashes, archived member hashes, actual usage and cost arithmetic were
+verified offline. A1?A14 were not rerun because Runtime did not change.
 
-Fresh Validation: NOT RUN. Validation gate: NOT REACHED. Fresh Holdout: NOT RUN.
-Whole-intent/PASS^3/FAIL^3, clarification, authority, polarity, provenance, Fidelity
-and failure-class metrics for this candidate are unmeasured in this task. No new
-hard-violation count or generalization conclusion can be inferred from absent data.
+## Existing evidence and remaining work
 
-**v0.1 HOLDOUT remains SEALED and UNCONSUMED.** Only a whole-file byte hash was
-computed; its rows were not selected, printed, inspected, altered or executed.
-Do not mark the corpus consumed on the basis of this preparation.
+Existing Development/older Validation, fixed-sample calibration and prompt-v0.4
+gate evidence remain preserved. The closest prior full run used Agent/prompts v0.2
+with grader-v0.3.2; other historical runs used older graders. Raw aggregate changes
+do not establish equivalent comparisons or causal regressions. The focused v0.4
+gate cannot replace full Validation/generalization evidence.
 
-Inspection confirmed that ordinary harness `select_scenarios` rejects HOLDOUT and
-the ordinary `run` CLI accepts only Development/Validation. The separate milestone
-execution path is **not implemented in this evidence-only stop**. Before resuming,
-implement and test its complete ten-case, one-trial, same-clean-HEAD, exclusive
-output, incremental evidence and consumption protections. The existing guard must
-remain intact. No commands in this PR enable Holdout.
+Existing [A1?A14 Runtime record](../implementation/responsibility-one-runtime-v0.1.md),
+[Runtime semantic smoke](../implementation/runtime-semantic-smoke-evidence.json),
+[local Docker end-to-end and DEV IAM smoke](../development/local-docker-dev-smoke-evidence.json)
+and [DEV access setup](../development/aws-dev-access.md) remain satisfactory evidence
+for their scope; they cannot override a failed semantic promotion gate.
 
-## Existing evidence reviewed
-
-- `evals/intent-formation/results/prompt-v0.4-gate/report.md`: nine clean focused
-  cases, ten focused grader PASS judgments; 16 Agent calls, 10 grader calls. This
-  is sampled promotion evidence, not fresh full Validation.
-- `evals/intent-formation/results/pr13-promotion-gate-v0.1/report.md`: earlier
-  decision-uncertainty failure and specification dispute; historical diagnosis
-  preserved, not a finding against v0.4.
-- `evals/intent-formation/results/pr13-calibrated-rerun-validation/aggregate.json`:
-  36 trials, 64 Agent calls, 360 grader calls; 25 PASS, 3 FAIL, 8 REVIEW_REQUIRED,
-  5/12 PASS^3, no FAIL^3, one H2. It used an older Agent/prompt candidate. Its
-  aggregate is not current-candidate promotion evidence.
-- `evals/intent-formation/results/shared-semantics-sol-v0.3.2/` and
-  `fixed-sample-calibration-acceptance-v0.3.2/report.md`: accepted 12-case calibration,
-  120/120 criterion agreement and 12/12 whole-result agreement; fixed-sample scope.
-- [Runtime A1–A14 evidence and accounting](../implementation/responsibility-one-runtime-v0.1.md)
-  and [real-model Runtime smoke](../implementation/runtime-semantic-smoke-evidence.json).
-- [Local Docker end-to-end and real DEV IAM smoke](../development/local-docker-dev-smoke-evidence.json)
-  and [DEV access setup](../development/aws-dev-access.md).
-
-Existing results remain untouched. The usage snapshot preserves offline source
-file identities and reported token measurements even though the historical result
-directories are git-ignored. No broad Development or A1–A14 rerun was performed.
-
-## Remaining closure work
-
-First resolve the budget feasibility constraint through an explicitly authorized
-plan; do not silently increase spend, change model or reduce evaluation dimensions.
-Then implement the milestone path, pin a new clean execution HEAD with identical
-semantic assets, run full fresh Validation, decide its gate after completion, and
-only then unseal/run the pristine Holdout once. A supported promotion must preserve
-its full evidence, record consumption, and create the formal completion document.
-Until then no `responsibility-one-completion-v1.md` or PROMOTED v1 claim exists.
-
-## Verification of this evidence-only change
-
-Full pytest: 436 passed, 45 infrastructure-dependent tests skipped. Ruff lint and
-format checks pass; strict mypy passes for 85 source files; wheel and sdist build
-pass. Offline verification matches all candidate/source hashes, historical token
-totals, projection arithmetic and the zero-spend ledger. No live Runtime failure
-injection or semantic evaluation was enabled by these checks.
+Stop promotion work at this gate. Resolve lifecycle support and decision-uncertainty
+diagnoses, adjudicate strength/specification and evaluator citation issues, then
+establish fresh regression/Validation evidence before opening the still-pristine
+Holdout. Do not silently reinterpret user meaning or weaken contracts to close #1.
+Any future semantic change requires regression; Holdout remains available for a
+future properly frozen candidate because it was not consumed here.
