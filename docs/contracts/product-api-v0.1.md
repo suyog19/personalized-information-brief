@@ -1,0 +1,514 @@
+# Product API Contract v0.1
+
+**Status:** Accepted product/application boundary  
+**Recorded:** 7 October 2026  
+**Depends on:** [User Experience Contract v0.1](../product/user-experience-v0.1.md)
+
+## 1. Purpose
+
+Define the browser-facing API boundary for the initial web application.
+
+This API belongs to the existing modular application. It is **not** a separate backend service.
+
+Its job is to translate simple user operations into existing domain, Runtime and Agent contracts without leaking those contracts to the browser.
+
+## 2. Architecture boundary
+
+~~~text
+Browser
+   |
+   v
+Product API
+   |
+   v
+Application layer
+   |
+   +--> shared Platform IAM
+   +--> AgentRuntimePort
+   +--> Responsibility #1
+   +--> canonical/domain persistence
+~~~
+
+The Product API must remain separate from the Runtime API contract.
+
+The browser must not construct:
+
+- agent_run_id;
+- agent_definition;
+- Runtime version envelopes;
+- resource limits;
+- Runtime idempotency semantics;
+- Principal;
+- canonical revision metadata.
+
+Those are server-side concerns.
+
+## 3. Authentication and identity
+
+All protected operations require authentication through the existing shared platform IAM.
+
+The browser must never supply trusted identity fields such as:
+
+~~~json
+{
+  "user_id": "...",
+  "tenant_id": "...",
+  "principal": "..."
+}
+~~~
+
+The backend resolves identity from the authenticated session/token and constructs the trusted Principal.
+
+Use the platform's established authentication flow. Do not invent a second credential store or persist bearer credentials in insecure browser storage merely for convenience.
+
+Authorization and ownership checks remain deterministic backend responsibilities.
+
+## 4. Resource model
+
+The Product API exposes a user-facing resource representing:
+
+> **something the user wants to follow**
+
+Recommended API noun:
+
+~~~text
+tracking
+~~~
+
+This is an API convenience term only. It must not imply that downstream fulfilment is already active.
+
+For v0.1, the resource may represent a captured and canonicalized information need even though monitoring/fulfilment has not yet been implemented.
+
+## 5. Routes
+
+Recommended namespace:
+
+~~~text
+/api/v1
+~~~
+
+### 5.1 List
+
+~~~http
+GET /api/v1/tracking
+~~~
+
+Example:
+
+~~~json
+{
+  "items": [
+    {
+      "id": "trk_123",
+      "title": "Deep learning developments",
+      "summary": "Important developments in deep learning",
+      "frequency_label": "Weekly"
+    }
+  ]
+}
+~~~
+
+Return only data needed by the product UI.
+
+### 5.2 Create
+
+~~~http
+POST /api/v1/tracking
+Content-Type: application/json
+~~~
+
+~~~json
+{
+  "message": "Keep me updated about important developments in deep learning."
+}
+~~~
+
+Accepted response:
+
+~~~json
+{
+  "id": "trk_123",
+  "state": "working"
+}
+~~~
+
+The server owns:
+
+- internal resource/run identity;
+- Runtime start request construction;
+- Agent selection;
+- versions;
+- limits;
+- idempotency;
+- authenticated Principal.
+
+### 5.3 Get one
+
+~~~http
+GET /api/v1/tracking/{id}
+~~~
+
+Saved response:
+
+~~~json
+{
+  "id": "trk_123",
+  "state": "saved",
+  "title": "Deep learning developments",
+  "description": "Keep me updated every week about important developments in deep learning.",
+  "frequency_label": "Weekly"
+}
+~~~
+
+Needs-input response:
+
+~~~json
+{
+  "id": "trk_123",
+  "state": "needs_input",
+  "question": {
+    "text": "How often would you like updates?",
+    "options": [
+      {"id": "daily", "label": "Daily"},
+      {"id": "weekly", "label": "Weekly"},
+      {"id": "important_only", "label": "Only when something important happens"}
+    ],
+    "allow_text": true
+  }
+}
+~~~
+
+Working response:
+
+~~~json
+{
+  "id": "trk_123",
+  "state": "working"
+}
+~~~
+
+Error response:
+
+~~~json
+{
+  "id": "trk_123",
+  "state": "error",
+  "message": "We couldn't complete this right now."
+}
+~~~
+
+### 5.4 Respond to clarification
+
+~~~http
+POST /api/v1/tracking/{id}/responses
+~~~
+
+Selected option:
+
+~~~json
+{
+  "option_id": "weekly"
+}
+~~~
+
+Free text:
+
+~~~json
+{
+  "message": "Weekly is fine."
+}
+~~~
+
+Response:
+
+~~~json
+{
+  "state": "working"
+}
+~~~
+
+The same product resource continues. The browser does not create a new resource for each clarification turn.
+
+### 5.5 Change
+
+~~~http
+POST /api/v1/tracking/{id}/changes
+~~~
+
+~~~json
+{
+  "message": "Focus on research breakthroughs and important new tools."
+}
+~~~
+
+The same product states apply:
+
+- working;
+- needs_input;
+- saved;
+- error.
+
+This endpoint intentionally accepts a natural-language change rather than exposing canonical fields for direct mutation.
+
+### 5.6 Remove
+
+~~~http
+DELETE /api/v1/tracking/{id}
+~~~
+
+Success:
+
+~~~text
+204 No Content
+~~~
+
+Product semantics:
+
+> The item is removed from the user's active/listable collection.
+
+This API does not define physical deletion of canonical history, provenance, audit or Runtime records. Those remain governed by backend domain/security/privacy policy.
+
+## 6. Product state model
+
+Browser-facing states:
+
+~~~text
+working
+needs_input
+saved
+error
+~~~
+
+They are intentionally not 1:1 Runtime states.
+
+Illustrative internal mapping:
+
+~~~text
+Runtime RUNNING          -> working
+Runtime WAITING_FOR_USER -> needs_input
+Runtime COMPLETED        -> saved
+Runtime FAILED           -> error
+~~~
+
+The API may evolve its internal mapping without changing the browser contract.
+
+saved means the information need was captured successfully. It does **not** mean downstream monitoring is active.
+
+## 7. Asynchronous behaviour
+
+For v0.1, polling is sufficient.
+
+After create/change/clarification response, the browser may poll:
+
+~~~http
+GET /api/v1/tracking/{id}
+~~~
+
+while:
+
+~~~text
+state == working
+~~~
+
+A modest interval such as 1–2 seconds is acceptable initially.
+
+WebSockets and Server-Sent Events are not required until there is a demonstrated UX need.
+
+## 8. Ownership and authorization
+
+Every resource belongs to an authenticated user.
+
+All list/get/change/respond/remove operations must resolve ownership from trusted identity.
+
+Knowing another resource ID must never be sufficient to read or mutate it.
+
+Cross-user access should be indistinguishable from absence where appropriate to avoid information disclosure.
+
+## 9. Error boundary
+
+Browser-facing error categories should remain small and product-oriented.
+
+Example:
+
+~~~json
+{
+  "error": {
+    "code": "UNAVAILABLE",
+    "message": "Something went wrong. Please try again."
+  }
+}
+~~~
+
+Suggested product codes:
+
+- NOT_AUTHENTICATED
+- NOT_FOUND
+- CONFLICT
+- INVALID_REQUEST
+- UNAVAILABLE
+
+Do not expose provider/framework/internal codes such as:
+
+- Dapr errors;
+- PostgreSQL errors;
+- model/provider names;
+- Runtime categories;
+- canonicalization internals;
+- stack traces.
+
+Detailed diagnostics belong in logs/telemetry.
+
+## 10. Concurrency and idempotency
+
+The Product API must preserve the guarantees of lower-level Runtime/domain contracts.
+
+The browser should not be required to understand Runtime idempotency keys or canonical revisions.
+
+The server should:
+
+- generate/manage idempotency keys where needed;
+- reject or safely reconcile conflicting updates;
+- deduplicate repeated clarification submissions;
+- prevent stale responses from reviving obsolete state;
+- preserve canonical version/concurrency rules.
+
+Product responses may use CONFLICT when user action is required.
+
+## 11. Clarification fidelity
+
+The Product API may translate Responsibility #1 clarification payloads into UI-friendly question/options structures.
+
+It must not:
+
+- invent semantic answers;
+- drop material options;
+- silently change question meaning;
+- weaken required clarification;
+- turn optional context into explicit user input.
+
+The user's response becomes explicit evidence through the existing Responsibility #1 contract.
+
+## 12. Edit semantics
+
+Changing an item is a semantic revision request, not a direct field patch.
+
+The application layer decides how to:
+
+- load the current canonical information need;
+- provide prior context/evidence;
+- start/resume the appropriate Responsibility #1 flow;
+- create a new canonical version when accepted.
+
+The Product API hides those mechanics.
+
+## 13. Delete/remove semantics
+
+The UI's **Remove** action means removal from the user's current collection.
+
+Because canonical state is versioned and history/provenance may need retention, physical deletion must not be assumed by the browser contract.
+
+Any future privacy-driven hard-delete capability should be specified separately with explicit retention and audit semantics.
+
+## 14. Browser state
+
+Keep client state small:
+
+- authenticated session representation;
+- list;
+- selected item;
+- current create/edit interaction;
+- loading/error state.
+
+The backend remains authoritative.
+
+Do not mirror full Runtime workflow state into the browser.
+
+## 15. URLs
+
+Recommended SPA URLs:
+
+~~~text
+/
+~~~
+
+Landing when anonymous; Home when authenticated.
+
+~~~text
+/following/{id}
+~~~
+
+Open an item.
+
+URLs should support refresh, browser back and direct navigation after authentication.
+
+## 16. Security baseline
+
+The Product API must:
+
+- require authentication on protected routes;
+- derive identity server-side;
+- enforce ownership server-side;
+- validate and bound request bodies;
+- avoid trusting client-supplied internal identifiers beyond opaque product resource IDs;
+- return no-store or equivalent for sensitive responses where appropriate;
+- avoid leaking internal errors;
+- follow the platform IAM's established session/token handling;
+- configure browser origin/CORS/CSRF controls according to the chosen deployment/session mechanism.
+
+Exact cookie/token transport is a deployment decision and should not be invented independently of the shared IAM contract.
+
+## 17. Relationship to existing Runtime API
+
+Existing Runtime lifecycle routes such as:
+
+~~~text
+/v0.1/runs
+/v0.1/resume
+/v0.1/cancel
+~~~
+
+remain internal/application-facing infrastructure contracts.
+
+The web frontend should use only the Product API.
+
+Conceptually:
+
+~~~text
+POST /api/v1/tracking
+        |
+        v
+Application service
+        |
+        v
+AgentRuntimePort.start(...)
+
+POST /api/v1/tracking/{id}/responses
+        |
+        v
+Application service
+        |
+        v
+AgentRuntimePort.resume(...)
+~~~
+
+## 18. Future evolution
+
+When downstream responsibilities are implemented, the same product resource may gain user-facing capabilities such as:
+
+- actual monitoring state;
+- results/updates;
+- delivery preferences;
+- pause/resume;
+- notifications.
+
+Those additions must not require exposing internal Responsibility numbers or architecture terminology.
+
+## 19. Governing rule
+
+The browser contract exposes:
+
+> **what the user wants and what the user can do**
+
+The application/backend owns:
+
+> **how that meaning is interpreted, versioned, executed, authorized, persisted and recovered**
