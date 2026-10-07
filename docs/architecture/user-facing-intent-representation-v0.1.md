@@ -2,7 +2,8 @@
 
 **Status:** Accepted architecture baseline  
 **Recorded:** 7 October 2026  
-**Scope:** Derived presentation of CanonicalIntent for product/UI consumption
+**Scope:** Derived presentation of CanonicalIntent for product/UI consumption  
+**Implementation contract:** [User-Facing Intent Representation Contract v0.1](../contracts/user-facing-intent-representation-v0.1.md)
 
 ## 1. Purpose
 
