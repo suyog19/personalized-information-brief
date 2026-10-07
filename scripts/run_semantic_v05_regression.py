@@ -29,8 +29,9 @@ class RegressionStop(RuntimeError):
 class BudgetModel:
     """Serial, durable reservations with a strict new-task USD 3 ceiling."""
 
-    def __init__(self, inner, output, head):
+    def __init__(self, inner, output, head, prior=0):
         self.inner, self.output, self.head = inner, output, head
+        self.prior = prior
         self.entries = []
 
     async def generate(self, request, output_type):
@@ -45,7 +46,10 @@ class BudgetModel:
             )
         )
         amount = (bound * 2 + request.max_output_tokens * 10) / 1_000_000
-        if len(self.entries) >= 128 or sum(e["usd"] for e in self.entries) + amount > 3:
+        if (
+            len(self.entries) >= 128
+            or self.prior + sum(e["usd"] for e in self.entries) + amount > 3
+        ):
             raise RegressionStop("Projected cumulative regression spend exceeds USD 3")
         entry = {
             "operation_ref": request.operation_ref,
@@ -72,7 +76,10 @@ class BudgetModel:
             amount = max(amount, usage.cost_usd)
         entry.update(event="SETTLED", usd=amount, usage=usage.model_dump(mode="json"))
         append_event(self.output / "cost-ledger.jsonl", entry)
-        if git_state() != (self.head, False) or sum(e["usd"] for e in self.entries) > 3:
+        if (
+            git_state() != (self.head, False)
+            or self.prior + sum(e["usd"] for e in self.entries) > 3
+        ):
             raise RegressionStop("Execution identity or cost exceeded reservation")
         return response
 
@@ -169,8 +176,8 @@ async def direct(model, role, text, working, **extra):
     return {"input": payload, "response": response.model_dump(mode="json")}
 
 
-async def run(output):
-    plan = json.loads(PLAN.read_text())
+async def run(output, plan_path=PLAN):
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
     head, dirty = git_state()
     if dirty or output.exists() or plan["projection"]["conservative_usd"] > 3:
         raise RegressionStop("Clean committed HEAD, affordable plan and fresh output required")
@@ -183,12 +190,12 @@ async def run(output):
         {
             "implementation_sha": head,
             "plan": plan,
-            "plan_sha256": hashlib.sha256(PLAN.read_bytes()).hexdigest(),
+            "plan_sha256": hashlib.sha256(plan_path.read_bytes()).hexdigest(),
             "asset_sha256": {
                 str(p): hashlib.sha256(p.read_bytes()).hexdigest()
                 for p in [
                     Path(__file__),
-                    PLAN,
+                    plan_path,
                     Path("src/pib/agents/intent_formation/prompts/formation-v0.5.txt"),
                     Path("src/pib/agents/intent_formation/prompts/fidelity-v0.5.txt"),
                     Path("src/pib/evaluation/graders/grader-v0.4.txt"),
@@ -199,7 +206,7 @@ async def run(output):
     )
     results = {}
     async with configured_model(Settings(model="gpt-6-sol")) as inner:
-        model = BudgetModel(inner, output, head)
+        model = BudgetModel(inner, output, head, plan.get("prior_run_accounted_usd", 0))
         try:
             for case in plan["cases"]:
                 scenario = Scenario.model_validate(case["scenario"])
@@ -229,6 +236,54 @@ async def run(output):
                 record = await direct(model, "fidelity", expression, working)
                 results[id] = {"expected_status": record["response"]["output"]["status"] == status}
                 write_json(output / (id + ".json"), record)
+            if plan.get("prior_run_accounted_usd"):
+                earlier = "Help choose professional training that fits around work."
+                previous = seed(earlier, gap=True)
+                for field in ("goal", "lifecycle_basis"):
+                    previous[field]["evidence_refs"] = ["turn:earlier"]
+                previous["unresolved_items"][0]["evidence_refs"] = ["turn:earlier"]
+                for id, resolved in [
+                    ("fidelity-revision-loss", False),
+                    ("fidelity-revision-resolved", True),
+                ]:
+                    working = seed(earlier)
+                    working["revision"] = 2
+                    for field in ("goal", "lifecycle_basis"):
+                        working[field]["authority"] = "EARLIER_USER"
+                        working[field]["evidence_refs"] = ["turn:earlier"]
+                    current = "Prefer practical exercises."
+                    if resolved:
+                        current = "I have two hours per week for training."
+                    working["requirements"] = [
+                        {
+                            "meaning": meaning(current),
+                            "strength": "REQUIRED" if resolved else "PREFERRED",
+                            "polarity": "INCLUDE",
+                            "condition": None,
+                        }
+                    ]
+                    record = await direct(
+                        model,
+                        "fidelity",
+                        current,
+                        working,
+                        previous_working_intent=previous,
+                        evidence=[
+                            {
+                                "evidence_ref": "turn:earlier",
+                                "kind": "CONVERSATION",
+                                "original_expression": earlier,
+                                "conversation_role": "user",
+                                "inferred": False,
+                                "source_refs": [],
+                            }
+                        ],
+                    )
+                    results[id] = {
+                        "expected_status": record["response"]["output"]["status"]
+                        == ("PASS" if resolved else "REVISE")
+                    }
+                    write_json(output / (id + ".json"), record)
             record = await direct(
                 model,
                 "formation",
@@ -338,6 +393,21 @@ async def run(output):
                         "condition": None,
                     }
                 ]
+                if index in (5, 7) and plan.get("prior_run_accounted_usd"):
+                    w["requirements"] = [
+                        {
+                            "meaning": meaning("Introductory astronomy course"),
+                            "strength": "REQUIRED",
+                            "polarity": "INCLUDE",
+                            "condition": None,
+                        },
+                        {
+                            "meaning": meaning("Good quality"),
+                            "strength": "PREFERRED",
+                            "polarity": "INCLUDE",
+                            "condition": None,
+                        },
+                    ]
                 if "unless" in expression:
                     w["requirements"][0]["condition"] = meaning("Unless unusually spacious")
                     w["unresolved_items"] = [
@@ -398,6 +468,7 @@ async def run(output):
                     "implementation_sha": head,
                     "results": results,
                     "cost_usd": sum(e["usd"] for e in model.entries),
+                    "cumulative_cost_usd": model.prior + sum(e["usd"] for e in model.entries),
                     "ledger": model.entries,
                     "human_calibrated": False,
                     "holdout_status": "SEALED_UNCONSUMED",
@@ -408,4 +479,6 @@ async def run(output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    asyncio.run(run(parser.parse_args().output))
+    parser.add_argument("--plan", type=Path, default=PLAN)
+    args = parser.parse_args()
+    asyncio.run(run(args.output, args.plan))

@@ -67,7 +67,12 @@ Challenge disappearance of a consequential criterion with MATERIAL_UNCERTAINTY_L
 cite its supplied evidence and the affected target. Do not prescribe a universal
 missing criterion or invent its value. Check continuity of still-relevant open
 meaning visible in supplied conversation/candidate evidence; do not infer hidden
-revisions or reconstruct the whole request independently. Faithfully broad,
+revisions or reconstruct the whole request independently. If previous_working_intent
+is supplied, compare its still-relevant material open items with this candidate.
+It is candidate history, not new evidence or authority. Removal needs supporting
+resolution, supersession or a defensible impact reassessment; mere revision or skip
+does not resolve meaning. Do not preserve an obsolete gap against actual evidence.
+Faithfully broad,
 nonmaterial or evidence-resolved detail is not a defect.
 Check capability feedback
 Capability feedback describes actual context attempts; it is not user/world evidence.
