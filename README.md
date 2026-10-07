@@ -40,6 +40,8 @@ These six documents are the initial architecture authority for implementation wo
 - [User Experience Contract v0.1](docs/product/user-experience-v0.1.md)
 - [Product API Contract v0.1](docs/contracts/product-api-v0.1.md)
 - [Application Orchestration and Product Boundary v0.1](docs/architecture/application-orchestration-product-boundary-v0.1.md)
+- [User-Facing Intent Representation v0.1](docs/architecture/user-facing-intent-representation-v0.1.md)
+- [User-Facing Intent Representation Contract v0.1](docs/contracts/user-facing-intent-representation-v0.1.md)
 
 ## Development strategy
 
