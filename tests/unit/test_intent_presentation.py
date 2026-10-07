@@ -170,7 +170,7 @@ def test_concurrent_ensure_deduplicates_provider_calls_and_stale_lease_is_fenced
     assert len(model.calls) == 2
 
 
-def test_canonical_defect_fails_closed_without_repair_or_publication():
+def test_canonical_defect_persists_terminal_fallback_without_repair_or_retry():
     class DefectReviewer(ScriptedModel):
         async def generate(self, request, output_type):
             result = await super().generate(request, output_type)
@@ -186,11 +186,23 @@ def test_canonical_defect_fails_closed_without_repair_or_publication():
             return result
 
     artifact = canonical()
-    presentation, model, repository, _ = service(CanonicalReader(artifact), DefectReviewer())
+    presentation, model, repository, telemetry = service(
+        CanonicalReader(artifact), DefectReviewer()
+    )
     before = artifact.model_dump_json()
-    with pytest.raises(ProductError, match="UNAVAILABLE"):
+    result = run(presentation.ensure(OWNER, "conversation:one", "canonical:one", 1))
+    stored = next(iter(repository.values.values()))
+    assert result.summary == "Follow astronomy"
+    assert stored.fallback_used
+    assert stored.review is not None
+    assert stored.review.status == "FAIL"
+    assert stored.review.findings[0].code == "CANONICAL_DEFECT"
+    assert len(model.calls) == 2
+    for _ in range(3):
+        run(presentation.read(OWNER, "conversation:one", "canonical:one", 1))
         run(presentation.ensure(OWNER, "conversation:one", "canonical:one", 1))
-    assert len(model.calls) == 2 and not repository.values
+    assert len(model.calls) == 2
+    assert "intent.presentation.failed" in {e.name for e in telemetry.events}
     assert artifact.model_dump_json() == before
 
 
