@@ -1,0 +1,28 @@
+{
+  "implementation_sha": "6ff11a6ee21a7e632943e3a123d0f0711238a2fd",
+  "result_count": 36,
+  "completed_at": "2026-10-07T07:46:04.177618+00:00",
+  "elapsed_seconds": 1038.0944275000074,
+  "grader_errors": 1,
+  "budget": {
+    "hard_cap_usd": 20,
+    "accounted_usd": 10.804432,
+    "remaining_usd": 9.195568,
+    "uncertain_reservations": 0,
+    "roles": {
+      "agent": {
+        "calls": 73,
+        "input_tokens": 224329,
+        "output_tokens": 27153,
+        "estimated_usd": 0.720188
+      },
+      "grader": {
+        "calls": 360,
+        "input_tokens": 4408832,
+        "output_tokens": 126658,
+        "estimated_usd": 10.084244
+      }
+    },
+    "provider_reported_usd": null
+  }
+}

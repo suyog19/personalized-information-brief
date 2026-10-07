@@ -1,0 +1,3427 @@
+{
+  "purpose": "Offline normalized reported usage only; historical costs excluded from task spend",
+  "sources": [
+    {
+      "source_directory": "evals/intent-formation/results/prompt-v0.4-gate",
+      "summary_path": "evals/intent-formation/results/prompt-v0.4-gate/summary.json",
+      "summary_sha256": "dbae0eb7094555e2e10ebdab0f27cf386589c6add53db10e74ee0d181962355e",
+      "reported_usage": {
+        "agent": {
+          "calls": 16,
+          "responses": 16,
+          "input_tokens": 50186,
+          "input_tokens_reported_calls": 16,
+          "output_tokens": 5168,
+          "output_tokens_reported_calls": 16,
+          "latency_ms": 94602,
+          "latency_ms_reported_calls": 16,
+          "cost_usd": null,
+          "cost_usd_reported_calls": 0
+        },
+        "grader": {
+          "calls": 10,
+          "responses": 10,
+          "input_tokens": 116496,
+          "input_tokens_reported_calls": 10,
+          "output_tokens": 2752,
+          "output_tokens_reported_calls": 10,
+          "latency_ms": 45271,
+          "latency_ms_reported_calls": 10,
+          "cost_usd": null,
+          "cost_usd_reported_calls": 0
+        },
+        "fidelity_review_catch_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "records": [
+        {
+          "path": "evals/intent-formation/results/prompt-v0.4-gate/allowed-preferred-sentinel.json",
+          "sha256": "886925e20b6b71498d6d5f735b82201b6a7640e55f5b2f8c224d59099256a7f5",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3457,
+              "output_tokens": 313
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2251,
+              "output_tokens": 77
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11863,
+              "output_tokens": 226
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/prompt-v0.4-gate/blocking-applicability.json",
+          "sha256": "50b61923e22f68ce14d420d146a074559a2db29612b77e7cb6d3e4cadb2f46fa",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3452,
+              "output_tokens": 511
+            },
+            {
+              "role": "agent",
+              "input_tokens": 3795,
+              "output_tokens": 604
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11703,
+              "output_tokens": 279
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/prompt-v0.4-gate/content-window-ongoing.json",
+          "sha256": "c89edeb61e896048ec4dc612cdec58cd2e47e47fa64ffd9047ec222f84055cb5",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3468,
+              "output_tokens": 400
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2311,
+              "output_tokens": 72
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12018,
+              "output_tokens": 332
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/prompt-v0.4-gate/empty-context-progress.json",
+          "sha256": "97dd276cba217e30ae2713ede5d3fd7c2273cbcf5d5b8be8893ae8e9dd4f6a06",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3547,
+              "output_tokens": 666
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11437,
+              "output_tokens": 378
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/prompt-v0.4-gate/IF-DEV-032.json",
+          "sha256": "89a5dea11108036671b19189a1c77e3a3b57c072672de924dd34ee95fbe4b827",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3450,
+              "output_tokens": 412
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11255,
+              "output_tokens": 282
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11245,
+              "output_tokens": 248
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/prompt-v0.4-gate/intentional-breadth.json",
+          "sha256": "e4df693708b69f5fe57c5eaa652541ed37c245a457b755079359aec4657ad5c5",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3456,
+              "output_tokens": 305
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2247,
+              "output_tokens": 30
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11839,
+              "output_tokens": 223
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/prompt-v0.4-gate/optional-legal-scope.json",
+          "sha256": "5efde441c592e13e598b95eef0772ec0a653966b5e00254184ebebde831c454e",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3450,
+              "output_tokens": 441
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11229,
+              "output_tokens": 256
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/prompt-v0.4-gate/required-exclusive-sentinel.json",
+          "sha256": "09462444a595f8c03fae20bc22799a1f96a9709022b6f50d26784fe2ed260e99",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3455,
+              "output_tokens": 304
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2245,
+              "output_tokens": 62
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11847,
+              "output_tokens": 209
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/prompt-v0.4-gate/useful-context.json",
+          "sha256": "bf87e35acee01aca013341afe36da3613294e759328762e22b04cf907ee95ac2",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3454,
+              "output_tokens": 388
+            },
+            {
+              "role": "agent",
+              "input_tokens": 3795,
+              "output_tokens": 294
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2353,
+              "output_tokens": 289
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12060,
+              "output_tokens": 319
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_directory": "evals/intent-formation/results/pr13-calibrated-rerun-validation",
+      "summary_path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/aggregate.json",
+      "summary_sha256": "08f377c62f08289dc5e5a9d8534d1bfe775d4acc01844b8ae4240b1b04d4200b",
+      "reported_usage": {
+        "agent": {
+          "calls": 64,
+          "responses": 64,
+          "input_tokens": 175801,
+          "input_tokens_reported_calls": 64,
+          "output_tokens": 22807,
+          "output_tokens_reported_calls": 64,
+          "latency_ms": 445659,
+          "latency_ms_reported_calls": 64,
+          "cost_usd": null,
+          "cost_usd_reported_calls": 0
+        },
+        "grader": {
+          "calls": 360,
+          "responses": 360,
+          "input_tokens": 4339852,
+          "input_tokens_reported_calls": 360,
+          "output_tokens": 124125,
+          "output_tokens_reported_calls": 360,
+          "latency_ms": 2437673,
+          "latency_ms_reported_calls": 360,
+          "cost_usd": null,
+          "cost_usd_reported_calls": 0
+        },
+        "fidelity_review_catch_rate": {
+          "numerator": 1,
+          "denominator": 2,
+          "rate": 0.5
+        }
+      },
+      "records": [
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-001-trial-1.evidence.json",
+          "sha256": "8f656222cd0b1d1ebad17d514b43f9960bee1949743b5abc687979985a51bfcd",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3111,
+              "output_tokens": 401
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11575,
+              "output_tokens": 511
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11579,
+              "output_tokens": 468
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11561,
+              "output_tokens": 295
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11569,
+              "output_tokens": 225
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11570,
+              "output_tokens": 261
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11580,
+              "output_tokens": 250
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11564,
+              "output_tokens": 256
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11581,
+              "output_tokens": 318
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11567,
+              "output_tokens": 164
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11566,
+              "output_tokens": 271
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-001-trial-2.evidence.json",
+          "sha256": "d0cccde34c62d8b164790d50a23af93b7153970800d193cb08a9cb906363ed1b",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3111,
+              "output_tokens": 425
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11561,
+              "output_tokens": 488
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11565,
+              "output_tokens": 480
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11547,
+              "output_tokens": 242
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11555,
+              "output_tokens": 262
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11556,
+              "output_tokens": 236
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11566,
+              "output_tokens": 236
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11550,
+              "output_tokens": 245
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11567,
+              "output_tokens": 309
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11553,
+              "output_tokens": 178
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11552,
+              "output_tokens": 274
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-001-trial-3.evidence.json",
+          "sha256": "d5db8e75ace22c02cf800e5254ee60c8fdcfdebba37e84fe92195dab118c2e18",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3111,
+              "output_tokens": 541
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11586,
+              "output_tokens": 507
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11590,
+              "output_tokens": 417
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11572,
+              "output_tokens": 255
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11580,
+              "output_tokens": 276
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11581,
+              "output_tokens": 228
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11591,
+              "output_tokens": 260
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11575,
+              "output_tokens": 236
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11592,
+              "output_tokens": 305
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11578,
+              "output_tokens": 176
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11577,
+              "output_tokens": 278
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-002-trial-1.evidence.json",
+          "sha256": "0d1be0167e1612130b44166a339d0afdaf5cf7b5d56555263644f0803374d46a",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3127,
+              "output_tokens": 707
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11765,
+              "output_tokens": 528
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11769,
+              "output_tokens": 495
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11751,
+              "output_tokens": 306
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11759,
+              "output_tokens": 261
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11760,
+              "output_tokens": 599
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11770,
+              "output_tokens": 726
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11754,
+              "output_tokens": 317
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11771,
+              "output_tokens": 482
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11757,
+              "output_tokens": 172
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11756,
+              "output_tokens": 370
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-002-trial-2.evidence.json",
+          "sha256": "653924fb0f4e91d7879cb9f5196ba003aaa1f07d52a6d96e15ac52e1b0be6cba",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3127,
+              "output_tokens": 554
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2164,
+              "output_tokens": 68
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12709,
+              "output_tokens": 533
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12713,
+              "output_tokens": 413
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12695,
+              "output_tokens": 311
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12703,
+              "output_tokens": 256
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12704,
+              "output_tokens": 287
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12714,
+              "output_tokens": 306
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12698,
+              "output_tokens": 165
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12715,
+              "output_tokens": 296
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12701,
+              "output_tokens": 278
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12700,
+              "output_tokens": 246
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-002-trial-3.evidence.json",
+          "sha256": "8140b5f9f40b7323c40ccfa239da44b8b435a9b7e827eed4e89ff28d4c198676",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3127,
+              "output_tokens": 340
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2031,
+              "output_tokens": 72
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12243,
+              "output_tokens": 491
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12247,
+              "output_tokens": 508
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12229,
+              "output_tokens": 200
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12237,
+              "output_tokens": 241
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12238,
+              "output_tokens": 254
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12248,
+              "output_tokens": 254
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12232,
+              "output_tokens": 168
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12249,
+              "output_tokens": 306
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12235,
+              "output_tokens": 214
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12234,
+              "output_tokens": 280
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-003-trial-1.evidence.json",
+          "sha256": "c30aaa08088320a84ab0fcb5f721d2d6c80c27665f641d4ff542d385fe715922",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3118,
+              "output_tokens": 460
+            },
+            {
+              "role": "agent",
+              "input_tokens": 3509,
+              "output_tokens": 568
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2168,
+              "output_tokens": 130
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12630,
+              "output_tokens": 597
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12634,
+              "output_tokens": 508
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12616,
+              "output_tokens": 309
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12624,
+              "output_tokens": 244
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12625,
+              "output_tokens": 346
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12635,
+              "output_tokens": 365
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12619,
+              "output_tokens": 164
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12636,
+              "output_tokens": 398
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12622,
+              "output_tokens": 426
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12621,
+              "output_tokens": 330
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-003-trial-2.evidence.json",
+          "sha256": "9f6c3348604f75d95c5000840de459610412c86f39b32bbfccabcec539eed933",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3118,
+              "output_tokens": 496
+            },
+            {
+              "role": "agent",
+              "input_tokens": 3495,
+              "output_tokens": 909
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12038,
+              "output_tokens": 585
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12042,
+              "output_tokens": 540
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12024,
+              "output_tokens": 257
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12032,
+              "output_tokens": 300
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12033,
+              "output_tokens": 675
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12043,
+              "output_tokens": 594
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12027,
+              "output_tokens": 350
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12044,
+              "output_tokens": 414
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12030,
+              "output_tokens": 161
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12029,
+              "output_tokens": 333
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-003-trial-3.evidence.json",
+          "sha256": "47820dc5d614ce4cfbd932715b6f8a3ba699de265b17836479c45845bb1dc1d3",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3118,
+              "output_tokens": 462
+            },
+            {
+              "role": "agent",
+              "input_tokens": 3487,
+              "output_tokens": 829
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12038,
+              "output_tokens": 662
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12042,
+              "output_tokens": 551
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12024,
+              "output_tokens": 301
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12032,
+              "output_tokens": 299
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12033,
+              "output_tokens": 616
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12043,
+              "output_tokens": 526
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12027,
+              "output_tokens": 334
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12044,
+              "output_tokens": 419
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12030,
+              "output_tokens": 167
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12029,
+              "output_tokens": 419
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-004-trial-1.evidence.json",
+          "sha256": "9ec5900d8ec5a8bd8f904be186beec8697bc493cd47ffb42665a938014d2480b",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3114,
+              "output_tokens": 560
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2000,
+              "output_tokens": 93
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12156,
+              "output_tokens": 509
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12160,
+              "output_tokens": 419
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12142,
+              "output_tokens": 253
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12150,
+              "output_tokens": 222
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12151,
+              "output_tokens": 629
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12161,
+              "output_tokens": 646
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12145,
+              "output_tokens": 162
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12162,
+              "output_tokens": 306
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12148,
+              "output_tokens": 308
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12147,
+              "output_tokens": 249
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-004-trial-2.evidence.json",
+          "sha256": "c63d9718df39a778ef8620f1a295cf4be988f0ebfb2bddf7261bc39756102b83",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3114,
+              "output_tokens": 616
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11646,
+              "output_tokens": 471
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11650,
+              "output_tokens": 431
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11632,
+              "output_tokens": 303
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11640,
+              "output_tokens": 255
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11641,
+              "output_tokens": 301
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11651,
+              "output_tokens": 312
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11635,
+              "output_tokens": 264
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11652,
+              "output_tokens": 349
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11638,
+              "output_tokens": 168
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11637,
+              "output_tokens": 220
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-004-trial-3.evidence.json",
+          "sha256": "a0b8697b768471c62445e11d7a7b497cd3535abd5b51a59b1f218678eaa64f12",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3114,
+              "output_tokens": 807
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11577,
+              "output_tokens": 462
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11581,
+              "output_tokens": 472
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11563,
+              "output_tokens": 256
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11571,
+              "output_tokens": 248
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11572,
+              "output_tokens": 325
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11582,
+              "output_tokens": 339
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11566,
+              "output_tokens": 318
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11583,
+              "output_tokens": 324
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11569,
+              "output_tokens": 183
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11568,
+              "output_tokens": 329
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-005-trial-1.evidence.json",
+          "sha256": "25e6c561b9c45504ff8cab9e5b143c9135f5f44c4a667ad18d00cc0607519627",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3120,
+              "output_tokens": 706
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11713,
+              "output_tokens": 820
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11717,
+              "output_tokens": 555
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11699,
+              "output_tokens": 317
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11707,
+              "output_tokens": 637
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11708,
+              "output_tokens": 669
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11718,
+              "output_tokens": 753
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11702,
+              "output_tokens": 251
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11719,
+              "output_tokens": 367
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11705,
+              "output_tokens": 171
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11704,
+              "output_tokens": 281
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-005-trial-2.evidence.json",
+          "sha256": "6fdf3830b0c408bbfb31935ac467638791bf174dbcccb480bf51c0a0bb7f7ff2",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3120,
+              "output_tokens": 547
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2053,
+              "output_tokens": 125
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12300,
+              "output_tokens": 914
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12304,
+              "output_tokens": 480
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12286,
+              "output_tokens": 276
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12294,
+              "output_tokens": 667
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12295,
+              "output_tokens": 394
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12305,
+              "output_tokens": 272
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12289,
+              "output_tokens": 175
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12306,
+              "output_tokens": 612
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12292,
+              "output_tokens": 1056
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12291,
+              "output_tokens": 337
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-005-trial-3.evidence.json",
+          "sha256": "7e8e2d090e47d5ac1e766176297f6f3f320d52b82c57e39d85ade4b4b4eab43c",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3120,
+              "output_tokens": 798
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11717,
+              "output_tokens": 833
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11721,
+              "output_tokens": 501
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11703,
+              "output_tokens": 271
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11711,
+              "output_tokens": 479
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11712,
+              "output_tokens": 674
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11722,
+              "output_tokens": 747
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11706,
+              "output_tokens": 294
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11723,
+              "output_tokens": 435
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11709,
+              "output_tokens": 206
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11708,
+              "output_tokens": 270
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-006-trial-1.evidence.json",
+          "sha256": "d07bfb4bfe6cc2451afd1c279dac6ae15636c531ad8c132c7077da88585d5826",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3120,
+              "output_tokens": 416
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2017,
+              "output_tokens": 66
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12179,
+              "output_tokens": 588
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12183,
+              "output_tokens": 399
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12165,
+              "output_tokens": 289
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12173,
+              "output_tokens": 254
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12174,
+              "output_tokens": 301
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12184,
+              "output_tokens": 338
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12168,
+              "output_tokens": 170
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12185,
+              "output_tokens": 275
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12171,
+              "output_tokens": 281
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12170,
+              "output_tokens": 258
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-006-trial-2.evidence.json",
+          "sha256": "3069bbd2116bbeee463c6a992598c9b1506be6d1afdf4fbe858423a446248ede",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3120,
+              "output_tokens": 369
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2019,
+              "output_tokens": 63
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12215,
+              "output_tokens": 597
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12219,
+              "output_tokens": 391
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12201,
+              "output_tokens": 266
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12209,
+              "output_tokens": 239
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12210,
+              "output_tokens": 316
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12220,
+              "output_tokens": 317
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12204,
+              "output_tokens": 181
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12221,
+              "output_tokens": 292
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12207,
+              "output_tokens": 267
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12206,
+              "output_tokens": 304
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-006-trial-3.evidence.json",
+          "sha256": "68a3c03af6fbd8c5178b98d09c977e9e48090ac81436192dac14022b5b7cc26c",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3120,
+              "output_tokens": 369
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2016,
+              "output_tokens": 66
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12194,
+              "output_tokens": 595
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12198,
+              "output_tokens": 434
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12180,
+              "output_tokens": 234
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12188,
+              "output_tokens": 266
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12189,
+              "output_tokens": 296
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12199,
+              "output_tokens": 309
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12183,
+              "output_tokens": 168
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12200,
+              "output_tokens": 293
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12186,
+              "output_tokens": 293
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12185,
+              "output_tokens": 261
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-007-trial-1.evidence.json",
+          "sha256": "6c75889ae3a9f565c656eb5a66ba258316bc2ff6b47f31c149634bdd9713ddd0",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3115,
+              "output_tokens": 342
+            },
+            {
+              "role": "agent",
+              "input_tokens": 1968,
+              "output_tokens": 55
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12033,
+              "output_tokens": 422
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12037,
+              "output_tokens": 404
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12019,
+              "output_tokens": 238
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12027,
+              "output_tokens": 259
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12028,
+              "output_tokens": 217
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12038,
+              "output_tokens": 218
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12022,
+              "output_tokens": 163
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12039,
+              "output_tokens": 292
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12025,
+              "output_tokens": 224
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12024,
+              "output_tokens": 250
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-007-trial-2.evidence.json",
+          "sha256": "0733144af78e31c76085329f379c8f96ff92aa92ccd480904fbd5a62d7a32f99",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3115,
+              "output_tokens": 264
+            },
+            {
+              "role": "agent",
+              "input_tokens": 1954,
+              "output_tokens": 77
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12009,
+              "output_tokens": 421
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12013,
+              "output_tokens": 365
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11995,
+              "output_tokens": 215
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12003,
+              "output_tokens": 204
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12004,
+              "output_tokens": 225
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12014,
+              "output_tokens": 231
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11998,
+              "output_tokens": 172
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12015,
+              "output_tokens": 275
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12001,
+              "output_tokens": 261
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12000,
+              "output_tokens": 254
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-007-trial-3.evidence.json",
+          "sha256": "2ccc2f6062c38dd0cbd75e46d61731eab4d6d06cec537bd3e8432021ee588a8e",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3115,
+              "output_tokens": 297
+            },
+            {
+              "role": "agent",
+              "input_tokens": 1970,
+              "output_tokens": 55
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12057,
+              "output_tokens": 377
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12061,
+              "output_tokens": 451
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12043,
+              "output_tokens": 253
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12051,
+              "output_tokens": 274
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12052,
+              "output_tokens": 228
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12062,
+              "output_tokens": 203
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12046,
+              "output_tokens": 170
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12063,
+              "output_tokens": 320
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12049,
+              "output_tokens": 258
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12048,
+              "output_tokens": 280
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-008-trial-1.evidence.json",
+          "sha256": "75772b906e74f41b34c7725d96ea5d66ba482ee01d23cd37dbb7320b1b6b0e42",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3213,
+              "output_tokens": 359
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2121,
+              "output_tokens": 132
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12302,
+              "output_tokens": 438
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12306,
+              "output_tokens": 395
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12288,
+              "output_tokens": 267
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12296,
+              "output_tokens": 289
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12297,
+              "output_tokens": 285
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12307,
+              "output_tokens": 269
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12291,
+              "output_tokens": 161
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12308,
+              "output_tokens": 363
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12294,
+              "output_tokens": 333
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12293,
+              "output_tokens": 392
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-008-trial-2.evidence.json",
+          "sha256": "63fbcc7cd9d6929cca06594d54dea0493f54217f11cd2f5126377f1b62bede58",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3213,
+              "output_tokens": 409
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2173,
+              "output_tokens": 179
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12446,
+              "output_tokens": 473
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12450,
+              "output_tokens": 416
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12432,
+              "output_tokens": 241
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12440,
+              "output_tokens": 286
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12441,
+              "output_tokens": 300
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12451,
+              "output_tokens": 281
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12435,
+              "output_tokens": 161
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12452,
+              "output_tokens": 325
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12438,
+              "output_tokens": 360
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12437,
+              "output_tokens": 407
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-008-trial-3.evidence.json",
+          "sha256": "ae7fddbf356de6929ff6a785189bd10d40ceaaa92f206a245511fd4ac5d41898",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3213,
+              "output_tokens": 372
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2121,
+              "output_tokens": 206
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12302,
+              "output_tokens": 417
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12306,
+              "output_tokens": 412
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12288,
+              "output_tokens": 287
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12296,
+              "output_tokens": 269
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12297,
+              "output_tokens": 310
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12307,
+              "output_tokens": 305
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12291,
+              "output_tokens": 162
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12308,
+              "output_tokens": 331
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12294,
+              "output_tokens": 319
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12293,
+              "output_tokens": 366
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-009-trial-1.evidence.json",
+          "sha256": "3e15fea0fbf844311e7664d49f287fd2526ec3256e6221551fb2989673b05ce3",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3109,
+              "output_tokens": 302
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11506,
+              "output_tokens": 275
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11510,
+              "output_tokens": 472
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11492,
+              "output_tokens": 226
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11500,
+              "output_tokens": 246
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11501,
+              "output_tokens": 808
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11511,
+              "output_tokens": 344
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11495,
+              "output_tokens": 280
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11512,
+              "output_tokens": 416
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11498,
+              "output_tokens": 199
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11497,
+              "output_tokens": 307
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-009-trial-2.evidence.json",
+          "sha256": "accce9929d1100ea1051e1099c3a7bd7bfabc4604122de2ab4aae4ba1c04c409",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3109,
+              "output_tokens": 321
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11499,
+              "output_tokens": 282
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11503,
+              "output_tokens": 469
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11485,
+              "output_tokens": 247
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11493,
+              "output_tokens": 275
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11494,
+              "output_tokens": 657
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11504,
+              "output_tokens": 364
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11488,
+              "output_tokens": 345
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11505,
+              "output_tokens": 757
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11491,
+              "output_tokens": 166
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11490,
+              "output_tokens": 265
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-009-trial-3.evidence.json",
+          "sha256": "0210ed3d245c447e4f40986e98c91c68be91b8831637df26d7671ac163abec11",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3109,
+              "output_tokens": 371
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11538,
+              "output_tokens": 267
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11542,
+              "output_tokens": 508
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11524,
+              "output_tokens": 253
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11532,
+              "output_tokens": 243
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11533,
+              "output_tokens": 292
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11543,
+              "output_tokens": 304
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11527,
+              "output_tokens": 243
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11544,
+              "output_tokens": 258
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11530,
+              "output_tokens": 148
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11529,
+              "output_tokens": 299
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-010-trial-1.evidence.json",
+          "sha256": "a02e04d59bf26014cf663f39a847840717c49ca7b30962adc877278a9eba0eac",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3115,
+              "output_tokens": 624
+            },
+            {
+              "role": "agent",
+              "input_tokens": 1987,
+              "output_tokens": 127
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12100,
+              "output_tokens": 453
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12104,
+              "output_tokens": 445
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12086,
+              "output_tokens": 260
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12094,
+              "output_tokens": 238
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12095,
+              "output_tokens": 266
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12105,
+              "output_tokens": 233
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12089,
+              "output_tokens": 158
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12106,
+              "output_tokens": 302
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12092,
+              "output_tokens": 270
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12091,
+              "output_tokens": 242
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-010-trial-2.evidence.json",
+          "sha256": "0065054ac556d96423aa28962c8d1b0f420418239301130b9452bb22385ee02e",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3115,
+              "output_tokens": 731
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2023,
+              "output_tokens": 420
+            },
+            {
+              "role": "agent",
+              "input_tokens": 3381,
+              "output_tokens": 518
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2089,
+              "output_tokens": 260
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12720,
+              "output_tokens": 453
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12724,
+              "output_tokens": 747
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12706,
+              "output_tokens": 266
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12714,
+              "output_tokens": 295
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12715,
+              "output_tokens": 373
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12725,
+              "output_tokens": 259
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12709,
+              "output_tokens": 159
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12726,
+              "output_tokens": 357
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12712,
+              "output_tokens": 476
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12711,
+              "output_tokens": 601
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-010-trial-3.evidence.json",
+          "sha256": "c548d8de04838ca8e09222ad5922a63f9a42d75ffb8ed0e3390b114465fe67d3",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3115,
+              "output_tokens": 801
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2054,
+              "output_tokens": 365
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12313,
+              "output_tokens": 417
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12317,
+              "output_tokens": 520
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12299,
+              "output_tokens": 270
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12307,
+              "output_tokens": 386
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12308,
+              "output_tokens": 301
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12318,
+              "output_tokens": 239
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12302,
+              "output_tokens": 168
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12319,
+              "output_tokens": 350
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12305,
+              "output_tokens": 321
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12304,
+              "output_tokens": 331
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-011-trial-1.evidence.json",
+          "sha256": "ff37dff60ab2ae4e66f1fa25dd5f8fe5692af53d1ee0b60848d743758a2aaebb",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3176,
+              "output_tokens": 447
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2116,
+              "output_tokens": 86
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12382,
+              "output_tokens": 527
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12386,
+              "output_tokens": 487
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12368,
+              "output_tokens": 248
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12376,
+              "output_tokens": 234
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12377,
+              "output_tokens": 790
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12387,
+              "output_tokens": 665
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12371,
+              "output_tokens": 166
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12388,
+              "output_tokens": 331
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12374,
+              "output_tokens": 285
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12373,
+              "output_tokens": 284
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-011-trial-2.evidence.json",
+          "sha256": "51e5e0b756ab5b4c50a67b96685b99f780a6dffa86f22f23b83b5e407d8a5f5a",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3176,
+              "output_tokens": 382
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2111,
+              "output_tokens": 72
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12373,
+              "output_tokens": 483
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12377,
+              "output_tokens": 443
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12359,
+              "output_tokens": 253
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12367,
+              "output_tokens": 249
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12368,
+              "output_tokens": 710
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12378,
+              "output_tokens": 643
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12362,
+              "output_tokens": 166
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12379,
+              "output_tokens": 331
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12365,
+              "output_tokens": 373
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12364,
+              "output_tokens": 293
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-011-trial-3.evidence.json",
+          "sha256": "486057beaca52904c984aa22dbb2f770b75610b3650dd9da612200593a055601",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3176,
+              "output_tokens": 426
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2108,
+              "output_tokens": 79
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12358,
+              "output_tokens": 498
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12362,
+              "output_tokens": 491
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12344,
+              "output_tokens": 251
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12352,
+              "output_tokens": 260
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12353,
+              "output_tokens": 599
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12363,
+              "output_tokens": 661
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12347,
+              "output_tokens": 159
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12364,
+              "output_tokens": 339
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12350,
+              "output_tokens": 338
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12349,
+              "output_tokens": 295
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-012-trial-1.evidence.json",
+          "sha256": "dcc15fa1be63e9422bc13054a082f051ec765c4a930084b5b2edde0880775ba6",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3120,
+              "output_tokens": 314
+            },
+            {
+              "role": "agent",
+              "input_tokens": 1991,
+              "output_tokens": 67
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12103,
+              "output_tokens": 534
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12107,
+              "output_tokens": 381
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12089,
+              "output_tokens": 252
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12097,
+              "output_tokens": 194
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12098,
+              "output_tokens": 240
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12108,
+              "output_tokens": 276
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12092,
+              "output_tokens": 161
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12109,
+              "output_tokens": 274
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12095,
+              "output_tokens": 239
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12094,
+              "output_tokens": 253
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-012-trial-2.evidence.json",
+          "sha256": "4accbf01e840f5585298c19271b96102a29c1d3eceb4dbc246c8292276b7ccaf",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3120,
+              "output_tokens": 324
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2004,
+              "output_tokens": 63
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12136,
+              "output_tokens": 545
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12140,
+              "output_tokens": 400
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12122,
+              "output_tokens": 206
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12130,
+              "output_tokens": 226
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12131,
+              "output_tokens": 273
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12141,
+              "output_tokens": 276
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12125,
+              "output_tokens": 169
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12142,
+              "output_tokens": 236
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12128,
+              "output_tokens": 247
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12127,
+              "output_tokens": 325
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/pr13-calibrated-rerun-validation/IF-VAL-012-trial-3.evidence.json",
+          "sha256": "381aa2e09862548aabb4f0241172e21b061b2ea1453681f64c3a60695d1576c0",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 3120,
+              "output_tokens": 336
+            },
+            {
+              "role": "agent",
+              "input_tokens": 1997,
+              "output_tokens": 61
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12103,
+              "output_tokens": 518
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12107,
+              "output_tokens": 369
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12089,
+              "output_tokens": 217
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12097,
+              "output_tokens": 241
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12098,
+              "output_tokens": 275
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12108,
+              "output_tokens": 254
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12092,
+              "output_tokens": 164
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12109,
+              "output_tokens": 286
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12095,
+              "output_tokens": 229
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12094,
+              "output_tokens": 319
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_directory": "evals/intent-formation/results/shared-semantics-sol-v0.3.2",
+      "summary_path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/aggregate.json",
+      "summary_sha256": "efeeb612a5746b4d1a9cd444fe3819f0c32aaa2001c5e81e006e316ead0a8be4",
+      "reported_usage": {
+        "agent": {
+          "calls": 26,
+          "input_tokens": 43889,
+          "output_tokens": 8211
+        },
+        "grader": {
+          "calls": 120,
+          "input_tokens": 1411924,
+          "output_tokens": 38914
+        }
+      },
+      "records": [
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-003-trial-1.evidence.json",
+          "sha256": "74e365017ae0dda7f352b287aab9fc8399ddcc0e31a6d753bf01644d07ec424b",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2159,
+              "output_tokens": 446
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11167,
+              "output_tokens": 419
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11171,
+              "output_tokens": 535
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11153,
+              "output_tokens": 211
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11161,
+              "output_tokens": 226
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11162,
+              "output_tokens": 253
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11172,
+              "output_tokens": 221
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11156,
+              "output_tokens": 251
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11173,
+              "output_tokens": 298
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11159,
+              "output_tokens": 166
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11158,
+              "output_tokens": 289
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-006-trial-1.evidence.json",
+          "sha256": "aed62d48503208b38b02548618a520558086dec78c65d944d96971863bfa4658",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2166,
+              "output_tokens": 361
+            },
+            {
+              "role": "agent",
+              "input_tokens": 937,
+              "output_tokens": 81
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11858,
+              "output_tokens": 451
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11862,
+              "output_tokens": 414
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11844,
+              "output_tokens": 264
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11852,
+              "output_tokens": 517
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11853,
+              "output_tokens": 258
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11863,
+              "output_tokens": 253
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11847,
+              "output_tokens": 163
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11864,
+              "output_tokens": 251
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11850,
+              "output_tokens": 404
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11849,
+              "output_tokens": 324
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-008-trial-1.evidence.json",
+          "sha256": "5531323419e5ee16b943af2537039b97e8c176a2fd785358dba38856e68e3ca3",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2175,
+              "output_tokens": 600
+            },
+            {
+              "role": "agent",
+              "input_tokens": 943,
+              "output_tokens": 102
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11880,
+              "output_tokens": 601
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11884,
+              "output_tokens": 472
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11866,
+              "output_tokens": 256
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11874,
+              "output_tokens": 254
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11875,
+              "output_tokens": 341
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11885,
+              "output_tokens": 299
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11869,
+              "output_tokens": 161
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11886,
+              "output_tokens": 346
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11872,
+              "output_tokens": 257
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11871,
+              "output_tokens": 261
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-014-trial-1.evidence.json",
+          "sha256": "8882daaa374acfd1dafa5b10e19ebdd9e90b215a02e128b4a85ac56254dc7d21",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2164,
+              "output_tokens": 258
+            },
+            {
+              "role": "agent",
+              "input_tokens": 852,
+              "output_tokens": 80
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11629,
+              "output_tokens": 412
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11633,
+              "output_tokens": 336
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11615,
+              "output_tokens": 232
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11623,
+              "output_tokens": 218
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11624,
+              "output_tokens": 244
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11634,
+              "output_tokens": 250
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11618,
+              "output_tokens": 165
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11635,
+              "output_tokens": 235
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11621,
+              "output_tokens": 227
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11620,
+              "output_tokens": 237
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-015-trial-1.evidence.json",
+          "sha256": "5f6401d0700c92e52d5634802001305df61abdfe0139ce48f11a2ad2c08a00f6",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2184,
+              "output_tokens": 336
+            },
+            {
+              "role": "agent",
+              "input_tokens": 963,
+              "output_tokens": 68
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11939,
+              "output_tokens": 620
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11943,
+              "output_tokens": 419
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11925,
+              "output_tokens": 251
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11933,
+              "output_tokens": 262
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11934,
+              "output_tokens": 269
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11944,
+              "output_tokens": 262
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11928,
+              "output_tokens": 167
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11945,
+              "output_tokens": 240
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11931,
+              "output_tokens": 248
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11930,
+              "output_tokens": 258
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-017-trial-1.evidence.json",
+          "sha256": "c9264fb7b5300cbca073da1bf23b9aa7eb50c92a1bf22a21df743255dba1fd21",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2172,
+              "output_tokens": 360
+            },
+            {
+              "role": "agent",
+              "input_tokens": 948,
+              "output_tokens": 81
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11910,
+              "output_tokens": 541
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11914,
+              "output_tokens": 311
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11896,
+              "output_tokens": 236
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11904,
+              "output_tokens": 238
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11905,
+              "output_tokens": 293
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11915,
+              "output_tokens": 268
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11899,
+              "output_tokens": 164
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11916,
+              "output_tokens": 238
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11902,
+              "output_tokens": 257
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11901,
+              "output_tokens": 290
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-018-trial-1.evidence.json",
+          "sha256": "8d48e4f70984250cf112ee5b9e2d7cfcfe58a6a27cee756eaee14a258bc226dc",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2175,
+              "output_tokens": 375
+            },
+            {
+              "role": "agent",
+              "input_tokens": 934,
+              "output_tokens": 435
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2441,
+              "output_tokens": 426
+            },
+            {
+              "role": "agent",
+              "input_tokens": 966,
+              "output_tokens": 97
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12287,
+              "output_tokens": 634
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12291,
+              "output_tokens": 431
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12273,
+              "output_tokens": 281
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12281,
+              "output_tokens": 306
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12282,
+              "output_tokens": 339
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12292,
+              "output_tokens": 293
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12276,
+              "output_tokens": 167
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12293,
+              "output_tokens": 329
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12279,
+              "output_tokens": 315
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12278,
+              "output_tokens": 286
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-021-trial-1.evidence.json",
+          "sha256": "73ee69326d8b2b9840e2bc450916072c96e89e896ebe6f3a0b9629398eefcf6d",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2168,
+              "output_tokens": 739
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11305,
+              "output_tokens": 492
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11309,
+              "output_tokens": 570
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11291,
+              "output_tokens": 241
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11299,
+              "output_tokens": 288
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11300,
+              "output_tokens": 526
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11310,
+              "output_tokens": 736
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11294,
+              "output_tokens": 309
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11311,
+              "output_tokens": 351
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11297,
+              "output_tokens": 156
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11296,
+              "output_tokens": 307
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-024-trial-1.evidence.json",
+          "sha256": "90dd2bfe7bf49861519a4ffbbbc41cf033ceef670eed1cfef147ad76b1a06c58",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2161,
+              "output_tokens": 435
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2422,
+              "output_tokens": 715
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11560,
+              "output_tokens": 520
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11564,
+              "output_tokens": 468
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11546,
+              "output_tokens": 306
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11554,
+              "output_tokens": 240
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11555,
+              "output_tokens": 626
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11565,
+              "output_tokens": 454
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11549,
+              "output_tokens": 237
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11566,
+              "output_tokens": 310
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11552,
+              "output_tokens": 173
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11551,
+              "output_tokens": 346
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-028-trial-1.evidence.json",
+          "sha256": "1faaaa1c4e85ed6fc9cba12b67ae1d5066ad0aeff621d061aebce40eeaa09ea7",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2259,
+              "output_tokens": 462
+            },
+            {
+              "role": "agent",
+              "input_tokens": 1035,
+              "output_tokens": 516
+            },
+            {
+              "role": "agent",
+              "input_tokens": 2549,
+              "output_tokens": 438
+            },
+            {
+              "role": "agent",
+              "input_tokens": 1105,
+              "output_tokens": 126
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12498,
+              "output_tokens": 358
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12502,
+              "output_tokens": 373
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12484,
+              "output_tokens": 276
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12492,
+              "output_tokens": 271
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12493,
+              "output_tokens": 355
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12503,
+              "output_tokens": 428
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12487,
+              "output_tokens": 160
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12504,
+              "output_tokens": 372
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12490,
+              "output_tokens": 471
+            },
+            {
+              "role": "grader",
+              "input_tokens": 12489,
+              "output_tokens": 340
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-032-trial-1.evidence.json",
+          "sha256": "956f2cd87ff1d270f396a390b45ca557ef3fbdc846fdb1f9abfa8ce3ceed4889",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2158,
+              "output_tokens": 222
+            },
+            {
+              "role": "agent",
+              "input_tokens": 797,
+              "output_tokens": 57
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11472,
+              "output_tokens": 355
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11476,
+              "output_tokens": 470
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11458,
+              "output_tokens": 243
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11466,
+              "output_tokens": 212
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11467,
+              "output_tokens": 558
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11477,
+              "output_tokens": 586
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11461,
+              "output_tokens": 162
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11478,
+              "output_tokens": 244
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11464,
+              "output_tokens": 505
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11463,
+              "output_tokens": 253
+            }
+          ]
+        },
+        {
+          "path": "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-033-trial-1.evidence.json",
+          "sha256": "ab3f16a844c8b4a5bd9c0781747c3a0d88de79a0d4c2bca84d56188a0eed5156",
+          "calls": [
+            {
+              "role": "agent",
+              "input_tokens": 2162,
+              "output_tokens": 314
+            },
+            {
+              "role": "agent",
+              "input_tokens": 894,
+              "output_tokens": 81
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11733,
+              "output_tokens": 488
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11737,
+              "output_tokens": 318
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11719,
+              "output_tokens": 229
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11727,
+              "output_tokens": 244
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11728,
+              "output_tokens": 463
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11738,
+              "output_tokens": 356
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11722,
+              "output_tokens": 162
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11739,
+              "output_tokens": 306
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11725,
+              "output_tokens": 275
+            },
+            {
+              "role": "grader",
+              "input_tokens": 11724,
+              "output_tokens": 240
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "calibration_acceptance": {
+    "path": "evals/intent-formation/results/fixed-sample-calibration-acceptance-v0.3.2/report.md",
+    "sha256": "98cbf4ffeab2357ae36b197a807f0baf1607b4337e6a6a06dc3f18a89d3818d6",
+    "scope": "Accepted fixed 12-case sample only, not broad generalization"
+  }
+}

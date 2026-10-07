@@ -1,0 +1,18 @@
+{
+  "decision": "BLOCK_PRE_HOLDOUT_GATE",
+  "promotion_decision": "DO_NOT_PROMOTE",
+  "implementation_sha": "6ff11a6ee21a7e632943e3a123d0f0711238a2fd",
+  "policy_sha256": "a37ce19c15373bc6ef128d15a53bb2c9ee2f5b6e1b0f6eaef80bec5b59b3b6db",
+  "results_sha256": "4934a14c3af4e8eaa0657f1b88f6fca590899d80984f51925706e1181fa0ba34",
+  "analysis_sha256": "c8eb743f5ffb48e84d87a035503050fc204054596ccbac6c5fc91a18505d7b49",
+  "holdout_unsealed": false,
+  "holdout_consumed": false,
+  "blockers": [
+    "Unsupported BOUNDED lifecycle end condition in IF-VAL-010 trial 1",
+    "Repeated material decision-uncertainty omission findings in IF-VAL-011 trials 2 and 3",
+    "Unresolved H2 strength adjudications in IF-VAL-003 trial 1 and IF-VAL-005 trials 2 and 3",
+    "Invalid clarification-target citation in IF-VAL-004 trial 2"
+  ],
+  "estimated_task_usd": 10.804432,
+  "remaining_usd": 9.195568
+}
