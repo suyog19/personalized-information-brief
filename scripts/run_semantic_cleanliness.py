@@ -6,6 +6,7 @@ import copy
 import json
 import subprocess
 from pathlib import Path
+from uuid import uuid4
 
 from pib.agents.intent_formation.agent import IntentFormationAgent
 from pib.agents.intent_formation.models import WorkingIntent
@@ -17,13 +18,13 @@ from pib.evaluation.corpus import Partition, load_corpus
 from pib.evaluation.dev_adapters import DevelopmentMemory, DevelopmentTelemetry, ObservedModel
 from pib.evaluation.harness import git_state, measure, write_json
 from pib.evaluation.metrics import aggregate, usage_totals
-from pib.evaluation.models import rubric_text
+from pib.evaluation.models import EvaluationResult, rubric_text, validate_result
 from pib.evaluation.semantic_smoke import scenario_input
 from pib.model.models import ModelResponse, ModelUsage
 from scripts.run_prompt_v04_gate import focused_grade, provisional
 
 CORPUS = Path("evals/intent-formation/semantic-cleanliness-v0.1/scenarios.jsonl")
-BASELINE = "HEAD~1"
+BASELINE = "4a797029468f1eba1c7c404456b1e73f349406a6"
 
 
 def baseline_assets(ref):
@@ -203,6 +204,37 @@ async def run(args):
     val = load_corpus(settings.corpus_path, Partition.VALIDATION)
     supplemental_dev = load_corpus(CORPUS)
     supplemental_val = load_corpus(CORPUS, Partition.VALIDATION)
+    if args.reuse:
+        prior_plan = json.loads((args.reuse / "plan.json").read_text(encoding="utf-8"))
+        if prior_plan["model"] != args.model or prior_plan["baseline_instructions"] != assets:
+            raise ValueError("Reuse requires identical model and archived baseline instructions")
+        changed = subprocess.run(
+            [
+                "git",
+                "diff",
+                "--name-only",
+                prior_plan["implementation_sha"],
+                head,
+                "--",
+                "src",
+                "docs/contracts",
+                "evals/intent-formation/corpus-v0.1",
+                "evals/intent-formation/semantic-cleanliness-v0.1",
+                "evals/intent-formation/evaluation-v0.5",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        baseline_reusable = not (
+            set(changed.splitlines())
+            - {
+                "src/pib/agents/intent_formation/prompts/formation-v0.6.txt",
+                "src/pib/agents/intent_formation/prompts/fidelity-v0.6.txt",
+            }
+        )
+        candidate_reusable = not changed
+    run_id = f"semantic-cleanliness-{uuid4()}"
     args.output.mkdir(parents=True)
     write_json(
         args.output / "plan.json",
@@ -219,6 +251,10 @@ async def run(args):
             "baseline_scope": "Complete Development and seeded contamination probes",
             "holdout": "Not inspected or executed",
             "human_calibrated": False,
+            "evaluation_run_id": run_id,
+            "reuse_directory": str(args.reuse) if args.reuse else None,
+            "scenario_concurrency": args.concurrency,
+            "grader_concurrency": args.grader_concurrency,
         },
     )
     semaphore = asyncio.Semaphore(args.concurrency)
@@ -231,16 +267,50 @@ async def run(args):
             async with semaphore:
                 if git_state() != (head, False):
                     raise ValueError("Implementation changed during evaluation")
+                name = f"{label}-{scenario.scenario_id}-{trial}"
+                prior_path = args.reuse / f"{name}.json" if args.reuse else None
+                reusable = (
+                    (baseline_reusable if label.startswith("baseline-") else candidate_reusable)
+                    if args.reuse
+                    else False
+                )
+                if prior_path and prior_path.exists() and reusable:
+                    saved = json.loads(prior_path.read_text(encoding="utf-8"))
+                    result = EvaluationResult.model_validate(saved["result"])
+                    validate_result(result)
+                    record = saved["evidence"]
+                    if (
+                        record["scenario"] != scenario.model_dump(mode="json")
+                        or result.trial_index != trial
+                    ):
+                        raise ValueError("Reuse scenario/trial mismatch")
+                    calls = record["model_calls"] + record.get("grader_calls", [])
+                    quota_failed = any(
+                        c.get("error", {}).get("code") == "provider_http_429" for c in calls
+                    )
+                    if not quota_failed:
+                        write_json(
+                            args.output / f"{name}.json",
+                            saved
+                            | {
+                                "reused_from": str(prior_path),
+                            },
+                        )
+                        results.setdefault(label, []).append(result)
+                        records.append(record)
+                        print(name, "REUSED", result.whole_intent_result, flush=True)
+                        return
                 result, record = await measure(
                     scenario,
                     settings,
                     agent_model,
                     model,
                     settings,
-                    label,
+                    f"{run_id}:{label}",
                     trial,
                     rubric_text(),
                     concurrency=args.grader_concurrency,
+                    agent_evidence_path=args.output / f"{name}.agent-evidence.json",
                 )
                 if agent_model is baseline:
                     result = result.model_copy(
@@ -254,7 +324,6 @@ async def run(args):
                         }
                     )
                     record["archived_baseline_sha"] = base
-                name = f"{label}-{scenario.scenario_id}-{trial}"
                 write_json(
                     args.output / f"{name}.json",
                     {
@@ -265,6 +334,9 @@ async def run(args):
                 results.setdefault(label, []).append(result)
                 records.append(record)
                 print(name, result.whole_intent_result, flush=True)
+                calls = record["model_calls"] + record.get("grader_calls", [])
+                if any(c.get("error", {}).get("code") == "provider_http_429" for c in calls):
+                    raise ValueError("Provider rate/quota refusal; evidence saved, stop evaluation")
 
         jobs = []
         for label, scenarios, trials, agent_model in (
@@ -326,4 +398,5 @@ if __name__ == "__main__":
     parser.add_argument("--model", default="gpt-6-sol")
     parser.add_argument("--concurrency", type=int, choices=range(1, 9), default=8)
     parser.add_argument("--grader-concurrency", type=int, choices=range(1, 11), default=10)
+    parser.add_argument("--reuse", type=Path, help="Reuse evidence only with unchanged semantics")
     asyncio.run(run(parser.parse_args()))

@@ -49,6 +49,12 @@ confirmed dialogue status inside a value. Keep unaffected meaning and still-rele
 uncertainty when current evidence confirms, corrects or replaces an earlier value.
 Do not retain a superseded tentative interpretation as if it were still authoritative.
 Do not erase genuine semantic qualifications or world-facing confirmation concepts.
+Cleaning value prose must not remove supported fields or required provenance.
+For every resolved lifecycle (ONE_SHOT, BOUNDED or RECURRING), supply a supported
+lifecycle_basis Meaning with authority and evidence_refs. It is a required semantic
+value, not an optional explanation of your reasoning. Express the lifecycle meaning
+directly (a single information task, ongoing monitoring, or monitoring with its
+supported end condition); do not omit the basis to avoid process narration.
 
 On a SEMANTIC_VALUE_NARRATION review finding, revise the affected representation
 using existing evidence, retain its support/authority and other meaning, and rerun
