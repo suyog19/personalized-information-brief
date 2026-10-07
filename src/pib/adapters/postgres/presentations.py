@@ -11,6 +11,16 @@ class PostgresIntentPresentationRepository:
     def __init__(self, database: Database) -> None:
         self.database = database
 
+    async def request(self, principal: Principal, key: PresentationKey) -> None:
+        """Idempotent durable demand marker; no generation or lease reset on reads."""
+        async with self.database.transaction() as connection:
+            await connection.execute(
+                "INSERT INTO pii.intent_presentations "
+                "(owner_scope,presentation_key,key_metadata,lease_token,lease_until) "
+                "VALUES (%s,%s,%s,'',now()) ON CONFLICT DO NOTHING",
+                (owner_scope(principal), key.fingerprint, Jsonb(key.model_dump(mode="json"))),
+            )
+
     async def get(
         self,
         principal: Principal,

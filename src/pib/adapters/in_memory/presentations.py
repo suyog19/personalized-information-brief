@@ -11,6 +11,10 @@ class InMemoryIntentPresentationRepository:
     def __init__(self) -> None:
         self.values: dict[tuple[str | None, str, str], StoredPresentation] = {}
         self.leases: dict[tuple[str | None, str, str], tuple[str, float]] = {}
+        self.requests: dict[tuple[str | None, str, str], PresentationKey] = {}
+
+    async def request(self, principal: Principal, key: PresentationKey) -> None:
+        self.requests[self.scope(principal, key)] = key
 
     def scope(self, principal: Principal, key: PresentationKey) -> tuple[str | None, str, str]:
         return principal.tenant_id, principal.user_id, key.fingerprint
@@ -37,4 +41,5 @@ class InMemoryIntentPresentationRepository:
         if scope in self.values or token != lease or expires <= time.monotonic():
             return False
         self.values[scope] = value
+        self.leases.pop(scope, None)
         return True

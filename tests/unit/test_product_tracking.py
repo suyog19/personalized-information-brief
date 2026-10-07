@@ -76,7 +76,18 @@ class Repository:
         return tuple(
             r
             for r in sorted(self.records.values(), key=lambda r: r.id)
-            if r.id not in self.removed and r.id > (after or "")
+            if r.id not in self.removed
+            and r.id > (after or "")
+            and (
+                r.state != "saved"
+                or any(
+                    scope[:2] == (r.start.principal.tenant_id, r.start.principal.user_id)
+                    and key.canonical_ref == r.canonical_ref
+                    and key.canonical_version == r.canonical_version
+                    and scope not in self.presentations.values
+                    for scope, key in self.presentations.requests.items()
+                )
+            )
         )
 
     async def pending_removals(self):
@@ -210,6 +221,7 @@ class Domain:
 def setup():
     repository, runtime, domain = Repository(), Runtime(), Domain()
     presentation, _, _, _ = presentation_service(reader=domain)
+    repository.presentations = presentation.repository
     service = TrackingService(
         repository,
         ApplicationOrchestrator(runtime, VERSIONS),
@@ -494,6 +506,8 @@ def test_historical_item_lazy_backfill_and_http_reads_have_zero_model_calls(setu
     model = service.presentation.renderer.model
     api = ProductAPI(service, Authentication())
     path = "/api/v1/tracking/" + created.id
+    run(service.reconcile_presentations())
+    assert not model.calls
     assert http(api, path=path, method="GET")[1]["state"] == "working"
     assert not model.calls
     run(service.reconcile_presentations())

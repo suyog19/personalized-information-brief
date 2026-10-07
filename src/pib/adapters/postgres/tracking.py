@@ -16,8 +16,20 @@ class PostgresTrackingRepository:
         # Private monolith reconciliation, never exposed as an unscoped API read.
         async with self.database.transaction() as connection:
             cursor = await connection.execute(
-                "SELECT record FROM pii.tracking WHERE removed_at IS NULL "
-                "AND id > %s AND record->>'state' != 'error' ORDER BY id LIMIT 100",
+                "SELECT t.record FROM pii.tracking t WHERE t.removed_at IS NULL "
+                "AND t.id > %s AND (t.record->>'state'='working' "
+                "OR (t.record->>'state'='needs_input' AND EXISTS ("
+                "SELECT 1 FROM pii.tracking_responses r WHERE r.tracking_id=t.id "
+                "AND r.owner_scope=t.owner_scope "
+                "AND r.command->'request'->>'agent_run_id'=t.record->'start'->>'agent_run_id' "
+                "AND (r.command->'request'->>'expected_revision')::bigint "
+                ">= (t.record->>'projected_revision')::bigint)) "
+                "OR (t.record->>'state'='saved' AND EXISTS ("
+                "SELECT 1 FROM pii.intent_presentations p WHERE p.owner_scope=t.owner_scope "
+                "AND p.body IS NULL "
+                "AND p.key_metadata->>'canonical_ref'=t.record->>'canonical_ref' "
+                "AND p.key_metadata->>'canonical_version'=t.record->>'canonical_version'))) "
+                "ORDER BY t.id LIMIT 100",
                 (after or "",),
             )
             return tuple(

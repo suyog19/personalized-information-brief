@@ -46,7 +46,12 @@ claimed. Completed persisted presentations are reused after process restart.
 
 The existing monolith lifespan adds a presentation reconciliation task separate
 from Runtime and removal recovery. Its paginated sweep reconciles canonical
-completion and ensures presentation for saved items, including historical entries.
+completion and ensures presentation for saved items requested by cache-miss reads.
+Historical items are not eagerly generated at startup: an owned read enqueues a
+durable demand marker without making a model call. A partial index supports the
+pending canonical lookup. Approved or fallback entries leave the pending sweep.
+Idle human waits are excluded unless a response command can advance their product
+projection; waiting for user input does not become continuous presentation polling.
 Canonical acceptance and product linkage are durable before rendering. Pending
 presentation uses the existing product `working` view; normal reads never dispatch
 generation. Generation failure persists fallback to prevent repeated paid attempts.

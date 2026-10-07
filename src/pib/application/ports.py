@@ -40,7 +40,10 @@ class TrackingRepository(Protocol):
 
 
 class FormationProjectionPort(Protocol):
-    """Read only projection of canonical output or exact pending evidence."""
+    """Saved presentation or exact pending evidence; no model/canonical writes.
+
+    Missing presentation may enqueue independently derived work.
+    """
 
     async def view(self, record: TrackingRecord, snapshot: RunSnapshot) -> TrackingView: ...
     async def saved(self, record: TrackingRecord, ref: str, version: int) -> TrackingView: ...

@@ -153,6 +153,8 @@ class IntentPresentationService:
         key = self.key(ref, version, context)
         try:
             stored = await self.repository.get(principal, key)
+            if stored is None:
+                await self.repository.request(principal, key)
         except PortError:
             stored = None
         if stored:

@@ -10,4 +10,7 @@ CREATE TABLE pii.intent_presentations (
     updated_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (owner_scope, presentation_key)
 );
+CREATE INDEX intent_presentations_pending_canonical ON pii.intent_presentations
+    (owner_scope, (key_metadata->>'canonical_ref'), (key_metadata->>'canonical_version'))
+    WHERE body IS NULL;
 INSERT INTO pii.schema_migrations(version) VALUES (6);

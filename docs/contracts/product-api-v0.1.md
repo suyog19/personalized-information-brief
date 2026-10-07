@@ -180,7 +180,9 @@ The frontend renders these fields without interpreting semantic structure.
 
 GET/list never call a presentation model. The monolith reconciler generates and
 persists presentation after canonical acceptance and backfills historical saved
-items. While this work is pending, the existing `working` view keeps polling; once
+items on demand. A cache-miss read durably enqueues work without a model call;
+historical items are not eagerly generated at startup. While this work is pending,
+the existing `working` view keeps polling; once
 complete, approved copy or a deterministic canonical-only fallback is shown.
 Presentation failure does not undo canonical acceptance. During presentation-store
 outages, direct canonical text may be used as an availability fallback.
