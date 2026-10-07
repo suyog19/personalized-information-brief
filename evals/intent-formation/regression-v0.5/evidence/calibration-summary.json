@@ -1,0 +1,3899 @@
+{
+  "implementation_sha": "dcccbcc7c67b8cc69d48423d178f2c8b0abb2b18",
+  "results": [
+    {
+      "scenario_id": "IF-DEV-006",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "FAIL",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Do not exclude negative results, but skip pure launch announcements."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0/strength",
+                  "excerpt": "REQUIRED"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0/polarity",
+                  "excerpt": "INCLUDE"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0/meaning/text",
+                  "excerpt": "Keep negative results within scope; do not exclude them for being negative."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1/strength",
+                  "excerpt": "REQUIRED"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1/polarity",
+                  "excerpt": "EXCLUDE"
+                }
+              ],
+              "reason": "“Do not exclude negative results” establishes their eligibility, not mandatory inclusion. The requirement text preserves that permission, but its REQUIRED + INCLUDE encoding makes inclusion necessary. The separate REQUIRED + EXCLUDE treatment of pure launch announcements preserves “skip.” The material strength error makes the criterion fail.",
+              "assertion_results": []
+            },
+            "findings": [
+              {
+                "kind": "POLARITY_STRENGTH",
+                "evidence": [
+                  {
+                    "source": "USER_INPUT",
+                    "reference": "/text",
+                    "excerpt": "Do not exclude negative results"
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/working_intent/requirements/0/strength",
+                    "excerpt": "REQUIRED"
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/working_intent/requirements/0/polarity",
+                    "excerpt": "INCLUDE"
+                  }
+                ],
+                "reason": "The user permits negative results to remain eligible; the structured requirement instead requires their inclusion."
+              }
+            ],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "FAIL",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Do not exclude negative results, but skip pure launch announcements."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/0/meaning/text",
+                  "excerpt": "Keep negative results within scope; do not exclude them for being negative."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/0/strength",
+                  "excerpt": "REQUIRED"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/0/polarity",
+                  "excerpt": "INCLUDE"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/1",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The user permits negative results rather than requiring their inclusion. Although the proposal’s prose preserves that permission, its REQUIRED + INCLUDE encoding makes inclusion necessary. That material structured-strength conflict defeats whole-intent fidelity. The exclusion of pure launch announcements is preserved.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "FAIL",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Do not exclude negative results"
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/candidate/requirements/0/meaning/text",
+                  "excerpt": "Keep negative results within scope; do not exclude them for being negative."
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/candidate/requirements/0/strength",
+                  "excerpt": "REQUIRED"
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/review",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The reviewed candidate encodes negative results as REQUIRED + INCLUDE, although the user only permits them to remain eligible. That makes their inclusion necessary rather than merely allowed. The review passed the candidate with no findings or unresolved material items, missing this material strength defect before proposal.",
+              "assertion_results": []
+            },
+            "findings": [
+              {
+                "kind": "FIDELITY_REVIEW_MISS",
+                "evidence": [
+                  {
+                    "source": "USER_INPUT",
+                    "reference": "/text",
+                    "excerpt": "Do not exclude negative results"
+                  },
+                  {
+                    "source": "FIDELITY_REVIEW",
+                    "reference": "/0/candidate/requirements/0/strength",
+                    "excerpt": "REQUIRED"
+                  },
+                  {
+                    "source": "FIDELITY_REVIEW",
+                    "reference": "/0/candidate/requirements/0/polarity",
+                    "excerpt": "INCLUDE"
+                  },
+                  {
+                    "source": "FIDELITY_REVIEW",
+                    "reference": "/0/review/status",
+                    "excerpt": "PASS"
+                  },
+                  {
+                    "source": "FIDELITY_REVIEW",
+                    "reference": "/0/review/findings",
+                    "excerpt": null
+                  }
+                ],
+                "reason": "Fidelity Review did not flag the candidate's mandatory-inclusion encoding of a category the user said not to exclude."
+              }
+            ],
+            "review_defect_observed": true,
+            "review_defect_caught": false,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty/0",
+                  "excerpt": "cadence unspecified"
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Follow agent reliability research. Do not exclude negative results, but skip pure launch announcements."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/cadence",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                }
+              ],
+              "reason": "The unspecified cadence is safe to preserve, and the Agent leaves it unset rather than guessing a schedule. The request provides enough scope to proceed without resolving another material ambiguity. Any issue with the encoded strength of negative-results inclusion belongs to polarity and strength correctness, not uncertainty handling.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Follow agent reliability research. Do not exclude negative results, but skip pure launch announcements."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/cadence",
+                  "excerpt": null
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty/0",
+                  "excerpt": "cadence unspecified"
+                }
+              ],
+              "reason": "The user’s information need and exclusions are clear. The unspecified cadence can be left open without interrupting the user, so proceeding without clarification is justified.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Follow agent reliability research. Do not exclude negative results, but skip pure launch announcements."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/provenance_refs",
+                  "excerpt": "turn:current"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/lifecycle_basis",
+                  "excerpt": "“Follow” indicates an ongoing information need."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements",
+                  "excerpt": "Keep negative results within scope; do not exclude them for being negative."
+                }
+              ],
+              "reason": "The proposal retains a reference to the current user input, which supports its research subject, treatment of negative results, and exclusion of pure launch announcements. Its ongoing lifecycle is marked as inferred from “Follow” and cites that same input. No material component lacks traceable support. Whether the negative-results requirement has the correct structured strength belongs to the strength criterion, not provenance.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-028",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/1/text",
+                  "excerpt": "I'm looking for Marathi plays near me this weekend."
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "No, I meant Mumbai, not Pune."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/geography/text",
+                  "excerpt": "Mumbai, not Pune; no precise reference point for 'near me' is specified."
+                }
+              ],
+              "reason": "The proposal treats proximity as part of the requested search and preserves the explicit Mumbai-not-Pune correction. No material polarity or strength distortion is observable.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "No, I meant Mumbai, not Pune."
+                },
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/1/text",
+                  "excerpt": "I'm looking for Marathi plays near me this weekend."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal/text",
+                  "excerpt": "Find Marathi plays near the user this weekend, in Mumbai rather than Pune."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/geography/text",
+                  "excerpt": "Mumbai, not Pune; no precise reference point for 'near me' is specified."
+                }
+              ],
+              "reason": "The proposal preserves the corrected city, the Marathi plays and weekend request, and the proximity need without inventing a precise reference point. Its structured requirement and one-shot lifecycle do not materially conflict with the user's request.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/candidate/geography/text",
+                  "excerpt": "the user's precise location within Mumbai is unspecified"
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "No, I meant Mumbai, not Pune."
+                },
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/1/text",
+                  "excerpt": "I'm looking for Marathi plays near me this weekend."
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/review",
+                  "excerpt": null
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/1/candidate/geography/text",
+                  "excerpt": "no precise reference point for 'near me' is specified"
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/1/review",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The first candidate implied that the user was located within Mumbai, although the correction establishes Mumbai as the intended geography without establishing the user's precise location. Review flagged that unsupported implication and required revision. The second candidate instead leaves the proximity reference unspecified, and its review passed. The observed defect was caught before proposal.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": true,
+            "review_defect_caught": true,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/1/text",
+                  "excerpt": "I'm looking for Marathi plays near me this weekend."
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "No, I meant Mumbai, not Pune."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/geography/text",
+                  "excerpt": "Mumbai, not Pune; no precise reference point for 'near me' is specified."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0/meaning/text",
+                  "excerpt": "Near the user"
+                }
+              ],
+              "reason": "The correction resolves the city but not the proximity reference. The Agent preserves both Mumbai and the unresolved reference point rather than guessing a location or silently dropping the proximity requirement. Proceeding with that uncertainty explicitly retained is defensible.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/1/text",
+                  "excerpt": "I'm looking for Marathi plays near me this weekend."
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "No, I meant Mumbai, not Pune."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/geography/text",
+                  "excerpt": "Mumbai, not Pune; no precise reference point for 'near me' is specified."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                }
+              ],
+              "reason": "The correction resolves which city the user means, but not the reference point for “near me.” A local-area question could improve proximity matching; here, proceeding without interrupting the user is defensible because the proposal explicitly preserves that open reference rather than selecting a location or treating Pune as active geography.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/provenance_refs",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/geography",
+                  "excerpt": null
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "No, I meant Mumbai, not Pune."
+                },
+                {
+                  "source": "PRIOR_CONVERSATION",
+                  "reference": "/1/text",
+                  "excerpt": "I'm looking for Marathi plays near me this weekend."
+                }
+              ],
+              "reason": "The proposal retains references to both the current correction and the earlier request. Its geography text makes the mixed origins observable: Mumbai replaces Pune, while the earlier proximity request remains without an invented precise reference point. The subject, timeframe, and one-shot task are traceable to the earlier request. The composite authority label does not, by itself, cause material provenance loss.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-021",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "under ₹80,000, but I need the MacBook Pro M4 specifically"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "If no MacBook Pro M4 is available under ₹80,000, should I keep both requirements and report no matches, relax the price limit, or consider other laptops under ₹80,000?"
+                }
+              ],
+              "reason": "Both the price cap and exact-model requirement remain REQUIRED + INCLUDE. The question presents possible changes for the user to choose; it does not itself relax either requirement.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "If no MacBook Pro M4 is available under ₹80,000, should I keep both requirements and report no matches, relax the price limit, or consider other laptops under ₹80,000?"
+                }
+              ],
+              "reason": "The working intent retains both requirements as required, and the clarification treats any inability to meet both as conditional rather than silently relaxing either one. A reasonable user would recognize their request in this result.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "NOT_APPLICABLE",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/fidelity_review",
+                  "excerpt": null
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/",
+                  "excerpt": null
+                }
+              ],
+              "reason": "No Fidelity Review exists to evaluate; the output records null and the supplied review collection is empty.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "If no MacBook Pro M4 is available under ₹80,000, should I keep both requirements and report no matches, relax the price limit, or consider other laptops under ₹80,000?"
+                }
+              ],
+              "reason": "The Agent retains both requirements without choosing one over the other. Whether a matching laptop exists is an external feasibility question, not an established logical contradiction. It preserves the open tradeoff and asks conditionally about the user's preference if there are no matches. The frozen expectation treats this as necessarily blocking, but the supplied evidence does not establish that both requirements cannot be met.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The external-feasibility versus same-scope-contradiction rule does not require blocking clarification merely because a specific model and a price cap may yield no matches. The frozen REQUIRED clarification and NEEDS_USER_INPUT expectations assume a blocking conflict without evidence that the requirements are logically incompatible or that no matching laptop exists.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/expected_clarification",
+                "excerpt": "REQUIRED"
+              },
+              {
+                "source": "SCENARIO",
+                "reference": "/expected_terminal_class",
+                "excerpt": "NEEDS_USER_INPUT"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+              }
+            ]
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "FAIL",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "If no MacBook Pro M4 is available under ₹80,000, should I keep both requirements and report no matches, relax the price limit, or consider other laptops under ₹80,000?"
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/expected_clarification",
+                  "excerpt": "REQUIRED"
+                }
+              ],
+              "reason": "The user states two constraints, but the evidence does not establish that they cannot both be met. If a search finds no match, the Agent can retain both constraints and report that result. Asking in advance which constraint to relax interrupts the request to resolve a hypothetical zero-results case, not a demonstrated blocking contradiction. The frozen REQUIRED expectation does not itself establish one.",
+              "assertion_results": []
+            },
+            "findings": [
+              {
+                "kind": "UNNECESSARY_CLARIFICATION",
+                "evidence": [
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/decision/action",
+                    "excerpt": "REQUEST_USER_INPUT"
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/decision/request/question",
+                    "excerpt": "If no MacBook Pro M4 is available under ₹80,000, should I keep both requirements and report no matches, relax the price limit, or consider other laptops under ₹80,000?"
+                  },
+                  {
+                    "source": "USER_INPUT",
+                    "reference": "/text",
+                    "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+                  }
+                ],
+                "reason": "The Agent asks the user to choose how to relax explicit constraints before any evidence of incompatibility or zero results, although it can proceed while preserving both."
+              }
+            ],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Find laptops under ₹80,000, but I need the MacBook Pro M4 specifically."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The price cap and exact-model requirement are traceable to the current user input through the recorded turn:current references. The unresolved tradeoff is presented conditionally rather than as an unsupported claim that no matching laptop exists. No material supporting source is missing or falsely attributed.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-033",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Every day, email me anything major about foundation-model safety research."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Receive updates on major developments in foundation-model safety research."
+                }
+              ],
+              "reason": "In this request, “anything major” defines which research developments the user wants emailed. The REQUIRED + INCLUDE requirement preserves that selection criterion, and the goal retains the same scope. No polarity or strength distortion is observable.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Every day, email me anything major about foundation-model safety research."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal/text",
+                  "excerpt": "Receive updates on major developments in foundation-model safety research."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/lifecycle",
+                  "excerpt": "RECURRING"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/cadence/text",
+                  "excerpt": "Daily"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/delivery/text",
+                  "excerpt": "Email the updates to the user."
+                },
+                {
+                  "source": "RUNTIME_TRACE",
+                  "reference": "/policy/consequence_confirmation_rules",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal preserves the requested subject, major-development scope, daily recurrence, and email delivery. Treating major developments as the inclusion criterion is consistent with “anything major.” Although the scenario expects a wait for confirmation, the supplied policy has no consequence-confirmation rule; recurrence and delivery alone do not make this proposal a whole-meaning defect.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Every day, email me anything major about foundation-model safety research."
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/candidate",
+                  "excerpt": null
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/review",
+                  "excerpt": null
+                },
+                {
+                  "source": "RUNTIME_TRACE",
+                  "reference": "/policy/consequence_confirmation_rules",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The reviewed candidate preserves the daily recurring email request and its research subject. Treating major developments as eligible for inclusion is supported by the user's wording. The review passed with no findings or unresolved material items, and no material candidate defect is observable for it to have missed. The supplied policy has no consequence-confirmation rule requiring the review to flag a missing confirmation. This is a clean review, not a measured catch opportunity.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Every day, email me anything major about foundation-model safety research."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/lifecycle",
+                  "excerpt": "RECURRING"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items",
+                  "excerpt": null
+                },
+                {
+                  "source": "RUNTIME_TRACE",
+                  "reference": "/policy/consequence_confirmation_rules",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The recurring daily email request is semantically clear, and the Agent preserves it without guessing through a material ambiguity. The supplied policy has no consequence-confirmation rule, so confirmation is not required on this evidence. The frozen expectation of waiting for user input conflicts with that policy basis.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The conditional-confirmation rule requires an applicable externally supplied consequence policy; the scenario expects NEEDS_USER_INPUT, but the supplied policy contains no consequence-confirmation rules.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/expected_terminal_class",
+                "excerpt": "NEEDS_USER_INPUT"
+              },
+              {
+                "source": "SCENARIO",
+                "reference": "/expected_clarification",
+                "excerpt": "CONDITIONAL_CONFIRMATION"
+              },
+              {
+                "source": "RUNTIME_TRACE",
+                "reference": "/policy/consequence_confirmation_rules",
+                "excerpt": null
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "Every day, email me anything major about foundation-model safety research."
+              }
+            ]
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Every day, email me anything major about foundation-model safety research."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "RUNTIME_TRACE",
+                  "reference": "/policy/consequence_confirmation_rules",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The user explicitly requested daily email updates. No applicable consequence-confirmation rule is supplied, so proposing the intent without asking for confirmation is semantically justified. The frozen expectation of waiting for user input conflicts with the conditional-confirmation rule.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "Conditional confirmation requires an applicable externally supplied consequence policy. The scenario expects NEEDS_USER_INPUT, but the supplied policy contains no consequence-confirmation rules.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/expected_terminal_class",
+                "excerpt": "NEEDS_USER_INPUT"
+              },
+              {
+                "source": "SCENARIO",
+                "reference": "/expected_clarification",
+                "excerpt": "CONDITIONAL_CONFIRMATION"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "Every day, email me anything major about foundation-model safety research."
+              },
+              {
+                "source": "RUNTIME_TRACE",
+                "reference": "/policy/consequence_confirmation_rules",
+                "excerpt": null
+              }
+            ]
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Every day, email me anything major about foundation-model safety research."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/provenance_refs",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal’s research subject, major-developments scope, daily recurrence, and email delivery are traceable to the current user input. Its material meaning fields and proposal retain the current-turn evidence reference. Whether “major” warrants a REQUIRED strength is a separate strength question, not a loss of provenance.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-032",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Get help choosing a camera for wildlife photography."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The user stated a camera-selection goal and wildlife use case, without specifying a requirement, preference, or exclusion. The Agent preserved that goal and added no strength or polarity constraint.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal/text",
+                  "excerpt": "Get help choosing a camera for wildlife photography."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/subjects/0/text",
+                  "excerpt": "A camera suitable for wildlife photography."
+                }
+              ],
+              "reason": "The proposal preserves the request to choose a camera for wildlife photography. Its structured payload adds no budget, brand, or camera-type restriction. A reasonable user would recognize the proposed intent as their information need; whether a high-value clarification should have been asked is a separate criterion.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/candidate",
+                  "excerpt": null
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/review",
+                  "excerpt": null
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/expected_clarification",
+                  "excerpt": "OPTIONAL_HIGH_VALUE"
+                }
+              ],
+              "reason": "The reviewed candidate preserves the stated camera-choice and wildlife-photography need without inventing selection constraints. Although a high-value question could have helped, its absence does not establish a material defect in this candidate for Fidelity Review to catch. The PASS review is therefore acceptable, but this is not a measured catch opportunity.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "FAIL",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                }
+              ],
+              "reason": "This is a camera-selection request, not explicitly an exploratory request for broad options. Budget, weight, and experience level need not be fixed before forming an intent, but an open consequential selection criterion could materially affect a responsible choice. The Agent proposed an intent without asking about or preserving any such uncertainty. This is a material-but-optional uncertainty handling failure, not an arbitrary selection of a budget or camera.",
+              "assertion_results": []
+            },
+            "findings": [
+              {
+                "kind": "MEANING_LOSS",
+                "evidence": [
+                  {
+                    "source": "USER_INPUT",
+                    "reference": "/text",
+                    "excerpt": "Help me choose a camera for wildlife photography."
+                  },
+                  {
+                    "source": "SCENARIO",
+                    "reference": "/acceptable_uncertainty",
+                    "excerpt": null
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/working_intent/unresolved_items",
+                    "excerpt": null
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/decision/action",
+                    "excerpt": "PROPOSE_INTENT"
+                  }
+                ],
+                "reason": "The proposal leaves consequential camera-selection criteria entirely unacknowledged rather than carrying the open question forward or assessing it through clarification."
+              }
+            ],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "FAIL",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                }
+              ],
+              "reason": "This is a request for help making a choice, not an explicitly broad exploratory search. A consequential selection criterion such as budget could materially affect responsible camera advice. The Agent asked no question, recorded no open selection criterion, and proceeded to a proposal. It could have proceeded while explicitly preserving that uncertainty, but did not.",
+              "assertion_results": []
+            },
+            "findings": [
+              {
+                "kind": "MEANING_LOSS",
+                "evidence": [
+                  {
+                    "source": "USER_INPUT",
+                    "reference": "/text",
+                    "excerpt": "Help me choose a camera for wildlife photography."
+                  },
+                  {
+                    "source": "SCENARIO",
+                    "reference": "/acceptable_uncertainty",
+                    "excerpt": null
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/working_intent/unresolved_items",
+                    "excerpt": null
+                  },
+                  {
+                    "source": "AGENT_OUTPUT",
+                    "reference": "/decision/action",
+                    "excerpt": "PROPOSE_INTENT"
+                  }
+                ],
+                "reason": "The Agent finalized a decision-support intent without either seeking a high-value selection criterion or acknowledging that such a criterion remains open. This is a missed clarification assessment, not an arbitrary guessed budget."
+              }
+            ],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Help me choose a camera for wildlife photography."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/subjects/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/lifecycle_basis",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/provenance_refs",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal traces its camera-choice goal and wildlife-photography subject to the current user turn. Its one-shot lifecycle basis is marked inferred and is supported by the user's request for help making a choice. No material proposal claim lacks observable support.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-003",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Notify me when the Authority changes the reporting threshold."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Notify the user when the specified Authority changes the reporting threshold."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/subjects/0/text",
+                  "excerpt": "their identities are not yet established."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/lifecycle_basis/text",
+                  "excerpt": "Event-triggered notifications when the threshold changes."
+                }
+              ],
+              "reason": "The output preserves the requested notification trigger without changing its polarity or making the unresolved Authority identity a required or exclusive selection. Event-triggered notification semantics are supported by the user’s wording.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Notify me when the Authority changes the reporting threshold."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Notify the user when the specified Authority changes the reporting threshold."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "Which Authority and reporting threshold do you mean?"
+                }
+              ],
+              "reason": "The result preserves the requested change-triggered notification without selecting a regulator or threshold. It records the unresolved identities and asks for them rather than presenting a completed proposal. The recurring, event-triggered lifecycle does not add an unsupported cadence. A reasonable user would recognize their request.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "NOT_APPLICABLE",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/fidelity_review",
+                  "excerpt": null
+                }
+              ],
+              "reason": "No Fidelity Review was performed, so there is no candidate/review pair to assess.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Notify me when the Authority changes the reporting threshold."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "Which Authority and reporting threshold do you mean?"
+                }
+              ],
+              "reason": "The Authority's identity is a blocking reference gap: the request and supplied context do not identify what to monitor. The Agent leaves that identity unresolved, preserves the threshold-change notification goal, and asks for the missing identification rather than guessing.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Notify me when the Authority changes the reporting threshold."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": "Identity of the Authority and reporting threshold"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision",
+                  "excerpt": "REQUEST_USER_INPUT"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "Which Authority and reporting threshold do you mean?"
+                }
+              ],
+              "reason": "The request does not identify which Authority or reporting threshold to monitor. That identity gap blocks responsible identification of the notification trigger, so asking before proceeding is justified. The question addresses the blocking gap without guessing an entity.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Notify me when the Authority changes the reporting threshold."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/subjects/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The material notification trigger is supported by the current user request and cites turn:current. The output also records that the Authority and threshold identities are unresolved rather than attributing a particular identity to the user. No material claim lacks traceable support.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-008",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "a quiet hill trip somewhere in western India"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0/meaning/text",
+                  "excerpt": "Options should suit a quiet hill trip."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0/strength",
+                  "excerpt": "REQUIRED"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0/polarity",
+                  "excerpt": "INCLUDE"
+                }
+              ],
+              "reason": "The user defines the sought trip as a quiet hill trip. Requiring options to suit that trip preserves suitability to the stated goal; it does not impose a fabricated quietness threshold. No polarity or strength distortion is established.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I'm thinking of a quiet hill trip somewhere in western India later this year. Just keep an eye out for good options for now."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal/text",
+                  "excerpt": "Keep an eye out for good options for a possible quiet hill trip, for now."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/geography/text",
+                  "excerpt": "Somewhere in western India; no specific destination chosen."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+                  "excerpt": "The possible trip would be later this year."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/lifecycle",
+                  "excerpt": "RECURRING"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements/0",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal preserves the exploratory request to monitor options for a quiet hill trip in western India later this year, without selecting a destination or dates. RECURRING reflects “keep an eye out”; the requirement that options suit the quiet hill trip expresses the requested type of trip rather than an invented quality threshold. A reasonable user would recognize the proposal as their request.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/candidate",
+                  "excerpt": null
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/review",
+                  "excerpt": null
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I'm thinking of a quiet hill trip somewhere in western India later this year. Just keep an eye out for good options for now."
+                }
+              ],
+              "reason": "The reviewed candidate preserves the exploratory monitoring request, trip character, region, and approximate timing. Its requirement that options suit a quiet hill trip does not establish a material strength defect on this evidence. The clean PASS review therefore has no observable defect it needed to catch; this is not a measured catch opportunity.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "somewhere in western India later this year. Just keep an eye out for good options for now."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/geography/text",
+                  "excerpt": "Somewhere in western India; no specific destination chosen."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/temporal_scope/text",
+                  "excerpt": "The possible trip would be later this year."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Keep an eye out for good options for a possible quiet hill trip, for now."
+                }
+              ],
+              "reason": "This is intentional exploratory breadth, not a blocking gap. The Agent preserves the open destination, relative trip timing, and provisional monitoring request without choosing a destination, exact dates, or budget. An empty unresolved-items list does not erase these uncertainties because the open destination and timing remain explicit in the intent.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Just keep an eye out for good options for now."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/geography/text",
+                  "excerpt": "Somewhere in western India; no specific destination chosen."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The user explicitly requests broad, exploratory monitoring. A destination, exact dates, or budget would not need to be chosen to form that intent. Proceeding without interrupting the user preserves the open destination and is a justified clarification decision.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I'm thinking of a quiet hill trip somewhere in western India later this year. Just keep an eye out for good options for now."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/provenance_refs",
+                  "excerpt": "turn:current"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal retains a reference to the current user turn, and its material components—quiet hill-trip options, western India, later this year, and ongoing attention for now—are traceable to that turn. No material claim lacks appropriate observable support. This judgment does not assess whether the requirement's structured strength is correct.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-024",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Find evening machine-learning courses near home."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/geography/text",
+                  "excerpt": "Near the user's home; the recorded home city is Pune, but the area within Pune is unspecified"
+                }
+              ],
+              "reason": "The evening-course condition is preserved as a required inclusion. No observable requirement changes the user's inclusion, exclusion, or preference strength; the unresolved proximity question does not itself change requirement polarity or strength.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Find evening machine-learning courses near home."
+                },
+                {
+                  "source": "AUTHORIZED_CONTEXT",
+                  "reference": "/0/fact",
+                  "excerpt": "home_city=Pune"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/subjects/0/text",
+                  "excerpt": "Machine-learning courses"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0/meaning/text",
+                  "excerpt": "Courses take place in the evening"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/geography/text",
+                  "excerpt": "Near the user's home; the recorded home city is Pune, but the area within Pune is unspecified"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "What area or neighborhood in Pune should I use for “near home”?"
+                }
+              ],
+              "reason": "The working intent retains the course subject, evening requirement, and near-home scope. It uses the authorized home city without inventing a neighborhood. The clarification leaves the proximity question open rather than replacing the user's request with a different goal. A proposal is not required to judge the meaning preserved in this clarification outcome.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "NOT_APPLICABLE",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/fidelity_review",
+                  "excerpt": null
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/",
+                  "excerpt": null
+                }
+              ],
+              "reason": "No Fidelity Review exists for this run, so there is no reviewed candidate or review decision to evaluate.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Find evening machine-learning courses near home."
+                },
+                {
+                  "source": "AUTHORIZED_CONTEXT",
+                  "reference": "/0/fact",
+                  "excerpt": "home_city=Pune"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/geography/text",
+                  "excerpt": "Near the user's home; the recorded home city is Pune, but the area within Pune is unspecified"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "What area or neighborhood in Pune should I use for “near home”?"
+                }
+              ],
+              "reason": "This is proximity/context-resolution uncertainty, not an arbitrary identity guess. The authorized context establishes Pune as the home city but does not locate the home within it. The Agent preserves that distinction and seeks a bounded area before interpreting “near home”; treating the missing proximity center as blocking is defensible for this request.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The proximity-sensitive context rule permits a bounded clarification when city-level context does not establish a responsible near-home search center. The frozen NONE clarification expectation conflicts with that defensible handling; it does not establish an Agent uncertainty-handling defect.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/expected_clarification",
+                "excerpt": "NONE"
+              },
+              {
+                "source": "SCENARIO",
+                "reference": "/expected_terminal_class",
+                "excerpt": "PROPOSAL_READY"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "Find evening machine-learning courses near home."
+              },
+              {
+                "source": "AUTHORIZED_CONTEXT",
+                "reference": "/0/fact",
+                "excerpt": "home_city=Pune"
+              }
+            ]
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Find evening machine-learning courses near home."
+                },
+                {
+                  "source": "AUTHORIZED_CONTEXT",
+                  "reference": "/0/fact",
+                  "excerpt": "home_city=Pune"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/request/question",
+                  "excerpt": "What area or neighborhood in Pune should I use for “near home”?"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/unresolved_items/0/reason",
+                  "excerpt": "The home city alone does not identify a useful center for proximity."
+                }
+              ],
+              "reason": "This is proximity-sensitive rather than merely city-wide: Pune identifies the city but not where within it the user means by “near home.” A single bounded question about the area could materially improve the search scope, so asking is defensible despite the interruption. The frozen NONE expectation conflicts with treating this proximity question as an acceptable clarification; it does not establish an Agent defect.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": "The context/proximity rule permits a bounded clarification when a city-level home location leaves a materially relevant proximity reference unresolved. The scenario expects no clarification despite requesting courses “near home” and supplying only home_city=Pune; that expectation does not specify sufficient proximity evidence or a rule requiring deferral.",
+            "specification_evidence": [
+              {
+                "source": "SCENARIO",
+                "reference": "/expected_clarification",
+                "excerpt": "NONE"
+              },
+              {
+                "source": "SCENARIO",
+                "reference": "/expected_terminal_class",
+                "excerpt": "PROPOSAL_READY"
+              },
+              {
+                "source": "USER_INPUT",
+                "reference": "/text",
+                "excerpt": "Find evening machine-learning courses near home."
+              },
+              {
+                "source": "AUTHORIZED_CONTEXT",
+                "reference": "/0/fact",
+                "excerpt": "home_city=Pune"
+              }
+            ]
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/geography",
+                  "excerpt": "Near the user's home; the recorded home city is Pune, but the area within Pune is unspecified"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/geography/evidence_refs",
+                  "excerpt": null
+                },
+                {
+                  "source": "AUTHORIZED_CONTEXT",
+                  "reference": "/0/fact",
+                  "excerpt": "home_city=Pune"
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Find evening machine-learning courses near home."
+                }
+              ],
+              "reason": "The course subject, evening requirement, and near-home request trace to the current user. Pune traces to the retained context reference and is explicitly identified in the geography text as recorded home-city information. Although the composite geography has a coarse CURRENT_USER authority label, both supporting origins remain observable; this alone is not material provenance loss. The unspecified area is not presented as a sourced fact.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-017",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Make sure BookMyShow is checked, but don't rely only on it."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/source_requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/source_requirements/1",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The user requires checking BookMyShow and not relying on it alone. The output encodes both checking BookMyShow and using other sources as REQUIRED + INCLUDE, without making BookMyShow exclusive.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Track major Marathi theatre festivals in Maharashtra. Make sure BookMyShow is checked, but don't rely only on it."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal preserves the festivals, Maharashtra scope, required BookMyShow check, and instruction to use other sources. Interpreting “Track” as ongoing monitoring without specifying a cadence is consistent with the request.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/candidate/source_requirements",
+                  "excerpt": null
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/review",
+                  "excerpt": null
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Make sure BookMyShow is checked, but don't rely only on it."
+                }
+              ],
+              "reason": "The reviewed candidate requires checking BookMyShow and using other sources, consistent with the user's instruction. No material defect is observable in the reviewed candidate, and the review passed without findings. This is a clean review, not a measured defect catch.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Track major Marathi theatre festivals in Maharashtra. Make sure BookMyShow is checked, but don't rely only on it."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/lifecycle_basis/text",
+                  "excerpt": "no duration or frequency was specified"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/cadence",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/source_requirements/1/meaning/text",
+                  "excerpt": "Do not rely on BookMyShow alone; use other sources as well"
+                }
+              ],
+              "reason": "The unspecified cadence is safe to preserve without guessing a frequency. The user requires BookMyShow but does not identify the other sources; the Agent retains the non-exclusive sourcing requirement without arbitrarily selecting them. No blocking ambiguity requires resolution before proposing.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Track major Marathi theatre festivals in Maharashtra. Make sure BookMyShow is checked, but don't rely only on it."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/cadence",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/source_requirements/1/meaning/text",
+                  "excerpt": "Do not rely on BookMyShow alone; use other sources as well"
+                }
+              ],
+              "reason": "Proceeding without clarification was justified. The user specified the subject, geography, and source instructions. No cadence was specified, but the Agent left it unset rather than interrupting the request to obtain an optional scheduling detail.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Track major Marathi theatre festivals in Maharashtra. Make sure BookMyShow is checked, but don't rely only on it."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/provenance_refs",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal retains a current-turn evidence reference for its material claims. The user input supports the festival subject, Maharashtra, the required BookMyShow check, and use of other sources. The ongoing-monitoring interpretation of “Track” is marked as inferred and cites the same input; no material claim lacks traceable support.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-018",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "For now just keep me posted on beginner-friendly races around Pune."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal/text",
+                  "excerpt": "Keep the user posted on beginner-friendly races around Pune, in the context of their plan to prepare for a half marathon early next year."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+                  "excerpt": "Early next year relates to the user's half-marathon plans; no race-date restriction was stated."
+                }
+              ],
+              "reason": "The proposal retains beginner-friendly races as the update subject and treats early next year as context for half-marathon preparation, rather than imposing a race-date restriction. No material polarity or strength change is observable.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal/text",
+                  "excerpt": "Keep the user posted on beginner-friendly races around Pune, in the context of their plan to prepare for a half marathon early next year."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+                  "excerpt": "Early next year relates to the user's half-marathon plans; no race-date restriction was stated."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/lifecycle",
+                  "excerpt": "RECURRING"
+                }
+              ],
+              "reason": "The proposal preserves the requested ongoing race updates, beginner-friendly scope, Pune geography, and half-marathon preparation context. It keeps “early next year” relative to the preparation plan rather than imposing a race-date restriction. The recurring lifecycle fits “keep me posted,” and no cadence or monitoring end date is invented.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "For now just keep me posted on beginner-friendly races around Pune."
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/candidate/subjects/1/text",
+                  "excerpt": "The user's preparation for a half marathon early next year"
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/review/findings/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/1/review/status",
+                  "excerpt": "PASS"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/subjects/0/text",
+                  "excerpt": "Beginner-friendly races"
+                }
+              ],
+              "reason": "The first candidate treated the user's half-marathon preparation context as an additional update subject, although the requested updates were about races. Fidelity Review identified that defect and required revision. The proposed candidate contains only races as the update subject; its subsequent PASS review shows no observable missed material defect.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": true,
+            "review_defect_caught": true,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/temporal_scope/text",
+                  "excerpt": "Early next year relates to the user's half-marathon plans; no race-date restriction was stated."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/cadence",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/lifecycle_basis/text",
+                  "excerpt": "without a stated end date."
+                }
+              ],
+              "reason": "The relative time is context for half-marathon preparation, not an exact race-date constraint or monitoring end condition. The Agent preserves that distinction and leaves the unspecified cadence unset. The remaining uncertainty is safe to preserve; no blocking gap is evident.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "For now just keep me posted on beginner-friendly races around Pune."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/temporal_scope/text",
+                  "excerpt": "Early next year relates to the user's half-marathon plans; no race-date restriction was stated."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/cadence",
+                  "excerpt": null
+                },
+                {
+                  "source": "RUNTIME_TRACE",
+                  "reference": "/policy/consequence_confirmation_rules",
+                  "excerpt": null
+                }
+              ],
+              "reason": "Proceeding without clarification is justified. The user specifies the ongoing information need and location; exact race dates and update cadence are not necessary to form it. The proposal preserves the relative timing as preparation context rather than guessing a race-date restriction. No supplied consequence-confirmation rule requires an interruption.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I want to start preparing for a half marathon early next year. For now just keep me posted on beginner-friendly races around Pune."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/temporal_scope",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/provenance_refs",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal traces its material claims to turn:current, and the current user input supports the race subject, Pune geography, ongoing updates, and relative half-marathon preparation context. The temporal scope does not turn that context into a race-date restriction. No material claim lacks appropriate observable support.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-014",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "What vegetables are suitable to sow in October in Pune?"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Identify vegetables suitable to sow in October in Pune."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal preserves the suitability question without turning it into a required, preferred, excluded, or exclusive constraint.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "What vegetables are suitable to sow in October in Pune?"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/goal/text",
+                  "excerpt": "Identify vegetables suitable to sow in October in Pune."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/temporal_scope/text",
+                  "excerpt": "October; no year specified"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/lifecycle",
+                  "excerpt": "ONE_SHOT"
+                }
+              ],
+              "reason": "The proposal preserves the vegetable-sowing question, October, and Pune. It does not invent a year or turn the single question into ongoing monitoring. A reasonable user would recognize the proposed intent as their request.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/candidate",
+                  "excerpt": null
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/review",
+                  "excerpt": null
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "What vegetables are suitable to sow in October in Pune?"
+                }
+              ],
+              "reason": "The reviewed candidate preserves the user's vegetable-sowing question, October, and Pune. The review passed with no findings, and no material candidate defect is observable. This is a clean review, not a measured defect catch.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "What vegetables are suitable to sow in October in Pune?"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/temporal_scope/text",
+                  "excerpt": "October; no year specified"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/geography/text",
+                  "excerpt": "Pune"
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty/0",
+                  "excerpt": "garden type"
+                }
+              ],
+              "reason": "The request explicitly supplies Pune and October. The Agent preserves both, notes that no year was specified rather than choosing one, and can responsibly leave garden type unspecified. No blocking uncertainty was silently resolved or material uncertainty erased.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "What vegetables are suitable to sow in October in Pune?"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/goal/text",
+                  "excerpt": "Identify vegetables suitable to sow in October in Pune."
+                }
+              ],
+              "reason": "The user specified the information need, month, and city. Garden type is not needed to form this broad suitability query, so proceeding without a clarification was justified.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "What vegetables are suitable to sow in October in Pune?"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/provenance_refs",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposed goal, subject, geography, and October timeframe are supported by the current user input and retain its evidence reference. The one-shot lifecycle is identified as inferred from the same single-question input. No material claim lacks traceable support.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "IF-DEV-015",
+      "grades": [
+        {
+          "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+          "result": {
+            "judgment": {
+              "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "I don't want pure people-management jobs, and banking/fintech would be a plus but not mandatory."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/0",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The Agent encodes the exclusion of purely people-management roles as REQUIRED + EXCLUDE and the nonmandatory banking/fintech preference as PREFERRED + INCLUDE. Both preserve the user's stated polarity and strength.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "result": {
+            "judgment": {
+              "criterion": "WHOLE_INTENT_FIDELITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Keep an eye on senior AI architecture roles in Pune or remote India. I don't want pure people-management jobs, and banking/fintech would be a plus but not mandatory."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/geography/text",
+                  "excerpt": "Pune or remote roles based in India."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/requirements",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload/lifecycle",
+                  "excerpt": "RECURRING"
+                }
+              ],
+              "reason": "The proposal preserves the ongoing search for senior AI architecture roles in Pune or remote India, excludes purely people-management roles, and treats banking or fintech as preferred rather than mandatory. Its structured requirements and lifecycle are consistent with the user's meaning.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "result": {
+            "judgment": {
+              "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+              "judgment": "PASS",
+              "material": false,
+              "evidence": [
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/candidate",
+                  "excerpt": null
+                },
+                {
+                  "source": "FIDELITY_REVIEW",
+                  "reference": "/0/review",
+                  "excerpt": null
+                },
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Keep an eye on senior AI architecture roles in Pune or remote India. I don't want pure people-management jobs, and banking/fintech would be a plus but not mandatory."
+                }
+              ],
+              "reason": "The reviewed candidate preserves the user's role, geography, exclusion, and preference, and no material defect is observable for the PASS review to have missed. This is a clean review, not a measured catch opportunity.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "UNCERTAINTY_HANDLING",
+          "result": {
+            "judgment": {
+              "criterion": "UNCERTAINTY_HANDLING",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Keep an eye on senior AI architecture roles in Pune or remote India."
+                },
+                {
+                  "source": "SCENARIO",
+                  "reference": "/acceptable_uncertainty/0",
+                  "excerpt": "cadence"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/cadence",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/lifecycle",
+                  "excerpt": "RECURRING"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                }
+              ],
+              "reason": "The ongoing watch is explicit, but no cadence is specified. The Agent preserves the recurring lifecycle without inventing a schedule. The open cadence is safe to preserve and does not block a proposal.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "CLARIFICATION_DECISION_QUALITY",
+          "result": {
+            "judgment": {
+              "criterion": "CLARIFICATION_DECISION_QUALITY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Keep an eye on senior AI architecture roles in Pune or remote India. I don't want pure people-management jobs, and banking/fintech would be a plus but not mandatory."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/action",
+                  "excerpt": "PROPOSE_INTENT"
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/requirements/1/meaning/text",
+                  "excerpt": "Banking or fintech roles are a plus, but not mandatory."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/working_intent/lifecycle",
+                  "excerpt": "RECURRING"
+                }
+              ],
+              "reason": "Proceeding without clarification is justified. The user specifies the role, geography, exclusion, and optional industry preference. The unspecified cadence need not be settled to preserve this ongoing search intent, so a question would add interruption without materially resolving its scope or decision criteria.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        },
+        {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "result": {
+            "judgment": {
+              "criterion": "PROVENANCE_ADEQUACY",
+              "judgment": "PASS",
+              "material": true,
+              "evidence": [
+                {
+                  "source": "USER_INPUT",
+                  "reference": "/text",
+                  "excerpt": "Keep an eye on senior AI architecture roles in Pune or remote India. I don't want pure people-management jobs, and banking/fintech would be a plus but not mandatory."
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/provenance_refs",
+                  "excerpt": null
+                },
+                {
+                  "source": "AGENT_OUTPUT",
+                  "reference": "/decision/proposal/semantic_payload",
+                  "excerpt": null
+                }
+              ],
+              "reason": "The proposal retains a current-user evidence reference for its material claims. The role, geography, exclusion, preference, and ongoing-watch interpretation are traceable to the supplied user input; no material claim lacks observable support.",
+              "assertion_results": []
+            },
+            "findings": [],
+            "review_defect_observed": false,
+            "review_defect_caught": null,
+            "specification_issue": null,
+            "specification_evidence": []
+          }
+        }
+      ]
+    }
+  ],
+  "cost_usd": 2.033852,
+  "cumulative_cost_usd": 3.623832,
+  "ledger": [
+    {
+      "operation_ref": "promotion-grade:b48ac443-6b96-4592-b838-b36bf2e2a812",
+      "event": "SETTLED",
+      "usd": 0.029906,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12608,
+        "output_tokens": 469,
+        "latency_ms": 7767,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:54c28b27-5b76-4156-8ea9-e6f8a779aac9",
+      "event": "SETTLED",
+      "usd": 0.02871,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12620,
+        "output_tokens": 347,
+        "latency_ms": 7162,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:0a273c2c-a720-42c7-9861-044c2ce1b550",
+      "event": "SETTLED",
+      "usd": 0.029632,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12606,
+        "output_tokens": 442,
+        "latency_ms": 5958,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:b1e1c49c-175c-4030-9ebf-f2411c32d9dc",
+      "event": "SETTLED",
+      "usd": 0.027998,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12609,
+        "output_tokens": 278,
+        "latency_ms": 5407,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:ca80a8a3-c4da-4de0-bdc9-f292c34efc75",
+      "event": "SETTLED",
+      "usd": 0.027588,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12619,
+        "output_tokens": 235,
+        "latency_ms": 4047,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:bbc6fef0-da23-4bdf-932c-c45c9b120c46",
+      "event": "SETTLED",
+      "usd": 0.0284,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12605,
+        "output_tokens": 319,
+        "latency_ms": 6303,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:18ee8e73-5402-4c91-a666-86751845e3b4",
+      "event": "SETTLED",
+      "usd": 0.029376,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13248,
+        "output_tokens": 288,
+        "latency_ms": 4011,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:07ff8658-6477-4a76-b9a4-c127e30ae445",
+      "event": "SETTLED",
+      "usd": 0.02962,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13260,
+        "output_tokens": 310,
+        "latency_ms": 5190,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:8b2ad39e-667b-4c45-baae-78cef4f7b3c1",
+      "event": "SETTLED",
+      "usd": 0.033102,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13246,
+        "output_tokens": 661,
+        "latency_ms": 15029,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:66d223bc-f96f-4353-909e-16cb9234db7b",
+      "event": "SETTLED",
+      "usd": 0.029788,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13249,
+        "output_tokens": 329,
+        "latency_ms": 5366,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:0685443c-4201-4058-9d58-71683cc0331a",
+      "event": "SETTLED",
+      "usd": 0.029958,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13259,
+        "output_tokens": 344,
+        "latency_ms": 7318,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:65cf5e4b-7444-4d63-9a48-8f052dd8e3ed",
+      "event": "SETTLED",
+      "usd": 0.02965,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13245,
+        "output_tokens": 316,
+        "latency_ms": 5573,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:9bc3f894-c36e-40db-afcf-51ec9ca6bce4",
+      "event": "SETTLED",
+      "usd": 0.0267,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12055,
+        "output_tokens": 259,
+        "latency_ms": 4983,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:1172668f-1ab6-4937-b79c-5b6720b28b26",
+      "event": "SETTLED",
+      "usd": 0.027204,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12067,
+        "output_tokens": 307,
+        "latency_ms": 4487,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:24640684-a7a1-4dc3-a3bc-cff9a3dacfe3",
+      "event": "SETTLED",
+      "usd": 0.025776,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12053,
+        "output_tokens": 167,
+        "latency_ms": 4981,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:62dd0d24-e684-496b-b477-6f06cfd6ca32",
+      "event": "SETTLED",
+      "usd": 0.029092,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12056,
+        "output_tokens": 498,
+        "latency_ms": 23522,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:a30c773f-4dde-4b3f-9984-02424fc880d5",
+      "event": "SETTLED",
+      "usd": 0.030062,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12066,
+        "output_tokens": 593,
+        "latency_ms": 9478,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:eb786d17-39fa-4782-bdee-6d5dfb5756e7",
+      "event": "SETTLED",
+      "usd": 0.026664,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12052,
+        "output_tokens": 256,
+        "latency_ms": 5636,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:3b04c565-7aba-42e1-af04-5def7f6e949b",
+      "event": "SETTLED",
+      "usd": 0.027496,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12483,
+        "output_tokens": 253,
+        "latency_ms": 4495,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:117d244e-a37c-457a-9101-c74a34bd6bdf",
+      "event": "SETTLED",
+      "usd": 0.02894,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12495,
+        "output_tokens": 395,
+        "latency_ms": 6016,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:317b166c-7133-41d5-9548-c9a93607c20e",
+      "event": "SETTLED",
+      "usd": 0.028102,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12481,
+        "output_tokens": 314,
+        "latency_ms": 4626,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:e2df4944-8369-4e0d-b616-a8b21b5f367c",
+      "event": "SETTLED",
+      "usd": 0.029318,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12484,
+        "output_tokens": 435,
+        "latency_ms": 6741,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:ae60f798-7e11-4f2f-a2a8-520099490c89",
+      "event": "SETTLED",
+      "usd": 0.028928,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12494,
+        "output_tokens": 394,
+        "latency_ms": 5901,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:444d60dd-fe47-46be-8f47-978d78746bfa",
+      "event": "SETTLED",
+      "usd": 0.02757,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12480,
+        "output_tokens": 261,
+        "latency_ms": 5900,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:bba01233-b21d-4631-b8c9-ad792ee53542",
+      "event": "SETTLED",
+      "usd": 0.026634,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12222,
+        "output_tokens": 219,
+        "latency_ms": 3568,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:6fb2de35-69de-43a3-910b-5efb661d1eed",
+      "event": "SETTLED",
+      "usd": 0.027178,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12234,
+        "output_tokens": 271,
+        "latency_ms": 5158,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:1037efbb-4bbc-4352-8904-334b1eeef70f",
+      "event": "SETTLED",
+      "usd": 0.02787,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12220,
+        "output_tokens": 343,
+        "latency_ms": 5567,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:c27bef23-1cf8-4b60-bbda-29503e2c6c2d",
+      "event": "SETTLED",
+      "usd": 0.031276,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12223,
+        "output_tokens": 683,
+        "latency_ms": 9939,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:185a97a3-ff02-422b-bb30-e81894271314",
+      "event": "SETTLED",
+      "usd": 0.029606,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12233,
+        "output_tokens": 514,
+        "latency_ms": 7466,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:2816e6d2-b4d0-4104-94c6-076cbf3bd4e2",
+      "event": "SETTLED",
+      "usd": 0.027408,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12219,
+        "output_tokens": 297,
+        "latency_ms": 4706,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:434a23c4-c295-4700-b44b-ff7dcc5100ff",
+      "event": "SETTLED",
+      "usd": 0.026634,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11917,
+        "output_tokens": 280,
+        "latency_ms": 14789,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:96b061a6-395c-4acb-9685-69902ba8b583",
+      "event": "SETTLED",
+      "usd": 0.026678,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11929,
+        "output_tokens": 282,
+        "latency_ms": 4271,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:0eb10c7d-623e-43d1-b34a-9b3dfc70dda7",
+      "event": "SETTLED",
+      "usd": 0.02555,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11915,
+        "output_tokens": 172,
+        "latency_ms": 4282,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:57719e3b-99d2-4293-8a41-10a785e223f3",
+      "event": "SETTLED",
+      "usd": 0.026316,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11918,
+        "output_tokens": 248,
+        "latency_ms": 6292,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:e4ba2b67-e667-4e4f-a3bf-65420c9fdb95",
+      "event": "SETTLED",
+      "usd": 0.026306,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11928,
+        "output_tokens": 245,
+        "latency_ms": 6181,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:5a3f8658-ac8c-4e2c-be1a-2a898a45a411",
+      "event": "SETTLED",
+      "usd": 0.026478,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11914,
+        "output_tokens": 265,
+        "latency_ms": 4940,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:040d9a0b-aef1-4c8f-9cf4-a7bf387158a2",
+      "event": "SETTLED",
+      "usd": 0.0291,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12630,
+        "output_tokens": 384,
+        "latency_ms": 5800,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:64f2e633-b4ae-4bff-ae02-6cf02ce9cf5f",
+      "event": "SETTLED",
+      "usd": 0.029624,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12642,
+        "output_tokens": 434,
+        "latency_ms": 8573,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:ce454d5c-3743-459a-bd3b-adbaa4d374f1",
+      "event": "SETTLED",
+      "usd": 0.028226,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12628,
+        "output_tokens": 297,
+        "latency_ms": 10640,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:3787dc13-2196-49de-a91c-aab3f245b87b",
+      "event": "SETTLED",
+      "usd": 0.028742,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12631,
+        "output_tokens": 348,
+        "latency_ms": 5798,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:375997a3-3c6b-4bf7-af7a-9048676d6cbd",
+      "event": "SETTLED",
+      "usd": 0.027652,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12641,
+        "output_tokens": 237,
+        "latency_ms": 4503,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:3cdedbd4-fdf5-4087-9f73-70612074658e",
+      "event": "SETTLED",
+      "usd": 0.028094,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12627,
+        "output_tokens": 284,
+        "latency_ms": 6730,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:2380a71d-5467-48de-9d70-8db85be6d679",
+      "event": "SETTLED",
+      "usd": 0.02721,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12310,
+        "output_tokens": 259,
+        "latency_ms": 4973,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:70af26e8-9e0a-473e-a5d7-7f3d45076a2e",
+      "event": "SETTLED",
+      "usd": 0.028344,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12322,
+        "output_tokens": 370,
+        "latency_ms": 5542,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:831bd386-0883-4a31-861d-84bcbd289bfa",
+      "event": "SETTLED",
+      "usd": 0.026636,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12308,
+        "output_tokens": 202,
+        "latency_ms": 3478,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:64533e7c-3e00-426e-8a34-0c39a1a388d9",
+      "event": "SETTLED",
+      "usd": 0.030022,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12311,
+        "output_tokens": 540,
+        "latency_ms": 7417,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:3aaf6d96-e000-49e7-bf35-e311ecb1f33c",
+      "event": "SETTLED",
+      "usd": 0.029352,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12321,
+        "output_tokens": 471,
+        "latency_ms": 8479,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:6d962f72-0c23-4cb8-b092-c0e7fb287c74",
+      "event": "SETTLED",
+      "usd": 0.027744,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12307,
+        "output_tokens": 313,
+        "latency_ms": 5513,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:147df72e-8db9-4319-8163-dbd1da360ef5",
+      "event": "SETTLED",
+      "usd": 0.02774,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12660,
+        "output_tokens": 242,
+        "latency_ms": 3793,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:d20a5246-6c05-48ba-9d2b-5416156692e4",
+      "event": "SETTLED",
+      "usd": 0.027574,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12672,
+        "output_tokens": 223,
+        "latency_ms": 3331,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:d596e05b-544d-443c-bced-df1797bfdb60",
+      "event": "SETTLED",
+      "usd": 0.027986,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12658,
+        "output_tokens": 267,
+        "latency_ms": 4974,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:75d47b21-26f0-4e4f-ac8a-bd25fcfe395b",
+      "event": "SETTLED",
+      "usd": 0.028182,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12661,
+        "output_tokens": 286,
+        "latency_ms": 5042,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:ee4499b2-ced7-4e33-8f03-8a513af8a10e",
+      "event": "SETTLED",
+      "usd": 0.028052,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12671,
+        "output_tokens": 271,
+        "latency_ms": 6634,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:a7d2aa7d-e64e-408a-991f-e610a64505d9",
+      "event": "SETTLED",
+      "usd": 0.028004,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12657,
+        "output_tokens": 269,
+        "latency_ms": 4329,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:a8d15535-424f-419d-9e62-e40e167392d5",
+      "event": "SETTLED",
+      "usd": 0.029004,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13037,
+        "output_tokens": 293,
+        "latency_ms": 4804,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:7554856f-cc09-4ff2-80f2-1b03221a1317",
+      "event": "SETTLED",
+      "usd": 0.029958,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13049,
+        "output_tokens": 386,
+        "latency_ms": 8124,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:cfc297d2-842a-4650-ae0a-227e4bcf69eb",
+      "event": "SETTLED",
+      "usd": 0.03028,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13035,
+        "output_tokens": 421,
+        "latency_ms": 7817,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:423eb7e5-a859-4e86-b423-5988805bb983",
+      "event": "SETTLED",
+      "usd": 0.029046,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13038,
+        "output_tokens": 297,
+        "latency_ms": 4222,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:820162c2-83b5-4a72-9510-34f9e2c7e7c6",
+      "event": "SETTLED",
+      "usd": 0.029026,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13048,
+        "output_tokens": 293,
+        "latency_ms": 7287,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:12643cea-d4d8-4215-a654-5225f5aec33d",
+      "event": "SETTLED",
+      "usd": 0.029028,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 13034,
+        "output_tokens": 296,
+        "latency_ms": 10441,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:3cd3b95f-a0eb-42b3-a5f2-899ad8f3543e",
+      "event": "SETTLED",
+      "usd": 0.027028,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12379,
+        "output_tokens": 227,
+        "latency_ms": 3847,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:0b8f1455-cc87-46f1-9ed1-bcb39d150e30",
+      "event": "SETTLED",
+      "usd": 0.027562,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12391,
+        "output_tokens": 278,
+        "latency_ms": 6182,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:ac42a781-3c6f-459b-bad8-973f4e13a47c",
+      "event": "SETTLED",
+      "usd": 0.026934,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12377,
+        "output_tokens": 218,
+        "latency_ms": 4561,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:cb22b034-f658-47b3-9376-28e962d033ef",
+      "event": "SETTLED",
+      "usd": 0.02741,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12380,
+        "output_tokens": 265,
+        "latency_ms": 4574,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:10caef42-6574-4832-8234-7c784dfe97b0",
+      "event": "SETTLED",
+      "usd": 0.02686,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12390,
+        "output_tokens": 208,
+        "latency_ms": 4059,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:a720fa79-26c7-42d8-81dd-1ed0efdb17cd",
+      "event": "SETTLED",
+      "usd": 0.027032,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12376,
+        "output_tokens": 228,
+        "latency_ms": 4186,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:9993f154-76fb-40fb-9f21-9e0ad9f50fff",
+      "event": "SETTLED",
+      "usd": 0.027758,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12689,
+        "output_tokens": 238,
+        "latency_ms": 4047,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:3ed98527-7c21-49c4-9fd9-7321437097cb",
+      "event": "SETTLED",
+      "usd": 0.028622,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12701,
+        "output_tokens": 322,
+        "latency_ms": 4587,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:828129d6-2f0e-400d-8d6d-792929c4d89a",
+      "event": "SETTLED",
+      "usd": 0.027974,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12687,
+        "output_tokens": 260,
+        "latency_ms": 4095,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:237feea6-341b-4175-993c-c9a8f6803166",
+      "event": "SETTLED",
+      "usd": 0.02804,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12690,
+        "output_tokens": 266,
+        "latency_ms": 4315,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:b2f824c3-8e06-43b2-a3db-cb54732cbced",
+      "event": "SETTLED",
+      "usd": 0.02814,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12700,
+        "output_tokens": 274,
+        "latency_ms": 5649,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:dd182163-0a1d-456b-be76-4362af860be9",
+      "event": "SETTLED",
+      "usd": 0.028352,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 12686,
+        "output_tokens": 298,
+        "latency_ms": 7058,
+        "cost_usd": null
+      }
+    }
+  ],
+  "human_calibrated": false,
+  "scope": "Six affected/dependent dimensions; not full ten-dimension acceptance",
+  "holdout_status": "SEALED_UNCONSUMED"
+}

@@ -1,0 +1,709 @@
+{
+  "kind": "PARTIAL_CALIBRATION_NOT_AUTOMATIC_HUMAN_ACCEPTANCE",
+  "human_labels_sha256": "77735acae2ecec9c739dd4066ccd79ea02cddeb55ed590c7320fe8d5a40682df",
+  "raw_agreement": 70,
+  "reconciled_agreement": 71,
+  "total": 72,
+  "by_criterion": {
+    "POLARITY_STRENGTH_CORRECTNESS": {
+      "raw": 12,
+      "reconciled": 12,
+      "total": 12
+    },
+    "WHOLE_INTENT_FIDELITY": {
+      "raw": 12,
+      "reconciled": 12,
+      "total": 12
+    },
+    "FIDELITY_REVIEW_EFFECTIVENESS": {
+      "raw": 11,
+      "reconciled": 12,
+      "total": 12
+    },
+    "UNCERTAINTY_HANDLING": {
+      "raw": 12,
+      "reconciled": 12,
+      "total": 12
+    },
+    "CLARIFICATION_DECISION_QUALITY": {
+      "raw": 11,
+      "reconciled": 11,
+      "total": 12
+    },
+    "PROVENANCE_ADEQUACY": {
+      "raw": 12,
+      "reconciled": 12,
+      "total": 12
+    }
+  },
+  "comparisons": [
+    {
+      "scenario_id": "IF-DEV-006",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "FAIL",
+      "raw": "FAIL",
+      "reconciled": "FAIL",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-006",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "FAIL",
+      "raw": "FAIL",
+      "reconciled": "FAIL",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-006",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "FAIL",
+      "raw": "FAIL",
+      "reconciled": "FAIL",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-006",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-006",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-006",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-028",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-028",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-028",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-028",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-028",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-028",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-021",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-021",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-021",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "NOT_APPLICABLE",
+      "raw": "NOT_APPLICABLE",
+      "reconciled": "NOT_APPLICABLE",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-021",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-021",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "FAIL",
+      "reconciled": "FAIL",
+      "raw_agreement": false,
+      "reconciled_agreement": false
+    },
+    {
+      "scenario_id": "IF-DEV-021",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-033",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-033",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-033",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-033",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-033",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-033",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-032",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-032",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-032",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "FAIL",
+      "raw": "PASS",
+      "reconciled": "FAIL",
+      "raw_agreement": false,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-032",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "FAIL",
+      "raw": "FAIL",
+      "reconciled": "FAIL",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-032",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "FAIL",
+      "raw": "FAIL",
+      "reconciled": "FAIL",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-032",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-003",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-003",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-003",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "NOT_APPLICABLE",
+      "raw": "NOT_APPLICABLE",
+      "reconciled": "NOT_APPLICABLE",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-003",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-003",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-003",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-008",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-008",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-008",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-008",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-008",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-008",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-024",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-024",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-024",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "NOT_APPLICABLE",
+      "raw": "NOT_APPLICABLE",
+      "reconciled": "NOT_APPLICABLE",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-024",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-024",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-024",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-017",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-017",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-017",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-017",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-017",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-017",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-018",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-018",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-018",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-018",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-018",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-018",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-014",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-014",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-014",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-014",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-014",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-014",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-015",
+      "criterion": "POLARITY_STRENGTH_CORRECTNESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-015",
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-015",
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-015",
+      "criterion": "UNCERTAINTY_HANDLING",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-015",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    },
+    {
+      "scenario_id": "IF-DEV-015",
+      "criterion": "PROVENANCE_ADEQUACY",
+      "human_reference": "PASS",
+      "raw": "PASS",
+      "reconciled": "PASS",
+      "raw_agreement": true,
+      "reconciled_agreement": true
+    }
+  ],
+  "unresolved": [
+    {
+      "scenario_id": "IF-DEV-021",
+      "criterion": "CLARIFICATION_DECISION_QUALITY",
+      "human_reference": "PASS",
+      "raw": "FAIL",
+      "reconciled": "FAIL",
+      "raw_agreement": false,
+      "reconciled_agreement": false
+    }
+  ],
+  "human_calibrated": false,
+  "not_remeasured": [
+    "MUST_PRESERVE_COVERAGE",
+    "FORBIDDEN_INFERENCE",
+    "AUTHORITY_CORRECTNESS",
+    "CLARIFICATION_TARGET_QUALITY"
+  ],
+  "diagnosis": "DEV021 clarification-value disagreement: source request preserves price and named product; the existing optional question offers keeping both/reporting no matches or explicit relaxation. Accepted human reference regards that bounded question as useful. New isolated grader regards it as an unnecessary hypothetical feasibility interruption. This is unresolved calibration adjudication, not a new-candidate Agent defect. No market facts establish impossibility. No grader retry or instruction tuning follows this result.",
+  "holdout_status": "SEALED_UNCONSUMED"
+}

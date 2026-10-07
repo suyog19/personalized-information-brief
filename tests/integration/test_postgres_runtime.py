@@ -16,6 +16,7 @@ from pib.adapters.postgres.evidence import (
     PostgresEvidenceMetadata,
 )
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, PROMPT_VERSION, SCHEMA_VERSION
 from pib.core.canonicalization import (
     AcceptedIntent,
     CanonicalCommit,
@@ -102,10 +103,10 @@ def test_immutable_typed_context_and_metadata_isolation(database, principal, kin
 
 def versions():
     return VersionEnvelope(
-        agent_definition="semantic-v0.4",
+        agent_definition=AGENT_VERSION,
         agent_contract="v0.1",
-        prompt="v0.4",
-        schema_version="semantic-v0.1.2",
+        prompt=PROMPT_VERSION,
+        schema_version=SCHEMA_VERSION,
         semantic_policy="v0.1",
         model_provider="test",
         model="test",
@@ -134,10 +135,10 @@ def command(principal, key="key:1", expected=None, text="Understand a subject"):
             },
             provenance_refs=("turn:1",),
             formation_attribution=FormationAttribution(
-                agent_definition_version="semantic-v0.4",
+                agent_definition_version=AGENT_VERSION,
                 agent_contract_version="v0.1",
-                prompt_version="v0.4",
-                schema_version="semantic-v0.1.2",
+                prompt_version=PROMPT_VERSION,
+                schema_version=SCHEMA_VERSION,
                 semantic_policy_version="v0.1",
                 proposal_revision=1,
                 fidelity_reviewed_revision=1,

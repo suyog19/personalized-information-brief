@@ -11,6 +11,7 @@ from uuid import uuid4
 import pytest
 
 from pib.adapters.postgres.database import Database
+from pib.agents.intent_formation.prompt_assets import AGENT_VERSION
 from pib.bootstrap.durable_runtime import deployed_versions
 from pib.identity.models import Principal
 from pib.runtime.models import (
@@ -86,7 +87,7 @@ def request(expression="direct"):
     return StartRequest(
         agent_run_id="run:" + identity,
         principal=principal,
-        agent_definition="semantic-v0.4",
+        agent_definition=AGENT_VERSION,
         idempotency_key="start:" + identity,
         input={
             "conversation_id": "conversation:" + identity,

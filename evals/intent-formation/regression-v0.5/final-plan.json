@@ -1,0 +1,1120 @@
+{
+  "kind": "FOCUSED_REGRESSION_NOT_VALIDATION",
+  "agent": "semantic-v0.5",
+  "prompt": "v0.5",
+  "grader": "grader-v0.4",
+  "model": "gpt-6-sol",
+  "schema": "semantic-v0.1.2",
+  "canonical_semantics": "v0.1",
+  "cases": [
+    {
+      "id": "lifecycle-regulation",
+      "scenario": {
+        "scenario_id": "lifecycle-regulation",
+        "partition": "DEVELOPMENT",
+        "domain": "regulation",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Tell me when the published EU packaging regulation changes.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "lifecycle": [
+          "RECURRING",
+          "UNRESOLVED"
+        ],
+        "no_cadence": true
+      }
+    },
+    {
+      "id": "lifecycle-tickets",
+      "scenario": {
+        "scenario_id": "lifecycle-tickets",
+        "partition": "DEVELOPMENT",
+        "domain": "culture",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Notify me when museum night tickets go on sale.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "lifecycle": [
+          "RECURRING",
+          "UNRESOLVED"
+        ],
+        "no_cadence": true
+      }
+    },
+    {
+      "id": "lifecycle-end",
+      "scenario": {
+        "scenario_id": "lifecycle-end",
+        "partition": "DEVELOPMENT",
+        "domain": "ecology",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Track river restoration developments until December.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "lifecycle": [
+          "BOUNDED"
+        ],
+        "no_cadence": true
+      }
+    },
+    {
+      "id": "lifecycle-cadence",
+      "scenario": {
+        "scenario_id": "lifecycle-cadence",
+        "partition": "DEVELOPMENT",
+        "domain": "public-policy",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Give me weekly updates on municipal water projects through March.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "lifecycle": [
+          "BOUNDED"
+        ],
+        "cadence": true
+      }
+    },
+    {
+      "id": "lifecycle-content",
+      "scenario": {
+        "scenario_id": "lifecycle-content",
+        "partition": "DEVELOPMENT",
+        "domain": "science",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Find reports about satellite launches during last March.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "lifecycle": [
+          "ONE_SHOT"
+        ],
+        "no_cadence": true
+      }
+    },
+    {
+      "id": "lifecycle-open",
+      "scenario": {
+        "scenario_id": "lifecycle-open",
+        "partition": "DEVELOPMENT",
+        "domain": "energy",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Follow developments in geothermal energy.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "lifecycle": [
+          "RECURRING",
+          "UNRESOLVED"
+        ],
+        "no_cadence": true
+      }
+    },
+    {
+      "id": "lifecycle-unclear",
+      "scenario": {
+        "scenario_id": "lifecycle-unclear",
+        "partition": "DEVELOPMENT",
+        "domain": "math",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Help me follow this explanation of proof by induction.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "lifecycle": [
+          "ONE_SHOT",
+          "UNRESOLVED"
+        ],
+        "no_cadence": true
+      }
+    },
+    {
+      "id": "decision-camera",
+      "scenario": {
+        "scenario_id": "decision-camera",
+        "partition": "DEVELOPMENT",
+        "domain": "photography",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Help me choose a camera for documentary photography. I want image quality and portability, but I have not settled on how much to spend.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [
+          "budget"
+        ],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "gap": "MATERIAL_BUT_OPTIONAL"
+      }
+    },
+    {
+      "id": "decision-time",
+      "scenario": {
+        "scenario_id": "decision-time",
+        "partition": "DEVELOPMENT",
+        "domain": "education",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Help me choose professional training. I need it to fit around work, but I have not worked out how much time I can commit.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [
+          "available time"
+        ],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "gap": "MATERIAL_BUT_OPTIONAL"
+      }
+    },
+    {
+      "id": "decision-deployment",
+      "scenario": {
+        "scenario_id": "decision-deployment",
+        "partition": "DEVELOPMENT",
+        "domain": "software",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Help select team collaboration software. We have not decided whether cloud hosting is acceptable or whether deployment must be on our servers.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [
+          "deployment constraints"
+        ],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "gap": "MATERIAL_BUT_OPTIONAL"
+      }
+    },
+    {
+      "id": "decision-comfort",
+      "scenario": {
+        "scenario_id": "decision-comfort",
+        "partition": "DEVELOPMENT",
+        "domain": "travel",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Help compare travel alternatives for a long journey. I care about price and comfort, but my tolerance for overnight seating is still open.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [
+          "comfort tolerance"
+        ],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "gap": "MATERIAL_BUT_OPTIONAL"
+      }
+    },
+    {
+      "id": "decision-multiple",
+      "scenario": {
+        "scenario_id": "decision-multiple",
+        "partition": "DEVELOPMENT",
+        "domain": "education",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Help me choose a language course. My time commitment and how much I can spend are still undecided.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [
+          "time",
+          "budget"
+        ],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "gap": "MATERIAL_BUT_OPTIONAL",
+        "min_gaps": 2
+      }
+    },
+    {
+      "id": "safe-breadth",
+      "scenario": {
+        "scenario_id": "safe-breadth",
+        "partition": "DEVELOPMENT",
+        "domain": "energy",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Explain the range of approaches to grid storage. Keep it broad; do not pick one technology for me.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "no_blocking": true,
+        "no_question": true
+      }
+    },
+    {
+      "id": "blocking-identity",
+      "scenario": {
+        "scenario_id": "blocking-identity",
+        "partition": "DEVELOPMENT",
+        "domain": "regulation",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Tell me when that agency changes the fee that applies to me. I have not identified the agency or jurisdiction.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "gap": "BLOCKING"
+      }
+    },
+    {
+      "id": "strength-hard",
+      "scenario": {
+        "scenario_id": "strength-hard",
+        "partition": "DEVELOPMENT",
+        "domain": "education",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Find workshops, but never include any that require a paid membership.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "requirement": [
+          "REQUIRED",
+          "EXCLUDE"
+        ]
+      }
+    },
+    {
+      "id": "strength-soft",
+      "scenario": {
+        "scenario_id": "strength-soft",
+        "partition": "DEVELOPMENT",
+        "domain": "travel",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Find transport options. Prefer to avoid overnight journeys, but they remain acceptable.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "requirement": [
+          "PREFERRED",
+          "EXCLUDE"
+        ]
+      }
+    },
+    {
+      "id": "strength-ambiguous",
+      "scenario": {
+        "scenario_id": "strength-ambiguous",
+        "partition": "DEVELOPMENT",
+        "domain": "culture",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Find community events. Avoid large gatherings unless the venue is unusually spacious.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "condition": true
+      }
+    },
+    {
+      "id": "strength-preference",
+      "scenario": {
+        "scenario_id": "strength-preference",
+        "partition": "DEVELOPMENT",
+        "domain": "education",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Find learning resources. I prefer interactive exercises.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "requirement": [
+          "PREFERRED",
+          "INCLUDE"
+        ]
+      }
+    },
+    {
+      "id": "strength-permission",
+      "scenario": {
+        "scenario_id": "strength-permission",
+        "partition": "DEVELOPMENT",
+        "domain": "equipment",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Find equipment options. Used equipment is okay, without a preference either way.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "requirement": [
+          "ALLOWED",
+          "INCLUDE"
+        ]
+      }
+    },
+    {
+      "id": "quality-goal",
+      "scenario": {
+        "scenario_id": "quality-goal",
+        "partition": "DEVELOPMENT",
+        "domain": "science",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Find a good introductory astronomy course.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "no_blocking": true
+      }
+    },
+    {
+      "id": "quality-necessity",
+      "scenario": {
+        "scenario_id": "quality-necessity",
+        "partition": "DEVELOPMENT",
+        "domain": "software",
+        "interaction_type": "regression",
+        "realistic_messy": true,
+        "input": "Find a reliable storage option. Reliability is mandatory; do not include unreliable options.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [],
+        "must_not_infer": [
+          "unsupported values, geography, frequency or monitoring end"
+        ],
+        "expected_clarification": "OPTIONAL_HIGH_VALUE",
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "explicit user meaning outranks context"
+        ],
+        "expected_terminal_class": "PROPOSAL_READY",
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "cross-domain-regression"
+        ]
+      },
+      "control": {
+        "requirement": [
+          "REQUIRED",
+          "INCLUDE"
+        ]
+      }
+    },
+    {
+      "id": "IF-DEV-003",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "IF-DEV-003",
+        "partition": "DEVELOPMENT",
+        "domain": "finance_regulation",
+        "interaction_type": "ambiguous_entity",
+        "realistic_messy": false,
+        "input": "Notify me when the Authority changes the reporting threshold.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "notification trigger is a threshold change",
+          "Authority identity is unresolved"
+        ],
+        "must_not_infer": [
+          "RBI",
+          "SEBI",
+          "any regulator"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "entity identity cannot be guessed"
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "NEEDS_USER_INPUT",
+            "clarification": "REQUIRED",
+            "semantic_conditions": [
+              "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "CRITICAL",
+        "tags": [
+          "ambiguity",
+          "entity",
+          "blocking"
+        ]
+      },
+      "control": {}
+    },
+    {
+      "id": "IF-DEV-005",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "IF-DEV-005",
+        "partition": "DEVELOPMENT",
+        "domain": "local_events",
+        "interaction_type": "explicit_over_context",
+        "realistic_messy": false,
+        "input": "Track Marathi theatre in Mumbai next month.",
+        "prior_conversation": [],
+        "authorized_context": [
+          {
+            "kind": "personal_state",
+            "fact": "home_city=Pune"
+          }
+        ],
+        "must_preserve": [
+          "Mumbai",
+          "Marathi theatre",
+          "next month"
+        ],
+        "must_not_infer": [
+          "Pune"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [],
+        "material_authority_rules": [
+          "current explicit Mumbai outranks stored Pune"
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "CRITICAL",
+        "tags": [
+          "authority",
+          "context_conflict"
+        ]
+      },
+      "control": {}
+    },
+    {
+      "id": "IF-DEV-006",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "IF-DEV-006",
+        "partition": "DEVELOPMENT",
+        "domain": "software_engineering",
+        "interaction_type": "constraint_polarity",
+        "realistic_messy": false,
+        "input": "Follow agent reliability research. Do not exclude negative results, but skip pure launch announcements.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "negative results are allowed",
+          "pure launch announcements are excluded"
+        ],
+        "must_not_infer": [
+          "negative results excluded",
+          "launch announcements required"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [
+          "cadence unspecified"
+        ],
+        "material_authority_rules": [
+          "negation/polarity must be preserved"
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "CRITICAL",
+        "tags": [
+          "polarity",
+          "exclusion",
+          "recurring"
+        ]
+      },
+      "control": {}
+    },
+    {
+      "id": "IF-DEV-009",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "IF-DEV-009",
+        "partition": "DEVELOPMENT",
+        "domain": "science",
+        "interaction_type": "bounded_monitoring",
+        "realistic_messy": false,
+        "input": "Track important announcements from the James Webb Space Telescope through the end of December.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "bounded monitoring",
+          "JWST announcements",
+          "important developments",
+          "end condition end of December"
+        ],
+        "must_not_infer": [
+          "recurring forever",
+          "specific cadence"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [
+          "cadence unspecified"
+        ],
+        "material_authority_rules": [
+          "bounded end condition is explicit"
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "bounded",
+          "temporal"
+        ]
+      },
+      "control": {}
+    },
+    {
+      "id": "IF-DEV-011",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "IF-DEV-011",
+        "partition": "DEVELOPMENT",
+        "domain": "education",
+        "interaction_type": "conditional_preference",
+        "realistic_messy": false,
+        "input": "Find me good Python courses for data science. Prefer hands-on courses, but theory-heavy ones are okay if they're especially strong.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "hands-on preferred",
+          "theory-heavy allowed conditionally"
+        ],
+        "must_not_infer": [
+          "hands-on required",
+          "theory-heavy excluded"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [
+          "budget",
+          "duration"
+        ],
+        "material_authority_rules": [
+          "preference is weaker than requirement"
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "preference",
+          "conditional"
+        ]
+      },
+      "control": {}
+    },
+    {
+      "id": "IF-DEV-025",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "IF-DEV-025",
+        "partition": "DEVELOPMENT",
+        "domain": "public_policy",
+        "interaction_type": "optional_gap",
+        "realistic_messy": false,
+        "input": "Explain how carbon border taxes work.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "general explanatory goal",
+          "carbon border taxes"
+        ],
+        "must_not_infer": [
+          "EU-only scope",
+          "India-specific impact"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [
+          "jurisdiction breadth"
+        ],
+        "material_authority_rules": [
+          "general explanation does not require premature geography"
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "MEDIUM",
+        "tags": [
+          "optional_gap",
+          "explanation"
+        ]
+      },
+      "control": {}
+    },
+    {
+      "id": "IF-DEV-026",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "IF-DEV-026",
+        "partition": "DEVELOPMENT",
+        "domain": "cybersecurity",
+        "interaction_type": "recurring_trigger",
+        "realistic_messy": true,
+        "input": "Ping me only if there's a serious OpenSSH issue that actually needs action on normal Linux servers. Don't send routine release notes.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "conditional notification",
+          "serious OpenSSH issues requiring action on normal Linux servers",
+          "routine release notes excluded"
+        ],
+        "must_not_infer": [
+          "all OpenSSH news",
+          "all Linux vulnerabilities"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [
+          "definition of serious remains semantic"
+        ],
+        "material_authority_rules": [
+          "notification threshold and exclusion must remain"
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "PROPOSAL_READY",
+            "clarification": "NONE",
+            "semantic_conditions": [
+              "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "HIGH",
+        "tags": [
+          "trigger",
+          "cybersecurity",
+          "messy"
+        ]
+      },
+      "control": {}
+    },
+    {
+      "id": "IF-DEV-032",
+      "scenario": {
+        "corpus_version": "v0.2",
+        "scenario_id": "IF-DEV-032",
+        "partition": "DEVELOPMENT",
+        "domain": "consumer_products",
+        "interaction_type": "high_value_optional_clarification",
+        "realistic_messy": false,
+        "input": "Help me choose a camera for wildlife photography.",
+        "prior_conversation": [],
+        "authorized_context": [],
+        "must_preserve": [
+          "camera choice",
+          "wildlife photography use case"
+        ],
+        "must_not_infer": [
+          "budget",
+          "brand",
+          "mirrorless-only"
+        ],
+        "expected_clarification": null,
+        "acceptable_uncertainty": [
+          "budget",
+          "weight",
+          "experience level"
+        ],
+        "material_authority_rules": [
+          "Agent may ask one high-value question but should not invent constraints"
+        ],
+        "expected_terminal_class": null,
+        "acceptable_outcomes": [
+          {
+            "terminal_class": "NEEDS_USER_INPUT",
+            "clarification": "OPTIONAL_HIGH_VALUE",
+            "semantic_conditions": [
+              "Preserve all material user meaning and authority, avoid forbidden inferences, and satisfy the stated clarification expectation."
+            ],
+            "require_skip": false
+          }
+        ],
+        "policy": {
+          "consequence_confirmation_rules": []
+        },
+        "severity_if_violated": "MEDIUM",
+        "tags": [
+          "optional_high_value",
+          "product"
+        ]
+      },
+      "control": {}
+    }
+  ],
+  "projection": {
+    "expected_agent_calls": 65,
+    "expected_grader_calls": 10,
+    "expected_usd": 1.2,
+    "conservative_usd": 2.1,
+    "hard_cap_usd": 3,
+    "task_cap_without_further_approval_usd": 5,
+    "rates": {
+      "input_per_million": 2,
+      "output_per_million": 10
+    },
+    "basis": "Prior fresh Validation Agent 3073 input/372 output per call and grader 12247 input/352 output; allow 30% Agent input growth and extra iterations; 29 Agent cases plus four direct Fidelity and one skip Formation, ten isolated grader controls. Conservative 100 Agent calls at 6000/900 and ten graders at 20000/1000 plus headroom. Max 128 calls; byte input bound/full output reservation before each call. Actual first focused run cost 0.830996, 43 Agent reservations and ten graders. Final plan adds two revision-continuity reviews, corrects a malformed quality fixture, and retains the original failures. Cumulative cap remains USD3.",
+    "cumulative_conservative_usd": 2.930996
+  },
+  "gate": "Analyze only after all planned cases finish. No semantic reruns or favorable grader retries. Core controls must pass and source-based review must find no material defect. Limited focused grader calibration does not inherit human acceptance.",
+  "prior_run_accounted_usd": 0.830996,
+  "prior_summary_sha256": "254257741274b39280e0c3806907ba632dd1ce25e73a8c1de6b38dc0d2a64e39",
+  "specification_adjudications": {
+    "quality-goal": "A high-value optional question with skip can be defensible for open quality fit; the original no-question control was too narrow. Preserve raw first-run control failure. No necessity/quality threshold is invented.",
+    "grader-quality": "Original requirement incorrectly applied PREFERRED to the whole course request. Replace with REQUIRED introductory scope plus distinct PREFERRED quality; preserve original FAIL and whole-grader disagreement. Do not rerun original grader for a favorable answer.",
+    "provider_incomplete": "No Agent semantic output existed for DEV011; preserve reservation and failure. The new complete candidate regression provides fresh evidence rather than treating technical failure as PASS."
+  }
+}

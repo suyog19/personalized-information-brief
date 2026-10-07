@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent.resolve()))
 from runtime_smoke_worker import application  # noqa: E402
 
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository  # noqa: E402
+from pib.agents.intent_formation.prompt_assets import AGENT_VERSION  # noqa: E402
 from pib.bootstrap.durable_runtime import deployed_versions  # noqa: E402
 from pib.identity.models import Principal  # noqa: E402
 from pib.runtime.models import (  # noqa: E402
@@ -91,7 +92,7 @@ def main():
                 start = StartRequest(
                     agent_run_id="run:" + identity,
                     principal=Principal(user_id="runtime-test:" + identity),
-                    agent_definition="semantic-v0.4",
+                    agent_definition=AGENT_VERSION,
                     idempotency_key="start:" + identity,
                     versions=deployed_versions("openai", "gpt-6-sol"),
                     limits=ResourceLimits(

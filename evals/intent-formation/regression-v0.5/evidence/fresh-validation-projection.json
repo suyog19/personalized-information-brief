@@ -1,0 +1,40 @@
+{
+  "kind": "PROJECTION_ONLY_NO_EXECUTION_APPROVAL",
+  "scenarios": 12,
+  "trials": 3,
+  "agent_model": "gpt-6-sol",
+  "grader_model": "gpt-6-sol",
+  "grader": "grader-v0.4",
+  "dimensions_per_trial": 10,
+  "pricing": {
+    "input_per_million": 2,
+    "output_per_million": 10,
+    "source": "https://developers.openai.com/api/docs/models/gpt-6-sol"
+  },
+  "expected": {
+    "agent_calls": 81,
+    "grader_calls": 360,
+    "agent_input_per_call": 4200,
+    "agent_output_per_call": 500,
+    "grader_input_per_call": 13347,
+    "grader_output_per_call": 400,
+    "input_tokens": 5145120,
+    "output_tokens": 184500,
+    "estimated_usd": 12.13524
+  },
+  "conservative": {
+    "agent_calls": 180,
+    "grader_calls": 360,
+    "agent_input_per_call": 5500,
+    "agent_output_per_call": 1000,
+    "grader_input_per_call": 15690,
+    "grader_output_per_call": 1294,
+    "input_tokens": 6638400,
+    "output_tokens": 645840,
+    "estimated_usd": 19.7352
+  },
+  "basis": "Prior fresh Validation73 Agent calls (max5/trial), mean3073/372 and max4095/905; 360 graders mean12247/352 and max13890/1294. New grader instructions add2397 UTF8 bytes (~600 expected,800 conservative tokens); composed rubric size nearly unchanged. Allow 500 expected/1000 conservative source tokens for richer gap representations. Agent prompt growth1855/1732 bytes plus bounded previous WorkingIntent; extra expected iterations and conservative max5/trial. Real first/final regression calls and calibration are separately charged; this projection is for a future fresh complete Validation only. Current task maximum successful Agent output988 tokens, so conservative output uses1000 rather than the prior905.",
+  "limitations": "Empirical conservative estimate, not configured8 Agent calls/trial or4096 output ceiling. A future authorized run needs a frozen task cap and per-call reservations; no Holdout or exploratory grader calls are included.",
+  "decision": "DEFER_EXPECTED_COST_EXCEEDS_USD5_REQUIRES_NEW_EXPLICIT_APPROVAL",
+  "grader_readiness": "Provisional:71/72 reconciled agreement in six-dimension fixed-sample check, one clarification-value adjudication pending; four dimensions not fully recalibrated. human_calibrated=false."
+}

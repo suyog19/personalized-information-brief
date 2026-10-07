@@ -147,8 +147,8 @@ def test_v04_attribution_preserved_artifacts_and_model_schemas():
 
     from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, SCHEMA_VERSION
 
-    assert PROMPT_VERSION == "v0.4"
-    assert AGENT_VERSION == "semantic-v0.4"
+    assert PROMPT_VERSION == "v0.5"
+    assert AGENT_VERSION == "semantic-v0.5"
     assert SCHEMA_VERSION == "semantic-v0.1.2"
     manifest = json.loads(
         Path("evals/intent-formation/smoke/prompt-v0.4/preserved-assets.json").read_text()
@@ -174,7 +174,9 @@ def test_v04_attribution_preserved_artifacts_and_model_schemas():
             (accepted / f"{output_type.__name__}.schema.json").read_text()
         )
     for role in ("formation", "fidelity"):
-        approved = files("pib.agents.intent_formation.prompts").joinpath(f"{role}-v0.4.txt")
+        approved = files("pib.agents.intent_formation.prompts").joinpath(
+            f"{role}-{PROMPT_VERSION}.txt"
+        )
         assert (
             load_prompt(role) == approved.read_text().rstrip() + "\n\n" + load_semantic_contract()
         )

@@ -296,6 +296,9 @@ class IntentFormationAgent:
                 continue
             if review is not None and review.status == ReviewStatus.CLARIFY:
                 raise invalid("review_clarify_not_addressed")
+            # Candidate history is observable comparison data, not new user authority.
+            # Retain it so review can detect material gaps lost in this revision.
+            payload["previous_working_intent"] = payload["working_intent"]
             payload["working_intent"] = working.model_dump(mode="json")
             review = await call("fidelity", FidelityReview, payload, f"{operation_prefix}:fidelity")
             if review.reviewed_revision != working.revision:

@@ -87,6 +87,26 @@ def test_revise_requires_new_review_of_new_revision():
     assert json.loads(model.calls[2][0].input_json)["previous_review"]["status"] == "REVISE"
 
 
+def test_review_receives_material_open_meaning_before_and_after_revision():
+    old = formed()["working_intent"]
+    old["unresolved_items"] = [
+        {
+            "item_ref": "time",
+            "target": "Available study time",
+            "classification": "MATERIAL_BUT_OPTIONAL",
+            "reason": "Time affects fit around work",
+            "evidence_refs": ["turn:current"],
+        }
+    ]
+    _, model, _ = execute([formed(revision=2), review(revision=2)], changes={"working_intent": old})
+    formation = json.loads(model.calls[0][0].input_json)
+    fidelity = json.loads(model.calls[1][0].input_json)
+    assert fidelity["previous_working_intent"] == formation["working_intent"]
+    assert fidelity["previous_working_intent"]["unresolved_items"][0]["item_ref"] == "time"
+    assert fidelity["working_intent"]["unresolved_items"] == []
+    assert fidelity["working_intent"]["revision"] == 2
+
+
 @pytest.mark.parametrize(
     "outputs,code",
     [

@@ -134,14 +134,20 @@ def test_existing_output_rejects_before_model_or_corpus(tmp_path, monkeypatch):
         asyncio.run(milestone.run(Partition.HOLDOUT, "frozen"))
 
 
-def test_committed_candidate_plan_unchanged():
-    assert milestone.verify_plan()["conservative_total_usd"] < 20
+def test_old_milestone_rejects_new_semantic_candidate():
+    with pytest.raises(milestone.MilestoneStop, match="Frozen"):
+        milestone.verify_plan()
 
 
 def test_consumption_is_recorded_before_holdout_rows_are_opened(tmp_path, monkeypatch):
     clean(monkeypatch)
     monkeypatch.setattr(milestone, "ROOT", tmp_path)
     monkeypatch.setattr(milestone, "validation_gate", lambda head: {"decision": "test gate"})
+    monkeypatch.setattr(
+        milestone,
+        "verify_plan",
+        lambda: {"partitions": {"holdout": {"conservative": {"estimated_usd": 0}}}},
+    )
 
     @asynccontextmanager
     async def configured(settings):
