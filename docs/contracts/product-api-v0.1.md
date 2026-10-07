@@ -110,6 +110,9 @@ Example:
 
 Return only data needed by the product UI.
 
+Saved list entries also carry `details` and `unresolved_information` as described
+below. `summary` comes from the approved derived presentation, not conversation text.
+
 ### 5.2 Create
 
 ~~~http
@@ -159,6 +162,30 @@ Saved response:
   "frequency_label": "Weekly"
 }
 ~~~
+
+Saved responses additionally include:
+
+~~~json
+{
+  "details": [{"key": "cadence", "label": "How often", "value": "Weekly"}],
+  "unresolved_information": []
+}
+~~~
+
+`title`, `description` (list: `summary`), details, and surfaced uncertainties come
+from UserFacingIntentRepresentation for the exact owned persisted canonical version
+linked by the product record. `frequency_label` remains a compatibility alias for
+the `cadence` detail. Internal attribution and canonical payloads are not exposed.
+The frontend renders these fields without interpreting semantic structure.
+
+GET/list never call a presentation model. The monolith reconciler generates and
+persists presentation after canonical acceptance and backfills historical saved
+items on demand. A cache-miss read durably enqueues work without a model call;
+historical items are not eagerly generated at startup. While this work is pending,
+the existing `working` view keeps polling; once
+complete, approved copy or a deterministic canonical-only fallback is shown.
+Presentation failure does not undo canonical acceptance. During presentation-store
+outages, direct canonical text may be used as an availability fallback.
 
 Needs-input response:
 

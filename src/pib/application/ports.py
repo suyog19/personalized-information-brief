@@ -6,6 +6,7 @@ from pib.runtime.models import RunSnapshot
 
 
 class TrackingRepository(Protocol):
+    async def presentation_records(self, after: str | None) -> tuple[TrackingRecord, ...]: ...
     async def list(self, principal: Principal) -> tuple[TrackingRecord, ...]: ...
     async def change(self, principal: Principal, command: ChangeCommand) -> TrackingRecord: ...
     async def remove(self, principal: Principal, tracking_id: str) -> TrackingRecord: ...
@@ -39,7 +40,10 @@ class TrackingRepository(Protocol):
 
 
 class FormationProjectionPort(Protocol):
-    """Read only projection of canonical output or exact pending evidence."""
+    """Saved presentation or exact pending evidence; no model/canonical writes.
+
+    Missing presentation may enqueue independently derived work.
+    """
 
     async def view(self, record: TrackingRecord, snapshot: RunSnapshot) -> TrackingView: ...
     async def saved(self, record: TrackingRecord, ref: str, version: int) -> TrackingView: ...

@@ -6,8 +6,10 @@ export type Question = {
 }
 export type Tracking = {
   id: string; state: 'working' | 'needs_input' | 'saved' | 'error'
-  question?: Question; title?: string; description?: string
+  question?: Question; title?: string; description?: string; summary?: string
   frequency_label?: string; etag?: string
+  details?: { key: string; label: string; value: string }[]
+  unresolved_information?: string[]
 }
 export type Answer = {
   question_id: string; message?: string; option_id?: string; option_ids?: string[]; skip?: boolean

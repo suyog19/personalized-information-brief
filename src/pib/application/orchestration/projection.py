@@ -9,10 +9,11 @@ from pib.application.models import (
     TrackingView,
 )
 from pib.application.orchestration.policy import product_state
+from pib.application.presentation.service import IntentPresentationService
 from pib.identity.models import Principal
 from pib.memory.models import ContextKind, ContextRequest
 from pib.memory.ports import MemoryPort
-from pib.persistence.ports import CanonicalIntentRepository, ConversationRepository
+from pib.persistence.ports import ConversationRepository
 from pib.runtime.models import RunSnapshot
 from pib.runtime.policy import fingerprint
 
@@ -22,15 +23,15 @@ class MemoryFactory(Protocol):
 
 
 class FormationProjection:
-    """Exact text read projection. No LLM, semantic rewriting or canonical writes."""
+    """Pending choice labels and presentation-backed saved views. No model calls."""
 
     def __init__(
         self,
-        canonical: CanonicalIntentRepository,
+        presentation: IntentPresentationService,
         conversations: ConversationRepository,
         memory: MemoryFactory,
     ) -> None:
-        self.canonical = canonical
+        self.presentation = presentation
         self.conversations = conversations
         self.memory = memory
 
@@ -99,68 +100,23 @@ class FormationProjection:
         )
 
     async def saved(self, record: TrackingRecord, ref: str, version: int) -> TrackingView:
-        state = "saved"
-        principal = record.start.principal
-        conversation = str(record.start.input["conversation_id"])
-        canonical = await self.canonical.get_version(principal, conversation, version)
-        if canonical is None or canonical.canonical_ref != ref:
-            raise ProductError("UNAVAILABLE")
-        payload = canonical.semantic_payload
-        # Preserve the complete original conversation expression, including
-        # clarification evidence. A short goal alone can omit constraints.
-        expressions: list[str] = []
-        for evidence_ref in canonical.provenance_refs:
-            evidence = await self.conversations.get(principal, evidence_ref)
-            if evidence is not None and evidence.conversation_id == conversation:
-                if evidence.original_expression not in expressions:
-                    expressions.append(evidence.original_expression)
-        title = "; ".join(subject.text for subject in payload.subjects) or (
-            payload.goal.text if payload.goal else "What you'd like to follow"
+        representation = await self.presentation.read(
+            record.start.principal,
+            str(record.start.input["conversation_id"]),
+            ref,
+            version,
         )
-        description = "\n\n".join(expressions) or title
-        if canonical.version > 1:
-            # Display current accepted meaning, rather than contradictory
-            # historical user instructions which were superseded by edits.
-            parts = [payload.goal.text if payload.goal else title]
-            if payload.subjects:
-                parts.append("About: " + "; ".join(s.text for s in payload.subjects))
-            strength = {
-                "REQUIRED": "Required",
-                "PREFERRED": "Preferred",
-                "ALLOWED": "Allowed",
-                "EXCLUSIVE": "Only",
-            }
-            for label, requirements in (
-                ("", payload.requirements),
-                ("Sources: ", payload.source_requirements),
-            ):
-                for requirement in requirements:
-                    prefix = strength[requirement.strength]
-                    polarity = "exclude " if requirement.polarity == "EXCLUDE" else ""
-                    condition = (
-                        " (when: " + requirement.condition.text + ")"
-                        if requirement.condition
-                        else ""
-                    )
-                    parts.append(
-                        label + prefix + ": " + polarity + requirement.meaning.text + condition
-                    )
-            for label, value in (
-                ("Where", payload.geography),
-                ("When", payload.temporal_scope),
-                ("How often", payload.cadence),
-                ("Delivery", payload.delivery),
-            ):
-                if value:
-                    parts.append(label + ": " + value.text)
-            if payload.lifecycle_basis:
-                parts.append(payload.lifecycle_basis.text)
-            parts.extend("Still unspecified: " + item.target for item in payload.unresolved_items)
-            description = "\n\n".join(dict.fromkeys(parts))
+        if not await self.presentation.ready(record.start.principal, ref, version):
+            return TrackingView(id=record.id, state="working")
         return TrackingView(
             id=record.id,
-            state=state,
-            title=title,
-            description=description,
-            frequency_label=payload.cadence.text if payload.cadence else None,
+            state="saved",
+            title=representation.title,
+            description=representation.summary,
+            details=representation.details,
+            unresolved_information=representation.unresolved_information,
+            frequency_label=next(
+                (detail.value for detail in representation.details if detail.key == "cadence"),
+                None,
+            ),
         )

@@ -39,7 +39,7 @@ beforeEach(() => {
     if (path === '/api/v1/tracking') {
       status = failCreate ? 503 : 202
       value = { id: identity, state: 'working' }
-      if (init.method === 'GET') { status = 200; value = { items: listed && !removed ? [{ id: identity, state: 'saved', title: 'Local theatre', frequency_label: 'Weekly' }] : [] } }
+      if (init.method === 'GET') { status = 200; value = { items: listed && !removed ? [{ id: identity, state: 'saved', title: 'Local theatre', summary: 'Follow Marathi theatre.', frequency_label: 'Weekly' }] : [] } }
     }
     if (path === `/api/v1/tracking/${identity}`) { value = responseState; if (failPollAuth) status = 401 }
     if (path.endsWith('/responses')) {
@@ -78,6 +78,26 @@ async function submit() {
 }
 
 describe('local product journey', () => {
+  it('renders presentation details and uncertainties without synthesizing saved copy', async () => {
+    listed = true
+    responseState = {
+      id: identity, state: 'saved', title: 'Local theatre', description: 'Follow Marathi theatre.',
+      frequency_label: 'Weekly', details: [
+        { key: 'cadence', label: 'How often', value: 'Weekly' },
+        { key: 'sources', label: 'Preferred sources', value: 'Official venues' },
+      ], unresolved_information: ['Budget has not been specified.'],
+    }
+    render(<App />); const user = await login()
+    const link = await screen.findByRole('link', { name: /Local theatre/ })
+    expect(link).toHaveTextContent('Follow Marathi theatre.')
+    await user.click(link)
+    await screen.findByRole('heading', { name: 'Saved.' })
+    expect(screen.getByText('Preferred sources')).toBeVisible()
+    expect(screen.getByText('Official venues')).toBeVisible()
+    expect(screen.getAllByText('Weekly')).toHaveLength(1)
+    expect(screen.getByText('Budget has not been specified.')).toBeVisible()
+    expect(screen.queryByText(/CanonicalIntent|provenance|workflow/)).not.toBeInTheDocument()
+  })
   it('shows a refreshable friendly edit conflict', async () => {
     render(<App />); const user = await submit()
     await user.click(await screen.findByRole('button', { name: 'Pune' }))

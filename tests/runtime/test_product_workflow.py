@@ -63,6 +63,7 @@ def test_product_http_real_workflow_canonical_and_resume(worker, message):  # no
             async def wait_for_state(states):
                 async with asyncio.timeout(45):
                     while True:
+                        await product.service.reconcile_presentations()
                         response = await client.get(path, headers=headers)
                         assert response.status_code == 200, response.json()
                         view = response.json()
@@ -95,6 +96,20 @@ def test_product_http_real_workflow_canonical_and_resume(worker, message):  # no
             assert view["title"] and view["description"]
             assert "canonical_ref" not in view and "agent_run_id" not in view
             assert "monitoring" not in str(view).lower()
+
+            async def presentation_calls():
+                async with app.database.transaction() as connection:
+                    cursor = await connection.execute(
+                        "SELECT count(*) AS calls FROM pii.test_provider_calls "
+                        "WHERE operation_ref LIKE 'presentation:%%'"
+                    )
+                    return (await cursor.fetchone())["calls"]
+
+            paid_before_reads = await presentation_calls()
+            for _ in range(3):
+                assert (await client.get(path, headers=headers)).json() == view
+                assert (await client.get("/api/v1/tracking", headers=headers)).status_code == 200
+            assert await presentation_calls() == paid_before_reads
             listed = await client.get("/api/v1/tracking", headers=headers)
             assert identity in {item["id"] for item in listed.json()["items"]}
             etag = (await client.get(path, headers=headers)).headers["etag"]

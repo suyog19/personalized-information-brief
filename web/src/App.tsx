@@ -234,6 +234,7 @@ export function App() {
             <div className="following-list">{items.map(item => <a key={item.id} href={`/following/${item.id}`} onClick={event => {
               event.preventDefault(); generation.current++; setTracking(null); setError(''); navigate(item.id)
             }}><span><strong>{item.title || (item.state === 'needs_input' ? 'Needs your input' : item.state === 'working' ? 'Working on it…' : 'Couldn’t save this')}</strong>
+              {item.summary && <small>{item.summary}</small>}
               {item.frequency_label && <small>{item.frequency_label}</small>}</span><span aria-hidden="true">›</span></a>)}</div>}
         </section>
       </section>}
@@ -247,7 +248,13 @@ export function App() {
       {session && !missing && tracking?.state === 'saved' && !editing && !removing && <section>
         <p className="eyebrow">Captured for you</p><h1 tabIndex={-1}>Saved.</h1><p>I’ve captured what you’d like to follow.</p>
         <div className="saved"><h2>{tracking.title}</h2><p>{tracking.description}</p></div>
-        {tracking.frequency_label && <p><strong>How often</strong><br />{tracking.frequency_label}</p>}
+        {!!tracking.details?.length && <dl className="saved-details">{tracking.details.map(detail =>
+          <div key={detail.key}><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}</dl>}
+        {tracking.frequency_label && !tracking.details?.some(detail => detail.key === 'cadence') &&
+          <p><strong>How often</strong><br />{tracking.frequency_label}</p>}
+        {!!tracking.unresolved_information?.length && <section aria-labelledby="unspecified-heading">
+          <h2 id="unspecified-heading">Still unspecified</h2><ul>{tracking.unresolved_information.map((item, index) =>
+            <li key={index}>{item}</li>)}</ul></section>}
         <div className="saved-actions"><button disabled={busy} onClick={() => { setEditing(true); setChange(''); setError('') }}>Edit</button>
         <button className="quiet" onClick={another}>Follow something else</button></div>
       </section>}

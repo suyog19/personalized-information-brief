@@ -10,15 +10,21 @@ from typing import Any, Protocol
 
 from pydantic import ValidationError
 
+from pib.adapters.model.presentation import (
+    ModelIntentPresentationFidelity,
+    ModelIntentPresentationRenderer,
+)
 from pib.adapters.openai.scoped_model import ScopedOpenAIModel
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.evidence import PostgresConversationRepository
 from pib.adapters.postgres.memory import PostgresMemory
+from pib.adapters.postgres.presentations import PostgresIntentPresentationRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.api.product_api import ProductAPI
 from pib.application.orchestration.projection import FormationProjection
 from pib.application.orchestration.service import ApplicationOrchestrator
+from pib.application.presentation.service import IntentPresentationService
 from pib.application.services.tracking import TrackingService
 from pib.bootstrap.durable_runtime import DurableApplication, production_application
 from pib.core.errors import ErrorCategory, PortError
@@ -42,15 +48,38 @@ class Authentication(Protocol):
 
 
 def product_api(application: DurableApplication, authentication: Authentication) -> ProductAPI:
+    canonical = PostgresCanonicalIntentRepository(application.database)
+    configuration = application.repository.deployed_versions
+    # Presentation invalidation follows presentation-relevant model identity only.
+    # Runtime configuration changes must not regenerate otherwise identical copy.
+    configuration_version = configuration.model_provider + ":" + configuration.model
+    presentation = IntentPresentationService(
+        canonical,
+        PostgresIntentPresentationRepository(application.database),
+        ModelIntentPresentationRenderer(
+            application.model,
+            configuration_version=configuration_version,
+            input_token_price_usd=application.input_token_price_usd,
+            output_token_price_usd=application.output_token_price_usd,
+        ),
+        ModelIntentPresentationFidelity(
+            application.model,
+            configuration_version=configuration_version,
+            input_token_price_usd=application.input_token_price_usd,
+            output_token_price_usd=application.output_token_price_usd,
+        ),
+        application.telemetry,
+    )
     return ProductAPI(
         TrackingService(
             PostgresTrackingRepository(application.database),
             ApplicationOrchestrator(application.runtime, application.repository.deployed_versions),
             FormationProjection(
-                PostgresCanonicalIntentRepository(application.database),
+                presentation,
                 PostgresConversationRepository(application.database),
                 lambda conversation: PostgresMemory(application.database, conversation),
             ),
+            presentation,
         ),
         authentication,
     )
@@ -83,17 +112,33 @@ class RuntimeAPI:
                     pass  # durable product tombstones retain incomplete cancellation
             await asyncio.sleep(1)
 
+    async def reconcile_presentations(self) -> None:
+        # Paid presentation work must not delay Runtime/removal reconciliation.
+        while True:
+            if self.product is not None:
+                try:
+                    await self.product.service.reconcile_presentations()
+                except PortError:
+                    pass
+            await asyncio.sleep(1)
+
     async def __call__(self, scope: Message, receive: Receive, send: Send) -> None:
         if scope["type"] == "lifespan":
             task: asyncio.Task[None] | None = None
+            presentations: asyncio.Task[None] | None = None
             while True:
                 message = await receive()
                 if message["type"] == "lifespan.startup":
                     self.application.runtime.start_worker()
                     self.worker_initialized = True
                     task = asyncio.create_task(self.reconcile())
+                    presentations = asyncio.create_task(self.reconcile_presentations())
                     await send({"type": "lifespan.startup.complete"})
                 elif message["type"] == "lifespan.shutdown":
+                    if presentations is not None:
+                        presentations.cancel()
+                        with contextlib.suppress(asyncio.CancelledError):
+                            await presentations
                     if task is not None:
                         task.cancel()
                         with contextlib.suppress(asyncio.CancelledError):
