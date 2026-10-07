@@ -12,4 +12,7 @@ dist/
 !.env.example
 .aws/
 aws-credentials*.json
+bearer-session*
+sso/cache/
+local-dev-private/
 evals/intent-formation/results/

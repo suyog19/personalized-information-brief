@@ -22,6 +22,7 @@ Additional historical contracts, implementation code, and evaluation assets shou
 
 - [Local DEV AWS access with temporary credentials](docs/development/aws-dev-access.md)
 - [Local Docker DEV environment](docs/architecture/local-docker-dev-environment-v0.1.md)
+- [Windows Docker DEV commands and troubleshooting](docs/development/local-docker-dev.md)
 
 - [Core invariants](docs/architecture/core-invariants.md)
 - [PII Agent Runtime capability contract](docs/architecture/pii-agent-runtime-capability-contract-v0.1.md)

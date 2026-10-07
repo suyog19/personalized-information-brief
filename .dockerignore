@@ -1,0 +1,15 @@
+# Allowlist: secrets, local caches, tests and evaluation evidence cannot enter builds.
+**
+!Dockerfile
+!pyproject.toml
+!requirements-runtime.lock
+!src/
+!src/**
+src/**/__pycache__/
+src/**/*.pyc
+src/pib/evaluation/
+!migrations/
+!migrations/*.sql
+!infra/
+!infra/dapr/
+!infra/dapr/Dockerfile

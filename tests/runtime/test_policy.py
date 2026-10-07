@@ -100,3 +100,36 @@ def test_authenticated_http_rejects_principal_injection_and_untrusted_session():
             assert missing.status_code == 403
 
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("worker_ready", [False, True])
+def test_health_exposes_only_dependency_status_and_keeps_runs_authenticated(
+    monkeypatch, worker_ready
+):
+    async def infrastructure_health(database):
+        return {"postgres": True, "migrations": True, "dapr_sidecar": True}
+
+    class Worker:
+        def wait_for_worker_ready(self, *, timeout):
+            return worker_ready
+
+    monkeypatch.setattr("pib.bootstrap.local_dev.infrastructure_health", infrastructure_health)
+
+    async def exercise():
+        app = SimpleNamespace(database=None, runtime=SimpleNamespace(worker=Worker()))
+        api = RuntimeAPI(app, Authentication())
+        api.worker_initialized = True
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=api), base_url="http://test"
+        ) as client:
+            health = await client.get("/healthz")
+            assert health.status_code == (200 if worker_ready else 503)
+            assert health.json() == {
+                "postgres": True,
+                "migrations": True,
+                "dapr_sidecar": True,
+                "workflow_worker": worker_ready,
+            }
+            assert (await client.get("/v0.1/runs/private-run")).status_code == 403
+
+    asyncio.run(exercise())

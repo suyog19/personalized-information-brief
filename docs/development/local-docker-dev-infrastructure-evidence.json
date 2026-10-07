@@ -1,0 +1,17 @@
+{
+  "recorded_at": "2026-10-07T06:37:41.8758124+00:00",
+  "checks": {
+    "restart_pii-runtime": "PASS",
+    "restart_pii-runtime-dapr": "PASS",
+    "restart_dapr-scheduler": "PASS",
+    "restart_dapr-placement": "PASS",
+    "normal_down_up_persistence": "PASS",
+    "credential_isolation": "PASS",
+    "migrations": [
+      1,
+      2,
+      3
+    ],
+    "infrastructure_health": "PASS"
+  }
+}

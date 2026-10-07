@@ -1,0 +1,45 @@
+# Isolated real PostgreSQL/Dapr boundary tests; no model/API credentials supplied.
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$sidecar = 'pii-local-dev-test-sidecar'
+if (& docker ps -aq --filter "name=^/$sidecar$") { throw 'Test sidecar already exists; inspect it before retrying.' }
+$password = & docker run --rm --mount 'type=volume,source=pii-local-dev-config,target=/config,readonly' busybox:1.37.0-musl cat /config/postgres-password
+if ($LASTEXITCODE -ne 0 -or $password -notmatch '^[0-9a-f]{64}$') { throw 'Cannot read local database configuration.' }
+$databaseExists = & docker exec pii-local-dev-postgres-1 psql -U pii_migrator -d pii_dev -tAc "SELECT count(*) FROM pg_database WHERE datname='pii_local_tests'"
+if ($LASTEXITCODE -ne 0) { throw 'Cannot check disposable test database.' }
+if ($databaseExists.Trim() -eq '0') {
+    & docker exec pii-local-dev-postgres-1 createdb -U pii_migrator -O pii_migrator pii_local_tests
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot create isolated test database.' }
+}
+$previousDsn = $env:PIB_TEST_POSTGRES_DSN
+$previousDaprDsn = $env:PIB_DAPR_POSTGRES_DSN
+try {
+    $env:PIB_TEST_POSTGRES_DSN = "postgresql://pii_migrator:$password@postgres:5432/pii_local_tests"
+    $env:PIB_DAPR_POSTGRES_DSN = "host=postgres port=5432 user=pii_migrator password=$password dbname=pii_local_tests sslmode=disable"
+    & docker run --rm -d --name $sidecar --label 'com.docker.compose.project=pii-local-dev' `
+        --network pii-local-dev --env 'NAMESPACE=pii-local-tests' --env PIB_DAPR_POSTGRES_DSN `
+        --mount "type=bind,source=$root/infra/dapr/components,target=/components,readonly" `
+        pii-dapr-sidecar:local-dev ./daprd --app-id pii-runtime --dapr-http-port 3500 `
+        --dapr-grpc-port 50001 --resources-path /components --placement-host-address dapr-placement:50006 `
+        --scheduler-host-address dapr-scheduler:50007 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Test sidecar did not start.' }
+    $ready = $false
+    for ($attempt = 0; $attempt -lt 60; $attempt++) {
+        & docker exec $sidecar /busybox wget -q -O /dev/null http://127.0.0.1:3500/v1.0/healthz/outbound 2>$null
+        if ($LASTEXITCODE -eq 0) { $ready = $true; break }
+        Start-Sleep -Seconds 1
+    }
+    if (-not $ready) { throw 'Test sidecar did not become ready.' }
+    & docker run --rm --user 0 --network "container:$sidecar" --env PIB_TEST_POSTGRES_DSN `
+        --env 'PIB_TEST_DAPR=1' --env 'AWS_EC2_METADATA_DISABLED=true' `
+        --mount "type=bind,source=$root/tests,target=/app/tests,readonly" `
+        --mount "type=bind,source=$root/scripts,target=/app/scripts,readonly" `
+        --entrypoint /bin/sh pii-runtime:local-dev -c `
+        'python -m pip install --quiet pytest==9.0.2 && python -m pytest tests/integration tests/runtime/test_dapr_runtime.py::test_dapr_one_shot_reaches_postgres_canonical tests/runtime/test_dapr_runtime.py::test_authenticated_http_to_real_workflow_canonical_completion -q'
+    if ($LASTEXITCODE -ne 0) { throw 'Real PostgreSQL/Dapr integration tests failed.' }
+} finally {
+    $env:PIB_TEST_POSTGRES_DSN = $previousDsn
+    $env:PIB_DAPR_POSTGRES_DSN = $previousDaprDsn
+    $password = $null
+    & docker stop $sidecar 2>$null | Out-Null
+}

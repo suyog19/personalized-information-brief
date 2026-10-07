@@ -1,0 +1,108 @@
+name: pii-local-dev
+services:
+  postgres:
+    image: postgres:17.6-alpine@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94
+    environment:
+      POSTGRES_DB: pii_dev
+      POSTGRES_USER: pii_migrator
+      POSTGRES_PASSWORD: ${PIB_LOCAL_POSTGRES_PASSWORD:?Use scripts/local-dev.ps1}
+      PIB_APP_PASSWORD: ${PIB_LOCAL_POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/01-pii.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U pii_migrator -d pii_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    image: pii-runtime:local-dev
+    pull_policy: never
+    command: [migrate]
+    environment:
+      PIB_POSTGRES_DSN: postgresql://pii_migrator:${PIB_LOCAL_POSTGRES_PASSWORD}@postgres:5432/pii_dev
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  dapr-placement:
+    image: pii-dapr-placement:local-dev
+    build: {context: ., dockerfile: infra/dapr/Dockerfile, target: placement}
+    command: ["./placement", "--port", "50006", "--healthz-port", "8080"]
+    healthcheck:
+      test: [CMD, /busybox, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/healthz"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  dapr-scheduler:
+    image: pii-dapr-scheduler:local-dev
+    build: {context: ., dockerfile: infra/dapr/Dockerfile, target: scheduler}
+    command: ["./scheduler", "--port", "50007", "--healthz-port", "8080", "--etcd-data-dir", "/data", "--override-broadcast-host-port", "dapr-scheduler:50007"]
+    user: "0:0"
+    volumes: [scheduler-data:/data]
+    healthcheck:
+      test: [CMD, /busybox, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/healthz"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  pii-runtime-dapr:
+    image: pii-dapr-sidecar:local-dev
+    build: {context: ., dockerfile: infra/dapr/Dockerfile, target: sidecar}
+    command: ["./daprd", "--app-id", "pii-runtime", "--dapr-http-port", "3500", "--dapr-grpc-port", "50001", "--resources-path", "/components", "--placement-host-address", "dapr-placement:50006", "--scheduler-host-address", "dapr-scheduler:50007"]
+    environment:
+      PIB_DAPR_POSTGRES_DSN: host=postgres port=5432 user=pii_dapr password=${PIB_LOCAL_POSTGRES_PASSWORD} dbname=pii_dev sslmode=disable
+    volumes: ["./infra/dapr/components:/components:ro"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      dapr-placement: {condition: service_healthy}
+      dapr-scheduler: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, /busybox, wget, -q, -O, /dev/null, "http://127.0.0.1:3500/v1.0/healthz/outbound"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  pii-runtime:
+    image: pii-runtime:local-dev
+    build: .
+    ports: ["127.0.0.1:${PIB_HTTP_PORT:-8123}:8000"]
+    environment:
+      PIB_POSTGRES_DSN: postgresql://pii_app:${PIB_LOCAL_POSTGRES_PASSWORD}@postgres:5432/pii_dev
+      PIB_DAPR_HOST: pii-runtime-dapr
+      PIB_DAPR_PORT: "50001"
+      PIB_DAPR_HTTP_URL: http://pii-runtime-dapr:3500
+      PIB_MODEL: ${PIB_MODEL:-gpt-6-sol}
+      PIB_INPUT_TOKEN_PRICE_USD: ${PIB_INPUT_TOKEN_PRICE_USD:-0.000002}
+      PIB_OUTPUT_TOKEN_PRICE_USD: ${PIB_OUTPUT_TOKEN_PRICE_USD:-0.000010}
+      PIB_IAM_BASE_URL: https://api-dev.suyogjoshi.com
+      AWS_REGION: ap-south-1
+      AWS_DEFAULT_REGION: ap-south-1
+      AWS_EC2_METADATA_DISABLED: "true"
+      # List entries inherit process values; config --no-env-resolution keeps them absent.
+      OPENAI_API_KEY:
+      AWS_ACCESS_KEY_ID:
+      AWS_SECRET_ACCESS_KEY:
+      AWS_SESSION_TOKEN:
+      PIB_AWS_CREDENTIAL_EXPIRATION:
+    depends_on:
+      pii-runtime-dapr: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -m, pib.bootstrap.local_dev, health]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+networks:
+  default: {name: pii-local-dev}
+volumes:
+  postgres-data: {name: pii-local-dev-postgres-data}
+  scheduler-data: {name: pii-local-dev-scheduler-data}
+  local-config: {name: pii-local-dev-config}

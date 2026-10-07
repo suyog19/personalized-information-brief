@@ -43,6 +43,7 @@ class RuntimeAPI:
         self.application = application
         self.authentication = authentication
         self.ceilings = ceilings or ResourceLimits()
+        self.worker_initialized = False
 
     async def reconcile(self) -> None:
         while True:
@@ -59,6 +60,7 @@ class RuntimeAPI:
                 message = await receive()
                 if message["type"] == "lifespan.startup":
                     self.application.runtime.start_worker()
+                    self.worker_initialized = True
                     task = asyncio.create_task(self.reconcile())
                     await send({"type": "lifespan.startup.complete"})
                 elif message["type"] == "lifespan.shutdown":
@@ -67,14 +69,34 @@ class RuntimeAPI:
                         with contextlib.suppress(asyncio.CancelledError):
                             await task
                     await asyncio.to_thread(self.application.runtime.stop_worker)
+                    self.worker_initialized = False
                     await send({"type": "lifespan.shutdown.complete"})
                     return
         elif scope["type"] == "http":
             await self.http(scope, receive, send)
 
     async def http(self, scope: Message, receive: Receive, send: Send) -> None:
-        code, result = 200, {}
+        code = 200
+        result: dict[str, Any] = {}
         try:
+            if scope["method"] == "GET" and scope["path"] == "/healthz":
+                from pib.bootstrap.local_dev import infrastructure_health
+
+                result = await infrastructure_health(self.application.database)
+                result["workflow_worker"] = self.worker_initialized and await asyncio.to_thread(
+                    self.application.runtime.worker.wait_for_worker_ready, timeout=0.1
+                )
+                if not all(result.values()):
+                    code = 503
+                await send(
+                    {
+                        "type": "http.response.start",
+                        "status": code,
+                        "headers": [(b"content-type", b"application/json")],
+                    }
+                )
+                await send({"type": "http.response.body", "body": json.dumps(result).encode()})
+                return
             headers = dict(scope.get("headers", []))
             authorization = headers.get(b"authorization", b"").decode("ascii")
             if not authorization.startswith("Bearer ") or len(authorization) > 8192:
@@ -171,6 +193,8 @@ def main() -> None:
         aws_region=region,
         input_token_price_usd=float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"]),
         output_token_price_usd=float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"]),
+        dapr_host=os.environ.get("PIB_DAPR_HOST", "127.0.0.1"),
+        dapr_port=os.environ.get("PIB_DAPR_PORT", "50001"),
     )
     if args.migrate:
         with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:

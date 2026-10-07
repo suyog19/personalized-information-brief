@@ -109,6 +109,8 @@ def production_application(
     aws_region: str,
     input_token_price_usd: float,
     output_token_price_usd: float,
+    dapr_host: str = "127.0.0.1",
+    dapr_port: str = "50001",
 ) -> DurableApplication:
     if input_token_price_usd <= 0 or output_token_price_usd <= 0:
         raise ValueError("production model pricing must be explicitly configured")
@@ -129,4 +131,6 @@ def production_application(
         versions=versions,
         input_token_price_usd=input_token_price_usd,
         output_token_price_usd=output_token_price_usd,
+        dapr_host=dapr_host,
+        dapr_port=dapr_port,
     )
