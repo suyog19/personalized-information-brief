@@ -32,3 +32,7 @@ def test_production_dependency_boundaries():
                 )
             if area == "runtime":
                 assert not module.startswith("pib.agents"), (path, module)
+            if area in {"runtime", "agents", "core"}:
+                assert not module.startswith(("pib.api", "pib.application")), (path, module)
+            if area == "api":
+                assert not module.startswith(("pib.adapters", "pib.agents")), (path, module)

@@ -1,0 +1,126 @@
+import asyncio
+import json
+import re
+from collections.abc import Awaitable, Callable
+from typing import Any, Protocol, TypeVar
+
+from pydantic import ValidationError
+
+from pib.application.models import AnswerTracking, CreateTracking, ProductError
+from pib.application.services.tracking import TrackingService
+from pib.core.errors import ErrorCategory, PortError
+from pib.core.types import Contract
+from pib.identity.models import Principal
+
+Message = dict[str, Any]
+Receive = Callable[[], Awaitable[Message]]
+Send = Callable[[Message], Awaitable[None]]
+Command = TypeVar("Command", bound=Contract)
+
+
+def parse(command: type[Command], value: dict[str, Any]) -> Command:
+    try:
+        return command.model_validate(value)
+    except ValidationError:
+        raise ProductError("INVALID_REQUEST") from None
+
+
+class Authentication(Protocol):
+    async def authenticate(self, bearer_token: str) -> Principal: ...
+
+
+ERRORS = {
+    "NOT_AUTHENTICATED": (401, "Please sign in to continue."),
+    "NOT_FOUND": (404, "We couldn't find that item."),
+    "CONFLICT": (409, "This question has changed. Please refresh and try again."),
+    "INVALID_REQUEST": (400, "Please check your answer and try again."),
+    "UNAVAILABLE": (503, "Something went wrong. Please try again."),
+}
+
+
+class ProductAPI:
+    def __init__(self, service: TrackingService, authentication: Authentication) -> None:
+        self.service = service
+        self.authentication = authentication
+
+    async def body(self, receive: Receive) -> dict[str, Any]:
+        body = bytearray()
+        try:
+            async with asyncio.timeout(10):
+                while True:
+                    message = await receive()
+                    if message["type"] != "http.request":
+                        raise ProductError("INVALID_REQUEST")
+                    body.extend(message.get("body", b""))
+                    if len(body) > 32768:
+                        raise ProductError("INVALID_REQUEST")
+                    if not message.get("more_body"):
+                        break
+            value = json.loads(body)
+        except (ValueError, UnicodeError, TimeoutError):
+            raise ProductError("INVALID_REQUEST") from None
+        if not isinstance(value, dict):
+            raise ProductError("INVALID_REQUEST")
+        return value
+
+    async def __call__(self, scope: Message, receive: Receive, send: Send) -> None:
+        status = 200
+        try:
+            headers = dict(scope.get("headers", []))
+            try:
+                authorization = headers.get(b"authorization", b"").decode("ascii")
+            except UnicodeError:
+                raise ProductError("NOT_AUTHENTICATED") from None
+            if not authorization.startswith("Bearer ") or not 7 < len(authorization) <= 8192:
+                raise ProductError("NOT_AUTHENTICATED")
+            try:
+                principal = await self.authentication.authenticate(authorization[7:])
+            except PortError:
+                raise ProductError("NOT_AUTHENTICATED") from None
+            method, path = scope["method"], scope["path"]
+            match = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})(/responses)?", path)
+            if method == "POST":
+                content_type = headers.get(b"content-type", b"").split(b";", 1)[0]
+                if content_type != b"application/json":
+                    raise ProductError("INVALID_REQUEST")
+            if method == "POST" and path == "/api/v1/tracking":
+                view = await self.service.create(
+                    principal, parse(CreateTracking, await self.body(receive))
+                )
+                status = 202
+            elif match and method == "GET" and not match[2]:
+                view = await self.service.current(principal, match[1])
+            elif match and method == "POST" and match[2]:
+                view = await self.service.respond(
+                    principal, match[1], parse(AnswerTracking, await self.body(receive))
+                )
+                status = 202
+            else:
+                raise ProductError("NOT_FOUND")
+            result = view.model_dump(mode="json", exclude_none=True)
+        except ProductError as error:
+            code = error.code if error.code in ERRORS else "UNAVAILABLE"
+            status, message = ERRORS[code]
+            result = {"error": {"code": code, "message": message}}
+        except PortError as error:
+            code = {
+                ErrorCategory.CONCURRENCY_CONFLICT: "CONFLICT",
+                ErrorCategory.AUTHORIZATION_DENIED: "NOT_FOUND",
+            }.get(error.error.category, "UNAVAILABLE")
+            status, message = ERRORS[code]
+            result = {"error": {"code": code, "message": message}}
+        except Exception:
+            # Transport error boundary must never return infrastructure details.
+            status, message = ERRORS["UNAVAILABLE"]
+            result = {"error": {"code": "UNAVAILABLE", "message": message}}
+        await send(
+            {
+                "type": "http.response.start",
+                "status": status,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"cache-control", b"private, no-store"),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": json.dumps(result).encode("utf-8")})
