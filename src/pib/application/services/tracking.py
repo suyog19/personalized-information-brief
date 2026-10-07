@@ -11,6 +11,7 @@ from pib.application.models import (
 )
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.ports import FormationProjectionPort, TrackingRepository
+from pib.application.presentation.service import IntentPresentationService
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import Principal
 from pib.runtime.models import HumanInputResponse, ResumeRequest
@@ -23,10 +24,13 @@ class TrackingService:
         repository: TrackingRepository,
         orchestrator: ApplicationOrchestrator,
         projection: FormationProjectionPort,
+        presentation: IntentPresentationService,
     ) -> None:
         self.repository = repository
         self.orchestrator = orchestrator
         self.projection = projection
+        self.presentation = presentation
+        self.presentation_cursor: str | None = None
 
     async def owned(self, principal: Principal, identity: str) -> TrackingRecord:
         record = await self.repository.get(principal, identity)
@@ -52,9 +56,13 @@ class TrackingService:
     async def current(self, principal: Principal, identity: str) -> TrackingView:
         record = await self.owned(principal, identity)
         if record.state == "saved" and record.canonical_ref and record.canonical_version:
-            return await self.projection.saved(
+            view = await self.projection.saved(
                 record, record.canonical_ref, record.canonical_version
             )
+            latest = await self.owned(principal, identity)
+            if latest.edit_token != record.edit_token:
+                raise ProductError("CONFLICT")
+            return view
         if not record.admitted:
             await self.orchestrator.start(record)
             await self.repository.admitted(principal, identity, record.start.agent_run_id)
@@ -66,13 +74,13 @@ class TrackingService:
             raise ProductError("CONFLICT")
         view = await self.projection.view(record, snapshot)
         ref, version = None, None
-        if view.state == "saved" and snapshot.result_ref:
+        if snapshot.status == "COMPLETED" and snapshot.result_ref:
             ref, raw_version = snapshot.result_ref.rsplit("@", 1)
             version = int(raw_version)
         await self.repository.project(
             principal,
             identity,
-            view,
+            TrackingView(id=identity, state="saved") if ref else view,
             ref,
             version,
             snapshot.revision,
@@ -95,6 +103,8 @@ class TrackingService:
                         title=view.title,
                         summary=view.description,
                         frequency_label=view.frequency_label,
+                        details=view.details,
+                        unresolved_information=view.unresolved_information,
                     )
                 )
             except ProductError as error:
@@ -140,6 +150,30 @@ class TrackingService:
                 await self.repository.complete_removal(record)
             except (PortError, ProductError):
                 # Keep the command for a later pass, without blocking other owners.
+                continue
+
+    async def reconcile_presentations(self) -> None:
+        """Reconcile canonical completion and lazily backfill, outside GET/list.
+
+        A paginated sweep avoids starvation by already-presented historical rows.
+        Canonical and product acceptance are durable before paid presentation work.
+        """
+        records = await self.repository.presentation_records(self.presentation_cursor)
+        self.presentation_cursor = records[-1].id if records else None
+        for record in records:
+            principal = record.start.principal
+            try:
+                await self.current(principal, record.id)
+                latest = await self.owned(principal, record.id)
+                if latest.state == "saved" and latest.canonical_ref and latest.canonical_version:
+                    await self.presentation.ensure(
+                        principal,
+                        str(latest.start.input["conversation_id"]),
+                        latest.canonical_ref,
+                        latest.canonical_version,
+                    )
+            except (PortError, ProductError, ValueError):
+                # Acceptance survives presentation outages/removal/edit races.
                 continue
 
     async def respond(

@@ -12,6 +12,18 @@ from pib.identity.models import Principal
 
 
 class PostgresTrackingRepository:
+    async def presentation_records(self, after: str | None) -> tuple[TrackingRecord, ...]:
+        # Private monolith reconciliation, never exposed as an unscoped API read.
+        async with self.database.transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT record FROM pii.tracking WHERE removed_at IS NULL "
+                "AND id > %s AND record->>'state' != 'error' ORDER BY id LIMIT 100",
+                (after or "",),
+            )
+            return tuple(
+                TrackingRecord.model_validate(row["record"]) for row in await cursor.fetchall()
+            )
+
     def __init__(self, database: Database) -> None:
         self.database = database
 

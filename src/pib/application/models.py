@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from pydantic import Field, model_validator
 
+from pib.application.presentation.models import PresentationDetail
 from pib.core.types import Contract
 from pib.runtime.models import ResumeRequest, StartRequest
 
@@ -74,6 +75,8 @@ class TrackingView(Contract):
     description: str | None = None
     message: str | None = None
     frequency_label: str | None = None
+    details: tuple[PresentationDetail, ...] = ()
+    unresolved_information: tuple[str, ...] = ()
 
 
 class TrackingRecord(Contract):
@@ -96,6 +99,8 @@ class TrackingSummary(Contract):
     title: str | None = None
     summary: str | None = None
     frequency_label: str | None = None
+    details: tuple[PresentationDetail, ...] = ()
+    unresolved_information: tuple[str, ...] = ()
 
 
 class TrackingList(Contract):

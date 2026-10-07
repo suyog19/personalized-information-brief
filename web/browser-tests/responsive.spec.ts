@@ -22,12 +22,16 @@ for (const width of [360, 390, 430, 768, 1440]) {
       if (path.endsWith('/changes')) { editing = true; answered = false }
       if (route.request().method() === 'DELETE') { removed = true; return route.fulfill({ status: 204 }) }
       if (path === '/api/v1/tracking' && route.request().method() === 'GET') return route.fulfill({ json: {
-        items: answered && !removed ? [{ id, state: 'saved', title: 'Marathi theatre', frequency_label: 'Weekly' }] : [],
+        items: answered && !removed ? [{ id, state: 'saved', title: 'Marathi theatre', summary: 'Follow Marathi theatre.', frequency_label: 'Weekly' }] : [],
       } })
       return route.fulfill({ status: route.request().method() === 'POST' ? 202 : 200,
         headers: { ETag: '"' + 'a'.repeat(32) + '"' },
         json: route.request().method() === 'POST' ? { id, state: 'working' } : answered ? {
           id, state: 'saved', title: 'Marathi theatre', description: editing ? 'Marathi plays in Mumbai' : 'Marathi plays in Pune', frequency_label: 'Weekly',
+          details: [{ key: 'geography', label: 'Where', value: editing ? 'Mumbai' : 'Pune' },
+            { key: 'cadence', label: 'How often', value: 'Weekly' },
+            { key: 'sources', label: 'Preferred sources', value: 'Official venues' }],
+          unresolved_information: ['Budget has not been specified.'],
         } : { id, state: 'needs_input', question: {
           id: 'q_' + '2'.repeat(64), text: 'Which city do you mean?',
           options: [{ id: 'pune', label: 'Pune' }, { id: 'mumbai', label: 'Mumbai' }],
@@ -67,9 +71,13 @@ for (const width of [360, 390, 430, 768, 1440]) {
     await page.getByRole('button', { name: 'Pune', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Saved.', exact: true })).toBeFocused()
     await expect(page.getByText('Marathi plays in Pune')).toBeVisible()
+    await expect(page.getByText('Official venues')).toBeVisible()
+    await expect(page.getByText('Budget has not been specified.')).toBeVisible()
+    await expect(page.getByText('Weekly', { exact: true })).toHaveCount(1)
     await layout()
     await page.screenshot({ path: testInfo.outputPath('saved.png'), fullPage: true })
     await page.getByRole('button', { name: '‹ Back', exact: true }).click()
+    await expect(page.getByText('Follow Marathi theatre.')).toBeVisible()
     await page.getByRole('link', { name: /Marathi theatre/ }).click()
     await page.getByRole('button', { name: 'Edit', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'What would you like to change?' })).toBeFocused()

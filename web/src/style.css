@@ -52,3 +52,7 @@ label.choice { display: flex; gap: 12px; margin: 0; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
 @media (min-width: 720px) { main { margin-top: 80px; } form button { width: auto; min-width: 180px; } }
 @media (max-width: 400px) { .shell { padding: 0 20px; } main { margin-top: 40px; } }
+ .saved-details { margin-block: 1.5rem; }
+ .saved-details > div { margin-block: 1rem; }
+ .saved-details dt { font-weight: 600; }
+ .saved-details dd { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }

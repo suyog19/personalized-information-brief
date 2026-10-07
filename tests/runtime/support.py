@@ -10,7 +10,14 @@ from pydantic import BaseModel
 
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.telemetry import PostgresTelemetry
+from pib.application.presentation.models import (
+    PresentationCandidate,
+    PresentationFidelityReview,
+    PresentationKey,
+)
+from pib.application.presentation.service import fallback
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions
+from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.identity.models import AuthorizationDecision
 from pib.model.models import ModelResponse, ModelUsage
@@ -62,6 +69,22 @@ class TestModel:
                 (request.operation_ref,),
             )
             attempt = (await cursor.fetchone())["attempts"]
+        if output_type in (PresentationCandidate, PresentationFidelityReview):
+            if output_type is PresentationCandidate:
+                artifact = CanonicalIntent.model_validate(value["canonical_intent"])
+                key = PresentationKey.model_validate(value["version_attribution"])
+                output = fallback(artifact, key).model_dump(
+                    mode="json",
+                    include={"title", "summary", "details", "unresolved_information"},
+                )
+            else:
+                output = {"status": "PASS", "findings": []}
+            return ModelResponse(
+                output=output,
+                provider="test",
+                model="test",
+                usage=ModelUsage(input_tokens=10, output_tokens=10, cost_usd=0.0001),
+            )
         latest = value["latest_user_input"]
         expression = latest["original_expression"]
         if expression == "running-removal":

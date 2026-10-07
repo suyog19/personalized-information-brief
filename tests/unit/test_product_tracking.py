@@ -3,7 +3,6 @@
 import asyncio
 import json
 from datetime import UTC, datetime
-from types import SimpleNamespace
 
 import pytest
 
@@ -21,6 +20,8 @@ from pib.memory.models import ContextResult
 from pib.persistence.models import ConversationEvidence
 from pib.runtime.models import HumanInputRequest, RunSnapshot
 from pib.runtime.policy import fail
+from tests.presentation_support import canonical as presentation_canonical
+from tests.presentation_support import service as presentation_service
 
 PRINCIPAL = Principal(user_id="user:one")
 VERSIONS = deployed_versions("test", "test")
@@ -69,6 +70,13 @@ class Repository:
     async def complete_removal(self, record):
         self.records[record.id] = self.records[record.id].model_copy(
             update={"removal_completed": True}
+        )
+
+    async def presentation_records(self, after):
+        return tuple(
+            r
+            for r in sorted(self.records.values(), key=lambda r: r.id)
+            if r.id not in self.removed and r.id > (after or "")
         )
 
     async def pending_removals(self):
@@ -201,10 +209,12 @@ class Domain:
 @pytest.fixture
 def setup():
     repository, runtime, domain = Repository(), Runtime(), Domain()
+    presentation, _, _, _ = presentation_service(reader=domain)
     service = TrackingService(
         repository,
         ApplicationOrchestrator(runtime, VERSIONS),
-        FormationProjection(domain, domain, lambda _: domain),
+        FormationProjection(presentation, domain, lambda _: domain),
+        presentation,
     )
     return service, repository, runtime, domain
 
@@ -357,16 +367,20 @@ def test_saved_projection_requires_exact_canonical_result_and_never_writes(setup
     service, repository, runtime, domain = setup
     created = run(service.create(PRINCIPAL, CreateTracking(message="Follow theatre")))
     record = repository.records[created.id]
-    domain.canonical = SimpleNamespace(
-        canonical_ref="canonical:one",
-        version=1,
-        provenance_refs=(),
-        semantic_payload=SimpleNamespace(
-            cadence=None,
-            goal=SimpleNamespace(text="Track theatre"),
-            subjects=(SimpleNamespace(text="Marathi theatre"),),
-        ),
-    )
+    domain.canonical = presentation_canonical(
+        goal={
+            "text": "Track theatre",
+            "authority": "CURRENT_USER",
+            "evidence_refs": ["evidence:one"],
+        },
+        subjects=[
+            {
+                "text": "Marathi theatre",
+                "authority": "CURRENT_USER",
+                "evidence_refs": ["evidence:one"],
+            }
+        ],
+    ).model_copy(update={"conversation_id": record.start.input["conversation_id"]})
     runtime.snapshots[record.start.agent_run_id] = RunSnapshot(
         agent_run_id=record.start.agent_run_id,
         status="COMPLETED",
@@ -375,6 +389,8 @@ def test_saved_projection_requires_exact_canonical_result_and_never_writes(setup
         usage={},
         result_ref="canonical:one@1",
     )
+    run(service.current(PRINCIPAL, created.id))
+    run(service.reconcile_presentations())
     view = run(service.current(PRINCIPAL, created.id))
     assert view.state == "saved" and view.title == "Marathi theatre"
     assert repository.records[created.id].canonical_ref == "canonical:one"
@@ -397,54 +413,56 @@ def test_revised_details_project_current_constraints_not_superseded_expressions(
             "evidence_refs": ["current:expression"],
         }
 
-    domain.canonical = SimpleNamespace(
-        canonical_ref="canonical:revised",
-        version=2,
-        provenance_refs=("choice:Outdated expression",),
-        semantic_payload=IntentSemanticPayload.model_validate(
-            {
-                "goal": meaning("Track events"),
-                "subjects": [meaning("Theatre")],
-                "requirements": [
-                    {
-                        "meaning": meaning("Sponsored events"),
-                        "strength": "REQUIRED",
-                        "polarity": "EXCLUDE",
-                        "condition": meaning("Outside charity events"),
-                    }
-                ],
-                "source_requirements": [
-                    {
-                        "meaning": meaning("Official venues"),
-                        "strength": "PREFERRED",
-                        "polarity": "INCLUDE",
-                    }
-                ],
-                "geography": meaning("Pune"),
-                "cadence": meaning("Weekly"),
-                "unresolved_items": [
-                    {
-                        "item_ref": "unresolved:budget",
-                        "target": "Budget",
-                        "classification": "SAFE_TO_PRESERVE",
-                        "reason": "Broad scope is supported",
-                        "evidence_refs": ["current:expression"],
-                    }
-                ],
-            }
-        ),
+    domain.canonical = presentation_canonical(2).model_copy(
+        update={
+            "canonical_ref": "canonical:revised",
+            "conversation_id": domain.conversation,
+            "semantic_payload": IntentSemanticPayload.model_validate(
+                {
+                    "goal": meaning("Track events"),
+                    "subjects": [meaning("Theatre")],
+                    "requirements": [
+                        {
+                            "meaning": meaning("Sponsored events"),
+                            "strength": "REQUIRED",
+                            "polarity": "EXCLUDE",
+                            "condition": meaning("Outside charity events"),
+                        }
+                    ],
+                    "source_requirements": [
+                        {
+                            "meaning": meaning("Official venues"),
+                            "strength": "PREFERRED",
+                            "polarity": "INCLUDE",
+                        }
+                    ],
+                    "geography": meaning("Pune"),
+                    "cadence": meaning("Weekly"),
+                    "unresolved_items": [
+                        {
+                            "item_ref": "unresolved:budget",
+                            "target": "Budget",
+                            "classification": "SAFE_TO_PRESERVE",
+                            "reason": "Broad scope is supported",
+                            "evidence_refs": ["current:expression"],
+                        }
+                    ],
+                }
+            ),
+        }
     )
+    run(service.presentation.ensure(PRINCIPAL, domain.conversation, "canonical:revised", 2))
     view = run(service.projection.saved(record, "canonical:revised", 2))
     assert view.title == "Theatre" and view.frequency_label == "Weekly"
     assert "Outdated expression" not in view.description
-    for supported in (
-        "Track events",
-        "Required: exclude Sponsored events (when: Outside charity events)",
-        "Sources: Preferred: Official venues",
-        "Where: Pune",
-        "Still unspecified: Budget",
-    ):
-        assert supported in view.description
+    assert view.description == "Track events"
+    assert {d.label: d.value for d in view.details} == {
+        "Required": "Exclude: Sponsored events (when: Outside charity events)",
+        "Sources: Preferred": "Official venues",
+        "Where": "Pune",
+        "How often": "Weekly",
+    }
+    assert view.unresolved_information == ("Budget",)
 
 
 def test_missing_choice_source_fails_closed_instead_of_exposing_refs(setup):
@@ -457,6 +475,70 @@ def test_missing_choice_source_fails_closed_instead_of_exposing_refs(setup):
     domain.get = missing
     with pytest.raises(ProductError, match="UNAVAILABLE"):
         run(service.current(PRINCIPAL, view.id))
+
+
+def test_historical_item_lazy_backfill_and_http_reads_have_zero_model_calls(setup):
+    service, repository, _, domain = setup
+    created = run(service.create(PRINCIPAL, CreateTracking(message="Private transcript wording")))
+    record = repository.records[created.id]
+    domain.canonical = presentation_canonical().model_copy(
+        update={"conversation_id": record.start.input["conversation_id"]},
+    )
+    repository.records[created.id] = record.model_copy(
+        update={
+            "state": "saved",
+            "canonical_ref": domain.canonical.canonical_ref,
+            "canonical_version": 1,
+        }
+    )
+    model = service.presentation.renderer.model
+    api = ProductAPI(service, Authentication())
+    path = "/api/v1/tracking/" + created.id
+    assert http(api, path=path, method="GET")[1]["state"] == "working"
+    assert not model.calls
+    run(service.reconcile_presentations())
+    assert len(model.calls) == 2
+    for _ in range(3):
+        detail = http(api, path=path, method="GET")[1]
+        listed = http(api, method="GET")[1]
+        assert detail["title"] == "Astronomy"
+        assert detail["description"] == listed["items"][0]["summary"] == "Follow astronomy"
+        assert "Private transcript" not in json.dumps([detail, listed])
+        assert "canonical_ref" not in detail and "provenance_refs" not in detail
+    assert len(model.calls) == 2
+
+
+def test_saved_read_rejects_edit_race_instead_of_returning_stale_presentation(setup):
+    service, repository, _, domain = setup
+    created = run(service.create(PRINCIPAL, CreateTracking(message="Private transcript")))
+    record = repository.records[created.id]
+    domain.canonical = presentation_canonical().model_copy(
+        update={"conversation_id": record.start.input["conversation_id"]},
+    )
+    repository.records[created.id] = record.model_copy(
+        update={
+            "state": "saved",
+            "canonical_ref": "canonical:one",
+            "canonical_version": 1,
+        }
+    )
+    run(
+        service.presentation.ensure(
+            PRINCIPAL, record.start.input["conversation_id"], "canonical:one", 1
+        )
+    )
+    original = service.projection.saved
+
+    async def racing(*args):
+        view = await original(*args)
+        repository.records[created.id] = repository.records[created.id].model_copy(
+            update={"edit_token": "new-token", "state": "working"},
+        )
+        return view
+
+    service.projection.saved = racing
+    with pytest.raises(ProductError, match="CONFLICT"):
+        run(service.current(PRINCIPAL, created.id))
 
 
 @pytest.mark.parametrize(
@@ -572,7 +654,9 @@ def test_remove_lost_cancel_ack_reconciles_durable_tombstone(setup, recovery):
     assert run(repository.get(PRINCIPAL, view.id)) is None
     assert not repository.records[view.id].removal_completed
     # Reconstruct the service, as after a process restart; no request-local state.
-    fresh = TrackingService(repository, service.orchestrator, service.projection)
+    fresh = TrackingService(
+        repository, service.orchestrator, service.projection, service.presentation
+    )
     if recovery == "delete":
         run(fresh.remove(PRINCIPAL, view.id))
     else:

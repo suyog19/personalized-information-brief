@@ -30,6 +30,10 @@ class DurableApplication:
     service: RuntimeService
     repository: PostgresRuntimeRepository
     database: Database
+    model: ModelPort
+    telemetry: TelemetryPort
+    input_token_price_usd: float
+    output_token_price_usd: float
 
 
 def deployed_versions(provider: str, model: str, *, configuration: str = "v0.1") -> VersionEnvelope:
@@ -96,7 +100,14 @@ def compose_durable(
         service=service, deliveries=repository, host=dapr_host, port=dapr_port
     )
     return DurableApplication(
-        runtime=runtime, service=service, repository=repository, database=database
+        runtime=runtime,
+        service=service,
+        repository=repository,
+        database=database,
+        model=model,
+        telemetry=telemetry,
+        input_token_price_usd=input_token_price_usd,
+        output_token_price_usd=output_token_price_usd,
     )
 
 

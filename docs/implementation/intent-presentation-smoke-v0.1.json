@@ -1,0 +1,487 @@
+{
+  "status": "PASS_MANUALLY_REVIEWED",
+  "model": "gpt-6-sol",
+  "scope": "Three-case presentation smoke. New/edit use real formation and PostgreSQL RuntimeService activities. Historical acceptance is a trusted frozen fixture. IAM is test-only; Dapr and browser journeys are verified separately.",
+  "provider_calls": 10,
+  "formation_calls": 4,
+  "presentation_calls": 6,
+  "cost_usd": 0.075746,
+  "presentation_cost_usd": 0.023,
+  "cost_basis": "Measured input/output token usage at repository-configured standard prices ($2/$10 per million tokens); calculated cost, not an invoice. No failed paid attempts.",
+  "preflight_failure": {
+    "cause": "Smoke policy/clarification ceiling mismatch",
+    "provider_calls": 0,
+    "cost_usd": 0
+  },
+  "plan": {
+    "model": "gpt-6-sol",
+    "cases": [
+      {
+        "id": "new",
+        "input": "Follow astronomy research. Keep coverage broad; frequency and duration are unspecified."
+      },
+      {
+        "id": "edit-version-2",
+        "input": "Also include planetary science. Prefer peer-reviewed sources, but allow preprints. Exclude astrology. I want a weekly overview, with no geography restriction."
+      },
+      {
+        "id": "historical",
+        "input": "Persisted theatre/Pune/next-month fixture; no presentation"
+      }
+    ],
+    "expected_calls": {
+      "formation": 4,
+      "presentation": 6,
+      "total": 10
+    },
+    "maximum_calls": {
+      "formation": 12,
+      "presentation": 12,
+      "total": 24
+    },
+    "estimated_expected_cost_usd": "0.10-0.30 at repository-configured token prices",
+    "hard_maximum_cost_usd": 2.0,
+    "input_token_price_usd": 2e-06,
+    "output_token_price_usd": 1e-05,
+    "grader_calls": 0,
+    "automatic_clarification": false,
+    "identity": "isolated test-only authenticated Principal; no bearer persistence",
+    "runtime": "real persisted RuntimeService activities; Dapr covered by deterministic tests"
+  },
+  "cases": [
+    {
+      "case": "new",
+      "canonical_version": 1,
+      "canonical_payload_sha256": "3114cb15c961f3c0e57f54befac2023b192b9a68e0750a21b735732a9af7659e",
+      "canonical_meaning": {
+        "goal": {
+          "text": "Follow astronomy research"
+        },
+        "subjects": [
+          {
+            "text": "Astronomy research"
+          }
+        ],
+        "requirements": [
+          {
+            "meaning": {
+              "text": "Broad coverage of astronomy research"
+            },
+            "strength": "REQUIRED",
+            "polarity": "INCLUDE",
+            "condition": null
+          }
+        ],
+        "source_requirements": [],
+        "geography": null,
+        "temporal_scope": null,
+        "lifecycle": "RECURRING",
+        "lifecycle_basis": {
+          "text": "Ongoing coverage of astronomy research"
+        },
+        "cadence": null,
+        "delivery": null,
+        "unresolved_items": [
+          {
+            "target": "Frequency of coverage",
+            "classification": "SAFE_TO_PRESERVE",
+            "reason": "Frequency is explicitly unspecified; no cadence should be assumed."
+          },
+          {
+            "target": "Monitoring duration or end condition",
+            "classification": "SAFE_TO_PRESERVE",
+            "reason": "Duration is explicitly unspecified; no monitoring end condition should be assumed."
+          }
+        ]
+      },
+      "presentation": {
+        "title": "Follow astronomy research",
+        "summary": "You want to follow astronomy research on an ongoing basis.",
+        "details": [
+          {
+            "key": "coverage",
+            "label": "Coverage",
+            "value": "Broad coverage of astronomy research is required."
+          }
+        ],
+        "unresolved_information": [
+          "How often coverage should be provided is unspecified.",
+          "The duration or end condition is unspecified."
+        ]
+      },
+      "fidelity": {
+        "status": "PASS",
+        "findings": []
+      },
+      "manual_review": {
+        "meaning_preserved": true,
+        "strength_polarity_preserved": true,
+        "scope_preserved": true,
+        "uncertainty_preserved": true,
+        "no_provenance_leakage": true,
+        "no_fabricated_fulfilment": true,
+        "natural_user_copy": true
+      },
+      "repeated_reads": {
+        "detail": 3,
+        "list": 3,
+        "additional_provider_calls": 0
+      },
+      "canonical_unchanged": true
+    },
+    {
+      "case": "edit-version-2",
+      "canonical_version": 2,
+      "canonical_payload_sha256": "2ee8aa56c4a18129ae45d0616f8b3c5841ad99d3cb56e97028c3a76ec31c5a3e",
+      "canonical_meaning": {
+        "goal": {
+          "text": "Follow astronomy and planetary science research"
+        },
+        "subjects": [
+          {
+            "text": "Astronomy research"
+          },
+          {
+            "text": "Planetary science"
+          }
+        ],
+        "requirements": [
+          {
+            "meaning": {
+              "text": "Broad coverage of astronomy research"
+            },
+            "strength": "REQUIRED",
+            "polarity": "INCLUDE",
+            "condition": null
+          },
+          {
+            "meaning": {
+              "text": "Planetary science"
+            },
+            "strength": "REQUIRED",
+            "polarity": "INCLUDE",
+            "condition": null
+          },
+          {
+            "meaning": {
+              "text": "Astrology"
+            },
+            "strength": "REQUIRED",
+            "polarity": "EXCLUDE",
+            "condition": null
+          }
+        ],
+        "source_requirements": [
+          {
+            "meaning": {
+              "text": "Peer-reviewed sources"
+            },
+            "strength": "PREFERRED",
+            "polarity": "INCLUDE",
+            "condition": null
+          },
+          {
+            "meaning": {
+              "text": "Preprints"
+            },
+            "strength": "ALLOWED",
+            "polarity": "INCLUDE",
+            "condition": null
+          }
+        ],
+        "geography": {
+          "text": "No geography restriction"
+        },
+        "temporal_scope": null,
+        "lifecycle": "RECURRING",
+        "lifecycle_basis": {
+          "text": "Ongoing coverage of astronomy and planetary science research"
+        },
+        "cadence": {
+          "text": "Weekly"
+        },
+        "delivery": {
+          "text": "Overview"
+        },
+        "unresolved_items": [
+          {
+            "target": "Monitoring duration or end condition",
+            "classification": "SAFE_TO_PRESERVE",
+            "reason": "Duration was explicitly left unspecified; the weekly cadence does not establish an end condition."
+          }
+        ]
+      },
+      "presentation": {
+        "title": "Astronomy and planetary science research",
+        "summary": "A weekly overview of astronomy and planetary science research, with broad astronomy coverage.",
+        "details": [
+          {
+            "key": "sources",
+            "label": "Sources",
+            "value": "Prefer peer-reviewed sources; preprints are also acceptable."
+          },
+          {
+            "key": "exclusions",
+            "label": "Exclude",
+            "value": "Astrology."
+          },
+          {
+            "key": "geography",
+            "label": "Geography",
+            "value": "No geographic restriction."
+          },
+          {
+            "key": "cadence",
+            "label": "Frequency",
+            "value": "Weekly."
+          }
+        ],
+        "unresolved_information": [
+          "No end date or duration is specified."
+        ]
+      },
+      "fidelity": {
+        "status": "PASS",
+        "findings": []
+      },
+      "manual_review": {
+        "meaning_preserved": true,
+        "strength_polarity_preserved": true,
+        "scope_preserved": true,
+        "uncertainty_preserved": true,
+        "no_provenance_leakage": true,
+        "no_fabricated_fulfilment": true,
+        "natural_user_copy": true
+      },
+      "repeated_reads": {
+        "detail": 3,
+        "list": 3,
+        "additional_provider_calls": 0
+      },
+      "canonical_unchanged": true
+    },
+    {
+      "case": "historical",
+      "canonical_version": 1,
+      "canonical_payload_sha256": "35a4da15a1ee7e0dfeae39899cb383a9f8f8cfaf929e17d88c2a0e582dc27b67",
+      "canonical_meaning": {
+        "goal": {
+          "text": "Find Marathi theatre performances"
+        },
+        "subjects": [
+          {
+            "text": "Marathi theatre"
+          }
+        ],
+        "requirements": [
+          {
+            "meaning": {
+              "text": "Sponsored events"
+            },
+            "strength": "REQUIRED",
+            "polarity": "EXCLUDE",
+            "condition": null
+          }
+        ],
+        "source_requirements": [
+          {
+            "meaning": {
+              "text": "Official venues"
+            },
+            "strength": "PREFERRED",
+            "polarity": "INCLUDE",
+            "condition": null
+          }
+        ],
+        "geography": {
+          "text": "Pune"
+        },
+        "temporal_scope": {
+          "text": "Next month"
+        },
+        "lifecycle": "ONE_SHOT",
+        "lifecycle_basis": {
+          "text": "One search for performances next month"
+        },
+        "cadence": null,
+        "delivery": {
+          "text": "Email"
+        },
+        "unresolved_items": []
+      },
+      "presentation": {
+        "title": "Marathi theatre in Pune next month",
+        "summary": "Find Marathi theatre performances in Pune next month in a one-time search, with results sent by email.",
+        "details": [
+          {
+            "key": "exclusions",
+            "label": "Exclude",
+            "value": "Sponsored events."
+          },
+          {
+            "key": "sources",
+            "label": "Preferred sources",
+            "value": "Official venues."
+          },
+          {
+            "key": "delivery",
+            "label": "Delivery",
+            "value": "Email."
+          }
+        ],
+        "unresolved_information": []
+      },
+      "fidelity": {
+        "status": "PASS",
+        "findings": []
+      },
+      "manual_review": {
+        "meaning_preserved": true,
+        "strength_polarity_preserved": true,
+        "scope_preserved": true,
+        "uncertainty_preserved": true,
+        "no_provenance_leakage": true,
+        "no_fabricated_fulfilment": true,
+        "natural_user_copy": true
+      },
+      "repeated_reads": {
+        "detail": 3,
+        "list": 3,
+        "additional_provider_calls": 0
+      },
+      "canonical_unchanged": true
+    }
+  ],
+  "provider_schema_acceptance": {
+    "PresentationCandidate": {
+      "schema_sha256": "8713d56afae89252f7db04d1b5535caa729788d9e487010f676eec2725085ea6",
+      "successful_calls": 3
+    },
+    "PresentationFidelityReview": {
+      "schema_sha256": "5cbf0a976dd767256fc300016634545fef539d64c5c02754ebcd6c9dfe228749",
+      "successful_calls": 3
+    }
+  },
+  "calls": [
+    {
+      "kind": "formation",
+      "schema": "FormationResponse",
+      "provider_response_ref": "resp_04cc9f4bc21a4ebf016ac66b0890cc87d1a6f9701735c49135",
+      "usage": {
+        "input_tokens": 4357,
+        "output_tokens": 701,
+        "latency_ms": 10979,
+        "cost_usd": null
+      },
+      "cost_usd": 0.015724000000000002
+    },
+    {
+      "kind": "formation",
+      "schema": "FidelityReview",
+      "provider_response_ref": "resp_0cc48a0f7a3d480c016ac66b1223b887d1a43fc0f7772413e0",
+      "usage": {
+        "input_tokens": 3256,
+        "output_tokens": 75,
+        "latency_ms": 2557,
+        "cost_usd": null
+      },
+      "cost_usd": 0.007261999999999999
+    },
+    {
+      "kind": "presentation",
+      "schema": "PresentationCandidate",
+      "provider_response_ref": "resp_048747a9a2eb1d3c016ac66b15356487d19fe4ad659893d66f",
+      "usage": {
+        "input_tokens": 1275,
+        "output_tokens": 101,
+        "latency_ms": 2985,
+        "cost_usd": null
+      },
+      "cost_usd": 0.00356
+    },
+    {
+      "kind": "presentation",
+      "schema": "PresentationFidelityReview",
+      "provider_response_ref": "resp_09be194ff5ab39ac016ac66b1838d087d1af6e3ebaa302b9bc",
+      "usage": {
+        "input_tokens": 1296,
+        "output_tokens": 68,
+        "latency_ms": 3600,
+        "cost_usd": null
+      },
+      "cost_usd": 0.0032719999999999997
+    },
+    {
+      "kind": "formation",
+      "schema": "FormationResponse",
+      "provider_response_ref": "resp_0a3418333a3ba949016ac66b1cd50087d1bb3f3ddd5aad1e69",
+      "usage": {
+        "input_tokens": 4939,
+        "output_tokens": 969,
+        "latency_ms": 10418,
+        "cost_usd": null
+      },
+      "cost_usd": 0.019568000000000002
+    },
+    {
+      "kind": "formation",
+      "schema": "FidelityReview",
+      "provider_response_ref": "resp_08c8ae9217b90147016ac66b275bd887d189027bdf99286963",
+      "usage": {
+        "input_tokens": 4261,
+        "output_tokens": 167,
+        "latency_ms": 4763,
+        "cost_usd": null
+      },
+      "cost_usd": 0.010192
+    },
+    {
+      "kind": "presentation",
+      "schema": "PresentationCandidate",
+      "provider_response_ref": "resp_09cf0efaf43ca4fd016ac66b2c85e887d1be4a94bc7039d0df",
+      "usage": {
+        "input_tokens": 1655,
+        "output_tokens": 155,
+        "latency_ms": 3324,
+        "cost_usd": null
+      },
+      "cost_usd": 0.00486
+    },
+    {
+      "kind": "presentation",
+      "schema": "PresentationFidelityReview",
+      "provider_response_ref": "resp_09cc62815f9b4018016ac66b2fdd2487d18287c0e9edb4a003",
+      "usage": {
+        "input_tokens": 1723,
+        "output_tokens": 86,
+        "latency_ms": 2262,
+        "cost_usd": null
+      },
+      "cost_usd": 0.004306
+    },
+    {
+      "kind": "presentation",
+      "schema": "PresentationCandidate",
+      "provider_response_ref": "resp_02c8b87c87d75f2e016ac66b332a3887d1882defef8a42d32a",
+      "usage": {
+        "input_tokens": 1336,
+        "output_tokens": 93,
+        "latency_ms": 2422,
+        "cost_usd": null
+      },
+      "cost_usd": 0.003602
+    },
+    {
+      "kind": "presentation",
+      "schema": "PresentationFidelityReview",
+      "provider_response_ref": "resp_026b4fedaa0559e2016ac66b359bfc87d1839fe130218dc292",
+      "usage": {
+        "input_tokens": 1380,
+        "output_tokens": 64,
+        "latency_ms": 2387,
+        "cost_usd": null
+      },
+      "cost_usd": 0.0034
+    }
+  ]
+}
