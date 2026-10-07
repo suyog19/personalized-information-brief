@@ -240,7 +240,7 @@ async def run(args):
                     label,
                     trial,
                     rubric_text(),
-                    concurrency=2,
+                    concurrency=args.grader_concurrency,
                 )
                 if agent_model is baseline:
                     result = result.model_copy(
@@ -288,13 +288,21 @@ async def run(args):
             "requirements/0/condition",
             "source_requirements/0/meaning",
         )
-        for label, agent_model in (("baseline", baseline), ("candidate", model)):
-            for field in fields:
-                async with semaphore:
-                    record = await probe(agent_model, model, settings, field, True)
-                    write_json(args.output / f"{label}-seed-{field.replace('/', '-')}.json", record)
-                    records.append(record)
-                    print(label, field, record["provisional_outcome"], flush=True)
+
+        async def seeded_probe(label, agent_model, field):
+            async with semaphore:
+                record = await probe(agent_model, model, settings, field, True)
+                write_json(args.output / f"{label}-seed-{field.replace('/', '-')}.json", record)
+                records.append(record)
+                print(label, field, record["provisional_outcome"], flush=True)
+
+        await asyncio.gather(
+            *(
+                seeded_probe(label, agent_model, field)
+                for label, agent_model in (("baseline", baseline), ("candidate", model))
+                for field in fields
+            )
+        )
         clean = await probe(model, model, settings, "subjects/0", False)
         write_json(args.output / "candidate-clean-world-status-control.json", clean)
         records.append(clean)
@@ -316,5 +324,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--baseline", default=BASELINE)
     parser.add_argument("--model", default="gpt-6-sol")
-    parser.add_argument("--concurrency", type=int, choices=range(1, 9), default=4)
+    parser.add_argument("--concurrency", type=int, choices=range(1, 9), default=8)
+    parser.add_argument("--grader-concurrency", type=int, choices=range(1, 11), default=10)
     asyncio.run(run(parser.parse_args()))
