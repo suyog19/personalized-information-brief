@@ -6,7 +6,9 @@ across unrelated domains. Each partition covers tentative confirmation, subject
 correction, geography, cadence, rejected suggestion and tentative replacement.
 Validation runs all six cases with three trials. Do not tune to Validation failures.
 
-Run `python scripts/run_semantic_cleanliness.py --output <new ignored results dir>`.
+Run `python -m scripts.run_semantic_cleanliness` for an offline plan (zero provider calls).
+Paid execution requires explicit `--execute`, a positive `--max-provider-calls`,
+and a new `--output` directory. No further model calls are authorized in this task.
 The runner compares archived baseline Formation/Fidelity and shared instructions
 against current instructions on Development; performs full canonical Development
 regression and three-trial canonical/supplement Validation. All semantic grading

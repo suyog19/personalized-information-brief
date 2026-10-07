@@ -32,14 +32,20 @@ class EvaluationUnavailable(RuntimeError):
 
 
 class QuotaGuard:
-    def __init__(self, inner):
+    def __init__(self, inner, *, max_calls=20):
+        if max_calls < 1:
+            raise ValueError("Positive provider-call cap required")
         self.inner = inner
+        self.max_calls = max_calls
         self.stopped = False
         self.calls = []
 
     async def generate(self, request, output_type):
         if self.stopped:
             raise EvaluationUnavailable("Provider quota/rate refusal; no further calls")
+        if len(self.calls) >= self.max_calls:
+            self.stopped = True
+            raise EvaluationUnavailable("Explicit provider-call cap reached; no further calls")
         call = {"operation_ref": request.operation_ref, "prompt_version": request.prompt_version}
         self.calls.append(call)
         try:
@@ -309,7 +315,7 @@ async def run(args):
     records = []
     results = {}
     async with configured_model(settings) as inner:
-        model = QuotaGuard(inner)
+        model = QuotaGuard(inner, max_calls=args.max_provider_calls)
         baseline = BaselineModel(model, assets)
 
         async def evaluate(label, scenario, trial, agent_model):
@@ -448,12 +454,39 @@ async def run(args):
     )
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--baseline", default=BASELINE)
     parser.add_argument("--model", default="gpt-6-sol")
     parser.add_argument("--concurrency", type=int, choices=range(1, 9), default=8)
     parser.add_argument("--grader-concurrency", type=int, choices=range(1, 11), default=10)
     parser.add_argument("--reuse", type=Path, help="Reuse evidence only with unchanged semantics")
-    asyncio.run(run(parser.parse_args()))
+    parser.add_argument(
+        "--execute", action="store_true", help="Explicitly opt into paid model calls"
+    )
+    parser.add_argument("--max-provider-calls", type=int, help="Required hard cap for --execute")
+    args = parser.parse_args()
+    if not args.execute:
+        counts = {
+            partition.value: len(load_corpus(CORPUS, partition))
+            for partition in (Partition.DEVELOPMENT, Partition.VALIDATION)
+        }
+        print(
+            json.dumps(
+                {
+                    "execution": "DISABLED",
+                    "provider_calls": 0,
+                    "supplemental_cases": counts,
+                    "requires": "--execute --max-provider-calls N --output NEW_DIRECTORY",
+                }
+            )
+        )
+        return
+    if args.output is None or args.max_provider_calls is None or args.max_provider_calls < 1:
+        parser.error("--execute requires --output and a positive --max-provider-calls")
+    asyncio.run(run(args))
+
+
+if __name__ == "__main__":
+    main()
