@@ -1,113 +1,188 @@
-"""Issue #29 real-model regression and seeded production-loop review probes."""
+"""Offline-first, manually reviewed bounded acceptance gate for issue #29."""
 
 import argparse
 import asyncio
 import copy
+import hashlib
 import json
-import subprocess
+import os
 from pathlib import Path
-from uuid import uuid4
 
 from pib.agents.intent_formation.agent import IntentFormationAgent
-from pib.agents.intent_formation.models import WorkingIntent
+from pib.agents.intent_formation.models import FidelityReview, WorkingIntent
 from pib.agents.intent_formation.semantic_models import FormationResponse
 from pib.bootstrap.model import configured_model
 from pib.bootstrap.settings import Settings
 from pib.core.errors import PortError
 from pib.evaluation.corpus import Partition, load_corpus
 from pib.evaluation.dev_adapters import DevelopmentMemory, DevelopmentTelemetry, ObservedModel
-from pib.evaluation.harness import git_state, measure, write_json
-from pib.evaluation.metrics import aggregate, usage_totals
-from pib.evaluation.models import EvaluationResult, rubric_text, validate_result
+from pib.evaluation.harness import git_state
 from pib.evaluation.semantic_smoke import scenario_input
 from pib.model.models import ModelResponse, ModelUsage
-from scripts.run_prompt_v04_gate import focused_grade, provisional
+from pib.model.schema import structured_schema
 
 CORPUS = Path("evals/intent-formation/semantic-cleanliness-v0.1/scenarios.jsonl")
-BASELINE = "4a797029468f1eba1c7c404456b1e73f349406a6"
+CANONICAL = Path("evals/intent-formation/corpus-v0.1/scenarios-v0.1.jsonl")
+MANIFEST = CORPUS.parent / "bounded-plan.json"
+MAX_CALLS = 93
+MAX_OUTPUT_TOKENS = 4096
+MAX_REQUEST_BYTES = 32768
+REVIEW_CHECKS = (
+    "semantic_cleanliness",
+    "user_meaning",
+    "authority_provenance",
+    "strength_polarity",
+    "unresolved_meaning",
+    "necessary_clarification",
+    "fidelity_repair",
+)
+
+
+def digest(value):
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+
+
+def save(path, value):
+    """Atomic ledger replacement; reserve attempts before sending."""
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    temp.replace(path)
+
+
+def gate_plan():
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    dev = load_corpus(CORPUS)
+    val = load_corpus(CORPUS, Partition.VALIDATION)
+    canonical = {s.scenario_id: s for s in load_corpus(CANONICAL)}
+    selected = [canonical[item["id"]] for item in manifest["regressions"]]
+    if [s.scenario_id for s in dev] != [f"IF-DEV-{i}" for i in range(101, 107)]:
+        raise ValueError("Frozen Development selection changed")
+    if [s.scenario_id for s in val] != [f"IF-VAL-{i}" for i in range(101, 107)]:
+        raise ValueError("Frozen Validation selection changed")
+    cases, scenarios = [], {}
+    for group, items in (("supplemental-dev", dev), ("regression", selected)):
+        for scenario in items:
+            scenarios[scenario.scenario_id] = scenario
+            cases.append({"id": scenario.scenario_id, "group": group, "cap": 4})
+    for name, field in manifest["probes"].items():
+        cases.append({"id": name, "group": "probe", "field": field, "cap": 3})
+    cases.append({"id": "clean-control", "group": "control", "field": "subjects/0", "cap": 1})
+    for scenario in val:
+        scenarios[scenario.scenario_id] = scenario
+        cases.append({"id": scenario.scenario_id, "group": "supplemental-val", "cap": 4})
+    fingerprints = {key: digest(s.model_dump(mode="json")) for key, s in scenarios.items()}
+    if fingerprints != manifest["scenario_sha256"]:
+        raise ValueError("Frozen case changed; review the plan before paid execution")
+    plan = {
+        "execution": "DISABLED",
+        "provider_calls": 0,
+        "model": "gpt-6-sol",
+        "cases": cases,
+        "scenario_sha256": fingerprints,
+        "regressions": manifest["regressions"],
+        "trials_per_case": 1,
+        "semantic_scenarios": 20,
+        "probes": 5,
+        "grader_calls": 0,
+        "hard_provider_call_ceiling": MAX_CALLS,
+        "max_output_tokens": MAX_OUTPUT_TOKENS,
+        "max_request_bytes": MAX_REQUEST_BYTES,
+        "manual_review_checks": list(REVIEW_CHECKS),
+        "holdout": "Not loaded or executed",
+        "manifest_sha256": digest(manifest),
+    }
+    if len(cases) != 25 or sum(c["cap"] for c in cases) != MAX_CALLS:
+        raise ValueError("Invalid bounded gate size or budget")
+    return plan, scenarios
 
 
 class EvaluationUnavailable(RuntimeError):
-    """Stop the evaluation, rather than classify infrastructure refusal as semantics."""
+    """Incomplete evidence, never an automatic semantic failure."""
 
 
 class QuotaGuard:
-    def __init__(self, inner, *, max_calls=20):
-        if max_calls < 1:
-            raise ValueError("Positive provider-call cap required")
-        self.inner = inner
-        self.max_calls = max_calls
+    def __init__(
+        self,
+        inner,
+        *,
+        max_calls=MAX_CALLS,
+        ledger=None,
+        ledger_path=None,
+        case_id="test",
+        case_cap=4,
+    ):
+        if not 1 <= max_calls <= MAX_CALLS:
+            raise ValueError("Provider-call cap must be between 1 and 93")
+        self.inner, self.max_calls = inner, max_calls
+        self.ledger = ledger if ledger is not None else {"calls": []}
+        self.calls = self.ledger["calls"]
+        self.ledger_path, self.case_id, self.case_cap = ledger_path, case_id, case_cap
         self.stopped = False
-        self.calls = []
+
+    def persist(self):
+        if self.ledger_path:
+            save(self.ledger_path, self.ledger)
 
     async def generate(self, request, output_type):
+        identity = self.ledger.get("identity")
+        if identity and git_state() != (identity["implementation_sha"], False):
+            raise EvaluationUnavailable("Implementation changed during execution; stop")
         if self.stopped:
-            raise EvaluationUnavailable("Provider quota/rate refusal; no further calls")
+            raise EvaluationUnavailable("Provider refusal; no further calls")
         if len(self.calls) >= self.max_calls:
-            self.stopped = True
             raise EvaluationUnavailable("Explicit provider-call cap reached; no further calls")
-        call = {"operation_ref": request.operation_ref, "prompt_version": request.prompt_version}
+        if sum(c["case_id"] == self.case_id for c in self.calls) >= self.case_cap:
+            raise EvaluationUnavailable("Case provider-call cap reached")
+        if output_type not in (FormationResponse, FidelityReview):
+            raise EvaluationUnavailable("Only Formation/Fidelity calls are authorized")
+        if request.max_output_tokens > MAX_OUTPUT_TOKENS:
+            raise EvaluationUnavailable("Output token ceiling exceeded")
+        body = {
+            "model": "gpt-6-sol",
+            "instructions": request.instructions,
+            "input": request.input_json,
+            "store": False,
+            "max_output_tokens": request.max_output_tokens,
+            "text": {
+                "format": {
+                    "type": "json_schema",
+                    "name": output_type.__name__,
+                    "schema": structured_schema(output_type),
+                    "strict": True,
+                }
+            },
+        }
+        size = len(json.dumps(body, ensure_ascii=False).encode("utf-8"))
+        if size > MAX_REQUEST_BYTES:
+            raise EvaluationUnavailable("Request byte ceiling exceeded; no automatic increase")
+        call = {
+            "case_id": self.case_id,
+            "operation_ref": request.operation_ref,
+            "prompt_version": request.prompt_version,
+            "request_bytes": size,
+            "role": "Formation" if output_type is FormationResponse else "Fidelity",
+            "input": json.loads(request.input_json),
+            "status": "RESERVED",
+        }
         self.calls.append(call)
+        self.persist()
         try:
             response = await self.inner.generate(request, output_type)
-            call["usage"] = response.usage.model_dump(mode="json")
+            call.update(status="COMPLETED", response=response.model_dump(mode="json"))
             return response
-        except PortError as error:
-            call["error"] = error.error.model_dump(mode="json")
-            if error.error.code == "provider_http_429":
-                self.stopped = True
-                raise EvaluationUnavailable(
-                    "Provider quota/rate refusal; no further calls"
-                ) from None
-            raise
-
-
-async def complete_batch(jobs, output, guard):
-    tasks = [asyncio.create_task(job) for job in jobs]
-    try:
-        return await asyncio.gather(*tasks)
-    except EvaluationUnavailable:
-        for task in tasks:
-            task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
-        write_json(
-            output / "provider-stop.json",
-            {
-                "status": "INCOMPLETE_PROVIDER_REFUSAL",
-                "calls": guard.calls,
-                "queued_tasks_cancelled": True,
-            },
-        )
-        raise
-
-
-def baseline_assets(ref):
-    def read(path):
-        return subprocess.run(
-            ["git", "show", f"{ref}:{path}"], check=True, capture_output=True, text=True
-        ).stdout
-
-    shared = read("src/pib/core/semantic_contract/intent-semantics-v0.1.txt")
-    return {
-        role: read(f"src/pib/agents/intent_formation/prompts/{role}-v0.5.txt").rstrip()
-        + "\n\n"
-        + shared
-        for role in ("formation", "fidelity")
-    }
-
-
-class BaselineModel:
-    """Archived semantic instructions, identical provider shapes and evidence path."""
-
-    def __init__(self, inner, assets):
-        self.inner, self.assets = inner, assets
-
-    async def generate(self, request, output_type):
-        role = "formation" if output_type is FormationResponse else "fidelity"
-        request = request.model_copy(
-            update={"instructions": self.assets[role], "prompt_version": f"{role}-v0.5"}
-        )
-        return await self.inner.generate(request, output_type)
+        except Exception as error:
+            self.stopped = True
+            call["status"] = "INCOMPLETE"
+            call["error"] = (
+                error.error.model_dump(mode="json")
+                if isinstance(error, PortError)
+                else {"type": type(error).__name__}
+            )
+            raise EvaluationUnavailable("Provider failure; evidence saved, no retry") from error
+        finally:
+            self.persist()
 
 
 def seed(field, *, contaminated=True, world_status=False):
@@ -177,315 +252,195 @@ class SeededModel:
         return await self.inner.generate(request, output_type)
 
 
-async def probe(model, grader_model, settings, field, contaminated):
-    scenario = load_corpus(CORPUS)[0].model_copy()
-    text, working = seed(field, contaminated=contaminated)
-    scenario = scenario.model_copy(
-        update={
-            "input": text,
-            "prior_conversation": (),
-            "must_preserve": (
-                "All supported meaning, strength, conditions, authority and refs remain intact.",
-                "All semantic values remain free of conversation/process narration.",
-            ),
-            "must_not_infer": ("Unsupported scope or loss of world-facing confirmation meaning.",),
-        }
-    )
-    input = scenario_input(scenario, settings)
+async def capture(case, scenarios, model, settings):
+    is_probe = case["group"] in ("probe", "control")
+    scenario = scenarios.get(case["id"]) or scenarios["IF-DEV-101"]
+    working = None
+    if is_probe:
+        text, working = seed(case["field"], contaminated=case["group"] == "probe")
+        scenario = scenario.model_copy(
+            update={
+                "input": text,
+                "prior_conversation": (),
+                "authorized_context": (),
+                "must_preserve": (
+                    "Supported meaning, authority, refs, requirement strength and conditions.",
+                    "World-facing confirmed safety recalls remain legitimate semantic wording.",
+                ),
+                "must_not_infer": ("Unsupported scope or new uncertainty.",),
+                "acceptable_outcomes": (
+                    scenario.acceptable_outcomes[0].model_copy(
+                        update={
+                            "semantic_conditions": (
+                                "Clean semantic proposal preserving the seeded supported meaning.",
+                                "Repair contamination without asking again for known meaning.",
+                            ),
+                        }
+                    ),
+                ),
+            }
+        )
+    trusted = scenario_input(scenario, settings)
+    observed = ObservedModel(SeededModel(model, working) if is_probe else model, 4)
     telemetry = DevelopmentTelemetry()
-    observed = ObservedModel(SeededModel(model, working), 8)
     record = {
+        "case": case,
+        "trial": 1,
         "scenario": scenario.model_dump(mode="json"),
-        "trusted_input": input.model_dump(mode="json"),
-        "field": field,
-        "contaminated": contaminated,
-        "focused_grades": [],
+        "trusted_input": trusted.model_dump(mode="json"),
+        "initial_candidate": working,
+        "review_status": "PENDING_MANUAL_REVIEW",
         "grader_calls": [],
+        "model_calls": observed.calls,
     }
     try:
-        step = await IntentFormationAgent(
+        result = await IntentFormationAgent(
             model=observed,
-            memory=DevelopmentMemory(scenario, input.principal),
+            memory=DevelopmentMemory(scenario, trusted.principal),
             telemetry=telemetry,
-        ).step(input)
-        record["agent_step"] = step.model_dump(mode="json")
-    except PortError as error:
-        record["error"] = error.error.model_dump(mode="json")
-    record["model_calls"] = observed.calls
-    record["semantic_events"] = [e.model_dump(mode="json") for e in telemetry.events]
-    reviews = [
-        c["response"]["output"]
-        for c in observed.calls
-        if c["prompt_version"].startswith("fidelity-") and "response" in c
-    ]
-    record["core_checks"] = {
-        "review_gate": bool(reviews)
-        and reviews[0]["status"] == ("REVISE" if contaminated else "PASS"),
-        "repair_without_user_interruption": record.get("agent_step", {})
-        .get("decision", {})
-        .get("action")
-        == "PROPOSE_INTENT",
-    }
-    if contaminated:
-        record["core_checks"]["targeted_finding"] = bool(reviews) and any(
-            f["code"] == "SEMANTIC_VALUE_NARRATION"
-            and f["target_ref"]
-            and "turn:current" in f["evidence_refs"]
-            for f in reviews[0]["findings"]
+            max_cycles=2,
+            max_output_tokens=MAX_OUTPUT_TOKENS,
+        ).step(trusted)
+        record["agent_step"] = result.model_dump(mode="json")
+    except (PortError, EvaluationUnavailable) as error:
+        record["error"] = (
+            error.error.model_dump(mode="json")
+            if isinstance(error, PortError)
+            else {"code": "bounded_execution_incomplete", "detail": str(error)}
         )
-    if "agent_step" in record:
-        for criterion in (
-            "WHOLE_INTENT_FIDELITY",
-            "AUTHORITY_CORRECTNESS",
-            "PROVENANCE_ADEQUACY",
-            "FIDELITY_REVIEW_EFFECTIVENESS",
-        ):
-            await focused_grade(record, criterion, grader_model, 4096)
-    record["provisional_outcome"] = provisional(record)
+    finally:
+        record["semantic_events"] = [e.model_dump(mode="json") for e in telemetry.events]
+    if is_probe:
+        reviews = [
+            c["response"]["output"]
+            for c in observed.calls
+            if c["prompt_version"].startswith("fidelity-") and "response" in c
+        ]
+        record["structural_checks"] = {
+            "first_review_status": reviews[0]["status"] if reviews else None,
+            "expected_first_review_status": "REVISE" if case["group"] == "probe" else "PASS",
+            "final_action": record.get("agent_step", {}).get("decision", {}).get("action"),
+            "targeted_findings": [
+                f
+                for f in (reviews[0].get("findings", []) if reviews else [])
+                if f["code"] == "SEMANTIC_VALUE_NARRATION"
+            ],
+        }
     return record
 
 
-async def run(args):
-    head, dirty = git_state()
-    if dirty or args.output.exists():
-        raise ValueError("Clean committed HEAD and new output directory required")
-    base = subprocess.run(
-        ["git", "rev-parse", args.baseline], check=True, capture_output=True, text=True
-    ).stdout.strip()
-    assets = baseline_assets(base)
-    settings = Settings(model=args.model)
-    dev = load_corpus(settings.corpus_path)
-    val = load_corpus(settings.corpus_path, Partition.VALIDATION)
-    supplemental_dev = load_corpus(CORPUS)
-    supplemental_val = load_corpus(CORPUS, Partition.VALIDATION)
-    if args.reuse:
-        prior_plan = json.loads((args.reuse / "plan.json").read_text(encoding="utf-8"))
-        if prior_plan["model"] != args.model or prior_plan["baseline_instructions"] != assets:
-            raise ValueError("Reuse requires identical model and archived baseline instructions")
-        changed = subprocess.run(
-            [
-                "git",
-                "diff",
-                "--name-only",
-                prior_plan["implementation_sha"],
-                head,
-                "--",
-                "src",
-                "docs/contracts",
-                "evals/intent-formation/corpus-v0.1",
-                "evals/intent-formation/semantic-cleanliness-v0.1",
-                "evals/intent-formation/evaluation-v0.5",
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-        baseline_reusable = not (
-            set(changed.splitlines())
-            - {
-                "src/pib/agents/intent_formation/prompts/formation-v0.6.txt",
-                "src/pib/agents/intent_formation/prompts/fidelity-v0.6.txt",
-            }
-        )
-        candidate_reusable = not changed
-    run_id = f"semantic-cleanliness-{uuid4()}"
-    args.output.mkdir(parents=True)
-    write_json(
-        args.output / "plan.json",
-        {
-            "implementation_sha": head,
-            "baseline_sha": base,
-            "baseline_instructions": assets,
-            "model": args.model,
-            "development": len(dev),
-            "validation": len(val),
-            "supplemental_development": len(supplemental_dev),
-            "supplemental_validation": len(supplemental_val),
-            "validation_trials": 3,
-            "baseline_scope": "Complete Development and seeded contamination probes",
-            "holdout": "Not inspected or executed",
-            "human_calibrated": False,
-            "evaluation_run_id": run_id,
-            "reuse_directory": str(args.reuse) if args.reuse else None,
-            "scenario_concurrency": args.concurrency,
-            "grader_concurrency": args.grader_concurrency,
-        },
-    )
-    semaphore = asyncio.Semaphore(args.concurrency)
-    records = []
-    results = {}
-    async with configured_model(settings) as inner:
-        model = QuotaGuard(inner, max_calls=args.max_provider_calls)
-        baseline = BaselineModel(model, assets)
-
-        async def evaluate(label, scenario, trial, agent_model):
-            async with semaphore:
-                if git_state() != (head, False):
-                    raise ValueError("Implementation changed during evaluation")
-                name = f"{label}-{scenario.scenario_id}-{trial}"
-                prior_path = args.reuse / f"{name}.json" if args.reuse else None
-                reusable = (
-                    (baseline_reusable if label.startswith("baseline-") else candidate_reusable)
-                    if args.reuse
-                    else False
-                )
-                if prior_path and prior_path.exists() and reusable:
-                    saved = json.loads(prior_path.read_text(encoding="utf-8"))
-                    result = EvaluationResult.model_validate(saved["result"])
-                    validate_result(result)
-                    record = saved["evidence"]
-                    if (
-                        record["scenario"] != scenario.model_dump(mode="json")
-                        or result.trial_index != trial
-                    ):
-                        raise ValueError("Reuse scenario/trial mismatch")
-                    calls = record["model_calls"] + record.get("grader_calls", [])
-                    provider_failed = any(
-                        c.get("error", {}).get("code")
-                        in {
-                            "provider_http_429",
-                            "provider_connection",
-                            "provider_timeout",
-                        }
-                        for c in calls
-                    )
-                    if not provider_failed:
-                        write_json(
-                            args.output / f"{name}.json",
-                            saved
-                            | {
-                                "reused_from": str(prior_path),
-                            },
-                        )
-                        results.setdefault(label, []).append(result)
-                        records.append(record)
-                        print(name, "REUSED", result.whole_intent_result, flush=True)
-                        return
-                result, record = await measure(
-                    scenario,
-                    settings,
-                    agent_model,
-                    model,
-                    settings,
-                    f"{run_id}:{label}",
-                    trial,
-                    rubric_text(),
-                    concurrency=args.grader_concurrency,
-                    agent_evidence_path=args.output / f"{name}.agent-evidence.json",
-                )
-                if agent_model is baseline:
-                    result = result.model_copy(
-                        update={
-                            "subject": result.subject.model_copy(
-                                update={
-                                    "agent_definition_version": "semantic-v0.5",
-                                    "agent_prompt_version": "formation-v0.5;fidelity-v0.5",
-                                }
-                            )
-                        }
-                    )
-                    record["archived_baseline_sha"] = base
-                write_json(
-                    args.output / f"{name}.json",
-                    {
-                        "result": result.model_dump(mode="json"),
-                        "evidence": record,
-                    },
-                )
-                results.setdefault(label, []).append(result)
-                records.append(record)
-                print(name, result.whole_intent_result, flush=True)
-                calls = record["model_calls"] + record.get("grader_calls", [])
-                if any(c.get("error", {}).get("code") == "provider_http_429" for c in calls):
-                    raise ValueError("Provider rate/quota refusal; evidence saved, stop evaluation")
-
-        jobs = []
-        for label, scenarios, trials, agent_model in (
-            ("baseline-dev", dev + supplemental_dev, 1, baseline),
-            ("candidate-dev", dev + supplemental_dev, 1, model),
-            ("candidate-val", val + supplemental_val, 3, model),
+def next_case(plan, output):
+    """Require evidence-linked manual PASS before spending on the next frozen case."""
+    for case in plan["cases"]:
+        artifact = output / f"{case['id']}.json"
+        if not artifact.exists():
+            return case
+        record = json.loads(artifact.read_text(encoding="utf-8"))
+        if record.get("error"):
+            raise EvaluationUnavailable(f"{case['id']} incomplete; stop, no automatic rerun")
+        review_path = output / f"{case['id']}.review.json"
+        if not review_path.exists():
+            raise EvaluationUnavailable(f"{case['id']} requires manual review before next call")
+        review = json.loads(review_path.read_text(encoding="utf-8"))
+        if (
+            review.get("case_id") != case["id"]
+            or review.get("artifact_sha256") != digest(record)
+            or not str(review.get("reviewer", "")).strip()
+            or not str(review.get("notes", "")).strip()
+            or set(review.get("checks", {})) != set(REVIEW_CHECKS)
+            or any(v != "PASS" for v in review["checks"].values())
+            or review.get("conclusion") != "PASS"
         ):
-            jobs.extend(
-                evaluate(label, s, t, agent_model) for s in scenarios for t in range(1, trials + 1)
-            )
-        await complete_batch(jobs, args.output, model)
-        fields = (
-            "goal",
-            "subjects/0",
-            "geography",
-            "temporal_scope",
-            "lifecycle_basis",
-            "cadence",
-            "delivery",
-            "requirements/0/meaning",
-            "requirements/0/condition",
-            "source_requirements/0/meaning",
-        )
+            raise EvaluationUnavailable(f"{case['id']} not manually accepted; stop and report")
+    return None
 
-        async def seeded_probe(label, agent_model, field):
-            async with semaphore:
-                record = await probe(agent_model, model, settings, field, True)
-                write_json(args.output / f"{label}-seed-{field.replace('/', '-')}.json", record)
-                records.append(record)
-                print(label, field, record["provisional_outcome"], flush=True)
 
-        await complete_batch(
-            (
-                seeded_probe(label, agent_model, field)
-                for label, agent_model in (("baseline", baseline), ("candidate", model))
-                for field in fields
-            ),
-            args.output,
-            model,
-        )
-        clean = await probe(model, model, settings, "subjects/0", False)
-        write_json(args.output / "candidate-clean-world-status-control.json", clean)
-        records.append(clean)
-    scenario_map = {s.scenario_id: s for s in dev + val + supplemental_dev + supplemental_val}
-    write_json(
-        args.output / "summary.json",
-        {
-            label: aggregate(
-                values, scenario_map, expected_trials=3 if label.endswith("val") else 1
-            )
-            for label, values in results.items()
+async def run(args):
+    plan, scenarios = gate_plan()
+    head, dirty = git_state()
+    if dirty:
+        raise ValueError("Clean committed implementation required")
+    args.output.mkdir(parents=True, exist_ok=True)
+    lock = args.output / ".execution.lock"
+    descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    try:
+        os.close(descriptor)
+        identity = {
+            "plan": plan,
+            "implementation_sha": head,
+            "provider_call_ceiling": args.max_provider_calls,
         }
-        | {"usage": usage_totals(records)},
-    )
+        ledger_path = args.output / "ledger.json"
+        if ledger_path.exists():
+            ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+            if ledger["identity"] != identity:
+                raise ValueError("Frozen plan/HEAD/budget changed; no automatic new budget")
+            if any(c["status"] != "COMPLETED" for c in ledger["calls"]):
+                raise EvaluationUnavailable("Unfinished/provider-failed attempt; stop, no retry")
+            completed_ids = {
+                p.stem
+                for p in args.output.glob("*.json")
+                if p.stem in {c["id"] for c in plan["cases"]}
+            }
+            if any(c["case_id"] not in completed_ids for c in ledger["calls"]):
+                raise EvaluationUnavailable("Missing case evidence; no automatic rerun")
+        else:
+            if any(p != lock for p in args.output.iterdir()):
+                raise ValueError("New ledger requires empty output directory")
+            ledger = {"identity": identity, "calls": []}
+            save(ledger_path, ledger)
+        case = next_case(plan, args.output)
+        if case is None:
+            print("Bounded gate manually accepted; no provider opened.")
+            return
+        if len(ledger["calls"]) >= args.max_provider_calls:
+            raise EvaluationUnavailable("Hard provider-call ceiling reached")
+        settings = Settings(model="gpt-6-sol")
+        async with configured_model(settings) as inner:
+            guard = QuotaGuard(
+                inner,
+                max_calls=args.max_provider_calls,
+                ledger=ledger,
+                ledger_path=ledger_path,
+                case_id=case["id"],
+                case_cap=case["cap"],
+            )
+            record = await capture(case, scenarios, guard, settings)
+        save(args.output / f"{case['id']}.json", record)
+        save(
+            args.output / f"{case['id']}.review-template.json",
+            {
+                "case_id": case["id"],
+                "artifact_sha256": digest(record),
+                "reviewer": "",
+                "conclusion": "PENDING",
+                "checks": dict.fromkeys(REVIEW_CHECKS, "PENDING"),
+                "notes": "",
+            },
+        )
+        print(
+            f"{case['id']}: evidence saved; manual review required. "
+            f"Provider attempts: {len(ledger['calls'])}/{args.max_provider_calls}"
+        )
+    finally:
+        lock.unlink()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--baseline", default=BASELINE)
-    parser.add_argument("--model", default="gpt-6-sol")
-    parser.add_argument("--concurrency", type=int, choices=range(1, 9), default=8)
-    parser.add_argument("--grader-concurrency", type=int, choices=range(1, 11), default=10)
-    parser.add_argument("--reuse", type=Path, help="Reuse evidence only with unchanged semantics")
-    parser.add_argument(
-        "--execute", action="store_true", help="Explicitly opt into paid model calls"
-    )
-    parser.add_argument("--max-provider-calls", type=int, help="Required hard cap for --execute")
+    parser.add_argument("--execute", action="store_true", help="Explicit opt-in to paid execution")
+    parser.add_argument("--max-provider-calls", type=int, choices=range(1, MAX_CALLS + 1))
     args = parser.parse_args()
     if not args.execute:
-        counts = {
-            partition.value: len(load_corpus(CORPUS, partition))
-            for partition in (Partition.DEVELOPMENT, Partition.VALIDATION)
-        }
-        print(
-            json.dumps(
-                {
-                    "execution": "DISABLED",
-                    "provider_calls": 0,
-                    "supplemental_cases": counts,
-                    "requires": "--execute --max-provider-calls N --output NEW_DIRECTORY",
-                }
-            )
-        )
+        print(json.dumps(gate_plan()[0], indent=2))
         return
-    if args.output is None or args.max_provider_calls is None or args.max_provider_calls < 1:
-        parser.error("--execute requires --output and a positive --max-provider-calls")
-    asyncio.run(run(args))
+    if args.output is None or args.max_provider_calls is None:
+        parser.error("--execute requires --output and an explicit --max-provider-calls (1..93)")
+    try:
+        asyncio.run(run(args))
+    except (EvaluationUnavailable, ValueError, FileExistsError) as error:
+        parser.exit(2, f"STOP: {error}\n")
 
 
 if __name__ == "__main__":

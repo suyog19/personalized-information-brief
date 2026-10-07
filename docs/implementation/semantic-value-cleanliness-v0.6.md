@@ -22,31 +22,53 @@ Prompt/Agent version changes retain existing suspended-run compatibility guards.
 
 ## Evaluation policy and frozen coverage
 
-The frozen canonical corpus/rubric/result schema and HOLDOUT remain untouched.
-The additive supplement freezes six Development and six Validation cases spanning
-tentative confirmation, correction, geography, cadence, rejection and replacement
-across unrelated domains. Validation requires all cases with three trials.
-Grader v0.5 and an additive rubric policy assign representation failure to whole
-fidelity and actual review catch opportunities, independently of meaning coverage,
-authority and provenance. Representation-only defects do not manufacture hard
-meaning violations. Human calibration is not claimed.
+The latest issue #29 bounded policy supersedes the previous broad campaign.
+The frozen selection and scenario fingerprints are in
+[bounded-plan.json](../../evals/intent-formation/semantic-cleanliness-v0.1/bounded-plan.json).
+The gate uses six supplemental Development and six supplemental Validation cases,
+one trial each; eight canonical Development regressions; four contaminated
+production-loop probes (subject, cadence, source requirement, lifecycle basis);
+and one clean world-facing confirmed-safety-recall control. No canonical Validation,
+full Development, baseline replay, ten-field matrix, paid graders or HOLDOUT
+execution is part of this gate.
 
-The evaluator compares archived v0.5 instructions against the candidate, uses the
-unchanged production schemas and semantic loop, and injects initial contaminated
-candidates only to exercise real-model review/repair. Ten field categories and a
-clean world-status control are planned. A shared quota guard cancels pending work
-on provider refusal; evidence reuse requires unchanged relevant semantics, model,
-grading expectations and baseline instructions. Reusing an archived baseline is
-allowed after current-role-only changes, since those prompts never enter baseline
-calls. Provider-failed observations are repeated only in a new evaluation attempt;
-their original artifacts remain available.
+Captured structured Formation/Fidelity outputs, original inputs, authority/refs,
+initial injected candidate, final proposal and telemetry support manual review.
+The seed is a deterministic initial candidate, never semantic-quality evidence;
+Fidelity and any Formation repair are real model calls after explicit approval.
+Each normal case allows two production semantic cycles (at most four calls).
+Each contaminated probe allows three provider calls; the clean control allows one.
+
+The runner defaults to an offline plan. Paid execution requires --execute and an
+explicit ceiling no higher than 93. Attempts are reserved atomically in a persistent
+ledger before sending, including failed attempts, with an exclusive execution lock.
+SDK retries remain disabled. Each invocation captures only the next frozen case,
+then pauses. Pending/failed/incomplete review blocks all further calls; Validation
+is last. A quota/credit/provider failure stops without retry. Ledger identity pins
+HEAD, selection, model and budget; restarting does not reset the allowance.
+Interrupted attempts, changed implementation, oversized requests and budget
+exhaustion require stopping/reporting, never automatic expansion.
+
+A reviewer completes the generated CASE.review-template.json as CASE.review.json,
+recording reviewer, artifact digest, seven review checks, conclusion and evidence
+notes (including JSON paths/source refs). PASS is required before the next case.
+Checks cover cleanliness, meaning, authority/provenance, strength/polarity,
+unresolved meaning, unnecessary clarification and Fidelity repair. Use PASS with
+an explanation for an inapplicable dimension. FAIL or REVIEW_REQUIRED stops the
+gate, especially for Validation; do not tune against Validation or rerun it.
+
+See the [pre-execution estimate](issue-29-bounded-gate.md) for the exact command,
+selected regression reasons, call accounting and conservative cost estimate.
 
 ## Verification status: incomplete
 
-Deterministic verification: 513 tests passed, 54 infrastructure tests skipped for
-absent PostgreSQL/Dapr test configuration; lint, formatting, strict typing and
-wheel/sdist build passed. Local tests verify quota refusal and an explicit call cap stop subsequent
-provider calls, and that the evaluator defaults to offline planning. These checks are plumbing/boundary evidence, not semantic quality.
+Bounded-runner verification: 436 unit/evaluation tests passed, including 20 focused
+tests for the frozen selection, offline default, role/token/byte/call limits,
+persisted attempts, review barriers and all five seeded production-loop paths.
+Repository Ruff lint/format and strict mypy passed. These are plumbing/boundary
+checks, not semantic-quality evidence. Earlier implementation verification also
+passed 513 tests (54 infrastructure tests skipped), lint, typing and package builds;
+those historical results are separate from the current runner preparation.
 
 Retained [run metadata](../../evals/intent-formation/evidence/semantic-cleanliness-v0.1/run.json),
 [aggregate results](../../evals/intent-formation/evidence/semantic-cleanliness-v0.1/aggregate.json),
@@ -67,18 +89,11 @@ record two interrupted real-model attempts:
 - Early live subject/cadence/source narration probes all caught and repaired the
   contamination without user input, retaining evidence/authority and other meaning.
   The clean confirmed-safety-recall control passed. These probes predate the final
-  lifecycle-basis clarification; the final full ten-field run remains pending.
+  lifecycle-basis clarification; these are historical diagnostics, not the final bounded gate.
 
-The provider reported `credit_balance_exhausted` twice, including after credit
-replenishment. The PR must remain a draft and issue #29 must remain open until
-complete corrected Development, three-trial Validation, and all review probes
-establish acceptance without material regressions. Do not tune to Validation.
-
-The user instructed that no further model calls be made. The remaining work in this
-task is completed through local verification and a reviewable draft PR; semantic
-acceptance criterion #7 remains unproven rather than waived or reported as passing.
-The evaluation runner now defaults to an offline plan (zero provider calls).
-Future paid execution, outside this authorization, requires an explicit execution
-flag and a hard provider-call cap. No additional paid runs were made after this
-instruction. Original interrupted evidence remains distinguishable from the corrected
-candidate; duplicate reused baseline results are referenced instead of repeated.
+The interrupted broad runs are historical diagnostics only; the new policy does
+not require completing them or attaining their broad whole-intent pass rate.
+The final bounded gate remains unexecuted and semantically unaccepted. PR #31
+remains a draft and issue #29 remains open. No paid calls were made while preparing
+this gate. Explicit approval of the documented estimate is required before execution.
+Local checks verify machinery and boundaries, not semantic quality.

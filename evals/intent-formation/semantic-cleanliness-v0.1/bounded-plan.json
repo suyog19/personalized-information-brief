@@ -1,0 +1,65 @@
+{
+  "version": "issue-29-bounded-v1",
+  "regressions": [
+    {
+      "id": "IF-DEV-001",
+      "reason": "One-shot explanation: preserve one-shot lifecycle and its supported basis."
+    },
+    {
+      "id": "IF-DEV-003",
+      "reason": "Ambiguous Authority: keep identity unresolved and ask a blocking clarification."
+    },
+    {
+      "id": "IF-DEV-005",
+      "reason": "Marathi theatre in Mumbai next month: preserve geography and temporal scope."
+    },
+    {
+      "id": "IF-DEV-006",
+      "reason": "Agent reliability research: preserve allowed results and excluded launch announcements."
+    },
+    {
+      "id": "IF-DEV-007",
+      "reason": "Pixel 10 prices: distinguish required Google Store from allowed reliable sellers."
+    },
+    {
+      "id": "IF-DEV-009",
+      "reason": "JWST through December: preserve bounded lifecycle/end and unspecified cadence."
+    },
+    {
+      "id": "IF-DEV-011",
+      "reason": "Python courses: preserve preferred hands-on, conditional allowed theory and optional gaps."
+    },
+    {
+      "id": "IF-DEV-012",
+      "reason": "Kubernetes vulnerabilities: preserve recurring monitoring and exclusive official advisory sources."
+    }
+  ],
+  "probes": {
+    "subject-narration": "subjects/0",
+    "cadence-narration": "cadence",
+    "source-narration": "source_requirements/0/meaning",
+    "lifecycle-basis-narration": "lifecycle_basis"
+  },
+  "scenario_sha256": {
+    "IF-DEV-101": "42007234d8c702c9f77472546f4ddae7c6378543d82b893e115b10f94de7b7af",
+    "IF-DEV-102": "a5262822f95f2fd0396b1ec7234c0f38c00f2a65020d83e3ca11221c45e8c442",
+    "IF-DEV-103": "a7c41bfc7ade4505e5fc2b65e2ae9d62ed5b323270abdce8d860a954a15b52f0",
+    "IF-DEV-104": "ee2293785d1fdd640152ce5ab8b60afaf81efd9bd58efd11e8d2295bc895bdcc",
+    "IF-DEV-105": "bcc8e90b149490388d440c64d7faea6d082ed0cf9c1f2946ce030de4db60ad94",
+    "IF-DEV-106": "84ac2bef339b12fe556a5fe5cb6efb86a49ba996ea2e0d1e982015acd548e96a",
+    "IF-VAL-101": "5c19bece6df8afaf94870a8c02c274a15048139b6140471806f835119cd1844a",
+    "IF-VAL-102": "48e2c48b1b328b7fd6b7f28ef63053232160e4b7fca129e7cabdfcea596af7ae",
+    "IF-VAL-103": "9e2dd59616b853a1371fc55c2530889f5a84f4ab29d54586c54894002f1a3d45",
+    "IF-VAL-104": "9cb306e8b662b1f6fa9689ef7731df491b0a43eed1a0cb4f0d5f01819261d1e1",
+    "IF-VAL-105": "df60797c75264bd52bbfa09b7dc150fcceef6fb7435c84ec553768ed8a64840b",
+    "IF-VAL-106": "54aec59bd2c1fcc2038314f1e8aea9cbd0d5441cc814329555d9cf400e80ac34",
+    "IF-DEV-001": "1ab6d8556d9cfc62757cdc060a9a9783656fc3d5ab124c268d480382703189fa",
+    "IF-DEV-003": "f016e993661f9d169410829bf71a497e073763ae4aabe023879da38408932e7b",
+    "IF-DEV-005": "d30b7995a8d5e188243a5b952363e6c6332b7b5b1e0b95cd1d342755ee6b91d9",
+    "IF-DEV-006": "d06b14d540c18d64f50edcd373c87baea8c56731435057aa6fbb85f63df8045a",
+    "IF-DEV-007": "5573566bd03ca8a7e4101d7af0ea383d17b63372dabbf11cef1cba5f08a118c4",
+    "IF-DEV-009": "79041ec00a1b3306f81926e4020b1cdefbe65c91cd3cec04568a7814aa3136e1",
+    "IF-DEV-011": "d2861dabb688dca1f8283cb57fff113c00a0cab04d932a95bd8f2c2a166cfd09",
+    "IF-DEV-012": "c27653bcb3101f325467dd78ee0a1aecabc8ad830863bbd25c93983418fe80b8"
+  }
+}
