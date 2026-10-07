@@ -76,6 +76,11 @@ class RuntimeAPI:
                 await self.application.runtime.reconcile()
             except PortError:
                 pass  # accepted commands stay in the PostgreSQL outbox
+            if self.product is not None:
+                try:
+                    await self.product.service.reconcile_removals()
+                except PortError:
+                    pass  # durable product tombstones retain incomplete cancellation
             await asyncio.sleep(1)
 
     async def __call__(self, scope: Message, receive: Receive, send: Send) -> None:

@@ -6,7 +6,13 @@ from typing import Any, Protocol, TypeVar
 
 from pydantic import ValidationError
 
-from pib.application.models import AnswerTracking, CreateTracking, ProductError
+from pib.application.models import (
+    AnswerTracking,
+    CreateTracking,
+    ProductError,
+    TrackingList,
+    TrackingView,
+)
 from pib.application.services.tracking import TrackingService
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
@@ -32,7 +38,7 @@ class Authentication(Protocol):
 ERRORS = {
     "NOT_AUTHENTICATED": (401, "Please sign in to continue."),
     "NOT_FOUND": (404, "We couldn't find that item."),
-    "CONFLICT": (409, "This question has changed. Please refresh and try again."),
+    "CONFLICT": (409, "This has changed since you opened it. Please refresh and try again."),
     "INVALID_REQUEST": (400, "Please check your answer and try again."),
     "UNAVAILABLE": (503, "Something went wrong. Please try again."),
 }
@@ -65,6 +71,8 @@ class ProductAPI:
 
     async def __call__(self, scope: Message, receive: Receive, send: Send) -> None:
         status = 200
+        response_headers = []
+        view: TrackingView | TrackingList | None
         try:
             headers = dict(scope.get("headers", []))
             try:
@@ -78,7 +86,7 @@ class ProductAPI:
             except PortError:
                 raise ProductError("NOT_AUTHENTICATED") from None
             method, path = scope["method"], scope["path"]
-            match = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})(/responses)?", path)
+            match = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})(/responses|/changes)?", path)
             if method == "POST":
                 content_type = headers.get(b"content-type", b"").split(b";", 1)[0]
                 if content_type != b"application/json":
@@ -88,16 +96,34 @@ class ProductAPI:
                     principal, parse(CreateTracking, await self.body(receive))
                 )
                 status = 202
+            elif method == "GET" and path == "/api/v1/tracking":
+                view = await self.service.list(principal)
             elif match and method == "GET" and not match[2]:
-                view = await self.service.current(principal, match[1])
-            elif match and method == "POST" and match[2]:
+                view, token = await self.service.read(principal, match[1])
+                response_headers.append((b"etag", ('"' + token + '"').encode()))
+            elif match and method == "POST" and match[2] == "/changes":
+                token = headers.get(b"if-match", b"").decode("ascii", errors="ignore")
+                if not re.fullmatch(r'"[a-f0-9]{32}"', token):
+                    raise ProductError("INVALID_REQUEST")
+                view = await self.service.change(
+                    principal,
+                    match[1],
+                    parse(CreateTracking, await self.body(receive)),
+                    token[1:-1],
+                )
+                status = 202
+            elif match and method == "DELETE" and not match[2]:
+                await self.service.remove(principal, match[1])
+                status = 204
+                view = None
+            elif match and method == "POST" and match[2] == "/responses":
                 view = await self.service.respond(
                     principal, match[1], parse(AnswerTracking, await self.body(receive))
                 )
                 status = 202
             else:
                 raise ProductError("NOT_FOUND")
-            result = view.model_dump(mode="json", exclude_none=True)
+            result = view.model_dump(mode="json", exclude_none=True) if view else {}
         except ProductError as error:
             code = error.code if error.code in ERRORS else "UNAVAILABLE"
             status, message = ERRORS[code]
@@ -120,7 +146,13 @@ class ProductAPI:
                 "headers": [
                     (b"content-type", b"application/json"),
                     (b"cache-control", b"private, no-store"),
-                ],
+                ]
+                + response_headers,
             }
         )
-        await send({"type": "http.response.body", "body": json.dumps(result).encode("utf-8")})
+        await send(
+            {
+                "type": "http.response.body",
+                "body": b"" if status == 204 else json.dumps(result).encode("utf-8"),
+            }
+        )

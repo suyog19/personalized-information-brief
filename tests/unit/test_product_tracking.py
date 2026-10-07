@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -14,6 +15,7 @@ from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.services.tracking import TrackingService
 from pib.bootstrap.durable_runtime import deployed_versions
 from pib.core.errors import ErrorCategory, PortError
+from pib.core.intent import IntentSemanticPayload
 from pib.identity.models import Principal
 from pib.memory.models import ContextResult
 from pib.persistence.models import ConversationEvidence
@@ -33,18 +35,66 @@ class Repository:
     def __init__(self):
         self.records = {}
         self.responses = {}
+        self.changes = {}
+        self.removed = set()
 
     async def create(self, record):
         self.records[record.id] = record
 
     async def get(self, principal, identity):
         value = self.records.get(identity)
-        return value if value and value.start.principal == principal else None
+        return (
+            value
+            if value and value.start.principal == principal and identity not in self.removed
+            else None
+        )
 
-    async def admitted(self, principal, identity):
+    async def list(self, principal):
+        return tuple(
+            r
+            for r in self.records.values()
+            if r.start.principal == principal and r.id not in self.removed
+        )
+
+    async def remove(self, principal, identity):
+        record = self.records.get(identity)
+        if record is None or record.start.principal != principal or record.removal_completed:
+            raise ProductError("NOT_FOUND")
+        self.removed.add(identity)
+        if record.removed_at is None:
+            record = record.model_copy(update={"removed_at": datetime.now(UTC)})
+            self.records[identity] = record
+        return record
+
+    async def complete_removal(self, record):
+        self.records[record.id] = self.records[record.id].model_copy(
+            update={"removal_completed": True}
+        )
+
+    async def pending_removals(self):
+        return tuple(r for r in self.records.values() if r.removed_at and not r.removal_completed)
+
+    async def change(self, principal, command):
+        current = await self.get(principal, command.tracking_id)
+        if current is None:
+            raise ProductError("NOT_FOUND")
+        key = (command.tracking_id, command.expected_token)
+        if key in self.changes:
+            if self.changes[key].message_fingerprint != command.message_fingerprint:
+                raise ProductError("CONFLICT")
+            return current
+        if current.edit_token != command.expected_token or current.state != "saved":
+            raise ProductError("CONFLICT")
+        self.changes[key] = command
+        self.records[current.id] = command.record
+        return command.record
+
+    async def admitted(self, principal, identity, run_id=None):
         self.records[identity] = self.records[identity].model_copy(update={"admitted": True})
 
-    async def project(self, principal, identity, view, ref=None, version=None, revision=0):
+    async def project(
+        self, principal, identity, view, ref=None, version=None, revision=0, run_id=None
+    ):
         self.records[identity] = self.records[identity].model_copy(
             update={
                 "state": view.state,
@@ -80,6 +130,7 @@ class Runtime:
         self.resumes = []
         self.snapshots = {}
         self.fail_once = False
+        self.cancels = []
 
     async def start(self, request):
         self.starts.append(request)
@@ -113,6 +164,19 @@ class Runtime:
         if self.fail_once:
             self.fail_once = False
             raise fail(ErrorCategory.PERSISTENCE_UNAVAILABLE, "lost_ack")
+        return self.snapshots[request.agent_run_id]
+
+    async def cancel(self, request):
+        self.cancels.append(request)
+        snapshot = self.snapshots[request.agent_run_id]
+        if snapshot.revision != request.expected_revision:
+            raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_REVISION")
+        self.snapshots[request.agent_run_id] = snapshot.model_copy(
+            update={"status": "CANCELLED", "revision": snapshot.revision + 1, "pending_input": None}
+        )
+        if self.fail_once:
+            self.fail_once = False
+            raise fail(ErrorCategory.PERSISTENCE_UNAVAILABLE, "lost_cancel_ack")
         return self.snapshots[request.agent_run_id]
 
 
@@ -295,8 +359,10 @@ def test_saved_projection_requires_exact_canonical_result_and_never_writes(setup
     record = repository.records[created.id]
     domain.canonical = SimpleNamespace(
         canonical_ref="canonical:one",
+        version=1,
         provenance_refs=(),
         semantic_payload=SimpleNamespace(
+            cadence=None,
             goal=SimpleNamespace(text="Track theatre"),
             subjects=(SimpleNamespace(text="Marathi theatre"),),
         ),
@@ -316,6 +382,69 @@ def test_saved_projection_requires_exact_canonical_result_and_never_writes(setup
     domain.canonical = None
     with pytest.raises(ProductError, match="UNAVAILABLE"):
         run(service.current(PRINCIPAL, created.id))
+
+
+def test_revised_details_project_current_constraints_not_superseded_expressions(setup):
+    service, repository, _, domain = setup
+    created = run(service.create(PRINCIPAL, CreateTracking(message="Outdated expression")))
+    record = repository.records[created.id]
+    domain.conversation = record.start.input["conversation_id"]
+
+    def meaning(text):
+        return {
+            "text": text,
+            "authority": "CURRENT_USER",
+            "evidence_refs": ["current:expression"],
+        }
+
+    domain.canonical = SimpleNamespace(
+        canonical_ref="canonical:revised",
+        version=2,
+        provenance_refs=("choice:Outdated expression",),
+        semantic_payload=IntentSemanticPayload.model_validate(
+            {
+                "goal": meaning("Track events"),
+                "subjects": [meaning("Theatre")],
+                "requirements": [
+                    {
+                        "meaning": meaning("Sponsored events"),
+                        "strength": "REQUIRED",
+                        "polarity": "EXCLUDE",
+                        "condition": meaning("Outside charity events"),
+                    }
+                ],
+                "source_requirements": [
+                    {
+                        "meaning": meaning("Official venues"),
+                        "strength": "PREFERRED",
+                        "polarity": "INCLUDE",
+                    }
+                ],
+                "geography": meaning("Pune"),
+                "cadence": meaning("Weekly"),
+                "unresolved_items": [
+                    {
+                        "item_ref": "unresolved:budget",
+                        "target": "Budget",
+                        "classification": "SAFE_TO_PRESERVE",
+                        "reason": "Broad scope is supported",
+                        "evidence_refs": ["current:expression"],
+                    }
+                ],
+            }
+        ),
+    )
+    view = run(service.projection.saved(record, "canonical:revised", 2))
+    assert view.title == "Theatre" and view.frequency_label == "Weekly"
+    assert "Outdated expression" not in view.description
+    for supported in (
+        "Track events",
+        "Required: exclude Sponsored events (when: Outside charity events)",
+        "Sources: Preferred: Official venues",
+        "Where: Pune",
+        "Still unspecified: Budget",
+    ):
+        assert supported in view.description
 
 
 def test_missing_choice_source_fails_closed_instead_of_exposing_refs(setup):
@@ -354,7 +483,156 @@ class Authentication:
         return PRINCIPAL
 
 
-def http(api, path="/api/v1/tracking", method="POST", body=None, token="valid"):
+@pytest.mark.parametrize(
+    "method,suffix", [("GET", ""), ("DELETE", "/item"), ("POST", "/item/changes")]
+)
+def test_lifecycle_routes_require_authentication(setup, method, suffix):
+    api = ProductAPI(setup[0], Authentication())
+    path = "/api/v1/tracking" + suffix.replace("item", "trk_" + "a" * 32)
+    assert http(api, path=path, method=method, token="bad", body={"message": "x"})[0] == 401
+
+
+def test_list_and_remove_close_every_product_access_path(setup):
+    service, repository, runtime, _ = setup
+    created = run(service.create(PRINCIPAL, CreateTracking(message="Follow something")))
+    api = ProductAPI(service, Authentication())
+    path = "/api/v1/tracking/" + created.id
+    assert http(api, method="GET")[1]["items"][0]["id"] == created.id
+    assert http(api, path=path, method="DELETE")[:2] == (204, None)
+    assert http(api, method="GET")[1] == {"items": []}
+    assert http(api, path=path, method="GET")[0] == 404
+    assert (
+        http(
+            api,
+            path=path + "/changes",
+            body={"message": "change"},
+            extra_headers=((b"if-match", ('"' + "a" * 32 + '"').encode()),),
+        )[0]
+        == 404
+    )
+    assert (
+        http(
+            api,
+            path=path + "/responses",
+            body={"question_id": "q_" + "a" * 64, "message": "answer"},
+        )[0]
+        == 404
+    )
+    assert len(runtime.starts) == 1 and not runtime.resumes
+    assert created.id in repository.records
+    assert runtime.snapshots[runtime.starts[0].agent_run_id].status == "CANCELLED"
+    assert http(api, path=path, method="DELETE")[0] == 404
+
+
+def test_remove_waiting_cancels_and_stale_answer_cannot_resume(setup):
+    service, repository, runtime, _ = setup
+    view = waiting(setup)
+    record = repository.records[view.id]
+    run(service.remove(PRINCIPAL, view.id))
+    assert runtime.snapshots[record.start.agent_run_id].status == "CANCELLED"
+    with pytest.raises(ProductError, match="NOT_FOUND"):
+        run(
+            service.respond(
+                PRINCIPAL, view.id, AnswerTracking(question_id=view.question.id, message="Pune")
+            )
+        )
+    assert not runtime.resumes
+    assert repository.records[view.id].removal_completed
+
+
+@pytest.mark.parametrize("status", ["COMPLETED", "FAILED", "CANCELLED"])
+def test_remove_terminal_skips_cancel_and_preserves_linkage(setup, status):
+    service, repository, runtime, _ = setup
+    created = run(service.create(PRINCIPAL, CreateTracking(message="Follow something")))
+    record = repository.records[created.id]
+    runtime.snapshots[record.start.agent_run_id] = RunSnapshot(
+        agent_run_id=record.start.agent_run_id,
+        status=status,
+        revision=4,
+        versions=VERSIONS,
+        usage={},
+        error={"category": "MODEL_UNAVAILABLE", "code": "test"} if status == "FAILED" else None,
+        result_ref="canonical:one@2" if status == "COMPLETED" else None,
+    )
+    repository.records[created.id] = record.model_copy(
+        update={"canonical_ref": "canonical:one", "canonical_version": 2}
+    )
+    run(service.remove(PRINCIPAL, created.id))
+    assert not runtime.cancels and len(runtime.starts) == 1
+    assert repository.records[created.id].canonical_version == 2
+
+
+@pytest.mark.parametrize("recovery", ["delete", "reconciler"])
+def test_remove_lost_cancel_ack_reconciles_durable_tombstone(setup, recovery):
+    service, repository, runtime, _ = setup
+    view = waiting(setup)
+    runtime.fail_once = True
+    with pytest.raises(PortError):
+        run(service.remove(PRINCIPAL, view.id))
+    assert run(repository.get(PRINCIPAL, view.id)) is None
+    assert not repository.records[view.id].removal_completed
+    # Reconstruct the service, as after a process restart; no request-local state.
+    fresh = TrackingService(repository, service.orchestrator, service.projection)
+    if recovery == "delete":
+        run(fresh.remove(PRINCIPAL, view.id))
+    else:
+        run(fresh.reconcile_removals())
+    assert repository.records[view.id].removal_completed
+    assert len(runtime.cancels) == 1
+    assert runtime.snapshots[repository.records[view.id].start.agent_run_id].status == "CANCELLED"
+
+
+def test_remove_recovers_unacknowledged_admission_without_new_run(setup):
+    service, repository, runtime, _ = setup
+    runtime.fail_once = True
+    view = run(service.create(PRINCIPAL, CreateTracking(message="Follow something")))
+    assert not repository.records[view.id].admitted
+    run(service.remove(PRINCIPAL, view.id))
+    assert runtime.starts[0] == runtime.starts[1]
+    assert runtime.snapshots[runtime.starts[0].agent_run_id].status == "CANCELLED"
+
+
+def test_foreign_remove_cannot_touch_runtime(setup):
+    service, _, runtime, _ = setup
+    view = waiting(setup)
+    with pytest.raises(ProductError, match="NOT_FOUND"):
+        run(service.remove(Principal(user_id="foreign"), view.id))
+    assert not runtime.cancels
+
+
+def test_remove_rechecks_concurrent_runtime_progress(setup):
+    service, repository, runtime, _ = setup
+    view = waiting(setup)
+    original = runtime.cancel
+
+    async def racing(request):
+        runtime.cancel = original
+        snapshot = runtime.snapshots[request.agent_run_id]
+        runtime.snapshots[request.agent_run_id] = snapshot.model_copy(
+            update={"revision": snapshot.revision + 1}
+        )
+        raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_REVISION")
+
+    runtime.cancel = racing
+    run(service.remove(PRINCIPAL, view.id))
+    assert runtime.cancels[0].expected_revision == 3
+    assert runtime.snapshots[repository.records[view.id].start.agent_run_id].status == "CANCELLED"
+
+
+def test_edit_http_precondition_and_input_validation(setup):
+    service, _, runtime, _ = setup
+    created = run(service.create(PRINCIPAL, CreateTracking(message="Follow something")))
+    api = ProductAPI(service, Authentication())
+    path = "/api/v1/tracking/" + created.id + "/changes"
+    assert http(api, path=path, body={"message": "change"})[0] == 400
+    headers = ((b"if-match", ('"' + "a" * 32 + '"').encode()),)
+    for body in ({}, {"message": " "}, {"message": "x", "user_id": "foreign"}):
+        assert http(api, path=path, body=body, extra_headers=headers)[0] == 400
+    assert http(api, path=path, body={"message": "change"}, extra_headers=headers)[0] == 409
+    assert len(runtime.starts) == 1
+
+
+def http(api, path="/api/v1/tracking", method="POST", body=None, token="valid", extra_headers=()):
     async def call():
         sent = []
 
@@ -372,12 +650,17 @@ def http(api, path="/api/v1/tracking", method="POST", body=None, token="valid"):
                 "headers": [
                     (b"authorization", ("Bearer " + token).encode()),
                     (b"content-type", b"application/json"),
-                ],
+                ]
+                + list(extra_headers),
             },
             receive,
             send,
         )
-        return sent[0]["status"], json.loads(sent[1]["body"]), sent[0]["headers"]
+        return (
+            sent[0]["status"],
+            json.loads(sent[1]["body"]) if sent[1]["body"] else None,
+            sent[0]["headers"],
+        )
 
     return run(call())
 

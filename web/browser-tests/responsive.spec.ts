@@ -5,6 +5,8 @@ for (const width of [360, 390, 430, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     const id = 'trk_' + '1'.repeat(32)
     let answered = false
+    let editing = false
+    let removed = false
     await page.route('**/auth/**', route => {
       const verify = route.request().url().endsWith('/verify')
       return route.fulfill({ status: verify ? 200 : 202, json: verify ? {
@@ -17,9 +19,15 @@ for (const width of [360, 390, 430, 768, 1440]) {
     await page.route('**/api/v1/tracking**', route => {
       const path = new URL(route.request().url()).pathname
       if (path.endsWith('/responses')) answered = true
+      if (path.endsWith('/changes')) { editing = true; answered = false }
+      if (route.request().method() === 'DELETE') { removed = true; return route.fulfill({ status: 204 }) }
+      if (path === '/api/v1/tracking' && route.request().method() === 'GET') return route.fulfill({ json: {
+        items: answered && !removed ? [{ id, state: 'saved', title: 'Marathi theatre', frequency_label: 'Weekly' }] : [],
+      } })
       return route.fulfill({ status: route.request().method() === 'POST' ? 202 : 200,
+        headers: { ETag: '"' + 'a'.repeat(32) + '"' },
         json: route.request().method() === 'POST' ? { id, state: 'working' } : answered ? {
-          id, state: 'saved', title: 'Marathi theatre', description: 'Marathi plays in Pune',
+          id, state: 'saved', title: 'Marathi theatre', description: editing ? 'Marathi plays in Mumbai' : 'Marathi plays in Pune', frequency_label: 'Weekly',
         } : { id, state: 'needs_input', question: {
           id: 'q_' + '2'.repeat(64), text: 'Which city do you mean?',
           options: [{ id: 'pune', label: 'Pune' }, { id: 'mumbai', label: 'Mumbai' }],
@@ -49,11 +57,36 @@ for (const width of [360, 390, 430, 768, 1440]) {
     await expect(page.getByRole('heading', { name: 'Which city do you mean?' })).toBeVisible()
     await layout()
     await page.screenshot({ path: testInfo.outputPath('clarification.png'), fullPage: true })
+    await page.getByRole('button', { name: 'Remove', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Remove this?' })).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Pune', exact: true })).toHaveCount(0)
+    await layout()
+    await page.screenshot({ path: testInfo.outputPath('waiting-remove.png'), fullPage: true })
+    await page.getByRole('button', { name: 'Keep it', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Which city do you mean?' })).toBeFocused()
     await page.getByRole('button', { name: 'Pune', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Saved.', exact: true })).toBeFocused()
     await expect(page.getByText('Marathi plays in Pune')).toBeVisible()
     await layout()
     await page.screenshot({ path: testInfo.outputPath('saved.png'), fullPage: true })
+    await page.getByRole('button', { name: '‹ Back', exact: true }).click()
+    await page.getByRole('link', { name: /Marathi theatre/ }).click()
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'What would you like to change?' })).toBeFocused()
+    await layout()
+    await page.getByLabel('Describe the change in your own words').fill('Change the city')
+    await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+    await page.getByRole('button', { name: 'Mumbai', exact: true }).click()
+    await expect(page.getByText('Marathi plays in Mumbai')).toBeVisible()
+    await page.getByRole('button', { name: 'Remove', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Remove this?' })).toBeFocused()
+    await layout()
+    await page.screenshot({ path: testInfo.outputPath('remove.png'), fullPage: true })
+    await page.getByRole('button', { name: 'Keep it', exact: true }).click()
+    await page.getByRole('button', { name: 'Remove', exact: true }).click()
+    await page.getByRole('button', { name: 'Remove', exact: true }).click()
+    await expect(page.getByText('Nothing here yet.')).toBeVisible()
+    await layout()
     expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0)
   })
 }

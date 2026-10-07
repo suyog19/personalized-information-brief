@@ -1,9 +1,12 @@
 from pib.application.models import (
     AnswerTracking,
+    ChangeCommand,
     CreateTracking,
     ProductError,
     ResponseCommand,
+    TrackingList,
     TrackingRecord,
+    TrackingSummary,
     TrackingView,
 )
 from pib.application.orchestration.service import ApplicationOrchestrator
@@ -38,7 +41,7 @@ class TrackingService:
         await self.repository.create(record)
         try:
             await self.orchestrator.start(record)
-            await self.repository.admitted(principal, record.id)
+            await self.repository.admitted(principal, record.id, record.start.agent_run_id)
         except PortError as error:
             if error.error.category != ErrorCategory.PERSISTENCE_UNAVAILABLE:
                 raise
@@ -48,20 +51,96 @@ class TrackingService:
 
     async def current(self, principal: Principal, identity: str) -> TrackingView:
         record = await self.owned(principal, identity)
+        if record.state == "saved" and record.canonical_ref and record.canonical_version:
+            return await self.projection.saved(
+                record, record.canonical_ref, record.canonical_version
+            )
         if not record.admitted:
             await self.orchestrator.start(record)
-            await self.repository.admitted(principal, identity)
+            await self.repository.admitted(principal, identity, record.start.agent_run_id)
         for command in await self.repository.pending(principal, identity):
             await self.orchestrator.resume(command.request)
             await self.repository.dispatched(command)
         snapshot = await self.orchestrator.status(record)
+        if snapshot.error and snapshot.error.category == ErrorCategory.CONCURRENCY_CONFLICT:
+            raise ProductError("CONFLICT")
         view = await self.projection.view(record, snapshot)
         ref, version = None, None
         if view.state == "saved" and snapshot.result_ref:
             ref, raw_version = snapshot.result_ref.rsplit("@", 1)
             version = int(raw_version)
-        await self.repository.project(principal, identity, view, ref, version, snapshot.revision)
+        await self.repository.project(
+            principal,
+            identity,
+            view,
+            ref,
+            version,
+            snapshot.revision,
+            run_id=record.start.agent_run_id,
+        )
+        latest = await self.owned(principal, identity)
+        if latest.start.agent_run_id != record.start.agent_run_id:
+            raise ProductError("CONFLICT")
         return view
+
+    async def list(self, principal: Principal) -> TrackingList:
+        items = []
+        for record in await self.repository.list(principal):
+            try:
+                view = await self.current(principal, record.id)
+                items.append(
+                    TrackingSummary(
+                        id=view.id,
+                        state=view.state,
+                        title=view.title,
+                        summary=view.description,
+                        frequency_label=view.frequency_label,
+                    )
+                )
+            except ProductError as error:
+                if error.code != "NOT_FOUND":
+                    raise
+        return TrackingList(items=tuple(items))
+
+    async def read(self, principal: Principal, identity: str) -> tuple[TrackingView, str]:
+        record = await self.owned(principal, identity)
+        view = await self.current(principal, identity)
+        latest = await self.owned(principal, identity)
+        if record.edit_token != latest.edit_token:
+            raise ProductError("CONFLICT")
+        return view, record.edit_token
+
+    async def change(
+        self, principal: Principal, identity: str, message: CreateTracking, expected_token: str
+    ) -> TrackingView:
+        record = await self.owned(principal, identity)
+        command = ChangeCommand(
+            tracking_id=identity,
+            expected_token=expected_token,
+            message_fingerprint=fingerprint(message.model_dump(mode="json")),
+            record=self.orchestrator.change_record(record, message.message),
+        )
+        accepted = await self.repository.change(principal, command)
+        if not accepted.admitted:
+            await self.orchestrator.start(accepted)
+            await self.repository.admitted(principal, identity, accepted.start.agent_run_id)
+        return await self.current(principal, identity)
+
+    async def remove(self, principal: Principal, identity: str) -> None:
+        # Freeze the current execution and close product access before dispatch.
+        # The tombstone is also the durable command; incomplete DELETE can replay.
+        record = await self.repository.remove(principal, identity)
+        await self.orchestrator.cancel(record)
+        await self.repository.complete_removal(record)
+
+    async def reconcile_removals(self) -> None:
+        for record in await self.repository.pending_removals():
+            try:
+                await self.orchestrator.cancel(record)
+                await self.repository.complete_removal(record)
+            except (PortError, ProductError):
+                # Keep the command for a later pass, without blocking other owners.
+                continue
 
     async def respond(
         self,
@@ -73,6 +152,8 @@ class TrackingService:
         digest = fingerprint(answer.model_dump(mode="json"))
         prior = await self.repository.response(principal, identity, answer.question_id)
         if prior is not None:
+            if prior.request.agent_run_id != record.start.agent_run_id:
+                raise ProductError("CONFLICT")
             if prior.answer_fingerprint != digest:
                 raise ProductError("CONFLICT")
             if not prior.dispatched:

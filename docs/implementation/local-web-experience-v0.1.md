@@ -1,5 +1,9 @@
 # Local web experience v0.1
 
+The initial slice below is now extended by the [saved-items lifecycle](saved-items-lifecycle-v0.1.md):
+Home list, natural-language edits, and durable removal. Use that report for the
+complete route set, migration 0005, concurrency rules and current acceptance evidence.
+
 This slice captures and saves an information need through the existing Responsibility
 #1, Dapr Runtime and canonicalization. It does not start monitoring or implement #2+.
 
@@ -19,7 +23,7 @@ aws sso login --profile platform-dev-sso
 .\scripts\web-dev.ps1 -Install
 ```
 
-`up` builds the backend, applies migrations 0001–0004, starts PostgreSQL/Dapr, and
+`up` builds the backend, applies migrations 0001–0005, starts PostgreSQL/Dapr, and
 waits for health checks. `web-dev.ps1` installs locked packages and stays running.
 Later starts can omit `-Install`. Open <http://127.0.0.1:5173/>; backend HTTP uses
 loopback port 8123.

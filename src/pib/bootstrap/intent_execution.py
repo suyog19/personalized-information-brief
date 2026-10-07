@@ -54,6 +54,7 @@ class IntentStartInput(Contract):
     conversation_evidence_refs: tuple[str, ...] = ()
     authorized_context_refs: tuple[str, ...] = ()
     policy: FormationPolicy = FormationPolicy()
+    revision_base_version: int | None = None
 
 
 class _ReviewSnapshotModel:
@@ -119,12 +120,28 @@ class IntentExecution:
             )
         ):
             raise fail(ErrorCategory.INVALID_OPERATION, "REFERENCE_LIMIT")
+        base = None
+        if value.revision_base_version is not None:
+            if value.revision_base_version < 1:
+                raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_REVISION_BASE")
+            base = await self.canonical_repository.get_version(
+                request.principal, value.conversation_id, value.revision_base_version
+            )
+            if base is None:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "REVISION_BASE_UNAVAILABLE")
+            if len(base.provenance_refs) > 20:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONTEXT_INPUT_LIMIT")
         semantic_input = IntentFormationInput(
             agent_run_id=request.agent_run_id,
             conversation_id=value.conversation_id,
             principal=request.principal,
             latest_user_input=value.latest_user_input,
-            conversation_evidence_refs=value.conversation_evidence_refs,
+            working_intent=WorkingIntent.model_validate(base.semantic_payload.model_dump())
+            if base
+            else None,
+            conversation_evidence_refs=base.provenance_refs
+            if base
+            else value.conversation_evidence_refs,
             authorized_context_refs=value.authorized_context_refs,
             policy=value.policy,
             versions=request.versions,
@@ -140,7 +157,11 @@ class IntentExecution:
             ),
             working_state={
                 "semantic_input": semantic_input.model_dump(mode="json"),
-                "expected_canonical_version": current.version if current else None,
+                "expected_canonical_version": base.version
+                if base
+                else current.version
+                if current
+                else None,
             },
         )
 

@@ -48,7 +48,7 @@ if ($image.Config.Env | Where-Object { $_ -match '^(AWS_ACCESS_KEY_ID|AWS_SECRET
 $history = & docker history --no-trunc pii-runtime:local-dev --format '{{.CreatedBy}}'
 if ($history -match '(AKIA|ASIA)[A-Z0-9]{16}|sj_sess_[A-Za-z0-9_.-]+|sk-[A-Za-z0-9_-]{20,}') { throw 'Possible secret in image history.' }
 $evidence.checks.credential_isolation = 'PASS'
-$evidence.checks.migrations = @(1, 2, 3, 4)
+$evidence.checks.migrations = @(1, 2, 3, 4, 5)
 $evidence.checks.infrastructure_health = 'PASS'
 $path = Join-Path $root 'docs/development/local-docker-dev-infrastructure-evidence.json'
 [IO.File]::WriteAllText($path, (($evidence | ConvertTo-Json -Depth 8) -replace "`r`n", "`n") + "`n", (New-Object Text.UTF8Encoding($false)))
