@@ -7,7 +7,11 @@ from pib.model.ports import ModelPort
 
 
 @asynccontextmanager
-async def configured_model(settings: Settings) -> AsyncIterator[ModelPort]:
+async def configured_model(
+    settings: Settings,
+    *,
+    standard_pricing: bool = False,
+) -> AsyncIterator[ModelPort]:
     if settings.model is None:
         raise ValueError("PIB_MODEL must be configured; no default model is assumed")
     if settings.model_provider != "openai":
@@ -21,6 +25,7 @@ async def configured_model(settings: Settings) -> AsyncIterator[ModelPort]:
         api_key=api_key,
         model=settings.model,
         timeout_seconds=settings.limits.operation_timeout_seconds,
+        standard_pricing=standard_pricing,
     )
     try:
         yield adapter

@@ -25,7 +25,7 @@ def test_packaged_projection_and_digests_match_normative_source():
     assert manifest["fragment_sha256"] == text_digest(fragment)
     assert fragment == extract_fragment(document)
     assert manifest["fragment_sha256"] == (
-        "18e316990ad5808db4d0614fecae0b2c8e166e7c0def9f4057c19d92effbf928"
+        "d240486a7dd9b4c48fbc0d34d3948006642b52abb2a325c2fa765e7bcd9fb57f"
     )
 
 
@@ -147,8 +147,8 @@ def test_v04_attribution_preserved_artifacts_and_model_schemas():
 
     from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, SCHEMA_VERSION
 
-    assert PROMPT_VERSION == "v0.5"
-    assert AGENT_VERSION == "semantic-v0.5"
+    assert PROMPT_VERSION == "v0.6"
+    assert AGENT_VERSION == "semantic-v0.6"
     assert SCHEMA_VERSION == "semantic-v0.1.2"
     manifest = json.loads(
         Path("evals/intent-formation/smoke/prompt-v0.4/preserved-assets.json").read_text()

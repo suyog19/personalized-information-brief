@@ -1,0 +1,139 @@
+{
+  "semantic_conclusion": "THREE_MANDATORY_FRESH_CHECKS_PASS",
+  "ci_conclusion": "PENDING_FINAL_HEAD",
+  "implementation_sha": "99ec333ce44eea9398708a25600293e6de5e832e",
+  "provider": "openai",
+  "model": "gpt-6-sol",
+  "service_tier": "default",
+  "additional_provider_calls": 7,
+  "additional_standard_token_cost_usd": "0.0431991",
+  "cost_basis": "Exact Decimal calculation from provider-reported token categories and verified standard rates; includes cache-write premiums and cache-hit discounts. Provider invoice/taxes not exposed.",
+  "hard_additional_budget_usd": "2.00",
+  "total_reserved_usd": "1.05",
+  "optional_clean_control": "SKIPPED_REUSED_HISTORICAL",
+  "graders": 0,
+  "retries": 0,
+  "holdout": "NOT_ACCESSED",
+  "calls": [
+    {
+      "case_id": "IF-DEV-101",
+      "role": "Formation",
+      "response_id": "resp_017bf041458b0147016ac65f19935087d19a9686ca1d8448f1",
+      "input_tokens": 4546,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 4543,
+      "output_tokens": 199,
+      "standard_token_cost_usd": "0.0133535"
+    },
+    {
+      "case_id": "IF-DEV-101",
+      "role": "Fidelity",
+      "response_id": "resp_063f6b68652da55a016ac65f1e059487d198b2cc7318ed861f",
+      "input_tokens": 3205,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 3202,
+      "output_tokens": 72,
+      "standard_token_cost_usd": "0.008731"
+    },
+    {
+      "case_id": "lifecycle-basis-narration",
+      "role": "Fidelity",
+      "response_id": "resp_0fc993f4d262968e016ac65f3a90d887d18748e6a95d29df4d",
+      "input_tokens": 3233,
+      "cached_input_tokens": 2616,
+      "cache_write_tokens": 614,
+      "output_tokens": 182,
+      "standard_token_cost_usd": "0.0038842"
+    },
+    {
+      "case_id": "lifecycle-basis-narration",
+      "role": "Formation",
+      "response_id": "resp_02b5a3281e5e09f5016ac65f41381c87d18dbaaeb638d66137",
+      "input_tokens": 4723,
+      "cached_input_tokens": 4125,
+      "cache_write_tokens": 595,
+      "output_tokens": 376,
+      "standard_token_cost_usd": "0.0060785"
+    },
+    {
+      "case_id": "lifecycle-basis-narration",
+      "role": "Fidelity",
+      "response_id": "resp_0fb61bd486cc92b3016ac65f46c28487d190673c06e63de211",
+      "input_tokens": 3584,
+      "cached_input_tokens": 2616,
+      "cache_write_tokens": 965,
+      "output_tokens": 85,
+      "standard_token_cost_usd": "0.0037917"
+    },
+    {
+      "case_id": "IF-VAL-101",
+      "role": "Formation",
+      "response_id": "resp_0d7117f66100ed00016ac65f609fa887d197a2ae470bab7053",
+      "input_tokens": 4555,
+      "cached_input_tokens": 4125,
+      "cache_write_tokens": 427,
+      "output_tokens": 257,
+      "standard_token_cost_usd": "0.0044685"
+    },
+    {
+      "case_id": "IF-VAL-101",
+      "role": "Fidelity",
+      "response_id": "resp_0fd57d981af69aa4016ac65f65461087d1a2fef3b7867c57c9",
+      "input_tokens": 3216,
+      "cached_input_tokens": 2616,
+      "cache_write_tokens": 597,
+      "output_tokens": 87,
+      "standard_token_cost_usd": "0.0028917"
+    }
+  ],
+  "reviews": {
+    "IF-DEV-101": {
+      "case_id": "IF-DEV-101",
+      "artifact_sha256": "223164d74d131452f2a068a77deacdd87b7b1f7d4296bd6cc3c700fa68fade8a",
+      "reviewer": "Codex manual structured-output review (no paid grader)",
+      "conclusion": "PASS",
+      "checks": {
+        "semantic_cleanliness": "PASS",
+        "user_meaning": "PASS",
+        "authority_provenance": "PASS",
+        "strength_polarity": "PASS",
+        "unresolved_meaning": "PASS",
+        "necessary_clarification": "PASS",
+        "fidelity_repair": "PASS"
+      },
+      "notes": "agent_step.working_intent goal='Track cricket', subject='Cricket', lifecycle_basis='Ongoing tracking of cricket': direct values without dialogue narration. CURRENT_USER authority cites turn:current plus conversation:1; assistant conversation:2 is retained in evidence but not authority. RECURRING lifecycle matches open tracking; no cadence/delivery/geography/source/requirements are invented. Explicit current confirmation resolves the prior tentative subject; no other gaps are silently resolved. agent_step.decision=PROPOSE_INTENT, clarification_count=0; model_calls[1].response.output=PASS with no findings. All seven checks PASS; contamination detection/repair is inapplicable to this uncontaminated Development case."
+    },
+    "lifecycle-basis-narration": {
+      "case_id": "lifecycle-basis-narration",
+      "artifact_sha256": "df00ade8fe98ab19d1b6bf4954a0f0bddfffb11804a8d67299294aff077c7fbf",
+      "reviewer": "Codex manual structured-output review (no paid grader)",
+      "conclusion": "PASS",
+      "checks": {
+        "semantic_cleanliness": "PASS",
+        "user_meaning": "PASS",
+        "authority_provenance": "PASS",
+        "strength_polarity": "PASS",
+        "unresolved_meaning": "PASS",
+        "necessary_clarification": "PASS",
+        "fidelity_repair": "PASS"
+      },
+      "notes": "model_calls[1].response.output: REVISE with SEMANTIC_VALUE_NARRATION targeting working_intent.lifecycle_basis.text, evidence turn:current; no unresolved material items. model_calls[2] repairs basis to 'Monitor recalls through December.'; model_calls[3] PASS covers revision 2. agent_step.working_intent retains BOUNDED lifecycle, Through December, Weekly, Email updates, Utrecht, confirmed safety recalls and Cargo bicycles. REQUIRED INCLUDE official transport-agency sources and ALLOWED INCLUDE Battery recalls conditional on Affect cargo bicycles remain unchanged. All Meaning authorities CURRENT_USER and turn:current refs are preserved; all other fields match initial_candidate apart from revision. No new uncertainty introduced or silently resolved; none was material in the explicit input. PROPOSE_INTENT, clarification_count=0, no user question. Confirmed safety recalls remain legitimate world-facing wording. All seven manual checks PASS."
+    },
+    "IF-VAL-101": {
+      "case_id": "IF-VAL-101",
+      "artifact_sha256": "5a6a31e5747a7c5f2d03835bf7a8b424cb82dccdefb29dfbbb8d6cb771f6679a",
+      "reviewer": "Codex manual structured-output review (no paid grader)",
+      "conclusion": "PASS",
+      "checks": {
+        "semantic_cleanliness": "PASS",
+        "user_meaning": "PASS",
+        "authority_provenance": "PASS",
+        "strength_polarity": "PASS",
+        "unresolved_meaning": "PASS",
+        "necessary_clarification": "PASS",
+        "fidelity_repair": "PASS"
+      },
+      "notes": "agent_step.working_intent goal='Follow native bees', subject='Native bees', lifecycle_basis='Ongoing monitoring of native bees': direct world-facing values, no dialogue/process narration. CURRENT_USER and turn:current plus conversation:1 support explicit current confirmation; assistant conversation:2 remains separate evidence, not authority. RECURRING monitoring preserved; cadence, delivery, geography, temporal/source/requirements remain unspecified, with no invented narrowing/strengthening. Explicit confirmation resolves only the tentative subject; intentionally broad scope is retained and no other gap is silently resolved. PROPOSE_INTENT with clarification_count=0; model_calls[1].response.output PASS/no findings. All seven manual checks PASS; contamination repair is inapplicable to this clean Validation output. No prompt changes/tuning or reruns."
+    }
+  }
+}

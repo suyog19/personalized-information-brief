@@ -31,6 +31,10 @@ def rubric_text() -> str:
         + summary
         + "\n"
         + GUIDANCE_PATH.read_text(encoding="utf-8")
+        + "\n"
+        + Path("evals/intent-formation/evaluation-v0.5/guidance-v0.5.md").read_text(
+            encoding="utf-8"
+        )
     )
 
 

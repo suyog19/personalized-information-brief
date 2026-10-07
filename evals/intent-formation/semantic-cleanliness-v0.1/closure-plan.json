@@ -1,0 +1,12 @@
+{
+  "version": "issue-29-final-closure-v1",
+  "scenario_sha256": {
+    "IF-DEV-101": "42007234d8c702c9f77472546f4ddae7c6378543d82b893e115b10f94de7b7af",
+    "IF-VAL-101": "5c19bece6df8afaf94870a8c02c274a15048139b6140471806f835119cd1844a"
+  },
+  "scope": "Final closure gate supersedes the 25-unit plan; no other paid checks.",
+  "probe": "lifecycle_basis",
+  "max_provider_calls": 7,
+  "max_additional_usd": "2.00",
+  "optional_clean_control": "SKIPPED"
+}

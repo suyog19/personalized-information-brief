@@ -3,9 +3,9 @@ from typing import Literal
 
 from pib.core.semantic_contract import load_semantic_contract
 
-PROMPT_VERSION = "v0.5"
+PROMPT_VERSION = "v0.6"
 SCHEMA_VERSION = "semantic-v0.1.2"
-AGENT_VERSION = "semantic-v0.5"
+AGENT_VERSION = "semantic-v0.6"
 
 
 def load_prompt(operation: Literal["formation", "fidelity"], version: str = PROMPT_VERSION) -> str:

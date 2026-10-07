@@ -361,7 +361,8 @@ The review must test:
 - no inherited-context override;
 - no manufactured specificity;
 - remaining uncertainty is acceptable or explicit;
-- material interpretation has provenance.
+- material interpretation has provenance;
+- semantic value fields express intended meaning directly without conversational/process narration, as defined in the shared semantic contract.
 
 ### 9.2 Outcomes
 
@@ -370,6 +371,7 @@ The review must test:
 
 `REVISE`
 - Agent continues semantic work without user interruption when possible.
+- Narration-contaminated semantic values require revision even when underlying meaning is correct; existing sufficient evidence permits repair without asking the user again. Preserve authority, evidence and conversation history separately.
 
 `CLARIFY`
 - Agent requests user input if allowed by policy/budget.

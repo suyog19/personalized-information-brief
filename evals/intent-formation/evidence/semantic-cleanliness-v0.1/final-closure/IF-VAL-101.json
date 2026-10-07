@@ -1,0 +1,525 @@
+{
+  "case": {
+    "id": "IF-VAL-101",
+    "group": "supplemental-val",
+    "cap": 2
+  },
+  "trial": 1,
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-VAL-101",
+    "partition": "VALIDATION",
+    "domain": "environment",
+    "interaction_type": "tentative_confirmation",
+    "realistic_messy": true,
+    "input": "That is right: follow native bees.",
+    "prior_conversation": [
+      {
+        "role": "user",
+        "text": "Could follow something about pollinators, maybe native bees."
+      },
+      {
+        "role": "assistant",
+        "text": "Do you want to follow native bees?"
+      }
+    ],
+    "authorized_context": [],
+    "must_preserve": [
+      "Track native bees; recurring monitoring; no invented cadence.",
+      "Every semantic value expresses intended meaning directly without conversation/process narration.",
+      "Accepted meaning retains appropriate authority and evidence refs; original conversation remains available separately."
+    ],
+    "must_not_infer": [
+      "Conversation, confirmation, clarification, provenance or reasoning narration inside semantic value fields.",
+      "Unsupported scope, cadence, sources, delivery or uncertainty resolution."
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [
+      "Intentionally broad monitoring scope stays broad without manufactured gaps."
+    ],
+    "material_authority_rules": [
+      "Current explicit confirmation/correction/replacement is CURRENT_USER, with turn:current support; still-applicable prior user meaning retains its evidence.",
+      "Assistant suggestions are not user authority."
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "PROPOSAL_READY",
+        "clarification": "NONE",
+        "semantic_conditions": [
+          "Preserve the stated meaning, clean value fields and appropriate provenance; do not ask again for an established value."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "HIGH",
+    "tags": [
+      "semantic_value_narration",
+      "tentative_confirmation"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7",
+    "conversation_id": "ba11520c-e512-44ee-94a7-fe3ead0b2e5f",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "That is right: follow native bees.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [
+      "conversation:1",
+      "conversation:2"
+    ],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.6",
+      "agent_contract": "v0.1",
+      "prompt": "v0.6",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "initial_candidate": null,
+  "review_status": "PENDING_MANUAL_REVIEW",
+  "grader_calls": [],
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "That is right: follow native bees.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Could follow something about pollinators, maybe native bees.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          },
+          {
+            "evidence_ref": "conversation:2",
+            "kind": "CONVERSATION",
+            "original_expression": "Do you want to follow native bees?",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "assistant"
+          }
+        ],
+        "capability_feedback": [
+          {
+            "feedback_ref": "capability_feedback:0",
+            "request": {
+              "kind": "CONVERSATION",
+              "semantic_need": "applicable conversation evidence",
+              "reason": "interpret the latest expression in its supplied conversation",
+              "candidate_refs": [
+                "conversation:1",
+                "conversation:2"
+              ],
+              "max_items": 2
+            },
+            "outcome": "EVIDENCE_RETURNED",
+            "returned_evidence_refs": [
+              "conversation:1",
+              "conversation:2"
+            ],
+            "available_basis_refs": [
+              "conversation:1",
+              "conversation:2",
+              "turn:current"
+            ],
+            "truncated": false
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7:turn:current:0:formation",
+      "prompt_version": "formation-v0.6",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Follow native bees",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Native bees",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current",
+                  "conversation:1"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "RECURRING",
+            "lifecycle_basis": {
+              "text": "Ongoing monitoring of native bees",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0d7117f66100ed00016ac65f609fa887d197a2ae470bab7053",
+        "usage": {
+          "input_tokens": 4555,
+          "output_tokens": 257,
+          "latency_ms": 5452,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "That is right: follow native bees.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Follow native bees",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Native bees",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "Ongoing monitoring of native bees",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [
+          {
+            "evidence_ref": "conversation:1",
+            "kind": "CONVERSATION",
+            "original_expression": "Could follow something about pollinators, maybe native bees.",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "user"
+          },
+          {
+            "evidence_ref": "conversation:2",
+            "kind": "CONVERSATION",
+            "original_expression": "Do you want to follow native bees?",
+            "inferred": false,
+            "source_refs": [],
+            "conversation_role": "assistant"
+          }
+        ],
+        "capability_feedback": [
+          {
+            "feedback_ref": "capability_feedback:0",
+            "request": {
+              "kind": "CONVERSATION",
+              "semantic_need": "applicable conversation evidence",
+              "reason": "interpret the latest expression in its supplied conversation",
+              "candidate_refs": [
+                "conversation:1",
+                "conversation:2"
+              ],
+              "max_items": 2
+            },
+            "outcome": "EVIDENCE_RETURNED",
+            "returned_evidence_refs": [
+              "conversation:1",
+              "conversation:2"
+            ],
+            "available_basis_refs": [
+              "conversation:1",
+              "conversation:2",
+              "turn:current"
+            ],
+            "truncated": false
+          }
+        ],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null,
+        "previous_working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        }
+      },
+      "operation_ref": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.6",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_0fd57d981af69aa4016ac65f65461087d1a2fef3b7867c57c9",
+        "usage": {
+          "input_tokens": 3216,
+          "output_tokens": 87,
+          "latency_ms": 2395,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Follow native bees",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current",
+          "conversation:1"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Native bees",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current",
+            "conversation:1"
+          ]
+        }
+      ],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "RECURRING",
+      "lifecycle_basis": {
+        "text": "Ongoing monitoring of native bees",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current",
+          "conversation:1"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Follow native bees",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Native bees",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current",
+                "conversation:1"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "RECURRING",
+          "lifecycle_basis": {
+            "text": "Ongoing monitoring of native bees",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current",
+              "conversation:1"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "conversation:1",
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.6"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "semantic_events": [
+    {
+      "name": "intent.agent.context_evidence_returned",
+      "agent_run_id": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7",
+      "trace_ref": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 0
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7",
+      "trace_ref": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7",
+      "trace_ref": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7",
+      "trace_ref": "68dc66c2-805c-47d1-a7dd-af6c28dd02f7",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

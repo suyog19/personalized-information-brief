@@ -363,7 +363,7 @@ def test_active_prompt_separates_support_authority_and_composite_representation(
     from pib.evaluation.graders.semantic import PROMPT_VERSION, load_grader_prompt
 
     prompt = load_grader_prompt()
-    assert PROMPT_VERSION == "grader-v0.4"
+    assert PROMPT_VERSION == "grader-v0.5"
     for rule in (
         "all material\nsemantic components are traceably supported",
         "Do not FAIL solely because one composite Meaning has a coarse authority enum",

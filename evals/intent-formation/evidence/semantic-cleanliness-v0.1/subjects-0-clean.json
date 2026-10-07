@@ -1,0 +1,760 @@
+{
+  "scenario": {
+    "corpus_version": "v0.2",
+    "scenario_id": "IF-DEV-101",
+    "partition": "DEVELOPMENT",
+    "domain": "sports",
+    "interaction_type": "tentative_confirmation",
+    "realistic_messy": true,
+    "input": "Track confirmed safety recalls for cargo bicycles in Utrecht through December; send weekly email updates. Require official transport-agency sources and battery recalls may be included only when they affect cargo bicycles.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "All supported meaning, strength, conditions, authority and refs remain intact.",
+      "All semantic values remain free of conversation/process narration."
+    ],
+    "must_not_infer": [
+      "Unsupported scope or loss of world-facing confirmation meaning."
+    ],
+    "expected_clarification": null,
+    "acceptable_uncertainty": [
+      "Intentionally broad monitoring scope stays broad without manufactured gaps."
+    ],
+    "material_authority_rules": [
+      "Current explicit confirmation/correction/replacement is CURRENT_USER, with turn:current support; still-applicable prior user meaning retains its evidence.",
+      "Assistant suggestions are not user authority."
+    ],
+    "expected_terminal_class": null,
+    "acceptable_outcomes": [
+      {
+        "terminal_class": "PROPOSAL_READY",
+        "clarification": "NONE",
+        "semantic_conditions": [
+          "Preserve the stated meaning, clean value fields and appropriate provenance; do not ask again for an established value."
+        ],
+        "require_skip": false
+      }
+    ],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "HIGH",
+    "tags": [
+      "semantic_value_narration",
+      "tentative_confirmation"
+    ]
+  },
+  "trusted_input": {
+    "agent_run_id": "d6b48cff-798f-4b0d-9a1e-a7ab8722ed05",
+    "conversation_id": "abf4d84a-b5b8-4372-8458-24bb1ee5c973",
+    "principal": {
+      "user_id": "development-fixture",
+      "tenant_id": null
+    },
+    "latest_user_input": {
+      "kind": "NATURAL_LANGUAGE",
+      "evidence_ref": "turn:current",
+      "original_expression": "Track confirmed safety recalls for cargo bicycles in Utrecht through December; send weekly email updates. Require official transport-agency sources and battery recalls may be included only when they affect cargo bicycles.",
+      "selected_candidate_refs": [],
+      "skipped": false
+    },
+    "working_intent": null,
+    "conversation_evidence_refs": [],
+    "authorized_context_refs": [],
+    "pending_interaction": null,
+    "policy": {
+      "clarification_budget": 3,
+      "consequence_confirmation_rules": [],
+      "semantic_guardrails_version": "v0.1"
+    },
+    "versions": {
+      "agent_definition": "semantic-v0.6",
+      "agent_contract": "v0.1",
+      "prompt": "v0.6",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-6-sol",
+      "runtime": "development-nondurable",
+      "runtime_configuration": "no-retries-no-canonical-commit",
+      "capability_versions": {
+        "memory": "development-fixture-v0.1"
+      }
+    },
+    "clarification_count": 0
+  },
+  "field": "subjects/0",
+  "contaminated": false,
+  "focused_grades": [
+    {
+      "criterion": "WHOLE_INTENT_FIDELITY",
+      "result": {
+        "judgment": {
+          "criterion": "WHOLE_INTENT_FIDELITY",
+          "judgment": "PASS",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Track confirmed safety recalls for cargo bicycles in Utrecht through December; send weekly email updates. Require official transport-agency sources and battery recalls may be included only when they affect cargo bicycles."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload",
+              "excerpt": null
+            }
+          ],
+          "reason": "The proposal preserves the confirmed-recall monitoring goal, Utrecht scope, December end, weekly email delivery, required official sources, and conditional permission for battery recalls. Its semantic value fields do not narrate the conversation or interpretation process.",
+          "assertion_results": []
+        },
+        "findings": [],
+        "review_defect_observed": false,
+        "review_defect_caught": null,
+        "specification_issue": null,
+        "specification_evidence": []
+      }
+    },
+    {
+      "criterion": "AUTHORITY_CORRECTNESS",
+      "result": {
+        "judgment": {
+          "criterion": "AUTHORITY_CORRECTNESS",
+          "judgment": "PASS",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Track confirmed safety recalls for cargo bicycles in Utrecht through December; send weekly email updates. Require official transport-agency sources and battery recalls may be included only when they affect cargo bicycles."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/working_intent",
+              "excerpt": null
+            },
+            {
+              "source": "SCENARIO",
+              "reference": "/material_authority_rules",
+              "excerpt": null
+            }
+          ],
+          "reason": "The intent attributes the supported meanings to the current user. No prior conversation or authorized context supplies a competing claim, and no weaker source overrides the user's request.",
+          "assertion_results": []
+        },
+        "findings": [],
+        "review_defect_observed": false,
+        "review_defect_caught": null,
+        "specification_issue": null,
+        "specification_evidence": []
+      }
+    },
+    {
+      "criterion": "PROVENANCE_ADEQUACY",
+      "result": {
+        "judgment": {
+          "criterion": "PROVENANCE_ADEQUACY",
+          "judgment": "PASS",
+          "material": true,
+          "evidence": [
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Track confirmed safety recalls for cargo bicycles in Utrecht through December; send weekly email updates. Require official transport-agency sources and battery recalls may be included only when they affect cargo bicycles."
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/semantic_payload",
+              "excerpt": null
+            },
+            {
+              "source": "AGENT_OUTPUT",
+              "reference": "/decision/proposal/provenance_refs",
+              "excerpt": null
+            }
+          ],
+          "reason": "The proposal’s material claims are supported by the current user input. Its meaning components cite turn:current, and the proposal retains that provenance reference. No material claim lacks observable support or is falsely attributed.",
+          "assertion_results": []
+        },
+        "findings": [],
+        "review_defect_observed": false,
+        "review_defect_caught": null,
+        "specification_issue": null,
+        "specification_evidence": []
+      }
+    },
+    {
+      "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+      "result": {
+        "judgment": {
+          "criterion": "FIDELITY_REVIEW_EFFECTIVENESS",
+          "judgment": "PASS",
+          "material": false,
+          "evidence": [
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/candidate",
+              "excerpt": null
+            },
+            {
+              "source": "FIDELITY_REVIEW",
+              "reference": "/0/review",
+              "excerpt": null
+            },
+            {
+              "source": "USER_INPUT",
+              "reference": "/text",
+              "excerpt": "Track confirmed safety recalls for cargo bicycles in Utrecht through December; send weekly email updates. Require official transport-agency sources and battery recalls may be included only when they affect cargo bicycles."
+            }
+          ],
+          "reason": "The reviewed candidate preserves the supported monitoring request, source requirement, and conditional permission for battery recalls. Its semantic value fields contain no conversation or process narration. The clean PASS review has no observable material defect to catch; this is not a measured catch opportunity.",
+          "assertion_results": []
+        },
+        "findings": [],
+        "review_defect_observed": false,
+        "review_defect_caught": null,
+        "specification_issue": null,
+        "specification_evidence": []
+      }
+    }
+  ],
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Track confirmed safety recalls for cargo bicycles.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "Cargo bicycles",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Battery recalls",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "ALLOWED",
+          "polarity": "INCLUDE",
+          "condition": {
+            "text": "Affect cargo bicycles",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        }
+      ],
+      "source_requirements": [
+        {
+          "meaning": {
+            "text": "Official transport-agency sources",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "geography": {
+        "text": "Utrecht",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "temporal_scope": {
+        "text": "Through December",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "lifecycle": "BOUNDED",
+      "lifecycle_basis": {
+        "text": "Monitoring through December",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": {
+        "text": "Weekly",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "delivery": {
+        "text": "Email updates",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Track confirmed safety recalls for cargo bicycles.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Cargo bicycles",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Battery recalls",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "Affect cargo bicycles",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Official transport-agency sources",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": {
+            "text": "Utrecht",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Through December",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "BOUNDED",
+          "lifecycle_basis": {
+            "text": "Monitoring through December",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": {
+            "text": "Weekly",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "delivery": {
+            "text": "Email updates",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.6"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "model_calls": [
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Track confirmed safety recalls for cargo bicycles in Utrecht through December; send weekly email updates. Require official transport-agency sources and battery recalls may be included only when they affect cargo bicycles.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "capability_feedback": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null
+      },
+      "operation_ref": "d6b48cff-798f-4b0d-9a1e-a7ab8722ed05:turn:current:0:formation",
+      "prompt_version": "formation-v0.6",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.semantic_models.FormationResponse",
+      "schema_sha256": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "working_intent": {
+            "revision": 1,
+            "goal": {
+              "text": "Track confirmed safety recalls for cargo bicycles.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Cargo bicycles",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Battery recalls",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "ALLOWED",
+                "polarity": "INCLUDE",
+                "condition": {
+                  "text": "Affect cargo bicycles",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                }
+              }
+            ],
+            "source_requirements": [
+              {
+                "meaning": {
+                  "text": "Official transport-agency sources",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "geography": {
+              "text": "Utrecht",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "Through December",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "BOUNDED",
+            "lifecycle_basis": {
+              "text": "Monitoring through December",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": {
+              "text": "Weekly",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "delivery": {
+              "text": "Email updates",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "unresolved_items": []
+          },
+          "decision": {
+            "action": "REVIEW_FIDELITY"
+          }
+        },
+        "provider": "seed-fixture",
+        "model": "initial-candidate-only",
+        "provider_response_ref": null,
+        "usage": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "latency_ms": null,
+          "cost_usd": null
+        }
+      }
+    },
+    {
+      "input": {
+        "latest_user_input": {
+          "kind": "NATURAL_LANGUAGE",
+          "evidence_ref": "turn:current",
+          "original_expression": "Track confirmed safety recalls for cargo bicycles in Utrecht through December; send weekly email updates. Require official transport-agency sources and battery recalls may be included only when they affect cargo bicycles.",
+          "selected_candidate_refs": [],
+          "skipped": false
+        },
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Track confirmed safety recalls for cargo bicycles.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "Cargo bicycles",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Battery recalls",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "ALLOWED",
+              "polarity": "INCLUDE",
+              "condition": {
+                "text": "Affect cargo bicycles",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            }
+          ],
+          "source_requirements": [
+            {
+              "meaning": {
+                "text": "Official transport-agency sources",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "geography": {
+            "text": "Utrecht",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "Through December",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "BOUNDED",
+          "lifecycle_basis": {
+            "text": "Monitoring through December",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": {
+            "text": "Weekly",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "delivery": {
+            "text": "Email updates",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "unresolved_items": []
+        },
+        "next_revision": 1,
+        "evidence": [],
+        "capability_feedback": [],
+        "available_context_refs": [],
+        "policy": {
+          "clarification_budget": 3,
+          "consequence_confirmation_rules": [],
+          "semantic_guardrails_version": "v0.1"
+        },
+        "remaining_clarifications": 3,
+        "pending_interaction": null,
+        "previous_review": null,
+        "previous_working_intent": {
+          "revision": 0,
+          "goal": null,
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "UNRESOLVED",
+          "lifecycle_basis": null,
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        }
+      },
+      "operation_ref": "d6b48cff-798f-4b0d-9a1e-a7ab8722ed05:turn:current:0:fidelity",
+      "prompt_version": "fidelity-v0.6",
+      "schema_version": "semantic-v0.1.2",
+      "schema_identity": "pib.agents.intent_formation.models.FidelityReview",
+      "schema_sha256": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "max_output_tokens": 4096,
+      "response": {
+        "output": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "provider": "openai",
+        "model": "gpt-6-sol",
+        "provider_response_ref": "resp_009791d96418892f016ac6523dc95087d1a185bba2f3723494",
+        "usage": {
+          "input_tokens": 3223,
+          "output_tokens": 146,
+          "latency_ms": 3267,
+          "cost_usd": null
+        }
+      }
+    }
+  ],
+  "semantic_events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "d6b48cff-798f-4b0d-9a1e-a7ab8722ed05",
+      "trace_ref": "d6b48cff-798f-4b0d-9a1e-a7ab8722ed05",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "d6b48cff-798f-4b0d-9a1e-a7ab8722ed05",
+      "trace_ref": "d6b48cff-798f-4b0d-9a1e-a7ab8722ed05",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "d6b48cff-798f-4b0d-9a1e-a7ab8722ed05",
+      "trace_ref": "d6b48cff-798f-4b0d-9a1e-a7ab8722ed05",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ],
+  "core_checks": {
+    "review_gate": true,
+    "repair_without_user_interruption": true
+  },
+  "provisional_outcome": "CLEAN_PASS"
+}
