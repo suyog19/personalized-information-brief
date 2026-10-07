@@ -42,6 +42,7 @@ These six documents are the initial architecture authority for implementation wo
 ## Evaluation
 
 - [Responsibility #1 promotion status and fresh Validation evidence](docs/status/responsibility-one-promotion-status-v1.md)
+- [Responsibility #1 general semantic corrections and pre-Validation status](docs/status/responsibility-one-semantic-regression-v0.5.md)
 
 - [Intent Formation Agent Evaluation Corpus v0.1](evals/intent-formation/corpus-v0.1/README.md)
 

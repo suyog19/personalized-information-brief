@@ -1,0 +1,51 @@
+{
+  "runs": {
+    "initial": {
+      "cost_usd": 0.830996,
+      "execution_head": "d403f90b0cf519d8f0fb2a97e861ed361f4045eb",
+      "calls": 53
+    },
+    "final": {
+      "cost_usd": 0.758984,
+      "execution_head": "ba838f500a9faff3dd93ac2b9516d6f40d2431ea",
+      "calls": 56
+    },
+    "calibration": {
+      "cost_usd": 2.033852,
+      "execution_head": "dcccbcc7c67b8cc69d48423d178f2c8b0abb2b18",
+      "calls": 72
+    }
+  },
+  "roles": {
+    "agent": {
+      "calls": 89,
+      "settled_calls": 88,
+      "input_tokens": 298520,
+      "output_tokens": 37204,
+      "accounted_usd": 1.05732
+    },
+    "grader": {
+      "calls": 92,
+      "settled_calls": 92,
+      "input_tokens": 1131536,
+      "output_tokens": 30344,
+      "accounted_usd": 2.566512
+    }
+  },
+  "known_input_tokens": 1430056,
+  "known_output_tokens": 67548,
+  "known_token_estimated_usd": 3.535592,
+  "unknown_reservations": [
+    {
+      "operation_ref": "c8c373c1-4013-4ca3-b8bd-7f80ce179822:turn:current:0:formation",
+      "event": "RESERVED",
+      "usd": 0.08824,
+      "role": "agent"
+    }
+  ],
+  "accounted_task_usd": 3.623832,
+  "task_hard_cap_usd": 5,
+  "remaining_usd": 1.3761679999999998,
+  "provider_reported_usd": null,
+  "note": "One initial Agent local_schema_validation failure retains USD0.088240 full reservation; its actual usage is unavailable. Known tokens exclude that call. Later frozen complete run is separate evidence, never a favorable grader retry. No Validation or Holdout calls this task."
+}

@@ -58,4 +58,23 @@ Fresh full Validation is deferred. Its 36 Agent trials plus 360 independent grad
 calls previously cost USD 10.804432; new prompt/guidance growth must be included in
 the final projection. No full Validation spending is authorized by this document.
 
+## Completed regression and remaining gate
+
+The initial projection above belongs to the first frozen focused plan. The
+[completed evidence](../../evals/intent-formation/regression-v0.5/README.md)
+preserves that run, the subsequent frozen regression and the separate fixed-sample
+grader comparison. Fidelity now receives the previous WorkingIntent explicitly;
+this makes disappearing criteria observable without adding semantic authority.
+
+Final focused controls satisfied 46/46; eight Development outputs preserve core
+meaning, with three optional-clarification specification disputes. Six-dimension
+grader comparison agrees with accepted labels on 71/72 reconciled judgments;
+one clarification-value disagreement still requires adjudication. Calibration
+remains provisional. No favorable retry or human-label change was made.
+
+Total accounted new-task spend is USD 3.623832, including an unknown-call
+reservation. Fresh Validation is deferred: expected USD 12.135240, empirical
+conservative USD 19.735200, requiring explicit new cost approval and resolution
+of calibration readiness. See the [candidate status](../status/responsibility-one-semantic-regression-v0.5.md).
+
 Holdout status: SEALED_UNCONSUMED

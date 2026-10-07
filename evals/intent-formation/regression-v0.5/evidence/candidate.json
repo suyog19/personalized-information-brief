@@ -1,0 +1,45 @@
+{
+  "semantic_execution_head": "ba838f500a9faff3dd93ac2b9516d6f40d2431ea",
+  "calibration_execution_head": "dcccbcc7c67b8cc69d48423d178f2c8b0abb2b18",
+  "agent": "semantic-v0.5",
+  "formation_prompt": "v0.5",
+  "fidelity_prompt": "v0.5",
+  "schema": "semantic-v0.1.2",
+  "canonical_semantics": "v0.1",
+  "agent_contract": "v0.1",
+  "model": "gpt-6-sol",
+  "grader_model": "gpt-6-sol",
+  "grader_prompt": "grader-v0.4",
+  "grader_schema": "grader-response-v0.2",
+  "runtime": "pii-runtime-v0.1 (unchanged)",
+  "canonicalization_contract": "v0.1 (unchanged)",
+  "schema_sha256": {
+    "FormationResponse": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+    "FidelityReview": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+    "GraderResponse": "8102838688812c09e4903920c00b18446d2515b85476ebf9d5500d4fdb148709"
+  },
+  "grader_identity": {
+    "intent_semantics_version": "v0.1",
+    "shared_semantic_instructions_sha256": "903325e60cad9377e8e1b7c887fcf9aa3e0a484797edfa8337613990f9e58294",
+    "grader_instructions_sha256": "d0cf46d8d5ad987ac71253528a45f184f41640494755aa8527c1212e5f6e716b"
+  },
+  "rubric_sha256": "7b59643b7cdba45aca25e2b617e384dd1ed42b544b81fa2dbf8dad1fcf79d339",
+  "file_sha256": {
+    "src/pib/agents/intent_formation/agent.py": "d9f98395d9d88aaa9fe2432c229ab05b659ad601b1acd55bff90759591bbc939",
+    "src/pib/agents/intent_formation/prompt_assets.py": "9f0d126139b377d2569d2834118a47fce65e9e1a476de5a69b5ac2d86cef9f11",
+    "src/pib/agents/intent_formation/prompts/formation-v0.5.txt": "849550abef4346699d9e77f64601301c5be3f5a4c3db5401b390c5e4842bc5ce",
+    "src/pib/agents/intent_formation/prompts/fidelity-v0.5.txt": "cdbf21bd258d9d0c201ddaf568a47b337accbe8e303aee6f464147742083d036",
+    "src/pib/evaluation/graders/semantic.py": "b55beaa5fc81041b6d609da39c1a0ba661bf9598d26794f61c75294b0999b2ab",
+    "src/pib/evaluation/graders/grader-v0.4.txt": "ac790a87573b1e1b815fda7a138536aabb814855e741cf2eb0854b1507746e94",
+    "src/pib/evaluation/models.py": "c3900f4308d311e8d04712d0820b2f841eb9ce8f204765d916104aec77b9ceb1",
+    "src/pib/evaluation/reconciliation.py": "e5f05a084ac0cb65cc225fb6ab4f03fe376eb6b85aaf3092b0e28b2170903682",
+    "evals/intent-formation/evaluation-v0.4/guidance-v0.4.md": "5671bb104bee70fa1b9f7a9740a6717faa5818303dc64b5c4d7f64c4008ffa1e",
+    "docs/contracts/canonical-intent-semantics-v0.1.md": "511aef662e20558f26d5c76c16e611a172e8045228e0a8e67e6352573ddce598",
+    "src/pib/core/semantic_contract/intent-semantics-v0.1.txt": "18e316990ad5808db4d0614fecae0b2c8e166e7c0def9f4057c19d92effbf928",
+    "evals/intent-formation/corpus-v0.2/scenarios-v0.2.jsonl": "496109612c039505ed66f6e7d67fafe7a74c35c2405fdc41966c54d003860ef6",
+    "evals/intent-formation/corpus-v0.1/scenarios-v0.1.jsonl": "b16897c967668fb3f6631c0630f892511a2fef53dbed7b4da34c9530bb362dac",
+    "evals/intent-formation/evaluation-v0.1/rubric-v0.1.md": "6175c77bfe8a9dfbed8e2db1a97ce7312d78d8a0b2f404ab6f6ef82a73b55196"
+  },
+  "holdout_status": "SEALED_UNCONSUMED",
+  "promotion_status": "NOT_PROMOTED"
+}

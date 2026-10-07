@@ -1,0 +1,144 @@
+{"operation_ref": "promotion-grade:b48ac443-6b96-4592-b838-b36bf2e2a812", "event": "RESERVED", "usd": 0.169352, "role": "grader"}
+{"operation_ref": "promotion-grade:b48ac443-6b96-4592-b838-b36bf2e2a812", "event": "SETTLED", "usd": 0.029906, "role": "grader", "usage": {"input_tokens": 12608, "output_tokens": 469, "latency_ms": 7767, "cost_usd": null}}
+{"operation_ref": "promotion-grade:54c28b27-5b76-4156-8ea9-e6f8a779aac9", "event": "RESERVED", "usd": 0.169428, "role": "grader"}
+{"operation_ref": "promotion-grade:54c28b27-5b76-4156-8ea9-e6f8a779aac9", "event": "SETTLED", "usd": 0.02871, "role": "grader", "usage": {"input_tokens": 12620, "output_tokens": 347, "latency_ms": 7162, "cost_usd": null}}
+{"operation_ref": "promotion-grade:0a273c2c-a720-42c7-9861-044c2ce1b550", "event": "RESERVED", "usd": 0.169358, "role": "grader"}
+{"operation_ref": "promotion-grade:0a273c2c-a720-42c7-9861-044c2ce1b550", "event": "SETTLED", "usd": 0.029632, "role": "grader", "usage": {"input_tokens": 12606, "output_tokens": 442, "latency_ms": 5958, "cost_usd": null}}
+{"operation_ref": "promotion-grade:b1e1c49c-175c-4030-9ebf-f2411c32d9dc", "event": "RESERVED", "usd": 0.16936, "role": "grader"}
+{"operation_ref": "promotion-grade:b1e1c49c-175c-4030-9ebf-f2411c32d9dc", "event": "SETTLED", "usd": 0.027998, "role": "grader", "usage": {"input_tokens": 12609, "output_tokens": 278, "latency_ms": 5407, "cost_usd": null}}
+{"operation_ref": "promotion-grade:ca80a8a3-c4da-4de0-bdc9-f292c34efc75", "event": "RESERVED", "usd": 0.169438, "role": "grader"}
+{"operation_ref": "promotion-grade:ca80a8a3-c4da-4de0-bdc9-f292c34efc75", "event": "SETTLED", "usd": 0.027588, "role": "grader", "usage": {"input_tokens": 12619, "output_tokens": 235, "latency_ms": 4047, "cost_usd": null}}
+{"operation_ref": "promotion-grade:bbc6fef0-da23-4bdf-932c-c45c9b120c46", "event": "RESERVED", "usd": 0.169346, "role": "grader"}
+{"operation_ref": "promotion-grade:bbc6fef0-da23-4bdf-932c-c45c9b120c46", "event": "SETTLED", "usd": 0.0284, "role": "grader", "usage": {"input_tokens": 12605, "output_tokens": 319, "latency_ms": 6303, "cost_usd": null}}
+{"operation_ref": "promotion-grade:18ee8e73-5402-4c91-a666-86751845e3b4", "event": "RESERVED", "usd": 0.17331, "role": "grader"}
+{"operation_ref": "promotion-grade:18ee8e73-5402-4c91-a666-86751845e3b4", "event": "SETTLED", "usd": 0.029376, "role": "grader", "usage": {"input_tokens": 13248, "output_tokens": 288, "latency_ms": 4011, "cost_usd": null}}
+{"operation_ref": "promotion-grade:07ff8658-6477-4a76-b9a4-c127e30ae445", "event": "RESERVED", "usd": 0.173386, "role": "grader"}
+{"operation_ref": "promotion-grade:07ff8658-6477-4a76-b9a4-c127e30ae445", "event": "SETTLED", "usd": 0.02962, "role": "grader", "usage": {"input_tokens": 13260, "output_tokens": 310, "latency_ms": 5190, "cost_usd": null}}
+{"operation_ref": "promotion-grade:8b2ad39e-667b-4c45-baae-78cef4f7b3c1", "event": "RESERVED", "usd": 0.173316, "role": "grader"}
+{"operation_ref": "promotion-grade:8b2ad39e-667b-4c45-baae-78cef4f7b3c1", "event": "SETTLED", "usd": 0.033102, "role": "grader", "usage": {"input_tokens": 13246, "output_tokens": 661, "latency_ms": 15029, "cost_usd": null}}
+{"operation_ref": "promotion-grade:66d223bc-f96f-4353-909e-16cb9234db7b", "event": "RESERVED", "usd": 0.173318, "role": "grader"}
+{"operation_ref": "promotion-grade:66d223bc-f96f-4353-909e-16cb9234db7b", "event": "SETTLED", "usd": 0.029788, "role": "grader", "usage": {"input_tokens": 13249, "output_tokens": 329, "latency_ms": 5366, "cost_usd": null}}
+{"operation_ref": "promotion-grade:0685443c-4201-4058-9d58-71683cc0331a", "event": "RESERVED", "usd": 0.173396, "role": "grader"}
+{"operation_ref": "promotion-grade:0685443c-4201-4058-9d58-71683cc0331a", "event": "SETTLED", "usd": 0.029958, "role": "grader", "usage": {"input_tokens": 13259, "output_tokens": 344, "latency_ms": 7318, "cost_usd": null}}
+{"operation_ref": "promotion-grade:65cf5e4b-7444-4d63-9a48-8f052dd8e3ed", "event": "RESERVED", "usd": 0.173304, "role": "grader"}
+{"operation_ref": "promotion-grade:65cf5e4b-7444-4d63-9a48-8f052dd8e3ed", "event": "SETTLED", "usd": 0.02965, "role": "grader", "usage": {"input_tokens": 13245, "output_tokens": 316, "latency_ms": 5573, "cost_usd": null}}
+{"operation_ref": "promotion-grade:9bc3f894-c36e-40db-afcf-51ec9ca6bce4", "event": "RESERVED", "usd": 0.165092, "role": "grader"}
+{"operation_ref": "promotion-grade:9bc3f894-c36e-40db-afcf-51ec9ca6bce4", "event": "SETTLED", "usd": 0.0267, "role": "grader", "usage": {"input_tokens": 12055, "output_tokens": 259, "latency_ms": 4983, "cost_usd": null}}
+{"operation_ref": "promotion-grade:1172668f-1ab6-4937-b79c-5b6720b28b26", "event": "RESERVED", "usd": 0.165168, "role": "grader"}
+{"operation_ref": "promotion-grade:1172668f-1ab6-4937-b79c-5b6720b28b26", "event": "SETTLED", "usd": 0.027204, "role": "grader", "usage": {"input_tokens": 12067, "output_tokens": 307, "latency_ms": 4487, "cost_usd": null}}
+{"operation_ref": "promotion-grade:24640684-a7a1-4dc3-a3bc-cff9a3dacfe3", "event": "RESERVED", "usd": 0.165098, "role": "grader"}
+{"operation_ref": "promotion-grade:24640684-a7a1-4dc3-a3bc-cff9a3dacfe3", "event": "SETTLED", "usd": 0.025776, "role": "grader", "usage": {"input_tokens": 12053, "output_tokens": 167, "latency_ms": 4981, "cost_usd": null}}
+{"operation_ref": "promotion-grade:62dd0d24-e684-496b-b477-6f06cfd6ca32", "event": "RESERVED", "usd": 0.1651, "role": "grader"}
+{"operation_ref": "promotion-grade:62dd0d24-e684-496b-b477-6f06cfd6ca32", "event": "SETTLED", "usd": 0.029092, "role": "grader", "usage": {"input_tokens": 12056, "output_tokens": 498, "latency_ms": 23522, "cost_usd": null}}
+{"operation_ref": "promotion-grade:a30c773f-4dde-4b3f-9984-02424fc880d5", "event": "RESERVED", "usd": 0.165178, "role": "grader"}
+{"operation_ref": "promotion-grade:a30c773f-4dde-4b3f-9984-02424fc880d5", "event": "SETTLED", "usd": 0.030062, "role": "grader", "usage": {"input_tokens": 12066, "output_tokens": 593, "latency_ms": 9478, "cost_usd": null}}
+{"operation_ref": "promotion-grade:eb786d17-39fa-4782-bdee-6d5dfb5756e7", "event": "RESERVED", "usd": 0.165086, "role": "grader"}
+{"operation_ref": "promotion-grade:eb786d17-39fa-4782-bdee-6d5dfb5756e7", "event": "SETTLED", "usd": 0.026664, "role": "grader", "usage": {"input_tokens": 12052, "output_tokens": 256, "latency_ms": 5636, "cost_usd": null}}
+{"operation_ref": "promotion-grade:3b04c565-7aba-42e1-af04-5def7f6e949b", "event": "RESERVED", "usd": 0.168312, "role": "grader"}
+{"operation_ref": "promotion-grade:3b04c565-7aba-42e1-af04-5def7f6e949b", "event": "SETTLED", "usd": 0.027496, "role": "grader", "usage": {"input_tokens": 12483, "output_tokens": 253, "latency_ms": 4495, "cost_usd": null}}
+{"operation_ref": "promotion-grade:117d244e-a37c-457a-9101-c74a34bd6bdf", "event": "RESERVED", "usd": 0.168388, "role": "grader"}
+{"operation_ref": "promotion-grade:117d244e-a37c-457a-9101-c74a34bd6bdf", "event": "SETTLED", "usd": 0.02894, "role": "grader", "usage": {"input_tokens": 12495, "output_tokens": 395, "latency_ms": 6016, "cost_usd": null}}
+{"operation_ref": "promotion-grade:317b166c-7133-41d5-9548-c9a93607c20e", "event": "RESERVED", "usd": 0.168318, "role": "grader"}
+{"operation_ref": "promotion-grade:317b166c-7133-41d5-9548-c9a93607c20e", "event": "SETTLED", "usd": 0.028102, "role": "grader", "usage": {"input_tokens": 12481, "output_tokens": 314, "latency_ms": 4626, "cost_usd": null}}
+{"operation_ref": "promotion-grade:e2df4944-8369-4e0d-b616-a8b21b5f367c", "event": "RESERVED", "usd": 0.16832, "role": "grader"}
+{"operation_ref": "promotion-grade:e2df4944-8369-4e0d-b616-a8b21b5f367c", "event": "SETTLED", "usd": 0.029318, "role": "grader", "usage": {"input_tokens": 12484, "output_tokens": 435, "latency_ms": 6741, "cost_usd": null}}
+{"operation_ref": "promotion-grade:ae60f798-7e11-4f2f-a2a8-520099490c89", "event": "RESERVED", "usd": 0.168398, "role": "grader"}
+{"operation_ref": "promotion-grade:ae60f798-7e11-4f2f-a2a8-520099490c89", "event": "SETTLED", "usd": 0.028928, "role": "grader", "usage": {"input_tokens": 12494, "output_tokens": 394, "latency_ms": 5901, "cost_usd": null}}
+{"operation_ref": "promotion-grade:444d60dd-fe47-46be-8f47-978d78746bfa", "event": "RESERVED", "usd": 0.168306, "role": "grader"}
+{"operation_ref": "promotion-grade:444d60dd-fe47-46be-8f47-978d78746bfa", "event": "SETTLED", "usd": 0.02757, "role": "grader", "usage": {"input_tokens": 12480, "output_tokens": 261, "latency_ms": 5900, "cost_usd": null}}
+{"operation_ref": "promotion-grade:bba01233-b21d-4631-b8c9-ad792ee53542", "event": "RESERVED", "usd": 0.166148, "role": "grader"}
+{"operation_ref": "promotion-grade:bba01233-b21d-4631-b8c9-ad792ee53542", "event": "SETTLED", "usd": 0.026634, "role": "grader", "usage": {"input_tokens": 12222, "output_tokens": 219, "latency_ms": 3568, "cost_usd": null}}
+{"operation_ref": "promotion-grade:6fb2de35-69de-43a3-910b-5efb661d1eed", "event": "RESERVED", "usd": 0.166224, "role": "grader"}
+{"operation_ref": "promotion-grade:6fb2de35-69de-43a3-910b-5efb661d1eed", "event": "SETTLED", "usd": 0.027178, "role": "grader", "usage": {"input_tokens": 12234, "output_tokens": 271, "latency_ms": 5158, "cost_usd": null}}
+{"operation_ref": "promotion-grade:1037efbb-4bbc-4352-8904-334b1eeef70f", "event": "RESERVED", "usd": 0.166154, "role": "grader"}
+{"operation_ref": "promotion-grade:1037efbb-4bbc-4352-8904-334b1eeef70f", "event": "SETTLED", "usd": 0.02787, "role": "grader", "usage": {"input_tokens": 12220, "output_tokens": 343, "latency_ms": 5567, "cost_usd": null}}
+{"operation_ref": "promotion-grade:c27bef23-1cf8-4b60-bbda-29503e2c6c2d", "event": "RESERVED", "usd": 0.166156, "role": "grader"}
+{"operation_ref": "promotion-grade:c27bef23-1cf8-4b60-bbda-29503e2c6c2d", "event": "SETTLED", "usd": 0.031276, "role": "grader", "usage": {"input_tokens": 12223, "output_tokens": 683, "latency_ms": 9939, "cost_usd": null}}
+{"operation_ref": "promotion-grade:185a97a3-ff02-422b-bb30-e81894271314", "event": "RESERVED", "usd": 0.166234, "role": "grader"}
+{"operation_ref": "promotion-grade:185a97a3-ff02-422b-bb30-e81894271314", "event": "SETTLED", "usd": 0.029606, "role": "grader", "usage": {"input_tokens": 12233, "output_tokens": 514, "latency_ms": 7466, "cost_usd": null}}
+{"operation_ref": "promotion-grade:2816e6d2-b4d0-4104-94c6-076cbf3bd4e2", "event": "RESERVED", "usd": 0.166142, "role": "grader"}
+{"operation_ref": "promotion-grade:2816e6d2-b4d0-4104-94c6-076cbf3bd4e2", "event": "SETTLED", "usd": 0.027408, "role": "grader", "usage": {"input_tokens": 12219, "output_tokens": 297, "latency_ms": 4706, "cost_usd": null}}
+{"operation_ref": "promotion-grade:434a23c4-c295-4700-b44b-ff7dcc5100ff", "event": "RESERVED", "usd": 0.164276, "role": "grader"}
+{"operation_ref": "promotion-grade:434a23c4-c295-4700-b44b-ff7dcc5100ff", "event": "SETTLED", "usd": 0.026634, "role": "grader", "usage": {"input_tokens": 11917, "output_tokens": 280, "latency_ms": 14789, "cost_usd": null}}
+{"operation_ref": "promotion-grade:96b061a6-395c-4acb-9685-69902ba8b583", "event": "RESERVED", "usd": 0.164352, "role": "grader"}
+{"operation_ref": "promotion-grade:96b061a6-395c-4acb-9685-69902ba8b583", "event": "SETTLED", "usd": 0.026678, "role": "grader", "usage": {"input_tokens": 11929, "output_tokens": 282, "latency_ms": 4271, "cost_usd": null}}
+{"operation_ref": "promotion-grade:0eb10c7d-623e-43d1-b34a-9b3dfc70dda7", "event": "RESERVED", "usd": 0.164282, "role": "grader"}
+{"operation_ref": "promotion-grade:0eb10c7d-623e-43d1-b34a-9b3dfc70dda7", "event": "SETTLED", "usd": 0.02555, "role": "grader", "usage": {"input_tokens": 11915, "output_tokens": 172, "latency_ms": 4282, "cost_usd": null}}
+{"operation_ref": "promotion-grade:57719e3b-99d2-4293-8a41-10a785e223f3", "event": "RESERVED", "usd": 0.164284, "role": "grader"}
+{"operation_ref": "promotion-grade:57719e3b-99d2-4293-8a41-10a785e223f3", "event": "SETTLED", "usd": 0.026316, "role": "grader", "usage": {"input_tokens": 11918, "output_tokens": 248, "latency_ms": 6292, "cost_usd": null}}
+{"operation_ref": "promotion-grade:e4ba2b67-e667-4e4f-a3bf-65420c9fdb95", "event": "RESERVED", "usd": 0.164362, "role": "grader"}
+{"operation_ref": "promotion-grade:e4ba2b67-e667-4e4f-a3bf-65420c9fdb95", "event": "SETTLED", "usd": 0.026306, "role": "grader", "usage": {"input_tokens": 11928, "output_tokens": 245, "latency_ms": 6181, "cost_usd": null}}
+{"operation_ref": "promotion-grade:5a3f8658-ac8c-4e2c-be1a-2a898a45a411", "event": "RESERVED", "usd": 0.16427, "role": "grader"}
+{"operation_ref": "promotion-grade:5a3f8658-ac8c-4e2c-be1a-2a898a45a411", "event": "SETTLED", "usd": 0.026478, "role": "grader", "usage": {"input_tokens": 11914, "output_tokens": 265, "latency_ms": 4940, "cost_usd": null}}
+{"operation_ref": "promotion-grade:040d9a0b-aef1-4c8f-9cf4-a7bf387158a2", "event": "RESERVED", "usd": 0.169398, "role": "grader"}
+{"operation_ref": "promotion-grade:040d9a0b-aef1-4c8f-9cf4-a7bf387158a2", "event": "SETTLED", "usd": 0.0291, "role": "grader", "usage": {"input_tokens": 12630, "output_tokens": 384, "latency_ms": 5800, "cost_usd": null}}
+{"operation_ref": "promotion-grade:64f2e633-b4ae-4bff-ae02-6cf02ce9cf5f", "event": "RESERVED", "usd": 0.169474, "role": "grader"}
+{"operation_ref": "promotion-grade:64f2e633-b4ae-4bff-ae02-6cf02ce9cf5f", "event": "SETTLED", "usd": 0.029624, "role": "grader", "usage": {"input_tokens": 12642, "output_tokens": 434, "latency_ms": 8573, "cost_usd": null}}
+{"operation_ref": "promotion-grade:ce454d5c-3743-459a-bd3b-adbaa4d374f1", "event": "RESERVED", "usd": 0.169404, "role": "grader"}
+{"operation_ref": "promotion-grade:ce454d5c-3743-459a-bd3b-adbaa4d374f1", "event": "SETTLED", "usd": 0.028226, "role": "grader", "usage": {"input_tokens": 12628, "output_tokens": 297, "latency_ms": 10640, "cost_usd": null}}
+{"operation_ref": "promotion-grade:3787dc13-2196-49de-a91c-aab3f245b87b", "event": "RESERVED", "usd": 0.169406, "role": "grader"}
+{"operation_ref": "promotion-grade:3787dc13-2196-49de-a91c-aab3f245b87b", "event": "SETTLED", "usd": 0.028742, "role": "grader", "usage": {"input_tokens": 12631, "output_tokens": 348, "latency_ms": 5798, "cost_usd": null}}
+{"operation_ref": "promotion-grade:375997a3-3c6b-4bf7-af7a-9048676d6cbd", "event": "RESERVED", "usd": 0.169484, "role": "grader"}
+{"operation_ref": "promotion-grade:375997a3-3c6b-4bf7-af7a-9048676d6cbd", "event": "SETTLED", "usd": 0.027652, "role": "grader", "usage": {"input_tokens": 12641, "output_tokens": 237, "latency_ms": 4503, "cost_usd": null}}
+{"operation_ref": "promotion-grade:3cdedbd4-fdf5-4087-9f73-70612074658e", "event": "RESERVED", "usd": 0.169392, "role": "grader"}
+{"operation_ref": "promotion-grade:3cdedbd4-fdf5-4087-9f73-70612074658e", "event": "SETTLED", "usd": 0.028094, "role": "grader", "usage": {"input_tokens": 12627, "output_tokens": 284, "latency_ms": 6730, "cost_usd": null}}
+{"operation_ref": "promotion-grade:2380a71d-5467-48de-9d70-8db85be6d679", "event": "RESERVED", "usd": 0.166086, "role": "grader"}
+{"operation_ref": "promotion-grade:2380a71d-5467-48de-9d70-8db85be6d679", "event": "SETTLED", "usd": 0.02721, "role": "grader", "usage": {"input_tokens": 12310, "output_tokens": 259, "latency_ms": 4973, "cost_usd": null}}
+{"operation_ref": "promotion-grade:70af26e8-9e0a-473e-a5d7-7f3d45076a2e", "event": "RESERVED", "usd": 0.166162, "role": "grader"}
+{"operation_ref": "promotion-grade:70af26e8-9e0a-473e-a5d7-7f3d45076a2e", "event": "SETTLED", "usd": 0.028344, "role": "grader", "usage": {"input_tokens": 12322, "output_tokens": 370, "latency_ms": 5542, "cost_usd": null}}
+{"operation_ref": "promotion-grade:831bd386-0883-4a31-861d-84bcbd289bfa", "event": "RESERVED", "usd": 0.166092, "role": "grader"}
+{"operation_ref": "promotion-grade:831bd386-0883-4a31-861d-84bcbd289bfa", "event": "SETTLED", "usd": 0.026636, "role": "grader", "usage": {"input_tokens": 12308, "output_tokens": 202, "latency_ms": 3478, "cost_usd": null}}
+{"operation_ref": "promotion-grade:64533e7c-3e00-426e-8a34-0c39a1a388d9", "event": "RESERVED", "usd": 0.166094, "role": "grader"}
+{"operation_ref": "promotion-grade:64533e7c-3e00-426e-8a34-0c39a1a388d9", "event": "SETTLED", "usd": 0.030022, "role": "grader", "usage": {"input_tokens": 12311, "output_tokens": 540, "latency_ms": 7417, "cost_usd": null}}
+{"operation_ref": "promotion-grade:3aaf6d96-e000-49e7-bf35-e311ecb1f33c", "event": "RESERVED", "usd": 0.166172, "role": "grader"}
+{"operation_ref": "promotion-grade:3aaf6d96-e000-49e7-bf35-e311ecb1f33c", "event": "SETTLED", "usd": 0.029352, "role": "grader", "usage": {"input_tokens": 12321, "output_tokens": 471, "latency_ms": 8479, "cost_usd": null}}
+{"operation_ref": "promotion-grade:6d962f72-0c23-4cb8-b092-c0e7fb287c74", "event": "RESERVED", "usd": 0.16608, "role": "grader"}
+{"operation_ref": "promotion-grade:6d962f72-0c23-4cb8-b092-c0e7fb287c74", "event": "SETTLED", "usd": 0.027744, "role": "grader", "usage": {"input_tokens": 12307, "output_tokens": 313, "latency_ms": 5513, "cost_usd": null}}
+{"operation_ref": "promotion-grade:147df72e-8db9-4319-8163-dbd1da360ef5", "event": "RESERVED", "usd": 0.169306, "role": "grader"}
+{"operation_ref": "promotion-grade:147df72e-8db9-4319-8163-dbd1da360ef5", "event": "SETTLED", "usd": 0.02774, "role": "grader", "usage": {"input_tokens": 12660, "output_tokens": 242, "latency_ms": 3793, "cost_usd": null}}
+{"operation_ref": "promotion-grade:d20a5246-6c05-48ba-9d2b-5416156692e4", "event": "RESERVED", "usd": 0.169382, "role": "grader"}
+{"operation_ref": "promotion-grade:d20a5246-6c05-48ba-9d2b-5416156692e4", "event": "SETTLED", "usd": 0.027574, "role": "grader", "usage": {"input_tokens": 12672, "output_tokens": 223, "latency_ms": 3331, "cost_usd": null}}
+{"operation_ref": "promotion-grade:d596e05b-544d-443c-bced-df1797bfdb60", "event": "RESERVED", "usd": 0.169312, "role": "grader"}
+{"operation_ref": "promotion-grade:d596e05b-544d-443c-bced-df1797bfdb60", "event": "SETTLED", "usd": 0.027986, "role": "grader", "usage": {"input_tokens": 12658, "output_tokens": 267, "latency_ms": 4974, "cost_usd": null}}
+{"operation_ref": "promotion-grade:75d47b21-26f0-4e4f-ac8a-bd25fcfe395b", "event": "RESERVED", "usd": 0.169314, "role": "grader"}
+{"operation_ref": "promotion-grade:75d47b21-26f0-4e4f-ac8a-bd25fcfe395b", "event": "SETTLED", "usd": 0.028182, "role": "grader", "usage": {"input_tokens": 12661, "output_tokens": 286, "latency_ms": 5042, "cost_usd": null}}
+{"operation_ref": "promotion-grade:ee4499b2-ced7-4e33-8f03-8a513af8a10e", "event": "RESERVED", "usd": 0.169392, "role": "grader"}
+{"operation_ref": "promotion-grade:ee4499b2-ced7-4e33-8f03-8a513af8a10e", "event": "SETTLED", "usd": 0.028052, "role": "grader", "usage": {"input_tokens": 12671, "output_tokens": 271, "latency_ms": 6634, "cost_usd": null}}
+{"operation_ref": "promotion-grade:a7d2aa7d-e64e-408a-991f-e610a64505d9", "event": "RESERVED", "usd": 0.1693, "role": "grader"}
+{"operation_ref": "promotion-grade:a7d2aa7d-e64e-408a-991f-e610a64505d9", "event": "SETTLED", "usd": 0.028004, "role": "grader", "usage": {"input_tokens": 12657, "output_tokens": 269, "latency_ms": 4329, "cost_usd": null}}
+{"operation_ref": "promotion-grade:a8d15535-424f-419d-9e62-e40e167392d5", "event": "RESERVED", "usd": 0.172324, "role": "grader"}
+{"operation_ref": "promotion-grade:a8d15535-424f-419d-9e62-e40e167392d5", "event": "SETTLED", "usd": 0.029004, "role": "grader", "usage": {"input_tokens": 13037, "output_tokens": 293, "latency_ms": 4804, "cost_usd": null}}
+{"operation_ref": "promotion-grade:7554856f-cc09-4ff2-80f2-1b03221a1317", "event": "RESERVED", "usd": 0.1724, "role": "grader"}
+{"operation_ref": "promotion-grade:7554856f-cc09-4ff2-80f2-1b03221a1317", "event": "SETTLED", "usd": 0.029958, "role": "grader", "usage": {"input_tokens": 13049, "output_tokens": 386, "latency_ms": 8124, "cost_usd": null}}
+{"operation_ref": "promotion-grade:cfc297d2-842a-4650-ae0a-227e4bcf69eb", "event": "RESERVED", "usd": 0.17233, "role": "grader"}
+{"operation_ref": "promotion-grade:cfc297d2-842a-4650-ae0a-227e4bcf69eb", "event": "SETTLED", "usd": 0.03028, "role": "grader", "usage": {"input_tokens": 13035, "output_tokens": 421, "latency_ms": 7817, "cost_usd": null}}
+{"operation_ref": "promotion-grade:423eb7e5-a859-4e86-b423-5988805bb983", "event": "RESERVED", "usd": 0.172332, "role": "grader"}
+{"operation_ref": "promotion-grade:423eb7e5-a859-4e86-b423-5988805bb983", "event": "SETTLED", "usd": 0.029046, "role": "grader", "usage": {"input_tokens": 13038, "output_tokens": 297, "latency_ms": 4222, "cost_usd": null}}
+{"operation_ref": "promotion-grade:820162c2-83b5-4a72-9510-34f9e2c7e7c6", "event": "RESERVED", "usd": 0.17241, "role": "grader"}
+{"operation_ref": "promotion-grade:820162c2-83b5-4a72-9510-34f9e2c7e7c6", "event": "SETTLED", "usd": 0.029026, "role": "grader", "usage": {"input_tokens": 13048, "output_tokens": 293, "latency_ms": 7287, "cost_usd": null}}
+{"operation_ref": "promotion-grade:12643cea-d4d8-4215-a654-5225f5aec33d", "event": "RESERVED", "usd": 0.172318, "role": "grader"}
+{"operation_ref": "promotion-grade:12643cea-d4d8-4215-a654-5225f5aec33d", "event": "SETTLED", "usd": 0.029028, "role": "grader", "usage": {"input_tokens": 13034, "output_tokens": 296, "latency_ms": 10441, "cost_usd": null}}
+{"operation_ref": "promotion-grade:3cd3b95f-a0eb-42b3-a5f2-899ad8f3543e", "event": "RESERVED", "usd": 0.167146, "role": "grader"}
+{"operation_ref": "promotion-grade:3cd3b95f-a0eb-42b3-a5f2-899ad8f3543e", "event": "SETTLED", "usd": 0.027028, "role": "grader", "usage": {"input_tokens": 12379, "output_tokens": 227, "latency_ms": 3847, "cost_usd": null}}
+{"operation_ref": "promotion-grade:0b8f1455-cc87-46f1-9ed1-bcb39d150e30", "event": "RESERVED", "usd": 0.167222, "role": "grader"}
+{"operation_ref": "promotion-grade:0b8f1455-cc87-46f1-9ed1-bcb39d150e30", "event": "SETTLED", "usd": 0.027562, "role": "grader", "usage": {"input_tokens": 12391, "output_tokens": 278, "latency_ms": 6182, "cost_usd": null}}
+{"operation_ref": "promotion-grade:ac42a781-3c6f-459b-bad8-973f4e13a47c", "event": "RESERVED", "usd": 0.167152, "role": "grader"}
+{"operation_ref": "promotion-grade:ac42a781-3c6f-459b-bad8-973f4e13a47c", "event": "SETTLED", "usd": 0.026934, "role": "grader", "usage": {"input_tokens": 12377, "output_tokens": 218, "latency_ms": 4561, "cost_usd": null}}
+{"operation_ref": "promotion-grade:cb22b034-f658-47b3-9376-28e962d033ef", "event": "RESERVED", "usd": 0.167154, "role": "grader"}
+{"operation_ref": "promotion-grade:cb22b034-f658-47b3-9376-28e962d033ef", "event": "SETTLED", "usd": 0.02741, "role": "grader", "usage": {"input_tokens": 12380, "output_tokens": 265, "latency_ms": 4574, "cost_usd": null}}
+{"operation_ref": "promotion-grade:10caef42-6574-4832-8234-7c784dfe97b0", "event": "RESERVED", "usd": 0.167232, "role": "grader"}
+{"operation_ref": "promotion-grade:10caef42-6574-4832-8234-7c784dfe97b0", "event": "SETTLED", "usd": 0.02686, "role": "grader", "usage": {"input_tokens": 12390, "output_tokens": 208, "latency_ms": 4059, "cost_usd": null}}
+{"operation_ref": "promotion-grade:a720fa79-26c7-42d8-81dd-1ed0efdb17cd", "event": "RESERVED", "usd": 0.16714, "role": "grader"}
+{"operation_ref": "promotion-grade:a720fa79-26c7-42d8-81dd-1ed0efdb17cd", "event": "SETTLED", "usd": 0.027032, "role": "grader", "usage": {"input_tokens": 12376, "output_tokens": 228, "latency_ms": 4186, "cost_usd": null}}
+{"operation_ref": "promotion-grade:9993f154-76fb-40fb-9f21-9e0ad9f50fff", "event": "RESERVED", "usd": 0.169742, "role": "grader"}
+{"operation_ref": "promotion-grade:9993f154-76fb-40fb-9f21-9e0ad9f50fff", "event": "SETTLED", "usd": 0.027758, "role": "grader", "usage": {"input_tokens": 12689, "output_tokens": 238, "latency_ms": 4047, "cost_usd": null}}
+{"operation_ref": "promotion-grade:3ed98527-7c21-49c4-9fd9-7321437097cb", "event": "RESERVED", "usd": 0.169818, "role": "grader"}
+{"operation_ref": "promotion-grade:3ed98527-7c21-49c4-9fd9-7321437097cb", "event": "SETTLED", "usd": 0.028622, "role": "grader", "usage": {"input_tokens": 12701, "output_tokens": 322, "latency_ms": 4587, "cost_usd": null}}
+{"operation_ref": "promotion-grade:828129d6-2f0e-400d-8d6d-792929c4d89a", "event": "RESERVED", "usd": 0.169748, "role": "grader"}
+{"operation_ref": "promotion-grade:828129d6-2f0e-400d-8d6d-792929c4d89a", "event": "SETTLED", "usd": 0.027974, "role": "grader", "usage": {"input_tokens": 12687, "output_tokens": 260, "latency_ms": 4095, "cost_usd": null}}
+{"operation_ref": "promotion-grade:237feea6-341b-4175-993c-c9a8f6803166", "event": "RESERVED", "usd": 0.16975, "role": "grader"}
+{"operation_ref": "promotion-grade:237feea6-341b-4175-993c-c9a8f6803166", "event": "SETTLED", "usd": 0.02804, "role": "grader", "usage": {"input_tokens": 12690, "output_tokens": 266, "latency_ms": 4315, "cost_usd": null}}
+{"operation_ref": "promotion-grade:b2f824c3-8e06-43b2-a3db-cb54732cbced", "event": "RESERVED", "usd": 0.169828, "role": "grader"}
+{"operation_ref": "promotion-grade:b2f824c3-8e06-43b2-a3db-cb54732cbced", "event": "SETTLED", "usd": 0.02814, "role": "grader", "usage": {"input_tokens": 12700, "output_tokens": 274, "latency_ms": 5649, "cost_usd": null}}
+{"operation_ref": "promotion-grade:dd182163-0a1d-456b-be76-4362af860be9", "event": "RESERVED", "usd": 0.169736, "role": "grader"}
+{"operation_ref": "promotion-grade:dd182163-0a1d-456b-be76-4362af860be9", "event": "SETTLED", "usd": 0.028352, "role": "grader", "usage": {"input_tokens": 12686, "output_tokens": 298, "latency_ms": 7058, "cost_usd": null}}

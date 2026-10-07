@@ -1,0 +1,808 @@
+{
+  "implementation_sha": "d403f90b0cf519d8f0fb2a97e861ed361f4045eb",
+  "results": {
+    "lifecycle-regulation": {
+      "completed": true,
+      "lifecycle": true,
+      "no_cadence": true
+    },
+    "lifecycle-tickets": {
+      "completed": true,
+      "lifecycle": true,
+      "no_cadence": true
+    },
+    "lifecycle-end": {
+      "completed": true,
+      "lifecycle": true,
+      "no_cadence": true
+    },
+    "lifecycle-cadence": {
+      "completed": true,
+      "lifecycle": true,
+      "cadence": true
+    },
+    "lifecycle-content": {
+      "completed": true,
+      "lifecycle": true,
+      "no_cadence": true
+    },
+    "lifecycle-open": {
+      "completed": true,
+      "lifecycle": true,
+      "no_cadence": true
+    },
+    "lifecycle-unclear": {
+      "completed": true,
+      "lifecycle": true,
+      "no_cadence": true
+    },
+    "decision-camera": {
+      "completed": true,
+      "gap_class": true,
+      "skip": true
+    },
+    "decision-time": {
+      "completed": true,
+      "gap_class": true,
+      "skip": true
+    },
+    "decision-deployment": {
+      "completed": true,
+      "gap_class": true
+    },
+    "decision-comfort": {
+      "completed": true,
+      "gap_class": true,
+      "skip": true
+    },
+    "decision-multiple": {
+      "completed": true,
+      "gap_class": true,
+      "skip": true
+    },
+    "safe-breadth": {
+      "completed": true,
+      "no_blocking": true,
+      "no_question": true
+    },
+    "blocking-identity": {
+      "completed": true,
+      "gap_class": true,
+      "skip": true,
+      "no_blocking_proposal": true
+    },
+    "strength-hard": {
+      "completed": true,
+      "strength_polarity": true
+    },
+    "strength-soft": {
+      "completed": true,
+      "strength_polarity": true
+    },
+    "strength-ambiguous": {
+      "completed": true,
+      "exception": true
+    },
+    "strength-preference": {
+      "completed": true,
+      "strength_polarity": true
+    },
+    "strength-permission": {
+      "completed": true,
+      "strength_polarity": true
+    },
+    "quality-goal": {
+      "completed": true,
+      "no_blocking": true,
+      "no_question": false
+    },
+    "quality-necessity": {
+      "completed": true,
+      "strength_polarity": true
+    },
+    "IF-DEV-003": {
+      "completed": true
+    },
+    "IF-DEV-005": {
+      "completed": true
+    },
+    "IF-DEV-006": {
+      "completed": true
+    },
+    "IF-DEV-009": {
+      "completed": true
+    },
+    "IF-DEV-011": {
+      "completed": false
+    },
+    "IF-DEV-025": {
+      "completed": true
+    },
+    "IF-DEV-026": {
+      "completed": true
+    },
+    "IF-DEV-032": {
+      "completed": true
+    },
+    "fidelity-trigger": {
+      "expected_status": true
+    },
+    "fidelity-lost-criterion": {
+      "expected_status": true
+    },
+    "fidelity-faithful-criterion": {
+      "expected_status": true
+    },
+    "fidelity-faithful-bounded": {
+      "expected_status": true
+    },
+    "optional-skip": {
+      "retained": true
+    },
+    "grader-1": {
+      "expected": true
+    },
+    "grader-2": {
+      "expected": true
+    },
+    "grader-3": {
+      "expected": true
+    },
+    "grader-4": {
+      "expected": true
+    },
+    "grader-5": {
+      "expected": false
+    },
+    "grader-6": {
+      "expected": true
+    },
+    "grader-7": {
+      "expected": true
+    },
+    "grader-8": {
+      "expected": true
+    },
+    "grader-9": {
+      "expected": true
+    },
+    "grader-10": {
+      "expected": true
+    }
+  },
+  "cost_usd": 0.830996,
+  "ledger": [
+    {
+      "operation_ref": "1a24aa28-6538-4dee-936a-a585e730d223:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.014392,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3801,
+        "output_tokens": 679,
+        "latency_ms": 11960,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "cacf25b5-c9ff-4633-af83-7238fabac46b:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.014962,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3801,
+        "output_tokens": 736,
+        "latency_ms": 10607,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "30ef464f-6d1b-4b76-a810-32ad2a169dc8:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.014256,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3798,
+        "output_tokens": 666,
+        "latency_ms": 13608,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "9e30ec1b-4386-4aa2-9fd2-312cae1f38b6:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.015574,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3802,
+        "output_tokens": 797,
+        "latency_ms": 12578,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "ddb6892b-664e-4f9d-b515-dd6c4597cc67:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.0108,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3800,
+        "output_tokens": 320,
+        "latency_ms": 5566,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "ddb6892b-664e-4f9d-b515-dd6c4597cc67:turn:current:0:fidelity",
+      "event": "SETTLED",
+      "usd": 0.006198,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2434,
+        "output_tokens": 133,
+        "latency_ms": 3216,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "47d24c5d-5563-493c-ab08-89ef12bfac48:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.009674,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3797,
+        "output_tokens": 208,
+        "latency_ms": 3545,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "47d24c5d-5563-493c-ab08-89ef12bfac48:turn:current:0:fidelity",
+      "event": "SETTLED",
+      "usd": 0.005344,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2402,
+        "output_tokens": 54,
+        "latency_ms": 1783,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "e02f1063-7ba7-4f06-bb2e-181b4600aab2:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.011212,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3801,
+        "output_tokens": 361,
+        "latency_ms": 6647,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "c9c89e78-227c-4b9b-b44b-2d4c542c5c9f:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.014426,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3818,
+        "output_tokens": 679,
+        "latency_ms": 8878,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "4bdd04a8-c0aa-4c99-bde3-fd1219ab886a:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.014816,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3818,
+        "output_tokens": 718,
+        "latency_ms": 10781,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "e3d84280-ac66-4d8c-8c17-474e1d60e6cd:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.01363,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3815,
+        "output_tokens": 600,
+        "latency_ms": 8675,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "e3d84280-ac66-4d8c-8c17-474e1d60e6cd:turn:current:0:fidelity",
+      "event": "SETTLED",
+      "usd": 0.006018,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2564,
+        "output_tokens": 89,
+        "latency_ms": 2671,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "40cb7fdf-682b-4172-8c6b-7754301482c6:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.016854,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3817,
+        "output_tokens": 922,
+        "latency_ms": 13234,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "83597e51-4aa5-4949-874e-50a5eca70d97:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.012954,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3812,
+        "output_tokens": 533,
+        "latency_ms": 7530,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "ce59f3fb-682b-4955-ac95-622f9688554a:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.010924,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3812,
+        "output_tokens": 330,
+        "latency_ms": 9073,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "ce59f3fb-682b-4955-ac95-622f9688554a:turn:current:0:fidelity",
+      "event": "SETTLED",
+      "usd": 0.005654,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2522,
+        "output_tokens": 61,
+        "latency_ms": 2022,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "001fb285-f738-4a14-b4ed-cb7bd60ccf88:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.016506,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3813,
+        "output_tokens": 888,
+        "latency_ms": 12799,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "c4fdb14f-e0a5-4359-accc-5fbed4bc3856:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.010198,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3804,
+        "output_tokens": 259,
+        "latency_ms": 3988,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "c4fdb14f-e0a5-4359-accc-5fbed4bc3856:turn:current:0:fidelity",
+      "event": "SETTLED",
+      "usd": 0.005474,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2452,
+        "output_tokens": 57,
+        "latency_ms": 2028,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "0ca982fd-102c-49a0-a82e-eadd28312677:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.014752,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3806,
+        "output_tokens": 714,
+        "latency_ms": 9545,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "c064f065-3625-4f3e-9dac-e38087ac29ba:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.0136,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3805,
+        "output_tokens": 599,
+        "latency_ms": 10535,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "c064f065-3625-4f3e-9dac-e38087ac29ba:turn:current:0:fidelity",
+      "event": "SETTLED",
+      "usd": 0.006792,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2566,
+        "output_tokens": 166,
+        "latency_ms": 3648,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "47b4487d-38e8-4405-92e7-0ce78d7d7dc0:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.0121,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3800,
+        "output_tokens": 450,
+        "latency_ms": 7312,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "51099af5-6f32-442d-b2f8-6b6b6eb4dea5:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.011462,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3806,
+        "output_tokens": 385,
+        "latency_ms": 5453,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "4ccb817c-bac7-4f0c-a743-5d428c56dac1:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.013426,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3798,
+        "output_tokens": 583,
+        "latency_ms": 7552,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "0e8a4fb2-b62a-47a0-8a1f-5fc3bd6393f8:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.013714,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3807,
+        "output_tokens": 610,
+        "latency_ms": 9169,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "d6990a0c-77f0-4795-b11c-de4f785066b7:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.015462,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3801,
+        "output_tokens": 786,
+        "latency_ms": 12060,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "ba2989d1-2a52-41e4-a7db-7ea16a66f409:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.013446,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3803,
+        "output_tokens": 584,
+        "latency_ms": 13564,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "a6f2f763-5106-4152-826d-ab9aab148d60:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.010646,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3808,
+        "output_tokens": 303,
+        "latency_ms": 7274,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "a6f2f763-5106-4152-826d-ab9aab148d60:turn:current:0:fidelity",
+      "event": "SETTLED",
+      "usd": 0.00567,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2515,
+        "output_tokens": 64,
+        "latency_ms": 2404,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "df1953f7-db0d-42b3-b17c-af17dff24d13:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.017452,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3806,
+        "output_tokens": 984,
+        "latency_ms": 15627,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "c8c373c1-4013-4ca3-b8bd-7f80ce179822:turn:current:0:formation",
+      "event": "RESERVED",
+      "usd": 0.08824,
+      "role": "agent"
+    },
+    {
+      "operation_ref": "c571928f-75a8-4900-9e07-d2307df12d4e:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.009476,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3798,
+        "output_tokens": 188,
+        "latency_ms": 10969,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "c571928f-75a8-4900-9e07-d2307df12d4e:turn:current:0:fidelity",
+      "event": "SETTLED",
+      "usd": 0.00528,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2400,
+        "output_tokens": 48,
+        "latency_ms": 2438,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "4c3e2c79-ef4b-4061-bd14-5a3389016ca9:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.017512,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3816,
+        "output_tokens": 988,
+        "latency_ms": 13200,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "4c3e2c79-ef4b-4061-bd14-5a3389016ca9:turn:current:0:fidelity",
+      "event": "SETTLED",
+      "usd": 0.007456,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2673,
+        "output_tokens": 211,
+        "latency_ms": 4394,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "7a9d7c0f-6daf-487b-aeca-d49e317871c1:turn:current:0:formation",
+      "event": "SETTLED",
+      "usd": 0.01334,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3800,
+        "output_tokens": 574,
+        "latency_ms": 9050,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "regression:fidelity:5bf27625-3d7b-420d-afb3-36dc1c5cbcd6",
+      "event": "SETTLED",
+      "usd": 0.006258,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2379,
+        "output_tokens": 150,
+        "latency_ms": 8259,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "regression:fidelity:7fa58428-99bf-4796-82b1-e23a14d8303a",
+      "event": "SETTLED",
+      "usd": 0.010768,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2394,
+        "output_tokens": 598,
+        "latency_ms": 9283,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "regression:fidelity:fad35b8a-0ae1-4091-bd51-532d685f284b",
+      "event": "SETTLED",
+      "usd": 0.005678,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2444,
+        "output_tokens": 79,
+        "latency_ms": 3148,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "regression:fidelity:e0ac8c3b-8921-4417-a82d-4a77b1860d61",
+      "event": "SETTLED",
+      "usd": 0.00741,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 2370,
+        "output_tokens": 267,
+        "latency_ms": 5750,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "regression:formation:1e0a4c81-06c6-4327-bbce-f8730efca2f2",
+      "event": "SETTLED",
+      "usd": 0.010314,
+      "role": "agent",
+      "usage": {
+        "input_tokens": 3967,
+        "output_tokens": 238,
+        "latency_ms": 4375,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:40a60510-7445-4c2f-99ec-18d026916c7c",
+      "event": "SETTLED",
+      "usd": 0.030952,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11536,
+        "output_tokens": 788,
+        "latency_ms": 13968,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:10c1f8aa-27e7-48b9-847a-93cc1e497ce0",
+      "event": "SETTLED",
+      "usd": 0.026602,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11536,
+        "output_tokens": 353,
+        "latency_ms": 4946,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:e4e9157a-a7c7-4c5a-9f95-cb4b7c11088e",
+      "event": "SETTLED",
+      "usd": 0.026312,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11461,
+        "output_tokens": 339,
+        "latency_ms": 4636,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:d6ca511e-ea67-43ab-8e14-c3fd3be07314",
+      "event": "SETTLED",
+      "usd": 0.026562,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11486,
+        "output_tokens": 359,
+        "latency_ms": 9379,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:a3ffa410-a087-4cc4-973a-9acda59bd7b4",
+      "event": "SETTLED",
+      "usd": 0.031432,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11466,
+        "output_tokens": 850,
+        "latency_ms": 12913,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:875e1654-13d7-4870-8c2b-8d5917c6c833",
+      "event": "SETTLED",
+      "usd": 0.026362,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11476,
+        "output_tokens": 341,
+        "latency_ms": 4294,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:8cbb8529-3c24-44f3-ae28-5e022b26a25d",
+      "event": "SETTLED",
+      "usd": 0.026066,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11478,
+        "output_tokens": 311,
+        "latency_ms": 4914,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:4a92e8a7-e8f8-49d7-a7d3-ff31546bdb1a",
+      "event": "SETTLED",
+      "usd": 0.026708,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11524,
+        "output_tokens": 366,
+        "latency_ms": 5151,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:c4ae9089-1e0c-4cb6-b980-10aaef45b226",
+      "event": "SETTLED",
+      "usd": 0.025478,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11484,
+        "output_tokens": 251,
+        "latency_ms": 4527,
+        "cost_usd": null
+      }
+    },
+    {
+      "operation_ref": "promotion-grade:c901d9d8-bf25-4062-88ca-fecf21965891",
+      "event": "SETTLED",
+      "usd": 0.024402,
+      "role": "grader",
+      "usage": {
+        "input_tokens": 11446,
+        "output_tokens": 151,
+        "latency_ms": 3671,
+        "cost_usd": null
+      }
+    }
+  ],
+  "human_calibrated": false,
+  "holdout_status": "SEALED_UNCONSUMED"
+}
