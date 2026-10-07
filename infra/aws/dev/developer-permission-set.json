@@ -1,0 +1,48 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AssumeOnlyPiiDevWorkload",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::533267271027:role/PiiDevWorkloadRole"
+    },
+    {
+      "Sid": "InspectOnlyPiiDevWorkloadRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole",
+        "iam:ListRolePolicies",
+        "iam:GetRolePolicy",
+        "iam:ListAttachedRolePolicies"
+      ],
+      "Resource": "arn:aws:iam::533267271027:role/PiiDevWorkloadRole"
+    },
+    {
+      "Sid": "InspectOnlyPlatformDevStack",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:DescribeStacks",
+        "cloudformation:DescribeStackResources",
+        "cloudformation:GetTemplate"
+      ],
+      "Resource": "arn:aws:cloudformation:ap-south-1:533267271027:stack/suyogjoshi-platform-dev/5196fbb0-46aa-11f1-b82c-0a97dce21dd7"
+    },
+    {
+      "Sid": "InspectOnlyDevIdentityConfiguration",
+      "Effect": "Allow",
+      "Action": "lambda:GetFunctionConfiguration",
+      "Resource": "arn:aws:lambda:ap-south-1:533267271027:function:suyogjoshi-platform-dev-identity"
+    },
+    {
+      "Sid": "InspectOnlyDevApi",
+      "Effect": "Allow",
+      "Action": "apigateway:GET",
+      "Resource": [
+        "arn:aws:apigateway:ap-south-1::/apis/xcq9lacaj4",
+        "arn:aws:apigateway:ap-south-1::/apis/xcq9lacaj4/routes",
+        "arn:aws:apigateway:ap-south-1::/apis/xcq9lacaj4/stages"
+      ]
+    }
+  ]
+}

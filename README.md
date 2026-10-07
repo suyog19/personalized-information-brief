@@ -20,6 +20,8 @@ Additional historical contracts, implementation code, and evaluation assets shou
 
 ## Documents
 
+- [Local DEV AWS access with temporary credentials](docs/development/aws-dev-access.md)
+
 - [Core invariants](docs/architecture/core-invariants.md)
 - [PII Agent Runtime capability contract](docs/architecture/pii-agent-runtime-capability-contract-v0.1.md)
 - [Agent Runtime framework ADR](docs/architecture/adr-pii-agent-runtime-framework-selection-v1.md)

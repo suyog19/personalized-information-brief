@@ -8,4 +8,8 @@ __pycache__/
 build/
 dist/
 .env
+.env.*
+!.env.example
+.aws/
+aws-credentials*.json
 evals/intent-formation/results/

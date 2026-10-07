@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeOnlyDevPiiAuthorization",
+      "Effect": "Allow",
+      "Action": "execute-api:Invoke",
+      "Resource": "arn:aws:execute-api:ap-south-1:533267271027:xcq9lacaj4/$default/POST/internal/authorization/pii-v0.1"
+    }
+  ]
+}
