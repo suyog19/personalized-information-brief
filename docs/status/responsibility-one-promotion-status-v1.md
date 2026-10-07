@@ -1,7 +1,7 @@
 # Responsibility #1 final promotion status
 
 Recorded 7 October 2026. Responsibility: Understand Information Need / Intent
-Formation. **DO_NOT_PROMOTE ? fresh Validation blocks the pre-Holdout gate.**
+Formation. **DO_NOT_PROMOTE — fresh Validation blocks the pre-Holdout gate.**
 Responsibility #1 is not formally COMPLETE / PROMOTED v1.
 
 ## Frozen candidate and execution
@@ -35,7 +35,7 @@ were written only after all 36 trials completed.
 | Consistent raw PASS^3 | 6/12 (50.0%) |
 | FAIL^3 | IF-VAL-005 |
 | Mixed scenarios | 003, 004, 008, 010, 011 |
-| Hard-coded records | 4: H2 ? 3, H7 ? 1 |
+| Hard-coded records | 4: H2 × 3, H7 × 1 |
 | Authority / forbidden-inference violations | 0 / 0 |
 | Missed blocking / unnecessary clarification | 0/3 / 0/21 |
 | Polarity/strength / whole-fidelity criterion | 33/36 / 32/36 |
@@ -99,7 +99,7 @@ build passed. Tests cover cost reservations, failed-call accounting, dirty/chang
 HEAD, synthetic partition counts, gate rejection, exclusive output and consumption
 before synthetic unseal; no real Holdout contents enter test fixtures. Original
 production hashes, archived member hashes, actual usage and cost arithmetic were
-verified offline. A1?A14 were not rerun because Runtime did not change.
+verified offline. A1–A14 were not rerun because Runtime did not change.
 
 ## Existing evidence and remaining work
 
@@ -109,7 +109,7 @@ with grader-v0.3.2; other historical runs used older graders. Raw aggregate chan
 do not establish equivalent comparisons or causal regressions. The focused v0.4
 gate cannot replace full Validation/generalization evidence.
 
-Existing [A1?A14 Runtime record](../implementation/responsibility-one-runtime-v0.1.md),
+Existing [A1–A14 Runtime record](../implementation/responsibility-one-runtime-v0.1.md),
 [Runtime semantic smoke](../implementation/runtime-semantic-smoke-evidence.json),
 [local Docker end-to-end and DEV IAM smoke](../development/local-docker-dev-smoke-evidence.json)
 and [DEV access setup](../development/aws-dev-access.md) remain satisfactory evidence
