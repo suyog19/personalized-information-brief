@@ -342,18 +342,33 @@ Representations may be generated on read or cached.
 
 If cached, they are derived/cache state and must be invalidated or regenerated when relevant canonical meaning or presentation context changes.
 
-## 14. Persistence
+## 14. Persistence and reuse
 
-v0.1 does not require a new persistent representation table.
+Because the chosen v0.1 renderer is model-backed, normal Product API reads MUST NOT trigger a fresh model call.
 
-Prefer generating the representation from authoritative state on read unless measurement demonstrates a need for caching.
+Generate and fidelity-check a representation once for a specific presentation key, then durably reuse it as derived state.
 
-If caching is later introduced:
+The presentation key must include at least:
 
-- cache keys must include canonical version and relevant presentation context;
+- canonical ref/version;
+- representation contract/version;
+- presentation-context fingerprint;
+- renderer version;
+- fidelity-check version.
+
+A regenerated representation for the same key may replace cached derived output only under explicit idempotency/version rules; it must never create a competing semantic truth.
+
+Requirements:
+
+- a normal GET/list operation reads an existing representation and incurs no model cost;
+- a newly accepted CanonicalIntent version invalidates the prior representation for current display;
+- a material Presentation Context change selects/generates a different presentation without changing CanonicalIntent;
 - stale presentation must never override newer canonical state;
-- deletion of a cache must be harmless;
-- cached output must not be promoted into canonical/domain truth.
+- deleting presentation state must be harmless because it can be regenerated;
+- presentation records must not be promoted into canonical/domain truth or evidence;
+- generation failure must not roll back or corrupt an already accepted CanonicalIntent.
+
+The exact storage schema is an implementation decision, but PostgreSQL should be reused rather than introducing another datastore.
 
 ## 15. Failure behavior
 
