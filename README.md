@@ -41,6 +41,8 @@ These six documents are the initial architecture authority for implementation wo
 
 ## Evaluation
 
+- [Responsibility #1 final promotion status and budget preflight](docs/status/responsibility-one-promotion-status-v1.md)
+
 - [Intent Formation Agent Evaluation Corpus v0.1](evals/intent-formation/corpus-v0.1/README.md)
 
 
