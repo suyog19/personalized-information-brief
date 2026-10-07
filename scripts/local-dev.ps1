@@ -1,0 +1,115 @@
+param(
+    [Parameter(Position = 0)]
+    [ValidateSet('up', 'build', 'status', 'logs', 'restart-app', 'down', 'reset', 'readiness', 'config')]
+    [string]$Command = 'status',
+    [string]$Service = '',
+    [Security.SecureString]$BearerSession
+)
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+$repositoryRoot = Split-Path -Parent $PSScriptRoot
+$composeArgs = @('compose', '--project-name', 'pii-local-dev', '--project-directory', $repositoryRoot,
+    '--env-file', (Join-Path $repositoryRoot '.env.example'), '-f', (Join-Path $repositoryRoot 'compose.yaml'))
+
+function Invoke-Compose {
+    param([string[]]$Arguments)
+    & docker @composeArgs @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "Docker Compose $($Arguments[0]) failed." }
+}
+
+function Get-LocalDatabasePassword {
+    & docker volume create --label 'com.docker.compose.project=pii-local-dev' pii-local-dev-config | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot create local configuration volume.' }
+    $code = "import os,secrets,pathlib; p=pathlib.Path('/config/postgres-password'); p.write_text(secrets.token_hex(32)) if not p.exists() else None; os.chmod(p,0o600); print(p.read_text(),end='')"
+    $value = & docker run --rm --mount 'type=volume,source=pii-local-dev-config,target=/config' `
+        --entrypoint python python:3.14.0-slim-bookworm -c $code
+    if ($LASTEXITCODE -ne 0 -or $value -notmatch '^[0-9a-f]{64}$') {
+        throw 'Local PostgreSQL password initialization failed.'
+    }
+    return $value
+}
+
+$previous = @{}
+function Set-ProcessValue {
+    param([string]$Name, [AllowNull()][string]$Value)
+    if (-not $previous.ContainsKey($Name)) {
+        $previous[$Name] = [Environment]::GetEnvironmentVariable($Name, 'Process')
+    }
+    [Environment]::SetEnvironmentVariable($Name, $Value, 'Process')
+}
+
+try {
+    & docker info --format '{{.OSType}}' | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop with the Linux container engine.' }
+    if ($Command -eq 'reset') {
+        Write-Warning 'DESTROYS only pii-local-dev PostgreSQL, workflow/scheduler and local configuration data.'
+        if ((Read-Host 'Type RESET pii-local-dev to confirm') -cne 'RESET pii-local-dev') {
+            throw 'Reset cancelled.'
+        }
+    }
+    Set-ProcessValue 'PIB_LOCAL_POSTGRES_PASSWORD' (Get-LocalDatabasePassword)
+    if ($Command -in @('up', 'restart-app')) {
+        if (-not $env:OPENAI_API_KEY) { throw 'OPENAI_API_KEY must be present in the host process environment.' }
+        $identity = (& aws sts get-caller-identity --profile pii-dev-workload --output json | ConvertFrom-Json)
+        if ($LASTEXITCODE -ne 0 -or $identity.Account -ne '533267271027' -or
+            $identity.Arn -notlike 'arn:aws:sts::533267271027:assumed-role/PiiDevWorkloadRole/*') {
+            throw 'Expected PiiDevWorkloadRole. Run: aws sso login --profile platform-dev-sso'
+        }
+        $temporary = (& aws configure export-credentials --profile pii-dev-workload --format process | ConvertFrom-Json)
+        if ($LASTEXITCODE -ne 0 -or -not $temporary.SessionToken -or -not $temporary.Expiration -or
+            ([DateTimeOffset]::Parse($temporary.Expiration) -le [DateTimeOffset]::UtcNow.AddMinutes(2))) {
+            throw 'Fresh temporary workload credentials are required.'
+        }
+        Set-ProcessValue 'AWS_ACCESS_KEY_ID' $temporary.AccessKeyId
+        Set-ProcessValue 'AWS_SECRET_ACCESS_KEY' $temporary.SecretAccessKey
+        Set-ProcessValue 'AWS_SESSION_TOKEN' $temporary.SessionToken
+        Set-ProcessValue 'AWS_PROFILE' $null
+        Set-ProcessValue 'PIB_AWS_CREDENTIAL_EXPIRATION' $temporary.Expiration
+        Write-Host "Workload credentials expire at $($temporary.Expiration). Use restart-app to refresh."
+    }
+    switch ($Command) {
+        'build' { Invoke-Compose -Arguments @('build', '--pull') }
+        'up' { Invoke-Compose -Arguments @('up', '--build', '--detach', '--wait', '--wait-timeout', '180') }
+        'restart-app' {
+            Invoke-Compose -Arguments @('up', '--detach', '--no-deps', '--force-recreate', '--wait', '--wait-timeout', '120', 'pii-runtime')
+        }
+        'status' { Invoke-Compose -Arguments @('ps', '--all') }
+        'logs' {
+            $arguments = @('logs', '--tail', '100')
+            if ($Service) {
+                if ($Service -notin @('postgres', 'migrate', 'pii-runtime', 'pii-runtime-dapr', 'dapr-placement', 'dapr-scheduler')) {
+                    throw 'Unknown PII service.'
+                }
+                $arguments += $Service
+            }
+            Invoke-Compose -Arguments $arguments
+        }
+        'down' { Invoke-Compose -Arguments @('down', '--timeout', '30') }
+        'reset' {
+            Invoke-Compose -Arguments @('down', '--volumes', '--timeout', '30')
+        }
+        'config' {
+            # Never render interpolated secrets. Validate and print service names only.
+            Invoke-Compose -Arguments @('config', '--quiet', '--no-env-resolution')
+            Invoke-Compose -Arguments @('config', '--services', '--no-env-resolution')
+        }
+        'readiness' {
+            Invoke-Compose -Arguments @('ps', '--all')
+            if ($null -eq $BearerSession) { $BearerSession = Read-Host 'DEV bearer session (hidden; stdin only)' -AsSecureString }
+            $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($BearerSession)
+            try {
+                $token = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
+                $token | & docker @composeArgs exec -T pii-runtime python -m pib.bootstrap.local_dev readiness
+                if ($LASTEXITCODE -ne 0) { throw 'Local readiness failed.' }
+            } finally {
+                [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+                $token = $null
+            }
+        }
+    }
+} finally {
+    foreach ($name in $previous.Keys) {
+        [Environment]::SetEnvironmentVariable($name, $previous[$name], 'Process')
+    }
+    $temporary = $null
+}

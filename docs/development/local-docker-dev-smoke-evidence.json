@@ -1,0 +1,142 @@
+{
+  "recorded_at": "2026-10-07T06:32:05.150963+00:00",
+  "model": "gpt-6-sol",
+  "aggregate_max_cost_usd": 0.9,
+  "iam": {
+    "active-user": {
+      "http_status": 200,
+      "passed": true
+    },
+    "malformed": {
+      "http_status": 400,
+      "passed": true
+    },
+    "unsupported-action": {
+      "http_status": 400,
+      "passed": true
+    },
+    "non-workload": {
+      "http_status": 403,
+      "passed": true
+    }
+  },
+  "cases": [
+    {
+      "case": "direct",
+      "agent_run_id": "run:2438689ef7db4ba08a08b52be569714a",
+      "status": "COMPLETED",
+      "admitted_status": "CREATED",
+      "observed_statuses": [
+        "CREATED",
+        "RUNNING",
+        "COMPLETED"
+      ],
+      "result_ref": "intent:c5c481b964d0af6f5840c22e0da86777b5e90b5aee5510a17afac1ab5622a021@1",
+      "usage": {
+        "steps": 1,
+        "retries": 0,
+        "attempts": 3,
+        "cost_usd": 0.014255999999999998,
+        "latency_ms": 21220,
+        "tool_calls": 0,
+        "model_calls": 2,
+        "input_tokens": 5693,
+        "context_calls": 0,
+        "output_tokens": 287,
+        "clarifications": 0,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0
+      },
+      "error": null,
+      "receipt": {
+        "canonical_ref": "intent:c5c481b964d0af6f5840c22e0da86777b5e90b5aee5510a17afac1ab5622a021",
+        "version": 1
+      },
+      "model_replays": 0,
+      "unsettled_model_operations": 0
+    },
+    {
+      "case": "clarification",
+      "agent_run_id": "run:a3c4324d76d94473a860e04db148cb02",
+      "status": "COMPLETED",
+      "admitted_status": "CREATED",
+      "observed_statuses": [
+        "RUNNING",
+        "WAITING_FOR_USER",
+        "COMPLETED"
+      ],
+      "wait_status": "WAITING_FOR_USER",
+      "receipt": {
+        "canonical_ref": "intent:0d4221e10efcca55482ea6d732917ed728af7181c3e6d3489ff98544fc3d83a3",
+        "version": 1
+      },
+      "model_replays": 0,
+      "usage": {
+        "steps": 2,
+        "retries": 0,
+        "attempts": 6,
+        "cost_usd": 0.031004,
+        "latency_ms": 16119,
+        "tool_calls": 0,
+        "model_calls": 3,
+        "input_tokens": 10497,
+        "context_calls": 2,
+        "output_tokens": 1001,
+        "clarifications": 1,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0
+      },
+      "error": null,
+      "unsettled_model_operations": 0,
+      "interaction_ref": "interaction:09c6c2478e706d8cff7f3c779a813400ed71ba6c88978df5dcb4b75f414055e6",
+      "wait_survived_pii-runtime": true,
+      "wait_survived_pii-runtime-dapr": true,
+      "wait_survived_dapr-scheduler": true,
+      "wait_survived_dapr-placement": true,
+      "same_run_resumed": true,
+      "result_ref": "intent:0d4221e10efcca55482ea6d732917ed728af7181c3e6d3489ff98544fc3d83a3@1"
+    }
+  ],
+  "estimated_total_cost_usd": 0.057212,
+  "failed_cases": [
+    {
+      "case": "clarification",
+      "agent_run_id": "run:544b0ca5d03f48599ee5a50be2a1359c",
+      "status": "FAILED",
+      "admitted_status": "CREATED",
+      "observed_statuses": [
+        "RUNNING",
+        "FAILED"
+      ],
+      "wait_status": "FAILED",
+      "receipt": null,
+      "model_replays": 0,
+      "usage": {
+        "steps": 1,
+        "retries": 0,
+        "attempts": 1,
+        "cost_usd": 0.011952,
+        "latency_ms": 7323,
+        "tool_calls": 0,
+        "model_calls": 1,
+        "input_tokens": 3471,
+        "context_calls": 0,
+        "output_tokens": 501,
+        "clarifications": 0,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0
+      },
+      "error": {
+        "code": "CONTEXT_SCOPE_DENIED",
+        "category": "AUTHORIZATION_DENIED",
+        "operation_ref": null
+      },
+      "unsettled_model_operations": 0
+    }
+  ],
+  "diagnosis": "The original smoke omitted the latest conversation evidence ref from its declared lookup scope. The Runtime correctly denied the model's request to reread that turn. The corrected client explicitly scopes that owned conversation evidence; authorization and Agent semantics are unchanged.",
+  "completed_receipts_survived_restart": true,
+  "completed_receipts_and_usage_survived_normal_down_up": true,
+  "authenticated_unpaid_readiness": "PASS",
+  "verification_finished_at": "2026-10-07T06:38:52.7049075+00:00"
+}
