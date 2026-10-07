@@ -21,12 +21,21 @@ from pib.model.schema import structured_schema
 class OpenAIModelAdapter:
     """One Responses API attempt. SDK retries are explicitly disabled."""
 
-    def __init__(self, *, api_key: str, model: str, timeout_seconds: int = 120) -> None:
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        model: str,
+        timeout_seconds: int = 120,
+        standard_pricing: bool = False,
+    ) -> None:
         if not model.strip():
             raise ValueError("PIB_MODEL must be configured")
         if not api_key.strip():
             raise ValueError("OPENAI_API_KEY must be configured")
         self._model = model
+        self._standard_pricing = standard_pricing
+        self.last_response_metadata: dict[str, object] = {}
         self._client = AsyncOpenAI(api_key=api_key, max_retries=0, timeout=timeout_seconds)
 
     async def aclose(self) -> None:
@@ -34,6 +43,7 @@ class OpenAIModelAdapter:
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         started = time.monotonic()
+        self.last_response_metadata = {}
 
         def fail(category: ErrorCategory, code: str) -> PortError:
             return PortError(
@@ -57,6 +67,7 @@ class OpenAIModelAdapter:
                 },
                 max_output_tokens=request.max_output_tokens,
                 store=False,
+                service_tier="default" if self._standard_pricing else "auto",
             )
         except APITimeoutError:
             raise fail(ErrorCategory.TIMEOUT, "provider_timeout") from None
@@ -81,6 +92,12 @@ class OpenAIModelAdapter:
         except APIError:
             raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_api_error") from None
 
+        self.last_response_metadata = {
+            "response_id": response.id,
+            "model": response.model,
+            "service_tier": response.service_tier,
+            "usage": response.usage.model_dump(mode="json") if response.usage else None,
+        }
         if response.status != "completed":
             raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "provider_incomplete")
         if any(

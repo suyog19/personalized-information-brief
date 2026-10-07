@@ -1,4 +1,7 @@
-# Issue #29 bounded gate: pre-execution estimate
+# Archived Issue #29 bounded gate: NOT AUTHORIZED
+
+Superseded by the final closure gate and [current estimate](issue-29-final-closure.md).
+Do not execute the command below. Preserved only as planning history.
 
 Prepared 2026-10-07 for draft PR #31. No paid execution is authorized or performed.
 The updated issue policy supersedes the historical broad campaign.

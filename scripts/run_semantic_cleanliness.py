@@ -22,9 +22,10 @@ from pib.model.models import ModelResponse, ModelUsage
 from pib.model.schema import structured_schema
 
 CORPUS = Path("evals/intent-formation/semantic-cleanliness-v0.1/scenarios.jsonl")
-CANONICAL = Path("evals/intent-formation/corpus-v0.1/scenarios-v0.1.jsonl")
-MANIFEST = CORPUS.parent / "bounded-plan.json"
-MAX_CALLS = 93
+MANIFEST = CORPUS.parent / "closure-plan.json"
+MAX_CALLS = 7
+MAX_SPEND_MICRO_USD = 2_000_000
+RESERVATION_MICRO_USD = 150_000
 MAX_OUTPUT_TOKENS = 4096
 MAX_REQUEST_BYTES = 32768
 REVIEW_CHECKS = (
@@ -55,23 +56,16 @@ def gate_plan():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     dev = load_corpus(CORPUS)
     val = load_corpus(CORPUS, Partition.VALIDATION)
-    canonical = {s.scenario_id: s for s in load_corpus(CANONICAL)}
-    selected = [canonical[item["id"]] for item in manifest["regressions"]]
-    if [s.scenario_id for s in dev] != [f"IF-DEV-{i}" for i in range(101, 107)]:
-        raise ValueError("Frozen Development selection changed")
-    if [s.scenario_id for s in val] != [f"IF-VAL-{i}" for i in range(101, 107)]:
-        raise ValueError("Frozen Validation selection changed")
-    cases, scenarios = [], {}
-    for group, items in (("supplemental-dev", dev), ("regression", selected)):
-        for scenario in items:
-            scenarios[scenario.scenario_id] = scenario
-            cases.append({"id": scenario.scenario_id, "group": group, "cap": 4})
-    for name, field in manifest["probes"].items():
-        cases.append({"id": name, "group": "probe", "field": field, "cap": 3})
-    cases.append({"id": "clean-control", "group": "control", "field": "subjects/0", "cap": 1})
-    for scenario in val:
-        scenarios[scenario.scenario_id] = scenario
-        cases.append({"id": scenario.scenario_id, "group": "supplemental-val", "cap": 4})
+    scenarios = {
+        s.scenario_id: s for s in dev + val if s.scenario_id in ("IF-DEV-101", "IF-VAL-101")
+    }
+    cases = [
+        {"id": "IF-DEV-101", "group": "supplemental-dev", "cap": 2},
+        {"id": "lifecycle-basis-narration", "group": "probe", "field": "lifecycle_basis", "cap": 3},
+        {"id": "IF-VAL-101", "group": "supplemental-val", "cap": 2},
+    ]
+    if scenarios["IF-DEV-101"].domain == scenarios["IF-VAL-101"].domain:
+        raise ValueError("Development/Validation must use different domains")
     fingerprints = {key: digest(s.model_dump(mode="json")) for key, s in scenarios.items()}
     if fingerprints != manifest["scenario_sha256"]:
         raise ValueError("Frozen case changed; review the plan before paid execution")
@@ -81,19 +75,25 @@ def gate_plan():
         "model": "gpt-6-sol",
         "cases": cases,
         "scenario_sha256": fingerprints,
-        "regressions": manifest["regressions"],
         "trials_per_case": 1,
-        "semantic_scenarios": 20,
-        "probes": 5,
+        "semantic_scenarios": 2,
+        "probes": 1,
         "grader_calls": 0,
         "hard_provider_call_ceiling": MAX_CALLS,
+        "hard_additional_budget_usd": "2.00",
+        "reserved_per_call_usd": "0.15",
+        "maximum_total_reservation_usd": "1.05",
+        "service_tier": "default",
+        "optional_control": "SKIPPED_REUSE_HISTORICAL",
+        "input_framing_allowance_tokens": 4096,
+        "standard_worst_case_usd": "0.93184",
         "max_output_tokens": MAX_OUTPUT_TOKENS,
         "max_request_bytes": MAX_REQUEST_BYTES,
         "manual_review_checks": list(REVIEW_CHECKS),
         "holdout": "Not loaded or executed",
         "manifest_sha256": digest(manifest),
     }
-    if len(cases) != 25 or sum(c["cap"] for c in cases) != MAX_CALLS:
+    if len(cases) != 3 or sum(c["cap"] for c in cases) != MAX_CALLS:
         raise ValueError("Invalid bounded gate size or budget")
     return plan, scenarios
 
@@ -114,7 +114,7 @@ class QuotaGuard:
         case_cap=4,
     ):
         if not 1 <= max_calls <= MAX_CALLS:
-            raise ValueError("Provider-call cap must be between 1 and 93")
+            raise ValueError("Provider-call cap must be between 1 and 7")
         self.inner, self.max_calls = inner, max_calls
         self.ledger = ledger if ledger is not None else {"calls": []}
         self.calls = self.ledger["calls"]
@@ -144,6 +144,7 @@ class QuotaGuard:
             "instructions": request.instructions,
             "input": request.input_json,
             "store": False,
+            "service_tier": "default",
             "max_output_tokens": request.max_output_tokens,
             "text": {
                 "format": {
@@ -157,7 +158,11 @@ class QuotaGuard:
         size = len(json.dumps(body, ensure_ascii=False).encode("utf-8"))
         if size > MAX_REQUEST_BYTES:
             raise EvaluationUnavailable("Request byte ceiling exceeded; no automatic increase")
+        reserved = sum(c.get("reserved_micro_usd", RESERVATION_MICRO_USD) for c in self.calls)
+        if reserved + RESERVATION_MICRO_USD > MAX_SPEND_MICRO_USD:
+            raise EvaluationUnavailable("Hard USD 2.00 reservation ceiling reached")
         call = {
+            "reserved_micro_usd": RESERVATION_MICRO_USD,
             "case_id": self.case_id,
             "operation_ref": request.operation_ref,
             "prompt_version": request.prompt_version,
@@ -171,6 +176,17 @@ class QuotaGuard:
         try:
             response = await self.inner.generate(request, output_type)
             call.update(status="COMPLETED", response=response.model_dump(mode="json"))
+            call["provider_billing"] = getattr(self.inner, "last_response_metadata", {})
+            if response.provider == "openai":
+                usage = response.usage
+                if (
+                    call["provider_billing"].get("service_tier") != "default"
+                    or usage.input_tokens is None
+                    or usage.output_tokens is None
+                    or usage.input_tokens > MAX_REQUEST_BYTES + 4096
+                    or usage.output_tokens > MAX_OUTPUT_TOKENS
+                ):
+                    raise EvaluationUnavailable("Unexpected provider tier/usage; stop spending")
             return response
         except Exception as error:
             self.stopped = True
@@ -182,6 +198,7 @@ class QuotaGuard:
             )
             raise EvaluationUnavailable("Provider failure; evidence saved, no retry") from error
         finally:
+            call["provider_billing"] = getattr(self.inner, "last_response_metadata", {})
             self.persist()
 
 
@@ -396,7 +413,7 @@ async def run(args):
         if len(ledger["calls"]) >= args.max_provider_calls:
             raise EvaluationUnavailable("Hard provider-call ceiling reached")
         settings = Settings(model="gpt-6-sol")
-        async with configured_model(settings) as inner:
+        async with configured_model(settings, standard_pricing=True) as inner:
             guard = QuotaGuard(
                 inner,
                 max_calls=args.max_provider_calls,
@@ -436,7 +453,7 @@ def main():
         print(json.dumps(gate_plan()[0], indent=2))
         return
     if args.output is None or args.max_provider_calls is None:
-        parser.error("--execute requires --output and an explicit --max-provider-calls (1..93)")
+        parser.error("--execute requires --output and an explicit --max-provider-calls (1..7)")
     try:
         asyncio.run(run(args))
     except (EvaluationUnavailable, ValueError, FileExistsError) as error:

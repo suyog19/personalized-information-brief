@@ -58,7 +58,7 @@ def response_body(text='{"value":"fixture"}', status="completed", refusal=False)
     }
 
 
-def make_adapter(monkeypatch, handler):
+def make_adapter(monkeypatch, handler, *, standard_pricing=False):
     calls = []
 
     def tracked(req):
@@ -72,7 +72,9 @@ def make_adapter(monkeypatch, handler):
         )
 
     monkeypatch.setattr(adapter_module, "AsyncOpenAI", factory)
-    return adapter_module.OpenAIModelAdapter(api_key="test-secret", model="configured-model"), calls
+    return adapter_module.OpenAIModelAdapter(
+        api_key="test-secret", model="configured-model", standard_pricing=standard_pricing
+    ), calls
 
 
 def generate(adapter, model_request=None):
@@ -108,6 +110,20 @@ def test_unicode_input_is_preserved_on_provider_wire(monkeypatch):
     )
     generate(adapter, model_request)
     assert json.loads(json.loads(calls[0].content)["input"])["expression"] == expression
+
+
+def test_standard_pricing_and_usage_metadata_for_bounded_evaluation(monkeypatch):
+    body = response_body()
+    body["service_tier"] = "default"
+    adapter, calls = make_adapter(
+        monkeypatch, lambda _: httpx.Response(200, json=body), standard_pricing=True
+    )
+    generate(adapter)
+    assert json.loads(calls[0].content)["service_tier"] == "default"
+    assert adapter.last_response_metadata["service_tier"] == "default"
+    assert adapter.last_response_metadata["usage"]["input_tokens"] == 2
+    assert adapter.last_response_metadata["usage"]["input_tokens_details"]["cached_tokens"] == 0
+    assert len(calls) == 1
 
 
 @pytest.mark.parametrize(

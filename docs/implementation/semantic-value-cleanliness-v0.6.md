@@ -22,43 +22,32 @@ Prompt/Agent version changes retain existing suspended-run compatibility guards.
 
 ## Evaluation policy and frozen coverage
 
-The latest issue #29 bounded policy supersedes the previous broad campaign.
-The frozen selection and scenario fingerprints are in
-[bounded-plan.json](../../evals/intent-formation/semantic-cleanliness-v0.1/bounded-plan.json).
-The gate uses six supplemental Development and six supplemental Validation cases,
-one trial each; eight canonical Development regressions; four contaminated
-production-loop probes (subject, cadence, source requirement, lifecycle basis);
-and one clean world-facing confirmed-safety-recall control. No canonical Validation,
-full Development, baseline replay, ten-field matrix, paid graders or HOLDOUT
-execution is part of this gate.
+The final closure gate at the bottom of issue #29 supersedes the earlier bounded
+plan. Reuse the existing six successful supplemental Development cases, three
+narration repair probes and clean control. Execute only IF-DEV-101 (sports),
+IF-VAL-101 (environment) and the lifecycle-basis narration repair probe against the
+unchanged final candidate. Each is one trial. No optional clean control is planned.
 
-Captured structured Formation/Fidelity outputs, original inputs, authority/refs,
-initial injected candidate, final proposal and telemetry support manual review.
-The seed is a deterministic initial candidate, never semantic-quality evidence;
-Fidelity and any Formation repair are real model calls after explicit approval.
-Each normal case allows two production semantic cycles (at most four calls).
-Each contaminated probe allows three provider calls; the clean control allows one.
+[closure-plan.json](../../evals/intent-formation/semantic-cleanliness-v0.1/closure-plan.json)
+freezes selection/hashes. The runner has no canonical corpus or regression route,
+and no paid graders/baseline/multi-trial/four-probe/ten-field/HOLDOUT execution.
+The old 25-unit manifest/report are historical planning artifacts, not executable
+requirements. The [closure estimate](issue-29-final-closure.md) specifies the seven
+call maximum and USD 2.00 total additional limit.
 
-The runner defaults to an offline plan. Paid execution requires --execute and an
-explicit ceiling no higher than 93. Attempts are reserved atomically in a persistent
-ledger before sending, including failed attempts, with an exclusive execution lock.
-SDK retries remain disabled. Each invocation captures only the next frozen case,
-then pauses. Pending/failed/incomplete review blocks all further calls; Validation
-is last. A quota/credit/provider failure stops without retry. Ledger identity pins
-HEAD, selection, model and budget; restarting does not reset the allowance.
-Interrupted attempts, changed implementation, oversized requests and budget
-exhaustion require stopping/reporting, never automatic expansion.
+Each invocation captures one case and pauses for manual review. SDK retries are
+disabled. Failed/pending/incomplete review and provider refusal stop the run without
+retry or expansion. Validation is last and cannot be used for prompt tuning.
+The ledger reserves calls and USD 0.15 each before sending, keeps allowance across
+restarts, and pins selection, HEAD and budget under an exclusive execution lock.
+Provider requests explicitly select standard pricing; production configuration
+defaults stay unchanged. Raw provider usage/cache-write/cache-hit/tier metadata
+is retained in adapter-boundary evidence, without changing PII model contracts.
 
-A reviewer completes the generated CASE.review-template.json as CASE.review.json,
-recording reviewer, artifact digest, seven review checks, conclusion and evidence
-notes (including JSON paths/source refs). PASS is required before the next case.
-Checks cover cleanliness, meaning, authority/provenance, strength/polarity,
-unresolved meaning, unnecessary clarification and Fidelity repair. Use PASS with
-an explanation for an inapplicable dimension. FAIL or REVIEW_REQUIRED stops the
-gate, especially for Validation; do not tune against Validation or rerun it.
-
-See the [pre-execution estimate](issue-29-bounded-gate.md) for the exact command,
-selected regression reasons, call accounting and conservative cost estimate.
+Manual review records reviewer, artifact hash, seven required checks, source refs
+and conclusions. No semantic cleaning, blacklist or deterministic narration
+acceptance test is added. Initial contaminated candidates are local fixtures;
+Fidelity detection, Formation repair and final Fidelity PASS require real calls.
 
 ## Verification status: incomplete
 

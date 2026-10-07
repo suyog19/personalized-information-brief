@@ -30,16 +30,7 @@ from scripts.run_semantic_cleanliness import (
 )
 
 
-@pytest.mark.parametrize(
-    "probe_id",
-    [
-        "subject-narration",
-        "cadence-narration",
-        "source-narration",
-        "lifecycle-basis-narration",
-        "clean-control",
-    ],
-)
+@pytest.mark.parametrize("probe_id", ["lifecycle-basis-narration"])
 def test_production_probe_wiring_and_call_bounds_without_provider(probe_id):
     plan, scenarios = gate_plan()
     case = next(c for c in plan["cases"] if c["id"] == probe_id)
@@ -92,29 +83,18 @@ def test_production_probe_wiring_and_call_bounds_without_provider(probe_id):
     asyncio.run(exercise())
 
 
-def test_frozen_gate_is_exactly_25_units_and_93_calls():
+def test_frozen_gate_is_exactly_three_units_and_seven_calls():
     plan, scenarios = gate_plan()
-    assert len(plan["cases"]) == 25
-    assert len(scenarios) == 20
-    assert sum(c["cap"] for c in plan["cases"]) == 93
-    assert plan["grader_calls"] == 0
-    assert [s["id"] for s in plan["regressions"]] == [
-        "IF-DEV-001",
-        "IF-DEV-003",
-        "IF-DEV-005",
-        "IF-DEV-006",
-        "IF-DEV-007",
-        "IF-DEV-009",
-        "IF-DEV-011",
-        "IF-DEV-012",
+    assert [c["id"] for c in plan["cases"]] == [
+        "IF-DEV-101",
+        "lifecycle-basis-narration",
+        "IF-VAL-101",
     ]
-    assert {c["field"] for c in plan["cases"] if c["group"] == "probe"} == {
-        "subjects/0",
-        "cadence",
-        "source_requirements/0/meaning",
-        "lifecycle_basis",
-    }
-    assert [c["group"] for c in plan["cases"][-6:]] == ["supplemental-val"] * 6
+    assert set(scenarios) == {"IF-DEV-101", "IF-VAL-101"}
+    assert sum(c["cap"] for c in plan["cases"]) == 7
+    assert plan["grader_calls"] == 0
+    assert plan["maximum_total_reservation_usd"] == "1.05"
+    assert scenarios["IF-DEV-101"].domain != scenarios["IF-VAL-101"].domain
     assert all(s.partition != Partition.HOLDOUT for s in scenarios.values())
 
 
@@ -206,11 +186,39 @@ def test_byte_token_and_role_limits_stop_before_provider():
     asyncio.run(exercise())
 
 
+def test_financial_reservation_ceiling_stops_before_provider():
+    class ForbiddenModel:
+        async def generate(self, request, output_type):
+            raise AssertionError("Budget must be checked before sending")
+
+    async def exercise():
+        guard = QuotaGuard(
+            ForbiddenModel(),
+            ledger={
+                "calls": [{"case_id": "previous", "reserved_micro_usd": 350_000} for _ in range(6)]
+            },
+        )
+        request = ModelRequest(
+            operation_ref="budget",
+            instructions="test",
+            input_json="{}",
+            prompt_version="formation-v0.6",
+            output_schema_version="test",
+            max_output_tokens=32,
+        )
+        with pytest.raises(EvaluationUnavailable, match="USD 2.00"):
+            await guard.generate(request, FormationResponse)
+        assert len(guard.calls) == 6
+
+    asyncio.run(exercise())
+
+
 def test_resume_preserves_budget_and_pending_review_opens_no_provider(tmp_path, monkeypatch):
     opened = []
 
     @asynccontextmanager
-    async def fixture_provider(settings):
+    async def fixture_provider(settings, *, standard_pricing=False):
+        assert standard_pricing
         opened.append(settings.model)
         yield object()
 
@@ -222,13 +230,13 @@ def test_resume_preserves_budget_and_pending_review_opens_no_provider(tmp_path, 
     )
     monkeypatch.setattr("scripts.run_semantic_cleanliness.configured_model", fixture_provider)
     monkeypatch.setattr("scripts.run_semantic_cleanliness.capture", fixture_capture)
-    args = SimpleNamespace(output=tmp_path, max_provider_calls=93)
+    args = SimpleNamespace(output=tmp_path, max_provider_calls=7)
     asyncio.run(run(args))
     with pytest.raises(EvaluationUnavailable, match="requires manual review"):
         asyncio.run(run(args))
     assert opened == ["gpt-6-sol"]
     with pytest.raises(ValueError, match="budget changed"):
-        asyncio.run(run(SimpleNamespace(output=tmp_path, max_provider_calls=92)))
+        asyncio.run(run(SimpleNamespace(output=tmp_path, max_provider_calls=6)))
     assert opened == ["gpt-6-sol"]
 
 
