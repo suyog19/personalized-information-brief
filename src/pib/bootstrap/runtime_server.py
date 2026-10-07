@@ -50,7 +50,9 @@ class Authentication(Protocol):
 def product_api(application: DurableApplication, authentication: Authentication) -> ProductAPI:
     canonical = PostgresCanonicalIntentRepository(application.database)
     configuration = application.repository.deployed_versions
-    configuration_version = configuration.model + ":" + configuration.runtime_configuration
+    # Presentation invalidation follows presentation-relevant model identity only.
+    # Runtime configuration changes must not regenerate otherwise identical copy.
+    configuration_version = configuration.model_provider + ":" + configuration.model
     presentation = IntentPresentationService(
         canonical,
         PostgresIntentPresentationRepository(application.database),
