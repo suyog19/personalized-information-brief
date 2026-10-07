@@ -34,6 +34,11 @@ Additional historical contracts, implementation code, and evaluation assets shou
 These six documents are the initial architecture authority for implementation work in this repository.
 
 
+## Product experience
+
+- [User Experience Contract v0.1](docs/product/user-experience-v0.1.md)
+- [Product API Contract v0.1](docs/contracts/product-api-v0.1.md)
+
 ## Development strategy
 
 - [Intent Formation Agent Development & Evaluation Strategy v0.1](docs/strategy/intent-formation-agent-development-evaluation-strategy-v0.1.md)
