@@ -51,4 +51,30 @@ formally complete. No completion record or downstream PROMOTED v1 guarantee is
 created. Only a separate future task may consider Holdout after passing Validation;
 this task never reaches its milestone path or alters its protection.
 
+## Cost-disciplined closure decision
+
+After reviewing the failed promotion run and the v0.5 regression evidence, the
+current engineering round is intentionally closed without another broad paid
+Validation or Holdout execution.
+
+Operational status for Responsibility #1:
+
+- **Implementation Complete**
+- **Operationally Ready**
+- **Semantic Promotion Pending**
+
+This means architecture, Agent implementation, canonicalization, durable Runtime,
+IAM integration and the local Docker workbench are complete for continued product
+development. The v0.5 semantic fixes address the source-supported lifecycle and
+material-uncertainty blocker classes, with focused cross-domain regression evidence.
+
+Formal semantic promotion remains deferred until a future release-quality milestone
+justifies the cost of a fresh full Validation and, only after that passes, the
+pristine Holdout. This status is not a PROMOTED v1 claim and does not reinterpret
+the prior failed promotion evidence.
+
+No additional broad model evaluation is authorized in this closure round. Any
+further real-model checking should be narrowly targeted and stay below USD 1 unless
+the user explicitly approves a new budget.
+
 Holdout status: SEALED_UNCONSUMED
