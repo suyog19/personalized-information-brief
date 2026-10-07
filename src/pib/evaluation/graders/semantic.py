@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 from importlib.resources import files
 from typing import Any
 
@@ -18,7 +19,7 @@ from pib.evaluation.models import (
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 
-PROMPT_VERSION = "grader-v0.3.2"
+PROMPT_VERSION = "grader-v0.4"
 GRADER_SCHEMA_VERSION = "grader-response-v0.2"
 
 # Restrict semantic bases to dimensions qualified to judge them.
@@ -73,8 +74,17 @@ def resolve_reference(ref: EvidenceRef, sources: dict[str, Any]) -> Any:
     if not ref.reference.startswith("/"):
         raise ValueError("evidence requires a JSON Pointer")
     for segment in [] if ref.reference == "/" else ref.reference[1:].split("/"):
+        if re.search(r"~(?:[^01]|$)", segment):
+            raise ValueError("invalid JSON Pointer escape")
         key = segment.replace("~1", "/").replace("~0", "~")
-        value = value[int(key)] if isinstance(value, list) else value[key]
+        if isinstance(value, list):
+            if re.fullmatch(r"0|[1-9][0-9]*", key) is None:
+                raise ValueError("invalid JSON Pointer array index")
+            value = value[int(key)]
+        elif isinstance(value, dict):
+            value = value[key]
+        else:
+            raise ValueError("JSON Pointer traverses a scalar")
     if ref.excerpt is not None:
         rendered = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
         if ref.excerpt not in rendered:
