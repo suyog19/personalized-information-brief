@@ -1,8 +1,14 @@
 """Deterministic coverage/seed plumbing; real-model evidence lives under evals."""
 
+import asyncio
+
+import pytest
+
 from pib.agents.intent_formation.models import WorkingIntent
+from pib.core.errors import ControlError, ErrorCategory, PortError
 from pib.evaluation.corpus import Partition, load_corpus
-from scripts.run_semantic_cleanliness import CORPUS, seed
+from pib.model.models import ModelRequest
+from scripts.run_semantic_cleanliness import CORPUS, EvaluationUnavailable, QuotaGuard, seed
 
 
 def test_frozen_supplement_has_distinct_partition_coverage():
@@ -48,3 +54,33 @@ def test_review_probe_mutates_only_value_representation_and_remains_schema_valid
         assert parent["evidence_refs"] == clean_parent["evidence_refs"]
         parent["text"] = clean_parent["text"]
         assert contaminated == clean
+
+
+def test_quota_refusal_stops_subsequent_provider_calls():
+    class RefusingModel:
+        calls = 0
+
+        async def generate(self, request, output_type):
+            self.calls += 1
+            raise PortError(
+                ControlError(category=ErrorCategory.MODEL_UNAVAILABLE, code="provider_http_429")
+            )
+
+    async def exercise():
+        inner = RefusingModel()
+        guard = QuotaGuard(inner)
+        request = ModelRequest(
+            operation_ref="quota-test",
+            instructions="Test only",
+            input_json="{}",
+            prompt_version="test-v1",
+            output_schema_version="test-v1",
+            max_output_tokens=32,
+        )
+        for _ in range(2):
+            with pytest.raises(EvaluationUnavailable):
+                await guard.generate(request, WorkingIntent)
+        assert inner.calls == 1
+        assert guard.calls[0]["error"]["code"] == "provider_http_429"
+
+    asyncio.run(exercise())

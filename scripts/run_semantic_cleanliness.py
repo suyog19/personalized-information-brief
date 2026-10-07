@@ -27,6 +27,54 @@ CORPUS = Path("evals/intent-formation/semantic-cleanliness-v0.1/scenarios.jsonl"
 BASELINE = "4a797029468f1eba1c7c404456b1e73f349406a6"
 
 
+class EvaluationUnavailable(RuntimeError):
+    """Stop the evaluation, rather than classify infrastructure refusal as semantics."""
+
+
+class QuotaGuard:
+    def __init__(self, inner):
+        self.inner = inner
+        self.stopped = False
+        self.calls = []
+
+    async def generate(self, request, output_type):
+        if self.stopped:
+            raise EvaluationUnavailable("Provider quota/rate refusal; no further calls")
+        call = {"operation_ref": request.operation_ref, "prompt_version": request.prompt_version}
+        self.calls.append(call)
+        try:
+            response = await self.inner.generate(request, output_type)
+            call["usage"] = response.usage.model_dump(mode="json")
+            return response
+        except PortError as error:
+            call["error"] = error.error.model_dump(mode="json")
+            if error.error.code == "provider_http_429":
+                self.stopped = True
+                raise EvaluationUnavailable(
+                    "Provider quota/rate refusal; no further calls"
+                ) from None
+            raise
+
+
+async def complete_batch(jobs, output, guard):
+    tasks = [asyncio.create_task(job) for job in jobs]
+    try:
+        return await asyncio.gather(*tasks)
+    except EvaluationUnavailable:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        write_json(
+            output / "provider-stop.json",
+            {
+                "status": "INCOMPLETE_PROVIDER_REFUSAL",
+                "calls": guard.calls,
+                "queued_tasks_cancelled": True,
+            },
+        )
+        raise
+
+
 def baseline_assets(ref):
     def read(path):
         return subprocess.run(
@@ -260,7 +308,8 @@ async def run(args):
     semaphore = asyncio.Semaphore(args.concurrency)
     records = []
     results = {}
-    async with configured_model(settings) as model:
+    async with configured_model(settings) as inner:
+        model = QuotaGuard(inner)
         baseline = BaselineModel(model, assets)
 
         async def evaluate(label, scenario, trial, agent_model):
@@ -285,10 +334,16 @@ async def run(args):
                     ):
                         raise ValueError("Reuse scenario/trial mismatch")
                     calls = record["model_calls"] + record.get("grader_calls", [])
-                    quota_failed = any(
-                        c.get("error", {}).get("code") == "provider_http_429" for c in calls
+                    provider_failed = any(
+                        c.get("error", {}).get("code")
+                        in {
+                            "provider_http_429",
+                            "provider_connection",
+                            "provider_timeout",
+                        }
+                        for c in calls
                     )
-                    if not quota_failed:
+                    if not provider_failed:
                         write_json(
                             args.output / f"{name}.json",
                             saved
@@ -347,7 +402,7 @@ async def run(args):
             jobs.extend(
                 evaluate(label, s, t, agent_model) for s in scenarios for t in range(1, trials + 1)
             )
-        await asyncio.gather(*jobs)
+        await complete_batch(jobs, args.output, model)
         fields = (
             "goal",
             "subjects/0",
@@ -368,12 +423,14 @@ async def run(args):
                 records.append(record)
                 print(label, field, record["provisional_outcome"], flush=True)
 
-        await asyncio.gather(
-            *(
+        await complete_batch(
+            (
                 seeded_probe(label, agent_model, field)
                 for label, agent_model in (("baseline", baseline), ("candidate", model))
                 for field in fields
-            )
+            ),
+            args.output,
+            model,
         )
         clean = await probe(model, model, settings, "subjects/0", False)
         write_json(args.output / "candidate-clean-world-status-control.json", clean)
