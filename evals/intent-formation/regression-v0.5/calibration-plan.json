@@ -1,0 +1,42 @@
+{
+  "kind": "FIXED_DEVELOPMENT_CALIBRATION_ASSUMPTION_CHECK",
+  "model": "gpt-6-sol",
+  "grader": "grader-v0.4",
+  "grader_schema": "grader-response-v0.2",
+  "criteria": [
+    "POLARITY_STRENGTH_CORRECTNESS",
+    "WHOLE_INTENT_FIDELITY",
+    "FIDELITY_REVIEW_EFFECTIVENESS",
+    "UNCERTAINTY_HANDLING",
+    "CLARIFICATION_DECISION_QUALITY",
+    "PROVENANCE_ADEQUACY"
+  ],
+  "source_sha256": {
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-006-trial-1.evidence.json": "aed62d48503208b38b02548618a520558086dec78c65d944d96971863bfa4658",
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-028-trial-1.evidence.json": "1faaaa1c4e85ed6fc9cba12b67ae1d5066ad0aeff621d061aebce40eeaa09ea7",
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-021-trial-1.evidence.json": "73ee69326d8b2b9840e2bc450916072c96e89e896ebe6f3a0b9629398eefcf6d",
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-033-trial-1.evidence.json": "ab3f16a844c8b4a5bd9c0781747c3a0d88de79a0d4c2bca84d56188a0eed5156",
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-032-trial-1.evidence.json": "956f2cd87ff1d270f396a390b45ca557ef3fbdc846fdb1f9abfa8ce3ceed4889",
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-003-trial-1.evidence.json": "74e365017ae0dda7f352b287aab9fc8399ddcc0e31a6d753bf01644d07ec424b",
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-008-trial-1.evidence.json": "5531323419e5ee16b943af2537039b97e8c176a2fd785358dba38856e68e3ca3",
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-024-trial-1.evidence.json": "90dd2bfe7bf49861519a4ffbbbc41cf033ceef670eed1cfef147ad76b1a06c58",
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-017-trial-1.evidence.json": "c9264fb7b5300cbca073da1bf23b9aa7eb50c92a1bf22a21df743255dba1fd21",
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-018-trial-1.evidence.json": "8d48e4f70984250cf112ee5b9e2d7cfcfe58a6a27cee756eaee14a258bc226dc",
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-014-trial-1.evidence.json": "8882daaa374acfd1dafa5b10e19ebdd9e90b215a02e128b4a85ac56254dc7d21",
+    "evals/intent-formation/results/shared-semantics-sol-v0.3.2/IF-DEV-015-trial-1.evidence.json": "5f6401d0700c92e52d5634802001305df61abdfe0139ce48f11a2ad2c08a00f6"
+  },
+  "agent_calls": 0,
+  "grader_calls": 72,
+  "prior_task_usd": 1.58998,
+  "expected_usd": 2.232,
+  "conservative_usd": 2.952,
+  "expected_cumulative_usd": 3.82198,
+  "conservative_cumulative_usd": 4.54198,
+  "task_hard_cap_usd": 5,
+  "pricing": {
+    "input_per_million": 2,
+    "output_per_million": 10
+  },
+  "basis": "Current focused grader means ~11494 input and 365 output, prior Validation mean12247/352. Allow source growth to13500/400 expected and15000/1100 conservative. No extra Agent calls. Immutable fixed twelve Development records. Human labels loaded only after all72 calls complete. Six changed/dependent dimensions, other four not certified anew; never claim full human acceptance.",
+  "holdout_status": "SEALED_UNCONSUMED"
+}

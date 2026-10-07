@@ -27,11 +27,14 @@ class RegressionStop(RuntimeError):
 
 
 class BudgetModel:
-    """Serial, durable reservations with a strict new-task USD 3 ceiling."""
+    """Serial durable reservations; regression USD 3, new-task ceiling USD 5."""
 
-    def __init__(self, inner, output, head, prior=0):
+    def __init__(self, inner, output, head, prior=0, cap=3):
+        if cap <= 0 or cap > 5:
+            raise RegressionStop("New task ceiling cannot exceed USD 5")
         self.inner, self.output, self.head = inner, output, head
         self.prior = prior
+        self.cap = cap
         self.entries = []
 
     async def generate(self, request, output_type):
@@ -48,9 +51,9 @@ class BudgetModel:
         amount = (bound * 2 + request.max_output_tokens * 10) / 1_000_000
         if (
             len(self.entries) >= 128
-            or self.prior + sum(e["usd"] for e in self.entries) + amount > 3
+            or self.prior + sum(e["usd"] for e in self.entries) + amount > self.cap
         ):
-            raise RegressionStop("Projected cumulative regression spend exceeds USD 3")
+            raise RegressionStop("Projected cumulative spend exceeds the frozen task ceiling")
         entry = {
             "operation_ref": request.operation_ref,
             "event": "RESERVED",
@@ -78,7 +81,7 @@ class BudgetModel:
         append_event(self.output / "cost-ledger.jsonl", entry)
         if (
             git_state() != (self.head, False)
-            or self.prior + sum(e["usd"] for e in self.entries) > 3
+            or self.prior + sum(e["usd"] for e in self.entries) > self.cap
         ):
             raise RegressionStop("Execution identity or cost exceeded reservation")
         return response
