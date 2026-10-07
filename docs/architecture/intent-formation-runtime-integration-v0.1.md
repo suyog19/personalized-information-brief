@@ -7,6 +7,7 @@
 **Runtime framework ADR:** [Dapr Agents Runtime Framework Selection](adr-pii-agent-runtime-framework-selection-v1.md)  
 **Agent contract:** [Intent Formation Agent Contract v0.1](../contracts/intent-formation-agent-v0.1.md)  
 **Canonical boundary:** [Canonical Intent Canonicalization Boundary v0.1](canonical-intent-canonicalization-boundary-v0.1.md)
+**Current DEV deployment:** [Local Docker DEV Environment v0.1](local-docker-dev-environment-v0.1.md)
 
 ## 1. Purpose
 
