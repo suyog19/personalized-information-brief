@@ -7,6 +7,8 @@ PII continues to enforce resource ownership and conversation authorization local
 ## Provisioned identities
 
 - Account: `533267271027`; region: `ap-south-1`.
+- Identity Center: enabled in Mumbai, using the Identity Center directory and
+  approved single-account Organization `o-svixhiuvqd`.
 - IAM Identity Center user: `suyog-dev`, with MFA registered.
 - Permission set: `PlatformDevPiiDeveloper`, one-hour sessions. It can assume
   only the PII workload role and inspect the relevant DEV stack, API, Lambda
@@ -113,8 +115,18 @@ verified against account `533267271027`; workload trust, exact-route policy and
 one-hour duration verified from IAM. Change set `pii-dev-workload-access-20261007`
 changed only the two PII environment values on IdentityFunction, with no replacement.
 Stack reached UPDATE_COMPLETE; Lambda configuration reports Successful and both
-expected values. Signed malformed workload request: HTTP 400, explicit denial.
-Signed non-workload developer request: HTTP 403. Valid ACTIVE user and unsupported
-action checks await authenticated DEV `/me`. Temporary credential injection into
+expected values. The platform user ID was obtained from the normal authenticated
+DEV `/me` response (ACTIVE, USER); the personal identifier is not stored here.
+All four live SigV4 smoke checks passed:
+
+| Check | HTTP status | Result |
+| --- | --- | --- |
+| Workload role + ACTIVE USER, exact `pii.runtime.start` contract | 200 | Allowed |
+| Workload role + malformed request | 400 | Denied |
+| Workload role + unsupported action | 400 | Denied |
+| Non-workload developer credentials | 403 | Denied |
+
+Temporary credential injection into
 an existing official Python container passed; adapter tests: five passed.
-Full Runtime/Dapr container startup was not performed.
+Full Runtime/Dapr container startup was not performed. The documentation/helpers
+are proposed in a draft PR; fresh independent review is required before merging.
