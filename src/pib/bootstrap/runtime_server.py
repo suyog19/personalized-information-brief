@@ -12,6 +12,14 @@ from pydantic import ValidationError
 
 from pib.adapters.openai.scoped_model import ScopedOpenAIModel
 from pib.adapters.platform_iam.authorization import PlatformIAM
+from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
+from pib.adapters.postgres.evidence import PostgresConversationRepository
+from pib.adapters.postgres.memory import PostgresMemory
+from pib.adapters.postgres.tracking import PostgresTrackingRepository
+from pib.api.product_api import ProductAPI
+from pib.application.orchestration.projection import FormationProjection
+from pib.application.orchestration.service import ApplicationOrchestrator
+from pib.application.services.tracking import TrackingService
 from pib.bootstrap.durable_runtime import DurableApplication, production_application
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import Principal
@@ -33,17 +41,34 @@ class Authentication(Protocol):
     async def authenticate(self, bearer_token: str) -> Principal: ...
 
 
+def product_api(application: DurableApplication, authentication: Authentication) -> ProductAPI:
+    return ProductAPI(
+        TrackingService(
+            PostgresTrackingRepository(application.database),
+            ApplicationOrchestrator(application.runtime, application.repository.deployed_versions),
+            FormationProjection(
+                PostgresCanonicalIntentRepository(application.database),
+                PostgresConversationRepository(application.database),
+                lambda conversation: PostgresMemory(application.database, conversation),
+            ),
+        ),
+        authentication,
+    )
+
+
 class RuntimeAPI:
     def __init__(
         self,
         application: DurableApplication,
         authentication: Authentication,
         ceilings: ResourceLimits | None = None,
+        product: ProductAPI | None = None,
     ) -> None:
         self.application = application
         self.authentication = authentication
         self.ceilings = ceilings or ResourceLimits()
         self.worker_initialized = False
+        self.product = product
 
     async def reconcile(self) -> None:
         while True:
@@ -73,7 +98,10 @@ class RuntimeAPI:
                     await send({"type": "lifespan.shutdown.complete"})
                     return
         elif scope["type"] == "http":
-            await self.http(scope, receive, send)
+            if self.product is not None and scope["path"].startswith("/api/"):
+                await self.product(scope, receive, send)
+            else:
+                await self.http(scope, receive, send)
 
     async def http(self, scope: Message, receive: Receive, send: Send) -> None:
         code = 200
@@ -202,7 +230,8 @@ def main() -> None:
         return
     # psycopg's async Windows transport needs SelectorEventLoop. Uvicorn accepts
     # a factory; run its server in the same explicitly selected loop.
-    api = RuntimeAPI(app, PlatformIAM(base_url, region))
+    authentication = PlatformIAM(base_url, region)
+    api = RuntimeAPI(app, authentication, product=product_api(app, authentication))
     config = uvicorn.Config(api, host=args.host, port=args.port, access_log=False, loop="none")
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(uvicorn.Server(config).serve())

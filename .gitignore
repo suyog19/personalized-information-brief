@@ -16,3 +16,8 @@ bearer-session*
 sso/cache/
 local-dev-private/
 evals/intent-formation/results/
+web/node_modules/
+web/coverage/
+web/playwright-report/
+web/test-results/
+web/*.tsbuildinfo

@@ -1,0 +1,93 @@
+from datetime import datetime
+from typing import Literal, Self
+
+from pydantic import Field, model_validator
+
+from pib.core.types import Contract
+from pib.runtime.models import ResumeRequest, StartRequest
+
+
+class ProductError(Exception):
+    def __init__(self, code: str) -> None:
+        self.code = code
+        super().__init__(code)
+
+
+class CreateTracking(Contract):
+    message: str = Field(min_length=1, max_length=8000)
+
+    @model_validator(mode="after")
+    def nonblank(self) -> Self:
+        if not self.message.strip():
+            raise ValueError("message required")
+        return self
+
+
+class AnswerTracking(Contract):
+    question_id: str = Field(pattern=r"^q_[a-f0-9]{64}$")
+    option_id: str | None = Field(default=None, max_length=80)
+    option_ids: tuple[str, ...] = Field(default=(), max_length=20)
+    message: str | None = Field(default=None, min_length=1, max_length=8000)
+    skip: bool = False
+
+    @model_validator(mode="after")
+    def one_answer(self) -> Self:
+        if (
+            sum(
+                (
+                    self.option_id is not None,
+                    bool(self.option_ids),
+                    self.message is not None,
+                    self.skip,
+                )
+            )
+            != 1
+        ):
+            raise ValueError("exactly one answer required")
+        if self.message is not None and not self.message.strip():
+            raise ValueError("message required")
+        if len(set(self.option_ids)) != len(self.option_ids):
+            raise ValueError("duplicate selections")
+        return self
+
+
+class ProductOption(Contract):
+    id: str
+    label: str
+
+
+class ProductQuestion(Contract):
+    id: str
+    text: str
+    options: tuple[ProductOption, ...] = ()
+    allow_text: bool
+    allow_skip: bool
+    multiple: bool = False
+
+
+class TrackingView(Contract):
+    id: str
+    state: Literal["working", "needs_input", "saved", "error"]
+    question: ProductQuestion | None = None
+    title: str | None = None
+    description: str | None = None
+    message: str | None = None
+
+
+class TrackingRecord(Contract):
+    id: str
+    start: StartRequest
+    created_at: datetime
+    admitted: bool = False
+    canonical_ref: str | None = None
+    canonical_version: int | None = None
+    projected_revision: int = Field(default=0, ge=0)
+    state: Literal["working", "needs_input", "saved", "error"] = "working"
+
+
+class ResponseCommand(Contract):
+    tracking_id: str
+    question_id: str
+    answer_fingerprint: str
+    request: ResumeRequest
+    dispatched: bool = False

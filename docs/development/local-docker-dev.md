@@ -40,7 +40,7 @@ aws sts get-caller-identity --profile pii-dev-workload
 ```
 
 `up` builds the application and Dapr probe images, starts PostgreSQL, runs the
-three migrations, starts the control plane/sidecar and waits for application
+four migrations, starts the control plane/sidecar and waits for application
 health. The migrator uses a transaction lock and version registry, so repeated
 startup is safe. `migrate` is a one-shot service using the same application image;
 an exited status of 0 is success.
@@ -56,7 +56,7 @@ without rendering interpolated credentials. Do not run unrestricted
 | Service | Purpose | Host exposure |
 | --- | --- | --- |
 | `postgres` | PostgreSQL 17, `pii_dev` database | none |
-| `migrate` | migrations 0001–0003 and PII DML grants | none |
+| `migrate` | migrations 0001–0004 and PII DML grants | none |
 | `dapr-placement` | Dapr 1.18.4 placement | none |
 | `dapr-scheduler` | Dapr 1.18.4 scheduler/embedded etcd | none |
 | `pii-runtime-dapr` | sidecar, app ID `pii-runtime`, ports 3500/50001 inside network | none |

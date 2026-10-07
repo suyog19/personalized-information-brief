@@ -20,6 +20,7 @@ Additional historical contracts, implementation code, and evaluation assets shou
 
 ## Documents
 
+- [Run the local web experience](docs/implementation/local-web-experience-v0.1.md)
 - [Local DEV AWS access with temporary credentials](docs/development/aws-dev-access.md)
 - [Local Docker DEV environment](docs/architecture/local-docker-dev-environment-v0.1.md)
 - [Windows Docker DEV commands and troubleshooting](docs/development/local-docker-dev.md)

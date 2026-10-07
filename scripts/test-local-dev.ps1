@@ -1,4 +1,5 @@
 # Isolated real PostgreSQL/Dapr boundary tests; no model/API credentials supplied.
+param([switch]$FullRuntime)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $sidecar = 'pii-local-dev-test-sidecar'
@@ -30,12 +31,17 @@ try {
         Start-Sleep -Seconds 1
     }
     if (-not $ready) { throw 'Test sidecar did not become ready.' }
+    $testCommand = if ($FullRuntime) {
+        'python -m pip install --quiet pytest==9.0.2 && python -m pytest tests/integration tests/runtime -q'
+    } else {
+        'python -m pip install --quiet pytest==9.0.2 && python -m pytest tests/integration tests/runtime/test_product_workflow.py tests/runtime/test_dapr_runtime.py::test_dapr_one_shot_reaches_postgres_canonical tests/runtime/test_dapr_runtime.py::test_authenticated_http_to_real_workflow_canonical_completion -q'
+    }
     & docker run --rm --user 0 --network "container:$sidecar" --env PIB_TEST_POSTGRES_DSN `
         --env 'PIB_TEST_DAPR=1' --env 'AWS_EC2_METADATA_DISABLED=true' `
         --mount "type=bind,source=$root/tests,target=/app/tests,readonly" `
         --mount "type=bind,source=$root/scripts,target=/app/scripts,readonly" `
         --entrypoint /bin/sh pii-runtime:local-dev -c `
-        'python -m pip install --quiet pytest==9.0.2 && python -m pytest tests/integration tests/runtime/test_dapr_runtime.py::test_dapr_one_shot_reaches_postgres_canonical tests/runtime/test_dapr_runtime.py::test_authenticated_http_to_real_workflow_canonical_completion -q'
+        $testCommand
     if ($LASTEXITCODE -ne 0) { throw 'Real PostgreSQL/Dapr integration tests failed.' }
 } finally {
     $env:PIB_TEST_POSTGRES_DSN = $previousDsn
