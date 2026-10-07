@@ -92,9 +92,13 @@ Holdout. Leave the evidence PR unmerged.
 
 ## Cost gate
 
-Hard task cap: USD 15, including Agent and all graders. Use recent reported tokens
+Hard task cap: USD 20, including Agent and all graders. Use recent reported tokens
 and standard uncached prices, without assuming cache discounts. Stop before any
 paid execution if the conservative combined projection exceeds the cap. During
 execution reserve each call before I/O against cumulative settled and outstanding
 cost, persist reservations and usage, retain uncertain charges on failure, and
 stop before projected excess. Do not silently increase the cap or omit dimensions.
+
+Budget amendment on 7 October 2026: the user explicitly approved USD 20 total.
+Semantic promotion criteria above remain unchanged; prior USD 15 preflight and
+policy are preserved as historical preparation evidence. Prior task spend was USD 0.

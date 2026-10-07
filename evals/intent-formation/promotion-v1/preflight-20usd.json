@@ -1,0 +1,96 @@
+{
+  "date": "2026-10-07",
+  "candidate_manifest_sha256": "c7b56f1fdff2f2a6476f6fdd992edc45b5aa624dcd4da46dba74b7d1c950d7ba",
+  "policy_sha256": "a37ce19c15373bc6ef128d15a53bb2c9ee2f5b6e1b0f6eaef80bec5b59b3b6db",
+  "usage_snapshot_sha256": "711381a2984f121813db2dfd0e29f7e7c36c9fc9712a85795b9e90ee78905d17",
+  "pricing": {
+    "input_usd_per_million": 2,
+    "output_usd_per_million": 10,
+    "official_source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+    "basis": "Standard short-context uncached; no cache discounts or provider billing adjustment assumed"
+  },
+  "method": {
+    "expected": "Round up per-partition Agent count from maximum recent calls/trial; use maximum relevant historical per-call means; ten graders/trial",
+    "conservative": "Four Agent calls/trial (observed Validation maximum); maximum observed input and output tokens per role across relevant evidence independently combined; ten graders/trial",
+    "limitations": "Empirical conservative estimate, not a guaranteed token ceiling. Full configured 4096-output and eight-call Agent ceilings cost more. Holdout extrapolated without inspecting semantic content. No paid execution permitted by this failed preflight."
+  },
+  "expected_agent_calls_per_trial": 1.7777777777777777,
+  "expected_per_call_tokens": {
+    "agent": {
+      "input_tokens": 3136.625,
+      "output_tokens": 356.359375
+    },
+    "grader": {
+      "input_tokens": 12055.144444444444,
+      "output_tokens": 344.7916666666667
+    }
+  },
+  "conservative_per_call_tokens": {
+    "agent": {
+      "input_tokens": 3795,
+      "output_tokens": 909
+    },
+    "grader": {
+      "input_tokens": 12726,
+      "output_tokens": 1056
+    }
+  },
+  "partitions": {
+    "validation": {
+      "scenarios": 12,
+      "trials": 3,
+      "expected": {
+        "agent_calls": 64,
+        "grader_calls": 360,
+        "input_tokens": 4540596.0,
+        "output_tokens": 146932.0,
+        "estimated_usd": 10.550512
+      },
+      "conservative": {
+        "agent_calls": 144,
+        "grader_calls": 360,
+        "input_tokens": 5127840,
+        "output_tokens": 511056,
+        "estimated_usd": 15.36624
+      }
+    },
+    "holdout": {
+      "scenarios": 10,
+      "trials": 1,
+      "expected": {
+        "agent_calls": 18,
+        "grader_calls": 100,
+        "input_tokens": 1261973.694,
+        "output_tokens": 40893.635,
+        "estimated_usd": 2.932883743
+      },
+      "conservative": {
+        "agent_calls": 40,
+        "grader_calls": 100,
+        "input_tokens": 1424400,
+        "output_tokens": 141960,
+        "estimated_usd": 4.2684
+      }
+    }
+  },
+  "expected_total_usd": 13.483395743,
+  "conservative_total_usd": 19.63464,
+  "hard_cap_usd": 20,
+  "decision": "PROCEED_WITH_PER_CALL_RESERVATIONS",
+  "holdout_unsealed": false,
+  "holdout_consumed": false,
+  "task_ledger": {
+    "agent_calls": 0,
+    "grader_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "validation_estimated_usd": 0,
+    "holdout_estimated_usd": 0,
+    "total_estimated_usd": 0,
+    "provider_reported_usd": null,
+    "remaining_usd": 20,
+    "entries": []
+  },
+  "budget_amendment": "Explicit user approval: go ahead. I approve up to USD 20.",
+  "prior_task_estimated_usd": 0
+}
