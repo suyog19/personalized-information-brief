@@ -230,7 +230,7 @@ class IntentPresentationService:
                     usage.append(checked.usage)
                     if any(f.code == "CANONICAL_DEFECT" for f in review.findings):
                         self.event("failed", key, started, failure_code="CANONICAL_DEFECT")
-                        raise ProductError("UNAVAILABLE")
+                        break
                     if review.status == "PASS":
                         approved = True
                         self.event("fidelity_passed", key, started, usage=checked.usage)
