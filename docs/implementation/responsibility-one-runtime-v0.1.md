@@ -96,8 +96,9 @@ an HTTPS ingress. Disable access logs containing bearer credentials or bodies.
 
 ## Authentication and authorization prerequisite
 
-The companion, unmerged [platform IAM PR #754](https://github.com/suyog19/suyogjoshi-platform/pull/754)
-adds `POST /internal/authorization/pii-v0.1` under AWS_IAM. Deployment must set
+The companion [platform IAM PR #754](https://github.com/suyog19/suyogjoshi-platform/pull/754)
+is deployed in DEV with `POST /internal/authorization/pii-v0.1` under AWS_IAM.
+Deployment must set
 `PiiWorkloadRoleArn` and `PiiAuthorizationApiId`, and grant the workload role
 the exact execute-api route permission. Blank configuration denies access.
 Platform policy v0.1 supports ACTIVE USER principals with no tenant; non-null
@@ -110,8 +111,10 @@ AWS credentials never enter run state. Durable workers recheck current account
 eligibility with SigV4, without retaining or needing the original user token.
 Canonicalization independently rechecks IAM, including receipt replay.
 
-Live AWS role provisioning, real signed-route allow/deny checks, deployment and
-merge were not performed. Client contract tests and the separate platform
+The original implementation did not perform live AWS role provisioning,
+signed-route checks or deployment. The subsequent local DEV access setup is
+recorded separately in [temporary AWS DEV access](../development/aws-dev-access.md).
+Client contract tests and the separate platform
 150-test suite/SAM CI establish the adapter contract. Automated Runtime tests
 use an explicit, narrowly scoped test Principal policy outside production.
 There is no production allow-all fallback.
