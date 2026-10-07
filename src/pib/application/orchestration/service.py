@@ -3,14 +3,17 @@ from uuid import uuid4
 
 from pib.agents.intent_formation.models import UserInput
 from pib.agents.intent_formation.prompt_assets import AGENT_VERSION
-from pib.application.models import TrackingRecord
+from pib.application.models import ProductError, TrackingRecord
+from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import VersionEnvelope
 from pib.identity.models import Principal
 from pib.runtime.models import (
+    CancelRequest,
     ResourceLimits,
     ResumeRequest,
     RunRequest,
     RunSnapshot,
+    RunStatus,
     StartRequest,
 )
 from pib.runtime.ports import AgentRuntimePort
@@ -80,3 +83,30 @@ class ApplicationOrchestrator:
 
     async def resume(self, request: ResumeRequest) -> RunSnapshot:
         return await self.runtime.resume(request)
+
+    async def cancel(self, record: TrackingRecord) -> None:
+        # Reconcile an admission whose acknowledgement never reached the product.
+        # Exact START replay also fences a racing late dispatcher: it cannot revive
+        # the same run after cancellation. No new execution identity is created.
+        if not record.admitted:
+            await self.start(record)
+        for _ in range(3):
+            snapshot = await self.status(record)
+            if snapshot.status in {RunStatus.COMPLETED, RunStatus.FAILED, RunStatus.CANCELLED}:
+                return
+            try:
+                await self.runtime.cancel(
+                    CancelRequest(
+                        agent_run_id=record.start.agent_run_id,
+                        principal=record.start.principal,
+                        idempotency_key=f"remove:{record.id}:{snapshot.revision}",
+                        expected_revision=snapshot.revision,
+                    )
+                )
+                return
+            except PortError as error:
+                if error.error.category != ErrorCategory.CONCURRENCY_CONFLICT:
+                    raise
+                # Work/resume may advance or finish between STATUS and CANCEL.
+                # Re-read; Runtime retains ownership of revision CAS/idempotency.
+        raise ProductError("UNAVAILABLE")

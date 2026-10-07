@@ -127,10 +127,20 @@ class TrackingService:
         return await self.current(principal, identity)
 
     async def remove(self, principal: Principal, identity: str) -> None:
-        # #1 is bounded formation only. In-flight work may finish into retained
-        # canonical history; removal closes every product access/projection path.
-        # No downstream monitoring exists to cancel.
-        await self.repository.remove(principal, identity)
+        # Freeze the current execution and close product access before dispatch.
+        # The tombstone is also the durable command; incomplete DELETE can replay.
+        record = await self.repository.remove(principal, identity)
+        await self.orchestrator.cancel(record)
+        await self.repository.complete_removal(record)
+
+    async def reconcile_removals(self) -> None:
+        for record in await self.repository.pending_removals():
+            try:
+                await self.orchestrator.cancel(record)
+                await self.repository.complete_removal(record)
+            except (PortError, ProductError):
+                # Keep the command for a later pass, without blocking other owners.
+                continue
 
     async def respond(
         self,

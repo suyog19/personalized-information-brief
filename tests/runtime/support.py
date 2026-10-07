@@ -1,5 +1,6 @@
 """Deterministic runtime plumbing provider, never semantic-quality evidence."""
 
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -63,6 +64,9 @@ class TestModel:
             attempt = (await cursor.fetchone())["attempts"]
         latest = value["latest_user_input"]
         expression = latest["original_expression"]
+        if expression == "running-removal":
+            # Give the product cancellation test an observable active model call.
+            await asyncio.sleep(5)
         if (
             "temporary-failure" in expression
             and attempt <= 2

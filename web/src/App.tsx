@@ -239,10 +239,10 @@ export function App() {
       </section>}
       {session && resource && <button className="quiet" disabled={busy} onClick={another}>‹ Back</button>}
       {session && resource && missing && <section><h1 tabIndex={-1}>Item unavailable</h1><p>Return to the things you follow to choose another item.</p></section>}
-      {session && resource && !missing && (!tracking || tracking.state === 'working') && <section role="status">
+      {session && resource && !missing && !removing && (!tracking || tracking.state === 'working') && <section role="status">
         <div className="pulse" aria-hidden="true" /><h1 tabIndex={-1}>Working on it…</h1><p>You can leave this page open. It will update when ready.</p>
       </section>}
-      {session && !missing && tracking?.state === 'needs_input' && tracking.question && <Clarification key={tracking.question.id}
+      {session && !missing && !removing && tracking?.state === 'needs_input' && tracking.question && <Clarification key={tracking.question.id}
         question={tracking.question} busy={busy} onAnswer={value => void answer(value)} />}
       {session && !missing && tracking?.state === 'saved' && !editing && !removing && <section>
         <p className="eyebrow">Captured for you</p><h1 tabIndex={-1}>Saved.</h1><p>I’ve captured what you’d like to follow.</p>
@@ -250,7 +250,6 @@ export function App() {
         {tracking.frequency_label && <p><strong>How often</strong><br />{tracking.frequency_label}</p>}
         <div className="saved-actions"><button disabled={busy} onClick={() => { setEditing(true); setChange(''); setError('') }}>Edit</button>
         <button className="quiet" onClick={another}>Follow something else</button></div>
-        <div className="remove-action"><button className="quiet" disabled={busy} onClick={() => setRemoving(true)}>Remove</button></div>
       </section>}
       {session && !missing && editing && <section>
         <h1 tabIndex={-1}>What would you like to change?</h1>
@@ -262,13 +261,16 @@ export function App() {
         </form><button className="quiet" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
       </section>}
       {session && !missing && removing && <section>
-        <h1 tabIndex={-1}>Remove this?</h1><h2>{tracking?.title}</h2><p>It will no longer appear in your list.</p>
+        <h1 tabIndex={-1}>Remove this?</h1>{tracking?.title && <h2>{tracking.title}</h2>}<p>It will no longer appear in your list.</p>
         <div className="confirmation"><button className="quiet" disabled={busy} onClick={() => setRemoving(false)}>Keep it</button>
           <button disabled={busy} onClick={() => void remove()}>{busy ? 'Removing…' : 'Remove'}</button></div>
       </section>}
-      {session && !missing && tracking?.state === 'error' && <section>
+      {session && !missing && !removing && tracking?.state === 'error' && <section>
         <h1 tabIndex={-1}>We couldn’t save this.</h1><p>{friendlyError}</p><button onClick={another}>Try again</button>
       </section>}
+      {session && resource && !missing && tracking && !editing && !removing && <div className="remove-action">
+        <button className="quiet" disabled={busy} onClick={() => setRemoving(true)}>Remove</button>
+      </div>}
     </main><footer>A little clarity about what you want to know.</footer>
   </div>
 }

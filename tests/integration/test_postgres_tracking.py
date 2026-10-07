@@ -205,5 +205,19 @@ def test_collection_revision_and_removal_races_preserve_durable_linkage():
         with pytest.raises(ProductError, match="NOT_FOUND"):
             await fresh.change(principal, next_command)
         assert await fresh.pending(principal, first.id) == ()
+        # Tombstone freezes the winning run as a durable cancellation command.
+        command = await fresh.remove(principal, first.id)
+        assert command.removed_at is not None and not command.removal_completed
+        assert (
+            await PostgresTrackingRepository(Database(DSN)).remove(principal, first.id) == command
+        )
+        assert command in await fresh.pending_removals()
+        with pytest.raises(ProductError, match="NOT_FOUND"):
+            await fresh.remove(Principal(user_id="foreign"), first.id)
+        await fresh.complete_removal(command)
+        await fresh.complete_removal(command)  # acknowledgement replay is harmless
+        assert command not in await fresh.pending_removals()
+        with pytest.raises(ProductError, match="NOT_FOUND"):
+            await fresh.remove(principal, first.id)
 
     run(exercise())

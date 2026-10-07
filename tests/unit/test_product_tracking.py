@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -56,9 +57,22 @@ class Repository:
         )
 
     async def remove(self, principal, identity):
-        if await self.get(principal, identity) is None:
+        record = self.records.get(identity)
+        if record is None or record.start.principal != principal or record.removal_completed:
             raise ProductError("NOT_FOUND")
         self.removed.add(identity)
+        if record.removed_at is None:
+            record = record.model_copy(update={"removed_at": datetime.now(UTC)})
+            self.records[identity] = record
+        return record
+
+    async def complete_removal(self, record):
+        self.records[record.id] = self.records[record.id].model_copy(
+            update={"removal_completed": True}
+        )
+
+    async def pending_removals(self):
+        return tuple(r for r in self.records.values() if r.removed_at and not r.removal_completed)
 
     async def change(self, principal, command):
         current = await self.get(principal, command.tracking_id)
@@ -116,6 +130,7 @@ class Runtime:
         self.resumes = []
         self.snapshots = {}
         self.fail_once = False
+        self.cancels = []
 
     async def start(self, request):
         self.starts.append(request)
@@ -149,6 +164,19 @@ class Runtime:
         if self.fail_once:
             self.fail_once = False
             raise fail(ErrorCategory.PERSISTENCE_UNAVAILABLE, "lost_ack")
+        return self.snapshots[request.agent_run_id]
+
+    async def cancel(self, request):
+        self.cancels.append(request)
+        snapshot = self.snapshots[request.agent_run_id]
+        if snapshot.revision != request.expected_revision:
+            raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_REVISION")
+        self.snapshots[request.agent_run_id] = snapshot.model_copy(
+            update={"status": "CANCELLED", "revision": snapshot.revision + 1, "pending_input": None}
+        )
+        if self.fail_once:
+            self.fail_once = False
+            raise fail(ErrorCategory.PERSISTENCE_UNAVAILABLE, "lost_cancel_ack")
         return self.snapshots[request.agent_run_id]
 
 
@@ -492,6 +520,103 @@ def test_list_and_remove_close_every_product_access_path(setup):
     )
     assert len(runtime.starts) == 1 and not runtime.resumes
     assert created.id in repository.records
+    assert runtime.snapshots[runtime.starts[0].agent_run_id].status == "CANCELLED"
+    assert http(api, path=path, method="DELETE")[0] == 404
+
+
+def test_remove_waiting_cancels_and_stale_answer_cannot_resume(setup):
+    service, repository, runtime, _ = setup
+    view = waiting(setup)
+    record = repository.records[view.id]
+    run(service.remove(PRINCIPAL, view.id))
+    assert runtime.snapshots[record.start.agent_run_id].status == "CANCELLED"
+    with pytest.raises(ProductError, match="NOT_FOUND"):
+        run(
+            service.respond(
+                PRINCIPAL, view.id, AnswerTracking(question_id=view.question.id, message="Pune")
+            )
+        )
+    assert not runtime.resumes
+    assert repository.records[view.id].removal_completed
+
+
+@pytest.mark.parametrize("status", ["COMPLETED", "FAILED", "CANCELLED"])
+def test_remove_terminal_skips_cancel_and_preserves_linkage(setup, status):
+    service, repository, runtime, _ = setup
+    created = run(service.create(PRINCIPAL, CreateTracking(message="Follow something")))
+    record = repository.records[created.id]
+    runtime.snapshots[record.start.agent_run_id] = RunSnapshot(
+        agent_run_id=record.start.agent_run_id,
+        status=status,
+        revision=4,
+        versions=VERSIONS,
+        usage={},
+        error={"category": "MODEL_UNAVAILABLE", "code": "test"} if status == "FAILED" else None,
+        result_ref="canonical:one@2" if status == "COMPLETED" else None,
+    )
+    repository.records[created.id] = record.model_copy(
+        update={"canonical_ref": "canonical:one", "canonical_version": 2}
+    )
+    run(service.remove(PRINCIPAL, created.id))
+    assert not runtime.cancels and len(runtime.starts) == 1
+    assert repository.records[created.id].canonical_version == 2
+
+
+@pytest.mark.parametrize("recovery", ["delete", "reconciler"])
+def test_remove_lost_cancel_ack_reconciles_durable_tombstone(setup, recovery):
+    service, repository, runtime, _ = setup
+    view = waiting(setup)
+    runtime.fail_once = True
+    with pytest.raises(PortError):
+        run(service.remove(PRINCIPAL, view.id))
+    assert run(repository.get(PRINCIPAL, view.id)) is None
+    assert not repository.records[view.id].removal_completed
+    # Reconstruct the service, as after a process restart; no request-local state.
+    fresh = TrackingService(repository, service.orchestrator, service.projection)
+    if recovery == "delete":
+        run(fresh.remove(PRINCIPAL, view.id))
+    else:
+        run(fresh.reconcile_removals())
+    assert repository.records[view.id].removal_completed
+    assert len(runtime.cancels) == 1
+    assert runtime.snapshots[repository.records[view.id].start.agent_run_id].status == "CANCELLED"
+
+
+def test_remove_recovers_unacknowledged_admission_without_new_run(setup):
+    service, repository, runtime, _ = setup
+    runtime.fail_once = True
+    view = run(service.create(PRINCIPAL, CreateTracking(message="Follow something")))
+    assert not repository.records[view.id].admitted
+    run(service.remove(PRINCIPAL, view.id))
+    assert runtime.starts[0] == runtime.starts[1]
+    assert runtime.snapshots[runtime.starts[0].agent_run_id].status == "CANCELLED"
+
+
+def test_foreign_remove_cannot_touch_runtime(setup):
+    service, _, runtime, _ = setup
+    view = waiting(setup)
+    with pytest.raises(ProductError, match="NOT_FOUND"):
+        run(service.remove(Principal(user_id="foreign"), view.id))
+    assert not runtime.cancels
+
+
+def test_remove_rechecks_concurrent_runtime_progress(setup):
+    service, repository, runtime, _ = setup
+    view = waiting(setup)
+    original = runtime.cancel
+
+    async def racing(request):
+        runtime.cancel = original
+        snapshot = runtime.snapshots[request.agent_run_id]
+        runtime.snapshots[request.agent_run_id] = snapshot.model_copy(
+            update={"revision": snapshot.revision + 1}
+        )
+        raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_REVISION")
+
+    runtime.cancel = racing
+    run(service.remove(PRINCIPAL, view.id))
+    assert runtime.cancels[0].expected_revision == 3
+    assert runtime.snapshots[repository.records[view.id].start.agent_run_id].status == "CANCELLED"
 
 
 def test_edit_http_precondition_and_input_validation(setup):

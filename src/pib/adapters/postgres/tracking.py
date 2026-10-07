@@ -216,13 +216,48 @@ class PostgresTrackingRepository:
             )
             return command.record
 
-    async def remove(self, principal: Principal, tracking_id: str) -> None:
+    async def remove(self, principal: Principal, tracking_id: str) -> TrackingRecord:
         async with self.database.transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT record FROM pii.tracking WHERE id=%s AND owner_scope=%s FOR UPDATE",
+                (tracking_id, owner_scope(principal)),
+            )
+            row = await cursor.fetchone()
+            if row is None:
+                raise ProductError("NOT_FOUND")
+            record = TrackingRecord.model_validate(row["record"])
+            if record.removal_completed:
+                raise ProductError("NOT_FOUND")
+            if record.removed_at is not None:
+                return record
             cursor = await connection.execute(
                 "UPDATE pii.tracking SET removed_at=now(),updated_at=now(), "
                 "record=jsonb_set(record,'{removed_at}',to_jsonb(now())) "
-                "WHERE id=%s AND owner_scope=%s AND removed_at IS NULL RETURNING id",
+                "WHERE id=%s AND owner_scope=%s AND removed_at IS NULL RETURNING record",
                 (tracking_id, owner_scope(principal)),
             )
-            if await cursor.fetchone() is None:
-                raise ProductError("NOT_FOUND")
+            row = await cursor.fetchone()
+            assert row is not None
+            return TrackingRecord.model_validate(row["record"])
+
+    async def complete_removal(self, record: TrackingRecord) -> None:
+        async with self.database.transaction() as connection:
+            await connection.execute(
+                "UPDATE pii.tracking SET record=jsonb_set(record,'{removal_completed}','true') "
+                "WHERE id=%s AND owner_scope=%s AND removed_at IS NOT NULL "
+                "AND record->'start'->>'agent_run_id'=%s",
+                (record.id, owner_scope(record.start.principal), record.start.agent_run_id),
+            )
+
+    async def pending_removals(self) -> tuple[TrackingRecord, ...]:
+        # Private application recovery path; the persisted principal is still
+        # authorized by Runtime. Never expose these records through Product API.
+        async with self.database.transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT record FROM pii.tracking WHERE removed_at IS NOT NULL "
+                "AND COALESCE(record->>'removal_completed','false')='false' "
+                "ORDER BY removed_at, id LIMIT 100"
+            )
+            return tuple(
+                TrackingRecord.model_validate(row["record"]) for row in await cursor.fetchall()
+            )

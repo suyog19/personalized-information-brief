@@ -43,12 +43,30 @@ on the removed item's direct URL displayed “We couldn't find that item.” and
 Home was visually inspected at 390 × 844; DOM measurement found no horizontal
 overflow. The temporary viewport override was then reset.
 
+### Focused cancellation correction smoke
+
+The corrected removal was verified in real Chrome using DEV IAM OTP, configured
+`gpt-6-sol`, PostgreSQL and Dapr. A disposable request asked for local theatre
+performances near the user, explicitly asking which city before saving. Product
+`trk_e4196b84a2ef4cea99157e8324c8958f` reached the clarification
+“Which city should I use for local theatre performances?” PostgreSQL independently
+showed `run:e4196b84a2ef4cea99157e8324c8958f` WAITING_FOR_USER at revision 4.
+
+A second signed-in tab retained the unanswered question. Removing in the first
+tab returned Home, excluded the smoke item and kept the two original resources.
+PostgreSQL showed the tombstone, `removal_completed=true`, and CANCELLED at revision
+5. Submitting “Pune” from the second tab's stale clarification displayed
+“We couldn't find that item.” and focused “Item unavailable.” Runtime remained
+CANCELLED at revision 5. The earlier saved/edit smoke's canonical versions 1 and 2
+were independently rechecked and remain available. No OTP/bearer was persisted in
+the report. This smoke required one real formation call and no prompt changes.
+
 ## Automated evidence
 
-- Python host suite: **499 passed, 50 skipped** (infrastructure tests skipped in
+- Python host suite after the correction: **508 passed, 54 skipped** (infrastructure tests skipped in
   that host invocation). Ruff check/format, strict mypy (98 source files), Python
   source/wheel build and clean-diff whitespace checks passed.
-- Real PostgreSQL/Dapr full suite: **140 passed, 2 skipped**. The two existing
+- Real PostgreSQL/Dapr full suite after the correction: **144 passed, 2 skipped**. The two existing
   process-kill tests require explicit disposable PostgreSQL/owned sidecar process
   handles which the local script does not provide. CI has that separate coverage.
 - Extended Product API/Dapr workflow tests cover create, clarification, edit,
@@ -57,11 +75,18 @@ overflow. The temporary viewport override was then reset.
 - PostgreSQL collection tests cover owner/tenant scope, deterministic ordering,
   unchanged-poll ordering, edit/edit and edit/remove races, stale execution
   admission/projection, fresh-repository durability and tombstone non-revival.
-- Frontend component tests: **18 passed**, including conflict refresh and removed
+- Frontend component tests: **19 passed**, including waiting-item removal, conflict refresh and removed
   detail error/focus behaviour.
 - TypeScript/Vite build: passed. Responsive Playwright journeys: **5 passed**, at
   360, 390, 430, 768 and 1440 px, including list/detail/edit clarification/removal,
   keyboard focus, touch targets and no horizontal overflow.
+
+Cancellation coverage includes waiting and actively-running model work, stale
+answers, all terminal states, foreign-owner denial, duplicate DELETE, unacknowledged
+START admission, lost CANCEL acknowledgement, lost completion acknowledgement,
+fresh-application reconciliation, immutable v1/v2 history and non-revival after
+the already-active model call returns. The HTTP handler remains unchanged;
+application orchestration uses the existing Runtime cancellation contract.
 
 Mocks and deterministic ModelPort tests are not semantic-quality evidence. No Agent
 prompt or semantic schema changed. No HOLDOUT content was read or used for tuning.
@@ -73,5 +98,5 @@ product lifecycle slice, not a semantic release promotion.
 No Responsibility #2+ capability, monitoring, feed, notifications, sharing,
 production authentication architecture or deployment was introduced. Bearers remain
 in React memory and refresh requires re-login. Removal retains canonical/runtime/
-audit history and intentionally permits bounded #1 work already admitted to finish.
+audit history and cancels the current non-terminal #1 execution through Runtime.
 Canonical cadence text is shown exactly rather than guessed into a prettier label.

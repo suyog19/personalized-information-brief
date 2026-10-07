@@ -60,16 +60,38 @@ not copies of accepted semantic truth or credentials.
 Removal is a durable product tombstone. Every collection/read/admission/projection/
 response-reservation path observes it; late work cannot revive the item. Row locking
 serializes competing edits and removals. Historical canonical meaning is retained.
-Repeated DELETE of an absent/removed item returns 404; the browser treats that as
-already removed when retrying removal after a lost acknowledgement.
+Removing an item closes the product resource and cancels its current non-terminal
+Responsibility #1 execution through the existing Runtime boundary. Canonical and
+audit history remain preserved. Product API only calls `TrackingService.remove`;
+the service reserves removal and calls `ApplicationOrchestrator.cancel`, which
+inspects Runtime status and uses `AgentRuntimePort.cancel(CancelRequest)`.
 
-For this #1-only slice, removal intentionally does **not** cancel Runtime execution.
-An admitted bounded formation operation may finish into retained history; a waiting
-execution remains durable but cannot be answered through the removed product.
-There is no ongoing monitoring to stop. This avoids coupling collection visibility
-to external cancellation acknowledgement. Cancellation policy must be revisited
-when a future responsibility introduces continuing work; no such capability is
-added here. Removal is not an erasure/retention-policy API.
+The owner-scoped row lock freezes the current execution and commits `removed_at`
+before external cancellation. That tombstone is the durable removal command;
+`removal_completed` in the existing JSON record acknowledges terminal Runtime
+state. No new schema migration or separate ledger is needed. The record retains
+the exact admission envelope, canonical linkage and owner. All normal access is
+404 as soon as removal is reserved. Edit/resume/projection cannot replace the
+frozen run. CREATED, RUNNING and WAITING_FOR_USER are cancelled; COMPLETED, FAILED
+and CANCELLED need no new cancellation. If admission acknowledgement was lost,
+the exact START is replayed before status/cancellation, fencing a racing late
+dispatcher without creating another execution identity.
+
+Cancel uses the observed revision and a deterministic product/run-scoped command
+key for that revision. A Runtime concurrency conflict triggers a fresh status read
+(at most three attempts per pass); other failures retain the incomplete command.
+Runtime still owns terminality, revision CAS, idempotency and the Dapr termination
+outbox. A cancellation that commits before its acknowledgement is lost is recovered
+by observing CANCELLED, without issuing another semantic operation.
+
+DELETE returns 204 only after terminality and completion acknowledgement. If the
+process fails between reservation/cancellation/completion, a retry of incomplete
+DELETE can finish it. The existing server reconciler also drains pending removals
+in bounded batches, independently of browser retry. Older tombstones without the
+completion marker are reconciled too, closing waits left by the initial slice.
+Each persisted principal is still authorized by Runtime. Completed duplicate DELETE
+returns 404; the browser treats that as already removed after a lost HTTP response.
+Removal is not an erasure/retention-policy API.
 
 ## Read projection and UX
 
@@ -82,7 +104,8 @@ delivery, lifecycle basis and unresolved targets. Superseded original instructio
 are retained as evidence but do not appear as current meaning.
 
 Home keeps the composer first, followed by the collection and an empty state.
-Details support Edit and an inline Remove confirmation with Keep it. Edits are
+Details support Edit and an inline Remove confirmation with Keep it. Remove is
+also available while working, awaiting clarification or displaying a failure. Edits are
 plain-language forms and reuse the conversational clarification screen. Browser
 Back/forward, direct URLs after re-login, focus changes and working announcements
 are preserved. Phone/tablet/desktop share one interaction model.

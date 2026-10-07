@@ -87,6 +87,7 @@ class TrackingRecord(Contract):
     state: Literal["working", "needs_input", "saved", "error"] = "working"
     edit_token: str = Field(default_factory=lambda: uuid4().hex)
     removed_at: datetime | None = None
+    removal_completed: bool = False
 
 
 class TrackingSummary(Contract):
