@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Literal, Self
+from uuid import uuid4
 
 from pydantic import Field, model_validator
 
@@ -72,6 +73,7 @@ class TrackingView(Contract):
     title: str | None = None
     description: str | None = None
     message: str | None = None
+    frequency_label: str | None = None
 
 
 class TrackingRecord(Contract):
@@ -83,6 +85,27 @@ class TrackingRecord(Contract):
     canonical_version: int | None = None
     projected_revision: int = Field(default=0, ge=0)
     state: Literal["working", "needs_input", "saved", "error"] = "working"
+    edit_token: str = Field(default_factory=lambda: uuid4().hex)
+    removed_at: datetime | None = None
+
+
+class TrackingSummary(Contract):
+    id: str
+    state: Literal["working", "needs_input", "saved", "error"]
+    title: str | None = None
+    summary: str | None = None
+    frequency_label: str | None = None
+
+
+class TrackingList(Contract):
+    items: tuple[TrackingSummary, ...]
+
+
+class ChangeCommand(Contract):
+    tracking_id: str
+    expected_token: str
+    message_fingerprint: str
+    record: TrackingRecord
 
 
 class ResponseCommand(Contract):

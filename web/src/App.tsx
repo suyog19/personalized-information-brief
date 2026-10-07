@@ -55,31 +55,49 @@ export function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+  const [items, setItems] = useState<Tracking[] | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [change, setChange] = useState('')
+  const [removing, setRemoving] = useState(false)
+  const [missing, setMissing] = useState(false)
   const generation = useRef(0)
   const verifiedSession = useRef<Session | null>(null)
   const heading = useRef<HTMLDivElement>(null)
 
   function navigate(id?: string) {
+    setEditing(false); setRemoving(false); setMissing(false)
     history.pushState(null, '', id ? `/following/${id}` : '/')
     setResource(id)
   }
   useEffect(() => {
-    const back = () => { generation.current++; setBusy(false); setTracking(null); setError(''); setResource(pathId()) }
+    const back = () => { generation.current++; setBusy(false); setTracking(null); setError(''); setEditing(false); setRemoving(false); setMissing(false); setResource(pathId()) }
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
   }, [])
   useEffect(() => {
     heading.current?.querySelector<HTMLElement>('h1')?.focus()
-  }, [login, requested, session, tracking?.state, tracking?.question?.id])
+  }, [login, requested, session, resource, editing, removing, missing, tracking?.state, tracking?.question?.id])
 
   function handleError(cause: unknown) {
     if (cause instanceof ApiError && cause.status === 401) {
       generation.current++; setSession(null); setTracking(null); setLogin(true)
       setRequested(false); setOtp(''); setError('Please sign in to continue.')
     } else if (cause instanceof ApiError && cause.status === 409) {
-      setError('This question has changed. Please refresh and try again.')
+      setError('This has changed since you opened it. Please refresh and try again.')
+    } else if (cause instanceof ApiError && cause.status === 404) {
+      setMissing(true)
+      setError("We couldn't find that item.")
     } else setError(friendlyError)
   }
+  useEffect(() => {
+    if (!session || resource) return
+    const controller = new AbortController()
+    setItems(null)
+    void request<{ items: Tracking[] }>('/api/v1/tracking', session.accessToken, undefined, controller.signal)
+      .then(value => { if (!controller.signal.aborted) setItems(value.items) })
+      .catch(cause => { if (!controller.signal.aborted) handleError(cause) })
+    return () => controller.abort()
+  }, [session, resource, reload])
   useEffect(() => {
     if (!session || !resource || tracking?.state === 'needs_input' || tracking?.state === 'saved' || tracking?.state === 'error') return
     const controller = new AbortController()
@@ -146,7 +164,30 @@ export function App() {
       generation.current++; setSession(null); setTracking(null); setRequested(false); navigate(); setBusy(false)
     } catch (cause) { handleError(cause); setBusy(false) }
   }
-  function refresh() { setTracking(null); setError(''); setReload(value => value + 1) }
+  async function saveChange(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError('')
+    const current = generation.current
+    try {
+      await request<Tracking>(`/api/v1/tracking/${resource}/changes`, session!.accessToken,
+        { message: change }, undefined, { etag: tracking?.etag })
+      if (current === generation.current) { setEditing(false); setTracking(null); setChange('') }
+    } catch (cause) { if (current === generation.current) handleError(cause) }
+    finally { if (current === generation.current) setBusy(false) }
+  }
+  async function remove() {
+    setBusy(true); setError('')
+    const current = generation.current
+    try {
+      await request(`/api/v1/tracking/${resource}`, session!.accessToken, undefined, undefined, { method: 'DELETE' })
+      if (current === generation.current) another()
+    } catch (cause) {
+      if (current === generation.current) {
+        if (cause instanceof ApiError && cause.status === 404) another()
+        else handleError(cause)
+      }
+    } finally { if (current === generation.current) setBusy(false) }
+  }
+  function refresh() { setTracking(null); setEditing(false); setRemoving(false); setMissing(false); setError(''); setReload(value => value + 1) }
   function another() { generation.current++; setBusy(false); setTracking(null); setMessage(''); setError(''); navigate() }
 
   return <div className="shell">
@@ -154,7 +195,7 @@ export function App() {
       {session && <button className="quiet" disabled={busy} onClick={() => void signOut()}>Sign out</button>}</header>
     <main ref={heading} aria-busy={busy}>
       {error && <div className="error" role="alert"><p>{error}</p>
-        {session && resource && <button className="quiet" onClick={refresh} disabled={busy}>Refresh</button>}</div>}
+        {session && <button className="quiet" onClick={refresh} disabled={busy}>Refresh</button>}</div>}
       {!session && !login && <section className="landing">
         <p className="eyebrow">Your interests, in your words</p>
         <h1 tabIndex={-1}>Stay informed about what matters to you.</h1>
@@ -187,18 +228,45 @@ export function App() {
           <button disabled={busy || !message.trim()}>{busy ? 'Working on it…' : 'Continue'}</button>
         </form>
         <p className="note">We’ll capture what you want to know. Updates aren’t available yet.</p>
+        <section className="following" aria-labelledby="following-heading">
+          <h2 id="following-heading">Things I follow</h2>
+          {!items ? <p role="status">Loading…</p> : !items.length ? <><p>Nothing here yet.</p><p>Tell me something you'd like to follow above.</p></> :
+            <div className="following-list">{items.map(item => <a key={item.id} href={`/following/${item.id}`} onClick={event => {
+              event.preventDefault(); generation.current++; setTracking(null); setError(''); navigate(item.id)
+            }}><span><strong>{item.title || (item.state === 'needs_input' ? 'Needs your input' : item.state === 'working' ? 'Working on it…' : 'Couldn’t save this')}</strong>
+              {item.frequency_label && <small>{item.frequency_label}</small>}</span><span aria-hidden="true">›</span></a>)}</div>}
+        </section>
       </section>}
-      {session && resource && (!tracking || tracking.state === 'working') && <section role="status">
+      {session && resource && <button className="quiet" disabled={busy} onClick={another}>‹ Back</button>}
+      {session && resource && missing && <section><h1 tabIndex={-1}>Item unavailable</h1><p>Return to the things you follow to choose another item.</p></section>}
+      {session && resource && !missing && (!tracking || tracking.state === 'working') && <section role="status">
         <div className="pulse" aria-hidden="true" /><h1 tabIndex={-1}>Working on it…</h1><p>You can leave this page open. It will update when ready.</p>
       </section>}
-      {session && tracking?.state === 'needs_input' && tracking.question && <Clarification key={tracking.question.id}
+      {session && !missing && tracking?.state === 'needs_input' && tracking.question && <Clarification key={tracking.question.id}
         question={tracking.question} busy={busy} onAnswer={value => void answer(value)} />}
-      {session && tracking?.state === 'saved' && <section>
+      {session && !missing && tracking?.state === 'saved' && !editing && !removing && <section>
         <p className="eyebrow">Captured for you</p><h1 tabIndex={-1}>Saved.</h1><p>I’ve captured what you’d like to follow.</p>
         <div className="saved"><h2>{tracking.title}</h2><p>{tracking.description}</p></div>
-        <button onClick={another}>Follow something else</button>
+        {tracking.frequency_label && <p><strong>How often</strong><br />{tracking.frequency_label}</p>}
+        <div className="saved-actions"><button disabled={busy} onClick={() => { setEditing(true); setChange(''); setError('') }}>Edit</button>
+        <button className="quiet" onClick={another}>Follow something else</button></div>
+        <div className="remove-action"><button className="quiet" disabled={busy} onClick={() => setRemoving(true)}>Remove</button></div>
       </section>}
-      {session && tracking?.state === 'error' && <section>
+      {session && !missing && editing && <section>
+        <h1 tabIndex={-1}>What would you like to change?</h1>
+        <p className="current-description">{tracking?.description}</p>
+        <form onSubmit={event => void saveChange(event)}>
+          <label htmlFor="change">Describe the change in your own words</label>
+          <textarea id="change" rows={5} maxLength={8000} value={change} disabled={busy} required onChange={event => setChange(event.target.value)} />
+          <button disabled={busy || !change.trim()}>{busy ? 'Working on it…' : 'Save changes'}</button>
+        </form><button className="quiet" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
+      </section>}
+      {session && !missing && removing && <section>
+        <h1 tabIndex={-1}>Remove this?</h1><h2>{tracking?.title}</h2><p>It will no longer appear in your list.</p>
+        <div className="confirmation"><button className="quiet" disabled={busy} onClick={() => setRemoving(false)}>Keep it</button>
+          <button disabled={busy} onClick={() => void remove()}>{busy ? 'Removing…' : 'Remove'}</button></div>
+      </section>}
+      {session && !missing && tracking?.state === 'error' && <section>
         <h1 tabIndex={-1}>We couldn’t save this.</h1><p>{friendlyError}</p><button onClick={another}>Try again</button>
       </section>}
     </main><footer>A little clarity about what you want to know.</footer>

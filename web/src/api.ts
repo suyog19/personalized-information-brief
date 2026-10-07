@@ -7,6 +7,7 @@ export type Question = {
 export type Tracking = {
   id: string; state: 'working' | 'needs_input' | 'saved' | 'error'
   question?: Question; title?: string; description?: string
+  frequency_label?: string; etag?: string
 }
 export type Answer = {
   question_id: string; message?: string; option_id?: string; option_ids?: string[]; skip?: boolean
@@ -15,15 +16,21 @@ export class ApiError extends Error {
   constructor(public status: number) { super('Request failed') }
 }
 
-export async function request<T>(path: string, token?: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+export async function request<T>(path: string, token?: string, body?: unknown, signal?: AbortSignal,
+  options?: { method?: string; etag?: string }): Promise<T> {
   const response = await fetch(path, {
-    method: body === undefined ? 'GET' : 'POST', cache: 'no-store', signal,
+    method: options?.method || (body === undefined ? 'GET' : 'POST'), cache: 'no-store', signal,
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(options?.etag ? { 'If-Match': options.etag } : {}),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })
   if (!response.ok) throw new ApiError(response.status)
-  return response.json() as Promise<T>
+  if (response.status === 204) return undefined as T
+  const value = await response.json()
+  const etag = response.headers.get('etag')
+  if (etag && value.id) value.etag = etag
+  return value as T
 }

@@ -6,7 +6,13 @@ from pib.agents.intent_formation.prompt_assets import AGENT_VERSION
 from pib.application.models import TrackingRecord
 from pib.core.types import VersionEnvelope
 from pib.identity.models import Principal
-from pib.runtime.models import ResourceLimits, ResumeRequest, RunRequest, RunSnapshot, StartRequest
+from pib.runtime.models import (
+    ResourceLimits,
+    ResumeRequest,
+    RunRequest,
+    RunSnapshot,
+    StartRequest,
+)
 from pib.runtime.ports import AgentRuntimePort
 
 
@@ -42,6 +48,27 @@ class ApplicationOrchestrator:
 
     async def start(self, record: TrackingRecord) -> RunSnapshot:
         return await self.runtime.start(record.start)
+
+    def change_record(self, record: TrackingRecord, message: str) -> TrackingRecord:
+        fresh = self.create_record(record.start.principal, message)
+        request = fresh.start.model_copy(
+            update={
+                "input": {
+                    **fresh.start.input,
+                    "conversation_id": record.start.input["conversation_id"],
+                    "revision_base_version": record.canonical_version,
+                }
+            }
+        )
+        return record.model_copy(
+            update={
+                "start": request,
+                "admitted": False,
+                "projected_revision": 0,
+                "state": "working",
+                "edit_token": fresh.edit_token,
+            }
+        )
 
     async def status(self, record: TrackingRecord) -> RunSnapshot:
         return await self.runtime.status(

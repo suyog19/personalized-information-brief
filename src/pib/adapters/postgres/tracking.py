@@ -1,7 +1,13 @@
 from psycopg.types.json import Jsonb
 
 from pib.adapters.postgres.database import Database, owner_scope
-from pib.application.models import ProductError, ResponseCommand, TrackingRecord, TrackingView
+from pib.application.models import (
+    ChangeCommand,
+    ProductError,
+    ResponseCommand,
+    TrackingRecord,
+    TrackingView,
+)
 from pib.identity.models import Principal
 
 
@@ -23,18 +29,20 @@ class PostgresTrackingRepository:
     async def get(self, principal: Principal, tracking_id: str) -> TrackingRecord | None:
         async with self.database.transaction() as connection:
             cursor = await connection.execute(
-                "SELECT record FROM pii.tracking WHERE id=%s AND owner_scope=%s",
+                "SELECT record FROM pii.tracking WHERE id=%s AND owner_scope=%s "
+                "AND removed_at IS NULL",
                 (tracking_id, owner_scope(principal)),
             )
             row = await cursor.fetchone()
             return TrackingRecord.model_validate(row["record"]) if row else None
 
-    async def admitted(self, principal: Principal, tracking_id: str) -> None:
+    async def admitted(self, principal: Principal, tracking_id: str, run_id: str) -> None:
         async with self.database.transaction() as connection:
             await connection.execute(
                 "UPDATE pii.tracking SET record=jsonb_set(record,'{admitted}','true'), "
-                "updated_at=now() WHERE id=%s AND owner_scope=%s",
-                (tracking_id, owner_scope(principal)),
+                "updated_at=now() WHERE id=%s AND owner_scope=%s AND removed_at IS NULL "
+                "AND record->'start'->>'agent_run_id'=%s",
+                (tracking_id, owner_scope(principal), run_id),
             )
 
     async def project(
@@ -45,23 +53,33 @@ class PostgresTrackingRepository:
         canonical_ref: str | None = None,
         canonical_version: int | None = None,
         run_revision: int = 0,
+        *,
+        run_id: str,
     ) -> None:
         async with self.database.transaction() as connection:
             await connection.execute(
                 "UPDATE pii.tracking SET record=record || %s, updated_at=now() "
-                "WHERE id=%s AND owner_scope=%s "
-                "AND COALESCE((record->>'projected_revision')::bigint,0)<=%s",
+                "WHERE id=%s AND owner_scope=%s AND removed_at IS NULL "
+                "AND record->'start'->>'agent_run_id'=%s "
+                "AND COALESCE((record->>'projected_revision')::bigint,0)<%s",
                 (
                     Jsonb(
                         {
                             "state": view.state,
-                            "canonical_ref": canonical_ref,
-                            "canonical_version": canonical_version,
                             "projected_revision": run_revision,
+                            **(
+                                {
+                                    "canonical_ref": canonical_ref,
+                                    "canonical_version": canonical_version,
+                                }
+                                if canonical_ref is not None
+                                else {}
+                            ),
                         }
                     ),
                     tracking_id,
                     owner_scope(principal),
+                    run_id,
                     run_revision,
                 ),
             )
@@ -84,11 +102,15 @@ class PostgresTrackingRepository:
     async def reserve_response(self, command: ResponseCommand) -> ResponseCommand:
         async with self.database.transaction() as connection:
             cursor = await connection.execute(
-                "SELECT id FROM pii.tracking WHERE id=%s AND owner_scope=%s FOR UPDATE",
+                "SELECT record FROM pii.tracking WHERE id=%s AND owner_scope=%s "
+                "AND removed_at IS NULL FOR UPDATE",
                 (command.tracking_id, owner_scope(command.request.principal)),
             )
-            if await cursor.fetchone() is None:
+            tracking = await cursor.fetchone()
+            if tracking is None:
                 raise ProductError("NOT_FOUND")
+            if tracking["record"]["start"]["agent_run_id"] != command.request.agent_run_id:
+                raise ProductError("CONFLICT")
             cursor = await connection.execute(
                 "SELECT command FROM pii.tracking_responses "
                 "WHERE tracking_id=%s AND question_id=%s",
@@ -114,8 +136,11 @@ class PostgresTrackingRepository:
     async def pending(self, principal: Principal, tracking_id: str) -> tuple[ResponseCommand, ...]:
         async with self.database.transaction() as connection:
             cursor = await connection.execute(
-                "SELECT command FROM pii.tracking_responses WHERE tracking_id=%s "
-                "AND owner_scope=%s AND command->>'dispatched'='false'",
+                "SELECT r.command FROM pii.tracking_responses r "
+                "JOIN pii.tracking t ON t.id=r.tracking_id "
+                "WHERE r.tracking_id=%s AND r.owner_scope=%s AND t.removed_at IS NULL "
+                "AND r.command->>'dispatched'='false' "
+                "AND r.command->'request'->>'agent_run_id'=t.record->'start'->>'agent_run_id'",
                 (tracking_id, owner_scope(principal)),
             )
             return tuple(
@@ -130,3 +155,74 @@ class PostgresTrackingRepository:
                 "WHERE tracking_id=%s AND question_id=%s AND owner_scope=%s",
                 (command.tracking_id, command.question_id, owner_scope(command.request.principal)),
             )
+
+    async def list(self, principal: Principal) -> tuple[TrackingRecord, ...]:
+        async with self.database.transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT record FROM pii.tracking WHERE owner_scope=%s AND removed_at IS NULL "
+                "ORDER BY updated_at DESC, id DESC",
+                (owner_scope(principal),),
+            )
+            return tuple(
+                TrackingRecord.model_validate(row["record"]) for row in await cursor.fetchall()
+            )
+
+    async def change(self, principal: Principal, command: ChangeCommand) -> TrackingRecord:
+        async with self.database.transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT record FROM pii.tracking WHERE id=%s AND owner_scope=%s "
+                "AND removed_at IS NULL FOR UPDATE",
+                (command.tracking_id, owner_scope(principal)),
+            )
+            row = await cursor.fetchone()
+            if row is None:
+                raise ProductError("NOT_FOUND")
+            current = TrackingRecord.model_validate(row["record"])
+            cursor = await connection.execute(
+                "SELECT command FROM pii.tracking_changes "
+                "WHERE tracking_id=%s AND expected_token=%s",
+                (command.tracking_id, command.expected_token),
+            )
+            prior = await cursor.fetchone()
+            if prior:
+                accepted = ChangeCommand.model_validate(prior["command"])
+                if accepted.message_fingerprint != command.message_fingerprint:
+                    raise ProductError("CONFLICT")
+                return current
+            if current.edit_token != command.expected_token or current.state != "saved":
+                raise ProductError("CONFLICT")
+            if (
+                current.canonical_version != command.record.canonical_version
+                or current.canonical_ref != command.record.canonical_ref
+                or current.id != command.record.id
+                or current.start.principal != command.record.start.principal
+                or current.start.input["conversation_id"]
+                != command.record.start.input["conversation_id"]
+                or command.record.start.input.get("revision_base_version")
+                != current.canonical_version
+            ):
+                raise ProductError("CONFLICT")
+            await connection.execute(
+                "INSERT INTO pii.tracking_changes VALUES (%s,%s,%s)",
+                (
+                    command.tracking_id,
+                    command.expected_token,
+                    Jsonb(command.model_dump(mode="json")),
+                ),
+            )
+            await connection.execute(
+                "UPDATE pii.tracking SET record=%s,updated_at=now() WHERE id=%s",
+                (Jsonb(command.record.model_dump(mode="json")), command.tracking_id),
+            )
+            return command.record
+
+    async def remove(self, principal: Principal, tracking_id: str) -> None:
+        async with self.database.transaction() as connection:
+            cursor = await connection.execute(
+                "UPDATE pii.tracking SET removed_at=now(),updated_at=now(), "
+                "record=jsonb_set(record,'{removed_at}',to_jsonb(now())) "
+                "WHERE id=%s AND owner_scope=%s AND removed_at IS NULL RETURNING id",
+                (tracking_id, owner_scope(principal)),
+            )
+            if await cursor.fetchone() is None:
+                raise ProductError("NOT_FOUND")

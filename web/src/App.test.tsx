@@ -10,12 +10,18 @@ let failLogin = false
 let failCreate = false
 let failMeOnce = false
 let failPollAuth = false
+let listed = false
+let removed = false
+let editClarifies = false
+let failEdit = false
 let calls: { path: string; body?: Record<string, unknown>; headers: Record<string, string> }[]
 
 beforeEach(() => {
   history.replaceState(null, '', '/')
   responseState = { id: identity, state: 'needs_input', question }
   failLogin = false; failCreate = false; failMeOnce = false; failPollAuth = false; calls = []
+  listed = false; removed = false; editClarifies = false
+  failEdit = false
   vi.stubGlobal('fetch', vi.fn(async (path: string, init: RequestInit) => {
     const body = init.body ? JSON.parse(init.body as string) : undefined
     calls.push({ path, body, headers: init.headers as Record<string, string> })
@@ -33,13 +39,23 @@ beforeEach(() => {
     if (path === '/api/v1/tracking') {
       status = failCreate ? 503 : 202
       value = { id: identity, state: 'working' }
+      if (init.method === 'GET') { status = 200; value = { items: listed && !removed ? [{ id: identity, state: 'saved', title: 'Local theatre', frequency_label: 'Weekly' }] : [] } }
     }
     if (path === `/api/v1/tracking/${identity}`) { value = responseState; if (failPollAuth) status = 401 }
     if (path.endsWith('/responses')) {
+      listed = true
       responseState = { id: identity, state: 'saved', title: 'Local theatre', description: 'Marathi plays in Pune' }
       value = { id: identity, state: 'working' }
     }
-    return new Response(JSON.stringify(value), { status })
+    if (path.endsWith('/changes')) {
+      if (failEdit) return new Response(JSON.stringify({ error: { code: 'CONFLICT' } }), { status: 409 })
+      responseState = editClarifies ? { id: identity, state: 'needs_input', question: { ...question, id: 'q_' + '3'.repeat(64) } } :
+        { id: identity, state: 'saved', title: 'Local theatre', description: 'Research breakthroughs weekly', frequency_label: 'Weekly' }
+      value = { id: identity, state: 'working' }; status = 202
+    }
+    if (init.method === 'DELETE') { removed = true; return new Response(null, { status: 204 }) }
+    if (removed && path === `/api/v1/tracking/${identity}`) status = 404
+    return new Response(JSON.stringify(value), { status, headers: { ETag: '"' + 'a'.repeat(32) + '"' } })
   }))
 })
 
@@ -62,6 +78,67 @@ async function submit() {
 }
 
 describe('local product journey', () => {
+  it('shows a refreshable friendly edit conflict', async () => {
+    render(<App />); const user = await submit()
+    await user.click(await screen.findByRole('button', { name: 'Pune' }))
+    await screen.findByRole('heading', { name: 'Saved.' })
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    await user.type(screen.getByLabelText('Describe the change in your own words'), 'Change it')
+    failEdit = true
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('This has changed since you opened it. Please refresh and try again.')
+    await user.click(screen.getByRole('button', { name: 'Refresh' }))
+    await screen.findByRole('heading', { name: 'Saved.' })
+  })
+  it('shows unavailable details without an endless working state', async () => {
+    listed = true; render(<App />); const user = await login()
+    const link = await screen.findByRole('link', { name: /Local theatre/ })
+    removed = true
+    await user.click(link)
+    expect(await screen.findByRole('heading', { name: 'Item unavailable' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Item unavailable' })).toHaveFocus()
+    expect(screen.getByRole('alert')).toHaveTextContent("We couldn't find that item.")
+    expect(screen.queryByRole('heading', { name: 'Working on it…' })).not.toBeInTheDocument()
+  })
+  it('shows an empty collection under the composer', async () => {
+    render(<App />); await login()
+    expect(await screen.findByText('Nothing here yet.')).toBeVisible()
+  })
+  it('lists saved items, opens details, edits, and removes after confirmation', async () => {
+    render(<App />); const user = await submit()
+    await user.click(await screen.findByRole('button', { name: 'Pune' }))
+    await screen.findByRole('heading', { name: 'Saved.' })
+    await user.click(screen.getByRole('button', { name: '‹ Back' }))
+    await user.click(await screen.findByRole('link', { name: /Local theatre/ }))
+    await screen.findByRole('heading', { name: 'Saved.' })
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    expect(screen.getByRole('heading', { name: 'What would you like to change?' })).toHaveFocus()
+    await user.type(screen.getByLabelText('Describe the change in your own words'), 'Focus weekly')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText('Research breakthroughs weekly')).toBeVisible()
+    expect(calls.find(c => c.path.endsWith('/changes'))?.headers['If-Match']).toBe('"' + 'a'.repeat(32) + '"')
+    await user.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(screen.getByRole('heading', { name: 'Remove this?' })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Keep it' }))
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Remove' }))
+    await user.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(await screen.findByText('Nothing here yet.')).toBeVisible()
+    expect(location.pathname).toBe('/')
+  })
+  it('continues edit clarification on the same item', async () => {
+    render(<App />); const user = await submit()
+    await user.click(await screen.findByRole('button', { name: 'Pune' }))
+    await screen.findByRole('heading', { name: 'Saved.' })
+    editClarifies = true
+    await user.click(screen.getByRole('button', { name: 'Edit' }))
+    await user.type(screen.getByLabelText('Describe the change in your own words'), 'Change the city')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await user.click(await screen.findByRole('button', { name: 'Mumbai' }))
+    await screen.findByRole('heading', { name: 'Saved.' })
+    expect(location.pathname).toBe(`/following/${identity}`)
+    expect(calls.filter(c => c.path.endsWith('/responses')).at(-1)?.body?.question_id).toBe('q_' + '3'.repeat(64))
+  })
   it('shows anonymous landing and examples without composer', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Stay informed about what matters to you.' })).toBeVisible()

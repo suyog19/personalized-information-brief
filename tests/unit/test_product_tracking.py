@@ -14,6 +14,7 @@ from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.services.tracking import TrackingService
 from pib.bootstrap.durable_runtime import deployed_versions
 from pib.core.errors import ErrorCategory, PortError
+from pib.core.intent import IntentSemanticPayload
 from pib.identity.models import Principal
 from pib.memory.models import ContextResult
 from pib.persistence.models import ConversationEvidence
@@ -33,18 +34,53 @@ class Repository:
     def __init__(self):
         self.records = {}
         self.responses = {}
+        self.changes = {}
+        self.removed = set()
 
     async def create(self, record):
         self.records[record.id] = record
 
     async def get(self, principal, identity):
         value = self.records.get(identity)
-        return value if value and value.start.principal == principal else None
+        return (
+            value
+            if value and value.start.principal == principal and identity not in self.removed
+            else None
+        )
 
-    async def admitted(self, principal, identity):
+    async def list(self, principal):
+        return tuple(
+            r
+            for r in self.records.values()
+            if r.start.principal == principal and r.id not in self.removed
+        )
+
+    async def remove(self, principal, identity):
+        if await self.get(principal, identity) is None:
+            raise ProductError("NOT_FOUND")
+        self.removed.add(identity)
+
+    async def change(self, principal, command):
+        current = await self.get(principal, command.tracking_id)
+        if current is None:
+            raise ProductError("NOT_FOUND")
+        key = (command.tracking_id, command.expected_token)
+        if key in self.changes:
+            if self.changes[key].message_fingerprint != command.message_fingerprint:
+                raise ProductError("CONFLICT")
+            return current
+        if current.edit_token != command.expected_token or current.state != "saved":
+            raise ProductError("CONFLICT")
+        self.changes[key] = command
+        self.records[current.id] = command.record
+        return command.record
+
+    async def admitted(self, principal, identity, run_id=None):
         self.records[identity] = self.records[identity].model_copy(update={"admitted": True})
 
-    async def project(self, principal, identity, view, ref=None, version=None, revision=0):
+    async def project(
+        self, principal, identity, view, ref=None, version=None, revision=0, run_id=None
+    ):
         self.records[identity] = self.records[identity].model_copy(
             update={
                 "state": view.state,
@@ -295,8 +331,10 @@ def test_saved_projection_requires_exact_canonical_result_and_never_writes(setup
     record = repository.records[created.id]
     domain.canonical = SimpleNamespace(
         canonical_ref="canonical:one",
+        version=1,
         provenance_refs=(),
         semantic_payload=SimpleNamespace(
+            cadence=None,
             goal=SimpleNamespace(text="Track theatre"),
             subjects=(SimpleNamespace(text="Marathi theatre"),),
         ),
@@ -316,6 +354,69 @@ def test_saved_projection_requires_exact_canonical_result_and_never_writes(setup
     domain.canonical = None
     with pytest.raises(ProductError, match="UNAVAILABLE"):
         run(service.current(PRINCIPAL, created.id))
+
+
+def test_revised_details_project_current_constraints_not_superseded_expressions(setup):
+    service, repository, _, domain = setup
+    created = run(service.create(PRINCIPAL, CreateTracking(message="Outdated expression")))
+    record = repository.records[created.id]
+    domain.conversation = record.start.input["conversation_id"]
+
+    def meaning(text):
+        return {
+            "text": text,
+            "authority": "CURRENT_USER",
+            "evidence_refs": ["current:expression"],
+        }
+
+    domain.canonical = SimpleNamespace(
+        canonical_ref="canonical:revised",
+        version=2,
+        provenance_refs=("choice:Outdated expression",),
+        semantic_payload=IntentSemanticPayload.model_validate(
+            {
+                "goal": meaning("Track events"),
+                "subjects": [meaning("Theatre")],
+                "requirements": [
+                    {
+                        "meaning": meaning("Sponsored events"),
+                        "strength": "REQUIRED",
+                        "polarity": "EXCLUDE",
+                        "condition": meaning("Outside charity events"),
+                    }
+                ],
+                "source_requirements": [
+                    {
+                        "meaning": meaning("Official venues"),
+                        "strength": "PREFERRED",
+                        "polarity": "INCLUDE",
+                    }
+                ],
+                "geography": meaning("Pune"),
+                "cadence": meaning("Weekly"),
+                "unresolved_items": [
+                    {
+                        "item_ref": "unresolved:budget",
+                        "target": "Budget",
+                        "classification": "SAFE_TO_PRESERVE",
+                        "reason": "Broad scope is supported",
+                        "evidence_refs": ["current:expression"],
+                    }
+                ],
+            }
+        ),
+    )
+    view = run(service.projection.saved(record, "canonical:revised", 2))
+    assert view.title == "Theatre" and view.frequency_label == "Weekly"
+    assert "Outdated expression" not in view.description
+    for supported in (
+        "Track events",
+        "Required: exclude Sponsored events (when: Outside charity events)",
+        "Sources: Preferred: Official venues",
+        "Where: Pune",
+        "Still unspecified: Budget",
+    ):
+        assert supported in view.description
 
 
 def test_missing_choice_source_fails_closed_instead_of_exposing_refs(setup):
@@ -354,7 +455,59 @@ class Authentication:
         return PRINCIPAL
 
 
-def http(api, path="/api/v1/tracking", method="POST", body=None, token="valid"):
+@pytest.mark.parametrize(
+    "method,suffix", [("GET", ""), ("DELETE", "/item"), ("POST", "/item/changes")]
+)
+def test_lifecycle_routes_require_authentication(setup, method, suffix):
+    api = ProductAPI(setup[0], Authentication())
+    path = "/api/v1/tracking" + suffix.replace("item", "trk_" + "a" * 32)
+    assert http(api, path=path, method=method, token="bad", body={"message": "x"})[0] == 401
+
+
+def test_list_and_remove_close_every_product_access_path(setup):
+    service, repository, runtime, _ = setup
+    created = run(service.create(PRINCIPAL, CreateTracking(message="Follow something")))
+    api = ProductAPI(service, Authentication())
+    path = "/api/v1/tracking/" + created.id
+    assert http(api, method="GET")[1]["items"][0]["id"] == created.id
+    assert http(api, path=path, method="DELETE")[:2] == (204, None)
+    assert http(api, method="GET")[1] == {"items": []}
+    assert http(api, path=path, method="GET")[0] == 404
+    assert (
+        http(
+            api,
+            path=path + "/changes",
+            body={"message": "change"},
+            extra_headers=((b"if-match", ('"' + "a" * 32 + '"').encode()),),
+        )[0]
+        == 404
+    )
+    assert (
+        http(
+            api,
+            path=path + "/responses",
+            body={"question_id": "q_" + "a" * 64, "message": "answer"},
+        )[0]
+        == 404
+    )
+    assert len(runtime.starts) == 1 and not runtime.resumes
+    assert created.id in repository.records
+
+
+def test_edit_http_precondition_and_input_validation(setup):
+    service, _, runtime, _ = setup
+    created = run(service.create(PRINCIPAL, CreateTracking(message="Follow something")))
+    api = ProductAPI(service, Authentication())
+    path = "/api/v1/tracking/" + created.id + "/changes"
+    assert http(api, path=path, body={"message": "change"})[0] == 400
+    headers = ((b"if-match", ('"' + "a" * 32 + '"').encode()),)
+    for body in ({}, {"message": " "}, {"message": "x", "user_id": "foreign"}):
+        assert http(api, path=path, body=body, extra_headers=headers)[0] == 400
+    assert http(api, path=path, body={"message": "change"}, extra_headers=headers)[0] == 409
+    assert len(runtime.starts) == 1
+
+
+def http(api, path="/api/v1/tracking", method="POST", body=None, token="valid", extra_headers=()):
     async def call():
         sent = []
 
@@ -372,12 +525,17 @@ def http(api, path="/api/v1/tracking", method="POST", body=None, token="valid"):
                 "headers": [
                     (b"authorization", ("Bearer " + token).encode()),
                     (b"content-type", b"application/json"),
-                ],
+                ]
+                + list(extra_headers),
             },
             receive,
             send,
         )
-        return sent[0]["status"], json.loads(sent[1]["body"]), sent[0]["headers"]
+        return (
+            sent[0]["status"],
+            json.loads(sent[1]["body"]) if sent[1]["body"] else None,
+            sent[0]["headers"],
+        )
 
     return run(call())
 
