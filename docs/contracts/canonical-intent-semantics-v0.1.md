@@ -179,6 +179,41 @@ NOT override typed semantics: a PREFERRED description cannot become REQUIRED in 
 consumer prompt. Conflicting prose and enums require reassessment, not picking the
 more convenient representation. Schema-valid text alone does not prove fidelity.
 
+### Semantic value versus interpretation history
+
+**Semantic value fields MUST express the user's intended meaning directly and
+MUST NOT contain conversational/process narration.** This applies to every
+Meaning.text: goal, subjects, geography, temporal scope, lifecycle basis, cadence,
+delivery, requirement/source-requirement meaning and conditions. These fields
+represent the information need or world-facing concept, not how it was established.
+
+Confirmation state, clarification history, provenance, authority, reasoning process
+and dialogue status belong in evidence refs, authority, conversation/history,
+review findings and dedicated metadata. Remaining uncertainty belongs in
+unresolved items and appropriate uncertainty structures. Preserve original evidence,
+scope, strength, polarity, conditions and qualifications; clean representation
+must not remove supported meaning or conceal uncertainty. This is a semantic
+representation obligation, not a concision requirement.
+
+For example, a location is `Kyoto`, not `Kyoto, as clarified by the user`; a
+cadence is `Monthly`, not `Monthly, after confirmation`; a subject is `Marine
+biology`, not `Marine biology, replacing the earlier tentative topic`. Evidence
+and authority must still explain the accepted value's basis separately. A request
+to track confirmed scientific findings legitimately contains world-facing
+confirmation meaning: distinguish the requested concept from dialogue narration,
+rather than banning words. Rich qualifications and conditional meaning remain valid.
+Explanatory fields such as unresolved reasons and clarification rationales may
+explain a gap or decision; they are not semantic values and must not substitute
+for missing uncertainty metadata.
+
+Fidelity Review MUST inspect all semantic value fields for conversation-status,
+confirmation, provenance and reasoning/process narration. Even when underlying
+meaning is correct, contamination requires REVISE with an affected target and
+supporting evidence. When evidence already establishes the meaning, repair the
+representation without user clarification and preserve evidence/authority/history.
+Canonicalization continues to validate and preserve accepted content; it MUST NOT
+strip phrases, semantically rewrite text or use deterministic narration blacklists.
+
 ## 7. Cross-responsibility invariants
 
 For consumption/canonicalization of the same Intent, a downstream responsibility
@@ -329,6 +364,26 @@ Examples are illustrative, not keyword routing or a completeness checklist.
 Interpret all Intent semantics under this shared v0.1 contract. Preserve supported
 user meaning, evidence, authority and uncertainty; rich text cannot override typed
 semantics. If text and enums conflict, reassess rather than silently reinterpret.
+
+Semantic value fields express the information need directly, never how the
+interpretation was reached. All Meaning.text fields (goal, subjects, requirements,
+source requirements, conditions, geography, temporal scope, lifecycle basis,
+cadence and delivery) MUST NOT contain conversation-status, confirmation,
+clarification, provenance or reasoning/process narration. Keep how we know in
+supplied evidence refs, authority and conversation/history; keep remaining
+uncertainty in unresolved items and appropriate uncertainty structures. Preserve
+supported scope, strength, polarity, qualifications and rich conditional meaning;
+this is clean semantic representation, not brevity. For example a location is
+"Kyoto", not "Kyoto, as clarified by the user"; a cadence is "Monthly", not
+"Monthly, after confirmation"; a subject is "Marine biology", not "Marine biology,
+replacing the earlier tentative topic". Requested world-facing concepts such as
+confirmed scientific findings are legitimate meaning, not dialogue narration.
+Gap reasons and clarification rationales may explain unresolved meaning; do not
+move such explanations into value fields or erase uncertainty to clean the prose.
+Fidelity MUST return REVISE for narration contamination even if meaning is correct;
+when evidence establishes the value, no user clarification is needed. Repair before
+proposal while retaining evidence, authority and history. Canonicalization validates
+and preserves; no phrase stripping, blacklists or deterministic semantic rewriting.
 
 Strength applies to the evidence-supported unit/scope (item, set, source or action):
 - REQUIRED: satisfaction is necessary; failure disqualifies that unit when applicable.

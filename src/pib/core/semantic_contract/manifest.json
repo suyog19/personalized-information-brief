@@ -1,6 +1,6 @@
 {
   "intent_semantics_version": "v0.1",
   "source_path": "docs/contracts/canonical-intent-semantics-v0.1.md",
-  "source_sha256": "511aef662e20558f26d5c76c16e611a172e8045228e0a8e67e6352573ddce598",
-  "fragment_sha256": "18e316990ad5808db4d0614fecae0b2c8e166e7c0def9f4057c19d92effbf928"
+  "source_sha256": "4cf48396918f3b6def5948364749399941d2c579515f575b825ded0664560f44",
+  "fragment_sha256": "d240486a7dd9b4c48fbc0d34d3948006642b52abb2a325c2fa765e7bcd9fb57f"
 }
