@@ -1,0 +1,162 @@
+"""Deterministic runtime plumbing provider, never semantic-quality evidence."""
+
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel
+
+from pib.adapters.postgres.database import Database
+from pib.adapters.postgres.telemetry import PostgresTelemetry
+from pib.bootstrap.durable_runtime import compose_durable, deployed_versions
+from pib.core.errors import ErrorCategory
+from pib.identity.models import AuthorizationDecision
+from pib.model.models import ModelResponse, ModelUsage
+from pib.runtime.policy import fail
+
+
+class TestAuthorization:
+    async def authorize(self, request):
+        return AuthorizationDecision(
+            allowed=request.principal.user_id.startswith("runtime-test:")
+            and request.principal.tenant_id is None
+            and not (
+                os.environ.get("PIB_TEST_DENY_CONTEXT") == "1"
+                and request.action == "pii.context.read"
+            )
+            and request.action
+            in {
+                "pii.runtime.start",
+                "pii.runtime.status",
+                "pii.runtime.resume",
+                "pii.runtime.cancel",
+                "pii.runtime.recover",
+                "pii.context.read",
+                "intent.canonicalize",
+            },
+            policy_version="test-only-v0.1",
+            reason_code="TEST_PRINCIPAL_POLICY",
+        )
+
+
+class TestModel:
+    def __init__(self, database):
+        self.database = database
+
+    async def generate(self, request, output_type: type[BaseModel]):
+        value = json.loads(request.input_json)
+        run_id = request.operation_ref.split(":turn:")[0]
+        async with self.database.transaction() as connection:
+            await connection.execute(
+                "CREATE TABLE IF NOT EXISTS pii.test_provider_calls "
+                "(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, operation_ref text NOT NULL)"
+            )
+            await connection.execute(
+                "INSERT INTO pii.test_provider_calls(operation_ref) VALUES (%s)",
+                (request.operation_ref,),
+            )
+            cursor = await connection.execute(
+                "SELECT count(*) AS attempts FROM pii.test_provider_calls WHERE operation_ref=%s",
+                (request.operation_ref,),
+            )
+            attempt = (await cursor.fetchone())["attempts"]
+        latest = value["latest_user_input"]
+        expression = latest["original_expression"]
+        if (
+            "temporary-failure" in expression
+            and attempt <= 2
+            and request.prompt_version.startswith("formation-")
+        ):
+            raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_http_503")
+        if "permanent-failure" in expression:
+            raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_http_503")
+        if request.prompt_version.startswith("fidelity-"):
+            output = {"status": "PASS", "reviewed_revision": value["working_intent"]["revision"]}
+        else:
+            revision = value["next_revision"]
+            ref = latest["evidence_ref"]
+            authority = (
+                "CURRENT_STRUCTURED_RESPONSE"
+                if latest["kind"] == "STRUCTURED_RESPONSE"
+                else "CURRENT_USER"
+            )
+            working = {
+                "revision": revision,
+                "goal": {
+                    "text": "Understand the supplied subject",
+                    "authority": authority,
+                    "evidence_refs": [ref],
+                },
+                "lifecycle": "ONE_SHOT",
+                "lifecycle_basis": {
+                    "text": "One information task",
+                    "authority": authority,
+                    "evidence_refs": [ref],
+                },
+            }
+            decision = {"action": "REVIEW_FIDELITY"}
+            if "semantic-stop" in expression:
+                decision = {
+                    "action": "COMPLETE",
+                    "outcome": {
+                        "reason_code": "insufficient_authority",
+                        "unresolved_items": [
+                            {
+                                "item_ref": "gap:1",
+                                "target": "subject",
+                                "classification": "BLOCKING",
+                                "reason": "no evidence",
+                            }
+                        ],
+                    },
+                }
+            if "clarify" in expression and latest["kind"] == "NATURAL_LANGUAGE":
+                decision = {
+                    "action": "REQUEST_USER_INPUT",
+                    "request": {
+                        "target": "subject",
+                        "reason": "Test plumbing needs a response",
+                        "question": "Which subject?",
+                        "allow_skip": "optional" in expression,
+                    },
+                }
+            output = {"working_intent": working, "decision": decision}
+        validated = output_type.model_validate(output)
+        return ModelResponse(
+            output=validated.model_dump(mode="json"),
+            provider="test",
+            model="test",
+            provider_response_ref="test:" + run_id,
+            usage=ModelUsage(input_tokens=10, output_tokens=10, cost_usd=0.0001),
+        )
+
+
+class CrashTelemetry:
+    def __init__(self, database: Database):
+        self.target = PostgresTelemetry(database.dsn)
+        self.event = os.environ.get("PIB_TEST_CRASH_EVENT")
+        self.marker = os.environ.get("PIB_TEST_CRASH_MARKER")
+
+    def emit(self, event):
+        self.target.emit(event)
+        if event.name == self.event and self.marker:
+            try:
+                with Path(self.marker).open("x"):
+                    pass
+            except FileExistsError:
+                return
+            os._exit(89)
+
+
+def application(
+    dsn: str, *, authorization: Any = None, telemetry: Any = None, versions: Any = None
+):
+    database = Database(dsn)
+    return compose_durable(
+        database=database,
+        model=TestModel(database),
+        authorization=authorization or TestAuthorization(),
+        versions=versions or deployed_versions("test", "test"),
+        telemetry=telemetry or PostgresTelemetry(dsn),
+    )

@@ -1,0 +1,188 @@
+"""Authenticated ASGI ingress and a reconciler in the current monolith."""
+
+import asyncio
+import contextlib
+import json
+import os
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+from typing import Any, Protocol
+
+from pydantic import ValidationError
+
+from pib.adapters.openai.scoped_model import ScopedOpenAIModel
+from pib.adapters.platform_iam.authorization import PlatformIAM
+from pib.bootstrap.durable_runtime import DurableApplication, production_application
+from pib.core.errors import ErrorCategory, PortError
+from pib.identity.models import Principal
+from pib.runtime.models import (
+    CancelRequest,
+    ResourceLimits,
+    ResumeRequest,
+    RunRequest,
+    StartRequest,
+)
+from pib.runtime.policy import fail
+
+Message = dict[str, Any]
+Receive = Callable[[], Awaitable[Message]]
+Send = Callable[[Message], Awaitable[None]]
+
+
+class Authentication(Protocol):
+    async def authenticate(self, bearer_token: str) -> Principal: ...
+
+
+class RuntimeAPI:
+    def __init__(
+        self,
+        application: DurableApplication,
+        authentication: Authentication,
+        ceilings: ResourceLimits | None = None,
+    ) -> None:
+        self.application = application
+        self.authentication = authentication
+        self.ceilings = ceilings or ResourceLimits()
+
+    async def reconcile(self) -> None:
+        while True:
+            try:
+                await self.application.runtime.reconcile()
+            except PortError:
+                pass  # accepted commands stay in the PostgreSQL outbox
+            await asyncio.sleep(1)
+
+    async def __call__(self, scope: Message, receive: Receive, send: Send) -> None:
+        if scope["type"] == "lifespan":
+            task: asyncio.Task[None] | None = None
+            while True:
+                message = await receive()
+                if message["type"] == "lifespan.startup":
+                    self.application.runtime.start_worker()
+                    task = asyncio.create_task(self.reconcile())
+                    await send({"type": "lifespan.startup.complete"})
+                elif message["type"] == "lifespan.shutdown":
+                    if task is not None:
+                        task.cancel()
+                        with contextlib.suppress(asyncio.CancelledError):
+                            await task
+                    await asyncio.to_thread(self.application.runtime.stop_worker)
+                    await send({"type": "lifespan.shutdown.complete"})
+                    return
+        elif scope["type"] == "http":
+            await self.http(scope, receive, send)
+
+    async def http(self, scope: Message, receive: Receive, send: Send) -> None:
+        code, result = 200, {}
+        try:
+            headers = dict(scope.get("headers", []))
+            authorization = headers.get(b"authorization", b"").decode("ascii")
+            if not authorization.startswith("Bearer ") or len(authorization) > 8192:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BEARER_REQUIRED")
+            principal = await self.authentication.authenticate(authorization[7:])
+            method, path = scope["method"], scope["path"]
+            if method == "GET" and path.startswith("/v0.1/runs/"):
+                run_id = path.removeprefix("/v0.1/runs/")
+                snapshot = await self.application.runtime.status(
+                    RunRequest(
+                        agent_run_id=run_id,
+                        principal=principal,
+                    )
+                )
+            elif method == "POST" and path in ("/v0.1/runs", "/v0.1/resume", "/v0.1/cancel"):
+                body = bytearray()
+                async with asyncio.timeout(10):
+                    while True:
+                        message = await receive()
+                        if message["type"] != "http.request":
+                            raise ValueError("disconnected request")
+                        body.extend(message.get("body", b""))
+                        if len(body) > 262144:
+                            raise ValueError("request limit")
+                        if not message.get("more_body"):
+                            break
+                value = json.loads(body)
+                if not isinstance(value, dict) or "principal" in value:
+                    raise ValueError("principal belongs to authenticated ingress")
+                value["principal"] = principal.model_dump(mode="json")
+                if path == "/v0.1/runs":
+                    request = StartRequest.model_validate(value)
+                    if any(
+                        amount > self.ceilings.model_dump()[field]
+                        for field, amount in request.limits.model_dump().items()
+                    ):
+                        raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "DEPLOYMENT_LIMIT")
+                    snapshot = await self.application.runtime.start(request)
+                    code = 202
+                elif path == "/v0.1/resume":
+                    snapshot = await self.application.runtime.resume(
+                        ResumeRequest.model_validate(value)
+                    )
+                    code = 202
+                else:
+                    snapshot = await self.application.runtime.cancel(
+                        CancelRequest.model_validate(value)
+                    )
+            else:
+                raise fail(ErrorCategory.INVALID_OPERATION, "ROUTE_UNAVAILABLE")
+            result = snapshot.model_dump(mode="json")
+        except PortError as error:
+            code = {
+                ErrorCategory.AUTHORIZATION_DENIED: 403,
+                ErrorCategory.CONCURRENCY_CONFLICT: 409,
+                ErrorCategory.VERSION_INCOMPATIBLE: 409,
+                ErrorCategory.PERSISTENCE_UNAVAILABLE: 503,
+                ErrorCategory.RESOURCE_LIMIT_REACHED: 429,
+            }.get(error.error.category, 400)
+            result = {"error": error.error.model_dump(mode="json")}
+        except (ValueError, ValidationError, UnicodeError, TimeoutError):
+            code, result = 400, {"error": {"code": "INVALID_REQUEST"}}
+        await send(
+            {
+                "type": "http.response.start",
+                "status": code,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"cache-control", b"no-store"),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": json.dumps(result).encode("utf-8")})
+
+
+def main() -> None:
+    import argparse
+
+    import uvicorn
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--migrate", action="store_true")
+    parser.add_argument("--migrations", type=Path, default=Path("migrations"))
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+    model = os.environ["PIB_MODEL"]
+    base_url, region = os.environ["PIB_IAM_BASE_URL"], os.environ["AWS_REGION"]
+    app = production_application(
+        dsn=os.environ["PIB_POSTGRES_DSN"],
+        model_name=model,
+        model=ScopedOpenAIModel(api_key=os.environ["OPENAI_API_KEY"], model=model),
+        iam_base_url=base_url,
+        aws_region=region,
+        input_token_price_usd=float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"]),
+        output_token_price_usd=float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"]),
+    )
+    if args.migrate:
+        with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+            runner.run(app.database.migrate_all(args.migrations))
+        return
+    # psycopg's async Windows transport needs SelectorEventLoop. Uvicorn accepts
+    # a factory; run its server in the same explicitly selected loop.
+    api = RuntimeAPI(app, PlatformIAM(base_url, region))
+    config = uvicorn.Config(api, host=args.host, port=args.port, access_log=False, loop="none")
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+        runner.run(uvicorn.Server(config).serve())
+
+
+if __name__ == "__main__":
+    main()

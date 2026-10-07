@@ -2,10 +2,14 @@ name: Foundation checks
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: runtime-checks-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   checks:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.11", "3.14"]
     steps:
@@ -13,10 +17,42 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e '.[dev,openai]'
+      - run: python -m pip install -e '.[dev,openai,runtime,iam]'
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m mypy
       - run: python -m pytest
       - run: python -m pib.evaluation inspect-corpus --partition development
       - run: python -m build
+  durable-runtime:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.14"]
+    env:
+      PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
+      PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
+      PIB_TEST_DAPR: "1"
+      PIB_TEST_POSTGRES_CONTAINER: pib-runtime-postgres
+      PIB_TEST_DAPRD: /tmp/pib-dapr/daprd
+      PIB_TEST_DAPRD_PID_FILE: /tmp/pib-dapr/current-sidecar.pid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e '.[dev,openai,runtime,iam]'
+      - name: Start disposable PostgreSQL and real Dapr 1.18.4
+        run: bash scripts/start_runtime_tests.sh
+      - name: Real PostgreSQL transactions and A1–A14 failure injection
+        run: |
+          export PIB_TEST_DAPRD_PID="$(cat "$PIB_TEST_DAPRD_PID_FILE")"
+          python -m pytest tests/integration tests/runtime --junitxml=/tmp/runtime-results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: runtime-evidence-${{ matrix.python-version }}
+          path: |
+            /tmp/runtime-results.xml
+            /tmp/pib-dapr/*.log

@@ -1,0 +1,128 @@
+{
+  "model": "gpt-6-sol",
+  "hard_cost_ceiling_usd": 1.65,
+  "cases": [
+    {
+      "case": "direct",
+      "agent_run_id": "run:306ec96e9fb0485db14d519ab59b63ad",
+      "status": "COMPLETED",
+      "error": null,
+      "usage": {
+        "steps": 1,
+        "model_calls": 2,
+        "tool_calls": 0,
+        "clarifications": 0,
+        "attempts": 3,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 5820,
+        "output_tokens": 394,
+        "cost_usd": 0.01558,
+        "latency_ms": 10250,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0
+      },
+      "result_ref": "intent:70e3ca77371b218e7c191f198f89e7f2f93f73bbe0b60e5024321a762529dba6@1",
+      "process_killed_after_paid_result": true,
+      "same_run_resumed": false,
+      "model_replays": 1,
+      "canonical_version": 1,
+      "semantic_summary": {
+        "lifecycle": "ONE_SHOT",
+        "goal": "Explain what a database transaction is.",
+        "subjects": [
+          "Database transactions"
+        ],
+        "cadence": null,
+        "geography": null
+      },
+      "provider_response_refs": [
+        "resp_096a35f8ebaaa815016ac53a9a12f087d1b5a4751aed5a739e",
+        "resp_0f55a552c7b87216016ac53aa20fe887d1bde008934c3fba3b"
+      ]
+    },
+    {
+      "case": "recurring",
+      "agent_run_id": "run:7ebfba231a9941d5b98f01bae6b60d3b",
+      "status": "COMPLETED",
+      "error": null,
+      "usage": {
+        "steps": 1,
+        "model_calls": 2,
+        "tool_calls": 0,
+        "clarifications": 0,
+        "attempts": 3,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 5964,
+        "output_tokens": 659,
+        "cost_usd": 0.018518,
+        "latency_ms": 11121,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0
+      },
+      "result_ref": "intent:df4293c215fa772b9064dc8ca0a0d0f3a207772c6978d65d9b1937b4dede8c79@1",
+      "process_killed_after_paid_result": false,
+      "same_run_resumed": false,
+      "model_replays": 0,
+      "canonical_version": 1,
+      "semantic_summary": {
+        "lifecycle": "RECURRING",
+        "goal": "Keep the user informed with a broad overview of important clean-energy developments.",
+        "subjects": [
+          "Important developments in clean energy"
+        ],
+        "cadence": "Every week.",
+        "geography": "No restriction by region."
+      },
+      "provider_response_refs": [
+        "resp_0544891e86af6d2a016ac53aa686d887d189576a01e485bd16",
+        "resp_09760256dfdce941016ac53aaef0b887d194c2f081c2169725"
+      ]
+    },
+    {
+      "case": "clarification",
+      "agent_run_id": "run:c26fa774840b4ee08d9b9f4974ad2185",
+      "status": "COMPLETED",
+      "error": null,
+      "usage": {
+        "steps": 2,
+        "model_calls": 6,
+        "tool_calls": 0,
+        "clarifications": 1,
+        "attempts": 9,
+        "retries": 0,
+        "context_calls": 2,
+        "input_tokens": 20791,
+        "output_tokens": 1842,
+        "cost_usd": 0.060002,
+        "latency_ms": 29298,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0
+      },
+      "result_ref": "intent:07249fd3e347af48fec4cb4cef7d5e6da2e0894cff17b9dcb9589b2cae973f7a@1",
+      "process_killed_after_paid_result": false,
+      "same_run_resumed": true,
+      "model_replays": 0,
+      "canonical_version": 1,
+      "semantic_summary": {
+        "lifecycle": "RECURRING",
+        "goal": "Receive updates about the specified subject.",
+        "subjects": [
+          "Clean energy research and deployment."
+        ],
+        "cadence": "Every week.",
+        "geography": null
+      },
+      "provider_response_refs": [
+        "resp_0bbe5efcd2c41862016ac53aba5cf887d18d88e89c05f5055a",
+        "resp_07252712ecea8316016ac53ab2d5f487d1a73da4a624c7e12b",
+        "resp_0afa1a40c8e4e5da016ac53ac0a79487d19887bd58f2bd9d7a",
+        "resp_0827f4d578ff27dd016ac53ac510a487d19f22f93ebf95d364",
+        "resp_01d8fabcf4a0e833016ac53acaa9bc87d1adda6015037dbdea",
+        "resp_0ad476452a471b1b016ac53ad0486887d1be799c60c669bd09"
+      ]
+    }
+  ],
+  "estimated_total_cost_usd": 0.0941
+}

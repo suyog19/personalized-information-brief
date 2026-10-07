@@ -1,0 +1,22 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: pii-workflow-state
+spec:
+  type: state.postgresql
+  version: v2
+  metadata:
+    - name: connectionString
+      secretKeyRef:
+        name: POSTGRES_DSN
+        key: POSTGRES_DSN
+    - name: actorStateStore
+      value: "true"
+    - name: tablePrefix
+      value: "dapr_workflow_"
+    - name: metadataTableName
+      value: "dapr_workflow_metadata"
+auth:
+  secretStore: pii-local-secrets
+scopes:
+  - pii-runtime

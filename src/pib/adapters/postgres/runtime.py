@@ -1,0 +1,710 @@
+"""Atomic runtime admission, checkpoint, operation ledger and delivery outbox."""
+
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from typing import Any
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+from pib.adapters.postgres.database import Database, owner_scope
+from pib.adapters.postgres.evidence import append_evidence
+from pib.core.errors import ErrorCategory
+from pib.core.types import VersionEnvelope
+from pib.identity.models import Principal
+from pib.persistence.models import ConversationEvidence, EvidenceKind
+from pib.runtime.models import (
+    CancelRequest,
+    HumanInputRequest,
+    ResumeRequest,
+    RunSnapshot,
+    RunStatus,
+    StartRequest,
+)
+from pib.runtime.policy import compatible, fail, fingerprint
+from pib.runtime.records import (
+    AgentRunRecord,
+    CommandKind,
+    InteractionStatus,
+    OperationKind,
+    OperationStatus,
+    PendingInteractionRecord,
+    RuntimeOperationRecord,
+)
+
+Connection = psycopg.AsyncConnection[dict[str, Any]]
+TERMINAL = {RunStatus.COMPLETED, RunStatus.CANCELLED, RunStatus.FAILED}
+
+
+def _amount(operation: RuntimeOperationRecord, key: str) -> float:
+    value = operation.attribution.get(key, 0)
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+        raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_RESERVATION")
+    return float(value)
+
+
+async def _command(
+    connection: Connection,
+    principal: Principal,
+    kind: CommandKind,
+    scope: str,
+    key: str,
+    digest: str,
+) -> RunSnapshot | None:
+    # Serialize even nonexistent command keys, using a PostgreSQL transaction lock.
+    identity = fingerprint([owner_scope(principal), kind, scope, key])
+    await connection.execute("SELECT pg_advisory_xact_lock(%s)", (int(identity[:15], 16),))
+    cursor = await connection.execute(
+        "SELECT fingerprint,outcome FROM pii.commands WHERE owner_scope=%s AND kind=%s "
+        "AND command_scope=%s AND idempotency_key=%s",
+        (owner_scope(principal), kind, scope, key),
+    )
+    row = await cursor.fetchone()
+    if row is None:
+        return None
+    if row["fingerprint"] != digest:
+        raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "IDEMPOTENCY_CONFLICT")
+    return RunSnapshot.model_validate(row["outcome"])
+
+
+async def _record_command(
+    connection: Connection,
+    principal: Principal,
+    kind: CommandKind,
+    scope: str,
+    key: str,
+    digest: str,
+    snapshot: RunSnapshot,
+    interaction_ref: str | None = None,
+) -> None:
+    await connection.execute(
+        "INSERT INTO pii.commands VALUES (%s,%s,%s,%s,%s,%s,%s)",
+        (
+            owner_scope(principal),
+            kind,
+            scope,
+            key,
+            snapshot.agent_run_id,
+            digest,
+            Jsonb(snapshot.model_dump(mode="json")),
+        ),
+    )
+    await connection.execute(
+        "INSERT INTO pii.outbox(run_id,revision,kind,payload) VALUES (%s,%s,%s,%s)",
+        (
+            snapshot.agent_run_id,
+            snapshot.revision,
+            kind,
+            Jsonb(
+                {
+                    "interaction_ref": interaction_ref
+                    or (snapshot.pending_input.interaction_ref if snapshot.pending_input else None)
+                }
+            ),
+        ),
+    )
+
+
+async def _load(connection: Connection, run_id: str, lock: bool = False) -> AgentRunRecord:
+    cursor = await connection.execute(
+        "SELECT record FROM pii.runs WHERE run_id=%s" + (" FOR UPDATE" if lock else ""),
+        (run_id,),
+    )
+    row = await cursor.fetchone()
+    if row is None:
+        raise fail(ErrorCategory.INVALID_OPERATION, "RUN_UNAVAILABLE")
+    return AgentRunRecord.model_validate(row["record"])
+
+
+def _owner(record: AgentRunRecord, principal: Principal) -> None:
+    if record.principal != principal:
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RUN_UNAVAILABLE")
+
+
+async def _save(connection: Connection, record: AgentRunRecord, expected_revision: int) -> None:
+    record = AgentRunRecord.model_validate_json(record.model_dump_json())
+    if record.snapshot.revision != expected_revision + 1:
+        raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "NON_MONOTONIC_REVISION")
+    cursor = await connection.execute(
+        "UPDATE pii.runs SET record=%s,revision=%s,status=%s,updated_at=now() "
+        "WHERE run_id=%s AND revision=%s",
+        (
+            Jsonb(record.model_dump(mode="json")),
+            record.snapshot.revision,
+            record.snapshot.status,
+            record.snapshot.agent_run_id,
+            expected_revision,
+        ),
+    )
+    if cursor.rowcount != 1:
+        raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_REVISION")
+
+
+class PostgresRuntimeRepository:
+    def __init__(self, database: Database, deployed_versions: VersionEnvelope) -> None:
+        self.database = database
+        self.deployed_versions = deployed_versions
+
+    async def load_for_worker(self, run_id: str) -> AgentRunRecord:
+        """Private adapter path. Worker must authorize recover before capabilities."""
+        async with self.database.transaction() as connection:
+            return await _load(connection, run_id)
+
+    @asynccontextmanager
+    async def worker_scope(self, run_id: str) -> AsyncIterator[bool]:
+        # Session failure/process termination releases this database-owned lock.
+        # Revision CAS remains authoritative for every publication.
+        async with self.database.transaction() as connection:
+            key = int(fingerprint(["worker", run_id])[:15], 16)
+            cursor = await connection.execute(
+                "SELECT pg_try_advisory_xact_lock(%s) AS acquired", (key,)
+            )
+            row = await cursor.fetchone()
+            assert row is not None
+            yield bool(row["acquired"])
+
+    async def deliver_pending(
+        self,
+        deliver: Callable[[str, str, dict[str, Any]], Awaitable[None]],
+    ) -> int:
+        delivered = 0
+        async with self.database.transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT id,run_id,kind,payload FROM pii.outbox WHERE NOT delivered "
+                "ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 20"
+            )
+            for row in await cursor.fetchall():
+                await deliver(row["run_id"], row["kind"], row["payload"])
+                await connection.execute(
+                    "UPDATE pii.outbox SET delivered=true WHERE id=%s", (row["id"],)
+                )
+                delivered += 1
+        return delivered
+
+    async def create(
+        self,
+        request: StartRequest,
+        conversation_id: str,
+        evidence: ConversationEvidence,
+        working_state: dict[str, Any],
+    ) -> RunSnapshot:
+        request = StartRequest.model_validate_json(request.model_dump_json())
+        compatible(request.versions, self.deployed_versions)
+        digest = fingerprint(request.model_dump(mode="json"))
+        if evidence.conversation_id != conversation_id:
+            raise fail(ErrorCategory.INVALID_OPERATION, "EVIDENCE_SCOPE_MISMATCH")
+        async with self.database.transaction() as connection:
+            replay = await _command(
+                connection,
+                request.principal,
+                CommandKind.START,
+                conversation_id,
+                request.idempotency_key,
+                digest,
+            )
+            if replay is not None:
+                return replay
+            snapshot = RunSnapshot(
+                agent_run_id=request.agent_run_id,
+                status=RunStatus.CREATED,
+                revision=0,
+                versions=request.versions,
+                usage={},
+            )
+            now = datetime.now(UTC)
+            record = AgentRunRecord(
+                snapshot=snapshot,
+                principal=request.principal,
+                conversation_id=conversation_id,
+                agent_definition=request.agent_definition,
+                limits=request.limits,
+                working_state=working_state,
+                created_at=now,
+                updated_at=now,
+            )
+            cursor = await connection.execute(
+                "INSERT INTO pii.runs(run_id,owner_scope,conversation_id,revision,status,record,"
+                "workflow_id) VALUES (%s,%s,%s,0,'CREATED',%s,%s) ON CONFLICT DO NOTHING",
+                (
+                    request.agent_run_id,
+                    owner_scope(request.principal),
+                    conversation_id,
+                    Jsonb(record.model_dump(mode="json")),
+                    "pib-" + fingerprint(request.agent_run_id),
+                ),
+            )
+            if cursor.rowcount != 1:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RUN_ID_CONFLICT")
+            await append_evidence(
+                connection, request.principal, evidence, EvidenceKind.USER_EXPRESSION
+            )
+            await _record_command(
+                connection,
+                request.principal,
+                CommandKind.START,
+                conversation_id,
+                request.idempotency_key,
+                digest,
+                snapshot,
+            )
+            return snapshot
+
+    async def get(self, principal: Principal, run_id: str) -> AgentRunRecord:
+        async with self.database.transaction() as connection:
+            record = await _load(connection, run_id)
+            _owner(record, principal)
+            return record
+
+    async def resume_outcome(self, request: ResumeRequest) -> RunSnapshot | None:
+        compatible(request.expected_versions, self.deployed_versions)
+        async with self.database.transaction() as connection:
+            record = await _load(connection, request.agent_run_id)
+            _owner(record, request.principal)
+            return await _command(
+                connection,
+                request.principal,
+                CommandKind.RESUME,
+                request.agent_run_id,
+                request.idempotency_key,
+                fingerprint(request.model_dump(mode="json")),
+            )
+
+    async def checkpoint(
+        self,
+        record: AgentRunRecord,
+        expected_revision: int,
+        interaction: HumanInputRequest | None = None,
+    ) -> None:
+        async with self.database.transaction() as connection:
+            previous = await _load(connection, record.snapshot.agent_run_id, True)
+            _owner(previous, record.principal)
+            if record.snapshot.status != RunStatus.FAILED:
+                compatible(previous.snapshot.versions, self.deployed_versions)
+            if previous.snapshot.status in TERMINAL:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "TERMINAL_RUN")
+            if previous.snapshot.revision != expected_revision:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_REVISION")
+            if (
+                record.conversation_id != previous.conversation_id
+                or record.agent_definition != previous.agent_definition
+                or record.limits != previous.limits
+                or record.snapshot.versions != previous.snapshot.versions
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "IMMUTABLE_RUN_ATTRIBUTION")
+            for key, value in previous.snapshot.usage.model_dump().items():
+                if record.snapshot.usage.model_dump()[key] < value:
+                    raise fail(ErrorCategory.INVALID_OPERATION, "USAGE_REGRESSION")
+            if (
+                record.snapshot.usage.steps > record.limits.max_steps
+                or record.snapshot.usage.clarifications > record.limits.max_clarifications
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "STEP_OR_CLARIFICATION_LIMIT")
+            if (record.snapshot.status == RunStatus.WAITING_FOR_USER) != (interaction is not None):
+                raise fail(ErrorCategory.INVALID_OPERATION, "INTERACTION_REQUIRED")
+            if interaction is not None:
+                if record.snapshot.pending_input != interaction:
+                    raise fail(ErrorCategory.INVALID_OPERATION, "INTERACTION_MISMATCH")
+                pending = PendingInteractionRecord(
+                    agent_run_id=record.snapshot.agent_run_id,
+                    revision=record.snapshot.revision,
+                    request=interaction,
+                    status=InteractionStatus.OPEN,
+                )
+                await connection.execute(
+                    "INSERT INTO pii.interactions VALUES (%s,%s,'OPEN',%s)",
+                    (
+                        interaction.interaction_ref,
+                        record.snapshot.agent_run_id,
+                        Jsonb(pending.model_dump(mode="json")),
+                    ),
+                )
+            if record.snapshot.status in TERMINAL:
+                cursor = await connection.execute(
+                    "SELECT record FROM pii.interactions WHERE run_id=%s AND status='OPEN' "
+                    "FOR UPDATE",
+                    (record.snapshot.agent_run_id,),
+                )
+                for row in await cursor.fetchall():
+                    closed = PendingInteractionRecord.model_validate(
+                        {**row["record"], "status": InteractionStatus.CANCELLED}
+                    )
+                    await connection.execute(
+                        "UPDATE pii.interactions SET status='CANCELLED',record=%s "
+                        "WHERE interaction_ref=%s",
+                        (Jsonb(closed.model_dump(mode="json")), closed.request.interaction_ref),
+                    )
+            await _save(connection, record, expected_revision)
+
+    async def resume(
+        self,
+        request: ResumeRequest,
+        evidence: ConversationEvidence,
+        working_state: dict[str, Any],
+    ) -> RunSnapshot:
+        request = ResumeRequest.model_validate_json(request.model_dump_json())
+        compatible(request.expected_versions, self.deployed_versions)
+        digest = fingerprint(request.model_dump(mode="json"))
+        async with self.database.transaction() as connection:
+            replay = await _command(
+                connection,
+                request.principal,
+                CommandKind.RESUME,
+                request.agent_run_id,
+                request.idempotency_key,
+                digest,
+            )
+            if replay is not None:
+                return replay
+            record = await _load(connection, request.agent_run_id, True)
+            _owner(record, request.principal)
+            snapshot = record.snapshot
+            compatible(snapshot.versions, request.expected_versions)
+            if snapshot.status != RunStatus.WAITING_FOR_USER:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RUN_NOT_WAITING")
+            if snapshot.revision != request.expected_revision:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_REVISION")
+            pending_input = snapshot.pending_input
+            assert pending_input is not None
+            if (
+                pending_input.interaction_ref != request.response.interaction_ref
+                or pending_input.input_schema_version != request.response.input_schema_version
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "INTERACTION_MISMATCH")
+            if (
+                evidence.conversation_id != record.conversation_id
+                or evidence.evidence_ref != request.response.evidence_ref
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "EVIDENCE_SCOPE_MISMATCH")
+            cursor = await connection.execute(
+                "SELECT record FROM pii.interactions WHERE interaction_ref=%s AND status='OPEN' "
+                "FOR UPDATE",
+                (pending_input.interaction_ref,),
+            )
+            row = await cursor.fetchone()
+            if row is None:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "INTERACTION_CLOSED")
+            pending = PendingInteractionRecord.model_validate(row["record"])
+            answered = PendingInteractionRecord.model_validate(
+                {
+                    **pending.model_dump(),
+                    "status": InteractionStatus.ANSWERED,
+                    "response_evidence_ref": evidence.evidence_ref,
+                    "resume_idempotency_key": request.idempotency_key,
+                }
+            )
+            await append_evidence(
+                connection, request.principal, evidence, EvidenceKind.STRUCTURED_USER_RESPONSE
+            )
+            await connection.execute(
+                "UPDATE pii.interactions SET status='ANSWERED',record=%s WHERE interaction_ref=%s",
+                (Jsonb(answered.model_dump(mode="json")), pending_input.interaction_ref),
+            )
+            next_snapshot = RunSnapshot.model_validate(
+                {
+                    **snapshot.model_dump(),
+                    "status": RunStatus.RUNNING,
+                    "revision": snapshot.revision + 1,
+                    "pending_input": None,
+                }
+            )
+            next_record = AgentRunRecord.model_validate(
+                {
+                    **record.model_dump(),
+                    "snapshot": next_snapshot,
+                    "working_state": working_state,
+                    "updated_at": datetime.now(UTC),
+                }
+            )
+            await _save(connection, next_record, snapshot.revision)
+            await _record_command(
+                connection,
+                request.principal,
+                CommandKind.RESUME,
+                request.agent_run_id,
+                request.idempotency_key,
+                digest,
+                next_snapshot,
+                pending_input.interaction_ref,
+            )
+            return next_snapshot
+
+    async def cancel(self, request: CancelRequest) -> RunSnapshot:
+        request = CancelRequest.model_validate_json(request.model_dump_json())
+        digest = fingerprint(request.model_dump(mode="json"))
+        async with self.database.transaction() as connection:
+            replay = await _command(
+                connection,
+                request.principal,
+                CommandKind.CANCEL,
+                request.agent_run_id,
+                request.idempotency_key,
+                digest,
+            )
+            if replay is not None:
+                return replay
+            record = await _load(connection, request.agent_run_id, True)
+            _owner(record, request.principal)
+            snapshot = record.snapshot
+            if snapshot.revision != request.expected_revision:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_REVISION")
+            if snapshot.status in TERMINAL:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "TERMINAL_RUN")
+            if snapshot.pending_input is not None:
+                cursor = await connection.execute(
+                    "SELECT record FROM pii.interactions WHERE interaction_ref=%s FOR UPDATE",
+                    (snapshot.pending_input.interaction_ref,),
+                )
+                row = await cursor.fetchone()
+                assert row is not None
+                pending = PendingInteractionRecord.model_validate(row["record"])
+                cancelled = PendingInteractionRecord.model_validate(
+                    {
+                        **pending.model_dump(),
+                        "status": InteractionStatus.CANCELLED,
+                    }
+                )
+                await connection.execute(
+                    "UPDATE pii.interactions SET status='CANCELLED',record=%s "
+                    "WHERE interaction_ref=%s",
+                    (Jsonb(cancelled.model_dump(mode="json")), pending.request.interaction_ref),
+                )
+            next_snapshot = RunSnapshot.model_validate(
+                {
+                    **snapshot.model_dump(),
+                    "status": RunStatus.CANCELLED,
+                    "revision": snapshot.revision + 1,
+                    "pending_input": None,
+                }
+            )
+            await _save(
+                connection,
+                AgentRunRecord.model_validate(
+                    {
+                        **record.model_dump(),
+                        "snapshot": next_snapshot,
+                        "updated_at": datetime.now(UTC),
+                    }
+                ),
+                snapshot.revision,
+            )
+            await _record_command(
+                connection,
+                request.principal,
+                CommandKind.CANCEL,
+                request.agent_run_id,
+                request.idempotency_key,
+                digest,
+                next_snapshot,
+            )
+            return next_snapshot
+
+    async def operation(
+        self,
+        principal: Principal,
+        run_id: str,
+        operation_ref: str,
+    ) -> RuntimeOperationRecord | None:
+        async with self.database.transaction() as connection:
+            _owner(await _load(connection, run_id), principal)
+            cursor = await connection.execute(
+                "SELECT record FROM pii.operations WHERE run_id=%s AND operation_ref=%s",
+                (run_id, operation_ref),
+            )
+            row = await cursor.fetchone()
+            return RuntimeOperationRecord.model_validate(row["record"]) if row else None
+
+    async def begin_operation(
+        self,
+        principal: Principal,
+        operation: RuntimeOperationRecord,
+    ) -> RuntimeOperationRecord:
+        """Reserve one external attempt, or return a durable identical success.
+
+        An interrupted STARTED model operation is ambiguous and fails closed.
+        CANONICALIZE may be reclaimed because its repository has atomic idempotency.
+        """
+        operation = RuntimeOperationRecord.model_validate_json(operation.model_dump_json())
+        async with self.database.transaction() as connection:
+            record = await _load(connection, operation.agent_run_id, True)
+            _owner(record, principal)
+            compatible(record.snapshot.versions, self.deployed_versions)
+            if record.snapshot.status != RunStatus.RUNNING:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RUN_NOT_RUNNING")
+            cursor = await connection.execute(
+                "SELECT record FROM pii.operations WHERE run_id=%s AND operation_ref=%s FOR UPDATE",
+                (operation.agent_run_id, operation.operation_ref),
+            )
+            row = await cursor.fetchone()
+            previous = RuntimeOperationRecord.model_validate(row["record"]) if row else None
+            if previous:
+                if (
+                    previous.request_fingerprint != operation.request_fingerprint
+                    or previous.kind != operation.kind
+                ):
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "IDEMPOTENCY_CONFLICT")
+                if previous.status == OperationStatus.SUCCEEDED:
+                    return previous
+                if (
+                    previous.status == OperationStatus.STARTED
+                    and previous.kind != OperationKind.CANONICALIZE
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "AMBIGUOUS_OPERATION")
+                if previous.error is not None:
+                    from pib.runtime.policy import retryable
+
+                    if not retryable(previous.error):
+                        raise fail(previous.error.category, previous.error.code)
+            attempt = (previous.attempt_count if previous else 0) + 1
+            limits = record.limits
+            usage = record.snapshot.usage.model_dump()
+            if attempt > limits.max_attempts:
+                raise fail(ErrorCategory.MODEL_UNAVAILABLE, "RETRY_EXHAUSTED")
+            if operation.kind == OperationKind.MODEL:
+                if usage["model_calls"] >= limits.max_model_calls:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "MODEL_CALL_LIMIT")
+                usage["model_calls"] += 1
+            elif operation.kind == OperationKind.CONTEXT:
+                if usage["context_calls"] + usage["tool_calls"] >= limits.max_tool_calls:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CAPABILITY_CALL_LIMIT")
+                usage["context_calls"] += 1
+            elif operation.kind == OperationKind.TOOL:
+                if usage["context_calls"] + usage["tool_calls"] >= limits.max_tool_calls:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CAPABILITY_CALL_LIMIT")
+                usage["tool_calls"] += 1
+            if usage["input_tokens"] + usage["output_tokens"] >= limits.max_total_tokens:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "TOKEN_LIMIT")
+            if usage["cost_usd"] >= limits.max_cost_usd:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "COST_LIMIT")
+            tokens = int(_amount(operation, "token_reservation"))
+            cost = _amount(operation, "cost_reservation")
+            if tokens < 0 or cost < 0:
+                raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_RESERVATION")
+            if (
+                usage["input_tokens"] + usage["output_tokens"] + usage["reserved_tokens"] + tokens
+                > limits.max_total_tokens
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "TOKEN_LIMIT")
+            if usage["cost_usd"] + usage["reserved_cost_usd"] + cost > limits.max_cost_usd:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "COST_LIMIT")
+            if int(_amount(operation, "max_output_tokens")) > limits.max_output_tokens:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "OUTPUT_TOKEN_LIMIT")
+            usage["reserved_tokens"] += tokens
+            usage["reserved_cost_usd"] += cost
+            usage["attempts"] += 1
+            usage["retries"] += int(attempt > 1)
+            started = RuntimeOperationRecord.model_validate(
+                {
+                    **operation.model_dump(),
+                    "attempt_count": attempt,
+                    "status": OperationStatus.STARTED,
+                }
+            )
+            await connection.execute(
+                "INSERT INTO pii.operations VALUES (%s,%s,%s,%s) "
+                "ON CONFLICT (run_id,operation_ref) DO UPDATE SET record=EXCLUDED.record",
+                (
+                    operation.agent_run_id,
+                    operation.operation_ref,
+                    operation.request_fingerprint,
+                    Jsonb(started.model_dump(mode="json")),
+                ),
+            )
+            next_snapshot = RunSnapshot.model_validate(
+                {
+                    **record.snapshot.model_dump(),
+                    "revision": record.snapshot.revision + 1,
+                    "usage": usage,
+                }
+            )
+            await _save(
+                connection,
+                AgentRunRecord.model_validate(
+                    {
+                        **record.model_dump(),
+                        "snapshot": next_snapshot,
+                        "updated_at": datetime.now(UTC),
+                    }
+                ),
+                record.snapshot.revision,
+            )
+            return started
+
+    async def finish_operation(
+        self,
+        principal: Principal,
+        operation: RuntimeOperationRecord,
+        usage_delta: dict[str, int | float] | None = None,
+    ) -> None:
+        operation = RuntimeOperationRecord.model_validate(
+            {
+                **operation.model_dump(),
+                "usage": usage_delta or operation.usage,
+            }
+        )
+        if operation.status == OperationStatus.STARTED:
+            raise fail(ErrorCategory.INVALID_OPERATION, "OPERATION_NOT_FINISHED")
+        async with self.database.transaction() as connection:
+            record = await _load(connection, operation.agent_run_id, True)
+            _owner(record, principal)
+            cursor = await connection.execute(
+                "SELECT record FROM pii.operations WHERE run_id=%s AND operation_ref=%s FOR UPDATE",
+                (operation.agent_run_id, operation.operation_ref),
+            )
+            row = await cursor.fetchone()
+            if row is None:
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "OPERATION_NOT_STARTED")
+            previous = RuntimeOperationRecord.model_validate(row["record"])
+            if previous == operation:
+                return
+            if (
+                previous.status != OperationStatus.STARTED
+                or previous.attempt_count != operation.attempt_count
+                or previous.request_fingerprint != operation.request_fingerprint
+                or previous.kind != operation.kind
+                or previous.request_snapshot != operation.request_snapshot
+            ):
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "STALE_OPERATION")
+            usage = record.snapshot.usage.model_dump()
+            if operation.error_code not in {
+                "MODEL_TIMEOUT",
+                "provider_timeout",
+                "provider_connection",
+            }:
+                usage["reserved_tokens"] -= int(_amount(previous, "token_reservation"))
+                usage["reserved_cost_usd"] = max(
+                    0,
+                    usage["reserved_cost_usd"] - _amount(previous, "cost_reservation"),
+                )
+            for key, delta in (usage_delta or {}).items():
+                if key not in {"input_tokens", "output_tokens", "cost_usd", "latency_ms"}:
+                    raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_USAGE_DELTA")
+                if delta < 0:
+                    raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_USAGE_DELTA")
+                usage[key] += delta
+            await connection.execute(
+                "UPDATE pii.operations SET record=%s WHERE run_id=%s AND operation_ref=%s",
+                (
+                    Jsonb(operation.model_dump(mode="json")),
+                    operation.agent_run_id,
+                    operation.operation_ref,
+                ),
+            )
+            next_snapshot = RunSnapshot.model_validate(
+                {
+                    **record.snapshot.model_dump(),
+                    "revision": record.snapshot.revision + 1,
+                    "usage": usage,
+                }
+            )
+            await _save(
+                connection,
+                AgentRunRecord.model_validate(
+                    {
+                        **record.model_dump(),
+                        "snapshot": next_snapshot,
+                        "updated_at": datetime.now(UTC),
+                    }
+                ),
+                record.snapshot.revision,
+            )
