@@ -28,7 +28,9 @@ async def append_evidence(
     body = evidence.model_dump(mode="json")
     meta = metadata.model_dump(mode="json")
     await connection.execute(
-        "INSERT INTO pii.evidence VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+        "INSERT INTO pii.evidence "
+        "(owner_scope,evidence_ref,conversation_id,body,metadata) "
+        "VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
         (
             owner_scope(principal),
             evidence.evidence_ref,
