@@ -23,10 +23,12 @@ from pib.adapters.postgres.memory import PostgresMemory
 from pib.adapters.postgres.presentations import PostgresIntentPresentationRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.api.product_api import ProductAPI
+from pib.application.knowledge_product import KnowledgeProduct
 from pib.application.orchestration.projection import FormationProjection
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.presentation.service import IntentPresentationService
 from pib.application.services.tracking import TrackingService
+from pib.bootstrap.conversation_learning import ConversationLearningDispatcher
 from pib.bootstrap.durable_runtime import DurableApplication, production_application
 from pib.bootstrap.retention import RetentionHousekeeper
 from pib.core.errors import ErrorCategory, PortError
@@ -50,7 +52,11 @@ class Authentication(Protocol):
     async def authenticate(self, bearer_token: str) -> Principal: ...
 
 
-def product_api(application: DurableApplication, authentication: Authentication) -> ProductAPI:
+def product_api(
+    application: DurableApplication,
+    authentication: Authentication,
+    knowledge: KnowledgeProduct | None = None,
+) -> ProductAPI:
     canonical = PostgresCanonicalIntentRepository(application.database)
     configuration = application.repository.deployed_versions
     # Presentation invalidation follows presentation-relevant model identity only.
@@ -83,8 +89,10 @@ def product_api(application: DurableApplication, authentication: Authentication)
                 lambda conversation: PostgresMemory(application.database, conversation),
             ),
             presentation,
+            knowledge.capability if knowledge else None,
         ),
         authentication,
+        knowledge,
     )
 
 
@@ -96,6 +104,7 @@ class RuntimeAPI:
         ceilings: ResourceLimits | None = None,
         product: ProductAPI | None = None,
         retention: RetentionHousekeeper | None = None,
+        learning: ConversationLearningDispatcher | None = None,
     ) -> None:
         self.application = application
         self.authentication = authentication
@@ -103,6 +112,7 @@ class RuntimeAPI:
         self.worker_initialized = False
         self.product = product
         self.retention = retention
+        self.learning = learning
 
     async def reconcile_retention(self) -> None:
         while True:
@@ -133,6 +143,15 @@ class RuntimeAPI:
                     pass  # durable product tombstones retain incomplete cancellation
             await asyncio.sleep(1)
 
+    async def reconcile_learning(self) -> None:
+        while True:
+            if self.learning is not None:
+                try:
+                    await self.learning.sweep()
+                except Exception:
+                    self.learning.diagnostic("learning:reconciler", "UNAVAILABLE")
+            await asyncio.sleep(1)
+
     async def reconcile_presentations(self) -> None:
         # Paid presentation work must not delay Runtime/removal reconciliation.
         while True:
@@ -148,6 +167,7 @@ class RuntimeAPI:
             task: asyncio.Task[None] | None = None
             presentations: asyncio.Task[None] | None = None
             retention: asyncio.Task[None] | None = None
+            learning: asyncio.Task[None] | None = None
             while True:
                 message = await receive()
                 if message["type"] == "lifespan.startup":
@@ -156,8 +176,14 @@ class RuntimeAPI:
                     task = asyncio.create_task(self.reconcile())
                     presentations = asyncio.create_task(self.reconcile_presentations())
                     retention = asyncio.create_task(self.reconcile_retention())
+                    if self.learning is not None:
+                        learning = asyncio.create_task(self.reconcile_learning())
                     await send({"type": "lifespan.startup.complete"})
                 elif message["type"] == "lifespan.shutdown":
+                    if learning is not None:
+                        learning.cancel()
+                        with contextlib.suppress(asyncio.CancelledError):
+                            await learning
                     if retention is not None:
                         retention.cancel()
                         with contextlib.suppress(asyncio.CancelledError):

@@ -69,6 +69,7 @@ class ApplicationOrchestrator:
         return record.model_copy(
             update={
                 "start": request,
+                "learning_generation": None,
                 "admitted": False,
                 "projected_revision": 0,
                 "state": "working",

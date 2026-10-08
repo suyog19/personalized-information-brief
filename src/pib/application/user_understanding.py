@@ -37,8 +37,21 @@ class KnowledgeRepository(Protocol):
         basis: str = "EXPLICIT",
         expected_generation: int | None = None,
     ) -> Narrative: ...
-    async def delete(self, principal: Principal, narrative_id: str) -> bool: ...
-    async def clear_all(self, principal: Principal) -> None: ...
+    async def delete(
+        self,
+        principal: Principal,
+        narrative_id: str,
+        *,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
+    ) -> bool: ...
+    async def clear_all(
+        self,
+        principal: Principal,
+        *,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
+    ) -> None: ...
     async def commit_batch(
         self,
         principal: Principal,
@@ -63,6 +76,8 @@ class KnowledgeRepository(Protocol):
         *,
         learning: bool,
         personalization: bool,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
     ) -> KnowledgeControls: ...
 
 
@@ -220,8 +235,28 @@ class UserUnderstandingService:
         current = await self.repository.generation(principal)
         return controls.personalization_enabled and generation == current
 
-    async def delete(self, principal: Principal, narrative_id: str) -> bool:
-        return await self.repository.delete(principal, narrative_id)
+    async def delete(
+        self,
+        principal: Principal,
+        narrative_id: str,
+        *,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
+    ) -> bool:
+        return await self.repository.delete(
+            principal,
+            narrative_id,
+            expected_generation=expected_generation,
+            idempotency_key=idempotency_key,
+        )
 
-    async def clear_all(self, principal: Principal) -> None:
-        await self.repository.clear_all(principal)
+    async def clear_all(
+        self,
+        principal: Principal,
+        *,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
+    ) -> None:
+        await self.repository.clear_all(
+            principal, expected_generation=expected_generation, idempotency_key=idempotency_key
+        )

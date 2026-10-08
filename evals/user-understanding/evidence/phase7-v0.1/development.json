@@ -1,0 +1,279 @@
+{
+  "principal": {
+    "user_id": "synthetic-phase7:development:906b66a7616e42baaa6c9f69a598160b",
+    "tenant_id": null
+  },
+  "synthetic": true,
+  "checks": {
+    "current_explicit_meaning_preserved": true,
+    "duplicate_dispatch_free": true,
+    "independent_opt_out_delete_clear": true,
+    "owner_isolation": true
+  },
+  "task": "trk_3838859ceb4642208d2a8758c64ff4a1",
+  "correction_id": "knowledge-correction:d1e20272a2ec68ca29ca572ec89e20cc0bdd137a7c0e57de04a84e738a77a1ca",
+  "run:3838859ceb4642208d2a8758c64ff4a1": {
+    "agent_run_id": "run:3838859ceb4642208d2a8758c64ff4a1",
+    "status": "COMPLETED",
+    "revision": 8,
+    "versions": {
+      "agent_definition": "semantic-v0.13",
+      "agent_contract": "v0.1",
+      "prompt": "v0.12",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "runtime": "pii-runtime-v0.1",
+      "runtime_configuration": "v0.1",
+      "capability_versions": {
+        "model": "durable-v0.1",
+        "context": "v0.1",
+        "canonicalize": "v0.1",
+        "authorization": "pii-authorization-v0.1"
+      }
+    },
+    "usage": {
+      "steps": 1,
+      "model_calls": 2,
+      "tool_calls": 0,
+      "clarifications": 0,
+      "attempts": 3,
+      "retries": 0,
+      "context_calls": 0,
+      "input_tokens": 9772,
+      "output_tokens": 265,
+      "cost_usd": 0.0043327999999999995,
+      "latency_ms": 6010,
+      "reserved_tokens": 0,
+      "reserved_cost_usd": 0.0
+    },
+    "pending_input": null,
+    "result_ref": "intent:fbc3666b0987f4b635cd939d94cf0a4f804946ae7db42e18a08ad75435f93c2d@1",
+    "error": null
+  },
+  "learned": {
+    "status": "AVAILABLE",
+    "generation": 3,
+    "controls": {
+      "learning_enabled": true,
+      "personalization_enabled": true,
+      "revision": 1
+    },
+    "narratives": [
+      {
+        "id": "knowledge:b82f6eadce985df7b568071f877b66f3",
+        "version": 1,
+        "prose": "The person enjoys amateur astronomy as a hobby and prefers explanations that are concise.",
+        "basis": "EXPLICIT",
+        "applicability": "General personal context about interests and preferences."
+      }
+    ]
+  },
+  "recovery_note": "Initial correction request preparation failed before provider dispatch; five completed calls preserved.",
+  "conversation-learning:431714cb6c575e834a09f5df81eca2899346dc3b890ed76656ae2a69a36447c4": {
+    "agent_run_id": "conversation-learning:431714cb6c575e834a09f5df81eca2899346dc3b890ed76656ae2a69a36447c4",
+    "status": "COMPLETED",
+    "revision": 4,
+    "versions": {
+      "agent_definition": "knowledge-learning-v0.1",
+      "agent_contract": "uup-v0.1",
+      "prompt": "knowledge-learning-v0.7+knowledge-reflection-v0.6+knowledge-correction-v0.1",
+      "schema_version": "knowledge-learning-response-v0.2",
+      "semantic_policy": "uup-pilot-v0.1",
+      "model_provider": "openai",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "runtime": "pii-runtime-v0.1",
+      "runtime_configuration": "phase5-immediate-reflective",
+      "capability_versions": {
+        "knowledge": "uup-v0.1",
+        "authorization": "pii-authorization-v0.1"
+      }
+    },
+    "usage": {
+      "steps": 1,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "clarifications": 0,
+      "attempts": 1,
+      "retries": 0,
+      "context_calls": 0,
+      "input_tokens": 1769,
+      "output_tokens": 216,
+      "cost_usd": 0.0010532,
+      "latency_ms": 2543,
+      "reserved_tokens": 0,
+      "reserved_cost_usd": 0.0
+    },
+    "pending_input": null,
+    "result_ref": null,
+    "error": null
+  },
+  "knowledge-correction:d1e20272a2ec68ca29ca572ec89e20cc0bdd137a7c0e57de04a84e738a77a1ca": {
+    "agent_run_id": "knowledge-correction:d1e20272a2ec68ca29ca572ec89e20cc0bdd137a7c0e57de04a84e738a77a1ca",
+    "status": "COMPLETED",
+    "revision": 4,
+    "versions": {
+      "agent_definition": "knowledge-learning-v0.1",
+      "agent_contract": "uup-v0.1",
+      "prompt": "knowledge-learning-v0.7+knowledge-reflection-v0.6+knowledge-correction-v0.1",
+      "schema_version": "knowledge-learning-response-v0.2",
+      "semantic_policy": "uup-pilot-v0.1",
+      "model_provider": "openai",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "runtime": "pii-runtime-v0.1",
+      "runtime_configuration": "phase5-immediate-reflective",
+      "capability_versions": {
+        "knowledge": "uup-v0.1",
+        "authorization": "pii-authorization-v0.1"
+      }
+    },
+    "usage": {
+      "steps": 1,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "clarifications": 0,
+      "attempts": 1,
+      "retries": 0,
+      "context_calls": 0,
+      "input_tokens": 1035,
+      "output_tokens": 165,
+      "cost_usd": 0.000678,
+      "latency_ms": 4258,
+      "reserved_tokens": 0,
+      "reserved_cost_usd": 0.0
+    },
+    "pending_input": null,
+    "result_ref": "knowledge-management:COMMITTED",
+    "error": null
+  },
+  "corrected": {
+    "status": "AVAILABLE",
+    "generation": 4,
+    "controls": {
+      "learning_enabled": true,
+      "personalization_enabled": true,
+      "revision": 1
+    },
+    "narratives": [
+      {
+        "id": "knowledge:b82f6eadce985df7b568071f877b66f3",
+        "version": 2,
+        "prose": "The person enjoys amateur astronomy as a hobby and prefers detailed explanations.",
+        "basis": "EXPLICIT",
+        "applicability": "General personal context about interests and preferences."
+      }
+    ]
+  },
+  "run:9ae5a0f869e1456095b69e0498dacf2f": {
+    "agent_run_id": "run:9ae5a0f869e1456095b69e0498dacf2f",
+    "status": "COMPLETED",
+    "revision": 8,
+    "versions": {
+      "agent_definition": "semantic-v0.13",
+      "agent_contract": "v0.1",
+      "prompt": "v0.12",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy": "v0.1",
+      "model_provider": "openai",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "runtime": "pii-runtime-v0.1",
+      "runtime_configuration": "v0.1",
+      "capability_versions": {
+        "model": "durable-v0.1",
+        "context": "v0.1",
+        "canonicalize": "v0.1",
+        "authorization": "pii-authorization-v0.1"
+      }
+    },
+    "usage": {
+      "steps": 1,
+      "model_calls": 2,
+      "tool_calls": 0,
+      "clarifications": 0,
+      "attempts": 3,
+      "retries": 0,
+      "context_calls": 0,
+      "input_tokens": 9945,
+      "output_tokens": 274,
+      "cost_usd": 0.0044164,
+      "latency_ms": 4631,
+      "reserved_tokens": 0,
+      "reserved_cost_usd": 0.0
+    },
+    "pending_input": null,
+    "result_ref": "intent:9506a752c243561590d02a100de62c8ae18081f1706513c3b9c68a055cefe4d6@1",
+    "error": null
+  },
+  "canonical_after_personalization": {
+    "conversation_id": "conversation:9ae5a0f869e1456095b69e0498dacf2f",
+    "intent_semantics_version": "v0.1",
+    "semantic_payload": {
+      "goal": {
+        "text": "Obtain a concise explanation of how rainbows form",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "expression:9ae5a0f869e1456095b69e0498dacf2f"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "rainbows",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "expression:9ae5a0f869e1456095b69e0498dacf2f"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "concise explanation",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "expression:9ae5a0f869e1456095b69e0498dacf2f"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "one-time explanation",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "expression:9ae5a0f869e1456095b69e0498dacf2f"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "provenance_refs": [
+      "expression:9ae5a0f869e1456095b69e0498dacf2f"
+    ],
+    "formation_attribution": {
+      "agent_definition_version": "semantic-v0.13",
+      "agent_contract_version": "v0.1",
+      "prompt_version": "v0.12",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy_version": "v0.1",
+      "proposal_revision": 1,
+      "fidelity_reviewed_revision": 1
+    },
+    "committed_by": {
+      "user_id": "synthetic-phase7:development:906b66a7616e42baaa6c9f69a598160b",
+      "tenant_id": null
+    },
+    "operation_ref": "run:9ae5a0f869e1456095b69e0498dacf2f:canonicalize",
+    "authorization_policy_version": "phase7-synthetic-only",
+    "canonical_schema_version": "v0.1",
+    "canonical_ref": "intent:9506a752c243561590d02a100de62c8ae18081f1706513c3b9c68a055cefe4d6",
+    "version": 1
+  }
+}

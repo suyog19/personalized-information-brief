@@ -96,12 +96,16 @@ class AuthorizedKnowledgeCapability:
         *,
         learning: bool,
         personalization: bool,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
     ) -> KnowledgeControls:
         await self._authorize(principal, "pii.knowledge.manage", "knowledge:owner")
         return await self.service.repository.set_controls(
             principal,
             learning=learning,
             personalization=personalization,
+            expected_generation=expected_generation,
+            idempotency_key=idempotency_key,
         )
 
     async def correct(
@@ -144,7 +148,10 @@ class AuthorizedKnowledgeCapability:
                 "CORRECTION",
                 expected_generation,
                 (statement,),
-                await self.service.repository.list_active(principal),
+                tuple(
+                    replace(n, evidence_refs=())
+                    for n in await self.service.repository.list_active(principal)
+                ),
             ),
         )
         if not all(p.fidelity_accepted and p.review_outcome == "PASS" for p in proposals):
@@ -182,14 +189,34 @@ class AuthorizedKnowledgeCapability:
             explicit_authority=True,
         )
 
-    async def delete(self, principal: Principal, narrative_id: str) -> DeletionResult:
+    async def delete(
+        self,
+        principal: Principal,
+        narrative_id: str,
+        *,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
+    ) -> DeletionResult:
         await self._authorize(principal, "pii.knowledge.manage", "knowledge:owner")
-        await self.service.delete(principal, narrative_id)
+        await self.service.delete(
+            principal,
+            narrative_id,
+            expected_generation=expected_generation,
+            idempotency_key=idempotency_key,
+        )
         return DeletionResult(True, "EVIDENCE_AND_RUNTIME_PURGE_PENDING")
 
-    async def clear_all(self, principal: Principal) -> DeletionResult:
+    async def clear_all(
+        self,
+        principal: Principal,
+        *,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
+    ) -> DeletionResult:
         await self._authorize(principal, "pii.knowledge.manage", "knowledge:owner")
-        await self.service.clear_all(principal)
+        await self.service.clear_all(
+            principal, expected_generation=expected_generation, idempotency_key=idempotency_key
+        )
         return DeletionResult(True, "EVIDENCE_AND_RUNTIME_PURGE_PENDING")
 
     async def retrieve(

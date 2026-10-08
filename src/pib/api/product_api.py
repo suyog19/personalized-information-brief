@@ -2,10 +2,18 @@ import asyncio
 import json
 import re
 from collections.abc import Awaitable, Callable
+from dataclasses import asdict
 from typing import Any, Protocol, TypeVar
 
 from pydantic import ValidationError
 
+from pib.application.knowledge_product import (
+    ControlMutation,
+    CorrectionMutation,
+    DeleteMutation,
+    KnowledgeProduct,
+    OwnerMutation,
+)
 from pib.application.models import (
     AnswerTracking,
     CreateTracking,
@@ -17,6 +25,7 @@ from pib.application.services.tracking import TrackingService
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
+from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied
 
 Message = dict[str, Any]
 Receive = Callable[[], Awaitable[Message]]
@@ -45,7 +54,13 @@ ERRORS = {
 
 
 class ProductAPI:
-    def __init__(self, service: TrackingService, authentication: Authentication) -> None:
+    def __init__(
+        self,
+        service: TrackingService,
+        authentication: Authentication,
+        knowledge: KnowledgeProduct | None = None,
+    ) -> None:
+        self.knowledge = knowledge
         self.service = service
         self.authentication = authentication
 
@@ -91,6 +106,10 @@ class ProductAPI:
                 content_type = headers.get(b"content-type", b"").split(b";", 1)[0]
                 if content_type != b"application/json":
                     raise ProductError("INVALID_REQUEST")
+            if path.startswith("/api/v1/knowledge"):
+                result, status = await self.knowledge_route(principal, method, path, receive)
+                await self.reply(send, status, result)
+                return
             if method == "POST" and path == "/api/v1/tracking":
                 view = await self.service.create(
                     principal, parse(CreateTracking, await self.body(receive))
@@ -124,6 +143,12 @@ class ProductAPI:
             else:
                 raise ProductError("NOT_FOUND")
             result = view.model_dump(mode="json", exclude_none=True) if view else {}
+        except KnowledgeConflict:
+            status, message = ERRORS["CONFLICT"]
+            result = {"error": {"code": "CONFLICT", "message": message}}
+        except KnowledgeDenied:
+            status, message = ERRORS["UNAVAILABLE"]
+            result = {"error": {"code": "UNAVAILABLE", "message": message}}
         except ProductError as error:
             code = error.code if error.code in ERRORS else "UNAVAILABLE"
             status, message = ERRORS[code]
@@ -156,3 +181,66 @@ class ProductAPI:
                 "body": b"" if status == 204 else json.dumps(result).encode("utf-8"),
             }
         )
+
+    async def reply(self, send: Send, status: int, result: dict[str, Any]) -> None:
+        await send(
+            {
+                "type": "http.response.start",
+                "status": status,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"cache-control", b"private, no-store"),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": json.dumps(result).encode("utf-8")})
+
+    async def knowledge_route(
+        self, principal: Principal, method: str, path: str, receive: Receive
+    ) -> tuple[dict[str, Any], int]:
+        if self.knowledge is None:
+            if method == "GET" and path == "/api/v1/knowledge":
+                return {"status": "UNAVAILABLE"}, 200
+            raise ProductError("UNAVAILABLE")
+        product = self.knowledge
+        if method == "GET" and path == "/api/v1/knowledge":
+            return await product.view(principal), 200
+        correction = re.fullmatch(
+            r"/api/v1/knowledge/corrections/(knowledge-correction:[a-f0-9]{64})", path
+        )
+        if method == "GET" and correction:
+            return await product.correction_status(principal, correction[1]), 200
+        if method != "POST":
+            raise ProductError("NOT_FOUND")
+        value = await self.body(receive)
+        if path == "/api/v1/knowledge/controls":
+            controls = parse(ControlMutation, value)
+            await product.capability.set_controls(
+                principal,
+                learning=controls.learning_enabled,
+                personalization=controls.personalization_enabled,
+                expected_generation=controls.expected_generation,
+                idempotency_key=controls.idempotency_key,
+            )
+        elif path == "/api/v1/knowledge/corrections":
+            return await product.correct(principal, parse(CorrectionMutation, value)), 202
+        elif path == "/api/v1/knowledge/delete":
+            delete = parse(DeleteMutation, value)
+            result = await product.capability.delete(
+                principal,
+                delete.narrative_id,
+                expected_generation=delete.expected_generation,
+                idempotency_key=delete.idempotency_key,
+            )
+            return {"deletion": asdict(result), "knowledge": await product.view(principal)}, 200
+        elif path == "/api/v1/knowledge/clear":
+            clear = parse(OwnerMutation, value)
+            result = await product.capability.clear_all(
+                principal,
+                expected_generation=clear.expected_generation,
+                idempotency_key=clear.idempotency_key,
+            )
+            return {"deletion": asdict(result), "knowledge": await product.view(principal)}, 200
+        else:
+            raise ProductError("NOT_FOUND")
+        return await product.view(principal), 200

@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Literal, Self
 from uuid import uuid4
 
-from pydantic import Field, model_validator
+from pydantic import Field, StrictBool, model_validator
 
 from pib.application.presentation.models import PresentationDetail
 from pib.core.types import Contract
@@ -16,6 +16,7 @@ class ProductError(Exception):
 
 
 class CreateTracking(Contract):
+    learn_from_conversation: StrictBool = False
     message: str = Field(min_length=1, max_length=8000)
 
     @model_validator(mode="after")
@@ -91,6 +92,7 @@ class TrackingRecord(Contract):
     edit_token: str = Field(default_factory=lambda: uuid4().hex)
     removed_at: datetime | None = None
     removal_completed: bool = False
+    learning_generation: int | None = Field(default=None, ge=0)
 
 
 class TrackingSummary(Contract):

@@ -38,7 +38,7 @@ async def infrastructure_health(database: Database) -> dict[str, bool]:
         cursor = await connection.execute(
             "SELECT version FROM pii.schema_migrations ORDER BY version"
         )
-        migrated = [row["version"] for row in await cursor.fetchall()] == [1, 2, 3, 4, 5, 6]
+        migrated = [row["version"] for row in await cursor.fetchall()] == list(range(1, 15))
     async with httpx.AsyncClient(timeout=3) as client:
         response = await client.get(
             os.environ.get("PIB_DAPR_HTTP_URL", "http://127.0.0.1:3500") + "/v1.0/healthz/outbound"

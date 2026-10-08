@@ -70,6 +70,30 @@ class InMemoryUserKnowledgeRepository:
     def _scope(principal: Principal) -> tuple[str | None, str]:
         return (principal.tenant_id, principal.user_id)
 
+    def _owner_mutation(
+        self,
+        scope: tuple[str | None, str],
+        expected: int | None,
+        key: str | None,
+        payload: list[object],
+    ) -> bool:
+        from pib.runtime.policy import fingerprint
+
+        if expected is None and key is None:
+            return False
+        if expected is None or not key:
+            raise ValueError("Generation and idempotency key required together")
+        identity = (*scope, "owner:" + fingerprint(key))
+        digest = fingerprint([payload, expected])
+        if previous := self._management.get(identity):
+            if previous[0] != digest:
+                raise KnowledgeConflict("Owner operation idempotency conflict")
+            return True
+        if self._revisions.get(scope, 0) != expected:
+            raise KnowledgeConflict("Stale knowledge generation")
+        self._management[identity] = (digest, expected + 1)
+        return False
+
     async def controls(self, principal: Principal) -> KnowledgeControls:
         with self._lock:
             return self._controls.get(self._scope(principal), KnowledgeControls())
@@ -80,9 +104,15 @@ class InMemoryUserKnowledgeRepository:
         *,
         learning: bool,
         personalization: bool,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
     ) -> KnowledgeControls:
         with self._lock:
             scope = self._scope(principal)
+            if self._owner_mutation(
+                scope, expected_generation, idempotency_key, ["controls", learning, personalization]
+            ):
+                return self._controls.get(scope, KnowledgeControls())
             before = self._controls.get(scope, KnowledgeControls())
             after = KnowledgeControls(learning, personalization, before.revision + 1)
             self._controls[scope] = after
@@ -156,9 +186,20 @@ class InMemoryUserKnowledgeRepository:
             self._receipts[receipt_key] = (fingerprint, (record.id, record.version))
             return record
 
-    async def delete(self, principal: Principal, narrative_id: str) -> bool:
+    async def delete(
+        self,
+        principal: Principal,
+        narrative_id: str,
+        *,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
+    ) -> bool:
         with self._lock:
             scope = self._scope(principal)
+            if self._owner_mutation(
+                scope, expected_generation, idempotency_key, ["delete", narrative_id]
+            ):
+                return False
             existing = self._narratives.get(scope, {})
             found = narrative_id in existing
             self._narratives[scope] = {k: v for k, v in existing.items() if k != narrative_id}
@@ -181,9 +222,17 @@ class InMemoryUserKnowledgeRepository:
             self._revisions[scope] = self._revisions.get(scope, 0) + 1
             return found
 
-    async def clear_all(self, principal: Principal) -> None:
+    async def clear_all(
+        self,
+        principal: Principal,
+        *,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
+    ) -> None:
         with self._lock:
             scope = self._scope(principal)
+            if self._owner_mutation(scope, expected_generation, idempotency_key, ["clear"]):
+                return
             self._deleted.setdefault(scope, set()).update(self._narratives.get(scope, {}))
             self._source_cutoffs[scope] = datetime.now(UTC)
             for key in self._evidence:

@@ -181,6 +181,10 @@ def application(
     dsn: str, *, authorization: Any = None, telemetry: Any = None, versions: Any = None
 ):
     database = Database(dsn)
+    if os.environ.get("PIB_TEST_PRODUCT_PILOT") == "1":
+        from tests.phase7_support import pilot
+
+        return pilot(database, telemetry or PostgresTelemetry(dsn)).application
     if os.environ.get("PIB_TEST_USE_LEARNING") == "1":
         from types import SimpleNamespace
 

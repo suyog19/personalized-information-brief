@@ -1,3 +1,4 @@
+import { Knowledge } from './Knowledge'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError, request } from './api'
@@ -45,6 +46,8 @@ export function App() {
   // Local-only: credentials live only in memory, never browser storage or URLs.
   // Refresh asks for sign-in again and then restores the opaque resource URL.
   const [session, setSession] = useState<Session | null>(null)
+  const [knowledgeOpen, setKnowledgeOpen] = useState(location.pathname === '/knowledge')
+  const [learn, setLearn] = useState(false)
   const [login, setLogin] = useState(false)
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
@@ -65,12 +68,13 @@ export function App() {
   const heading = useRef<HTMLDivElement>(null)
 
   function navigate(id?: string) {
+    setKnowledgeOpen(false); setLearn(false)
     setEditing(false); setRemoving(false); setMissing(false)
     history.pushState(null, '', id ? `/following/${id}` : '/')
     setResource(id)
   }
   useEffect(() => {
-    const back = () => { generation.current++; setBusy(false); setTracking(null); setError(''); setEditing(false); setRemoving(false); setMissing(false); setResource(pathId()) }
+    const back = () => { generation.current++; setBusy(false); setTracking(null); setError(''); setEditing(false); setRemoving(false); setMissing(false); setResource(pathId()); setKnowledgeOpen(location.pathname === '/knowledge') }
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
   }, [])
@@ -90,16 +94,16 @@ export function App() {
     } else setError(friendlyError)
   }
   useEffect(() => {
-    if (!session || resource) return
+    if (!session || resource || knowledgeOpen) return
     const controller = new AbortController()
     setItems(null)
     void request<{ items: Tracking[] }>('/api/v1/tracking', session.accessToken, undefined, controller.signal)
       .then(value => { if (!controller.signal.aborted) setItems(value.items) })
       .catch(cause => { if (!controller.signal.aborted) handleError(cause) })
     return () => controller.abort()
-  }, [session, resource, reload])
+  }, [session, resource, reload, knowledgeOpen])
   useEffect(() => {
-    if (!session || !resource || tracking?.state === 'needs_input' || tracking?.state === 'saved' || tracking?.state === 'error') return
+    if (!session || knowledgeOpen || !resource || tracking?.state === 'needs_input' || tracking?.state === 'saved' || tracking?.state === 'error') return
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout>
     let stopped = false
@@ -113,7 +117,7 @@ export function App() {
     }
     void poll()
     return () => { stopped = true; controller.abort(); clearTimeout(timer) }
-  }, [session, resource, tracking?.state, reload])
+  }, [session, resource, tracking?.state, reload, knowledgeOpen])
 
   async function signIn(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('')
@@ -142,7 +146,7 @@ export function App() {
     event.preventDefault(); setBusy(true); setError('')
     const current = ++generation.current
     try {
-      const view = await request<Tracking>('/api/v1/tracking', session!.accessToken, { message })
+      const view = await request<Tracking>('/api/v1/tracking', session!.accessToken, { message, learn_from_conversation: learn })
       if (current !== generation.current) return
       setTracking(view); navigate(view.id)
     } catch (cause) { if (current === generation.current) handleError(cause) }
@@ -192,7 +196,10 @@ export function App() {
 
   return <div className="shell">
     <header><a href="/" onClick={event => { event.preventDefault(); another() }} className="brand">Things I follow<span aria-hidden="true"> ·</span></a>
-      {session && <button className="quiet" disabled={busy} onClick={() => void signOut()}>Sign out</button>}</header>
+      {session && <nav aria-label="Account"><button className="quiet" disabled={busy} onClick={() => {
+        generation.current++; setTracking(null); setResource(undefined); setError(''); setKnowledgeOpen(true)
+        history.pushState(null, '', '/knowledge')
+      }}>What I know about you</button><button className="quiet" disabled={busy} onClick={() => void signOut()}>Sign out</button></nav>}</header>
     <main ref={heading} aria-busy={busy}>
       {error && <div className="error" role="alert"><p>{error}</p>
         {session && <button className="quiet" onClick={refresh} disabled={busy}>Refresh</button>}</div>}
@@ -217,7 +224,9 @@ export function App() {
         {requested && <button className="quiet" disabled={busy} onClick={() => { verifiedSession.current = null; setRequested(false); setOtp(''); setError('') }}>Use another email or request a new code</button>}
         <button className="quiet" disabled={busy} onClick={() => { setLogin(false); setError('') }}>Back</button>
       </section>}
-      {session && !resource && <section>
+      {session && knowledgeOpen && <Knowledge key={session.accessToken} token={session.accessToken}
+        onExpired={() => handleError(new ApiError(401))} />}
+      {session && !knowledgeOpen && !resource && <section>
         <p className="eyebrow">Make room for what matters</p>
         <h1 tabIndex={-1}>What would you like to follow?</h1>
         <form onSubmit={event => void create(event)}>
@@ -225,6 +234,9 @@ export function App() {
           <textarea id="message" rows={6} maxLength={8000} value={message} disabled={busy}
             placeholder="For example, important developments in deep learning…"
             onChange={event => setMessage(event.target.value)} required />
+          <label className="choice"><input type="checkbox" checked={learn} disabled={busy}
+            onChange={event => setLearn(event.target.checked)} />Learn useful personal context from this conversation</label>
+          <p className="note">Optional. Learning must also be enabled in ?What I know about you?. Task instructions alone are not saved as personal knowledge.</p>
           <button disabled={busy || !message.trim()}>{busy ? 'Working on it…' : 'Continue'}</button>
         </form>
         <p className="note">We’ll capture what you want to know. Updates aren’t available yet.</p>
@@ -238,14 +250,14 @@ export function App() {
               {item.frequency_label && <small>{item.frequency_label}</small>}</span><span aria-hidden="true">›</span></a>)}</div>}
         </section>
       </section>}
-      {session && resource && <button className="quiet" disabled={busy} onClick={another}>‹ Back</button>}
-      {session && resource && missing && <section><h1 tabIndex={-1}>Item unavailable</h1><p>Return to the things you follow to choose another item.</p></section>}
-      {session && resource && !missing && !removing && (!tracking || tracking.state === 'working') && <section role="status">
+      {session && !knowledgeOpen && resource && <button className="quiet" disabled={busy} onClick={another}>‹ Back</button>}
+      {session && !knowledgeOpen && resource && missing && <section><h1 tabIndex={-1}>Item unavailable</h1><p>Return to the things you follow to choose another item.</p></section>}
+      {session && !knowledgeOpen && resource && !missing && !removing && (!tracking || tracking.state === 'working') && <section role="status">
         <div className="pulse" aria-hidden="true" /><h1 tabIndex={-1}>Working on it…</h1><p>You can leave this page open. It will update when ready.</p>
       </section>}
-      {session && !missing && !removing && tracking?.state === 'needs_input' && tracking.question && <Clarification key={tracking.question.id}
+      {session && !knowledgeOpen && !missing && !removing && tracking?.state === 'needs_input' && tracking.question && <Clarification key={tracking.question.id}
         question={tracking.question} busy={busy} onAnswer={value => void answer(value)} />}
-      {session && !missing && tracking?.state === 'saved' && !editing && !removing && <section>
+      {session && !knowledgeOpen && !missing && tracking?.state === 'saved' && !editing && !removing && <section>
         <p className="eyebrow">Captured for you</p><h1 tabIndex={-1}>Saved.</h1><p>I’ve captured what you’d like to follow.</p>
         <div className="saved"><h2>{tracking.title}</h2><p>{tracking.description}</p></div>
         {!!tracking.details?.length && <dl className="saved-details">{tracking.details.map(detail =>
@@ -258,7 +270,7 @@ export function App() {
         <div className="saved-actions"><button disabled={busy} onClick={() => { setEditing(true); setChange(''); setError('') }}>Edit</button>
         <button className="quiet" onClick={another}>Follow something else</button></div>
       </section>}
-      {session && !missing && editing && <section>
+      {session && !knowledgeOpen && !missing && editing && <section>
         <h1 tabIndex={-1}>What would you like to change?</h1>
         <p className="current-description">{tracking?.description}</p>
         <form onSubmit={event => void saveChange(event)}>
@@ -267,15 +279,15 @@ export function App() {
           <button disabled={busy || !change.trim()}>{busy ? 'Working on it…' : 'Save changes'}</button>
         </form><button className="quiet" disabled={busy} onClick={() => setEditing(false)}>Cancel</button>
       </section>}
-      {session && !missing && removing && <section>
+      {session && !knowledgeOpen && !missing && removing && <section>
         <h1 tabIndex={-1}>Remove this?</h1>{tracking?.title && <h2>{tracking.title}</h2>}<p>It will no longer appear in your list.</p>
         <div className="confirmation"><button className="quiet" disabled={busy} onClick={() => setRemoving(false)}>Keep it</button>
           <button disabled={busy} onClick={() => void remove()}>{busy ? 'Removing…' : 'Remove'}</button></div>
       </section>}
-      {session && !missing && !removing && tracking?.state === 'error' && <section>
+      {session && !knowledgeOpen && !missing && !removing && tracking?.state === 'error' && <section>
         <h1 tabIndex={-1}>We couldn’t save this.</h1><p>{friendlyError}</p><button onClick={another}>Try again</button>
       </section>}
-      {session && resource && !missing && tracking && !editing && !removing && <div className="remove-action">
+      {session && !knowledgeOpen && resource && !missing && tracking && !editing && !removing && <div className="remove-action">
         <button className="quiet" disabled={busy} onClick={() => setRemoving(true)}>Remove</button>
       </div>}
     </main><footer>A little clarity about what you want to know.</footer>

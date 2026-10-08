@@ -10,12 +10,18 @@ from dataclasses import replace
 from datetime import UTC, datetime
 
 from pib.adapters.postgres.database import Database
+from pib.adapters.postgres.evidence import PostgresConversationRepository
 from pib.adapters.postgres.learning_evidence import PostgresLearningEvidence
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.agents.knowledge_learning.agent import KnowledgeLearningAgent, prepare_request
 from pib.agents.knowledge_learning.models import LearningResponse
-from pib.application.knowledge_capability import RestoreFence
+from pib.application.knowledge_capability import (
+    AuthorizedKnowledgeCapability,
+    RestoreFence,
+    TrackingTaskScope,
+)
 from pib.application.user_knowledge_learning import (
     LearningCoordinator,
     LearningSignal,
@@ -27,7 +33,7 @@ from pib.core.errors import ErrorCategory
 from pib.identity.models import AuthorizationRequest
 from pib.identity.ports import AuthorizationPort
 from pib.memory.learning import EvidenceContext
-from pib.memory.user_knowledge import KnowledgeDenied
+from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
 from pib.observability.models import TelemetryEvent
@@ -71,6 +77,8 @@ class KnowledgeLearningExecution:
         self.output_token_price_usd = output_token_price_usd
 
     async def prepare_start(self, request: StartRequest) -> Intake:
+        if request.input.get("mode") == "CORRECTION":
+            return await self._prepare_correction(request)
         if not await self.restore_fence.verify():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESTORE_RECONCILIATION_REQUIRED")
         authorization = await self.authorization.authorize(
@@ -150,6 +158,101 @@ class KnowledgeLearningExecution:
             working_state=working_state,
         )
 
+    async def _prepare_correction(self, request: StartRequest) -> Intake:
+        if not await self.restore_fence.verify():
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESTORE_RECONCILIATION_REQUIRED")
+        allowed = await self.authorization.authorize(
+            AuthorizationRequest(
+                principal=request.principal,
+                action="pii.knowledge.manage",
+                resource_ref="knowledge:owner",
+            )
+        )
+        value = request.input
+        statement, event, generation = (
+            value.get("statement"),
+            value.get("event_ref"),
+            value.get("expected_generation"),
+        )
+        if not allowed.allowed:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "KNOWLEDGE_MANAGEMENT_DENIED")
+        if (
+            request.agent_definition != "knowledge-learning-v0.1"
+            or set(value) != {"mode", "statement", "event_ref", "expected_generation"}
+            or not isinstance(statement, str)
+            or not statement.strip()
+            or len(statement) > 16000
+            or not isinstance(event, str)
+            or not event.strip()
+            or type(generation) is not int
+            or generation < 0
+        ):
+            raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_CORRECTION")
+        # Only the independent policy-approved statement enters owned evidence.
+        from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+
+        if contains_obvious_secret_or_payment_data(
+            statement
+        ) or not await self.privacy.permit_narrative(request.principal, statement):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CORRECTION_PRIVACY_DENIED")
+        conversation = "management:" + fingerprint([request.principal.model_dump(), event])
+        return Intake(
+            conversation_id=conversation,
+            evidence=ConversationEvidence(
+                evidence_ref=conversation,
+                conversation_id=conversation,
+                original_expression=statement,
+                role="user",
+            ),
+            working_state={
+                "event_ref": event,
+                "mode": "CORRECTION",
+                "expected_generation": generation,
+            },
+        )
+
+    async def _correct(self, record: AgentRunRecord) -> StepResult:
+        source = await PostgresConversationRepository(self.database).get(
+            record.principal, record.conversation_id
+        )
+        if source is None:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CORRECTION_SOURCE_UNAVAILABLE")
+        repo = PostgresUserKnowledgeRepository(self.database, record.snapshot.agent_run_id)
+        generation = int(str(record.working_state["expected_generation"]))
+        event = str(record.working_state["event_ref"])
+        signal = LearningSignal(
+            "management:" + fingerprint(event),
+            (),
+            "CORRECTION",
+            generation + 1,
+            (source.original_expression,),
+            tuple(replace(n, evidence_refs=()) for n in await repo.list_active(record.principal)),
+        )
+        capability = AuthorizedKnowledgeCapability(
+            UserUnderstandingService(repo, self.privacy),
+            self.authorization,
+            self.restore_fence,
+            TrackingTaskScope(PostgresTrackingRepository(self.database)),
+            self._learner(record, signal),
+        )
+        try:
+            await capability.correct(
+                record.principal,
+                statement=source.original_expression,
+                expected_generation=generation,
+                idempotency_key=event,
+            )
+            outcome = await repo.batch_status(record.principal, signal.event_ref) or "NO_CHANGE"
+        except KnowledgeConflict:
+            outcome = "STALE"
+        except KnowledgeDenied:
+            outcome = "DENIED"
+        return StepResult(
+            working_state={"event_ref": event, "outcome": outcome},
+            result_ref="knowledge-management:" + outcome,
+            semantic_terminal=True,
+        )
+
     async def prepare_resume(self, record: AgentRunRecord, request: ResumeRequest) -> Intake:
         raise fail(ErrorCategory.INVALID_OPERATION, "LEARNING_NOT_INTERACTIVE")
 
@@ -157,12 +260,80 @@ class KnowledgeLearningExecution:
         return "learning:" + str(record.working_state["event_ref"])
 
     async def step(self, record: AgentRunRecord) -> StepResult:
+        if record.working_state.get("mode") == "CORRECTION":
+            return await self._correct(record)
         if record.working_state.get("mode") == "REFLECTIVE":
             async with self.evidence.reflection_scope(record.principal) as acquired:
                 if not acquired:
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "REFLECTION_ALREADY_RUNNING")
                 return await self._step(record)
         return await self._step(record)
+
+    def _learner(self, record: AgentRunRecord, signal: LearningSignal) -> DurableLearningSemantics:
+        learner = self.semantics
+        attribution: dict[str, object] = {}
+        usage = None
+        if self.model is not None:
+            agent = KnowledgeLearningAgent(self.model, record.limits.max_output_tokens)
+            learner = agent
+            request = prepare_request(signal, record.limits.max_output_tokens)
+            input_bound = (
+                len(request.instructions.encode("utf-8"))
+                + len(request.input_json.encode("utf-8"))
+                + len(json.dumps(structured_schema(LearningResponse)).encode("utf-8"))
+                + 1024
+            )
+            reserved_cost = (
+                input_bound * self.input_token_price_usd
+                + request.max_output_tokens * self.output_token_price_usd
+            )
+            attribution = {
+                "provider": record.snapshot.versions.model_provider,
+                "model": record.snapshot.versions.model,
+                "prompt_version": request.prompt_version,
+                "schema_version": request.output_schema_version,
+                "max_output_tokens": request.max_output_tokens,
+                "token_reservation": input_bound + request.max_output_tokens,
+                "cost_reservation": reserved_cost,
+            }
+
+            def measured_usage() -> dict[str, int | float]:
+                # Unknown usage is conservatively charged at the reservation.
+                measured = agent.response.usage if agent.response else None
+                inputs = (
+                    measured.input_tokens
+                    if measured and measured.input_tokens is not None
+                    else input_bound
+                )
+                outputs = (
+                    measured.output_tokens
+                    if measured and measured.output_tokens is not None
+                    else request.max_output_tokens
+                )
+                return {
+                    "input_tokens": inputs,
+                    "output_tokens": outputs,
+                    "cost_usd": (
+                        measured.cost_usd
+                        if measured and measured.cost_usd is not None
+                        else inputs * self.input_token_price_usd
+                        + outputs * self.output_token_price_usd
+                    ),
+                    "latency_ms": measured.latency_ms or 0 if measured else 0,
+                }
+
+            usage = measured_usage
+        assert learner is not None
+        return DurableLearningSemantics(
+            learner,
+            PostgresRuntimeRepository(self.database, record.snapshot.versions),
+            record.snapshot.agent_run_id,
+            record.limits.operation_timeout_seconds,
+            self.telemetry,
+            self.privacy,
+            attribution,
+            usage,
+        )
 
     async def _step(self, record: AgentRunRecord) -> StepResult:
         if not await self.restore_fence.verify():
@@ -236,72 +407,9 @@ class KnowledgeLearningExecution:
                     if signal.mode == "REFLECTIVE"
                     else (),
                 )
-                learner = self.semantics
-                attribution: dict[str, object] = {}
-                usage = None
-                if self.model is not None:
-                    agent = KnowledgeLearningAgent(self.model, record.limits.max_output_tokens)
-                    learner = agent
-                    request = prepare_request(signal, record.limits.max_output_tokens)
-                    input_bound = (
-                        len(request.instructions.encode("utf-8"))
-                        + len(request.input_json.encode("utf-8"))
-                        + len(json.dumps(structured_schema(LearningResponse)).encode("utf-8"))
-                        + 1024
-                    )
-                    reserved_cost = (
-                        input_bound * self.input_token_price_usd
-                        + request.max_output_tokens * self.output_token_price_usd
-                    )
-                    attribution = {
-                        "provider": record.snapshot.versions.model_provider,
-                        "model": record.snapshot.versions.model,
-                        "prompt_version": request.prompt_version,
-                        "schema_version": request.output_schema_version,
-                        "max_output_tokens": request.max_output_tokens,
-                        "token_reservation": input_bound + request.max_output_tokens,
-                        "cost_reservation": reserved_cost,
-                    }
-
-                    def measured_usage() -> dict[str, int | float]:
-                        # Unknown usage is conservatively charged at the reservation.
-                        measured = agent.response.usage if agent.response else None
-                        inputs = (
-                            measured.input_tokens
-                            if measured and measured.input_tokens is not None
-                            else input_bound
-                        )
-                        outputs = (
-                            measured.output_tokens
-                            if measured and measured.output_tokens is not None
-                            else request.max_output_tokens
-                        )
-                        return {
-                            "input_tokens": inputs,
-                            "output_tokens": outputs,
-                            "cost_usd": (
-                                measured.cost_usd
-                                if measured and measured.cost_usd is not None
-                                else inputs * self.input_token_price_usd
-                                + outputs * self.output_token_price_usd
-                            ),
-                            "latency_ms": measured.latency_ms or 0 if measured else 0,
-                        }
-
-                    usage = measured_usage
-                assert learner is not None
                 outcome = await LearningCoordinator(
                     UserUnderstandingService(repo, self.privacy),
-                    DurableLearningSemantics(
-                        learner,
-                        PostgresRuntimeRepository(self.database, record.snapshot.versions),
-                        record.snapshot.agent_run_id,
-                        record.limits.operation_timeout_seconds,
-                        self.telemetry,
-                        self.privacy,
-                        attribution,
-                        usage,
-                    ),
+                    self._learner(record, signal),
                 ).execute(record.principal, signal)
             except KnowledgeDenied:
                 outcome = "DENIED"
