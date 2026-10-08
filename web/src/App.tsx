@@ -1,3 +1,4 @@
+import { Consent } from './Consent'
 import { Knowledge } from './Knowledge'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -47,7 +48,7 @@ export function App() {
   // Refresh asks for sign-in again and then restores the opaque resource URL.
   const [session, setSession] = useState<Session | null>(null)
   const [knowledgeOpen, setKnowledgeOpen] = useState(location.pathname === '/knowledge')
-  const [learn, setLearn] = useState(false)
+  const [consentReload, setConsentReload] = useState(0)
   const [login, setLogin] = useState(false)
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
@@ -68,7 +69,7 @@ export function App() {
   const heading = useRef<HTMLDivElement>(null)
 
   function navigate(id?: string) {
-    setKnowledgeOpen(false); setLearn(false)
+    setKnowledgeOpen(false)
     setEditing(false); setRemoving(false); setMissing(false)
     history.pushState(null, '', id ? `/following/${id}` : '/')
     setResource(id)
@@ -146,7 +147,7 @@ export function App() {
     event.preventDefault(); setBusy(true); setError('')
     const current = ++generation.current
     try {
-      const view = await request<Tracking>('/api/v1/tracking', session!.accessToken, { message, learn_from_conversation: learn })
+      const view = await request<Tracking>('/api/v1/tracking', session!.accessToken, { message })
       if (current !== generation.current) return
       setTracking(view); navigate(view.id)
     } catch (cause) { if (current === generation.current) handleError(cause) }
@@ -224,8 +225,11 @@ export function App() {
         {requested && <button className="quiet" disabled={busy} onClick={() => { verifiedSession.current = null; setRequested(false); setOtp(''); setError('') }}>Use another email or request a new code</button>}
         <button className="quiet" disabled={busy} onClick={() => { setLogin(false); setError('') }}>Back</button>
       </section>}
-      {session && knowledgeOpen && <Knowledge key={session.accessToken} token={session.accessToken}
+      {session && <Consent key={session.accessToken} token={session.accessToken} reload={consentReload}
+        onChanged={() => setConsentReload(value => value + 1)}
         onExpired={() => handleError(new ApiError(401))} />}
+      {session && knowledgeOpen && <Knowledge key={session.accessToken} token={session.accessToken}
+        onExpired={() => handleError(new ApiError(401))} controlsRevision={consentReload} onControlsChanged={() => setConsentReload(value => value + 1)} />}
       {session && !knowledgeOpen && !resource && <section>
         <p className="eyebrow">Make room for what matters</p>
         <h1 tabIndex={-1}>What would you like to follow?</h1>
@@ -234,9 +238,6 @@ export function App() {
           <textarea id="message" rows={6} maxLength={8000} value={message} disabled={busy}
             placeholder="For example, important developments in deep learning…"
             onChange={event => setMessage(event.target.value)} required />
-          <label className="choice"><input type="checkbox" checked={learn} disabled={busy}
-            onChange={event => setLearn(event.target.checked)} />Learn useful personal context from this conversation</label>
-          <p className="note">Optional. Learning must also be enabled in ?What I know about you?. Task instructions alone are not saved as personal knowledge.</p>
           <button disabled={busy || !message.trim()}>{busy ? 'Working on it…' : 'Continue'}</button>
         </form>
         <p className="note">We’ll capture what you want to know. Updates aren’t available yet.</p>

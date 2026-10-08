@@ -16,6 +16,11 @@ for (const width of [360, 390, 430, 768, 1440]) {
     await page.route('**/me', route => route.fulfill({ json: {
       user: { emailId: 'test@example.com', status: 'ACTIVE', roles: ['USER'] },
     } }))
+    await page.route('**/api/v1/knowledge**', route => route.fulfill({ json: {
+      status: 'EMPTY', generation: 1, controls: {
+        learning_enabled: false, personalization_enabled: false, revision: 1,
+      }, narratives: [],
+    } }))
     await page.route('**/api/v1/tracking**', route => {
       const path = new URL(route.request().url()).pathname
       if (path.endsWith('/responses')) answered = true
@@ -42,7 +47,11 @@ for (const width of [360, 390, 430, 768, 1440]) {
     async function layout() {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       for (const button of await page.getByRole('button').all()) {
-        if (await button.isVisible()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+        if (await button.isVisible()) {
+          const box = await button.boundingBox()
+          if (box) expect(box.height).toBeGreaterThanOrEqual(44)
+          else await expect(button).not.toBeVisible()
+        }
       }
     }
     await page.goto('/')

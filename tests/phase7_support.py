@@ -1,10 +1,9 @@
 """Fixed-output DEV infrastructure fixtures; never semantic-quality evidence."""
 
 from pib.application.user_knowledge_learning import NarrativeProposal
-from pib.bootstrap.product_pilot import compose_product_pilot
+from pib.bootstrap.local_runtime import compose_local_runtime
 from pib.identity.models import AuthorizationDecision, Principal
 from pib.memory.knowledge_changes import NarrativeRef
-from pib.runtime.models import ResourceLimits
 from tests.runtime.support import TestModel
 
 
@@ -79,7 +78,7 @@ class Learner:
 
 
 def pilot(database, telemetry, *, learner=None, fence=None):
-    return compose_product_pilot(
+    return compose_local_runtime(
         database=database,
         model=TestModel(database),
         authentication=Authority(),
@@ -92,7 +91,6 @@ def pilot(database, telemetry, *, learner=None, fence=None):
         model_name="test",
         input_token_price_usd=0.0000004,
         output_token_price_usd=0.0000016,
-        learning_limits=ResourceLimits(max_model_calls=1, max_cost_usd=0.1, max_output_tokens=2500),
         semantics=learner or Learner(database),
     )
 

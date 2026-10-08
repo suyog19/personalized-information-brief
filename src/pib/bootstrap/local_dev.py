@@ -109,7 +109,7 @@ def main() -> None:
         elif args.command == "runtime":
             from pib.bootstrap.runtime_server import main as serve
 
-            sys.argv = ["pib-runtime", "--host", "0.0.0.0", "--port", "8000"]
+            sys.argv = ["pib-runtime", "--local", "--host", "0.0.0.0", "--port", "8000"]
             serve()
         elif args.command == "versions":
             print(json.dumps(versions()))
