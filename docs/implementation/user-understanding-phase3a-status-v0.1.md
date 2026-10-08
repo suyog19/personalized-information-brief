@@ -45,3 +45,15 @@ Deleted narratives now invalidate process-local replay receipts, and learning co
 7. Integrate a context adapter with #1, without granting inherited user knowledge authority over current user intent.
 
 No known paid model API calls were made by these repository changes.
+
+## Retention architecture decision required before completion
+
+The approved pilot policy is 30-day conversation history and sanitized learning evidence, up to 30-day retired histories and maximum 30-day rolling backups.
+
+Current `pii.evidence` rows are immutable to UPDATE/DELETE and hold raw body JSON without a visible per-record expiration column in migration 0001. The new UUP schema is separate and does not touch this legacy store. This allows isolated development, but **does not satisfy** the existing-data or whole-product retention guarantee.
+
+Safe architectural options to review:
+1. **Recommended:** Add an explicit retention-aware lifecycle to existing evidence/conversation persistence, with an audited privileged expiry/delete pathway that cannot mutate live canonical evidence accidentally. Update Agent #1 recovery assumptions, source-reference validity and backup-restore policy. This is a cross-cutting change requiring a dedicated design/test gate.
+2. Confine UUP learning to independently sanitized, bounded-lifetime evidence only and defer old conversation evidence migration. Faster, but the product cannot advertise a uniform 30-day conversation retention guarantee until legacy is addressed.
+
+Do not silently disable immutable triggers or claim deletion completeness. Provider and backup retention also require real environment inspection. This issue is a consequential #1 security/architecture boundary, not ordinary implementation detail.
