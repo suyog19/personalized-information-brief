@@ -6,6 +6,7 @@ from psycopg.types.json import Jsonb
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.core.errors import ErrorCategory
 from pib.identity.models import Principal
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.persistence.models import ConversationEvidence, EvidenceKind, EvidenceMetadata
 from pib.runtime.policy import fail
 
@@ -16,6 +17,12 @@ async def append_evidence(
     evidence: ConversationEvidence,
     kind: EvidenceKind,
 ) -> None:
+    if contains_obvious_secret_or_payment_data(evidence.original_expression):
+        raise fail(ErrorCategory.INVALID_OPERATION, "EVIDENCE_TECHNICAL_PRIVACY_DENIED")
+    await connection.execute(
+        "SELECT pg_advisory_xact_lock(hashtextextended(%s||':retention',0))",
+        (owner_scope(principal),),
+    )
     metadata = EvidenceMetadata(
         evidence_ref=evidence.evidence_ref,
         owner_user_id=principal.user_id,

@@ -1,4 +1,5 @@
 """Offline tests of conservative evidence-retention boundaries."""
+
 import asyncio
 from datetime import UTC, datetime
 
@@ -57,9 +58,7 @@ def test_inspection_is_read_only_and_owner_scoped():
         assert "DELETE " not in db.connection.statement
         assert "created_at IS NOT NULL" in db.connection.statement
         assert "WAITING_FOR_USER" in db.connection.statement
-        assert db.connection.parameters[1] == datetime(
-            2026, 9, 8, tzinfo=UTC
-        )
+        assert db.connection.parameters[1] == datetime(2026, 9, 8, tzinfo=UTC)
 
     asyncio.run(run())
 

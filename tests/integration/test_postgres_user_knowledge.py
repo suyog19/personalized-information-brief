@@ -1,4 +1,5 @@
 """PostgreSQL integration for owner-scoped user understanding; no model calls."""
+
 import asyncio
 import os
 from pathlib import Path
@@ -25,34 +26,54 @@ def test_knowledge_persists_and_isolation_deletion_fence():
         assert not (await repo.controls(p)).learning_enabled
         with pytest.raises(KnowledgeDenied):
             await repo.commit(
-                p, narrative_id="n", prose="Interest in astronomy",
-                expected_version=None, idempotency_key="evt",
+                p,
+                narrative_id="n",
+                prose="Interest in astronomy",
+                expected_version=None,
+                idempotency_key="evt",
             )
         await repo.set_controls(p, learning=True, personalization=True)
         gen = await repo.generation(p)
         saved = await repo.commit(
-            p, narrative_id="n", prose="Interest in astronomy",
-            expected_version=None, idempotency_key="evt", expected_generation=gen,
+            p,
+            narrative_id="n",
+            prose="Interest in astronomy",
+            expected_version=None,
+            idempotency_key="evt",
+            expected_generation=gen,
         )
         assert saved.version == 1
         assert (await repo.list_active(p))[0] == saved
         assert await repo.list_active(outsider) == ()
         assert not await repo.delete(outsider, "n")
         assert (await repo.list_active(p))[0] == saved
-        assert await repo.commit(
-            p, narrative_id="n", prose="Interest in astronomy",
-            expected_version=None, idempotency_key="evt", expected_generation=gen,
-        ) == saved
+        assert (
+            await repo.commit(
+                p,
+                narrative_id="n",
+                prose="Interest in astronomy",
+                expected_version=None,
+                idempotency_key="evt",
+                expected_generation=gen,
+            )
+            == saved
+        )
         assert await repo.delete(p, "n")
         assert await repo.list_active(p) == ()
         with pytest.raises(KnowledgeConflict):
             await repo.commit(
-                p, narrative_id="n", prose="Interest in astronomy",
-                expected_version=None, idempotency_key="late", expected_generation=gen,
+                p,
+                narrative_id="n",
+                prose="Interest in astronomy",
+                expected_version=None,
+                idempotency_key="late",
+                expected_generation=gen,
             )
         await repo.clear_all(p)
         assert await repo.list_active(p) == ()
-    asyncio.run(exercise())
+
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+        runner.run(exercise())
 
 
 def test_concurrent_creation_one_winner():
@@ -67,8 +88,12 @@ def test_concurrent_creation_one_winner():
         async def attempt(key):
             try:
                 await repo.commit(
-                    p, narrative_id="n", prose="Interest in astronomy",
-                    expected_version=None, idempotency_key=key, expected_generation=gen,
+                    p,
+                    narrative_id="n",
+                    prose="Interest in astronomy",
+                    expected_version=None,
+                    idempotency_key=key,
+                    expected_generation=gen,
                 )
                 return "COMMITTED"
             except KnowledgeConflict:
@@ -77,4 +102,6 @@ def test_concurrent_creation_one_winner():
         outcomes = await asyncio.gather(*(attempt(f"ev{i}") for i in range(5)))
         assert outcomes.count("COMMITTED") == 1
         assert outcomes.count("CONFLICT") == 4
-    asyncio.run(exercise())
+
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+        runner.run(exercise())

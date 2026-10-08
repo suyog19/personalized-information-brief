@@ -3,6 +3,7 @@
 No purge is performed until dependent active executions and provenance retention
 have been audited. This intentionally does not bypass immutable-evidence triggers.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -26,9 +27,7 @@ class PostgresEvidenceRetentionInspector:
         self.database = database
         self.retention_days = retention_days
 
-    async def inspect(
-        self, principal: Principal, *, now: datetime
-    ) -> EvidenceRetentionReport:
+    async def inspect(self, principal: Principal, *, now: datetime) -> EvidenceRetentionReport:
         """Fail conservatively; absence of a run is NOT evidence of purge safety.
 
         Owner scope is always platform-derived. Historical pii.evidence currently
@@ -54,6 +53,7 @@ class PostgresEvidenceRetentionInspector:
                     (scope, cutoff),
                 )
             ).fetchone()
+        assert row is not None
         total = int(row["total"])
         blocked = int(row["blocked"])
         return EvidenceRetentionReport(

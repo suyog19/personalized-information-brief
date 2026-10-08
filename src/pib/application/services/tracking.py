@@ -14,6 +14,7 @@ from pib.application.ports import FormationProjectionPort, TrackingRepository
 from pib.application.presentation.service import IntentPresentationService
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import Principal
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.runtime.models import HumanInputResponse, ResumeRequest
 from pib.runtime.policy import fingerprint
 
@@ -182,6 +183,8 @@ class TrackingService:
         identity: str,
         answer: AnswerTracking,
     ) -> TrackingView:
+        if answer.message is not None and contains_obvious_secret_or_payment_data(answer.message):
+            raise ProductError("INVALID_REQUEST")
         record = await self.owned(principal, identity)
         digest = fingerprint(answer.model_dump(mode="json"))
         prior = await self.repository.response(principal, identity, answer.question_id)

@@ -3,6 +3,7 @@
 This module does not make paid model calls. It never records raw user evidence
 in the queue, only pre-authorized references supplied by its trusted caller.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -10,7 +11,8 @@ from typing import Protocol
 
 from pib.application.user_understanding import UserUnderstandingService
 from pib.identity.models import Principal
-from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied
+from pib.memory.knowledge_changes import KnowledgeChange, NarrativeRef
+from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied, Narrative
 
 
 @dataclass(frozen=True)
@@ -19,6 +21,10 @@ class LearningSignal:
     evidence_refs: tuple[str, ...]
     mode: str
     expected_generation: int
+    sanitized_excerpts: tuple[str, ...] = ()
+    current_narratives: tuple[Narrative, ...] = ()
+    reflection_checkpoint_ref: str | None = None
+    reflection_cursor_ref: str | None = None
 
 
 @dataclass(frozen=True)
@@ -28,6 +34,12 @@ class NarrativeProposal:
     expected_version: int | None
     basis: str = "EXPLICIT"
     fidelity_accepted: bool = False
+    operation: str | None = None
+    affected: tuple[NarrativeRef, ...] = ()
+    applicability: str = ""
+    evidence_refs: tuple[str, ...] = ()
+    additional_narratives: tuple[Narrative, ...] = ()
+    review_outcome: str = "PASS"
 
 
 class SemanticLearningPort(Protocol):
@@ -39,8 +51,7 @@ class SemanticLearningPort(Protocol):
 class LearningCoordinator:
     """Invoked by an existing durable worker; no second workflow engine.
 
-    Multi-proposal atomicity is not implied: until batch transactional commits
-    exist, refuse multi-item proposals instead of partially publishing them.
+    The semantic port judges the complete batch; infrastructure commits atomically.
     """
 
     def __init__(self, service: UserUnderstandingService, semantics: SemanticLearningPort):
@@ -55,28 +66,74 @@ class LearningCoordinator:
         controls = await self.service.repository.controls(principal)
         if not controls.learning_enabled:
             return "DISABLED"
+        previous = await self.service.repository.batch_status(principal, signal.event_ref)
+        if previous:
+            return previous
         # Fences async work before the semantic call and after it, so
         # deletion/correction/consent changes prevent stale publication.
         if signal.expected_generation != await self.service.repository.generation(principal):
             return "STALE"
         proposals = await self.semantics.evaluate(principal, signal)
         if not proposals:
+            try:
+                await self.service.accept_batch(
+                    principal,
+                    changes=(),
+                    expected_generation=signal.expected_generation,
+                    idempotency_key=signal.event_ref,
+                    reflection_checkpoint_ref=signal.reflection_checkpoint_ref,
+                    reflection_cursor_ref=signal.reflection_cursor_ref,
+                )
+            except KnowledgeConflict:
+                return "STALE"
+            except KnowledgeDenied:
+                return "DENIED"
             return "NO_CHANGE"
-        if len(proposals) > 1:
-            return "DEFERRED_BATCH_COMMIT"
-        proposal = proposals[0]
-        if not proposal.fidelity_accepted:
+        if any(proposal.review_outcome == "REVISE" for proposal in proposals):
+            return "FIDELITY_REVISION_REQUIRED"
+        if not all(
+            proposal.fidelity_accepted and proposal.review_outcome == "PASS"
+            for proposal in proposals
+        ):
             return "FIDELITY_REJECTED"
+        changes = tuple(
+            KnowledgeChange(
+                proposal.operation or ("REFINE" if proposal.expected_version else "CREATE"),
+                proposal.affected
+                or (
+                    (NarrativeRef(proposal.narrative_id, proposal.expected_version),)
+                    if proposal.expected_version
+                    else ()
+                ),
+                ()
+                if proposal.operation == "RETIRE"
+                else (
+                    Narrative(
+                        proposal.narrative_id,
+                        1,
+                        proposal.prose,
+                        proposal.basis,
+                        proposal.applicability,
+                        proposal.evidence_refs or signal.evidence_refs,
+                    ),
+                    *proposal.additional_narratives,
+                ),
+            )
+            for proposal in proposals
+        )
         try:
-            await self.service.accept_proposal(
-                principal, narrative_id=proposal.narrative_id,
-                prose=proposal.prose,
-                expected_version=proposal.expected_version,
+            await self.service.accept_batch(
+                principal,
+                changes=changes,
                 expected_generation=signal.expected_generation,
-                basis=proposal.basis, idempotency_key=signal.event_ref,
+                idempotency_key=signal.event_ref,
+                reflection_checkpoint_ref=signal.reflection_checkpoint_ref,
+                reflection_cursor_ref=signal.reflection_cursor_ref,
             )
         except KnowledgeConflict:
             return "STALE"
         except KnowledgeDenied:
             return "DENIED"
+        except ValueError:
+            return "INVALID_PROPOSAL"
         return "COMMITTED"

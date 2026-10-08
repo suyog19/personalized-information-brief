@@ -1,6 +1,10 @@
 # User Understanding Phase 3A — Foundation Status
 
-**Status:** First offline implementation slice, not production-ready  
+**Historical status:** This records the initial PR #36 foundation. Current implementation,
+verification and unresolved deployment dependencies are documented in
+[Phase 3 status](user-understanding-phase3-status-v0.1.md).
+
+**Status at initial handoff:** First offline implementation slice, not production-ready
 **Scope:** No model/API calls, no new agent logic, no legacy evidence changes
 
 ## Delivered

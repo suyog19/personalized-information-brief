@@ -1,5 +1,7 @@
 """No-provider application seam tests."""
+
 import asyncio
+from datetime import UTC, datetime, timedelta
 
 from pib.application.user_knowledge_learning import (
     LearningCoordinator,
@@ -38,13 +40,19 @@ def test_service_privacy_gate_fails_closed():
         await repository.set_controls(p, learning=True, personalization=True)
         service = UserUnderstandingService(repository)
         try:
-            await service.accept_proposal(p, narrative_id="n1", prose="A", expected_version=None,
-                                          expected_generation=await repository.generation(p),
-                                          idempotency_key="k")
+            await service.accept_proposal(
+                p,
+                narrative_id="n1",
+                prose="A",
+                expected_version=None,
+                expected_generation=await repository.generation(p),
+                idempotency_key="k",
+            )
             raise AssertionError("Missing reviewer must fail closed")
         except PrivacyReviewUnavailable:
             pass
         assert await repository.list_active(p) == ()
+
     asyncio.run(run())
 
 
@@ -58,6 +66,7 @@ def test_learning_mock_success_and_context_toggle():
             NarrativeProposal("n1", "Likes astronomy", None, fidelity_accepted=True)
         )
         coordinator = LearningCoordinator(service, mock)
+        await repository.admit_evidence(p, "ev-ref-1", datetime.now(UTC) + timedelta(days=30))
         signal = LearningSignal("evt-1", ("ev-ref-1",), "IMMEDIATE", await repository.generation(p))
         assert await coordinator.execute(p, signal) == "COMMITTED"
         result = await service.retrieve(p)
@@ -68,6 +77,7 @@ def test_learning_mock_success_and_context_toggle():
         assert (await service.retrieve(p)).outcome == "DISABLED"
         assert not await service.context_still_current(p, result.generation)
         assert mock.calls == 1
+
     asyncio.run(run())
 
 
@@ -87,6 +97,7 @@ def test_stale_learning_does_not_invoke_model():
         )
         assert result == "STALE"
         assert mock.calls == 0
+
     asyncio.run(run())
 
 
@@ -104,4 +115,5 @@ def test_unreviewed_or_multi_change_proposal_cannot_partially_commit():
             == "FIDELITY_REJECTED"
         )
         assert await repository.list_active(p) == ()
+
     asyncio.run(run())

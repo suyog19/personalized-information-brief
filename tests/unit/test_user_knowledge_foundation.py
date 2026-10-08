@@ -1,4 +1,5 @@
 """Offline Phase 3A tests: no provider or network calls."""
+
 import asyncio
 
 import pytest
@@ -46,8 +47,8 @@ def test_consent_off_by_default_and_independent_use_toggle():
                 idempotency_key="e2",
             )
 
-
     asyncio.run(exercise())
+
 
 def test_cross_user_and_tenant_isolation():
     async def exercise():
@@ -69,8 +70,8 @@ def test_cross_user_and_tenant_isolation():
             assert await repo.list_active(outsider) == ()
         assert len(await repo.list_active(a)) == 1
 
-
     asyncio.run(exercise())
+
 
 def test_version_fencing_and_idempotency():
     async def exercise():
@@ -132,8 +133,8 @@ def test_version_fencing_and_idempotency():
         )
         assert two.version == 2
 
-
     asyncio.run(exercise())
+
 
 def test_delete_and_clear_fence_stale_background_updates():
     async def exercise():
@@ -172,8 +173,8 @@ def test_delete_and_clear_fence_stale_background_updates():
                 expected_generation=before_delete,
             )
 
-
     asyncio.run(exercise())
+
 
 def test_consent_change_fences_queued_write():
     async def exercise():
@@ -237,4 +238,5 @@ def test_delete_purges_replay_receipt_and_consent_blocks_replay():
                 expected_version=None,
                 idempotency_key="second",
             )
+
     asyncio.run(exercise())
