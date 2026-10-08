@@ -6,7 +6,7 @@ have been audited. This intentionally does not bypass immutable-evidence trigger
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.identity.models import Principal
@@ -37,7 +37,7 @@ class PostgresEvidenceRetentionInspector:
         """
         if now.tzinfo is None:
             raise ValueError("now must be timezone aware")
-        cutoff = now.astimezone(timezone.utc) - timedelta(days=self.retention_days)
+        cutoff = now.astimezone(UTC) - timedelta(days=self.retention_days)
         scope = owner_scope(principal)
         async with self.database.transaction() as connection:
             row = await (
