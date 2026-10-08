@@ -48,7 +48,9 @@ def request():
         input={
             "event_ref": "event:" + identity,
             "evidence_refs": ["evidence:" + identity],
-            "mode": "IMMEDIATE" if model_learning else "REFLECTIVE",
+            "mode": "IMMEDIATE"
+            if model_learning and os.environ.get("PIB_TEST_REFLECTIVE_MODEL") != "1"
+            else "REFLECTIVE",
             "expected_generation": gen,
             "cursor_ref": "cursor:" + identity,
         },
@@ -58,13 +60,17 @@ def request():
 
 
 @pytest.mark.parametrize("crash_event", ["learning.semantic.succeeded", "learning.finished"])
-@pytest.mark.parametrize("model_learning", [False, True])
+@pytest.mark.parametrize(
+    "model_learning,model_reflection", [(False, False), (True, False), (True, True)]
+)
 def test_learning_worker_restart_replays_without_duplicate_semantic_work(
-    worker, monkeypatch, crash_event, model_learning
+    worker, monkeypatch, crash_event, model_learning, model_reflection
 ):
     monkeypatch.setenv("PIB_TEST_USE_LEARNING", "1")
     if model_learning:
         monkeypatch.setenv("PIB_TEST_MODEL_LEARNING", "1")
+    if model_reflection:
+        monkeypatch.setenv("PIB_TEST_REFLECTIVE_MODEL", "1")
     process = worker(crash_event)
     app, start = application(DSN), request()
     run(app.runtime.start(start))
@@ -91,6 +97,15 @@ def test_learning_worker_restart_replays_without_duplicate_semantic_work(
                     )
                 ).fetchone()
                 assert row["total"] == 1
+                if model_reflection:
+                    checkpoint = await (
+                        await cx.execute(
+                            "SELECT cursor_ref FROM pii.reflection_checkpoints "
+                            "WHERE owner_scope=%s",
+                            (owner_scope(start.principal),),
+                        )
+                    ).fetchone()
+                    assert checkpoint["cursor_ref"] == start.input["cursor_ref"]
                 return
             row = await (
                 await cx.execute(

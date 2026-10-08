@@ -1,0 +1,14 @@
+{
+  "phase": 5,
+  "approved_usd": "0.10",
+  "approved_max_calls": 11,
+  "calls": 7,
+  "input_tokens": 14085,
+  "output_tokens": 1011,
+  "calculated_usd": "0.0072516",
+  "grader_calls": 0,
+  "automatic_retries": 0,
+  "acceptance": "NOT_MET",
+  "final_prompt": "knowledge-reflection-v0.5",
+  "final_prompt_real_model_verified": false
+}

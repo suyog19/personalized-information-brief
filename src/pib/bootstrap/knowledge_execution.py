@@ -7,6 +7,7 @@ The semantic learner or ModelPort is injected; credentials stay outside this mod
 import json
 import math
 from dataclasses import replace
+from datetime import UTC, datetime
 
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.learning_evidence import PostgresLearningEvidence
@@ -25,6 +26,7 @@ from pib.bootstrap.learning_semantics import DurableLearningSemantics
 from pib.core.errors import ErrorCategory
 from pib.identity.models import AuthorizationRequest
 from pib.identity.ports import AuthorizationPort
+from pib.memory.learning import EvidenceContext
 from pib.memory.user_knowledge import KnowledgeDenied
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
@@ -97,6 +99,7 @@ class KnowledgeLearningExecution:
                 "expected_generation",
                 "cursor_ref",
                 "reflection_checkpoint_ref",
+                "reflection_as_of",
             }
             or mode not in {"IMMEDIATE", "REFLECTIVE"}
             or not isinstance(event, str)
@@ -118,6 +121,18 @@ class KnowledgeLearningExecution:
         except KnowledgeDenied:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "LEARNING_EVIDENCE_DENIED") from None
         conversation = "learning:" + fingerprint([request.principal.model_dump(), event])
+        working_state = dict(value)
+        if mode == "REFLECTIVE":
+            as_of = value.get("reflection_as_of", datetime.now(UTC).isoformat())
+            if not isinstance(as_of, str):
+                raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_REFLECTION_TIME")
+            try:
+                parsed = datetime.fromisoformat(as_of)
+                if parsed.tzinfo is None or parsed > datetime.now(UTC):
+                    raise ValueError("Timezone required")
+            except ValueError:
+                raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_REFLECTION_TIME") from None
+            working_state["reflection_as_of"] = as_of
         await self.evidence.register_event(
             request.principal,
             event,
@@ -132,7 +147,7 @@ class KnowledgeLearningExecution:
                 original_expression="Learning event references only",
                 role="system",
             ),
-            working_state=dict(value),
+            working_state=working_state,
         )
 
     async def prepare_resume(self, record: AgentRunRecord, request: ResumeRequest) -> Intake:
@@ -142,6 +157,14 @@ class KnowledgeLearningExecution:
         return "learning:" + str(record.working_state["event_ref"])
 
     async def step(self, record: AgentRunRecord) -> StepResult:
+        if record.working_state.get("mode") == "REFLECTIVE":
+            async with self.evidence.reflection_scope(record.principal) as acquired:
+                if not acquired:
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "REFLECTION_ALREADY_RUNNING")
+                return await self._step(record)
+        return await self._step(record)
+
+    async def _step(self, record: AgentRunRecord) -> StepResult:
         if not await self.restore_fence.verify():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESTORE_RECONCILIATION_REQUIRED")
         authorization = await self.authorization.authorize(
@@ -158,8 +181,6 @@ class KnowledgeLearningExecution:
         generation = state["expected_generation"]
         if not isinstance(refs, list) or not isinstance(generation, int):
             raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_LEARNING_CHECKPOINT")
-        if self.model is not None and state["mode"] != "IMMEDIATE":
-            raise fail(ErrorCategory.INVALID_OPERATION, "PHASE4_IMMEDIATE_ONLY")
         signal = LearningSignal(
             str(state["event_ref"]),
             tuple(str(ref) for ref in refs),
@@ -175,6 +196,9 @@ class KnowledgeLearningExecution:
                 if state.get("cursor_ref") is not None and state["mode"] == "REFLECTIVE"
                 else None
             ),
+            reflection_as_of=str(state["reflection_as_of"])
+            if state.get("reflection_as_of")
+            else None,
         )
         digest = fingerprint([signal.event_ref, signal.evidence_refs, signal.mode, generation])
         previous = await self.evidence.outcome(record.principal, signal.event_ref, digest)
@@ -190,6 +214,11 @@ class KnowledgeLearningExecution:
             outcome = committed
         elif await repo.generation(record.principal) != generation:
             outcome = "STALE"
+        elif (
+            signal.mode == "REFLECTIVE"
+            and await self.evidence.checkpoint(record.principal) != signal.reflection_checkpoint_ref
+        ):
+            outcome = "STALE"
         else:
             try:
                 evidence = await self.evidence.resolve(record.principal, signal.evidence_refs)
@@ -197,6 +226,15 @@ class KnowledgeLearningExecution:
                     signal,
                     sanitized_excerpts=tuple(e.excerpt for e in evidence),
                     current_narratives=await repo.list_active(record.principal),
+                    evidence_context=tuple(
+                        EvidenceContext(
+                            e.source_ref,
+                            e.source_occurred_at.isoformat() if e.source_occurred_at else None,
+                        )
+                        for e in evidence
+                    )
+                    if signal.mode == "REFLECTIVE"
+                    else (),
                 )
                 learner = self.semantics
                 attribution: dict[str, object] = {}
@@ -284,6 +322,7 @@ class KnowledgeLearningExecution:
             outcome,
             str(cursor) if cursor is not None else None,
             str(expected_checkpoint) if expected_checkpoint is not None else None,
+            expected_generation=generation if signal.mode == "REFLECTIVE" else None,
         )
         return StepResult(
             working_state={"event_ref": signal.event_ref, "outcome": outcome},

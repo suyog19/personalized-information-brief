@@ -9,6 +9,12 @@ from pib.memory.user_knowledge import Narrative
 
 
 @dataclass(frozen=True)
+class EvidenceContext:
+    source_ref: str
+    occurred_at: str | None = None
+
+
+@dataclass(frozen=True)
 class LearningSignal:
     event_ref: str
     evidence_refs: tuple[str, ...]
@@ -18,6 +24,8 @@ class LearningSignal:
     current_narratives: tuple[Narrative, ...] = ()
     reflection_checkpoint_ref: str | None = None
     reflection_cursor_ref: str | None = None
+    evidence_context: tuple[EvidenceContext, ...] = ()
+    reflection_as_of: str | None = None
 
 
 @dataclass(frozen=True)

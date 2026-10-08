@@ -1,0 +1,39 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "approved_usd": "0.10",
+  "approval_ref": "phase5-user-approved-narrow-contradiction-fidelity-remediation",
+  "prior_accounted_usd": "0.0041400",
+  "prior_calls": 4,
+  "maximum_usd": "0.0513080",
+  "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+  "calls": [
+    {
+      "operation_ref": "learning:P5-CONFLICT",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0087744",
+      "accounted_usd": "0.0011204",
+      "measured_usd": "0.0011204",
+      "usage": {
+        "input_tokens": 2061,
+        "output_tokens": 185,
+        "latency_ms": 4240,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0872fd8128eecd81016ac75fdd09e487d198356d5e562f818a",
+      "model": "gpt-4.1-mini-2025-04-14"
+    }
+  ],
+  "sample_sha256": "f029da66a0822b1084f7dca01b32e48f277f35a2facc106e571a84e730e4ceda",
+  "selected_cases": [
+    "P5-CONFLICT",
+    "P5-STALE",
+    "P5-UNCHANGED",
+    "P5-PRIVACY",
+    "P5-IMMEDIATE-REFINE",
+    "P5-IMMEDIATE-TASK"
+  ],
+  "grader_calls": 0,
+  "semantic_quality": "FAILED",
+  "stopped_on": "P5-CONFLICT",
+  "failure_category": "DECISION_OR_FIDELITY"
+}
