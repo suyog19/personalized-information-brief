@@ -1,13 +1,27 @@
 {
-  "implementation_head": "156616a310a5b90261aad1adb69442bd652c13d9",
-  "run": "https://github.com/suyog19/personalized-information-brief/actions/runs/37757824172",
+  "implementation_head": "73fd5580da48f4c8750bdfef37522eb0e0097e96",
+  "run": "https://github.com/suyog19/personalized-information-brief/actions/runs/37760616749",
   "event": "workflow_dispatch",
   "conclusion": "success",
-  "full_python_3_11": {"passed": 624, "skipped": 94},
-  "full_python_3_14": {"passed": 624, "skipped": 94},
-  "postgres_dapr_3_11": {"passed": 187},
-  "postgres_dapr_3_14": {"passed": 187},
-  "unit": {"passed": 513},
-  "browser": {"passed": 5},
+  "full_python_3_11": {
+    "passed": 624,
+    "skipped": 94
+  },
+  "full_python_3_14": {
+    "passed": 624,
+    "skipped": 94
+  },
+  "postgres_dapr_3_11": {
+    "passed": 187
+  },
+  "postgres_dapr_3_14": {
+    "passed": 187
+  },
+  "unit": {
+    "passed": 513
+  },
+  "browser": {
+    "passed": 5
+  },
   "semantic_quality_evidence": false
 }

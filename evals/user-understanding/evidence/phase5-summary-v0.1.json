@@ -16,5 +16,8 @@
   "final_prompt_regression_cases": 3,
   "historical_failed_attempts": 5,
   "remaining_authorized_calls": 0,
-  "ci_status": "PENDING_CONTINUATION_FULL_CI"
+  "ci_status": "PASS",
+  "ci_implementation_head": "73fd5580da48f4c8750bdfef37522eb0e0097e96",
+  "ci_run": "https://github.com/suyog19/personalized-information-brief/actions/runs/37760616749",
+  "phase5_acceptance": "SELECTED_DEV_AND_INFRASTRUCTURE_CRITERIA_SATISFIED_PENDING_HUMAN_ADJUDICATION"
 }

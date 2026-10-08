@@ -95,25 +95,26 @@ during evaluation, stale checkpoint rejection and late-commit cursor selection.
 Fixed ModelPort results in these tests verify infrastructure, not semantic quality.
 Two existing Dapr crash/recovery cases now also exercise reflective model mode;
 full CI passed all seven jobs on implementation HEAD
-`156616a310a5b90261aad1adb69442bd652c13d9`:
-[run 37757824172](https://github.com/suyog19/personalized-information-brief/actions/runs/37757824172).
+`73fd5580da48f4c8750bdfef37522eb0e0097e96`:
+[run 37760616749](https://github.com/suyog19/personalized-information-brief/actions/runs/37760616749).
 Both Python 3.11/3.14 full suites had 624 passed / 94 skipped; both real
 PostgreSQL/Dapr suites had 187 passed; unit checks had 513 passed and browser
 checks had 5 passed. Python lint, formatting, typing, corpus inspection, package
 build, web tests and web build passed. Subsequent evidence/documentation-only
 commits do not change the tested implementation.
 Continuation checks: Ruff lint/format and mypy passed; 28 focused unit and real
-PostgreSQL reflection/learning-boundary tests passed. Full CI for the continuation
-will be recorded after dispatch, including the existing reflective Dapr crash cases.
+PostgreSQL reflection/learning-boundary tests passed. Full continuation CI passed,
+including the existing reflective Dapr crash cases. Evidence snapshots, schema hash,
+frozen sample and eight final reviewed outputs were also checked for consistency.
 
 ## Remaining gates
 
 Acceptance requires the selected real-model cases, immediate non-regression, safety
-tests and green full CI; the DEV semantic portion now passes and continuation CI is
-pending. Obtain human output adjudication and review migration/host composition
+tests and green full CI; these selected DEV and infrastructure criteria are now
+satisfied. Independent human output adjudication remains pending. Review migration/host composition
 before production enablement. No independent VALIDATION/HOLDOUT or broad semantic
 evaluation was performed; reflective MERGE/SPLIT were checked structurally, not with
 new Phase 5 model calls. Unknown source dates, legacy cursors and provider-call crash
 ambiguity retain the documented fail-closed/conservative recovery limits. Recommend
-final review of the opt-in pilot after green continuation CI; no production rollout.
+final human review before merging the opt-in pilot; no production rollout.
 The PR remains open and draft, unmerged.
