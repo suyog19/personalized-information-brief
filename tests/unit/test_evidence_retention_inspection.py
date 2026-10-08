@@ -1,6 +1,6 @@
 """Offline tests of conservative evidence-retention boundaries."""
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -48,7 +48,7 @@ def test_inspection_is_read_only_and_owner_scoped():
         db = _Database()
         inspector = PostgresEvidenceRetentionInspector(db, 30)
         result = await inspector.inspect(
-            Principal(user_id="alice"), now=datetime(2026, 10, 8, tzinfo=timezone.utc)
+            Principal(user_id="alice"), now=datetime(2026, 10, 8, tzinfo=UTC)
         )
         assert result.expired_candidates == 7
         assert result.blocked_by_active_runs == 3
@@ -58,7 +58,7 @@ def test_inspection_is_read_only_and_owner_scoped():
         assert "created_at IS NOT NULL" in db.connection.statement
         assert "WAITING_FOR_USER" in db.connection.statement
         assert db.connection.parameters[1] == datetime(
-            2026, 9, 8, tzinfo=timezone.utc
+            2026, 9, 8, tzinfo=UTC
         )
 
     asyncio.run(run())
