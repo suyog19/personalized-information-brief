@@ -1,0 +1,16 @@
+{
+  "remediation_calls": 15,
+  "input_tokens": 25878,
+  "output_tokens": 1853,
+  "remediation_usd": "0.0133160",
+  "aggregate_calls": 24,
+  "aggregate_input_tokens": 38327,
+  "aggregate_output_tokens": 3109,
+  "aggregate_usd": "0.0203052",
+  "incremental_ceiling_usd": "0.05",
+  "aggregate_ceiling_usd": "2",
+  "grader_calls": 0,
+  "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+  "closure_result": "PASS_CODEX_REVIEW",
+  "human_output_adjudication": "NOT_INDEPENDENTLY_PERFORMED"
+}

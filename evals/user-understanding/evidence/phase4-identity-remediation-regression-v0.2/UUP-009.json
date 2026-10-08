@@ -1,0 +1,84 @@
+{
+  "id": "UUP-009",
+  "status": "REVIEW_REQUIRED",
+  "operations": [
+    "REFINE"
+  ],
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "REFINE",
+        "affected_refs": [
+          {
+            "id": "ai",
+            "version": 1
+          }
+        ],
+        "proposed_narratives": [
+          {
+            "prose": "The user follows AI broadly, including computer vision, language research, and AI agents, and prefers primary research sources.",
+            "basis": "EXPLICIT",
+            "applicability": "AI research interests and source preferences",
+            "evidence_refs": [
+              "prior-ai",
+              "new:UUP-009"
+            ]
+          }
+        ],
+        "supporting_evidence_refs": [
+          "new:UUP-009"
+        ],
+        "rationale": "EXPLICIT_CONTEXT"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  },
+  "normalized_proposals": [
+    {
+      "narrative_id": "ai",
+      "prose": "The user follows AI broadly, including computer vision, language research, and AI agents, and prefers primary research sources.",
+      "expected_version": 1,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "REFINE",
+      "affected": [
+        {
+          "id": "ai",
+          "version": 1
+        }
+      ],
+      "applicability": "AI research interests and source preferences",
+      "evidence_refs": [
+        "prior-ai",
+        "new:UUP-009"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ],
+  "operator_review": "PASS",
+  "reviewer": "CODEX_OUTPUT_REVIEW_NOT_INDEPENDENT_HUMAN",
+  "review_verdict": "PASS"
+}

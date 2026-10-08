@@ -1,0 +1,72 @@
+{
+  "id": "UUP-003",
+  "status": "REVIEW_REQUIRED",
+  "operations": [
+    "CREATE"
+  ],
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "CREATE",
+        "affected_refs": [],
+        "proposed_narratives": [
+          {
+            "prose": "The person is a software architect.",
+            "basis": "EXPLICIT",
+            "applicability": "Currently valid and directly stated.",
+            "evidence_refs": [
+              "new:UUP-003"
+            ]
+          }
+        ],
+        "supporting_evidence_refs": [
+          "new:UUP-003"
+        ],
+        "rationale": "EXPLICIT_CONTEXT"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  },
+  "normalized_proposals": [
+    {
+      "narrative_id": "knowledge:213d691de92852949743f7a70e38a25b",
+      "prose": "The person is a software architect.",
+      "expected_version": null,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "CREATE",
+      "affected": [],
+      "applicability": "Currently valid and directly stated.",
+      "evidence_refs": [
+        "new:UUP-003"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ],
+  "operator_review": "PASS",
+  "reviewer": "CODEX_OUTPUT_REVIEW_NOT_INDEPENDENT_HUMAN",
+  "review_verdict": "PASS"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "UUP-008",
+  "status": "REVIEW_REQUIRED",
+  "operations": [
+    "CREATE"
+  ],
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "CREATE",
+        "affected_refs": [],
+        "proposed_narratives": [
+          {
+            "id": null,
+            "prose": "The user has the goal to learn Japanese within the current year.",
+            "basis": "EXPLICIT",
+            "applicability": "The goal is a current personal goal stated explicitly by the user.",
+            "evidence_refs": [
+              "new:UUP-008"
+            ]
+          }
+        ],
+        "supporting_evidence_refs": [
+          "new:UUP-008"
+        ],
+        "rationale": "NEW_EVIDENCE"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "approved_usd": "2",
+  "approval_ref": "user-approved-2026-10-08-five-dev-calls",
+  "maximum_usd": "0.0359164",
+  "schema_hash": "4ee8e26f10db386634a1cde9c6ca265bc981737bef9db6fe115557866dfcb941",
+  "calls": [
+    {
+      "operation_ref": "learning:UUP-003",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0071516",
+      "accounted_usd": "0.0007300",
+      "measured_usd": "0.0007300",
+      "usage": {
+        "input_tokens": 1269,
+        "output_tokens": 139,
+        "latency_ms": 5437,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_031bf6ac3826c7b8016ac74d011c9487d1aff6aaf7639d6541",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:UUP-002",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0071540",
+      "accounted_usd": "0.0007368",
+      "measured_usd": "0.0007368",
+      "usage": {
+        "input_tokens": 1270,
+        "output_tokens": 143,
+        "latency_ms": 2009,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0629fe35fcbfd65d016ac74d04178c87d1ba79dfab8ab641f1",
+      "model": "gpt-4.1-mini-2025-04-14"
+    }
+  ],
+  "sample_sha256": "58b99de0ea945ea1abe5ed5e64e8e2f2fd4873553f3e24adf82c703728a4ecad",
+  "semantic_quality": "PENDING_HUMAN_REVIEW",
+  "grader_calls": 0,
+  "stopped_on": "UUP-002",
+  "failure_category": "DECISION_OR_FIDELITY"
+}

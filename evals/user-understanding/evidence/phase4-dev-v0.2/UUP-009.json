@@ -1,0 +1,59 @@
+{
+  "id": "UUP-009",
+  "status": "REVIEW_REQUIRED",
+  "operations": [
+    "REFINE"
+  ],
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "REFINE",
+        "affected_refs": [
+          {
+            "id": "ai",
+            "version": 1
+          }
+        ],
+        "proposed_narratives": [
+          {
+            "id": "ai",
+            "prose": "The user follows AI broadly, including computer vision and language research, and prefers primary research sources. The user also follows AI agents, alongside other AI interests.",
+            "basis": "EXPLICIT",
+            "applicability": "AI research interests and source preferences",
+            "evidence_refs": [
+              "prior-ai",
+              "new:UUP-009"
+            ]
+          }
+        ],
+        "supporting_evidence_refs": [
+          "new:UUP-009"
+        ],
+        "rationale": "NEW_EVIDENCE"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  }
+}

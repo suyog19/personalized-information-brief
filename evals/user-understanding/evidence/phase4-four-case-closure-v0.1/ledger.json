@@ -1,0 +1,52 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "approved_usd": "2",
+  "approval_ref": "phase4-four-case-closure-gate-user-authorized-2026-10-08",
+  "maximum_usd": "0.0300828",
+  "schema_hash": "4ee8e26f10db386634a1cde9c6ca265bc981737bef9db6fe115557866dfcb941",
+  "prior_accounted_usd": "0.0051832",
+  "prior_calls": 7,
+  "calls": [
+    {
+      "operation_ref": "learning:CLOSURE-MERGE",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0076140",
+      "accounted_usd": "0.0009092",
+      "measured_usd": "0.0009092",
+      "usage": {
+        "input_tokens": 1517,
+        "output_tokens": 189,
+        "latency_ms": 4536,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0ccdb02a48d2a4c2016ac754e5762887d19d2ce1bd8662e39a",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:CLOSURE-SPLIT",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0074936",
+      "accounted_usd": "0.0008968",
+      "measured_usd": "0.0008968",
+      "usage": {
+        "input_tokens": 1450,
+        "output_tokens": 198,
+        "latency_ms": 2605,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_04f7d977d091bf7a016ac754fd517087d184c5ef8c7da59f9a",
+      "model": "gpt-4.1-mini-2025-04-14"
+    }
+  ],
+  "sample_sha256": "df2985bd00cb86c001afa6a78c63758c43370dccc801c04142fba5aceaa867fa",
+  "semantic_quality": "GATE_FAILED",
+  "grader_calls": 0,
+  "prompt_version": "knowledge-learning-v0.2",
+  "additional_ceiling_usd": "0.05",
+  "stopped_on": "CLOSURE-SPLIT",
+  "failure_category": "LEARNING_IDENTITY_INVALID",
+  "additional_measured_usd": "0.0018060",
+  "aggregate_measured_usd": "0.0069892",
+  "aggregate_calls": 9,
+  "acceptance_satisfied": false
+}

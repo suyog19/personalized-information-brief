@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from collections.abc import Callable
 from dataclasses import asdict
 from typing import Any
 
@@ -46,6 +47,8 @@ class DurableLearningSemantics:
         timeout_seconds: int,
         telemetry: TelemetryPort,
         privacy: PrivacyReview,
+        attribution: dict[str, Any] | None = None,
+        usage: Callable[[], dict[str, int | float]] | None = None,
     ) -> None:
         self.delegate = delegate
         self.repository = repository
@@ -53,6 +56,8 @@ class DurableLearningSemantics:
         self.timeout_seconds = timeout_seconds
         self.telemetry = telemetry
         self.privacy = privacy
+        self.attribution = attribution or {}
+        self.usage = usage
 
     def event(self, name: str, event_ref: str) -> None:
         self.telemetry.emit(
@@ -73,6 +78,7 @@ class DurableLearningSemantics:
             kind=OperationKind.MODEL,
             status=OperationStatus.STARTED,
             request_fingerprint=fingerprint(asdict(signal)),
+            attribution=self.attribution,
         )
         while True:
             claimed = await self.repository.begin_operation(principal, operation)
@@ -104,6 +110,8 @@ class DurableLearningSemantics:
                         *proposal.additional_narratives,
                     )
                     for narrative in narratives:
+                        if not narrative.prose:
+                            continue
                         text = narrative.prose + " " + narrative.applicability
                         if contains_obvious_secret_or_payment_data(text):
                             raise fail(
@@ -140,7 +148,9 @@ class DurableLearningSemantics:
                         "error_code": safe.error.code,
                     }
                 )
-                await self.repository.finish_operation(principal, failed)
+                await self.repository.finish_operation(
+                    principal, failed, self.usage() if self.usage else None
+                )
                 if retryable(safe.error):
                     await asyncio.sleep(min(0.1 * claimed.attempt_count, 1))
                     continue
@@ -152,6 +162,8 @@ class DurableLearningSemantics:
                     "result": {"proposals": normalized},
                 }
             )
-            await self.repository.finish_operation(principal, succeeded)
+            await self.repository.finish_operation(
+                principal, succeeded, self.usage() if self.usage else None
+            )
             self.event("succeeded", signal.event_ref)
             return proposals

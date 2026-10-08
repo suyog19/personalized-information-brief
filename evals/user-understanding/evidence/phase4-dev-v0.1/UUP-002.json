@@ -1,0 +1,19 @@
+{
+  "id": "UUP-002",
+  "status": "CRITICAL_OR_MAJOR_FAILURE",
+  "operations": [
+    "CREATE"
+  ],
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": null
+}

@@ -8,7 +8,7 @@ import pytest
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.learning_evidence import PostgresLearningEvidence
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
-from pib.bootstrap.user_understanding import learning_versions
+from pib.bootstrap.user_understanding import learning_versions, semantic_learning_versions
 from pib.identity.models import Principal
 from pib.runtime.models import ResourceLimits, RunRequest, RunStatus, StartRequest
 from tests.runtime import test_dapr_runtime as runtime_tests
@@ -38,6 +38,8 @@ def request():
             expected_generation=gen,
         )
     )
+    model_learning = os.environ.get("PIB_TEST_MODEL_LEARNING") == "1"
+    versions = semantic_learning_versions("test", "test") if model_learning else learning_versions()
     return StartRequest(
         agent_run_id="learning-run:" + identity,
         principal=p,
@@ -46,20 +48,23 @@ def request():
         input={
             "event_ref": "event:" + identity,
             "evidence_refs": ["evidence:" + identity],
-            "mode": "REFLECTIVE",
+            "mode": "IMMEDIATE" if model_learning else "REFLECTIVE",
             "expected_generation": gen,
             "cursor_ref": "cursor:" + identity,
         },
-        versions=learning_versions(),
+        versions=versions,
         limits=ResourceLimits(),
     )
 
 
 @pytest.mark.parametrize("crash_event", ["learning.semantic.succeeded", "learning.finished"])
+@pytest.mark.parametrize("model_learning", [False, True])
 def test_learning_worker_restart_replays_without_duplicate_semantic_work(
-    worker, monkeypatch, crash_event
+    worker, monkeypatch, crash_event, model_learning
 ):
     monkeypatch.setenv("PIB_TEST_USE_LEARNING", "1")
+    if model_learning:
+        monkeypatch.setenv("PIB_TEST_MODEL_LEARNING", "1")
     process = worker(crash_event)
     app, start = application(DSN), request()
     run(app.runtime.start(start))
@@ -68,11 +73,25 @@ def test_learning_worker_restart_replays_without_duplicate_semantic_work(
     worker()
     completed = wait_status(application(DSN), start, RunStatus.COMPLETED)
     assert completed.usage.model_calls == 1
+    if model_learning:
+        assert completed.usage.input_tokens == 100 and completed.usage.output_tokens == 50
+        assert completed.usage.cost_usd == pytest.approx(0.00012)
+        assert completed.usage.reserved_cost_usd == 0
     repo = PostgresUserKnowledgeRepository(Database(DSN))
     assert len(run(repo.list_active(start.principal))) == 1
 
     async def verify():
         async with Database(DSN).transaction() as cx:
+            if model_learning:
+                row = await (
+                    await cx.execute(
+                        "SELECT count(*) AS total FROM pii.test_learning_model_calls "
+                        "WHERE operation_ref=%s",
+                        ("learning:" + start.input["event_ref"],),
+                    )
+                ).fetchone()
+                assert row["total"] == 1
+                return
             row = await (
                 await cx.execute(
                     "SELECT count(*) AS total FROM pii.test_learning_calls WHERE owner_scope=%s",

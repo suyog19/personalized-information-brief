@@ -1,0 +1,175 @@
+"""One semantic invocation; structural grounding is checked before persistence."""
+
+import json
+from dataclasses import asdict
+from importlib.resources import files
+from uuid import NAMESPACE_URL, uuid5
+
+from pydantic import ValidationError
+
+from pib.agents.knowledge_learning.models import LearningResponse
+from pib.core.errors import ControlError, ErrorCategory, PortError
+from pib.identity.models import Principal
+from pib.memory.knowledge_changes import KnowledgeChange, NarrativeRef, apply_changes
+from pib.memory.learning import LearningSignal, NarrativeProposal
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.memory.user_knowledge import KnowledgeConflict, Narrative
+from pib.model.models import ModelRequest, ModelResponse
+from pib.model.ports import ModelPort
+
+PROMPT_VERSION = "knowledge-learning-v0.7"
+SCHEMA_VERSION = "knowledge-learning-response-v0.2"
+
+
+def invalid(code: str) -> PortError:
+    return PortError(ControlError(category=ErrorCategory.INVALID_STRUCTURED_OUTPUT, code=code))
+
+
+def prepare_request(signal: LearningSignal, max_output_tokens: int = 2500) -> ModelRequest:
+    if (
+        signal.mode != "IMMEDIATE"
+        or len(signal.evidence_refs) != len(signal.sanitized_excerpts)
+        or len(set(signal.evidence_refs)) != len(signal.evidence_refs)
+        or not signal.event_ref.strip()
+        or len(signal.current_narratives) > 20
+    ):
+        raise invalid("LEARNING_INPUT_INVALID")
+    evidence = [
+        {"ref": ref, "excerpt": excerpt}
+        for ref, excerpt in zip(signal.evidence_refs, signal.sanitized_excerpts, strict=True)
+    ]
+    value = json.dumps(
+        {
+            "mode": signal.mode,
+            "evidence": evidence,
+            "current_narratives": [asdict(n) for n in signal.current_narratives],
+        },
+        ensure_ascii=False,
+    )
+    # Fail closed on an oversized context; do not discard arbitrary prior meaning.
+    if len(value.encode("utf-8")) > 64000:
+        raise invalid("LEARNING_CONTEXT_LIMIT")
+    return ModelRequest(
+        operation_ref="learning:" + signal.event_ref,
+        instructions=files("pib.agents.knowledge_learning.prompts")
+        .joinpath("learning-v0.7.txt")
+        .read_text(encoding="utf-8"),
+        input_json=value,
+        prompt_version=PROMPT_VERSION,
+        output_schema_version=SCHEMA_VERSION,
+        max_output_tokens=max_output_tokens,
+    )
+
+
+def proposals_from_response(
+    value: LearningResponse, principal: Principal, signal: LearningSignal
+) -> tuple[NarrativeProposal, ...]:
+    if (value.assessment == "NO_CHANGE") != (not value.changes):
+        raise invalid("LEARNING_ASSESSMENT_INVALID")
+    if not value.semantic_review.accepted():
+        # No rejected/unreviewed model prose reaches the durable result ledger.
+        return (
+            NarrativeProposal(
+                "review",
+                "",
+                None,
+                fidelity_accepted=False,
+                review_outcome="REVISE" if value.semantic_review.outcome == "REVISE" else "REJECT",
+            ),
+        )
+    current = {n.id: n for n in signal.current_narratives}
+    if len(current) != len(signal.current_narratives):
+        raise invalid("LEARNING_INPUT_INVALID")
+    changes: list[KnowledgeChange] = []
+    proposals: list[NarrativeProposal] = []
+    for index, change in enumerate(value.changes):
+        affected = tuple(NarrativeRef(r.id, r.version) for r in change.affected_refs)
+        if any(r.id not in current or current[r.id].version != r.version for r in affected):
+            raise invalid("LEARNING_NARRATIVE_REFERENCE_INVALID")
+        if not set(change.supporting_evidence_refs) <= set(signal.evidence_refs):
+            raise invalid("LEARNING_EVIDENCE_REFERENCE_INVALID")
+        allowed = set(signal.evidence_refs) | {
+            e for r in affected for e in current[r.id].evidence_refs
+        }
+        narratives: list[Narrative] = []
+        for position, draft in enumerate(change.proposed_narratives):
+            if not set(draft.evidence_refs) <= allowed:
+                raise invalid("LEARNING_EVIDENCE_REFERENCE_INVALID")
+            if change.operation == "REFINE":
+                if len(affected) != 1:
+                    raise invalid("LEARNING_IDENTITY_INVALID")
+                identity = affected[0].id
+            else:
+                identity = (
+                    "knowledge:"
+                    + uuid5(
+                        NAMESPACE_URL,
+                        json.dumps(
+                            [
+                                principal.tenant_id,
+                                principal.user_id,
+                                signal.event_ref,
+                                index,
+                                position,
+                            ]
+                        ),
+                    ).hex
+                )
+            if contains_obvious_secret_or_payment_data(draft.prose + " " + draft.applicability):
+                raise invalid("LEARNING_TECHNICAL_PRIVACY_DENIED")
+            narratives.append(
+                Narrative(
+                    identity,
+                    1,
+                    draft.prose,
+                    draft.basis,
+                    draft.applicability,
+                    tuple(draft.evidence_refs),
+                )
+            )
+        changes.append(KnowledgeChange(change.operation, affected, tuple(narratives)))
+        first = narratives[0] if narratives else None
+        proposals.append(
+            NarrativeProposal(
+                first.id if first else affected[0].id if affected else "invalid",
+                first.prose if first else "",
+                affected[0].version if affected else None,
+                basis=first.basis if first else "EXPLICIT",
+                fidelity_accepted=True,
+                operation=change.operation,
+                affected=affected,
+                applicability=first.applicability if first else "",
+                evidence_refs=first.evidence_refs
+                if first
+                else tuple(change.supporting_evidence_refs),
+                additional_narratives=tuple(narratives[1:]),
+            )
+        )
+    try:
+        apply_changes(current, tuple(changes))
+    except (ValueError, KnowledgeConflict):
+        raise invalid("LEARNING_BATCH_INVALID") from None
+    return tuple(proposals)
+
+
+class KnowledgeLearningAgent:
+    def __init__(self, model: ModelPort, max_output_tokens: int = 2500) -> None:
+        self.model = model
+        self.max_output_tokens = max_output_tokens
+        # Instance is scoped to one Runtime step, never shared across runs.
+        self.response: ModelResponse | None = None
+
+    async def evaluate(
+        self, principal: Principal, signal: LearningSignal
+    ) -> tuple[NarrativeProposal, ...]:
+        self.response = None
+        if not signal.evidence_refs:
+            return ()
+        self.response = await self.model.generate(
+            prepare_request(signal, self.max_output_tokens), LearningResponse
+        )
+        try:
+            value = LearningResponse.model_validate(self.response.output)
+        except ValidationError:
+            raise invalid("LEARNING_SCHEMA_INVALID") from None
+        return proposals_from_response(value, principal, signal)

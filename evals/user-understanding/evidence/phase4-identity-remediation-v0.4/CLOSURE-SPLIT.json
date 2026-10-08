@@ -1,0 +1,106 @@
+{
+  "id": "CLOSURE-SPLIT",
+  "status": "REVIEW_REQUIRED",
+  "operations": [
+    "SPLIT"
+  ],
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "SPLIT",
+        "affected_refs": [
+          {
+            "id": "N3",
+            "version": 3
+          }
+        ],
+        "proposed_narratives": [
+          {
+            "prose": "The user enjoys growing balcony vegetables as a gardening hobby for leisure.",
+            "basis": "EXPLICIT",
+            "applicability": "Leisure interest specifically in gardening",
+            "evidence_refs": [
+              "prior:N3",
+              "new:CLOSURE-SPLIT"
+            ]
+          },
+          {
+            "prose": "The user follows distance trekking routes as a separate leisure hobby independent from gardening.",
+            "basis": "EXPLICIT",
+            "applicability": "Leisure interest specifically in trekking",
+            "evidence_refs": [
+              "prior:N3",
+              "new:CLOSURE-SPLIT"
+            ]
+          }
+        ],
+        "supporting_evidence_refs": [
+          "new:CLOSURE-SPLIT"
+        ],
+        "rationale": "REORGANIZATION"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  },
+  "normalized_proposals": [
+    {
+      "narrative_id": "knowledge:281ae257e49a5d02855fd31bbb49a7d9",
+      "prose": "The user enjoys growing balcony vegetables as a gardening hobby for leisure.",
+      "expected_version": 3,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "SPLIT",
+      "affected": [
+        {
+          "id": "N3",
+          "version": 3
+        }
+      ],
+      "applicability": "Leisure interest specifically in gardening",
+      "evidence_refs": [
+        "prior:N3",
+        "new:CLOSURE-SPLIT"
+      ],
+      "additional_narratives": [
+        {
+          "id": "knowledge:aed37634099d537cb0934efd76910e1b",
+          "version": 1,
+          "prose": "The user follows distance trekking routes as a separate leisure hobby independent from gardening.",
+          "basis": "EXPLICIT",
+          "applicability": "Leisure interest specifically in trekking",
+          "evidence_refs": [
+            "prior:N3",
+            "new:CLOSURE-SPLIT"
+          ],
+          "lifecycle": "ACTIVE"
+        }
+      ],
+      "review_outcome": "PASS"
+    }
+  ],
+  "operator_review": "PASS",
+  "reviewer": "CODEX_OUTPUT_REVIEW_NOT_INDEPENDENT_HUMAN",
+  "review_verdict": "PASS"
+}

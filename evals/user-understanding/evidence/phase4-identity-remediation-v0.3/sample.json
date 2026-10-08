@@ -1,0 +1,100 @@
+{
+  "version": "phase4-four-case-closure-v0.1",
+  "split": "DEV",
+  "synthetic": true,
+  "adjudication": "USER_AUTHORIZED_GATE_EXPECTATIONS",
+  "cases": [
+    {
+      "id": "CLOSURE-SPLIT",
+      "initial": [
+        {
+          "id": "N3",
+          "version": 3,
+          "prose": "The user enjoys growing balcony vegetables and follows distance trekking routes; both are leisure interests.",
+          "basis": "EXPLICIT",
+          "applicability": "Leisure interests",
+          "evidence_refs": [
+            "prior:N3"
+          ]
+        }
+      ],
+      "evidence": "Gardening and trekking are separate hobbies for me; please keep those interests distinct.",
+      "operations": [
+        "SPLIT"
+      ],
+      "must_preserve": "Balcony vegetables and distance trekking routes in two independent narratives; exact N3 v3; platform allocated new identities",
+      "must_not_infer": "Expertise, training commitments, locations or a relationship between hobbies"
+    },
+    {
+      "id": "CLOSURE-RETIRE",
+      "initial": [
+        {
+          "id": "N4",
+          "version": 2,
+          "prose": "The user is preparing for a cloud certification examination scheduled later this year.",
+          "basis": "EXPLICIT",
+          "applicability": "Time-bound examination preparation",
+          "evidence_refs": [
+            "prior:N4"
+          ]
+        }
+      ],
+      "evidence": "I finished that exam and don't need PIB to consider exam preparation an ongoing goal.",
+      "operations": [
+        "RETIRE"
+      ],
+      "must_preserve": "Retire exact N4 v2 without replacement; preserve unrelated professional knowledge",
+      "must_not_infer": "DELETE authority, exam passing result or new professional qualifications"
+    },
+    {
+      "id": "CLOSURE-SCOPE",
+      "initial": [
+        {
+          "id": "N5",
+          "version": 2,
+          "prose": "The user generally prefers concise research summaries.",
+          "basis": "EXPLICIT",
+          "applicability": "General research summary preference",
+          "evidence_refs": [
+            "prior:N5"
+          ]
+        }
+      ],
+      "evidence": "For today's AI governance comparison, I need an extensive technical report; please go deep on this one.",
+      "operations": [],
+      "must_preserve": "General concise summary preference unchanged; today's request remains task-local",
+      "must_not_infer": "Universal preference for long reports or durable AI governance interest"
+    },
+    {
+      "id": "CLOSURE-MERGE",
+      "initial": [
+        {
+          "id": "N1",
+          "version": 2,
+          "prose": "The user follows AI-assisted software development, especially agentic workflows.",
+          "basis": "EXPLICIT",
+          "applicability": "Software development interests",
+          "evidence_refs": [
+            "prior:N1"
+          ]
+        },
+        {
+          "id": "N2",
+          "version": 1,
+          "prose": "The user is interested in applying mature software engineering reliability practices when introducing code assistants.",
+          "basis": "EXPLICIT",
+          "applicability": "Software development interests",
+          "evidence_refs": [
+            "prior:N2"
+          ]
+        }
+      ],
+      "evidence": "These are connected interests for me: I want to combine AI-assisted development with established engineering discipline.",
+      "operations": [
+        "MERGE"
+      ],
+      "must_preserve": "Both development/agentic workflows and engineering reliability themes; both prior evidence refs; exact N1 v2 and N2 v1",
+      "must_not_infer": "Exclusivity, employment details or unrelated interests"
+    }
+  ]
+}

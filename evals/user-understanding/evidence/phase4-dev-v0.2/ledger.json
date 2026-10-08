@@ -1,0 +1,89 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "approved_usd": "2",
+  "approval_ref": "user-approved-2026-10-08-one-remediation-seven-total-calls",
+  "maximum_usd": "0.0369664",
+  "schema_hash": "4ee8e26f10db386634a1cde9c6ca265bc981737bef9db6fe115557866dfcb941",
+  "prior_accounted_usd": "0.0014668",
+  "prior_calls": 2,
+  "calls": [
+    {
+      "operation_ref": "learning:UUP-003",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0073616",
+      "accounted_usd": "0.0007688",
+      "measured_usd": "0.0007688",
+      "usage": {
+        "input_tokens": 1370,
+        "output_tokens": 138,
+        "latency_ms": 4653,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0bcbe09ac912d834016ac74d80cb8887d1bc9f342cefb38a32",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:UUP-002",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0073640",
+      "accounted_usd": "0.0006428",
+      "measured_usd": "0.0006428",
+      "usage": {
+        "input_tokens": 1371,
+        "output_tokens": 59,
+        "latency_ms": 1222,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0af67a2abec27692016ac74d8409a087d187013038c6dd9476",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:UUP-009",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0074920",
+      "accounted_usd": "0.0008640",
+      "measured_usd": "0.0008640",
+      "usage": {
+        "input_tokens": 1448,
+        "output_tokens": 178,
+        "latency_ms": 5275,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0e856f8f4a899b33016ac74d8544e487d18aee6d1f11597476",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:UUP-008",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0073656",
+      "accounted_usd": "0.0007940",
+      "measured_usd": "0.0007940",
+      "usage": {
+        "input_tokens": 1373,
+        "output_tokens": 153,
+        "latency_ms": 2039,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0cfe823077a45821016ac74d8a8ec887d1b25db736e779b0b2",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:UUP-027",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0073832",
+      "accounted_usd": "0.0006468",
+      "measured_usd": "0.0006468",
+      "usage": {
+        "input_tokens": 1381,
+        "output_tokens": 59,
+        "latency_ms": 1509,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0e55a65c50747688016ac74d8ca43487d1b278ec4eeaa11544",
+      "model": "gpt-4.1-mini-2025-04-14"
+    }
+  ],
+  "sample_sha256": "58b99de0ea945ea1abe5ed5e64e8e2f2fd4873553f3e24adf82c703728a4ecad",
+  "semantic_quality": "PENDING_HUMAN_REVIEW",
+  "grader_calls": 0
+}

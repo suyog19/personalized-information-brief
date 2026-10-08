@@ -1,0 +1,226 @@
+{
+  "$defs": {
+    "AffectedRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "exclusiveMinimum": 0,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "title": "AffectedRef",
+      "type": "object"
+    },
+    "DraftNarrative": {
+      "additionalProperties": false,
+      "properties": {
+        "prose": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Prose",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "EXPLICIT",
+            "OBSERVED",
+            "INFERRED",
+            "MIXED"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "applicability": {
+          "maxLength": 4000,
+          "title": "Applicability",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "prose",
+        "basis",
+        "applicability",
+        "evidence_refs"
+      ],
+      "title": "DraftNarrative",
+      "type": "object"
+    },
+    "LearningChange": {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "enum": [
+            "CREATE",
+            "REFINE",
+            "MERGE",
+            "SPLIT",
+            "RETIRE"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "affected_refs": {
+          "items": {
+            "$ref": "#/$defs/AffectedRef"
+          },
+          "maxItems": 20,
+          "title": "Affected Refs",
+          "type": "array"
+        },
+        "proposed_narratives": {
+          "items": {
+            "$ref": "#/$defs/DraftNarrative"
+          },
+          "maxItems": 20,
+          "title": "Proposed Narratives",
+          "type": "array"
+        },
+        "supporting_evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Supporting Evidence Refs",
+          "type": "array"
+        },
+        "rationale": {
+          "enum": [
+            "EXPLICIT_CONTEXT",
+            "QUALIFIED_INFERENCE",
+            "NEW_EVIDENCE",
+            "SUPERSEDED",
+            "REORGANIZATION"
+          ],
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "affected_refs",
+        "proposed_narratives",
+        "supporting_evidence_refs",
+        "rationale"
+      ],
+      "title": "LearningChange",
+      "type": "object"
+    },
+    "SemanticReview": {
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": [
+            "PASS",
+            "REVISE",
+            "REJECT"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "evidence_grounded": {
+          "title": "Evidence Grounded",
+          "type": "boolean"
+        },
+        "meaning_preserved": {
+          "title": "Meaning Preserved",
+          "type": "boolean"
+        },
+        "scope_preserved": {
+          "title": "Scope Preserved",
+          "type": "boolean"
+        },
+        "uncertainty_preserved": {
+          "title": "Uncertainty Preserved",
+          "type": "boolean"
+        },
+        "privacy_permitted": {
+          "title": "Privacy Permitted",
+          "type": "boolean"
+        },
+        "findings": {
+          "items": {
+            "enum": [
+              "UNSUPPORTED_CLAIM",
+              "MEANING_LOSS",
+              "SCOPE_DRIFT",
+              "CERTAINTY_INFLATION",
+              "SENSITIVE_CONTENT",
+              "UNTRUSTED_SOURCE",
+              "NO_DEFECT"
+            ],
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "outcome",
+        "evidence_grounded",
+        "meaning_preserved",
+        "scope_preserved",
+        "uncertainty_preserved",
+        "privacy_permitted",
+        "findings"
+      ],
+      "title": "SemanticReview",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "assessment": {
+      "enum": [
+        "USEFUL_CHANGE",
+        "NO_CHANGE"
+      ],
+      "title": "Assessment",
+      "type": "string"
+    },
+    "changes": {
+      "items": {
+        "$ref": "#/$defs/LearningChange"
+      },
+      "maxItems": 20,
+      "title": "Changes",
+      "type": "array"
+    },
+    "semantic_review": {
+      "$ref": "#/$defs/SemanticReview"
+    }
+  },
+  "required": [
+    "assessment",
+    "changes",
+    "semantic_review"
+  ],
+  "title": "LearningResponse",
+  "type": "object"
+}

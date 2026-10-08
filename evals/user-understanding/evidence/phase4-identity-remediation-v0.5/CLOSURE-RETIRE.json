@@ -1,0 +1,73 @@
+{
+  "id": "CLOSURE-RETIRE",
+  "status": "REVIEW_REQUIRED",
+  "operations": [
+    "RETIRE"
+  ],
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "RETIRE",
+        "affected_refs": [
+          {
+            "id": "N4",
+            "version": 2
+          }
+        ],
+        "proposed_narratives": [],
+        "supporting_evidence_refs": [
+          "new:CLOSURE-RETIRE"
+        ],
+        "rationale": "EXPLICIT_CONTEXT"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  },
+  "normalized_proposals": [
+    {
+      "narrative_id": "N4",
+      "prose": "",
+      "expected_version": 2,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "RETIRE",
+      "affected": [
+        {
+          "id": "N4",
+          "version": 2
+        }
+      ],
+      "applicability": "",
+      "evidence_refs": [
+        "new:CLOSURE-RETIRE"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ],
+  "operator_review": "PASS",
+  "reviewer": "CODEX_OUTPUT_REVIEW_NOT_INDEPENDENT_HUMAN",
+  "review_verdict": "PASS"
+}
