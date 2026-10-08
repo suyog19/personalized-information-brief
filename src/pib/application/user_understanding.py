@@ -8,8 +8,8 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from pib.identity.models import Principal
-from pib.memory.user_knowledge import KnowledgeDenied, Narrative
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.memory.user_knowledge import KnowledgeDenied, Narrative
 
 
 class PrivacyReview(Protocol):
