@@ -32,7 +32,8 @@ regression coverage or Phase 5 acceptance. No VALIDATION/HOLDOUT suite or paid
 grading was run. Fixed ModelPort tests are infrastructure evidence only.
 
 Budget: fresh Phase 5 USD 0.10 ceiling; latest approval allows up to eleven calls.
-Seven calls completed, with provider token usage in the per-run ledgers. Pricing
+Seven calls completed: 14,085 input / 1,011 output tokens, calculated USD 0.0072516.
+Provider token usage is preserved in the per-run ledgers. Pricing
 uses USD 0.40/M input and USD 1.60/M output, conservatively without cache discounts;
 calculated spend is distinct from a provider invoice. No ambiguous billable calls
 or grader charges occurred. Additional-call approval remains pending.

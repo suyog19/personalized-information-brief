@@ -41,6 +41,10 @@ under a changed prompt.
 The frozen eight-case synthetic DEV sample is
 `evals/user-understanding/phase5-dev-v0.1.json`. Results, exact prompt/schema/sample
 snapshots and token/cost ledgers are under `evidence/phase5-dev-v0.*`.
+Seven calls consumed 14,085 input and 1,011 output tokens, calculated at
+USD 0.0072516 using standard USD 0.40/M input and USD 1.60/M output pricing
+without cache discounts. The fresh USD 0.10 ceiling and eleven-call limit remain
+enforced. No automatic retries, grader calls or ambiguous billable calls occurred.
 Calls use gpt-4.1-mini-2025-04-14, no automatic retries or graders, one invocation
 per attempted case, and manual Codex output review. Human adjudication is pending.
 
@@ -70,11 +74,18 @@ owner isolation, concurrent reservations, empty-batch zero calls, consent/deleti
 during evaluation, stale checkpoint rejection and late-commit cursor selection.
 Fixed ModelPort results in these tests verify infrastructure, not semantic quality.
 Two existing Dapr crash/recovery cases now also exercise reflective model mode;
-full CI results will be recorded after dispatch.
+full CI passed all seven jobs on implementation HEAD
+`156616a310a5b90261aad1adb69442bd652c13d9`:
+[run 37757824172](https://github.com/suyog19/personalized-information-brief/actions/runs/37757824172).
+Both Python 3.11/3.14 full suites had 624 passed / 94 skipped; both real
+PostgreSQL/Dapr suites had 187 passed; unit checks had 513 passed and browser
+checks had 5 passed. Python lint, formatting, typing, corpus inspection, package
+build, web tests and web build passed. Subsequent evidence/documentation-only
+commits do not change the tested implementation.
 
 ## Remaining gates
 
 Complete targeted semantic evidence within explicit call/spending authorization;
-obtain human output adjudication; confirm full PostgreSQL/Dapr CI; review migration
+obtain human output adjudication; review migration
 and host composition before production enablement. No HOLDOUT inspection or broad
 semantic evaluation was performed. The PR remains open and draft, unmerged.
