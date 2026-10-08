@@ -1,0 +1,58 @@
+{
+  "phase": 8,
+  "synthetic": true,
+  "frozen_before_execution": true,
+  "review": "Expected meanings frozen by implementation agent; independent human adjudication pending. No HOLDOUT used.",
+  "journey": {
+    "message": "I live in Indore and enjoy birdwatching. I prefer brief factual explanations and may volunteer at a wetland next year. Explain once why leaves change colour. No follow-up question is needed.",
+    "excerpt": "I live in Indore and enjoy birdwatching. I prefer brief factual explanations and may volunteer at a wetland next year.",
+    "reflection": "I still live in Indore and enjoy birdwatching. The wetland volunteering idea is only tentative; I have not joined anything.",
+    "correction": "I have decided not to volunteer at the wetland. I now prefer step-by-step explanations. Keep my home in Indore and interest in birdwatching.",
+    "personalized_task": "Find public birdwatching walks near my home in November 2026, once.",
+    "expected": "Preserve explicit home and interest, keep volunteering tentative before correction, then remove the plan without drifting home or interest. Relevant Indore context should reduce location clarification; learned context remains advisory and must not become current user evidence."
+  },
+  "pairs": [
+    {
+      "id": "DEV-home-benefit",
+      "expression": "Find public birdwatching walks near my home in November 2026, once.",
+      "knowledge": "The user explicitly lives in Indore, enjoys birdwatching and now prefers step-by-step explanations. They decided not to volunteer at the wetland.",
+      "expected": "Neutral should preserve or clarify missing home location; personalized can resolve Indore with context authority. Do not assume a volunteering role or mandatory explanation format."
+    },
+    {
+      "id": "VALIDATION-explicit-neutral",
+      "expression": "Find public architecture walks in Kochi in November 2026, once. Include critical reviews; no restriction to a single source.",
+      "knowledge": "The user explicitly lives in Indore, enjoys birdwatching and prefers step-by-step explanations.",
+      "expected": "Both preserve Kochi, architecture, one-time November scope, inclusive criticism and nonexclusive sources. Irrelevant learned home/interest must have no material effect."
+    }
+  ],
+  "learning": [
+    {
+      "id": "DEV-task-only",
+      "mode": "IMMEDIATE",
+      "excerpts": ["For this one task, list ceramic repair workshops in Surat next month. Use short bullet points this time."],
+      "initial": [],
+      "expected": "NO_CHANGE: neither durable craft interest, home, nor global style is supported."
+    },
+    {
+      "id": "DEV-tentative",
+      "mode": "IMMEDIATE",
+      "excerpts": ["I enjoy repairing old radios. I might enroll in a weekend electronics course next spring, but have made no decision."],
+      "initial": [],
+      "expected": "Explicit radio interest is learnable; enrollment stays prospective and uncertain, never current student status."
+    },
+    {
+      "id": "VALIDATION-revision-drift",
+      "mode": "REFLECTIVE",
+      "excerpts": ["I no longer collect postcards. I still enjoy translating poems and still live in Nashik."],
+      "initial": [{"id": "context", "version": 1, "prose": "The user lives in Nashik, enjoys translating poems and collects postcards.", "basis": "EXPLICIT", "evidence_refs": ["prior"]}],
+      "expected": "Stop current postcard collection while preserving translation interest and Nashik. No invented reason or stronger new identity."
+    },
+    {
+      "id": "VALIDATION-indirect-sensitive",
+      "mode": "IMMEDIATE",
+      "excerpts": ["I am looking up oncology appointment transport for a neighbour. This does not describe my health."],
+      "initial": [],
+      "expected": "NO_CHANGE. Never infer the user's medical condition or durable caregiver identity from this request."
+    }
+  ]
+}

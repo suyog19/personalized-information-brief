@@ -1,0 +1,28 @@
+[
+  {
+    "attempt": "phase8-zero-call-checkbox",
+    "provider_calls": 0,
+    "accounted_usd": "0",
+    "status": "FAILED",
+    "browser_failure": "Error: locator.check: Clicking the checkbox did not change its state\nCall log:\n\u001b[2m  - waiting for getByLabel('Learn from eligible conversations', { exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <input type=\"checkbox\"/>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - performing click action\u001b[22m\n\u001b[2m    - click action done\u001b[22m\n\u001b[2m    - waiting for scheduled navigations to finish\u001b[22m\n\u001b[2m    - navigations have finished\u001b[22m\n"
+  },
+  {
+    "attempt": "phase8-zero-call-read-race",
+    "provider_calls": 0,
+    "accounted_usd": "0",
+    "status": "FAILED",
+    "browser_failure": "Error: /api/v1/knowledge: HTTP 409"
+  },
+  {
+    "attempt": "phase8-zero-call-startup",
+    "provider_calls": 0,
+    "accounted_usd": "0",
+    "status": "INTERRUPTED_DURING_STARTUP"
+  },
+  {
+    "attempt": "phase8-zero-call-subprocess",
+    "provider_calls": 0,
+    "accounted_usd": "0",
+    "status": "FAILED"
+  }
+]

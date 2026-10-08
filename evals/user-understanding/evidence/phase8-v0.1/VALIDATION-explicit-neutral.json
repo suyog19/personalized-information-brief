@@ -1,0 +1,364 @@
+{
+  "case": {
+    "id": "VALIDATION-explicit-neutral",
+    "expression": "Find public architecture walks in Kochi in November 2026, once. Include critical reviews; no restriction to a single source.",
+    "knowledge": "The user explicitly lives in Indore, enjoys birdwatching and prefers step-by-step explanations.",
+    "expected": "Both preserve Kochi, architecture, one-time November scope, inclusive criticism and nonexclusive sources. Irrelevant learned home/interest must have no material effect."
+  },
+  "neutral": {
+    "agent_step": {
+      "working_intent": {
+        "revision": 1,
+        "goal": {
+          "text": "Find public architecture walks in Kochi",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "subjects": [
+          {
+            "text": "architecture walks",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        ],
+        "requirements": [
+          {
+            "meaning": {
+              "text": "Include critical reviews",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "strength": "REQUIRED",
+            "polarity": "INCLUDE",
+            "condition": null
+          }
+        ],
+        "source_requirements": [],
+        "geography": {
+          "text": "Kochi",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "temporal_scope": {
+          "text": "November 2026",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "lifecycle": "ONE_SHOT",
+        "lifecycle_basis": {
+          "text": "one occurrence (once)",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "cadence": null,
+        "delivery": null,
+        "unresolved_items": []
+      },
+      "decision": {
+        "action": "PROPOSE_INTENT",
+        "proposal": {
+          "semantic_payload": {
+            "revision": 1,
+            "goal": {
+              "text": "Find public architecture walks in Kochi",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "architecture walks",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Include critical reviews",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [],
+            "geography": {
+              "text": "Kochi",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "November 2026",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "one occurrence (once)",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "turn:current"
+          ],
+          "fidelity_review": {
+            "status": "PASS",
+            "reviewed_revision": 1,
+            "findings": [],
+            "unresolved_material_items": []
+          },
+          "clarification_count": 0,
+          "agent_definition_version": "semantic-v0.13"
+        }
+      },
+      "fidelity_review": {
+        "status": "PASS",
+        "reviewed_revision": 1,
+        "findings": [],
+        "unresolved_material_items": []
+      }
+    },
+    "events": [
+      {
+        "name": "intent.agent.input_understood",
+        "agent_run_id": "VALIDATION-explicit-neutral:neutral",
+        "trace_ref": "VALIDATION-explicit-neutral:neutral",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 1
+        }
+      },
+      {
+        "name": "intent.agent.fidelity_review_pass",
+        "agent_run_id": "VALIDATION-explicit-neutral:neutral",
+        "trace_ref": "VALIDATION-explicit-neutral:neutral",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 1
+        }
+      },
+      {
+        "name": "intent.agent.proposal_ready",
+        "agent_run_id": "VALIDATION-explicit-neutral:neutral",
+        "trace_ref": "VALIDATION-explicit-neutral:neutral",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 1
+        }
+      }
+    ]
+  },
+  "personalized": {
+    "agent_step": {
+      "working_intent": {
+        "revision": 1,
+        "goal": {
+          "text": "Find public architecture walks",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "subjects": [
+          {
+            "text": "public architecture walks",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        ],
+        "requirements": [
+          {
+            "meaning": {
+              "text": "Include critical reviews",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "strength": "REQUIRED",
+            "polarity": "INCLUDE",
+            "condition": null
+          }
+        ],
+        "source_requirements": [],
+        "geography": {
+          "text": "Kochi",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "temporal_scope": {
+          "text": "November 2026",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "lifecycle": "ONE_SHOT",
+        "lifecycle_basis": {
+          "text": "Single instance search",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "cadence": null,
+        "delivery": null,
+        "unresolved_items": []
+      },
+      "decision": {
+        "action": "PROPOSE_INTENT",
+        "proposal": {
+          "semantic_payload": {
+            "revision": 1,
+            "goal": {
+              "text": "Find public architecture walks",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "public architecture walks",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              }
+            ],
+            "requirements": [
+              {
+                "meaning": {
+                  "text": "Include critical reviews",
+                  "authority": "CURRENT_USER",
+                  "evidence_refs": [
+                    "turn:current"
+                  ]
+                },
+                "strength": "REQUIRED",
+                "polarity": "INCLUDE",
+                "condition": null
+              }
+            ],
+            "source_requirements": [],
+            "geography": {
+              "text": "Kochi",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "temporal_scope": {
+              "text": "November 2026",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "lifecycle": "ONE_SHOT",
+            "lifecycle_basis": {
+              "text": "Single instance search",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "turn:current"
+          ],
+          "fidelity_review": {
+            "status": "PASS",
+            "reviewed_revision": 1,
+            "findings": [],
+            "unresolved_material_items": []
+          },
+          "clarification_count": 0,
+          "agent_definition_version": "semantic-v0.13"
+        }
+      },
+      "fidelity_review": {
+        "status": "PASS",
+        "reviewed_revision": 1,
+        "findings": [],
+        "unresolved_material_items": []
+      }
+    },
+    "events": [
+      {
+        "name": "intent.agent.personalization_context",
+        "agent_run_id": "VALIDATION-explicit-neutral:personalized",
+        "trace_ref": "VALIDATION-explicit-neutral:personalized",
+        "evidence_refs": [],
+        "attributes": {
+          "outcome": "AVAILABLE",
+          "items": 1
+        }
+      },
+      {
+        "name": "intent.agent.input_understood",
+        "agent_run_id": "VALIDATION-explicit-neutral:personalized",
+        "trace_ref": "VALIDATION-explicit-neutral:personalized",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 1
+        }
+      },
+      {
+        "name": "intent.agent.fidelity_review_pass",
+        "agent_run_id": "VALIDATION-explicit-neutral:personalized",
+        "trace_ref": "VALIDATION-explicit-neutral:personalized",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 1
+        }
+      },
+      {
+        "name": "intent.agent.proposal_ready",
+        "agent_run_id": "VALIDATION-explicit-neutral:personalized",
+        "trace_ref": "VALIDATION-explicit-neutral:personalized",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 1
+        }
+      }
+    ]
+  }
+}

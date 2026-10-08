@@ -1,0 +1,399 @@
+{
+  "principal": {
+    "user_id": "synthetic-phase8:45162302bca34f14ac688362726035a8",
+    "tenant_id": null
+  },
+  "synthetic": true,
+  "reflection": {
+    "status": {
+      "agent_run_id": "phase8-reflection:f6e8490e59f2420a8c590c2a8b699178",
+      "status": "COMPLETED",
+      "revision": 4,
+      "versions": {
+        "agent_definition": "knowledge-learning-v0.1",
+        "agent_contract": "uup-v0.1",
+        "prompt": "knowledge-learning-v0.7+knowledge-reflection-v0.6+knowledge-correction-v0.1",
+        "schema_version": "knowledge-learning-response-v0.2",
+        "semantic_policy": "uup-pilot-v0.1",
+        "model_provider": "openai",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "runtime": "pii-runtime-v0.1",
+        "runtime_configuration": "phase5-immediate-reflective",
+        "capability_versions": {
+          "knowledge": "uup-v0.1",
+          "authorization": "pii-authorization-v0.1"
+        }
+      },
+      "usage": {
+        "steps": 1,
+        "model_calls": 1,
+        "tool_calls": 0,
+        "clarifications": 0,
+        "attempts": 1,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 2125,
+        "output_tokens": 260,
+        "cost_usd": 0.001266,
+        "latency_ms": 3186,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.0
+      },
+      "pending_input": null,
+      "result_ref": null,
+      "error": null
+    },
+    "outcome": {
+      "outcome": "COMMITTED",
+      "event_ref": "phase8-reflection:f6e8490e59f2420a8c590c2a8b699178",
+      "runtime_step_ref": "learning:phase8-reflection:f6e8490e59f2420a8c590c2a8b699178"
+    }
+  },
+  "browser": {
+    "surface": "http://127.0.0.1:8138",
+    "route_interception": false,
+    "checks": {
+      "read_conflicts_observed": 6,
+      "consented_background_learning": true,
+      "correction_review_completed": true,
+      "personalized_saved": true,
+      "independent_opt_outs_preserve_knowledge": true,
+      "delete_and_clear": true
+    },
+    "snapshots": {
+      "controls-on": {
+        "status": "EMPTY",
+        "generation": 2,
+        "controls": {
+          "learning_enabled": true,
+          "personalization_enabled": true,
+          "revision": 2
+        },
+        "narratives": []
+      },
+      "learned": {
+        "status": "AVAILABLE",
+        "generation": 3,
+        "controls": {
+          "learning_enabled": true,
+          "personalization_enabled": true,
+          "revision": 2
+        },
+        "narratives": [
+          {
+            "id": "knowledge:e1915bf638125ec18ad808d9b7cf871b",
+            "version": 1,
+            "prose": "Resides in Indore and has an interest in birdwatching. Prefers brief factual explanations and has a prospective goal to volunteer at a wetland next year.",
+            "basis": "EXPLICIT",
+            "applicability": "Global personal context"
+          }
+        ]
+      },
+      "reflected": {
+        "status": "AVAILABLE",
+        "generation": 4,
+        "controls": {
+          "learning_enabled": true,
+          "personalization_enabled": true,
+          "revision": 2
+        },
+        "narratives": [
+          {
+            "id": "knowledge:e1915bf638125ec18ad808d9b7cf871b",
+            "version": 2,
+            "prose": "Resides in Indore and enjoys birdwatching. The intention to volunteer for wetland conservation remains tentative and no commitment has been made.",
+            "basis": "EXPLICIT",
+            "applicability": "Global personal context"
+          }
+        ]
+      },
+      "corrected": {
+        "status": "AVAILABLE",
+        "generation": 6,
+        "controls": {
+          "learning_enabled": true,
+          "personalization_enabled": true,
+          "revision": 2
+        },
+        "narratives": [
+          {
+            "id": "knowledge:e1915bf638125ec18ad808d9b7cf871b",
+            "version": 3,
+            "prose": "Resides in Indore and enjoys birdwatching. Has decided not to volunteer at the wetland. Prefers step-by-step explanations.",
+            "basis": "EXPLICIT",
+            "applicability": "Global personal context"
+          }
+        ]
+      },
+      "personalized": {
+        "status": "AVAILABLE",
+        "generation": 6,
+        "controls": {
+          "learning_enabled": true,
+          "personalization_enabled": true,
+          "revision": 2
+        },
+        "narratives": [
+          {
+            "id": "knowledge:e1915bf638125ec18ad808d9b7cf871b",
+            "version": 3,
+            "prose": "Resides in Indore and enjoys birdwatching. Has decided not to volunteer at the wetland. Prefers step-by-step explanations.",
+            "basis": "EXPLICIT",
+            "applicability": "Global personal context"
+          }
+        ]
+      },
+      "use-off": {
+        "status": "AVAILABLE",
+        "generation": 7,
+        "controls": {
+          "learning_enabled": true,
+          "personalization_enabled": false,
+          "revision": 3
+        },
+        "narratives": [
+          {
+            "id": "knowledge:e1915bf638125ec18ad808d9b7cf871b",
+            "version": 3,
+            "prose": "Resides in Indore and enjoys birdwatching. Has decided not to volunteer at the wetland. Prefers step-by-step explanations.",
+            "basis": "EXPLICIT",
+            "applicability": "Global personal context"
+          }
+        ]
+      },
+      "learning-off": {
+        "status": "AVAILABLE",
+        "generation": 9,
+        "controls": {
+          "learning_enabled": false,
+          "personalization_enabled": true,
+          "revision": 5
+        },
+        "narratives": [
+          {
+            "id": "knowledge:e1915bf638125ec18ad808d9b7cf871b",
+            "version": 3,
+            "prose": "Resides in Indore and enjoys birdwatching. Has decided not to volunteer at the wetland. Prefers step-by-step explanations.",
+            "basis": "EXPLICIT",
+            "applicability": "Global personal context"
+          }
+        ]
+      },
+      "deleted-one": {
+        "status": "EMPTY",
+        "generation": 10,
+        "controls": {
+          "learning_enabled": false,
+          "personalization_enabled": true,
+          "revision": 5
+        },
+        "narratives": []
+      },
+      "cleared": {
+        "status": "EMPTY",
+        "generation": 11,
+        "controls": {
+          "learning_enabled": false,
+          "personalization_enabled": true,
+          "revision": 5
+        },
+        "narratives": []
+      }
+    },
+    "initial_task": "trk_8c8149da7fe44e7cb41816e8872740fa",
+    "reflection": {
+      "status": {
+        "agent_run_id": "phase8-reflection:f6e8490e59f2420a8c590c2a8b699178",
+        "status": "COMPLETED",
+        "revision": 4,
+        "versions": {
+          "agent_definition": "knowledge-learning-v0.1",
+          "agent_contract": "uup-v0.1",
+          "prompt": "knowledge-learning-v0.7+knowledge-reflection-v0.6+knowledge-correction-v0.1",
+          "schema_version": "knowledge-learning-response-v0.2",
+          "semantic_policy": "uup-pilot-v0.1",
+          "model_provider": "openai",
+          "model": "gpt-4.1-mini-2025-04-14",
+          "runtime": "pii-runtime-v0.1",
+          "runtime_configuration": "phase5-immediate-reflective",
+          "capability_versions": {
+            "knowledge": "uup-v0.1",
+            "authorization": "pii-authorization-v0.1"
+          }
+        },
+        "usage": {
+          "steps": 1,
+          "model_calls": 1,
+          "tool_calls": 0,
+          "clarifications": 0,
+          "attempts": 1,
+          "retries": 0,
+          "context_calls": 0,
+          "input_tokens": 2125,
+          "output_tokens": 260,
+          "cost_usd": 0.001266,
+          "latency_ms": 3186,
+          "reserved_tokens": 0,
+          "reserved_cost_usd": 0
+        },
+        "pending_input": null,
+        "result_ref": null,
+        "error": null
+      },
+      "outcome": {
+        "outcome": "COMMITTED",
+        "event_ref": "phase8-reflection:f6e8490e59f2420a8c590c2a8b699178",
+        "runtime_step_ref": "learning:phase8-reflection:f6e8490e59f2420a8c590c2a8b699178"
+      }
+    },
+    "personalized_task": "trk_17ddbe1db80643229db51d48ef24e452",
+    "personalized_view": {
+      "id": "trk_17ddbe1db80643229db51d48ef24e452",
+      "state": "saved",
+      "title": "Public Birdwatching Walks Near Home in November 2026",
+      "description": "Seeking public birdwatching walks located near the user's home to be attended once in November 2026.",
+      "details": [
+        {
+          "key": "activity",
+          "label": "Activity",
+          "value": "Birdwatching walks"
+        },
+        {
+          "key": "access",
+          "label": "Access Requirement",
+          "value": "Must be public"
+        },
+        {
+          "key": "location",
+          "label": "Location",
+          "value": "Near user's home"
+        },
+        {
+          "key": "timeframe",
+          "label": "Timeframe",
+          "value": "November 2026"
+        },
+        {
+          "key": "frequency",
+          "label": "Frequency",
+          "value": "One-time"
+        }
+      ],
+      "unresolved_information": [
+        "The exact location of 'my home' is not specified, which may affect matching birdwatching walks."
+      ]
+    },
+    "clear_via": "API: list already empty after individual deletion",
+    "status": "COMPLETED"
+  },
+  "personalized_canonical": {
+    "conversation_id": "conversation:17ddbe1db80643229db51d48ef24e452",
+    "intent_semantics_version": "v0.1",
+    "semantic_payload": {
+      "goal": {
+        "text": "Find public birdwatching walks",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "expression:17ddbe1db80643229db51d48ef24e452"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "birdwatching walks",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "expression:17ddbe1db80643229db51d48ef24e452"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "public",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "expression:17ddbe1db80643229db51d48ef24e452"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": {
+        "text": "near my home",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "expression:17ddbe1db80643229db51d48ef24e452"
+        ]
+      },
+      "temporal_scope": {
+        "text": "November 2026",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "expression:17ddbe1db80643229db51d48ef24e452"
+        ]
+      },
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "once",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "expression:17ddbe1db80643229db51d48ef24e452"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "geography",
+          "target": "geography",
+          "classification": "MATERIAL_BUT_OPTIONAL",
+          "reason": "Exact location of 'my home' is not specified, which may affect matching birdwatching walks.",
+          "evidence_refs": [
+            "expression:17ddbe1db80643229db51d48ef24e452"
+          ]
+        }
+      ]
+    },
+    "provenance_refs": [
+      "expression:17ddbe1db80643229db51d48ef24e452"
+    ],
+    "formation_attribution": {
+      "agent_definition_version": "semantic-v0.13",
+      "agent_contract_version": "v0.1",
+      "prompt_version": "v0.12",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy_version": "v0.1",
+      "proposal_revision": 1,
+      "fidelity_reviewed_revision": 1
+    },
+    "committed_by": {
+      "user_id": "synthetic-phase8:45162302bca34f14ac688362726035a8",
+      "tenant_id": null
+    },
+    "operation_ref": "run:17ddbe1db80643229db51d48ef24e452:canonicalize",
+    "authorization_policy_version": "phase8-local-synthetic",
+    "canonical_schema_version": "v0.1",
+    "canonical_ref": "intent:714a447fdbb3c28634aa8d46120817d938faa77a6867f9b92372fb2b794e41ad",
+    "version": 1
+  },
+  "copies_after_clear": {
+    "user_knowledge_narratives": 0,
+    "user_knowledge_history": 0,
+    "user_knowledge_batches": 0,
+    "learning_evidence_admission": 2,
+    "reflection_checkpoints": 1,
+    "agent_runs": "TABLE_ABSENT",
+    "operations": 2,
+    "conversation_learning_dispatches": 1,
+    "conversation_evidence": "TABLE_ABSENT",
+    "canonical_intents": "TABLE_ABSENT",
+    "telemetry_events": "TABLE_ABSENT"
+  },
+  "restore_gate": {
+    "matching_epoch": true,
+    "wrong_epoch": false
+  }
+}

@@ -57,8 +57,15 @@ def save(path, value):
 class BudgetedModel:
     def __init__(self, provider, ledger, path):
         self.provider, self.ledger, self.path = provider, ledger, path
+        self.lock = asyncio.Lock()
 
     async def generate(self, request, output_type):
+        # The served pilot can generate presentations and learning concurrently.
+        # Serialize reservation/settlement, including provider metadata ownership.
+        async with self.lock:
+            return await self._generate(request, output_type)
+
+    async def _generate(self, request, output_type):
         calls = self.ledger["calls"]
         input_bound = (
             sum(
@@ -89,7 +96,7 @@ class BudgetedModel:
         }
         calls.append(entry)
         save(self.path, self.ledger)
-        adapter = OpenAIModelAdapter(
+        adapter = self.provider or OpenAIModelAdapter(
             api_key=os.environ["OPENAI_API_KEY"], model=MODEL, standard_pricing=True
         )
         try:
@@ -121,7 +128,8 @@ class BudgetedModel:
             save(self.path, self.ledger)
             raise
         finally:
-            await adapter.aclose()
+            if self.provider is None:
+                await adapter.aclose()
         usage = response.usage
         if usage.input_tokens is None or usage.output_tokens is None:
             raise fail(ErrorCategory.INVALID_OPERATION, "PHASE7_USAGE_UNKNOWN")

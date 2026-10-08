@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "user_knowledge_narratives": 0,
+    "user_knowledge_history": 0,
+    "user_knowledge_batches": 0,
+    "learning_evidence_admission": 2,
+    "reflection_checkpoints": 1,
+    "runs": 5,
+    "learning_evidence": 0,
+    "operations": 6,
+    "conversation_learning_dispatches": 1,
+    "evidence": 5,
+    "canonical_versions": 2,
+    "audit": 58,
+    "tracking": 2,
+    "intent_presentations": 2,
+    "unrevoked_learning_admissions": 0,
+    "dapr_workflow_records": 40
+  },
+  "inspection": "Owned application rows and linked Runtime records; Dapr workflow keys.",
+  "limits": "Dapr binary payloads, WAL, vacuumed pages, snapshots, backups and provider retention are not certified erased. Synthetic ledger/screenshots intentionally remain."
+}

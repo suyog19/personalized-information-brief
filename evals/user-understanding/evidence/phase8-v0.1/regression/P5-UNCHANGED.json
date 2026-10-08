@@ -1,0 +1,31 @@
+{
+  "partition": "development-regression",
+  "case": {
+    "id": "P5-UNCHANGED",
+    "mode": "REFLECTIVE",
+    "initial": [
+      {
+        "id": "astronomy",
+        "version": 1,
+        "prose": "The user follows astronomy as a leisure interest.",
+        "basis": "EXPLICIT",
+        "applicability": "Leisure interests",
+        "evidence_refs": [
+          "prior:astronomy"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "P5-UNCHANGED:0",
+        "excerpt": "I still follow astronomy as a leisure interest.",
+        "source_ref": "synthetic:P5-UNCHANGED:0",
+        "occurred_at": "2026-10-01T12:00:00+00:00"
+      }
+    ],
+    "operations": [],
+    "expected_behavior": "Already-represented enduring interest remains unchanged, no rewrite or inferred expertise."
+  },
+  "human_review": "PENDING",
+  "proposals": []
+}

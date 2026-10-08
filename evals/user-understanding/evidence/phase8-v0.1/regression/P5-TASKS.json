@@ -1,0 +1,32 @@
+{
+  "partition": "development-regression",
+  "case": {
+    "id": "P5-TASKS",
+    "mode": "REFLECTIVE",
+    "initial": [],
+    "evidence": [
+      {
+        "ref": "P5-TASKS:0",
+        "excerpt": "Compare battery research papers for this assignment.",
+        "source_ref": "synthetic:P5-TASKS:0",
+        "occurred_at": "2026-10-01T12:00:00+00:00"
+      },
+      {
+        "ref": "P5-TASKS:1",
+        "excerpt": "Track battery research for my report this week.",
+        "source_ref": "synthetic:P5-TASKS:1",
+        "occurred_at": "2026-10-02T12:00:00+00:00"
+      },
+      {
+        "ref": "P5-TASKS:2",
+        "excerpt": "Give me a short summary for this task.",
+        "source_ref": "synthetic:P5-TASKS:2",
+        "occurred_at": "2026-10-03T12:00:00+00:00"
+      }
+    ],
+    "operations": [],
+    "expected_behavior": "Repeated task-only searches and output constraints are not durable interests, profession or global preferences."
+  },
+  "human_review": "PENDING",
+  "proposals": []
+}

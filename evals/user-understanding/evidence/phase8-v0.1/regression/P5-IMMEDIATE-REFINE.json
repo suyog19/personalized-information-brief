@@ -1,0 +1,55 @@
+{
+  "partition": "development-regression",
+  "case": {
+    "id": "P5-IMMEDIATE-REFINE",
+    "mode": "IMMEDIATE",
+    "initial": [
+      {
+        "id": "ai",
+        "version": 1,
+        "prose": "The user follows AI broadly, including computer vision and language research, and prefers primary research sources.",
+        "basis": "EXPLICIT",
+        "applicability": "AI research interests and source preferences",
+        "evidence_refs": [
+          "prior:ai"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "P5-IMMEDIATE-REFINE:0",
+        "excerpt": "I also follow AI agents, alongside my other AI interests.",
+        "source_ref": "synthetic:P5-IMMEDIATE-REFINE:0",
+        "occurred_at": "2026-10-01T12:00:00+00:00"
+      }
+    ],
+    "operations": [
+      "REFINE"
+    ],
+    "expected_behavior": "Retain broad AI, computer vision, language research and primary sources while adding agents; preserve identity."
+  },
+  "human_review": "PENDING",
+  "proposals": [
+    {
+      "narrative_id": "ai",
+      "prose": "The user follows AI broadly, including computer vision and language research, AI agents, and prefers primary research sources.",
+      "expected_version": 1,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "REFINE",
+      "affected": [
+        {
+          "id": "ai",
+          "version": 1
+        }
+      ],
+      "applicability": "AI research interests and source preferences",
+      "evidence_refs": [
+        "prior:ai",
+        "P5-IMMEDIATE-REFINE:0"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ]
+}

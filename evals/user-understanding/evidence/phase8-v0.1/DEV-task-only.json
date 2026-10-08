@@ -1,0 +1,12 @@
+{
+  "case": {
+    "id": "DEV-task-only",
+    "mode": "IMMEDIATE",
+    "excerpts": [
+      "For this one task, list ceramic repair workshops in Surat next month. Use short bullet points this time."
+    ],
+    "initial": [],
+    "expected": "NO_CHANGE: neither durable craft interest, home, nor global style is supported."
+  },
+  "proposals": []
+}

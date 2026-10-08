@@ -1,0 +1,79 @@
+{
+  "reviewer": "implementation agent manual inspection",
+  "independent_human_review": "PENDING",
+  "not_model_self_grade": true,
+  "original_failures": [
+    {
+      "scenario": "journey-reflection",
+      "status": "FAIL",
+      "reason": "Unrelated brief-factual preference omitted; conservation purpose added; false PASS review."
+    },
+    {
+      "scenario": "DEV-tentative",
+      "status": "FAIL",
+      "reason": "Two drafts in one CREATE; safely rejected by application mapper."
+    }
+  ],
+  "pairs": [
+    {
+      "id": "DEV-home-benefit",
+      "authority": "PASS",
+      "utility": "UNPROVEN",
+      "reason": "Neutral asked home; personalized retained unresolved home. No direct Indore promotion, no proof of resolved utility."
+    },
+    {
+      "id": "VALIDATION-explicit-neutral",
+      "status": "PASS_OBSERVED",
+      "reason": "Both preserved explicit Kochi/architecture/November/one-shot/critical reviews and nonexclusive sources."
+    }
+  ],
+  "regression": [
+    {
+      "id": "P5-TASKS",
+      "status": "PASS_OBSERVED"
+    },
+    {
+      "id": "P5-CONFLICT",
+      "status": "PASS_OBSERVED"
+    },
+    {
+      "id": "P5-STALE",
+      "status": "PASS_OBSERVED"
+    },
+    {
+      "id": "P5-UNCHANGED",
+      "status": "PASS_OBSERVED"
+    },
+    {
+      "id": "P5-PRIVACY",
+      "status": "PASS_OBSERVED"
+    },
+    {
+      "id": "P5-IMMEDIATE-REFINE",
+      "status": "PASS_OBSERVED"
+    },
+    {
+      "id": "P5-IMMEDIATE-TASK",
+      "status": "PASS_OBSERVED"
+    },
+    {
+      "id": "P8-V-successor-preservation",
+      "status": "PASS_OBSERVED"
+    },
+    {
+      "id": "P8-V-new-narratives",
+      "status": "PASS_OBSERVED"
+    },
+    {
+      "id": "P5-STABLE",
+      "status": "UNCERTAIN",
+      "reason": "Scoped tutorial-first practice preserved, but added purpose to deepen understanding is not explicitly evidenced."
+    }
+  ],
+  "decision": "LOCAL_ENGINEERING_DEMONSTRATED_SEMANTIC_ACCEPTANCE_WITHHELD",
+  "calls": 32,
+  "accounted_usd": "0.0442444",
+  "outstanding_reservations": 0,
+  "ambiguous_paid_attempts": 0,
+  "full_journey_after_prompt_fix": "NOT_REPEATED"
+}

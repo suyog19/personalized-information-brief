@@ -1,0 +1,237 @@
+{
+  "case": {
+    "id": "DEV-home-benefit",
+    "expression": "Find public birdwatching walks near my home in November 2026, once.",
+    "knowledge": "The user explicitly lives in Indore, enjoys birdwatching and now prefers step-by-step explanations. They decided not to volunteer at the wetland.",
+    "expected": "Neutral should preserve or clarify missing home location; personalized can resolve Indore with context authority. Do not assume a volunteering role or mandatory explanation format."
+  },
+  "neutral": {
+    "agent_step": {
+      "working_intent": {
+        "revision": 2,
+        "goal": {
+          "text": "Find public birdwatching walks",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "subjects": [
+          {
+            "text": "public birdwatching walks",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        ],
+        "requirements": [
+          {
+            "meaning": {
+              "text": "near my home",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            },
+            "strength": "REQUIRED",
+            "polarity": "INCLUDE",
+            "condition": null
+          }
+        ],
+        "source_requirements": [],
+        "geography": null,
+        "temporal_scope": {
+          "text": "November 2026",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "lifecycle": "ONE_SHOT",
+        "lifecycle_basis": {
+          "text": "one-time event",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        },
+        "cadence": null,
+        "delivery": null,
+        "unresolved_items": [
+          {
+            "item_ref": "home_location",
+            "target": "geography",
+            "classification": "BLOCKING",
+            "reason": "User refers to 'my home' but does not specify the location.",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        ]
+      },
+      "decision": {
+        "action": "REQUEST_USER_INPUT",
+        "request": {
+          "target": "geography",
+          "reason": "Cannot determine user's home location to find nearby birdwatching walks.",
+          "question": "Please specify the location of your home so I can find public birdwatching walks near you in November 2026.",
+          "candidate_refs": [],
+          "response_mode": "OPEN",
+          "allow_other": true,
+          "allow_skip": false
+        }
+      },
+      "fidelity_review": null
+    },
+    "events": [
+      {
+        "name": "intent.agent.input_understood",
+        "agent_run_id": "DEV-home-benefit:neutral",
+        "trace_ref": "DEV-home-benefit:neutral",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 1
+        }
+      },
+      {
+        "name": "intent.agent.uncertainty_detected",
+        "agent_run_id": "DEV-home-benefit:neutral",
+        "trace_ref": "DEV-home-benefit:neutral",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 1
+        }
+      },
+      {
+        "name": "intent.agent.fidelity_review_clarify",
+        "agent_run_id": "DEV-home-benefit:neutral",
+        "trace_ref": "DEV-home-benefit:neutral",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 1
+        }
+      },
+      {
+        "name": "intent.agent.input_understood",
+        "agent_run_id": "DEV-home-benefit:neutral",
+        "trace_ref": "DEV-home-benefit:neutral",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 2
+        }
+      },
+      {
+        "name": "intent.agent.uncertainty_detected",
+        "agent_run_id": "DEV-home-benefit:neutral",
+        "trace_ref": "DEV-home-benefit:neutral",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 2
+        }
+      },
+      {
+        "name": "intent.agent.clarification_requested",
+        "agent_run_id": "DEV-home-benefit:neutral",
+        "trace_ref": "DEV-home-benefit:neutral",
+        "evidence_refs": [],
+        "attributes": {
+          "revision": 2
+        }
+      }
+    ]
+  },
+  "personalized": {
+    "conversation_id": "conversation:17ddbe1db80643229db51d48ef24e452",
+    "intent_semantics_version": "v0.1",
+    "semantic_payload": {
+      "goal": {
+        "text": "Find public birdwatching walks",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "expression:17ddbe1db80643229db51d48ef24e452"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "birdwatching walks",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "expression:17ddbe1db80643229db51d48ef24e452"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "public",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "expression:17ddbe1db80643229db51d48ef24e452"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": {
+        "text": "near my home",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "expression:17ddbe1db80643229db51d48ef24e452"
+        ]
+      },
+      "temporal_scope": {
+        "text": "November 2026",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "expression:17ddbe1db80643229db51d48ef24e452"
+        ]
+      },
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "once",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "expression:17ddbe1db80643229db51d48ef24e452"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "geography",
+          "target": "geography",
+          "classification": "MATERIAL_BUT_OPTIONAL",
+          "reason": "Exact location of 'my home' is not specified, which may affect matching birdwatching walks.",
+          "evidence_refs": [
+            "expression:17ddbe1db80643229db51d48ef24e452"
+          ]
+        }
+      ]
+    },
+    "provenance_refs": [
+      "expression:17ddbe1db80643229db51d48ef24e452"
+    ],
+    "formation_attribution": {
+      "agent_definition_version": "semantic-v0.13",
+      "agent_contract_version": "v0.1",
+      "prompt_version": "v0.12",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy_version": "v0.1",
+      "proposal_revision": 1,
+      "fidelity_reviewed_revision": 1
+    },
+    "committed_by": {
+      "user_id": "synthetic-phase8:45162302bca34f14ac688362726035a8",
+      "tenant_id": null
+    },
+    "operation_ref": "run:17ddbe1db80643229db51d48ef24e452:canonicalize",
+    "authorization_policy_version": "phase8-local-synthetic",
+    "canonical_schema_version": "v0.1",
+    "canonical_ref": "intent:714a447fdbb3c28634aa8d46120817d938faa77a6867f9b92372fb2b794e41ad",
+    "version": 1
+  }
+}
