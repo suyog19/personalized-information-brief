@@ -16,6 +16,7 @@ from pib.application.presentation.service import IntentPresentationService
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import Principal
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.memory.user_knowledge import KnowledgeDenied
 from pib.runtime.models import HumanInputResponse, ResumeRequest
 from pib.runtime.policy import fingerprint
 
@@ -42,19 +43,29 @@ class TrackingService:
             raise ProductError("NOT_FOUND")
         return record
 
-    async def create(self, principal: Principal, command: CreateTracking) -> TrackingView:
-        record = self.orchestrator.create_record(principal, command.message)
-        if command.learn_from_conversation:
-            if self.knowledge is None:
-                raise ProductError("UNAVAILABLE")
+    async def learning_generation(self, principal: Principal) -> int | None:
+        """Optional learning never blocks the primary task during policy outages.
+
+        Consent and authorization come from the owner, never the task payload.
+        Persist a current generation; dispatch and commit revalidate it later.
+        """
+        if self.knowledge is None:
+            return None
+        try:
             await self.knowledge._authorize(principal, "pii.knowledge.learn", "knowledge:owner")
             repo = self.knowledge.service.repository
             before = await repo.generation(principal)
             if not (await repo.controls(principal)).learning_enabled:
-                raise ProductError("CONFLICT")
-            if before != await repo.generation(principal):
-                raise ProductError("CONFLICT")
-            record = record.model_copy(update={"learning_generation": before})
+                return None
+            return before if before == await repo.generation(principal) else None
+        except (PortError, KnowledgeDenied):
+            return None
+
+    async def create(self, principal: Principal, command: CreateTracking) -> TrackingView:
+        record = self.orchestrator.create_record(principal, command.message)
+        record = record.model_copy(
+            update={"learning_generation": await self.learning_generation(principal)}
+        )
         # Persist the immutable admission before external dispatch. GET safely
         # reconciles lost acknowledgements through existing Runtime idempotency.
         await self.repository.create(record)
@@ -140,17 +151,9 @@ class TrackingService:
     ) -> TrackingView:
         record = await self.owned(principal, identity)
         changed = self.orchestrator.change_record(record, message.message)
-        if message.learn_from_conversation:
-            if self.knowledge is None:
-                raise ProductError("UNAVAILABLE")
-            await self.knowledge._authorize(principal, "pii.knowledge.learn", "knowledge:owner")
-            repo = self.knowledge.service.repository
-            before = await repo.generation(principal)
-            if not (
-                await repo.controls(principal)
-            ).learning_enabled or before != await repo.generation(principal):
-                raise ProductError("CONFLICT")
-            changed = changed.model_copy(update={"learning_generation": before})
+        changed = changed.model_copy(
+            update={"learning_generation": await self.learning_generation(principal)}
+        )
         command = ChangeCommand(
             tracking_id=identity,
             expected_token=expected_token,

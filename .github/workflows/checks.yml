@@ -117,6 +117,33 @@ jobs:
         run: |
           export PIB_TEST_DAPRD_PID="$(cat "$PIB_TEST_DAPRD_PID_FILE")"
           python -m pytest tests/integration tests/runtime --junitxml=/tmp/runtime-results.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Prepare unpaid normal-local browser boundary
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Real HTTP UI consent on normal local PostgreSQL and Dapr composition
+        env:
+          PIB_CONSENT_TEST_ID: ci-${{ github.run_id }}-${{ matrix.python-version }}
+          PIB_CONSENT_LOCAL_URL: http://127.0.0.1:18145
+        run: |
+          python -m tests.standard_local_server > /tmp/pib-dapr/consent-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:18145/ >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          cd web
+          npm run test:browser -- consent-local.spec.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -124,3 +151,4 @@ jobs:
           path: |
             /tmp/runtime-results.xml
             /tmp/pib-dapr/*.log
+            web/test-results/

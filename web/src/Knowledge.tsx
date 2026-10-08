@@ -4,7 +4,7 @@ import type { Correction, KnowledgeView, Narrative } from './api'
 
 const basis = { EXPLICIT: 'Based on what you said', OBSERVED: 'Based on past interactions', INFERRED: 'An interpretation, which may be uncertain', MIXED: 'A mix of statements and interpretation' }
 
-export function Knowledge({ token, onExpired }: { token: string; onExpired: () => void }) {
+export function Knowledge({ token, onExpired, onControlsChanged, controlsRevision }: { token: string; onExpired: () => void; onControlsChanged?: () => void; controlsRevision?: number }) {
   const [view, setView] = useState<KnowledgeView | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -30,7 +30,7 @@ export function Knowledge({ token, onExpired }: { token: string; onExpired: () =
       .then(value => { if (!controller.signal.aborted) setView(value) })
       .catch(cause => { if (!controller.signal.aborted) failed(cause) })
     return () => controller.abort()
-  }, [token, reload])
+  }, [token, reload, controlsRevision])
   useEffect(() => {
     if (!pending) return
     const controller = new AbortController()
@@ -64,6 +64,7 @@ export function Knowledge({ token, onExpired }: { token: string; onExpired: () =
       if (path.endsWith('/corrections')) { setPending(result); setEditing(null); setStatement(''); setReload(value => value + 1) }
       else {
         setView(result.knowledge || result); setConfirming(null)
+        if (path.endsWith('/controls')) onControlsChanged?.()
         if (result.deletion) setNotice('Removed from active knowledge. Source records and execution copies may still await cleanup; backup erasure has not been verified.')
       }
     } catch (cause) { failed(cause) }
@@ -87,7 +88,7 @@ export function Knowledge({ token, onExpired }: { token: string; onExpired: () =
         onChange={event => void mutate('/api/v1/knowledge/controls', {
           learning_enabled: event.target.checked, personalization_enabled: view.controls!.personalization_enabled,
         })} />Learn from eligible conversations</label>
-      <p className="note">Off by default. You also choose which conversations may be learned from. Turning this off stops pending learning writes.</p>
+      <p className="note">Off by default. Eligible conversations may contribute useful personal context; task instructions alone are not personal knowledge. Turning this off stops pending learning writes.</p>
       <label className="choice"><input type="checkbox" checked={view.controls.personalization_enabled}
         onChange={event => void mutate('/api/v1/knowledge/controls', {
           learning_enabled: view.controls!.learning_enabled, personalization_enabled: event.target.checked,

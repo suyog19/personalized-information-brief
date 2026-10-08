@@ -309,6 +309,7 @@ def main() -> None:
     import uvicorn
 
     parser = argparse.ArgumentParser()
+    parser.add_argument("--local", action="store_true")
     parser.add_argument("--migrate", action="store_true")
     parser.add_argument("--migrations", type=Path, default=Path("migrations"))
     parser.add_argument("--host", default="127.0.0.1")
@@ -316,34 +317,69 @@ def main() -> None:
     args = parser.parse_args()
     model = os.environ["PIB_MODEL"]
     base_url, region = os.environ["PIB_IAM_BASE_URL"], os.environ["AWS_REGION"]
-    app = production_application(
-        dsn=os.environ["PIB_POSTGRES_DSN"],
-        model_name=model,
-        model=ScopedOpenAIModel(api_key=os.environ["OPENAI_API_KEY"], model=model),
-        iam_base_url=base_url,
-        aws_region=region,
-        input_token_price_usd=float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"]),
-        output_token_price_usd=float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"]),
-        dapr_host=os.environ.get("PIB_DAPR_HOST", "127.0.0.1"),
-        dapr_port=os.environ.get("PIB_DAPR_PORT", "50001"),
-    )
+    from pib.adapters.postgres.database import Database
+    from pib.adapters.postgres.telemetry import PostgresTelemetry
+
+    database = Database(os.environ["PIB_POSTGRES_DSN"])
     if args.migrate:
         with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
-            runner.run(app.database.migrate_all(args.migrations))
+            runner.run(database.migrate_all(args.migrations))
         return
+    authentication = PlatformIAM(base_url, region)
+    provider = ScopedOpenAIModel(api_key=os.environ["OPENAI_API_KEY"], model=model)
+    input_price = float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"])
+    output_price = float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"])
+    if args.local:
+        from importlib import import_module
+
+        from pib.adapters.postgres.restore_fence import PostgresRestoreFence
+        from pib.bootstrap.local_runtime import compose_local_runtime
+
+        # Trusted deployment policy module: exports privacy and sanitizer objects.
+        # No default raw-chat sanitizer and no auto-installation of a restore gate.
+        policy_name = os.environ.get("PIB_LOCAL_KNOWLEDGE_POLICY_MODULE")
+        policy = import_module(policy_name) if policy_name else None
+        epoch = os.environ.get("PIB_KNOWLEDGE_RESTORE_EPOCH")
+        api = compose_local_runtime(
+            database=database,
+            model=provider,
+            authentication=authentication,
+            authorization=authentication,
+            telemetry=PostgresTelemetry(database.dsn),
+            provider_name="openai",
+            model_name=model,
+            input_token_price_usd=input_price,
+            output_token_price_usd=output_price,
+            privacy=getattr(policy, "privacy", None),
+            sanitizer=getattr(policy, "sanitizer", None),
+            restore_fence=PostgresRestoreFence(database, epoch) if epoch else None,
+            dapr_host=os.environ.get("PIB_DAPR_HOST", "127.0.0.1"),
+            dapr_port=os.environ.get("PIB_DAPR_PORT", "50001"),
+        )
+    else:
+        app = production_application(
+            dsn=database.dsn,
+            model_name=model,
+            model=provider,
+            iam_base_url=base_url,
+            aws_region=region,
+            input_token_price_usd=input_price,
+            output_token_price_usd=output_price,
+            dapr_host=os.environ.get("PIB_DAPR_HOST", "127.0.0.1"),
+            dapr_port=os.environ.get("PIB_DAPR_PORT", "50001"),
+        )
+        api = RuntimeAPI(
+            app,
+            authentication,
+            product=product_api(app, authentication),
+            retention=RetentionHousekeeper(
+                app.database,
+                PostgresEvidenceLifecycle(app.database, app.runtime, authentication),
+                app.telemetry,
+            ),
+        )
     # psycopg's async Windows transport needs SelectorEventLoop. Uvicorn accepts
     # a factory; run its server in the same explicitly selected loop.
-    authentication = PlatformIAM(base_url, region)
-    api = RuntimeAPI(
-        app,
-        authentication,
-        product=product_api(app, authentication),
-        retention=RetentionHousekeeper(
-            app.database,
-            PostgresEvidenceLifecycle(app.database, app.runtime, authentication),
-            app.telemetry,
-        ),
-    )
     config = uvicorn.Config(api, host=args.host, port=args.port, access_log=False, loop="none")
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(uvicorn.Server(config).serve())

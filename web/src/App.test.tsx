@@ -32,6 +32,7 @@ beforeEach(() => {
       status = failLogin ? 401 : 200
       value = { accessToken: 'test-only-token', user: { emailId: 'test@example.com' } }
     }
+    if (path === '/api/v1/knowledge') value = { status: 'EMPTY', generation: 1, controls: { learning_enabled: false, personalization_enabled: false, revision: 1 } }
     if (path === '/me') {
       value = { user: { emailId: 'test@example.com', status: 'ACTIVE', roles: ['USER'] } }
       if (failMeOnce) { status = 503; failMeOnce = false }

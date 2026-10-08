@@ -40,7 +40,13 @@ class ConversationLearningDispatcher:
         sanitizer: LearningSanitizer,
         telemetry: TelemetryPort,
         limits: ResourceLimits,
+        *,
+        owner_daily_limit: int = 20,
+        global_daily_limit: int = 200,
     ) -> None:
+        if owner_daily_limit < 1 or global_daily_limit < 1:
+            raise ValueError("Positive learning admission limits required")
+        self.owner_daily_limit, self.global_daily_limit = owner_daily_limit, global_daily_limit
         self.database, self.runtime, self.versions = database, runtime, versions
         self.authorization, self.restore_fence = authorization, restore_fence
         self.sanitizer, self.telemetry, self.limits = sanitizer, telemetry, limits
@@ -205,6 +211,37 @@ class ConversationLearningDispatcher:
                 )
                 if not selected:
                     return "NO_CHANGE"
+            # Bound automatic consideration across owners without another queue,
+            # schema or semantic classifier. The existing Runtime admission time
+            # is authoritative. Exact admitted replays do not consume a new slot.
+            await cx.execute(
+                "SELECT pg_advisory_xact_lock(%s)",
+                (int(fingerprint("conversation-learning-budget")[:15], 16),),
+            )
+            admitted = await (
+                await cx.execute(
+                    "SELECT 1 FROM pii.runs WHERE owner_scope=%s AND run_id=%s",
+                    (scope, request.agent_run_id),
+                )
+            ).fetchone()
+            if not admitted:
+                counts = await (
+                    await cx.execute(
+                        "SELECT count(*) AS total, "
+                        "count(*) FILTER (WHERE owner_scope=%s) AS owned FROM pii.runs "
+                        "WHERE created_at>now()-interval '24 hours' "
+                        "AND record->>'agent_definition'='knowledge-learning-v0.1' "
+                        "AND starts_with(run_id, 'conversation-learning:')",
+                        (scope,),
+                    )
+                ).fetchone()
+                assert counts is not None
+                if (
+                    counts["owned"] >= self.owner_daily_limit
+                    or counts["total"] >= self.global_daily_limit
+                ):
+                    self.diagnostic(source_run, "RATE_LIMITED")
+                    return "RATE_LIMITED"  # Durable reservation retries when capacity returns.
             # Runtime admission stores the outbox before any Dapr delivery. A
             # lost acknowledgement replays this exact request, never a fresh generation.
             try:

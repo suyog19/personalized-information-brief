@@ -16,7 +16,8 @@ class ProductError(Exception):
 
 
 class CreateTracking(Contract):
-    learn_from_conversation: StrictBool = False
+    # Transitional compatibility only. Both values are ignored; owner consent governs.
+    learn_from_conversation: StrictBool = Field(default=False, exclude=True)
     message: str = Field(min_length=1, max_length=8000)
 
     @model_validator(mode="after")

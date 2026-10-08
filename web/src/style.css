@@ -60,3 +60,5 @@ label.choice { display: flex; gap: 12px; margin: 0; align-items: center; }
 header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 .knowledge-controls { margin: 2rem 0; padding: 1rem; border: 1px solid #c9c5bc; border-radius: 8px; }
 .knowledge-card { margin: 1rem 0; padding: 1rem; border: 1px solid #c9c5bc; border-radius: 8px; overflow-wrap: anywhere; }
+
+.consent { margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid #d9dfd5; }

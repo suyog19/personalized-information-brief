@@ -102,8 +102,10 @@ def test_complete_owner_journey_recovery_and_independent_controls():
             transport=httpx.ASGITransport(app=api.product), base_url="http://test"
         ) as client:
             await controls(client, headers, learning=True, personalization=True)
-            unrequested = await accepted(api, client, headers, learn=False)
+            await controls(client, headers, learning=False, personalization=True)
+            unrequested = await accepted(api, client, headers, learn=True)
             assert await api.learning.opportunity(unrequested) == "NOT_REQUESTED"
+            await controls(client, headers, learning=True, personalization=True)
             record = await accepted(api, client, headers)
             assert learner.calls == 0  # Primary turn is already accepted without learning.
             # Lose acknowledgement after durable Runtime admission.
