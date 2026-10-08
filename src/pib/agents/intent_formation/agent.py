@@ -29,6 +29,7 @@ from pib.agents.intent_formation.prompt_assets import (
 from pib.agents.intent_formation.semantic_models import FormationResponse
 from pib.core.errors import ControlError, ErrorCategory, PortError
 from pib.memory.models import ContextEvidence, ContextKind, ContextRequest
+from pib.memory.personalization import PersonalizationPort
 from pib.memory.ports import MemoryPort
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
@@ -73,6 +74,8 @@ class IntentFormationAgent:
         telemetry: TelemetryPort,
         max_cycles: int = 4,
         max_output_tokens: int = 4096,
+        personalization: PersonalizationPort | None = None,
+        personalization_task_ref: str | None = None,
     ) -> None:
         if max_cycles < 1 or max_output_tokens < 1:
             raise ValueError("positive Agent operation limits required")
@@ -81,6 +84,10 @@ class IntentFormationAgent:
         self._telemetry = telemetry
         self._max_cycles = max_cycles
         self._max_output_tokens = max_output_tokens
+        if (personalization is None) != (personalization_task_ref is None):
+            raise ValueError("Personalization requires an authorized task binding")
+        self._personalization = personalization
+        self._personalization_task_ref = personalization_task_ref
 
     async def step(self, input: IntentFormationInput) -> AgentStep:
         # Revalidate, including nested values, at semantic ingress.
@@ -100,6 +107,53 @@ class IntentFormationAgent:
         evidence: list[ContextEvidence] = []
         known_refs = {input.latest_user_input.evidence_ref}
         capability_feedback: list[ContextLookupFeedback] = []
+        advisory = (
+            await self._personalization.retrieve(
+                input.principal, self._personalization_task_ref, "intent_formation"
+            )
+            if self._personalization is not None and self._personalization_task_ref is not None
+            else None
+        )
+        if advisory is not None:
+            if (
+                advisory.task_ref != self._personalization_task_ref
+                or advisory.purpose != "intent_formation"
+            ):
+                raise PortError(
+                    ControlError(
+                        category=ErrorCategory.AUTHORIZATION_DENIED,
+                        code="personalization_scope_mismatch",
+                    )
+                )
+            self._telemetry.emit(
+                TelemetryEvent(
+                    name="intent.agent.personalization_context",
+                    agent_run_id=input.agent_run_id,
+                    trace_ref=input.agent_run_id,
+                    attributes={"outcome": advisory.outcome, "items": len(advisory.narratives)},
+                )
+            )
+
+        async def validate_advisory() -> None:
+            if (
+                advisory is not None
+                and self._personalization is not None
+                and not await self._personalization.revalidate(input.principal, advisory)
+            ):
+                self._telemetry.emit(
+                    TelemetryEvent(
+                        name="intent.agent.personalization_stale",
+                        agent_run_id=input.agent_run_id,
+                        trace_ref=input.agent_run_id,
+                        attributes={"outcome": "REJECTED"},
+                    )
+                )
+                raise PortError(
+                    ControlError(
+                        category=ErrorCategory.CONCURRENCY_CONFLICT,
+                        code="personalization_snapshot_stale",
+                    )
+                )
 
         def context_scope(request: ContextRequest) -> tuple[ContextKind, tuple[str, ...]]:
             allowed = (
@@ -123,6 +177,23 @@ class IntentFormationAgent:
             return PortError(
                 ControlError(category=ErrorCategory.INVALID_STRUCTURED_OUTPUT, code=code)
             )
+
+        def omit_advisory_after_rejection(error: PortError) -> bool:
+            nonlocal advisory, working, review
+            if (
+                error.error.code != "unknown_evidence_reference"
+                or advisory is None
+                or not advisory.narratives
+            ):
+                return False
+            # A rejected interpretation is not working meaning. Re-form from the
+            # original trusted input without optional advice, once, within the
+            # existing cycle/call limits. Final provenance checks remain strict.
+            advisory = None
+            working = input.working_intent or WorkingIntent()
+            review = None
+            event("personalization_omitted_after_provenance_rejection", working.revision)
+            return True
 
         async def context(request: ContextRequest) -> None:
             previous = next(
@@ -213,6 +284,7 @@ class IntentFormationAgent:
                     feedback.model_dump(mode="json") for feedback in capability_feedback
                 ],
                 "available_context_refs": list(input.authorized_context_refs),
+                "allowed_intent_evidence_refs": sorted(known_refs),
                 "policy": input.policy.model_dump(mode="json"),
                 "remaining_clarifications": max(
                     0, input.policy.clarification_budget - input.clarification_count
@@ -224,6 +296,8 @@ class IntentFormationAgent:
                 ),
                 "previous_review": review.model_dump(mode="json") if review else None,
             }
+            if advisory is not None:
+                payload["advisory_personalization"] = advisory.model_payload()
 
             async def call(
                 operation: str,
@@ -232,6 +306,7 @@ class IntentFormationAgent:
                 operation_ref: str,
             ) -> Output:
                 instructions = load_prompt("formation" if operation == "formation" else "fidelity")
+                await validate_advisory()
                 response = await self._model.generate(
                     ModelRequest(
                         operation_ref=operation_ref,
@@ -243,6 +318,7 @@ class IntentFormationAgent:
                     ),
                     output_type,
                 )
+                await validate_advisory()
                 # Defense in depth even if a replaceable adapter fails to validate.
                 try:
                     value = output_type.model_validate_json(json.dumps(response.output))
@@ -262,9 +338,20 @@ class IntentFormationAgent:
             operation_prefix = (
                 f"{input.agent_run_id}:{input.latest_user_input.evidence_ref}:{cycle}"
             )
-            formed = await call(
-                "formation", FormationResponse, payload, f"{operation_prefix}:formation"
-            )
+            if advisory is not None:
+                # Bind durable operation identity to this authorized consumption snapshot.
+                # A changed snapshot must never replay an older personalized result.
+                from pib.runtime.policy import fingerprint
+
+                operation_prefix += ":personalization:" + fingerprint(advisory.model_payload())
+            try:
+                formed = await call(
+                    "formation", FormationResponse, payload, f"{operation_prefix}:formation"
+                )
+            except PortError as error:
+                if omit_advisory_after_rejection(error):
+                    continue
+                raise
             if formed.working_intent.revision != working.revision + 1:
                 raise invalid("working_revision_mismatch")
             working = formed.working_intent
@@ -300,7 +387,14 @@ class IntentFormationAgent:
             # Retain it so review can detect material gaps lost in this revision.
             payload["previous_working_intent"] = payload["working_intent"]
             payload["working_intent"] = working.model_dump(mode="json")
-            review = await call("fidelity", FidelityReview, payload, f"{operation_prefix}:fidelity")
+            try:
+                review = await call(
+                    "fidelity", FidelityReview, payload, f"{operation_prefix}:fidelity"
+                )
+            except PortError as error:
+                if omit_advisory_after_rejection(error):
+                    continue
+                raise
             if review.reviewed_revision != working.revision:
                 raise invalid("fidelity_revision_mismatch")
             event(f"fidelity_review_{review.status.value.lower()}", working.revision)

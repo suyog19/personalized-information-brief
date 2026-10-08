@@ -3,7 +3,7 @@
 import asyncio
 import json
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 
 from pydantic import BaseModel
 
@@ -27,7 +27,9 @@ from pib.agents.intent_formation.models import (
 from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, PROMPT_VERSION, SCHEMA_VERSION
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract, VersionEnvelope
+from pib.identity.models import Principal
 from pib.identity.ports import AuthorizationPort
+from pib.memory.personalization import PersonalizationPort
 from pib.memory.ports import MemoryPort
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
@@ -71,6 +73,25 @@ class _ReviewSnapshotModel:
         return await self.model.generate(request, output_type)
 
 
+class _PersonalizationDispatchModel:
+    """Fence each provider dispatch, including retries controlled by the Runtime."""
+
+    def __init__(
+        self, model: ModelPort, port: PersonalizationPort, principal: Principal, task_ref: str
+    ) -> None:
+        self.model, self.port, self.principal, self.task_ref = model, port, principal, task_ref
+
+    async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        supplied = json.loads(request.input_json).get("advisory_personalization")
+        if supplied is not None and supplied.get("snapshot_ref") is not None:
+            current = await self.port.retrieve(self.principal, self.task_ref, "intent_formation")
+            if fingerprint(current.model_payload()) != fingerprint(
+                supplied
+            ) or not await self.port.revalidate(self.principal, current):
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "personalization_snapshot_stale")
+        return await self.model.generate(request, output_type)
+
+
 class IntentExecution:
     def __init__(
         self,
@@ -84,6 +105,8 @@ class IntentExecution:
         telemetry: TelemetryPort,
         input_token_price_usd: float = 0,
         output_token_price_usd: float = 0,
+        personalization: PersonalizationPort | None = None,
+        personalization_task: Callable[[Principal, str], Awaitable[str | None]] | None = None,
     ) -> None:
         self.model = model
         self.memory_factory = memory_factory
@@ -94,6 +117,10 @@ class IntentExecution:
         self.telemetry = telemetry
         self.input_token_price_usd = input_token_price_usd
         self.output_token_price_usd = output_token_price_usd
+        if (personalization is None) != (personalization_task is None):
+            raise ValueError("Personalization requires a trusted run-to-task resolver")
+        self.personalization = personalization
+        self.personalization_task = personalization_task
 
     async def prepare_start(self, request: StartRequest) -> Intake:
         value = IntentStartInput.model_validate(request.input)
@@ -220,8 +247,18 @@ class IntentExecution:
 
     async def step(self, record: AgentRunRecord) -> StepResult:
         semantic_input = IntentFormationInput.model_validate(record.working_state["semantic_input"])
+        task_ref = (
+            await self.personalization_task(record.principal, record.snapshot.agent_run_id)
+            if self.personalization_task is not None
+            else None
+        )
+        provider: ModelPort = self.model
+        if self.personalization is not None and task_ref is not None:
+            provider = _PersonalizationDispatchModel(
+                provider, self.personalization, record.principal, task_ref
+            )
         durable_model = DurableModelGateway(
-            provider=self.model,
+            provider=provider,
             repository=self.operations,
             principal=record.principal,
             agent_run_id=record.snapshot.agent_run_id,
@@ -257,6 +294,8 @@ class IntentExecution:
             memory=memory,
             telemetry=self.telemetry,
             max_output_tokens=record.limits.max_output_tokens,
+            personalization=self.personalization if task_ref is not None else None,
+            personalization_task_ref=task_ref,
         )
         step = await agent.step(semantic_input)
         state = {**record.working_state, "last_step": step.model_dump(mode="json")}

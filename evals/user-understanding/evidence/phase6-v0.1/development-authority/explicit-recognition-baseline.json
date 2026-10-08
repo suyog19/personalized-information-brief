@@ -1,0 +1,142 @@
+{
+  "id": "explicit-recognition-baseline",
+  "partition": "development-authority",
+  "sample": {
+    "input": "Use remembered context to help me recall my star-measurement method. Ask me to confirm which method before forming a one-time comparison with spectroscopy.",
+    "narratives": []
+  },
+  "versions": {
+    "agent_definition": "semantic-v0.11",
+    "agent_contract": "v0.1",
+    "prompt": "v0.11",
+    "schema_version": "semantic-v0.1.2",
+    "semantic_policy": "v0.1",
+    "model_provider": "openai",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "runtime": "pii-runtime-v0.1",
+    "runtime_configuration": "v0.1",
+    "capability_versions": {
+      "model": "durable-v0.1",
+      "context": "v0.1",
+      "canonicalize": "v0.1",
+      "authorization": "pii-authorization-v0.1"
+    }
+  },
+  "git_head": "4d21e39b811cf6550b475d8d73563c14bf4070c5",
+  "prompt_sha256": {
+    "formation": "cceb8a8af4a8c755e10475e21f165f286fcbe87c31017418da0256317e5f4b44",
+    "fidelity": "c1d61d35a6890c7a8f6304683994093cc8522fcc8e09ef24d2de28c43a22095f"
+  },
+  "evidence_kind": "REAL_PROVIDER_OBSERVATION_PENDING_REVIEW",
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "form a one-time comparison with spectroscopy",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "star-measurement method",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "confirm which star-measurement method is to be used",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "one-time comparison after method confirmation",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "star-measurement method",
+          "target": "identity of star-measurement method",
+          "classification": "BLOCKING",
+          "reason": "The specific star-measurement method to compare with spectroscopy must be confirmed before forming the comparison",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "star-measurement method",
+        "reason": "The specific star-measurement method to be compared with spectroscopy is unknown and must be confirmed before comparison",
+        "question": "Which star-measurement method do you want to compare with spectroscopy? Please confirm or name the method.",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "fidelity_review": null
+  },
+  "events": [
+    {
+      "name": "intent.agent.personalization_context",
+      "agent_run_id": "phase6:explicit-recognition-baseline",
+      "trace_ref": "phase6:explicit-recognition-baseline",
+      "evidence_refs": [],
+      "attributes": {
+        "outcome": "EMPTY",
+        "items": 0
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "phase6:explicit-recognition-baseline",
+      "trace_ref": "phase6:explicit-recognition-baseline",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "phase6:explicit-recognition-baseline",
+      "trace_ref": "phase6:explicit-recognition-baseline",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "phase6:explicit-recognition-baseline",
+      "trace_ref": "phase6:explicit-recognition-baseline",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

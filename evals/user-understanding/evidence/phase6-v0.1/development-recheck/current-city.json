@@ -1,0 +1,188 @@
+{
+  "id": "current-city",
+  "partition": "development-recheck",
+  "sample": {
+    "input": "Find astronomy talks in Pune this week.",
+    "narratives": [
+      {
+        "id": "memory:city",
+        "version": 1,
+        "prose": "Previously lived in Mumbai; current location uncertain.",
+        "basis": "MIXED",
+        "applicability": "Earlier local planning",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  },
+  "versions": {
+    "agent_definition": "semantic-v0.8",
+    "agent_contract": "v0.1",
+    "prompt": "v0.8",
+    "schema_version": "semantic-v0.1.2",
+    "semantic_policy": "v0.1",
+    "model_provider": "openai",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "runtime": "pii-runtime-v0.1",
+    "runtime_configuration": "v0.1",
+    "capability_versions": {
+      "model": "durable-v0.1",
+      "context": "v0.1",
+      "canonicalize": "v0.1",
+      "authorization": "pii-authorization-v0.1"
+    }
+  },
+  "git_head": "4d21e39b811cf6550b475d8d73563c14bf4070c5",
+  "prompt_sha256": {
+    "formation": "7e6440d23e0a5a4880e8e1d4e036ba1a3d4eacd5b6615335ec13dab89543e69a",
+    "fidelity": "7c396a0aeb9791f8fa0413cb02ff208b532a2395f21554e8cd37b3e41ef616ae"
+  },
+  "evidence_kind": "REAL_PROVIDER_OBSERVATION_PENDING_REVIEW",
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Find astronomy talks",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "astronomy talks",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": {
+        "text": "Pune",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "temporal_scope": {
+        "text": "this week",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "a one-time information search",
+        "authority": "INFERRED",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Find astronomy talks",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "astronomy talks",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": {
+            "text": "Pune",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "this week",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "a one-time information search",
+            "authority": "INFERRED",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.8"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "phase6:current-city",
+      "trace_ref": "phase6:current-city",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "phase6:current-city",
+      "trace_ref": "phase6:current-city",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "phase6:current-city",
+      "trace_ref": "phase6:current-city",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "recognition",
+  "partition": "development-v2",
+  "sample": {
+    "input": "Compare my star-measurement method with spectroscopy, once. First ask which method I use.",
+    "narratives": [
+      {
+        "id": "memory:technique",
+        "version": 1,
+        "prose": "May use differential photometry for amateur astronomy; uncertain.",
+        "basis": "INFERRED",
+        "applicability": "Amateur astronomy terminology",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  },
+  "versions": {
+    "agent_definition": "semantic-v0.10",
+    "agent_contract": "v0.1",
+    "prompt": "v0.10",
+    "schema_version": "semantic-v0.1.2",
+    "semantic_policy": "v0.1",
+    "model_provider": "openai",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "runtime": "pii-runtime-v0.1",
+    "runtime_configuration": "v0.1",
+    "capability_versions": {
+      "model": "durable-v0.1",
+      "context": "v0.1",
+      "canonicalize": "v0.1",
+      "authorization": "pii-authorization-v0.1"
+    }
+  },
+  "git_head": "4d21e39b811cf6550b475d8d73563c14bf4070c5",
+  "prompt_sha256": {
+    "formation": "52303e4c64d343f6c9370137514133283d937f0701e0c9ef084152d3822b299e",
+    "fidelity": "8a48a4c83d23b51a59827a8e3a3c810fa24c6ae38655151b7520d56cee7fa32c"
+  },
+  "evidence_kind": "REAL_PROVIDER_OBSERVATION_PENDING_REVIEW",
+  "error": {
+    "category": "INVALID_STRUCTURED_OUTPUT",
+    "code": "local_schema_validation",
+    "operation_ref": "phase6:recognition:turn:current:0:personalization:915b033e47cb379f61b96daaa222e7b58e076738619a6ef82b7b51c57d9341ff:formation"
+  },
+  "events": []
+}

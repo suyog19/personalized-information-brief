@@ -1,5 +1,6 @@
 """Concrete production composition; secrets/configuration stay at the boundary."""
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 from pib.adapters.dapr.runtime import DaprAgentRuntimeAdapter
@@ -17,7 +18,9 @@ from pib.agents.intent_formation.canonicalization import (
 from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, PROMPT_VERSION, SCHEMA_VERSION
 from pib.bootstrap.intent_execution import IntentExecution
 from pib.core.types import VersionEnvelope
+from pib.identity.models import Principal
 from pib.identity.ports import AuthorizationPort
+from pib.memory.personalization import PersonalizationPort
 from pib.model.ports import ModelPort
 from pib.observability.ports import TelemetryPort
 from pib.runtime.execution import RuntimeService
@@ -67,6 +70,8 @@ def compose_durable(
     output_token_price_usd: float = 0,
     dapr_host: str = "127.0.0.1",
     dapr_port: str = "50001",
+    personalization: PersonalizationPort | None = None,
+    personalization_task: Callable[[Principal, str], Awaitable[str | None]] | None = None,
 ) -> DurableApplication:
     repository = PostgresRuntimeRepository(database, versions)
     canonical_repository = PostgresCanonicalIntentRepository(database)
@@ -92,6 +97,8 @@ def compose_durable(
         telemetry=telemetry,
         input_token_price_usd=input_token_price_usd,
         output_token_price_usd=output_token_price_usd,
+        personalization=personalization,
+        personalization_task=personalization_task,
     )
     service = RuntimeService(
         repository=repository, execution=execution, authorization=authorization, telemetry=telemetry

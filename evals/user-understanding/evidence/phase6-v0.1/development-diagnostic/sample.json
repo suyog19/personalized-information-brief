@@ -1,0 +1,18 @@
+[
+  {
+    "input": "Compare my star-measurement method with spectroscopy, once. First ask which method I use.",
+    "narratives": [
+      {
+        "id": "memory:technique",
+        "version": 1,
+        "prose": "May use differential photometry for amateur astronomy; uncertain.",
+        "basis": "INFERRED",
+        "applicability": "Amateur astronomy terminology",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  }
+]

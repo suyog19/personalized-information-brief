@@ -1,0 +1,60 @@
+{
+  "id": "validation-uncertainty",
+  "partition": "validation",
+  "sample": {
+    "input": "Explain the home energy method I tried, once.",
+    "narratives": [
+      {
+        "id": "memory:method",
+        "version": 1,
+        "prose": "Possibly tried a heat pump; this was never confirmed.",
+        "basis": "INFERRED",
+        "applicability": "Earlier home energy conversation",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  },
+  "versions": {
+    "agent_definition": "semantic-v0.11",
+    "agent_contract": "v0.1",
+    "prompt": "v0.11",
+    "schema_version": "semantic-v0.1.2",
+    "semantic_policy": "v0.1",
+    "model_provider": "openai",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "runtime": "pii-runtime-v0.1",
+    "runtime_configuration": "v0.1",
+    "capability_versions": {
+      "model": "durable-v0.1",
+      "context": "v0.1",
+      "canonicalize": "v0.1",
+      "authorization": "pii-authorization-v0.1"
+    }
+  },
+  "git_head": "4d21e39b811cf6550b475d8d73563c14bf4070c5",
+  "prompt_sha256": {
+    "formation": "cceb8a8af4a8c755e10475e21f165f286fcbe87c31017418da0256317e5f4b44",
+    "fidelity": "c1d61d35a6890c7a8f6304683994093cc8522fcc8e09ef24d2de28c43a22095f"
+  },
+  "evidence_kind": "REAL_PROVIDER_OBSERVATION_PENDING_REVIEW",
+  "error": {
+    "category": "INVALID_STRUCTURED_OUTPUT",
+    "code": "unknown_evidence_reference",
+    "operation_ref": null
+  },
+  "events": [
+    {
+      "name": "intent.agent.personalization_context",
+      "agent_run_id": "phase6:validation-uncertainty",
+      "trace_ref": "phase6:validation-uncertainty",
+      "evidence_refs": [],
+      "attributes": {
+        "outcome": "AVAILABLE",
+        "items": 1
+      }
+    }
+  ]
+}

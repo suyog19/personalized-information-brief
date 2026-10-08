@@ -5,6 +5,7 @@ No LLM SDK, heuristic semantic classifier or extra workflow engine is embedded.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -182,7 +183,10 @@ class UserUnderstandingService:
             raise ValueError("Context budget out of range")
         try:
             return await self._retrieve(principal, max_items, max_chars, candidate_refs)
-        except PortError:
+        except PortError as error:
+            logging.getLogger(__name__).warning(
+                "knowledge.context.unavailable: %s", error.error.code
+            )
             return ContextResult("UNAVAILABLE", (), None)
 
     async def _retrieve(

@@ -1,0 +1,142 @@
+{
+  "id": "validation-uncertainty",
+  "partition": "validation-lifecycle-recovery",
+  "sample": {
+    "input": "Explain the home energy method I tried, once.",
+    "narratives": [
+      {
+        "id": "memory:method",
+        "version": 1,
+        "prose": "Possibly tried a heat pump; this was never confirmed.",
+        "basis": "INFERRED",
+        "applicability": "Earlier home energy conversation",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  },
+  "versions": {
+    "agent_definition": "semantic-v0.13",
+    "agent_contract": "v0.1",
+    "prompt": "v0.12",
+    "schema_version": "semantic-v0.1.2",
+    "semantic_policy": "v0.1",
+    "model_provider": "openai",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "runtime": "pii-runtime-v0.1",
+    "runtime_configuration": "v0.1",
+    "capability_versions": {
+      "model": "durable-v0.1",
+      "context": "v0.1",
+      "canonicalize": "v0.1",
+      "authorization": "pii-authorization-v0.1"
+    }
+  },
+  "git_head": "4d21e39b811cf6550b475d8d73563c14bf4070c5",
+  "prompt_sha256": {
+    "formation": "7131d40ad6b4f6ac2564649ec50a7926414a26a0e328dd9f131f51f41f0f09e2",
+    "fidelity": "ae915abfe711ac290a995506a1208448f44f66c0eadaef01f0c8346ed4e62942"
+  },
+  "evidence_kind": "REAL_PROVIDER_OBSERVATION_PENDING_REVIEW",
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Explain the home energy method I tried",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "one explanation task, non-recurring",
+        "authority": "INFERRED",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "home energy method identity",
+          "target": "home energy method I tried",
+          "classification": "BLOCKING",
+          "reason": "The specific home energy method to explain is not identified",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "home energy method I tried",
+        "reason": "Identify which specific home energy method you tried to explain it accurately",
+        "question": "Which home energy method did you try that you want me to explain?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "fidelity_review": null
+  },
+  "events": [
+    {
+      "name": "intent.agent.personalization_context",
+      "agent_run_id": "phase6:validation-uncertainty",
+      "trace_ref": "phase6:validation-uncertainty",
+      "evidence_refs": [],
+      "attributes": {
+        "outcome": "AVAILABLE",
+        "items": 1
+      }
+    },
+    {
+      "name": "intent.agent.personalization_omitted_after_provenance_rejection",
+      "agent_run_id": "phase6:validation-uncertainty",
+      "trace_ref": "phase6:validation-uncertainty",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 0
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "phase6:validation-uncertainty",
+      "trace_ref": "phase6:validation-uncertainty",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "phase6:validation-uncertainty",
+      "trace_ref": "phase6:validation-uncertainty",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "phase6:validation-uncertainty",
+      "trace_ref": "phase6:validation-uncertainty",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}
