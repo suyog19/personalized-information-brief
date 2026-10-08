@@ -9,6 +9,7 @@ from typing import Protocol
 
 from pib.identity.models import Principal
 from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied, Narrative
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 
 
 class PrivacyReview(Protocol):
@@ -56,6 +57,8 @@ class UserUnderstandingService:
         controls = await self.repository.controls(principal)
         if not controls.learning_enabled:
             raise KnowledgeDenied("Learning not enabled")
+        if contains_obvious_secret_or_payment_data(prose):
+            raise KnowledgeDenied("Sensitive credential or payment pattern")
         if self.privacy_review is None:
             raise PrivacyReviewUnavailable("Privacy review unavailable")
         if not await self.privacy_review.permit_narrative(principal, prose):
