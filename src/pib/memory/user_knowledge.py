@@ -96,13 +96,13 @@ class InMemoryUserKnowledgeRepository:
         receipt_key = (*scope, idempotency_key)
         fingerprint = (narrative_id, prose, expected_version, basis, expected_generation)
         with self._lock:
+            if not self._controls.get(scope, KnowledgeControls()).learning_enabled:
+                raise KnowledgeDenied("Learning consent unavailable")
             previous = self._receipts.get(receipt_key)
             if previous:
                 if previous[0] != fingerprint:
                     raise KnowledgeConflict("Idempotency conflict")
                 return previous[1]  # type: ignore[return-value]
-            if not self._controls.get(scope, KnowledgeControls()).learning_enabled:
-                raise KnowledgeDenied("Learning consent unavailable")
             current_generation = self._revisions.get(scope, 0)
             if expected_generation is not None and expected_generation != current_generation:
                 raise KnowledgeConflict("Stale knowledge generation")
@@ -121,6 +121,11 @@ class InMemoryUserKnowledgeRepository:
             existing = self._narratives.get(scope, {})
             found = narrative_id in existing
             self._narratives[scope] = {k: v for k, v in existing.items() if k != narrative_id}
+            # Purge historical receipts that embed the deleted narrative's prose.
+            self._receipts = {
+                key: value for key, value in self._receipts.items()
+                if key[:2] != scope or value[1].id != narrative_id
+            }
             # Even repeated deletions fence previously queued learning operations.
             self._revisions[scope] = self._revisions.get(scope, 0) + 1
             return found
@@ -129,4 +134,5 @@ class InMemoryUserKnowledgeRepository:
         with self._lock:
             scope = self._scope(principal)
             self._narratives.pop(scope, None)
+            self._receipts = {key: value for key, value in self._receipts.items() if key[:2] != scope}
             self._revisions[scope] = self._revisions.get(scope, 0) + 1
