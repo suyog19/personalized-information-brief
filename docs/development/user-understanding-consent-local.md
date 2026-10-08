@@ -109,12 +109,18 @@ in memory, never as a raw-chat disk cache. Screening calls are additional to the
 existing learner's per-run allowance.
 
 PR #46's initially approved ceiling was 12 calls / USD 0.60. Suyog expanded the
-call ceiling to 24 on 8 October 2026, keeping the same USD 0.60 total, without paid
+call ceiling to 24, then 28 on 8 October 2026, keeping the same USD 0.60 total, without paid
 graders. Ordinary startup auto-mounts the existing ignored
 `local-dev-private/acceptance/active-budget.json`. `LocalAcceptanceBudget` reserves
 conservatively and persists before every provider call, including screening,
 task formation and learning. Ambiguous failures consume the reservation; restart
 preserves it. No input/output text is logged. Never reset it to replenish approval.
+
+The completed bounded run used 28 calls / USD 0.191324. Its call allowance is
+exhausted; another model-backed acceptance/manual-testing allowance needs explicit
+authorization. Consent, controls and deletion themselves do not spend model calls.
+Actual normal-browser evidence and limitations are recorded in
+`docs/implementation/local-consent-readiness-investigation-v0.1.md`.
 
 ## Unpaid verification
 
