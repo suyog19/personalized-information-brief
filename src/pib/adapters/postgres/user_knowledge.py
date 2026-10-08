@@ -8,7 +8,12 @@ import json
 
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.identity.models import Principal
-from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeControls, KnowledgeDenied, Narrative
+from pib.memory.user_knowledge import (
+    KnowledgeConflict,
+    KnowledgeControls,
+    KnowledgeDenied,
+    Narrative,
+)
 
 
 class PostgresUserKnowledgeRepository:
@@ -40,9 +45,15 @@ class PostgresUserKnowledgeRepository:
                 "FROM pii.user_knowledge_controls WHERE tenant_scope=%s AND owner_scope=%s",
                 scope
             )).fetchone()
-        return KnowledgeControls(row["learning_enabled"], row["personalization_enabled"], row["revision"]) if row else KnowledgeControls()
+        if row is None:
+            return KnowledgeControls()
+        return KnowledgeControls(
+            row["learning_enabled"], row["personalization_enabled"], row["revision"]
+        )
 
-    async def set_controls(self, principal: Principal, *, learning: bool, personalization: bool) -> KnowledgeControls:
+    async def set_controls(
+        self, principal: Principal, *, learning: bool, personalization: bool
+    ) -> KnowledgeControls:
         scope = self._scope(principal)
         async with self.database.transaction() as cx:
             generation = await self._lock_generation(cx, scope)
@@ -71,7 +82,9 @@ class PostgresUserKnowledgeRepository:
             )).fetchone()
         return int(row["generation"]) if row else 0
 
-    async def list_active(self, principal: Principal, *, for_personalization: bool = False) -> tuple[Narrative, ...]:
+    async def list_active(
+        self, principal: Principal, *, for_personalization: bool = False
+    ) -> tuple[Narrative, ...]:
         scope = self._scope(principal)
         async with self.database.transaction() as cx:
             if for_personalization:
@@ -85,7 +98,10 @@ class PostgresUserKnowledgeRepository:
                 "SELECT narrative_id,version,prose,basis FROM pii.user_knowledge_narratives "
                 "WHERE tenant_scope=%s AND owner_scope=%s ORDER BY narrative_id", scope
             )).fetchall()
-        return tuple(Narrative(r["narrative_id"], int(r["version"]), r["prose"], r["basis"]) for r in records)
+        return tuple(
+            Narrative(r["narrative_id"], int(r["version"]), r["prose"], r["basis"])
+            for r in records
+        )
 
     async def commit(self, principal: Principal, *, narrative_id: str, prose: str,
                      expected_version: int | None, idempotency_key: str,
@@ -122,7 +138,9 @@ class PostgresUserKnowledgeRepository:
                 )).fetchone()
                 if item is None or item["version"] != previous["result_version"]:
                     raise KnowledgeConflict("Receipt no longer current")
-                return Narrative(item["narrative_id"], item["version"], item["prose"], item["basis"])
+                return Narrative(
+                    item["narrative_id"], item["version"], item["prose"], item["basis"]
+                )
             if expected_generation is not None and expected_generation != generation:
                 raise KnowledgeConflict("Stale knowledge generation")
             current = await (await cx.execute(
@@ -138,12 +156,14 @@ class PostgresUserKnowledgeRepository:
                 "(tenant_scope,owner_scope,narrative_id,version,prose,basis) "
                 "VALUES (%s,%s,%s,%s,%s,%s) "
                 "ON CONFLICT (tenant_scope,owner_scope,narrative_id) DO UPDATE SET "
-                "version=EXCLUDED.version,prose=EXCLUDED.prose,basis=EXCLUDED.basis,updated_at=now()",
+                "version=EXCLUDED.version,prose=EXCLUDED.prose,"
+                "basis=EXCLUDED.basis,updated_at=now()",
                 (*scope, narrative_id, version, prose, basis)
             )
             await cx.execute(
                 "INSERT INTO pii.user_knowledge_operations "
-                "(tenant_scope,owner_scope,idempotency_key,request_fingerprint,result_narrative_id,result_version) "
+                "(tenant_scope,owner_scope,idempotency_key,request_fingerprint,"
+                "result_narrative_id,result_version) "
                 "VALUES (%s,%s,%s,%s,%s,%s)",
                 (*scope, idempotency_key, fingerprint, narrative_id, version)
             )
@@ -159,7 +179,8 @@ class PostgresUserKnowledgeRepository:
             generation = await self._lock_generation(cx, scope)
             result = await (await cx.execute(
                 "DELETE FROM pii.user_knowledge_narratives "
-                "WHERE tenant_scope=%s AND owner_scope=%s AND narrative_id=%s RETURNING narrative_id",
+                "WHERE tenant_scope=%s AND owner_scope=%s AND narrative_id=%s "
+                "RETURNING narrative_id",
                 (*scope, narrative_id)
             )).fetchone()
             await cx.execute(
@@ -177,8 +198,14 @@ class PostgresUserKnowledgeRepository:
         scope = self._scope(principal)
         async with self.database.transaction() as cx:
             generation = await self._lock_generation(cx, scope)
-            await cx.execute("DELETE FROM pii.user_knowledge_narratives WHERE tenant_scope=%s AND owner_scope=%s", scope)
-            await cx.execute("DELETE FROM pii.user_knowledge_operations WHERE tenant_scope=%s AND owner_scope=%s", scope)
+            await cx.execute(
+                "DELETE FROM pii.user_knowledge_narratives "
+                "WHERE tenant_scope=%s AND owner_scope=%s", scope
+            )
+            await cx.execute(
+                "DELETE FROM pii.user_knowledge_operations "
+                "WHERE tenant_scope=%s AND owner_scope=%s", scope
+            )
             await cx.execute(
                 "UPDATE pii.user_knowledge_generations SET generation=%s "
                 "WHERE tenant_scope=%s AND owner_scope=%s", (generation+1, *scope)
