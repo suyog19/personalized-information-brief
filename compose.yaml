@@ -77,8 +77,10 @@ services:
       PIB_DAPR_HOST: pii-runtime-dapr
       PIB_DAPR_PORT: "50001"
       PIB_DAPR_HTTP_URL: http://pii-runtime-dapr:3500
-      PIB_LOCAL_KNOWLEDGE_POLICY_MODULE: ${PIB_LOCAL_KNOWLEDGE_POLICY_MODULE:-}
+      PIB_LOCAL_KNOWLEDGE_POLICY_MODULE: ${PIB_LOCAL_KNOWLEDGE_POLICY_MODULE:-pib.adapters.model.local_knowledge_privacy}
       PIB_KNOWLEDGE_RESTORE_EPOCH: ${PIB_KNOWLEDGE_RESTORE_EPOCH:-}
+      PIB_LOCAL_KNOWLEDGE_AUTHORITY: /local-knowledge/authority.json
+      PIB_LOCAL_ACCEPTANCE_LEDGER: ${PIB_LOCAL_ACCEPTANCE_LEDGER:-}
       PIB_MODEL: ${PIB_MODEL:-gpt-6-sol}
       PIB_INPUT_TOKEN_PRICE_USD: ${PIB_INPUT_TOKEN_PRICE_USD:-0.000002}
       PIB_OUTPUT_TOKEN_PRICE_USD: ${PIB_OUTPUT_TOKEN_PRICE_USD:-0.000010}
@@ -94,6 +96,9 @@ services:
       PIB_AWS_CREDENTIAL_EXPIRATION:
     depends_on:
       pii-runtime-dapr: {condition: service_healthy}
+    volumes:
+      - ./local-dev-private/knowledge-authority:/local-knowledge:ro
+      - ./local-dev-private/acceptance:/acceptance
     healthcheck:
       test: [CMD, python, -m, pib.bootstrap.local_dev, health]
       interval: 10s
@@ -101,6 +106,17 @@ services:
       retries: 12
       start_period: 30s
     restart: unless-stopped
+
+  knowledge-setup:
+    profiles: [operator]
+    image: pii-runtime:local-dev
+    pull_policy: never
+    user: "0:0"
+    entrypoint: [python, -m, pib.bootstrap.local_knowledge_setup]
+    environment:
+      PIB_POSTGRES_DSN: postgresql://pii_migrator:${PIB_LOCAL_POSTGRES_PASSWORD}@postgres:5432/pii_dev
+    volumes:
+      - ./local-dev-private/knowledge-authority:/local-knowledge
 
 networks:
   default: {name: pii-local-dev}

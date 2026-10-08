@@ -15,6 +15,7 @@ from botocore.session import Session  # type: ignore[import-untyped]
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.database import Database
 from pib.bootstrap.durable_runtime import deployed_versions
+from pib.bootstrap.local_knowledge_configuration import load_local_knowledge_configuration
 from pib.core.errors import PortError
 from pib.identity.models import AuthorizationRequest
 from pib.runtime.policy import fingerprint
@@ -71,6 +72,19 @@ async def diagnostics(token: str) -> bool:
         )
     )
     checks["platform_dev_iam"] = decision.allowed
+    knowledge = await load_local_knowledge_configuration(
+        Database(os.environ["PIB_POSTGRES_DSN"])
+    ).readiness()
+    checks.update(knowledge)
+    management = await iam.authorize(
+        AuthorizationRequest(
+            principal=principal, action="pii.knowledge.manage", resource_ref="knowledge:owner"
+        )
+    )
+    checks["knowledge_management_authorized"] = management.allowed
+    checks["onboarding_usable"] = (
+        checks["knowledge_configured"] and checks["restore_reconciled"] and management.allowed
+    )
     checks["openai_configured"] = bool(os.environ.get("OPENAI_API_KEY"))
     checks["model_configuration"] = (
         os.environ["PIB_MODEL"] == "gpt-6-sol"
@@ -82,10 +96,29 @@ async def diagnostics(token: str) -> bool:
     return all(checks.values())
 
 
+async def knowledge_preflight() -> bool:
+    checks = {"backend_reachable": False}
+    try:
+        async with httpx.AsyncClient(timeout=5) as client:
+            response = await client.get("http://127.0.0.1:8000/healthz")
+            response.raise_for_status()
+            checks["backend_reachable"] = all(response.json().values())
+    except httpx.HTTPError:
+        pass
+    checks.update(
+        await load_local_knowledge_configuration(
+            Database(os.environ["PIB_POSTGRES_DSN"])
+        ).readiness()
+    )
+    print(json.dumps({**checks, "onboarding_authorization": "requires_authenticated_readiness"}))
+    return all(checks.values())
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "command", choices=("migrate", "runtime", "health", "readiness", "versions")
+        "command",
+        choices=("migrate", "runtime", "health", "readiness", "versions", "knowledge-preflight"),
     )
     args = parser.parse_args()
     try:
@@ -100,6 +133,15 @@ def main() -> None:
                         "GRANT SELECT, INSERT, UPDATE, DELETE "
                         "ON ALL TABLES IN SCHEMA pii TO pii_app"
                     )
+                    # This application login must not self-certify a restore.
+                    await connection.execute(
+                        "REVOKE INSERT, UPDATE, DELETE ON pii.knowledge_restore_gate FROM pii_app"
+                    )
+                    # Local app hosts the authenticated retention worker. Grant
+                    # only the existing purge entrypoint, never role membership.
+                    await connection.execute(
+                        "GRANT EXECUTE ON FUNCTION pii.purge_expired_evidence(text,text) TO pii_app"
+                    )
                     await connection.execute(
                         "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA pii TO pii_app"
                     )
@@ -113,6 +155,9 @@ def main() -> None:
             serve()
         elif args.command == "versions":
             print(json.dumps(versions()))
+        elif args.command == "knowledge-preflight":
+            if not asyncio.run(knowledge_preflight()):
+                raise SystemExit(1)
         elif args.command == "health":
             response = httpx.get("http://127.0.0.1:8000/healthz", timeout=5)
             response.raise_for_status()

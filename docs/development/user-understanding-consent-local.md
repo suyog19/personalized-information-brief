@@ -26,6 +26,39 @@ Responses belong to that admission; subsequent turns cannot renew a revoked gene
 
 ## Required local policies
 
+The PR #46 correction supplies `pib.adapters.model.local_knowledge_privacy` as
+Compose's default local implementation of the existing privacy and sanitizer
+ports. Its factory receives the real configured ModelPort. Automatic screening
+minimizes owner-authored excerpts and denies sensitive/uncertain content; whole
+narrative admission denies rather than rewrites. It reuses the technical guard,
+existing learning and privacy gates, without a new user approval step or critic.
+
+For previously empty knowledge storage, ordinary local setup is:
+
+```powershell
+.\scripts\local-dev.ps1 up
+.\scripts\local-dev.ps1 initialize-knowledge
+.\scripts\local-dev.ps1 restart-app
+.\scripts\local-dev.ps1 knowledge-preflight
+```
+
+The explicit operator command refuses existing controls, narratives, evidence,
+deletion barriers, dispatches, prior learning runs, database gate or external
+authority. It persists the independent authority before the database gate; an
+incomplete operation fails closed. The application reads the ignored external
+`local-dev-private/knowledge-authority/authority.json` mount, but cannot modify
+that mount or write the PostgreSQL restore gate. Startup never initializes it.
+
+Before **any** storage/database restore, run
+`.\scripts\local-dev.ps1 invalidate-knowledge`. The live fence reads the authority
+on every verification, closing knowledge access in already-running processes.
+Populated restores stay quarantined; no populated restore certification command
+is supplied. Never copy back an old authority file or remove deletion barriers
+to reopen knowledge. This operator protocol cannot detect out-of-band restoration
+that bypasses invalidation; it is not production disaster recovery or a full
+independent deletion ledger. Populated restore support requires independent
+deletion reconciliation and remains outside this local integration.
+
 Capability availability does not grant permission. Ordinary local configuration must
 supply all of these existing independent boundaries:
 
@@ -33,19 +66,17 @@ supply all of these existing independent boundaries:
   exporting `privacy` (`PrivacyReview`) and `sanitizer` (`LearningSanitizer`) objects.
   The sanitizer returns minimized, privacy-approved excerpts or `None`; no raw-chat
   fallback is provided. This is deployment code, never a user-supplied module name.
-- `PIB_KNOWLEDGE_RESTORE_EPOCH`: an externally managed epoch matching the reconciled
-  PostgreSQL restore gate. Startup never installs or certifies that gate automatically.
+- `PIB_LOCAL_KNOWLEDGE_AUTHORITY`: the local external authority file matching the
+  PostgreSQL restore gate. `PIB_KNOWLEDGE_RESTORE_EPOCH` remains an alternative
+  existing deployment configuration for independently reconciled environments.
 - Existing authenticated Platform IAM authorization and task ownership checks.
 
-Compose forwards the two configuration values. Package the reviewed policy module
-in the runtime image before configuring it. Missing privacy, sanitizer or restore
+Compose packages the local policy and mounts the authority. Missing privacy, sanitizer or restore
 configuration makes knowledge operationally UNAVAILABLE (HTTP 503), with no learning
 admission or protected context. Primary tasks remain usable. An opted-out owner in
 a correctly configured environment has persisted OFF controls and DISABLED context.
 
-No general production privacy/minimization policy is supplied by this repository.
-The default local environment therefore fails closed until reviewed policies and a
-reconciled epoch are supplied. Existing cloud/production invocation without `--local`
+The local implementation is not a production rollout. Existing cloud/production invocation without `--local`
 retains disabled knowledge composition. A future production rollout must independently
 provide reviewed policies, IAM permissions and restore/deletion reconciliation; this
 change neither authorizes nor performs that rollout.
@@ -54,7 +85,7 @@ change neither authorizes nor performs that rollout.
 
 Only owner-authorized, successfully accepted tasks and their explicit user responses
 are considered. Assistant output, inherited context and unrelated conversation history
-are excluded. Sanitizer denial/empty excerpts produce NO_CHANGE without a semantic call.
+are excluded. Sanitizer denial/empty excerpts produce NO_CHANGE without a Learning Agent call.
 No keyword classifier decides that a potentially useful disclosure is task-only.
 Where approved evidence remains, the existing semantic learner can return NO_CHANGE.
 That consideration can require its existing model call even for task-only text.
@@ -69,8 +100,20 @@ retry with the same references and generation when capacity returns.
 Each local learning run permits one model call/attempt, 2,500 output tokens, 20,000
 total reserved tokens and USD 0.05 reserved cost. These ceilings are operational limits,
 not authorization to spend during development. Large inputs/context can fail the
-reservation gate without invoking the provider. There are no new model calls for
-onboarding, settings, admission, retrieval or rate-limit checks.
+reservation gate without invoking the provider. Onboarding and settings need no
+model calls. The local privacy policy uses an additional real model call before
+excerpt admission and before previously unseen narrative content passes existing
+privacy gates, including correction and retrieval. Identical narrative gates cache
+owner-scoped content hashes and decisions in memory; sanitized excerpts are cached
+in memory, never as a raw-chat disk cache. Screening calls are additional to the
+existing learner's per-run allowance.
+
+PR #46's approved whole-provider ceiling is 12 calls / USD 0.60, without paid
+graders. Ordinary startup auto-mounts the existing ignored
+`local-dev-private/acceptance/active-budget.json`. `LocalAcceptanceBudget` reserves
+conservatively and persists before every provider call, including screening,
+task formation and learning. Ambiguous failures consume the reservation; restart
+preserves it. No input/output text is logged. Never reset it to replenish approval.
 
 ## Unpaid verification
 
