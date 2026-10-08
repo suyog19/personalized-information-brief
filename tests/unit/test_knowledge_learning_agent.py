@@ -22,7 +22,6 @@ def output(operation="CREATE", review="PASS"):
     if operation == "MERGE":
         affected.append({"id": "b", "version": 2})
     narrative = {
-        "id": "a" if operation == "REFINE" else None,
         "prose": "Qualified synthetic context",
         "basis": "EXPLICIT",
         "applicability": "Within the stated scope",
@@ -90,6 +89,8 @@ def test_single_call_maps_all_operations_with_platform_identities(operation):
     second = asyncio.run(agent.evaluate(p, signal()))
     assert first == second  # Replay-stable allocated identities.
     assert "owner" not in model.request.input_json
+    if operation == "REFINE":
+        assert first[0].narrative_id == "a"
     if operation == "SPLIT":
         assert first[0].narrative_id != first[0].additional_narratives[0].id
 
@@ -180,6 +181,7 @@ def test_no_change_and_empty_input_are_distinct_from_failed_review():
 def test_schema_and_bounded_complete_inputs():
     Draft202012Validator.check_schema(structured_schema(LearningResponse))
     Draft202012Validator(structured_schema(LearningResponse)).validate(output())
+    assert "id" not in structured_schema(LearningResponse)["$defs"]["DraftNarrative"]["properties"]
     assert "A" in prepare_request(signal()).input_json
     with pytest.raises(PortError):
         prepare_request(replace(signal(), sanitized_excerpts=()))
@@ -187,3 +189,37 @@ def test_schema_and_bounded_complete_inputs():
         prepare_request(replace(signal(), sanitized_excerpts=("x" * 64001,)))
     with pytest.raises(PortError):
         prepare_request(replace(signal(), mode="REFLECTIVE"))
+
+
+def test_mixed_batch_preserves_refine_identity_and_distinct_stable_new_ids():
+    value = output("REFINE")
+    value["changes"].extend(output("CREATE")["changes"])
+    principal = Principal(user_id="owner", tenant_id="tenant")
+    first = asyncio.run(KnowledgeLearningAgent(FixedModel(value)).evaluate(principal, signal()))
+    replay = asyncio.run(KnowledgeLearningAgent(FixedModel(value)).evaluate(principal, signal()))
+    assert first == replay
+    assert first[0].narrative_id == "a"
+    assert first[1].narrative_id not in {"a", "b"}
+    other = asyncio.run(
+        KnowledgeLearningAgent(FixedModel(value)).evaluate(
+            Principal(user_id="other", tenant_id="tenant"), signal()
+        )
+    )
+    assert other[1].narrative_id != first[1].narrative_id
+
+
+def test_retire_and_no_change_never_allocate_identity(monkeypatch):
+    def forbidden(*args):
+        pytest.fail("These operations must not allocate output identities")
+
+    monkeypatch.setattr("pib.agents.knowledge_learning.agent.uuid5", forbidden)
+    principal = Principal(user_id="owner")
+    retired = asyncio.run(
+        KnowledgeLearningAgent(FixedModel(output("RETIRE"))).evaluate(principal, signal())
+    )
+    assert retired[0].narrative_id == "a"
+    value = output()
+    value.update(assessment="NO_CHANGE", changes=[])
+    assert (
+        asyncio.run(KnowledgeLearningAgent(FixedModel(value)).evaluate(principal, signal())) == ()
+    )

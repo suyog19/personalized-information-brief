@@ -301,7 +301,6 @@ class TestLearningModel:
                     "affected_refs": [],
                     "proposed_narratives": [
                         {
-                            "id": None,
                             "prose": "Likes astronomy",
                             "basis": "EXPLICIT",
                             "applicability": "",

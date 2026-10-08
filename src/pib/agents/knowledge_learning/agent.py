@@ -17,8 +17,8 @@ from pib.memory.user_knowledge import KnowledgeConflict, Narrative
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 
-PROMPT_VERSION = "knowledge-learning-v0.2"
-SCHEMA_VERSION = "knowledge-learning-response-v0.1"
+PROMPT_VERSION = "knowledge-learning-v0.7"
+SCHEMA_VERSION = "knowledge-learning-response-v0.2"
 
 
 def invalid(code: str) -> PortError:
@@ -52,7 +52,7 @@ def prepare_request(signal: LearningSignal, max_output_tokens: int = 2500) -> Mo
     return ModelRequest(
         operation_ref="learning:" + signal.event_ref,
         instructions=files("pib.agents.knowledge_learning.prompts")
-        .joinpath("learning-v0.2.txt")
+        .joinpath("learning-v0.7.txt")
         .read_text(encoding="utf-8"),
         input_json=value,
         prompt_version=PROMPT_VERSION,
@@ -96,12 +96,10 @@ def proposals_from_response(
             if not set(draft.evidence_refs) <= allowed:
                 raise invalid("LEARNING_EVIDENCE_REFERENCE_INVALID")
             if change.operation == "REFINE":
-                if len(affected) != 1 or draft.id != affected[0].id:
+                if len(affected) != 1:
                     raise invalid("LEARNING_IDENTITY_INVALID")
-                identity = draft.id
+                identity = affected[0].id
             else:
-                if draft.id is not None:
-                    raise invalid("LEARNING_IDENTITY_INVALID")
                 identity = (
                     "knowledge:"
                     + uuid5(

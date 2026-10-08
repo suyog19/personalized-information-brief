@@ -74,6 +74,13 @@ LearningProposal:
   # zero changes => NO_CHANGE
 ```
 
+Model-generated draft narratives carry prose, basis, applicability and authorized
+evidence refs, **never output IDs**. `affected_refs` retain exact authorized IDs
+and versions. The application preserves the sole affected ID for REFINE and
+allocates stable new IDs for CREATE, MERGE and each SPLIT output using the trusted
+principal, event and batch/output positions. RETIRE and NO_CHANGE allocate none.
+This wire contract does not change persisted Narrative identities or versions.
+
 CREATE has no affected refs; REFINE/RETIRE normally reference one; MERGE/SPLIT may reference several. The *whole batch* is semantically reviewed to preserve meaning across affected narratives. Model-side self-review may be integrated; independent review calls are an evaluation choice. Protected commit validates referenced owner/version, admissible evidence, privacy, current consent and atomicity. A failing review or exhausted bounded attempts leaves knowledge unchanged.
 
 ### Service outcome

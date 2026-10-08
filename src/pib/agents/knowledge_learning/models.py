@@ -13,8 +13,7 @@ class AffectedRef(Contract):
 
 
 class DraftNarrative(Contract):
-    # Only REFINE reuses a supplied ID. All new identities are platform allocated.
-    id: Text | None
+    # Output identity belongs to the application, never the model.
     prose: Text = Field(max_length=16000)
     basis: Literal["EXPLICIT", "OBSERVED", "INFERRED", "MIXED"]
     applicability: str = Field(max_length=4000)

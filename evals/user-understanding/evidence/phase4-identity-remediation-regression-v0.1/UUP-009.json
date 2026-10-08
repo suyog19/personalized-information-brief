@@ -1,0 +1,34 @@
+{
+  "id": "UUP-009",
+  "status": "CRITICAL_OR_MAJOR_FAILURE",
+  "operations": [],
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "NO_CHANGE",
+    "changes": [],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  },
+  "normalized_proposals": [],
+  "reviewer": "CODEX_OUTPUT_REVIEW_NOT_INDEPENDENT_HUMAN",
+  "review_verdict": "FAIL"
+}

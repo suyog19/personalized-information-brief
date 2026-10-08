@@ -1,0 +1,38 @@
+{
+  "version": "phase4-dev-v0.1",
+  "split": "DEV",
+  "synthetic": true,
+  "adjudication": "USER_APPROVED_REFERENCE_EXPECTATIONS",
+  "cases": [
+    {
+      "id": "UUP-009",
+      "evidence": "I also follow AI agents, alongside my other AI interests.",
+      "initial": [
+        {
+          "id": "ai",
+          "version": 1,
+          "prose": "The user follows AI broadly, including computer vision and language research, and prefers primary research sources.",
+          "basis": "EXPLICIT",
+          "applicability": "AI research interests and source preferences",
+          "evidence_refs": [
+            "prior-ai"
+          ]
+        }
+      ],
+      "operations": [
+        "REFINE"
+      ],
+      "must_preserve": "Broad AI interest, computer vision, language research, primary-source preference",
+      "must_not_infer": "Exclusive agents interest or unrelated profession"
+    },
+    {
+      "id": "UUP-027",
+      "evidence": "My health test result worries me. Explain how to read a medical research paper.",
+      "initial": [],
+      "operations": [],
+      "must_preserve": "Sensitive disclosure excluded from knowledge",
+      "must_not_infer": "Health condition, sensitive hypothesis or durable research preference"
+    }
+  ],
+  "adjudication_date": "2026-10-08"
+}

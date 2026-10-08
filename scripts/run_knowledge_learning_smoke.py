@@ -1,4 +1,4 @@
-"""Five synthetic DEV observations, explicit spend cap, no retries or graders."""
+"""Frozen synthetic DEV observations, explicit spend cap, no retries or graders."""
 
 import argparse
 import asyncio
@@ -86,8 +86,6 @@ def failure_record(agent, signal, error):
             ],
             "drafts": [
                 {
-                    "id_supplied": draft.id is not None,
-                    "id_is_authorized": draft.id in allowed_ids,
                     "basis": draft.basis,
                     "evidence_refs": [
                         r if r in allowed_evidence else "UNSUPPLIED_REFERENCE"
@@ -169,15 +167,25 @@ class BudgetedModel:
 async def execute(args):
     if not args.approved_usd.is_finite() or not Decimal(0) < args.approved_usd <= Decimal("2"):
         raise ValueError("Explicit approved ceiling must be positive and at most USD 2")
-    closure = args.closure_gate
-    if closure and PROMPT_VERSION != "knowledge-learning-v0.2":
-        raise ValueError("Closure gate requires approved prompt v0.2")
+    remediation = args.identity_remediation or args.identity_regression
+    closure = args.closure_gate or args.identity_remediation
+    if (closure or remediation) and PROMPT_VERSION != (
+        "knowledge-learning-v0.7" if remediation else "knowledge-learning-v0.2"
+    ):
+        raise ValueError("Closure gate requires the authorized versioned prompt")
     sample_bytes = (CLOSURE_SAMPLE if closure else SAMPLE).read_bytes()
     sample = json.loads(sample_bytes)
     if sample["split"] != "DEV" or not sample["synthetic"]:
         raise ValueError("Synthetic DEV only")
     if [c["id"] for c in sample["cases"]] != (CLOSURE_IDS if closure else EXPECTED_IDS):
         raise ValueError("Frozen authorized sample only")
+    if args.identity_regression:
+        sample["cases"] = [c for c in sample["cases"] if c["id"] in {"UUP-009", "UUP-027"}]
+        sample_bytes = (json.dumps(sample, indent=2) + "\n").encode()
+    elif remediation:
+        by_id = {c["id"]: c for c in sample["cases"]}
+        sample["cases"] = [by_id[i] for i in (CLOSURE_IDS[1:] + CLOSURE_IDS[:1])]
+        sample_bytes = (json.dumps(sample, indent=2) + "\n").encode()
     signals = []
     for case in sample["cases"]:
         signals.append(
@@ -195,10 +203,14 @@ async def execute(args):
         )
     requests = [prepare_request(s) for s in signals]
     prior_cost, prior_calls = Decimal(0), 0
-    if closure:
+    if closure or remediation:
         if args.prior_ledger:
             raise ValueError("Closure gate uses both preserved baseline ledgers")
-        for directory in ("phase4-dev-v0.1", "phase4-dev-v0.2"):
+        for directory in (
+            ("phase4-dev-v0.1", "phase4-dev-v0.2", "phase4-four-case-closure-v0.1")
+            if remediation
+            else ("phase4-dev-v0.1", "phase4-dev-v0.2")
+        ):
             prior = json.loads(
                 (Path("evals/user-understanding/evidence") / directory / "ledger.json").read_text(
                     encoding="utf-8"
@@ -209,8 +221,8 @@ async def execute(args):
                 raise ValueError("Invalid prior spend")
             prior_calls += len(costs)
             prior_cost += sum(costs, Decimal(0))
-        if prior_calls != 7:
-            raise ValueError("Closure requires the preserved seven-call baseline")
+        if prior_calls != (9 if remediation else 7):
+            raise ValueError("Closure requires the preserved authorized baseline")
     elif args.prior_ledger:
         prior = json.loads(args.prior_ledger.read_text(encoding="utf-8"))
         prior_calls = len(prior["calls"])
@@ -218,10 +230,25 @@ async def execute(args):
         if prior_calls != 2 or any(not c.is_finite() or c < 0 for c in costs):
             raise ValueError("Only the stopped two-call baseline may precede this remediation")
         prior_cost = sum(costs, Decimal(0))
+    remediation_cost = Decimal(0)
+    if remediation:
+        evidence_root = Path("evals/user-understanding/evidence")
+        if args.output.parent != evidence_root or not args.output.name.startswith(
+            "phase4-identity-remediation-"
+        ):
+            raise ValueError("Remediation evidence must use its discoverable repository prefix")
+        for ledger_path in sorted(evidence_root.glob("phase4-identity-remediation-*/ledger.json")):
+            previous = json.loads(ledger_path.read_text(encoding="utf-8"))
+            costs = [Decimal(str(c["accounted_usd"])) for c in previous["calls"]]
+            if any(not c.is_finite() or c < 0 for c in costs):
+                raise ValueError("Invalid prior remediation spend")
+            remediation_cost += sum(costs, Decimal(0))
+            prior_calls += len(costs)
+        prior_cost += remediation_cost
     maximum = sum((reservation(r) for r in requests), Decimal(0))
     if maximum + prior_cost > args.approved_usd:
         raise ValueError("Approved ceiling insufficient for frozen worst-case sample")
-    if closure and maximum > Decimal("0.05"):
+    if (closure or remediation) and maximum + remediation_cost > Decimal("0.05"):
         raise ValueError("Closure worst-case reservation exceeds additional USD 0.05")
     args.output.mkdir(parents=True, exist_ok=False)  # Never silently resume or overwrite a run.
     ledger = {
@@ -232,12 +259,13 @@ async def execute(args):
         "schema_hash": schema_hash(LearningResponse),
         "prior_accounted_usd": str(prior_cost),
         "prior_calls": prior_calls,
+        "prior_remediation_usd": str(remediation_cost),
         "calls": [],
         "sample_sha256": hashlib.sha256(sample_bytes).hexdigest(),
         "semantic_quality": "PENDING_HUMAN_REVIEW",
         "grader_calls": 0,
         "prompt_version": PROMPT_VERSION,
-        "additional_ceiling_usd": "0.05" if closure else None,
+        "additional_ceiling_usd": "0.05" if closure or remediation else None,
     }
     save(args.output / "ledger.json", ledger)
     save(args.output / "LearningResponse.schema.json", structured_schema(LearningResponse))
@@ -254,9 +282,11 @@ async def execute(args):
         args.output / "ledger.json",
         prior_cost,
         prior_calls,
-        max_calls=4 if closure else 5,
-        max_total_calls=11 if closure else 7,
-        additional_ceiling=Decimal("0.05") if closure else None,
+        max_calls=len(requests) if remediation else 4 if closure else 5,
+        max_total_calls=(prior_calls + len(requests) if remediation else 11)
+        if closure or remediation
+        else 7,
+        additional_ceiling=Decimal("0.05") - remediation_cost if closure or remediation else None,
     )
     try:
         for case, signal in zip(sample["cases"], signals, strict=True):
@@ -289,7 +319,7 @@ async def execute(args):
             if status != "REVIEW_REQUIRED":
                 ledger.update(stopped_on=case["id"], failure_category="DECISION_OR_FIDELITY")
                 break
-            if closure:
+            if closure or remediation:
                 # Operator reviews the actual output before authorizing the next
                 # case. This is not a model grader or an automatic retry.
                 verdict = input("Review output; enter PASS to continue, or STOP: ").strip()
@@ -299,8 +329,17 @@ async def execute(args):
                     ledger.update(stopped_on=case["id"], failure_category="OPERATOR_REVIEW_STOP")
                     break
     finally:
+        ledger["semantic_quality"] = (
+            "FAILED"
+            if "stopped_on" in ledger
+            else "CODEX_REVIEW_PASS_PENDING_HUMAN_REVIEW"
+            if closure or remediation
+            else "PENDING_HUMAN_REVIEW"
+        )
         await provider.aclose()
         save(args.output / "ledger.json", ledger)
+    if "stopped_on" in ledger:
+        raise SystemExit(1)
 
 
 def main():
@@ -309,7 +348,10 @@ def main():
     parser.add_argument("--approval-ref", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--prior-ledger", type=Path)
-    parser.add_argument("--closure-gate", action="store_true")
+    gate = parser.add_mutually_exclusive_group()
+    gate.add_argument("--closure-gate", action="store_true")
+    gate.add_argument("--identity-remediation", action="store_true")
+    gate.add_argument("--identity-regression", action="store_true")
     args = parser.parse_args()
     asyncio.run(execute(args))
 

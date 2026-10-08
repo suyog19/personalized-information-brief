@@ -78,14 +78,26 @@ def test_closure_caps_block_before_dispatch(tmp_path, limit):
         asyncio.run(model.generate(request, LearningResponse))
 
 
-def test_invalid_identity_failure_keeps_diagnostics_without_prose_or_invented_ids():
+def test_schema_rejects_model_authored_identity_without_preserving_it():
     value = output("SPLIT")
     value["changes"][0]["proposed_narratives"][0]["id"] = "invented-sensitive-id"
     agent = KnowledgeLearningAgent(FixedModel(value))
     with pytest.raises(PortError) as caught:
         asyncio.run(agent.evaluate(Principal(user_id="owner"), signal()))
+    assert caught.value.error.code == "LEARNING_SCHEMA_INVALID"
+    record = failure_record(agent, signal(), caught.value)
+    assert record["output"] is None
+    assert "invented-sensitive-id" not in json.dumps(record)
+    assert "Qualified synthetic context" not in json.dumps(record)
+
+
+def test_structural_failure_keeps_only_authorized_diagnostics():
+    value = output("SPLIT")
+    value["changes"][0]["affected_refs"][0]["id"] = "invented-sensitive-id"
+    agent = KnowledgeLearningAgent(FixedModel(value))
+    with pytest.raises(PortError) as caught:
+        asyncio.run(agent.evaluate(Principal(user_id="owner"), signal()))
     record = failure_record(agent, signal(), caught.value)
     assert record["diagnostic_changes"][0]["operation"] == "SPLIT"
-    assert record["diagnostic_changes"][0]["drafts"][0]["id_supplied"]
     assert "invented-sensitive-id" not in json.dumps(record)
     assert "Qualified synthetic context" not in json.dumps(record)

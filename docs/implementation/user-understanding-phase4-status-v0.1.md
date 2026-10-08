@@ -1,11 +1,13 @@
 # Phase 4 immediate semantic learning implementation
 
-Updated 8 October 2026. Continues draft PR #38 on
+Updated 8 October 2026. Continues PR #38 on
 `feat/uup-phase4-semantic-learning`; leave open and unmerged.
 
 Implemented as an opt-in pilot, with a real-provider DEV observation sample.
 Production deployment remains gated by the Phase 3 privacy dependencies.
-The subsequent four-case closure gate **failed**; Phase 4 acceptance is not satisfied.
+The final identity-remediation closure gate **passed Codex review (4/4)**; bounded
+Phase 4 pilot closure is satisfied, pending final CI and PR review. Independent
+human adjudication, generalization and production privacy acceptance are unproven.
 No Phase 5 reflection, Phase 6 retrieval changes or Phase 7 UI are included.
 
 ## Implementation and orchestration review
@@ -13,8 +15,9 @@ No Phase 5 reflection, Phase 6 retrieval changes or Phase 7 UI are included.
 `KnowledgeLearningAgent` implements the existing `SemanticLearningPort` through
 `ModelPort`. One invocation performs significance assessment, operation choice,
 complete revised narratives, supporting references and integrated fidelity/privacy
-self-review. Instructions are packaged and versioned (`knowledge-learning-v0.2`);
-the closed schema is `knowledge-learning-response-v0.1`.
+self-review. Instructions are packaged and versioned (`knowledge-learning-v0.7`);
+the closed schema is `knowledge-learning-response-v0.2`. Model-generated drafts
+contain no identity field; affected refs retain exact authorized IDs and versions.
 
 The Phase 3 path remains `KnowledgeLearningExecution -> LearningCoordinator ->
 DurableLearningSemantics -> learner -> ModelPort`. Its layers are not duplicate
@@ -58,6 +61,45 @@ provider failures use existing bounded Runtime retries. Unknown token/cost usage
 is conservatively charged, not represented as zero. Ambiguous failures can retain
 reservations as well as estimated charges; these are conservative accounting,
 not claims of provider-invoice reconciliation.
+
+## Autonomous identity-contract correction and final closure
+
+The [authorized handoff](phase4-codex-autonomous-closure-v0.1.md) superseded the
+operation-specific schema proposal below. `DraftNarrative.id` was removed instead.
+REFINE derives identity from its sole affected ref; CREATE/MERGE/SPLIT retain the
+existing deterministic principal/event/change/output-position allocator. RETIRE
+and NO_CHANGE allocate none. Strict extra-field rejection prevents model-authored
+output IDs from becoming trusted identities. Saved Narrative IDs and versions,
+apply_changes shape/overlap rules, privacy, consent, authorization, deletion,
+concurrency and durable recovery are unchanged. No new dependency/orchestration.
+
+Exact simple schema accepted by the provider:
+`b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88`.
+First accepted call also tested SPLIT, avoiding a separate schema-only invocation.
+Failed iterations exposed false NO_CHANGE and missing prior provenance; general
+prompt corrections addressed personal-context organization, clause grounding and
+new explicit specificity. All stopped results remain inspectable.
+
+[Final semantic review and full cost history](../../evals/user-understanding/evidence/phase4-identity-remediation-v0.5/review.md)
+records the final four-case gate and focused regression. v0.7 passed SPLIT, RETIRE,
+MERGE, scope NO_CHANGE, REFINE and sensitive-task NO_CHANGE. CREATE passed the same
+schema on v0.6; the earlier prospective-goal result was not rerun. Output judgments
+are Codex review of actual prose, not independent human review or model graders.
+Remediation: **15 calls, 25,878 input / 1,853 output, calculated $0.0133160**.
+Cumulative Phase 4: **24 calls, 38,327 input / 3,109 output, $0.0203052**.
+All calls, failures included, fit the additional $0.05 and aggregate $2 caps.
+No automatic retry, independent grader, broad suite or HOLDOUT call occurred.
+
+Offline: 27 targeted tests and 505 unit tests passed; Ruff, format and mypy passed.
+Coverage includes all operations, strict schema, identity injection rejection,
+REFINE identity, stable/distinct replay allocations, mixed batches, no allocation
+for RETIRE/NO_CHANGE, exact refs/versions, rejected review and spending fences.
+Full GitHub CI on final HEAD is recorded in PR #38. Production runtime/privacy
+checks remain independently exercised with fixed outputs and real PostgreSQL/Dapr.
+
+The remaining sections preserve historical evidence; failed earlier gates are
+superseded by the remediation above, not erased. PR #38 becomes ready for review
+only after final CI; it remains open and unmerged.
 
 ## Real-model evidence and spending
 
@@ -149,8 +191,7 @@ and integration suite; no existing database was reset or silently patched.
 
 This is bounded DEV intelligence evidence, not generalization or production proof.
 MERGE/SPLIT/RETIRE mapping and atomicity have offline infrastructure coverage.
-The closure gate now demonstrates a grounded MERGE but rejects the SPLIT case;
-RETIRE still lacks real-model evidence. No
+The final remediation now demonstrates grounded MERGE, SPLIT and RETIRE. No
 Validation/HOLDOUT, long revision sequence, indirect sensitive-inference suite,
 independent output reviewer or real-provider crash/reconciliation was run. Further
 semantic evaluation requires separately bounded scope/spending approval.

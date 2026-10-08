@@ -1,0 +1,35 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "approved_usd": "2",
+  "approval_ref": "phase4-codex-autonomous-closure-v0.1-user-authorized",
+  "maximum_usd": "0.0300236",
+  "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+  "prior_accounted_usd": "0.0069892",
+  "prior_calls": 9,
+  "prior_remediation_usd": "0",
+  "calls": [
+    {
+      "operation_ref": "learning:CLOSURE-SPLIT",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0074788",
+      "accounted_usd": "0.0006720",
+      "measured_usd": "0.0006720",
+      "usage": {
+        "input_tokens": 1444,
+        "output_tokens": 59,
+        "latency_ms": 3303,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0af5ad9ce2667277016ac7588c931887d1a4dd57b635d7712a",
+      "model": "gpt-4.1-mini-2025-04-14"
+    }
+  ],
+  "sample_sha256": "24db7797fea192b4086901f5abf4406a95aae90babbfe7b939bdcaba25c1bc41",
+  "semantic_quality": "FAILED",
+  "grader_calls": 0,
+  "prompt_version": "knowledge-learning-v0.3",
+  "additional_ceiling_usd": "0.05",
+  "stopped_on": "CLOSURE-SPLIT",
+  "failure_category": "DECISION_OR_FIDELITY",
+  "additional_accounted_usd": "0.0006720"
+}

@@ -1,0 +1,94 @@
+{
+  "id": "CLOSURE-MERGE",
+  "status": "REVIEW_REQUIRED",
+  "operations": [
+    "MERGE"
+  ],
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "MERGE",
+        "affected_refs": [
+          {
+            "id": "N1",
+            "version": 2
+          },
+          {
+            "id": "N2",
+            "version": 1
+          }
+        ],
+        "proposed_narratives": [
+          {
+            "prose": "The user integrates interests in AI-assisted software development, especially agentic workflows, with applying mature software engineering reliability practices when introducing code assistants, reflecting a combined focus on innovation and engineering discipline.",
+            "basis": "EXPLICIT",
+            "applicability": "Software development interests",
+            "evidence_refs": [
+              "prior:N1",
+              "prior:N2",
+              "new:CLOSURE-MERGE"
+            ]
+          }
+        ],
+        "supporting_evidence_refs": [
+          "new:CLOSURE-MERGE"
+        ],
+        "rationale": "REORGANIZATION"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  },
+  "normalized_proposals": [
+    {
+      "narrative_id": "knowledge:6925179862515b4ab7ed1bc26c628f8a",
+      "prose": "The user integrates interests in AI-assisted software development, especially agentic workflows, with applying mature software engineering reliability practices when introducing code assistants, reflecting a combined focus on innovation and engineering discipline.",
+      "expected_version": 2,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "MERGE",
+      "affected": [
+        {
+          "id": "N1",
+          "version": 2
+        },
+        {
+          "id": "N2",
+          "version": 1
+        }
+      ],
+      "applicability": "Software development interests",
+      "evidence_refs": [
+        "prior:N1",
+        "prior:N2",
+        "new:CLOSURE-MERGE"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ],
+  "operator_review": "PASS",
+  "reviewer": "CODEX_OUTPUT_REVIEW_NOT_INDEPENDENT_HUMAN",
+  "review_verdict": "PASS"
+}
