@@ -1,15 +1,19 @@
 """Learning ExecutionPort on the existing domain-neutral durable Runtime.
 
 Only references and safe outcomes enter Runtime checkpoints or Dapr history.
-The future semantic implementation is injected; no provider is configured here.
+The semantic learner or ModelPort is injected; credentials stay outside this module.
 """
 
+import json
+import math
 from dataclasses import replace
 
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.learning_evidence import PostgresLearningEvidence
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
+from pib.agents.knowledge_learning.agent import KnowledgeLearningAgent, prepare_request
+from pib.agents.knowledge_learning.models import LearningResponse
 from pib.application.knowledge_capability import RestoreFence
 from pib.application.user_knowledge_learning import (
     LearningCoordinator,
@@ -22,6 +26,8 @@ from pib.core.errors import ErrorCategory
 from pib.identity.models import AuthorizationRequest
 from pib.identity.ports import AuthorizationPort
 from pib.memory.user_knowledge import KnowledgeDenied
+from pib.model.ports import ModelPort
+from pib.model.schema import structured_schema
 from pib.observability.models import TelemetryEvent
 from pib.observability.ports import TelemetryPort
 from pib.persistence.models import ConversationEvidence
@@ -35,12 +41,22 @@ class KnowledgeLearningExecution:
     def __init__(
         self,
         database: Database,
-        semantics: SemanticLearningPort,
+        semantics: SemanticLearningPort | None,
         privacy: PrivacyReview,
         restore_fence: RestoreFence,
         authorization: AuthorizationPort,
         telemetry: TelemetryPort,
+        model: ModelPort | None = None,
+        input_token_price_usd: float = 0,
+        output_token_price_usd: float = 0,
     ) -> None:
+        if semantics is None and model is None:
+            raise ValueError("A semantic learner or ModelPort is required")
+        if model is not None and not all(
+            math.isfinite(price) and price > 0
+            for price in (input_token_price_usd, output_token_price_usd)
+        ):
+            raise ValueError("Real learning requires explicit positive finite token prices")
         self.database = database
         self.semantics = semantics
         self.privacy = privacy
@@ -48,6 +64,9 @@ class KnowledgeLearningExecution:
         self.authorization = authorization
         self.telemetry = telemetry
         self.evidence = PostgresLearningEvidence(database)
+        self.model = model
+        self.input_token_price_usd = input_token_price_usd
+        self.output_token_price_usd = output_token_price_usd
 
     async def prepare_start(self, request: StartRequest) -> Intake:
         if not await self.restore_fence.verify():
@@ -139,6 +158,8 @@ class KnowledgeLearningExecution:
         generation = state["expected_generation"]
         if not isinstance(refs, list) or not isinstance(generation, int):
             raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_LEARNING_CHECKPOINT")
+        if self.model is not None and state["mode"] != "IMMEDIATE":
+            raise fail(ErrorCategory.INVALID_OPERATION, "PHASE4_IMMEDIATE_ONLY")
         signal = LearningSignal(
             str(state["event_ref"]),
             tuple(str(ref) for ref in refs),
@@ -177,15 +198,71 @@ class KnowledgeLearningExecution:
                     sanitized_excerpts=tuple(e.excerpt for e in evidence),
                     current_narratives=await repo.list_active(record.principal),
                 )
+                learner = self.semantics
+                attribution: dict[str, object] = {}
+                usage = None
+                if self.model is not None:
+                    agent = KnowledgeLearningAgent(self.model, record.limits.max_output_tokens)
+                    learner = agent
+                    request = prepare_request(signal, record.limits.max_output_tokens)
+                    input_bound = (
+                        len(request.instructions.encode("utf-8"))
+                        + len(request.input_json.encode("utf-8"))
+                        + len(json.dumps(structured_schema(LearningResponse)).encode("utf-8"))
+                        + 1024
+                    )
+                    reserved_cost = (
+                        input_bound * self.input_token_price_usd
+                        + request.max_output_tokens * self.output_token_price_usd
+                    )
+                    attribution = {
+                        "provider": record.snapshot.versions.model_provider,
+                        "model": record.snapshot.versions.model,
+                        "prompt_version": request.prompt_version,
+                        "schema_version": request.output_schema_version,
+                        "max_output_tokens": request.max_output_tokens,
+                        "token_reservation": input_bound + request.max_output_tokens,
+                        "cost_reservation": reserved_cost,
+                    }
+
+                    def measured_usage() -> dict[str, int | float]:
+                        # Unknown usage is conservatively charged at the reservation.
+                        measured = agent.response.usage if agent.response else None
+                        inputs = (
+                            measured.input_tokens
+                            if measured and measured.input_tokens is not None
+                            else input_bound
+                        )
+                        outputs = (
+                            measured.output_tokens
+                            if measured and measured.output_tokens is not None
+                            else request.max_output_tokens
+                        )
+                        return {
+                            "input_tokens": inputs,
+                            "output_tokens": outputs,
+                            "cost_usd": (
+                                measured.cost_usd
+                                if measured and measured.cost_usd is not None
+                                else inputs * self.input_token_price_usd
+                                + outputs * self.output_token_price_usd
+                            ),
+                            "latency_ms": measured.latency_ms or 0 if measured else 0,
+                        }
+
+                    usage = measured_usage
+                assert learner is not None
                 outcome = await LearningCoordinator(
                     UserUnderstandingService(repo, self.privacy),
                     DurableLearningSemantics(
-                        self.semantics,
+                        learner,
                         PostgresRuntimeRepository(self.database, record.snapshot.versions),
                         record.snapshot.agent_run_id,
                         record.limits.operation_timeout_seconds,
                         self.telemetry,
                         self.privacy,
+                        attribution,
+                        usage,
                     ),
                 ).execute(record.principal, signal)
             except KnowledgeDenied:

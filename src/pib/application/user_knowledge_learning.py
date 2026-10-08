@@ -1,51 +1,18 @@
-"""Bounded mocked-learning seam; semantic interpretation is a replaceable port.
+"""Atomic application coordinator; semantic interpretation is a replaceable port.
 
-This module does not make paid model calls. It never records raw user evidence
-in the queue, only pre-authorized references supplied by its trusted caller.
+Queue entries carry authorized references, not raw evidence. The injected learner
+may use ModelPort; the coordinator never implements semantic algorithms.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Protocol
-
 from pib.application.user_understanding import UserUnderstandingService
 from pib.identity.models import Principal
 from pib.memory.knowledge_changes import KnowledgeChange, NarrativeRef
+from pib.memory.learning import LearningSignal as LearningSignal
+from pib.memory.learning import NarrativeProposal as NarrativeProposal
+from pib.memory.learning import SemanticLearningPort as SemanticLearningPort
 from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied, Narrative
-
-
-@dataclass(frozen=True)
-class LearningSignal:
-    event_ref: str
-    evidence_refs: tuple[str, ...]
-    mode: str
-    expected_generation: int
-    sanitized_excerpts: tuple[str, ...] = ()
-    current_narratives: tuple[Narrative, ...] = ()
-    reflection_checkpoint_ref: str | None = None
-    reflection_cursor_ref: str | None = None
-
-
-@dataclass(frozen=True)
-class NarrativeProposal:
-    narrative_id: str
-    prose: str
-    expected_version: int | None
-    basis: str = "EXPLICIT"
-    fidelity_accepted: bool = False
-    operation: str | None = None
-    affected: tuple[NarrativeRef, ...] = ()
-    applicability: str = ""
-    evidence_refs: tuple[str, ...] = ()
-    additional_narratives: tuple[Narrative, ...] = ()
-    review_outcome: str = "PASS"
-
-
-class SemanticLearningPort(Protocol):
-    async def evaluate(
-        self, principal: Principal, signal: LearningSignal
-    ) -> tuple[NarrativeProposal, ...]: ...
 
 
 class LearningCoordinator:

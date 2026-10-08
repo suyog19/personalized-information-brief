@@ -186,6 +186,28 @@ def application(
 
         from pib.bootstrap.user_understanding import compose_learning_runtime, learning_versions
 
+        if os.environ.get("PIB_TEST_MODEL_LEARNING") == "1":
+            from pib.bootstrap.user_understanding import compose_model_learning_runtime
+
+            runtime = compose_model_learning_runtime(
+                database=database,
+                model=TestLearningModel(database),
+                provider_name="test",
+                model_name="test",
+                privacy=TestLearningPrivacy(),
+                authorization=authorization or TestAuthorization(),
+                telemetry=telemetry or PostgresTelemetry(dsn),
+                restore_fence=TestRestoreFence(),
+                input_token_price_usd=0.0000004,
+                output_token_price_usd=0.0000016,
+            )
+            return SimpleNamespace(
+                runtime=runtime,
+                service=runtime.service,
+                repository=runtime.service.repository,
+                database=database,
+            )
+
         runtime = compose_learning_runtime(
             database=database,
             semantics=TestLearning(database),
@@ -253,4 +275,56 @@ class TestLearning:
             NarrativeProposal(
                 "synthetic-narrative", "Likes astronomy", None, fidelity_accepted=True
             ),
+        )
+
+
+class TestLearningModel:
+    """Fixed wire output, through real ModelPort/ledger; never a semantic evaluator."""
+
+    def __init__(self, database):
+        self.database = database
+
+    async def generate(self, request, output_type):
+        async with self.database.transaction() as cx:
+            await cx.execute(
+                "CREATE TABLE IF NOT EXISTS pii.test_learning_model_calls (operation_ref text)"
+            )
+            await cx.execute(
+                "INSERT INTO pii.test_learning_model_calls VALUES (%s)", (request.operation_ref,)
+            )
+        evidence_ref = json.loads(request.input_json)["evidence"][0]["ref"]
+        value = {
+            "assessment": "USEFUL_CHANGE",
+            "changes": [
+                {
+                    "operation": "CREATE",
+                    "affected_refs": [],
+                    "proposed_narratives": [
+                        {
+                            "id": None,
+                            "prose": "Likes astronomy",
+                            "basis": "EXPLICIT",
+                            "applicability": "",
+                            "evidence_refs": [evidence_ref],
+                        }
+                    ],
+                    "supporting_evidence_refs": [evidence_ref],
+                    "rationale": "EXPLICIT_CONTEXT",
+                }
+            ],
+            "semantic_review": {
+                "outcome": "PASS",
+                "evidence_grounded": True,
+                "meaning_preserved": True,
+                "scope_preserved": True,
+                "uncertainty_preserved": True,
+                "privacy_permitted": True,
+                "findings": ["NO_DEFECT"],
+            },
+        }
+        return ModelResponse(
+            output=output_type.model_validate(value).model_dump(mode="json"),
+            provider="test",
+            model="test",
+            usage=ModelUsage(input_tokens=100, output_tokens=50),
         )

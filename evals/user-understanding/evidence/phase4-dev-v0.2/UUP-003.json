@@ -1,0 +1,53 @@
+{
+  "id": "UUP-003",
+  "status": "REVIEW_REQUIRED",
+  "operations": [
+    "CREATE"
+  ],
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "CREATE",
+        "affected_refs": [],
+        "proposed_narratives": [
+          {
+            "id": null,
+            "prose": "The person is a software architect.",
+            "basis": "EXPLICIT",
+            "applicability": "PERSONAL CONTEXT",
+            "evidence_refs": [
+              "new:UUP-003"
+            ]
+          }
+        ],
+        "supporting_evidence_refs": [
+          "new:UUP-003"
+        ],
+        "rationale": "EXPLICIT_CONTEXT"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  }
+}
