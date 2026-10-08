@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline structural validation of UUP scenario fixtures; never calls models."""
+
 from __future__ import annotations
 
 import json
