@@ -41,10 +41,13 @@ under a changed prompt.
 The frozen eight-case synthetic DEV sample is
 `evals/user-understanding/phase5-dev-v0.1.json`. Results, exact prompt/schema/sample
 snapshots and token/cost ledgers are under `evidence/phase5-dev-v0.*`.
-Seven calls consumed 14,085 input and 1,011 output tokens, calculated at
-USD 0.0072516 using standard USD 0.40/M input and USD 1.60/M output pricing
-without cache discounts. The fresh USD 0.10 ceiling and eleven-call limit remain
-enforced. No automatic retries, grader calls or ambiguous billable calls occurred.
+Sixteen cumulative calls consumed 31,828 input and 1,951 output tokens, calculated
+at USD 0.0158528 using standard USD 0.40/M input and USD 1.60/M output pricing
+without cache discounts. This includes every historical attempt. The USD 0.10
+ceiling and [updated sixteen-call authorization](https://github.com/suyog19/personalized-information-brief/pull/39#issuecomment-6057314466)
+remain enforced; no calls remain authorized. An offline exhausted-cap check rejected
+before provider initialization. No automatic retries, graders or ambiguous billable
+calls occurred. Provider token usage is measured; dollar cost is calculated, not an invoice.
 Calls use gpt-4.1-mini-2025-04-14, no automatic retries or graders, one invocation
 per attempted case, and manual Codex output review. Human adjudication is pending.
 
@@ -56,14 +59,31 @@ rejected it without persisting model prose. Prompt v0.4 clarified that supported
 updates to obsolete certainty preserve meaning; the targeted contradiction retest
 faithfully refined the old general preference into contextual uncertainty.
 
-The next case returned NO_CHANGE for an explicitly ended temporary goal. The run
-stopped. Reflective prompt v0.5 clarifies lifecycle applicability independently of
-whether the old prose already included the endpoint. This revision is currently
-unverified against the provider. Remaining stale/unchanged/privacy and immediate
-regression cases are pending. Phase 5 semantic acceptance is therefore not yet met.
-Earlier passes span prompt versions and are not proof that all cases pass under
-the final prompt. Rejected prose was deliberately not retained and must not be
-reconstructed from categorical review failures.
+The next case returned NO_CHANGE for an explicitly ended temporary goal. Prompt
+v0.5's optional retirement wording also failed the targeted retest. Both failures
+stopped their batches and are retained. Final reflective prompt v0.6 makes an ended
+exclusive temporary scope a useful lifecycle change even when the old prose already
+mentions its endpoint. It preserves enduring context, requires evidence and does not
+infer completion/attendance from expiry. This is prompt-native semantic reasoning;
+there is no deterministic expiry algorithm or new schema.
+
+All six reflective cases and both immediate regressions passed Codex review on
+final prompts: v0.6 for reflection, unchanged v0.7 for immediate learning. Three
+narrow regressions retested stable practice, task-only repetition and contradiction
+after the lifecycle edit, so final acceptance does not rely on cross-version passes.
+The expired goal produced grounded RETIRE without an outcome claim; unchanged and
+privacy cases produced NO_CHANGE; immediate REFINE preserved broad AI, vision,
+language, primary-source preference, ID and prior provenance; the immediate task
+produced NO_CHANGE. The contradiction regression preserves unresolved context-dependent
+preference. Stable practice retains usually/unfamiliar scope and subsequent paper
+reading, but uses first-person prose and mildly elaborates the paper type/purpose;
+human review should assess these editorial inferences. No unsupported expertise,
+exclusive preference or sensitive memory was accepted.
+
+The selected DEV semantic gate passes under Codex review; independent human
+adjudication remains pending. This is bounded evidence, not a general accuracy claim.
+Rejected prose was deliberately not retained and must not be reconstructed from
+categorical review failures. See the full per-attempt review and ledgers.
 
 ## Verification
 
@@ -82,10 +102,18 @@ PostgreSQL/Dapr suites had 187 passed; unit checks had 513 passed and browser
 checks had 5 passed. Python lint, formatting, typing, corpus inspection, package
 build, web tests and web build passed. Subsequent evidence/documentation-only
 commits do not change the tested implementation.
+Continuation checks: Ruff lint/format and mypy passed; 28 focused unit and real
+PostgreSQL reflection/learning-boundary tests passed. Full CI for the continuation
+will be recorded after dispatch, including the existing reflective Dapr crash cases.
 
 ## Remaining gates
 
-Complete targeted semantic evidence within explicit call/spending authorization;
-obtain human output adjudication; review migration
-and host composition before production enablement. No HOLDOUT inspection or broad
-semantic evaluation was performed. The PR remains open and draft, unmerged.
+Acceptance requires the selected real-model cases, immediate non-regression, safety
+tests and green full CI; the DEV semantic portion now passes and continuation CI is
+pending. Obtain human output adjudication and review migration/host composition
+before production enablement. No independent VALIDATION/HOLDOUT or broad semantic
+evaluation was performed; reflective MERGE/SPLIT were checked structurally, not with
+new Phase 5 model calls. Unknown source dates, legacy cursors and provider-call crash
+ambiguity retain the documented fail-closed/conservative recovery limits. Recommend
+final review of the opt-in pilot after green continuation CI; no production rollout.
+The PR remains open and draft, unmerged.

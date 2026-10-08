@@ -92,8 +92,8 @@ async def execute(args):
         prior_cost += sum(costs, Decimal(0))
         prior_calls += len(costs)
     maximum = sum((reservation(r) for r in requests), Decimal(0))
-    if prior_cost + maximum > args.approved_usd or prior_calls + len(requests) > 11:
-        raise ValueError("Phase 5 aggregate spend or eleven-call authorization exceeded")
+    if prior_cost + maximum > args.approved_usd or prior_calls + len(requests) > 16:
+        raise ValueError("Phase 5 aggregate spend or sixteen-call authorization exceeded")
     args.output.mkdir(parents=True, exist_ok=False)
     ledger = dict(
         model=MODEL,
@@ -104,7 +104,7 @@ async def execute(args):
         maximum_usd=str(maximum),
         schema_hash=schema_hash(LearningResponse),
         calls=[],
-        max_total_calls=11,
+        max_total_calls=16,
         sample_sha256=hashlib.sha256(sample_bytes).hexdigest(),
         selected_cases=chosen,
         grader_calls=0,
@@ -128,7 +128,7 @@ async def execute(args):
         prior_cost,
         prior_calls,
         max_calls=len(cases),
-        max_total_calls=11,
+        max_total_calls=16,
     )
     try:
         for case, signal in zip(cases, signals, strict=True):

@@ -19,7 +19,7 @@ from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 
 PROMPT_VERSION = "knowledge-learning-v0.7"
-REFLECTIVE_PROMPT_VERSION = "knowledge-reflection-v0.5"
+REFLECTIVE_PROMPT_VERSION = "knowledge-reflection-v0.6"
 SCHEMA_VERSION = "knowledge-learning-response-v0.2"
 
 
@@ -73,7 +73,7 @@ def prepare_request(signal: LearningSignal, max_output_tokens: int = 2500) -> Mo
     return ModelRequest(
         operation_ref="learning:" + signal.event_ref,
         instructions=files("pib.agents.knowledge_learning.prompts")
-        .joinpath("reflection-v0.5.txt" if signal.mode == "REFLECTIVE" else "learning-v0.7.txt")
+        .joinpath("reflection-v0.6.txt" if signal.mode == "REFLECTIVE" else "learning-v0.7.txt")
         .read_text(encoding="utf-8"),
         input_json=value,
         prompt_version=REFLECTIVE_PROMPT_VERSION if signal.mode == "REFLECTIVE" else PROMPT_VERSION,

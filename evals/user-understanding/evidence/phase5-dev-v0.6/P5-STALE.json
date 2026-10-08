@@ -1,0 +1,73 @@
+{
+  "id": "P5-STALE",
+  "operations": [
+    "RETIRE"
+  ],
+  "assessment": "USEFUL_CHANGE",
+  "status": "REVIEW_REQUIRED",
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "RETIRE",
+        "affected_refs": [
+          {
+            "id": "workshop",
+            "version": 1
+          }
+        ],
+        "proposed_narratives": [],
+        "supporting_evidence_refs": [
+          "P5-STALE:0"
+        ],
+        "rationale": "EXPLICIT_CONTEXT"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  },
+  "normalized_proposals": [
+    {
+      "narrative_id": "workshop",
+      "prose": "",
+      "expected_version": 1,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "RETIRE",
+      "affected": [
+        {
+          "id": "workshop",
+          "version": 1
+        }
+      ],
+      "applicability": "",
+      "evidence_refs": [
+        "P5-STALE:0"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ],
+  "prompt_version": "knowledge-reflection-v0.6",
+  "operator_review": "PASS"
+}

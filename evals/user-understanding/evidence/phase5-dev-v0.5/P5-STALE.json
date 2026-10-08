@@ -1,0 +1,39 @@
+{
+  "id": "P5-STALE",
+  "operations": [],
+  "assessment": "NO_CHANGE",
+  "status": "FAIL",
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": null,
+  "normalized_proposals": [],
+  "prompt_version": "knowledge-reflection-v0.5",
+  "diagnostics": {
+    "id": "P5-STALE",
+    "status": "REJECTED",
+    "error_code": "DECISION_OR_FIDELITY",
+    "output": null,
+    "rejected_prose_preserved": false,
+    "diagnostic_changes": [],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  }
+}

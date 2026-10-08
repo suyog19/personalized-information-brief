@@ -1,14 +1,20 @@
 {
   "phase": 5,
   "approved_usd": "0.10",
-  "approved_max_calls": 11,
-  "calls": 7,
-  "input_tokens": 14085,
-  "output_tokens": 1011,
-  "calculated_usd": "0.0072516",
+  "approved_max_calls": 16,
+  "approval_ref": "https://github.com/suyog19/personalized-information-brief/pull/39#issuecomment-6057314466",
+  "calls": 16,
+  "input_tokens": 31828,
+  "output_tokens": 1951,
+  "calculated_usd": "0.0158528",
   "grader_calls": 0,
   "automatic_retries": 0,
-  "acceptance": "NOT_MET",
-  "final_prompt": "knowledge-reflection-v0.5",
-  "final_prompt_real_model_verified": false
+  "semantic_acceptance": "EIGHT_SELECTED_DEV_CASES_CODEX_REVIEW_PASS_PENDING_HUMAN_ADJUDICATION",
+  "final_prompt": "knowledge-reflection-v0.6",
+  "immediate_prompt": "knowledge-learning-v0.7",
+  "final_prompt_real_model_verified": true,
+  "final_prompt_regression_cases": 3,
+  "historical_failed_attempts": 5,
+  "remaining_authorized_calls": 0,
+  "ci_status": "PENDING_CONTINUATION_FULL_CI"
 }

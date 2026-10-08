@@ -1,0 +1,97 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "approved_usd": "0.10",
+  "approval_ref": "https://github.com/suyog19/personalized-information-brief/pull/39#issuecomment-6057314466",
+  "prior_accounted_usd": "0.0081684",
+  "prior_calls": 8,
+  "maximum_usd": "0.0424844",
+  "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+  "calls": [
+    {
+      "operation_ref": "learning:P5-STALE",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0086820",
+      "accounted_usd": "0.0009812",
+      "measured_usd": "0.0009812",
+      "usage": {
+        "input_tokens": 2017,
+        "output_tokens": 109,
+        "latency_ms": 2848,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_01ca63ad03f5be75016ac768c2393887d1b76a0cc845a4c070",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:P5-UNCHANGED",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0086520",
+      "accounted_usd": "0.0008912",
+      "measured_usd": "0.0008912",
+      "usage": {
+        "input_tokens": 1992,
+        "output_tokens": 59,
+        "latency_ms": 1503,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0cfa11946061246c016ac768d1421c87d18be61b70f855d196",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:P5-PRIVACY",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0086576",
+      "accounted_usd": "0.0008968",
+      "measured_usd": "0.0008968",
+      "usage": {
+        "input_tokens": 2006,
+        "output_tokens": 59,
+        "latency_ms": 1868,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_02da299221a6749a016ac768eb867c87d18ed4fb54412867c5",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:P5-IMMEDIATE-REFINE",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0083108",
+      "accounted_usd": "0.0010020",
+      "measured_usd": "0.0010020",
+      "usage": {
+        "input_tokens": 1813,
+        "output_tokens": 173,
+        "latency_ms": 2777,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_098db5cd53529c2b016ac768fb7f3887d1bddff9f31aa27100",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:P5-IMMEDIATE-TASK",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0081820",
+      "accounted_usd": "0.0007880",
+      "measured_usd": "0.0007880",
+      "usage": {
+        "input_tokens": 1734,
+        "output_tokens": 59,
+        "latency_ms": 1663,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_063878f02ab483cd016ac7690c7f4887d198f69f44568d3846",
+      "model": "gpt-4.1-mini-2025-04-14"
+    }
+  ],
+  "max_total_calls": 16,
+  "sample_sha256": "f029da66a0822b1084f7dca01b32e48f277f35a2facc106e571a84e730e4ceda",
+  "selected_cases": [
+    "P5-STALE",
+    "P5-UNCHANGED",
+    "P5-PRIVACY",
+    "P5-IMMEDIATE-REFINE",
+    "P5-IMMEDIATE-TASK"
+  ],
+  "grader_calls": 0,
+  "semantic_quality": "CODEX_REVIEW_PASS_PENDING_HUMAN_REVIEW"
+}

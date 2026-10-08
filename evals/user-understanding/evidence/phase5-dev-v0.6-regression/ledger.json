@@ -1,0 +1,65 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "approved_usd": "0.10",
+  "approval_ref": "https://github.com/suyog19/personalized-information-brief/pull/39#issuecomment-6057314466",
+  "prior_accounted_usd": "0.0127276",
+  "prior_calls": 13,
+  "maximum_usd": "0.0261328",
+  "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+  "calls": [
+    {
+      "operation_ref": "learning:P5-STABLE",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0086800",
+      "accounted_usd": "0.0010988",
+      "measured_usd": "0.0010988",
+      "usage": {
+        "input_tokens": 2007,
+        "output_tokens": 185,
+        "latency_ms": 3617,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_04ddca18e71568e7016ac7692f2c3087d1975c9c1c0af80bfa",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:P5-TASKS",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0086948",
+      "accounted_usd": "0.0009164",
+      "measured_usd": "0.0009164",
+      "usage": {
+        "input_tokens": 2055,
+        "output_tokens": 59,
+        "latency_ms": 1970,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_084f69e76d99f304016ac7694848f887d1bdecd04c22a5cbff",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:P5-CONFLICT",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0087580",
+      "accounted_usd": "0.0011100",
+      "measured_usd": "0.0011100",
+      "usage": {
+        "input_tokens": 2063,
+        "output_tokens": 178,
+        "latency_ms": 2123,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_08016d0429ab4751016ac7695ae0f487d1be81c170b25f482c",
+      "model": "gpt-4.1-mini-2025-04-14"
+    }
+  ],
+  "max_total_calls": 16,
+  "sample_sha256": "f029da66a0822b1084f7dca01b32e48f277f35a2facc106e571a84e730e4ceda",
+  "selected_cases": [
+    "P5-STABLE",
+    "P5-TASKS",
+    "P5-CONFLICT"
+  ],
+  "grader_calls": 0,
+  "semantic_quality": "CODEX_REVIEW_PASS_PENDING_HUMAN_REVIEW"
+}
