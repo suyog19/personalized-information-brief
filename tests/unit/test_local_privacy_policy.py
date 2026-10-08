@@ -1,6 +1,7 @@
 """Deterministic adapter plumbing only; not real privacy/semantic acceptance."""
 
 import asyncio
+import json
 
 import pytest
 
@@ -93,5 +94,26 @@ def test_invalid_or_technical_unsafe_decision_fails_closed(output):
         policy = LocalKnowledgePrivacy(Provider(output))
         with pytest.raises(KnowledgeDenied):
             await policy.permit_narrative(Principal(user_id="a"), "Input")
+
+    asyncio.run(exercise())
+
+
+def test_correction_envelope_does_not_exempt_or_strip_replacement_content():
+    async def exercise():
+        statement = (
+            "Correct narrative knowledge:opaque at version 1. My correction: private health data"
+        )
+        model = Provider({"decision": "DENY", "minimized_excerpt": ""})
+        policy = LocalKnowledgePrivacy(model)
+        assert not await policy.permit_narrative(Principal(user_id="a"), statement)
+        assert json.loads(model.requests[0].input_json) == {
+            "mode": "NARRATIVE",
+            "text": statement,
+        }
+        assert not await policy.permit_narrative(
+            Principal(user_id="a"),
+            "Correct narrative knowledge:opaque at version 1. My correction: password=secret-value",
+        )
+        assert len(model.requests) == 1
 
     asyncio.run(exercise())
