@@ -75,3 +75,20 @@ No arbitrary high-grade numerical accuracy target is approved until baseline evi
 A single approval should cover **the pilot retention policy (notably proposed 30-day bounded history/evidence/history/backups, subject to platform capability and legal review), the distinction between logical revocation and eventual physical purge, and the opt-in consent posture**. Alternatively, request adjustments. Do not silently assume those choices.
 
 Remaining task execution may continue autonomously on offline fixtures and no-provider implementation after that policy gate.
+
+
+## 7. Pilot retention decision — APPROVED (8 October 2026)
+
+The user approved the proposed **initial pilot** policy in Section 2:
+
+- Conversation history: **30-day default**.
+- Sanitized learning evidence: **30-day default**.
+- Retired narrative history: **up to 30 days**.
+- Backups: **maximum 30-day rolling window**, conditional on verified infrastructure capability.
+- Active user knowledge: retained until corrected, deleted, retired, or otherwise subject to an applicable expiry.
+- Natural learning requires explicit opt-in, with independent controls for learning and using personalization.
+- Deletion distinguishes immediate logical revocation from eventual physical purge, including backups. Do not announce full erasure until all applicable stages complete.
+
+**Approval is of policy intent, not proof of technical enforcement or legal compliance.** Before production, audit every relevant storage/provider surface and test these commitments; if a platform cannot meet them, raise an explicit architecture decision rather than weakening guarantees silently.
+
+Paid model evaluation remains **not approved**; approval here does not establish a monetary budget. Phase 3 no-provider engineering may proceed subject to the agreed design boundaries.
