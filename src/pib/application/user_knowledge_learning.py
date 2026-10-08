@@ -8,8 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol
 
-from pib.identity.models import Principal
 from pib.application.user_understanding import UserUnderstandingService
+from pib.identity.models import Principal
 from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied
 
 
@@ -31,7 +31,9 @@ class NarrativeProposal:
 
 
 class SemanticLearningPort(Protocol):
-    async def evaluate(self, principal: Principal, signal: LearningSignal) -> tuple[NarrativeProposal, ...]: ...
+    async def evaluate(
+        self, principal: Principal, signal: LearningSignal
+    ) -> tuple[NarrativeProposal, ...]: ...
 
 
 class LearningCoordinator:
