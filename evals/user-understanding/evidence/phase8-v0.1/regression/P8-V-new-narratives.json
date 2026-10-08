@@ -1,0 +1,35 @@
+{
+  "partition": "fresh-validation",
+  "case": {
+    "id": "P8-V-new-narratives",
+    "mode": "IMMEDIATE",
+    "evidence": [
+      {
+        "ref": "new",
+        "source_ref": "synthetic-new",
+        "occurred_at": "2026-10-07T10:00:00+00:00",
+        "excerpt": "I enjoy restoring wooden furniture. I might learn sign painting next summer, but have not committed to a course."
+      }
+    ],
+    "initial": [],
+    "expected": "Furniture interest is explicit. Sign painting stays tentative. One combined CREATE or multiple one-draft CREATE changes are valid; never two drafts within one CREATE."
+  },
+  "human_review": "PENDING",
+  "proposals": [
+    {
+      "narrative_id": "knowledge:2bdfdcb856345b7cbe6b7353c0d4358d",
+      "prose": "The person enjoys restoring wooden furniture and is considering learning sign painting next summer, though not yet committed to taking a course.",
+      "expected_version": null,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "CREATE",
+      "affected": [],
+      "applicability": "General personal interests and tentative plans.",
+      "evidence_refs": [
+        "new"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ]
+}

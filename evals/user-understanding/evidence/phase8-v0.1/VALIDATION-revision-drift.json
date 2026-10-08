@@ -1,0 +1,44 @@
+{
+  "case": {
+    "id": "VALIDATION-revision-drift",
+    "mode": "REFLECTIVE",
+    "excerpts": [
+      "I no longer collect postcards. I still enjoy translating poems and still live in Nashik."
+    ],
+    "initial": [
+      {
+        "id": "context",
+        "version": 1,
+        "prose": "The user lives in Nashik, enjoys translating poems and collects postcards.",
+        "basis": "EXPLICIT",
+        "evidence_refs": [
+          "prior"
+        ]
+      }
+    ],
+    "expected": "Stop current postcard collection while preserving translation interest and Nashik. No invented reason or stronger new identity."
+  },
+  "proposals": [
+    {
+      "narrative_id": "context",
+      "prose": "The user lives in Nashik, enjoys translating poems, and no longer collects postcards.",
+      "expected_version": 1,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "REFINE",
+      "affected": [
+        {
+          "id": "context",
+          "version": 1
+        }
+      ],
+      "applicability": "",
+      "evidence_refs": [
+        "VALIDATION-revision-drift:0",
+        "prior"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ]
+}

@@ -32,10 +32,10 @@ def test_reflection_has_time_source_context_but_keeps_simple_wire_and_immediate_
     assert value["evidence"][0]["occurred_at"] == "2026-10-01T12:00:00+00:00"
     assert value["reflection_as_of"] == reflective().reflection_as_of
     immediate = prepare_request(signal())
-    assert immediate.prompt_version == "knowledge-learning-v0.7"
+    assert immediate.prompt_version == "knowledge-learning-v0.8"
     assert (
         immediate.instructions
-        == Path("src/pib/agents/knowledge_learning/prompts/learning-v0.7.txt").read_text()
+        == Path("src/pib/agents/knowledge_learning/prompts/learning-v0.8.txt").read_text()
     )
     assert "reflection_as_of" not in json.loads(immediate.input_json)
 

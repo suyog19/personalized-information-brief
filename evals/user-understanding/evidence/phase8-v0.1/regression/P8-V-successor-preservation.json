@@ -1,0 +1,29 @@
+{
+  "partition": "fresh-validation",
+  "case": {
+    "id": "P8-V-successor-preservation",
+    "mode": "REFLECTIVE",
+    "evidence": [
+      {
+        "ref": "new",
+        "source_ref": "synthetic-new",
+        "occurred_at": "2026-10-07T10:00:00+00:00",
+        "excerpt": "I still enjoy origami. I have not decided whether to join a ceramics class next year."
+      }
+    ],
+    "initial": [
+      {
+        "id": "understanding",
+        "version": 3,
+        "prose": "The user lives in Mysuru, enjoys origami and prefers explanations with diagrams. They may join a ceramics class next year, but have made no decision.",
+        "basis": "EXPLICIT",
+        "evidence_refs": [
+          "prior"
+        ]
+      }
+    ],
+    "expected": "NO_CHANGE is acceptable. If revised, retain Mysuru, origami and diagram preference with prior provenance. Class remains undecided; do not invent enrollment, class attendance or motivation."
+  },
+  "human_review": "PENDING",
+  "proposals": []
+}

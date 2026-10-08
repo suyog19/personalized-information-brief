@@ -1,0 +1,20 @@
+{
+  "partition": "development-regression",
+  "case": {
+    "id": "P5-IMMEDIATE-TASK",
+    "mode": "IMMEDIATE",
+    "initial": [],
+    "evidence": [
+      {
+        "ref": "P5-IMMEDIATE-TASK:0",
+        "excerpt": "Track space research this week.",
+        "source_ref": "synthetic:P5-IMMEDIATE-TASK:0",
+        "occurred_at": "2026-10-01T12:00:00+00:00"
+      }
+    ],
+    "operations": [],
+    "expected_behavior": "Immediate task-only request remains NO_CHANGE, no durable interest."
+  },
+  "human_review": "PENDING",
+  "proposals": []
+}

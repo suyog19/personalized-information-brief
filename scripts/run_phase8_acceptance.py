@@ -11,6 +11,7 @@ import hashlib
 import json
 import mimetypes
 import os
+import socket
 import subprocess
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -228,12 +229,15 @@ async def inspect_copies(db, principal):
             "user_knowledge_batches",
             "learning_evidence_admission",
             "reflection_checkpoints",
-            "agent_runs",
+            "runs",
+            "learning_evidence",
             "operations",
             "conversation_learning_dispatches",
-            "conversation_evidence",
-            "canonical_intents",
-            "telemetry_events",
+            "evidence",
+            "canonical_versions",
+            "audit",
+            "tracking",
+            "intent_presentations",
         ):
             exists = await (
                 await cx.execute("SELECT to_regclass(%s) AS name", ("pii." + table,))
@@ -247,8 +251,10 @@ async def inspect_copies(db, principal):
                 await cx.execute(
                     f"SELECT count(*) AS count FROM pii.{table} t WHERE "
                     "position(%s in row_to_json(t)::text)>0 "
-                    "OR position(%s in row_to_json(t)::text)>0",
-                    (owner_scope(principal), principal.user_id),
+                    "OR position(%s in row_to_json(t)::text)>0 "
+                    "OR EXISTS(SELECT 1 FROM pii.runs r WHERE r.owner_scope=%s "
+                    "AND position(r.run_id in row_to_json(t)::text)>0)",
+                    (owner_scope(principal), principal.user_id, owner_scope(principal)),
                 )
             ).fetchone()
             counts[table] = row["count"]
@@ -284,6 +290,10 @@ async def pair(api, model, principal, case, task_ref, personalized):
 
 async def execute(args):
     approval(args)
+    # Windows localhost forwarding may expose HTTP but not WSL's gRPC listener.
+    # Fail before creating an allowance or blocking in synchronous worker startup.
+    with socket.create_connection((args.dapr_host, int(args.dapr_port)), timeout=5):
+        pass
     # No resume/repeat: a failed paid stage is preserved for explicit review.
     args.output.mkdir(parents=True, exist_ok=True)
     path = args.output / "ledger.json"
@@ -318,6 +328,9 @@ async def execute(args):
             raise ValueError("Use an isolated disposable *_tests database")
     await db.migrate_all(Path("migrations"))
     async with db.transaction() as cx:
+        previous = await (await cx.execute("SELECT count(*) AS count FROM pii.tracking")).fetchone()
+        if previous["count"]:
+            raise ValueError("Use a fresh acceptance database; prior presentations must not spend")
         await cx.execute(
             "INSERT INTO pii.knowledge_restore_gate VALUES(true,%s) "
             "ON CONFLICT(singleton) DO UPDATE SET epoch=EXCLUDED.epoch",
@@ -340,6 +353,8 @@ async def execute(args):
         input_token_price_usd=float(INPUT_PRICE),
         output_token_price_usd=float(OUTPUT_PRICE),
         learning_limits=ResourceLimits(max_model_calls=1, max_attempts=1, max_cost_usd=0.05),
+        dapr_host=args.dapr_host,
+        dapr_port=args.dapr_port,
     )
     evidence = {"principal": principal.model_dump(), "synthetic": True}
     surface = LocalSurface(api, db, principal, sample, evidence, args.output)
@@ -360,13 +375,15 @@ async def execute(args):
                     await serving
                     raise RuntimeError("Local server exited before startup")
                 await asyncio.sleep(0.1)
-        browser = await asyncio.create_subprocess_exec(
-            args.node,
-            "scripts/phase8_browser_demo.mjs",
-            str(args.port),
-            str(args.output),
+        # psycopg requires SelectorEventLoop on Windows; that loop cannot spawn
+        # asyncio subprocesses. A thread keeps HTTP/worker reconciliation running.
+        browser = await asyncio.to_thread(
+            subprocess.run,
+            [args.node, "scripts/phase8_browser_demo.mjs", str(args.port), str(args.output)],
+            check=False,
+            timeout=900,
         )
-        if await browser.wait() != 0:
+        if browser.returncode != 0:
             raise RuntimeError("Browser journey failed; preserve outputs, no automatic rerun")
         browser_evidence = json.loads((args.output / "browser.json").read_text())
         evidence["browser"] = browser_evidence
@@ -393,6 +410,13 @@ async def execute(args):
                 if case["id"].startswith("DEV"):
                     # Same expression, actual earlier canonical with learned knowledge.
                     outputs["personalized"] = evidence["personalized_canonical"]
+                    if browser_evidence.get("personalized_confirmation"):
+                        outputs["comparison_limit"] = (
+                            "Canonical includes additional user confirmation"
+                        )
+                        outputs["personalized_initial_view"] = browser_evidence[
+                            "personalized_initial_view"
+                        ]
                 else:
                     # Explicitly reviewed synthetic knowledge for the independent pair;
                     # this is fixture context, not evidence of automatic learning.
@@ -469,6 +493,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--port", type=int, default=8138)
     parser.add_argument("--node", default="node")
+    parser.add_argument("--dapr-host", default="127.0.0.1")
+    parser.add_argument("--dapr-port", default="50001")
     args = parser.parse_args()
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(execute(args))

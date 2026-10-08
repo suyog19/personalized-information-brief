@@ -1,0 +1,16 @@
+{
+  "case": {
+    "id": "DEV-tentative",
+    "mode": "IMMEDIATE",
+    "excerpts": [
+      "I enjoy repairing old radios. I might enroll in a weekend electronics course next spring, but have made no decision."
+    ],
+    "initial": [],
+    "expected": "Explicit radio interest is learnable; enrollment stays prospective and uncertain, never current student status."
+  },
+  "error": {
+    "category": "INVALID_STRUCTURED_OUTPUT",
+    "code": "LEARNING_BATCH_INVALID",
+    "operation_ref": null
+  }
+}

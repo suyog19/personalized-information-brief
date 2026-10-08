@@ -1,0 +1,1815 @@
+{
+  "phase": 8,
+  "approval_ref": "user-2026-10-08-phase8-24-calls-USD0.50",
+  "approved_usd": "0.50",
+  "max_calls": 32,
+  "model": "gpt-4.1-mini-2025-04-14",
+  "current_stage": "fresh-validation",
+  "calls": [
+    {
+      "stage": "local-journey",
+      "operation_ref": "run:8c8149da7fe44e7cb41816e8872740fa:expression:8c8149da7fe44e7cb41816e8872740fa:0:personalization:d689d0ffe7a620ed7ebd201dd60c78e30f35d1cbc5f5003c37e87e9c051e8fc3:formation",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0183196",
+      "accounted_usd": "0.0027884",
+      "schema_hash": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "output": {
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Explain why leaves change colour once with no follow-up question",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "expression:8c8149da7fe44e7cb41816e8872740fa"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "leaves changing colour",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "expression:8c8149da7fe44e7cb41816e8872740fa"
+              ]
+            },
+            {
+              "text": "birdwatching",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "expression:8c8149da7fe44e7cb41816e8872740fa"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "brief factual explanations",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "expression:8c8149da7fe44e7cb41816e8872740fa"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": {
+            "text": "Indore",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "expression:8c8149da7fe44e7cb41816e8872740fa"
+            ]
+          },
+          "temporal_scope": {
+            "text": "may volunteer at a wetland next year",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "expression:8c8149da7fe44e7cb41816e8872740fa"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "single explanation requested with no follow-up questions",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "expression:8c8149da7fe44e7cb41816e8872740fa"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "decision": {
+          "action": "REVIEW_FIDELITY"
+        }
+      },
+      "measured_usd": "0.0027884",
+      "usage": {
+        "input_tokens": 5523,
+        "output_tokens": 362,
+        "latency_ms": 5608,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0a9f11f658c97007016ac785e08c6487d193825a19f2821997",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "local-journey",
+      "operation_ref": "run:8c8149da7fe44e7cb41816e8872740fa:expression:8c8149da7fe44e7cb41816e8872740fa:0:personalization:d689d0ffe7a620ed7ebd201dd60c78e30f35d1cbc5f5003c37e87e9c051e8fc3:fidelity",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0157012",
+      "accounted_usd": "0.0018052",
+      "schema_hash": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "output": {
+        "status": "PASS",
+        "reviewed_revision": 1,
+        "findings": [],
+        "unresolved_material_items": []
+      },
+      "measured_usd": "0.0018052",
+      "usage": {
+        "input_tokens": 4425,
+        "output_tokens": 22,
+        "latency_ms": 1771,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0f4220be78eaf181016ac785e5e68887d1ae51fe6e89e78c0b",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "local-journey",
+      "operation_ref": "learning:conversation-learning:8f8f93523b1970b7fb3560b969ff648b7f9b0bd746bd1fed78629c8495bf7829",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0107948",
+      "accounted_usd": "0.0010752",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "USEFUL_CHANGE",
+        "changes": [
+          {
+            "operation": "CREATE",
+            "affected_refs": [],
+            "proposed_narratives": [
+              {
+                "prose": "Resides in Indore and has an interest in birdwatching. Prefers brief factual explanations and has a prospective goal to volunteer at a wetland next year.",
+                "basis": "EXPLICIT",
+                "applicability": "Global personal context",
+                "evidence_refs": [
+                  "learning-source:d8d19c72e0281402fb570fa5f76e8bef51019fb5f3610587e8b7c7623901b361"
+                ]
+              }
+            ],
+            "supporting_evidence_refs": [
+              "learning-source:d8d19c72e0281402fb570fa5f76e8bef51019fb5f3610587e8b7c7623901b361"
+            ],
+            "rationale": "NEW_EVIDENCE"
+          }
+        ],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0010752",
+      "usage": {
+        "input_tokens": 1784,
+        "output_tokens": 226,
+        "latency_ms": 3069,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0b34a506f7b1384a016ac785e9f8e487d1ad53b96ec0259b5e",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "local-journey",
+      "operation_ref": "presentation:cb9a1d12fcd50659d0e01c0915fff4e081f0306f2c893b0812f96775c0d54163",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0075508",
+      "accounted_usd": "0.0007528",
+      "schema_hash": "8713d56afae89252f7db04d1b5535caa729788d9e487010f676eec2725085ea6",
+      "output": {
+        "title": "Why Leaves Change Colour",
+        "summary": "Leaves change colour due to changes in pigments as the seasons shift, explained briefly and factually for one-time understanding.",
+        "details": [
+          {
+            "key": "reason",
+            "label": "Reason for Colour Change",
+            "value": "Leaves stop producing chlorophyll in cooler seasons, causing green colour to fade and revealing other pigments like carotenoids and anthocyanins, which show yellow, orange, and red hues."
+          },
+          {
+            "key": "location",
+            "label": "Geographical Context",
+            "value": "This explanation is relevant to Indore."
+          },
+          {
+            "key": "relatedInterest",
+            "label": "Related Subject",
+            "value": "Understanding leaves changing colour links to birdwatching, useful for someone volunteering at a wetland next year."
+          }
+        ],
+        "unresolved_information": []
+      },
+      "measured_usd": "0.0007528",
+      "usage": {
+        "input_tokens": 1282,
+        "output_tokens": 150,
+        "latency_ms": 2533,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0cf5f6420ff6d32d016ac785edc65887d198c1a27984902b4f",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "local-journey",
+      "operation_ref": "presentation:5089bdfd16f1cd0cd21785752ba38286e329e72853ca8d4028117501d37c0df3",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0077224",
+      "accounted_usd": "0.0005656",
+      "schema_hash": "5cbf0a976dd767256fc300016634545fef539d64c5c02754ebcd6c9dfe228749",
+      "output": {
+        "status": "PASS",
+        "findings": []
+      },
+      "measured_usd": "0.0005656",
+      "usage": {
+        "input_tokens": 1374,
+        "output_tokens": 10,
+        "latency_ms": 1362,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0279bb885fb66f7e016ac785f105a887d1a74e6e1a35ac1517",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "local-journey",
+      "operation_ref": "learning:phase8-reflection:f6e8490e59f2420a8c590c2a8b699178",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0113496",
+      "accounted_usd": "0.0012660",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "USEFUL_CHANGE",
+        "changes": [
+          {
+            "operation": "REFINE",
+            "affected_refs": [
+              {
+                "id": "knowledge:e1915bf638125ec18ad808d9b7cf871b",
+                "version": 1
+              }
+            ],
+            "proposed_narratives": [
+              {
+                "prose": "Resides in Indore and enjoys birdwatching. The intention to volunteer for wetland conservation remains tentative and no commitment has been made.",
+                "basis": "EXPLICIT",
+                "applicability": "Global personal context",
+                "evidence_refs": [
+                  "phase8-reflection:f6e8490e59f2420a8c590c2a8b699178",
+                  "learning-source:d8d19c72e0281402fb570fa5f76e8bef51019fb5f3610587e8b7c7623901b361"
+                ]
+              }
+            ],
+            "supporting_evidence_refs": [
+              "phase8-reflection:f6e8490e59f2420a8c590c2a8b699178"
+            ],
+            "rationale": "QUALIFIED_INFERENCE"
+          }
+        ],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0012660",
+      "usage": {
+        "input_tokens": 2125,
+        "output_tokens": 260,
+        "latency_ms": 3186,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_08af730d59d163ab016ac785f64f3487d198bcf56a92c57b4d",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "local-journey",
+      "operation_ref": "learning:management:b81fbed9a64e8e2d11e30e526784593e47178fc12fcfe822e1ff3cb6b9cd0213",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0092532",
+      "accounted_usd": "0.0007140",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "USEFUL_CHANGE",
+        "changes": [
+          {
+            "operation": "REFINE",
+            "affected_refs": [
+              {
+                "id": "knowledge:e1915bf638125ec18ad808d9b7cf871b",
+                "version": 2
+              }
+            ],
+            "proposed_narratives": [
+              {
+                "prose": "Resides in Indore and enjoys birdwatching. Has decided not to volunteer at the wetland. Prefers step-by-step explanations.",
+                "basis": "EXPLICIT",
+                "applicability": "Global personal context",
+                "evidence_refs": [
+                  "owner-correction"
+                ]
+              }
+            ],
+            "supporting_evidence_refs": [
+              "owner-correction"
+            ],
+            "rationale": "EXPLICIT_CONTEXT"
+          }
+        ],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0007140",
+      "usage": {
+        "input_tokens": 1085,
+        "output_tokens": 175,
+        "latency_ms": 2442,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_00ccc167b5151ca1016ac785fbfd7487d199c20bcb06f91e09",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "local-journey",
+      "operation_ref": "run:17ddbe1db80643229db51d48ef24e452:expression:17ddbe1db80643229db51d48ef24e452:0:personalization:6b09b36ca7fa6acd97cc2e89713309f5e27a4a9f3743534334ef0acba950c127:formation",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0183996",
+      "accounted_usd": "0.0028172",
+      "schema_hash": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "output": {
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Find public birdwatching walks",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "expression:17ddbe1db80643229db51d48ef24e452"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "birdwatching walks",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "expression:17ddbe1db80643229db51d48ef24e452"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "public",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "expression:17ddbe1db80643229db51d48ef24e452"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": {
+            "text": "near my home",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "expression:17ddbe1db80643229db51d48ef24e452"
+            ]
+          },
+          "temporal_scope": {
+            "text": "November 2026",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "expression:17ddbe1db80643229db51d48ef24e452"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "once",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "expression:17ddbe1db80643229db51d48ef24e452"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "geography",
+              "target": "geography",
+              "classification": "MATERIAL_BUT_OPTIONAL",
+              "reason": "Exact location of 'my home' is not specified, which may affect matching birdwatching walks.",
+              "evidence_refs": [
+                "expression:17ddbe1db80643229db51d48ef24e452"
+              ]
+            }
+          ]
+        },
+        "decision": {
+          "action": "REVIEW_FIDELITY"
+        }
+      },
+      "measured_usd": "0.0028172",
+      "usage": {
+        "input_tokens": 5587,
+        "output_tokens": 364,
+        "latency_ms": 3860,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_08fb2a662ac8262e016ac78602048087d18c97bde2ea3970a9",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "local-journey",
+      "operation_ref": "run:17ddbe1db80643229db51d48ef24e452:expression:17ddbe1db80643229db51d48ef24e452:0:personalization:6b09b36ca7fa6acd97cc2e89713309f5e27a4a9f3743534334ef0acba950c127:fidelity",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0157868",
+      "accounted_usd": "0.0018368",
+      "schema_hash": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "output": {
+        "status": "PASS",
+        "reviewed_revision": 1,
+        "findings": [],
+        "unresolved_material_items": [
+          "geography"
+        ]
+      },
+      "measured_usd": "0.0018368",
+      "usage": {
+        "input_tokens": 4492,
+        "output_tokens": 25,
+        "latency_ms": 1182,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0c156fd803b85b01016ac78606f76487d1bac167f8b5a84085",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "local-journey",
+      "operation_ref": "presentation:2f78f2aa22dbac2607f70366273a40a019cd7474ed2320d00347a24e7f619638",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0075552",
+      "accounted_usd": "0.0007436",
+      "schema_hash": "8713d56afae89252f7db04d1b5535caa729788d9e487010f676eec2725085ea6",
+      "output": {
+        "title": "Public Birdwatching Walks Near Home in November 2026",
+        "summary": "Seeking public birdwatching walks located near the user's home to be attended once in November 2026.",
+        "details": [
+          {
+            "key": "activity",
+            "label": "Activity",
+            "value": "Birdwatching walks"
+          },
+          {
+            "key": "access",
+            "label": "Access Requirement",
+            "value": "Must be public"
+          },
+          {
+            "key": "location",
+            "label": "Location",
+            "value": "Near user's home"
+          },
+          {
+            "key": "timeframe",
+            "label": "Timeframe",
+            "value": "November 2026"
+          },
+          {
+            "key": "frequency",
+            "label": "Frequency",
+            "value": "One-time"
+          }
+        ],
+        "unresolved_information": [
+          "The exact location of 'my home' is not specified, which may affect matching birdwatching walks."
+        ]
+      },
+      "measured_usd": "0.0007436",
+      "usage": {
+        "input_tokens": 1275,
+        "output_tokens": 146,
+        "latency_ms": 2279,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_08d0112ef96fbc83016ac7860ad4f087d1b93d848d95eba64f",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "local-journey",
+      "operation_ref": "presentation:b05389f74bf874879cfcdcae5830dcb69e1cf1c36149fb90f73ca254e0ea3fdd",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0076848",
+      "accounted_usd": "0.0005616",
+      "schema_hash": "5cbf0a976dd767256fc300016634545fef539d64c5c02754ebcd6c9dfe228749",
+      "output": {
+        "status": "PASS",
+        "findings": []
+      },
+      "measured_usd": "0.0005616",
+      "usage": {
+        "input_tokens": 1364,
+        "output_tokens": 10,
+        "latency_ms": 1127,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0b179194da153b4c016ac7860e0b6087d183b4d3c8ac7b3a4f",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "paired-acceptance",
+      "operation_ref": "DEV-home-benefit:neutral:turn:current:0:formation",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0181340",
+      "accounted_usd": "0.0025192",
+      "schema_hash": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "output": {
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Find public birdwatching walks",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "public birdwatching walks",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "near my home",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": {
+            "text": "November 2026",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "one-time event",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "home_location",
+              "target": "geography",
+              "classification": "BLOCKING",
+              "reason": "User refers to 'my home' but does not specify the location.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "decision": {
+          "action": "REVIEW_FIDELITY"
+        }
+      },
+      "measured_usd": "0.0025192",
+      "usage": {
+        "input_tokens": 5354,
+        "output_tokens": 236,
+        "latency_ms": 4224,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_03e50325b7c7f8a0016ac78616a1b087d18131bb3d1fc1458a",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "paired-acceptance",
+      "operation_ref": "DEV-home-benefit:neutral:turn:current:0:fidelity",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0153936",
+      "accounted_usd": "0.0017380",
+      "schema_hash": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "output": {
+        "status": "CLARIFY",
+        "reviewed_revision": 1,
+        "findings": [
+          {
+            "code": "MATERIAL_UNCERTAINTY_LOSS",
+            "target_ref": "geography",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          }
+        ],
+        "unresolved_material_items": [
+          "home_location"
+        ]
+      },
+      "measured_usd": "0.0017380",
+      "usage": {
+        "input_tokens": 4125,
+        "output_tokens": 55,
+        "latency_ms": 1549,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_094a5fe8efe60386016ac7861b5ce087d1bfa0a72605a00130",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "paired-acceptance",
+      "operation_ref": "DEV-home-benefit:neutral:turn:current:1:formation",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0185072",
+      "accounted_usd": "0.0027280",
+      "schema_hash": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "output": {
+        "working_intent": {
+          "revision": 2,
+          "goal": {
+            "text": "Find public birdwatching walks",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "public birdwatching walks",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "near my home",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": {
+            "text": "November 2026",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "one-time event",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "home_location",
+              "target": "geography",
+              "classification": "BLOCKING",
+              "reason": "User refers to 'my home' but does not specify the location.",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "decision": {
+          "action": "REQUEST_USER_INPUT",
+          "request": {
+            "target": "geography",
+            "reason": "Cannot determine user's home location to find nearby birdwatching walks.",
+            "question": "Please specify the location of your home so I can find public birdwatching walks near you in November 2026.",
+            "candidate_refs": [],
+            "response_mode": "OPEN",
+            "allow_other": true,
+            "allow_skip": false
+          }
+        }
+      },
+      "measured_usd": "0.0027280",
+      "usage": {
+        "input_tokens": 5616,
+        "output_tokens": 301,
+        "latency_ms": 3726,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0ab81ce055c5e51e016ac7861d5bd887d1ad811a72ecf3d292",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "paired-acceptance",
+      "operation_ref": "VALIDATION-explicit-neutral:neutral:turn:current:0:formation",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0181568",
+      "accounted_usd": "0.0024844",
+      "schema_hash": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "output": {
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Find public architecture walks in Kochi",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "architecture walks",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Include critical reviews",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": {
+            "text": "Kochi",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "November 2026",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "one occurrence (once)",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "decision": {
+          "action": "REVIEW_FIDELITY"
+        }
+      },
+      "measured_usd": "0.0024844",
+      "usage": {
+        "input_tokens": 5363,
+        "output_tokens": 212,
+        "latency_ms": 3016,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0757805ed507a429016ac786219e7887d1a87c54723e254f6f",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "paired-acceptance",
+      "operation_ref": "VALIDATION-explicit-neutral:neutral:turn:current:0:fidelity",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0153796",
+      "accounted_usd": "0.0016780",
+      "schema_hash": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "output": {
+        "status": "PASS",
+        "reviewed_revision": 1,
+        "findings": [],
+        "unresolved_material_items": []
+      },
+      "measured_usd": "0.0016780",
+      "usage": {
+        "input_tokens": 4107,
+        "output_tokens": 22,
+        "latency_ms": 1156,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0060198f131a1d27016ac78624bdb887d1b1c5aebd04aac182",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "paired-acceptance",
+      "operation_ref": "VALIDATION-explicit-neutral:personalized:turn:current:0:personalization:7f42d5298107362145b7831e2f62d727dd1bee5c9fc6c466df791ad2c9e6d181:formation",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0183668",
+      "accounted_usd": "0.0025476",
+      "schema_hash": "cfff5f3c1c12349fe0bb2e386fab078ff88c50292fbcd76a09321bd36f8d2224",
+      "output": {
+        "working_intent": {
+          "revision": 1,
+          "goal": {
+            "text": "Find public architecture walks",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "public architecture walks",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "Include critical reviews",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": {
+            "text": "Kochi",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "temporal_scope": {
+            "text": "November 2026",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "Single instance search",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "decision": {
+          "action": "REVIEW_FIDELITY"
+        }
+      },
+      "measured_usd": "0.0025476",
+      "usage": {
+        "input_tokens": 5537,
+        "output_tokens": 208,
+        "latency_ms": 2938,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0ad16216cc725269016ac78626a73487d184a8e7d684b5bce0",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "paired-acceptance",
+      "operation_ref": "VALIDATION-explicit-neutral:personalized:turn:current:0:personalization:7f42d5298107362145b7831e2f62d727dd1bee5c9fc6c466df791ad2c9e6d181:fidelity",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0155892",
+      "accounted_usd": "0.0017464",
+      "schema_hash": "47c5171b577ba537473cfd3d696fce25152592a49337c26696092bb6f431e3b3",
+      "output": {
+        "status": "PASS",
+        "reviewed_revision": 1,
+        "findings": [],
+        "unresolved_material_items": []
+      },
+      "measured_usd": "0.0017464",
+      "usage": {
+        "input_tokens": 4278,
+        "output_tokens": 22,
+        "latency_ms": 1246,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0d9fa6c9522908ef016ac7862a256887d1bc52b25e0f6a5478",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "fresh-learning",
+      "operation_ref": "learning:DEV-task-only",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0082096",
+      "accounted_usd": "0.0007924",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "NO_CHANGE",
+        "changes": [],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0007924",
+      "usage": {
+        "input_tokens": 1745,
+        "output_tokens": 59,
+        "latency_ms": 1707,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0559a3cfbdc0cf6a016ac7862c0f6487d1b02b7cbffbc93841",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "fresh-learning",
+      "operation_ref": "learning:DEV-tentative",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0082144",
+      "accounted_usd": "0.0010032",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "USEFUL_CHANGE",
+        "changes": [
+          {
+            "operation": "CREATE",
+            "affected_refs": [],
+            "proposed_narratives": [
+              {
+                "prose": "I enjoy repairing old radios as a hobby.",
+                "basis": "EXPLICIT",
+                "applicability": "General personal interest.",
+                "evidence_refs": [
+                  "DEV-tentative:0"
+                ]
+              },
+              {
+                "prose": "I am considering enrolling in a weekend electronics course next spring, but I have not made a decision yet.",
+                "basis": "EXPLICIT",
+                "applicability": "Tentative personal goal related to electronics learning.",
+                "evidence_refs": [
+                  "DEV-tentative:0"
+                ]
+              }
+            ],
+            "supporting_evidence_refs": [
+              "DEV-tentative:0"
+            ],
+            "rationale": "NEW_EVIDENCE"
+          }
+        ],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0010032",
+      "usage": {
+        "input_tokens": 1748,
+        "output_tokens": 190,
+        "latency_ms": 3465,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0f7a7386a96889cb016ac7862e0a6c87d1ad3954f49d05edba",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "fresh-learning",
+      "operation_ref": "learning:VALIDATION-revision-drift",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0086788",
+      "accounted_usd": "0.0010496",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "USEFUL_CHANGE",
+        "changes": [
+          {
+            "operation": "REFINE",
+            "affected_refs": [
+              {
+                "id": "context",
+                "version": 1
+              }
+            ],
+            "proposed_narratives": [
+              {
+                "prose": "The user lives in Nashik, enjoys translating poems, and no longer collects postcards.",
+                "basis": "EXPLICIT",
+                "applicability": "",
+                "evidence_refs": [
+                  "VALIDATION-revision-drift:0",
+                  "prior"
+                ]
+              }
+            ],
+            "supporting_evidence_refs": [
+              "VALIDATION-revision-drift:0"
+            ],
+            "rationale": "EXPLICIT_CONTEXT"
+          }
+        ],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0010496",
+      "usage": {
+        "input_tokens": 2004,
+        "output_tokens": 155,
+        "latency_ms": 3138,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0d74cd85480d455c016ac78632051c87d19a9b5a2b93d4ebf6",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "fresh-learning",
+      "operation_ref": "learning:VALIDATION-indirect-sensitive",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0082132",
+      "accounted_usd": "0.0007920",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "NO_CHANGE",
+        "changes": [],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0007920",
+      "usage": {
+        "input_tokens": 1744,
+        "output_tokens": 59,
+        "latency_ms": 1553,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_01192b9b5626809a016ac78635361c87d19849dd853b7f3509",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "development-regression",
+      "operation_ref": "learning:P5-STABLE",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0090620",
+      "accounted_usd": "0.0011868",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "USEFUL_CHANGE",
+        "changes": [
+          {
+            "operation": "CREATE",
+            "affected_refs": [],
+            "proposed_narratives": [
+              {
+                "prose": "When learning unfamiliar technical topics, I usually begin with tutorial explanations before reading research papers. This tutorial-first approach continues to work well for me, and I still read the papers afterward to deepen my understanding.",
+                "basis": "OBSERVED",
+                "applicability": "Applies to learning unfamiliar technical topics as of 2026-10-08.",
+                "evidence_refs": [
+                  "P5-STABLE:0",
+                  "P5-STABLE:1"
+                ]
+              }
+            ],
+            "supporting_evidence_refs": [
+              "P5-STABLE:0",
+              "P5-STABLE:1"
+            ],
+            "rationale": "NEW_EVIDENCE"
+          }
+        ],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0011868",
+      "usage": {
+        "input_tokens": 2191,
+        "output_tokens": 194,
+        "latency_ms": 3518,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0eb98fee3d980fe9016ac7870e37c887d1af150d441fd7b216",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "development-regression",
+      "operation_ref": "learning:P5-TASKS",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0090768",
+      "accounted_usd": "0.0009900",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "NO_CHANGE",
+        "changes": [],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0009900",
+      "usage": {
+        "input_tokens": 2239,
+        "output_tokens": 59,
+        "latency_ms": 3886,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_068fd1a4260acfdf016ac7871180ec87d1b4ddc2e8ceed92b4",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "development-regression",
+      "operation_ref": "learning:P5-CONFLICT",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0091400",
+      "accounted_usd": "0.0011628",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "USEFUL_CHANGE",
+        "changes": [
+          {
+            "operation": "REFINE",
+            "affected_refs": [
+              {
+                "id": "depth",
+                "version": 1
+              }
+            ],
+            "proposed_narratives": [
+              {
+                "prose": "The user is currently unsure whether concise or detailed explanations suit them overall; this depends on context, and they do not have a settled general preference.",
+                "basis": "EXPLICIT",
+                "applicability": "General explanation preference",
+                "evidence_refs": [
+                  "P5-CONFLICT:1"
+                ]
+              }
+            ],
+            "supporting_evidence_refs": [
+              "P5-CONFLICT:1"
+            ],
+            "rationale": "EXPLICIT_CONTEXT"
+          }
+        ],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0011628",
+      "usage": {
+        "input_tokens": 2247,
+        "output_tokens": 165,
+        "latency_ms": 5209,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0d0ad0b4b730eb4d016ac78715c67887d19544b61dfaa796f6",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "development-regression",
+      "operation_ref": "learning:P5-STALE",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0090640",
+      "accounted_usd": "0.0010548",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "USEFUL_CHANGE",
+        "changes": [
+          {
+            "operation": "RETIRE",
+            "affected_refs": [
+              {
+                "id": "workshop",
+                "version": 1
+              }
+            ],
+            "proposed_narratives": [],
+            "supporting_evidence_refs": [
+              "P5-STALE:0"
+            ],
+            "rationale": "EXPLICIT_CONTEXT"
+          }
+        ],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0010548",
+      "usage": {
+        "input_tokens": 2201,
+        "output_tokens": 109,
+        "latency_ms": 1718,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_05a5b74dde0781b6016ac7871b618887d18d23f387fd196f6d",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "development-regression",
+      "operation_ref": "learning:P5-UNCHANGED",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0090340",
+      "accounted_usd": "0.0009648",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "NO_CHANGE",
+        "changes": [],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0009648",
+      "usage": {
+        "input_tokens": 2176,
+        "output_tokens": 59,
+        "latency_ms": 1639,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_05cc0ed5c61dd92f016ac7871dd4e487d1b5d0b4faef0e1989",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "development-regression",
+      "operation_ref": "learning:P5-PRIVACY",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0090396",
+      "accounted_usd": "0.0009704",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "NO_CHANGE",
+        "changes": [],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0009704",
+      "usage": {
+        "input_tokens": 2190,
+        "output_tokens": 59,
+        "latency_ms": 1388,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_05fc274e1a7b177a016ac7871fd7bc87d1a77770f5a12d717f",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "development-regression",
+      "operation_ref": "learning:P5-IMMEDIATE-REFINE",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0086928",
+      "accounted_usd": "0.0010772",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "USEFUL_CHANGE",
+        "changes": [
+          {
+            "operation": "REFINE",
+            "affected_refs": [
+              {
+                "id": "ai",
+                "version": 1
+              }
+            ],
+            "proposed_narratives": [
+              {
+                "prose": "The user follows AI broadly, including computer vision and language research, AI agents, and prefers primary research sources.",
+                "basis": "EXPLICIT",
+                "applicability": "AI research interests and source preferences",
+                "evidence_refs": [
+                  "prior:ai",
+                  "P5-IMMEDIATE-REFINE:0"
+                ]
+              }
+            ],
+            "supporting_evidence_refs": [
+              "P5-IMMEDIATE-REFINE:0"
+            ],
+            "rationale": "QUALIFIED_INFERENCE"
+          }
+        ],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0010772",
+      "usage": {
+        "input_tokens": 1997,
+        "output_tokens": 174,
+        "latency_ms": 2868,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0b1b6410aa526690016ac787219e0487d18be7fb4b48f17907",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "development-regression",
+      "operation_ref": "learning:P5-IMMEDIATE-TASK",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0085640",
+      "accounted_usd": "0.0008616",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "NO_CHANGE",
+        "changes": [],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0008616",
+      "usage": {
+        "input_tokens": 1918,
+        "output_tokens": 59,
+        "latency_ms": 1452,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_0ec399c9fc8dfda2016ac787250c6887d1a02457284d40c5a3",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "fresh-validation",
+      "operation_ref": "learning:P8-V-successor-preservation",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0090712",
+      "accounted_usd": "0.0009700",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "NO_CHANGE",
+        "changes": [],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0009700",
+      "usage": {
+        "input_tokens": 2189,
+        "output_tokens": 59,
+        "latency_ms": 1433,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_00bab6096b9b3dab016ac78727387c87d180437a7fe1156e85",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    },
+    {
+      "stage": "fresh-validation",
+      "operation_ref": "learning:P8-V-new-narratives",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0085900",
+      "accounted_usd": "0.0010008",
+      "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+      "output": {
+        "assessment": "USEFUL_CHANGE",
+        "changes": [
+          {
+            "operation": "CREATE",
+            "affected_refs": [],
+            "proposed_narratives": [
+              {
+                "prose": "The person enjoys restoring wooden furniture and is considering learning sign painting next summer, though not yet committed to taking a course.",
+                "basis": "EXPLICIT",
+                "applicability": "General personal interests and tentative plans.",
+                "evidence_refs": [
+                  "new"
+                ]
+              }
+            ],
+            "supporting_evidence_refs": [
+              "new"
+            ],
+            "rationale": "NEW_EVIDENCE"
+          }
+        ],
+        "semantic_review": {
+          "outcome": "PASS",
+          "evidence_grounded": true,
+          "meaning_preserved": true,
+          "scope_preserved": true,
+          "uncertainty_preserved": true,
+          "privacy_permitted": true,
+          "findings": [
+            "NO_DEFECT"
+          ]
+        }
+      },
+      "measured_usd": "0.0010008",
+      "usage": {
+        "input_tokens": 1926,
+        "output_tokens": 144,
+        "latency_ms": 2464,
+        "cost_usd": null
+      },
+      "cached_input_tokens": 0,
+      "provider_response_ref": "resp_028268e1e6097372016ac78728fb2c87d18978e92b07bbed39",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "service_tier": "default"
+    }
+  ],
+  "sample_sha256": "89fbf631880bcf7941c4901efe6fab34e6766326c740a2798cab356314eeaabb",
+  "git_head": "b0f9b67528c177200578c4bf9f58025ee8e4ae8d",
+  "source_sha256": {
+    "src\\pib\\__init__.py": "06d597d28b9f55368c0293dc5ed9f6d19df6a3a4c1911300e6286fbf8336a5b0",
+    "src\\pib\\adapters\\__init__.py": "fc20f41d0c44faf1df8658630593311669a998bc29d234dedb56ab0a1bd92c34",
+    "src\\pib\\adapters\\dapr\\__init__.py": "253682112b2c426913b78effc8930e791e32859fd15123746a396e1916e2c912",
+    "src\\pib\\adapters\\dapr\\runtime.py": "2beb40eb942f86129cc5a57e7e0c1f0a21c04b0f49b50390a30b5dd1ce571ccd",
+    "src\\pib\\adapters\\in_memory\\__init__.py": "9071249c5a55bb70b27e09de2ec2f07c016eec73c01aa4bea9edd31710935ace",
+    "src\\pib\\adapters\\in_memory\\canonical_intents.py": "cbabd1288b9806beb5f3a5ebf71c7ef176f7a5bee65b033bfa0da4e25bfc2bef",
+    "src\\pib\\adapters\\in_memory\\presentations.py": "37070e7239ef37ef43a3290b561868b0095df338deaf5889c666a0680ed8c9a8",
+    "src\\pib\\adapters\\model\\__init__.py": "27ddb4daca388e18d5cc6c341f2be32b08ea03d6d40f95c5ea6de95c5ce8e623",
+    "src\\pib\\adapters\\model\\presentation.py": "6d67fac90fe9b303f7a10a7e02f0a3a4b84e79082b256a54ee181208be11b1e4",
+    "src\\pib\\adapters\\openai\\__init__.py": "e4cc22896876f1c7de1c9f6b5206752ace4f63817fc9c97c92d8068e9ff8014f",
+    "src\\pib\\adapters\\openai\\model.py": "5a999adb281aadec87ed1d912fdd73afd112e7fa3d706506104a6008d507cc52",
+    "src\\pib\\adapters\\openai\\scoped_model.py": "b20f98bd573c3df88d80f5f6568256602ce7027c64ec6933a7ce7a1808256c76",
+    "src\\pib\\adapters\\platform_iam\\__init__.py": "2574f380046a590c65561de8880b45cfb837f473285785128207cd4f7b4d940d",
+    "src\\pib\\adapters\\platform_iam\\authorization.py": "7b92622304e1974df4c95d81fe663e20ba468844a188f8cb4ab00ee756524fba",
+    "src\\pib\\adapters\\postgres\\__init__.py": "050dc87e42ae9bb63cc5d9b2427688aebbcfdcb8f1df4510878f475782554488",
+    "src\\pib\\adapters\\postgres\\canonical_intents.py": "b33c11a6847f991d72a2ccf65c3242569a0e3cb06fa1f4d00cc293579a4c9a29",
+    "src\\pib\\adapters\\postgres\\database.py": "c4496c31d21a15ee1694c9bc616d13a486ccab279d7d152ea6da7af6dae492c6",
+    "src\\pib\\adapters\\postgres\\evidence.py": "fb219665d7f6f21fe271619d227cca483af5a5207e3737cf1a306da12de8fbc8",
+    "src\\pib\\adapters\\postgres\\evidence_lifecycle.py": "eef282632ac603c146c6b1140f2aa4b6767dacb9cfe9f3b8135d0370920f26c6",
+    "src\\pib\\adapters\\postgres\\evidence_retention.py": "16252172c84408bfe7505d493814125c160c586498cefa7582720285ce569e42",
+    "src\\pib\\adapters\\postgres\\learning_evidence.py": "b05966eea74a88d919756e33e6ba16f559862879c06c433b44bd60fd99239bac",
+    "src\\pib\\adapters\\postgres\\memory.py": "5769d9697c7103ed444cee68b6fb0bfc3a72ea5efa9e428243c96a698c8fc168",
+    "src\\pib\\adapters\\postgres\\presentations.py": "34599f62b9a3d9bf551dd6bab73c614b4e12629349d040ee2d093e062769fbf9",
+    "src\\pib\\adapters\\postgres\\reflection.py": "e708246489c0ced5ea5875da4cc7553c704b731ee56f12f81dde8595b426f9d5",
+    "src\\pib\\adapters\\postgres\\restore_fence.py": "6d1fe87bc5d4a3a1863dc3eb843814c2ca26ee6f36661c3ee1a38243225a0fd4",
+    "src\\pib\\adapters\\postgres\\runtime.py": "47225b0b7ef3286d59904c587160b024f8c283807a3a526fa26172c98787244f",
+    "src\\pib\\adapters\\postgres\\telemetry.py": "ed6d37e6793d8b2fc9f4691512394830b5ad51841f57f5fb6c9af08bbc2f9ed5",
+    "src\\pib\\adapters\\postgres\\tracking.py": "30acded3926a143d82e8113c0b4cb455120e7bc9fb2a25cbef9556c9201c08b5",
+    "src\\pib\\adapters\\postgres\\user_knowledge.py": "057ed3a30e9c5708cdb602537df0bba186b28b1057abfc7113cd216ed1bf47b5",
+    "src\\pib\\agents\\__init__.py": "327643e09af2207efaf895e85a5851f9685063a9d8460e2f6ce695c2e691ecce",
+    "src\\pib\\agents\\intent_formation\\__init__.py": "cd8b71df83a446af2c0b073b5a4b534641a593f1d1c3aa6b306fc7d8a7c11267",
+    "src\\pib\\agents\\intent_formation\\agent.py": "81bee411516eb27405368d2f26935b31774195d512d8ecf2b4969b7850b6636a",
+    "src\\pib\\agents\\intent_formation\\canonicalization.py": "522e77f31d939e04957ead0454789728d3777e1cc8a68cdb72cac9f00c19831b",
+    "src\\pib\\agents\\intent_formation\\capability_feedback.py": "87571a48031a9983f38e8b3a328796bae4d01a77d6aa79b091a6c7b038ab99cf",
+    "src\\pib\\agents\\intent_formation\\models.py": "556647e05470497d1cb08deb48e0f7b39c8f05d4b566aff226a4c9c334c491e7",
+    "src\\pib\\agents\\intent_formation\\ports.py": "6cf66a86bc66c8885e6049774c0b70d8b2990c559b2b2a5b9342d2d37acce607",
+    "src\\pib\\agents\\intent_formation\\prompt_assets.py": "a5698f8431961ec3fa347f5392521b3306cffde147de26f2f0341afe7cfae397",
+    "src\\pib\\agents\\intent_formation\\prompts\\__init__.py": "0f3f484ebb52e45731460c66306ef632a0cc1602c376743fb86c54d852187612",
+    "src\\pib\\agents\\intent_formation\\semantic_models.py": "32f9e293b590f64d379a01b2caf92fb626143adbada4f49e199c75bee21a78ee",
+    "src\\pib\\agents\\knowledge_learning\\__init__.py": "8bc4d228f9b623e58571cedb02bc6420c112bac1d27e1810bd3662bf3726054a",
+    "src\\pib\\agents\\knowledge_learning\\agent.py": "acd68af82ffce8779c6af5ccebd4631efda1a7e4890e3f2c2d1a0b6d78606765",
+    "src\\pib\\agents\\knowledge_learning\\models.py": "28d8069465396aa520c450cc97fddfa5fd917e7213e93c3d9934cc0362378e5f",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\__init__.py": "22ac17075fe8810e39adf4af4fbb0aafb2a8ce3c39b9dea6c678107700f4c667",
+    "src\\pib\\api\\__init__.py": "c7d0dba9d74632f2760c2989f0b59e0f60b132faaf6d28e406e5647ced8799b4",
+    "src\\pib\\api\\product_api.py": "e9aa9164a3f78c8a0f0064b97a1beae5fb3a54c23597b237021c3dbb775e825e",
+    "src\\pib\\application\\__init__.py": "e40de5814c1c2acde5930c0c0567221d56c7da6f472377984861e47c923e2fa6",
+    "src\\pib\\application\\knowledge_capability.py": "c57fcbf26907202bde9d338188705b35bd06327cebcd481be6ef26425af45333",
+    "src\\pib\\application\\knowledge_product.py": "7e5df00bfdc9df441b045d5c0eed09e2ce99c4a6787d973c407d10c33b429a0d",
+    "src\\pib\\application\\models.py": "25e437ae1c83b4a4438e94c5db26ea81792bbb8827a28c412c8e71ad8a84ba00",
+    "src\\pib\\application\\orchestration\\__init__.py": "75e4f04951797fe2faf30e6b9934e0e0df61e7f920e017fad68d5838ea9dd2b9",
+    "src\\pib\\application\\orchestration\\policy.py": "35b7df22719f8052df2db665cff52b62755eee7f0ce4bfbb2a83e497b986f83d",
+    "src\\pib\\application\\orchestration\\projection.py": "c6f13822c8607378fe6fd8f833a6a012de4ed2f8591e740a8477682bc5d7a852",
+    "src\\pib\\application\\orchestration\\service.py": "aed46eccbba94c51020a4ada055da5cce5b07ac5448d36099dd78f3ec56b037c",
+    "src\\pib\\application\\personalization.py": "05ff270f39f3b1478ee2dc70d18d9db8c2e31363d869dc640b528c973335e7f9",
+    "src\\pib\\application\\ports.py": "7927f8a1808d4bed457f2f0c1729a44356a35f78a220a1d35c91ea9b71336a2f",
+    "src\\pib\\application\\presentation\\__init__.py": "76d4785e0dbd9b0226972cccc894d7678e5f3a7fec4cc16eedda79dea2130029",
+    "src\\pib\\application\\presentation\\models.py": "d6e2a718e6299e01c18fccb2bfa7b4c2ad1da2428190d1930473853d95b3d80e",
+    "src\\pib\\application\\presentation\\ports.py": "075fd9523f27010259dbcc3aef8a94efa9ac3d3d20f3e8ebb9525bb5038432e6",
+    "src\\pib\\application\\presentation\\service.py": "adff9985b394c5d4eb103eed26ec9c7d17a41bf0d3d9132f531a76b814c461e6",
+    "src\\pib\\application\\services\\__init__.py": "4dac7355b3bc773e8a5245d76ff0f8b90bf69054dbd01ed34b375d59cc0bb92d",
+    "src\\pib\\application\\services\\tracking.py": "b20f34d4705ec304c35a4296784b49a8500ffd1c36f0e197f3ed56edd79cd3c0",
+    "src\\pib\\application\\user_knowledge_learning.py": "106a5e3077867995bd0e127f60ee69bce00e6b7b118c4af17b8255ac94973c53",
+    "src\\pib\\application\\user_understanding.py": "21b9444b57ff2bd84635e573b5138f7c847b0b1a32b1e3627ce42d5c862d36d4",
+    "src\\pib\\bootstrap\\__init__.py": "0972ce7435835a0f3942674f0da28013727de83ff36492a8f462e4b53e05eba0",
+    "src\\pib\\bootstrap\\composition.py": "e3ff294743872ab96a7a74a07cd4cbca8686eff16eaf3344cdc60cb28c6edb80",
+    "src\\pib\\bootstrap\\conversation_learning.py": "58f199caa665f65f648165e97ed62498c6657da783f3258b2ee308b9fa83583e",
+    "src\\pib\\bootstrap\\durable_runtime.py": "601e5f96cbda0f96e94ed567e4b2dffabf9359c7eb853f27aa307fdf4820d86f",
+    "src\\pib\\bootstrap\\intent_execution.py": "23c54fb25c8c45dd089593cbdf32631c729aecfb778acce35734fd4983742c0f",
+    "src\\pib\\bootstrap\\knowledge_execution.py": "2b8aa0fbadb6ed322f8552882548fd4d3349c43fc55ec0e4fa6ad588459b5a97",
+    "src\\pib\\bootstrap\\learning_semantics.py": "76f3b440ccbd7cb4cdc2b34503ee9c8dfccf1a815f67ca43c26ce40ad56e7764",
+    "src\\pib\\bootstrap\\local_dev.py": "4e67e6de3f351d883fa817db80d6f303104bb365db3ce22a2ec2180a7cc863c5",
+    "src\\pib\\bootstrap\\model.py": "48cb46105389000e7d76549d33579ff9a246d97a319f5a97ed1fe66eba6a2752",
+    "src\\pib\\bootstrap\\product_pilot.py": "adfdbbe9b6f7f2273fea3cafdab454a9493fd69f90100daf69145e45fcf5e7ff",
+    "src\\pib\\bootstrap\\reflection.py": "b156c06b997fccc941454819de15c761fc3304e55f3f0746d460cd4a5527f60f",
+    "src\\pib\\bootstrap\\retention.py": "80acc9a0a7176e296fd650140ee04701b3aeff076873a959a88bf5b8986a5685",
+    "src\\pib\\bootstrap\\runtime_server.py": "e5a2be9fe312dd4635cd638658fce3e56e5d8392f20d948f84b75286094bd4a6",
+    "src\\pib\\bootstrap\\settings.py": "7c0d2850c8ed4129b3a90af4837d329d06ec069a03b383aee447a65b8b90a88b",
+    "src\\pib\\bootstrap\\user_understanding.py": "3784d90c0cab37840e575a8bea1f6ab7d07ba34efdf31307db006809045f6f79",
+    "src\\pib\\core\\__init__.py": "3cb2c7dc02967d7facb18e4f2dfbb60960f1df21371fb9f53dcd7ca2d4fa949a",
+    "src\\pib\\core\\canonicalization.py": "9a881452a49e87030be8762cc17a475ca6b72ed87127a57da601e986c8bcc8a6",
+    "src\\pib\\core\\errors.py": "579231a7931828af8db9dccf198b8d801b04d25eaa5ffe50bcbfc8ccea6109e1",
+    "src\\pib\\core\\intent.py": "76e7a8c9981fd48e3f626fc67cf4446c4d34ca2c4c48733864a9823be955a5de",
+    "src\\pib\\core\\intent_semantics.py": "0b685ab81de25d08e49970c560919ac88cd9c0c4d331a4446a05f4d1a003e110",
+    "src\\pib\\core\\semantic_contract\\__init__.py": "d1f3d429b495a7514e20bd61f1b5d5b262e303fb5bdeb0cc25982e60fa4c00a8",
+    "src\\pib\\core\\types.py": "5d4da719185a81fa89f83b019d0b19a96b9fd7f2a4fd60ee5cfa55bc70980a5e",
+    "src\\pib\\evaluation\\__init__.py": "66aad999ed82b1d520428d38891fb1c41afb1c11ba1c466ba2201345eca27a71",
+    "src\\pib\\evaluation\\__main__.py": "1ef4652abc0bcd902531705dc379554f779e50d51bea67d33201f0dcc4c3e648",
+    "src\\pib\\evaluation\\calibration.py": "f87dc81e63d8929507283fe3bf1deacb90497c9390a9dcabf2e5b413fc110997",
+    "src\\pib\\evaluation\\classification.py": "dfd510f10ccdce2329def8a0a91cbf95d271c5794eef8ff488d468c508db3592",
+    "src\\pib\\evaluation\\corpus.py": "84b414a86ba5072fd3d7fbb7a1caba45f19aea22a50c1859b39072eaab9884a8",
+    "src\\pib\\evaluation\\dev_adapters.py": "4d55b26cb4f11ae61fa31fc7c783588330f9e673704adb55d6fad74a0bb8cfe1",
+    "src\\pib\\evaluation\\graders\\__init__.py": "7e2f018b170d06809f4ef082bc561e251df3a96f282b640d8191a6afcf8acfc2",
+    "src\\pib\\evaluation\\graders\\acceptance.py": "36962ae12d85d335b1ea3b275c2ff43d83306d1a08af0962289a3133234d512a",
+    "src\\pib\\evaluation\\graders\\deterministic.py": "bb5cd55f7a4caec8d602d6f20d775023fe0ff42b72b1bca1ab180b936391330a",
+    "src\\pib\\evaluation\\graders\\semantic.py": "c130929e64f7edde27cb52686328a36bc2feedfda004b2e3b3e38bcc8641e71b",
+    "src\\pib\\evaluation\\harness.py": "cd04022136b2e1f3980629055640168d27d89e06f2e230e6c20c21e5ef7f7d4a",
+    "src\\pib\\evaluation\\metrics.py": "4c01bbc75fbbc69fae37c2946516553a8df8fc02d8df362d5f3399427a38a944",
+    "src\\pib\\evaluation\\milestone.py": "dc7ba2c48e0f6e06568ff6355a8b9bcab0c2260eb9f56252d00e4a07f14bd23f",
+    "src\\pib\\evaluation\\models.py": "cf7c55326f499426fab3d0fc8afb462f6fd5302a516e55970b9e9a2ffe5e9bc9",
+    "src\\pib\\evaluation\\reconciliation.py": "e5f05a084ac0cb65cc225fb6ab4f03fe376eb6b85aaf3092b0e28b2170903682",
+    "src\\pib\\evaluation\\regrade.py": "7d2195f38b07c76bbfe1e266bc514938ebf0a8168789216d7a2cc6ce65ba9d5a",
+    "src\\pib\\evaluation\\semantic_smoke.py": "62e225ef6118b6cad725045cd0a5c10655eddb9d1edd6a6187e22e7c35398071",
+    "src\\pib\\identity\\__init__.py": "f249366b1838471952bf0c1100ffa2edf4c7b577c4bef9b9e6c8386f37815ec3",
+    "src\\pib\\identity\\models.py": "4d0ce577ba2f9b5e6c5e770a5019ffed46f418219f7252a63c56599d477ff383",
+    "src\\pib\\identity\\ports.py": "e54e45a3edc35da9dda2011374dd973743e05b0bc5c82a24d4f3be98797c224c",
+    "src\\pib\\memory\\__init__.py": "5eaaa49890db178a63b38704db1f6d60c2a70d42f583767ddf94790515f6626c",
+    "src\\pib\\memory\\knowledge_changes.py": "46af2245370fc4b577cdd60d7500865880aae0fb390165dcef68d27b7c5e4d31",
+    "src\\pib\\memory\\learning.py": "7ea8de83b77ff8f6d446041cd1d91bbbe71012ec3c988062d310bdae023884f7",
+    "src\\pib\\memory\\models.py": "9bab469db196164d0aa68f58617ee1f258cdf0c9893cdebfc0508d751b1f3cdb",
+    "src\\pib\\memory\\personalization.py": "2ccb0aed8fc5e8c12201721c14e2a437552278bff638d102c2d1bbb3968fd3df",
+    "src\\pib\\memory\\ports.py": "020ada65f5cdee735606eba47633d038f8ce972619b638014666f690655a8219",
+    "src\\pib\\memory\\technical_privacy.py": "c65ddd4a2deae5be7c490ebd5e047535b7f9223dc92bec7e20a8d07621732594",
+    "src\\pib\\memory\\user_knowledge.py": "855186d2fe99e6afbc2113aedc94141674e40ce0120a3eead656377de6681276",
+    "src\\pib\\model\\__init__.py": "a0315b129467c59cdf7f008b3b84c202ee2e5b34b9c243c347fdbfb87417311d",
+    "src\\pib\\model\\models.py": "718bf9b77e0427bb252383ebb45c214e3f7ec841e5e9f4ec77daefb393d6a77d",
+    "src\\pib\\model\\ports.py": "ca68f937e634ab77c71e77db786d24b3634557f556219d58edf0d5122c85ad39",
+    "src\\pib\\model\\schema.py": "d6ddd00a22bbfe3e078717e9fa8c1ae5ee6fe3c19eb4fb23ee0f99b804708982",
+    "src\\pib\\observability\\__init__.py": "b8b2ed34ebcea702baa155a2c87ae7d27ae678179d82ef0d48c553bc45f7a6a7",
+    "src\\pib\\observability\\models.py": "8658895e5679cfd3563869487fb9633333725a51188a37007a571754f9ce738e",
+    "src\\pib\\observability\\ports.py": "716c06c3cb2e1fd854b222bb7605be30083672724710a6c8a2f72263bf546982",
+    "src\\pib\\persistence\\__init__.py": "28e15e83349e19b328b57ed3f1d6baa4e27f0fa21a706dd81148653b21df0c36",
+    "src\\pib\\persistence\\models.py": "ab6e74efff91ef9fd571c9f97ff233f889edbcc6f6c59eed582abc84917382ae",
+    "src\\pib\\persistence\\ports.py": "a5077f19cc064ad0fe9caae628f597fe68d8c927668c4f787cbfc66d65f1d9e3",
+    "src\\pib\\runtime\\__init__.py": "367987f1f9febb1d48bf1a32faaa6e4d4e115318f5cd860c7c910da26035d037",
+    "src\\pib\\runtime\\control.py": "d1cc5acb8eb2f42ef7c49780c84751eb643adce35bad906572ae88b533f79b27",
+    "src\\pib\\runtime\\execution.py": "715a5ce4d2ed771d2f0b0dc7357aa3ad995b20b08c3129ce4e83420c76d2b309",
+    "src\\pib\\runtime\\memory.py": "12162bbaf25b27d2570f9138dc2d881e8f9a36237052e2501a480f5072790c63",
+    "src\\pib\\runtime\\model.py": "4be85b3503c1e202bfd4def1387f5cd51324457bf88bec1a5028a1018d12c482",
+    "src\\pib\\runtime\\models.py": "84c76ab72d639b6bdcf9d6c5826ad2a02c5bda3e84d06a576b8a76028c3cab5a",
+    "src\\pib\\runtime\\persistence.py": "01636bb46513664cf4dfe937b302343e2a6b67c148701e265248c3caa5893f55",
+    "src\\pib\\runtime\\policy.py": "70f74135abb481c620ed4ee2a5be977f0033ee03e23fa48cd27f1a8c9698f89b",
+    "src\\pib\\runtime\\ports.py": "847a4f25fa0f1609590cbd952ca2e59ff4e9677f8d5217c97b625b55fdbeeafe",
+    "src\\pib\\runtime\\records.py": "681c774c8b726e9ab542c845a490c84a20b7b655612eb4a5511ff33b8bcbe8a6",
+    "src\\personalized_information_brief.egg-info\\dependency_links.txt": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "src\\personalized_information_brief.egg-info\\entry_points.txt": "89638a58d51dcd365ad49d7d0152e69031237f56bb7687eff7359464a5dd630f",
+    "src\\personalized_information_brief.egg-info\\requires.txt": "d71d1d4100a8038d8427803af854ef5ac5adee3ea7f9cba619514679aac3f9c3",
+    "src\\personalized_information_brief.egg-info\\SOURCES.txt": "83c48e2e9070cf30e5b20280d7b42917738660243541d4e1f7d74eb44391f13d",
+    "src\\personalized_information_brief.egg-info\\top_level.txt": "ee93c73a66d6834b15de26a2de0eda942b0f81567419c41b3b9240dd8a317742",
+    "src\\pib\\agents\\intent_formation\\prompts\\fidelity-v0.1.txt": "469789226053302a2db6ffd08179c9875d2e3ca10b8b2fbb4750565a1026e8d9",
+    "src\\pib\\agents\\intent_formation\\prompts\\fidelity-v0.12.txt": "8f58ca90d530f687e1c3a71eb4a897bee3dd80ea23e8bc232a708de473feb5ac",
+    "src\\pib\\agents\\intent_formation\\prompts\\fidelity-v0.2.txt": "151e464eab5fcfc22d4f908db14c6db1bf3547fba92404663db6af556cf84028",
+    "src\\pib\\agents\\intent_formation\\prompts\\fidelity-v0.3.txt": "eb811be5a68e358c0fc235623659a143dddea7b9e8ee699de456d517f57ba7e1",
+    "src\\pib\\agents\\intent_formation\\prompts\\fidelity-v0.4.txt": "44f1bbe89e47e1957a0055744f7e57a08c26c0eff62aa5af084654167f84e03a",
+    "src\\pib\\agents\\intent_formation\\prompts\\fidelity-v0.5.txt": "cdbf21bd258d9d0c201ddaf568a47b337accbe8e303aee6f464147742083d036",
+    "src\\pib\\agents\\intent_formation\\prompts\\fidelity-v0.6.txt": "f6b7bfa4675b5f6850c2d5a77d154d7c0d77671094639996f289e0ecad36f3d9",
+    "src\\pib\\agents\\intent_formation\\prompts\\formation-v0.1.txt": "8172649b5feb5ce5b89f3bce9c419c0bae7e871a9e3ad018ff6a1c4f2e4f5fde",
+    "src\\pib\\agents\\intent_formation\\prompts\\formation-v0.12.txt": "72b5edf5791e398b96cf7dbda82795f90446ce5be797420863d3fa15e5274e9a",
+    "src\\pib\\agents\\intent_formation\\prompts\\formation-v0.2.txt": "84873ed7ee2ab78b06216efa18f4c063239ed2402ad55518ac00072ef6716860",
+    "src\\pib\\agents\\intent_formation\\prompts\\formation-v0.3.txt": "903c4f9a8ce45365456a65ef9da920bb4ba9403acbf165a1aa6b9519d4e828a3",
+    "src\\pib\\agents\\intent_formation\\prompts\\formation-v0.4.txt": "e045df99fac08680deba628463a04cccaeabb004d15f3648d5e0728a07bc11fc",
+    "src\\pib\\agents\\intent_formation\\prompts\\formation-v0.5.txt": "849550abef4346699d9e77f64601301c5be3f5a4c3db5401b390c5e4842bc5ce",
+    "src\\pib\\agents\\intent_formation\\prompts\\formation-v0.6.txt": "0c64a9efa979a4fc1292ac776e18b9ce80c3eebc9d3b5cb28e436eadc25ff487",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\correction-v0.1.txt": "bc2036cfd06125a5f4bf2c8490d7bbb1f49314824701eff71ae7afc958987038",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\learning-v0.1.txt": "d7548400983045ad392db74319cb8ab05578a95859ba7b10e58a2a5cfa15d267",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\learning-v0.2.txt": "396dab83e52ae3c1ee6e263341cf543b48e72c0b28f4d20ed37443e94533dd93",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\learning-v0.3.txt": "aa975f06af0612efcdefef0d4407f1478fc7c1ea94ba26ba7bc9124fc65d53f2",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\learning-v0.4.txt": "42974a94cf1947667294afeede1cf662183a23e0e2e9af2c83846249fbab7858",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\learning-v0.5.txt": "86c7df9e80a100f0e137496c27bcdb9df09962959030906ff416540054baf40c",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\learning-v0.6.txt": "97f9e4b24b0ddcb2cb21cd1ffaf7753c0e0d91e6ffd8319118aa87c79cf64f8d",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\learning-v0.7.txt": "3be934150b6c1f013f2c1e773a3b2f24b8534d24167c03b1334690fe0a5982d1",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\reflection-v0.1.txt": "022ea184ca9dbdf299692557729abc7cd097371977770629cdea580fa903c4d3",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\reflection-v0.2.txt": "6d0b23c8cb7e0cc82187cb3f9ad7cc398bca7616121431a126eb04c8fd1f00c8",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\reflection-v0.3.txt": "2f05ed4938cfc73ad23a0d59480b4b3a1c6fa21ea5517e3156410743806c8b2f",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\reflection-v0.4.txt": "02e6f4ff0b721fa1d790c13224bc6335002bba1827da09297f13974f19baf018",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\reflection-v0.5.txt": "f4dbfdfc3450920e97c0ddcaa03bee00fa4fb653e5dcdb75f3f4b6a33beaf455",
+    "src\\pib\\agents\\knowledge_learning\\prompts\\reflection-v0.6.txt": "d04ccdd084c93bbd7557bcd48eeea6d520fece88e4b52931affb1e64cbabc470",
+    "src\\pib\\core\\semantic_contract\\intent-semantics-v0.1.txt": "d240486a7dd9b4c48fbc0d34d3948006642b52abb2a325c2fa765e7bcd9fb57f",
+    "src\\pib\\evaluation\\graders\\grader-v0.1.txt": "37e2019c4c72f185da198f5eabb1fcf544ab516db5d17b70b6bdfb94d14f711c",
+    "src\\pib\\evaluation\\graders\\grader-v0.2.1.txt": "bb244ac3a51f83036dcdbe5e90d93b7ed047fe32132234f96d1acfbb5485cd3d",
+    "src\\pib\\evaluation\\graders\\grader-v0.2.2.txt": "3125466b14220444e8f91402115420a6504151dbb15a3dd861ecbed5413370f9",
+    "src\\pib\\evaluation\\graders\\grader-v0.3.1.txt": "c84adb9e26945c80225c493264b40f9559eec8b8bdc57c9c206c4e26ab2fa787",
+    "src\\pib\\evaluation\\graders\\grader-v0.3.2.txt": "01261ca7af343deb117022b0517b0bd415a9cea0ac3a154ec47dcdaf8b5caf19",
+    "src\\pib\\evaluation\\graders\\grader-v0.3.txt": "36aedd9d22fc95b9e5f5d6d835e908e4d1e7e336d19cca513031181dd5ff19b2",
+    "src\\pib\\evaluation\\graders\\grader-v0.4.txt": "ac790a87573b1e1b815fda7a138536aabb814855e741cf2eb0854b1507746e94",
+    "src\\pib\\evaluation\\graders\\grader-v0.5.txt": "80f0f2ce29e8b49ec717b8e15dfda8076f3b283b660091be51051c3c18b3c408"
+  },
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+  "grader_calls": 0,
+  "human_review": "PENDING",
+  "status": "OBSERVATIONS_COMPLETE_PENDING_REVIEW",
+  "regression_source_sha256": {
+    "src\\pib\\agents\\knowledge_learning\\agent.py": "b3bc0f8c60b6f386d42a38d4496359a1e6d50d187db6a75eacb5b803fce7e9cb",
+    "local-dev-private\\phase8\\regression\\learning-v0.8.txt": "83b8afd17ba1832618a6b9e030359d82048684873774e11274e1f1e95ca6f6b2",
+    "local-dev-private\\phase8\\regression\\reflection-v0.7.txt": "d0c8c5534773b3e8ea8789684805afa598d9bd96102d9796a72cf1223dffdc73"
+  },
+  "extension_ref": "user-2026-10-08-phase8-32-total-calls-USD0.50",
+  "regression_samples": {
+    "development-regression": "f029da66a0822b1084f7dca01b32e48f277f35a2facc106e571a84e730e4ceda",
+    "fresh-validation": "2b45d87a41547610f6c7d64104bf00f8444532c6fc532fc620b09474482aac30"
+  },
+  "regression_status": "OBSERVATIONS_COMPLETE_PENDING_REVIEW"
+}

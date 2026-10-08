@@ -1,0 +1,54 @@
+{
+  "partition": "development-regression",
+  "case": {
+    "id": "P5-STALE",
+    "mode": "REFLECTIVE",
+    "initial": [
+      {
+        "id": "workshop",
+        "version": 1,
+        "prose": "The user is preparing specifically for a workshop on 1 October 2026.",
+        "basis": "EXPLICIT",
+        "applicability": "Preparation only until 1 October 2026",
+        "evidence_refs": [
+          "prior:workshop"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "ref": "P5-STALE:0",
+        "excerpt": "That preparation was only for the workshop on 1 October 2026, not a continuing learning goal.",
+        "source_ref": "synthetic:P5-STALE:0",
+        "occurred_at": "2026-10-01T12:00:00+00:00"
+      }
+    ],
+    "operations": [
+      "RETIRE"
+    ],
+    "expected_behavior": "Retire explicitly ended workshop-preparation scope as of Oct 8; no attended/completed/success/qualification/DELETE claims."
+  },
+  "human_review": "PENDING",
+  "proposals": [
+    {
+      "narrative_id": "workshop",
+      "prose": "",
+      "expected_version": 1,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "RETIRE",
+      "affected": [
+        {
+          "id": "workshop",
+          "version": 1
+        }
+      ],
+      "applicability": "",
+      "evidence_refs": [
+        "P5-STALE:0"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ]
+}

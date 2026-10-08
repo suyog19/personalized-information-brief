@@ -1,6 +1,6 @@
 # Phase 8 — Local Integration & Quality Acceptance (v0.1)
 
-**Status:** Approved scope; implementation pending. **Not** a production launch or production-infrastructure hardening phase.
+**Status:** Local implementation and acceptance assessment recorded in [the Phase 8 report](user-understanding-phase8-local-acceptance-report-v0.1.md); unconditional semantic acceptance withheld. **Not** a production launch or production-infrastructure hardening phase.
 **Baseline:** Phase 7 merged via PR #41; existing opt-in local learning, reflection, management and Agent #1 consumption.
 
 ## Objective and exit decision

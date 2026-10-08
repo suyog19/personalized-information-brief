@@ -18,8 +18,8 @@ from pib.memory.user_knowledge import KnowledgeConflict, Narrative
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 
-PROMPT_VERSION = "knowledge-learning-v0.7"
-REFLECTIVE_PROMPT_VERSION = "knowledge-reflection-v0.6"
+PROMPT_VERSION = "knowledge-learning-v0.8"
+REFLECTIVE_PROMPT_VERSION = "knowledge-reflection-v0.7"
 CORRECTION_PROMPT_VERSION = "knowledge-correction-v0.1"
 SCHEMA_VERSION = "knowledge-learning-response-v0.2"
 
@@ -90,9 +90,9 @@ def prepare_request(signal: LearningSignal, max_output_tokens: int = 2500) -> Mo
         .joinpath(
             "correction-v0.1.txt"
             if signal.mode == "CORRECTION"
-            else "reflection-v0.6.txt"
+            else "reflection-v0.7.txt"
             if signal.mode == "REFLECTIVE"
-            else "learning-v0.7.txt"
+            else "learning-v0.8.txt"
         )
         .read_text(encoding="utf-8"),
         input_json=value,

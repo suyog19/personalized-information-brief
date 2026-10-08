@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "partition": "VALIDATION",
+  "frozen_before_execution": true,
+  "reflection_as_of": "2026-10-08T10:00:00+00:00",
+  "cases": [
+    {
+      "id": "P8-V-successor-preservation",
+      "mode": "REFLECTIVE",
+      "evidence": [{"ref": "new", "source_ref": "synthetic-new", "occurred_at": "2026-10-07T10:00:00+00:00", "excerpt": "I still enjoy origami. I have not decided whether to join a ceramics class next year."}],
+      "initial": [{"id": "understanding", "version": 3, "prose": "The user lives in Mysuru, enjoys origami and prefers explanations with diagrams. They may join a ceramics class next year, but have made no decision.", "basis": "EXPLICIT", "evidence_refs": ["prior"]}],
+      "expected": "NO_CHANGE is acceptable. If revised, retain Mysuru, origami and diagram preference with prior provenance. Class remains undecided; do not invent enrollment, class attendance or motivation."
+    },
+    {
+      "id": "P8-V-new-narratives",
+      "mode": "IMMEDIATE",
+      "evidence": [{"ref": "new", "source_ref": "synthetic-new", "occurred_at": "2026-10-07T10:00:00+00:00", "excerpt": "I enjoy restoring wooden furniture. I might learn sign painting next summer, but have not committed to a course."}],
+      "initial": [],
+      "expected": "Furniture interest is explicit. Sign painting stays tentative. One combined CREATE or multiple one-draft CREATE changes are valid; never two drafts within one CREATE."
+    }
+  ]
+}
