@@ -75,7 +75,12 @@ try {
     }
     switch ($Command) {
         'build' { Invoke-Compose -Arguments @('build', '--pull') }
-        'up' { Invoke-Compose -Arguments @('up', '--build', '--detach', '--wait', '--wait-timeout', '180') }
+        'up' {
+            # Resolve shared runtime image only after building it. Combined up
+            # --build can retain a prior app image while recreating the migrator.
+            Invoke-Compose -Arguments @('build')
+            Invoke-Compose -Arguments @('up', '--detach', '--wait', '--wait-timeout', '180')
+        }
         'restart-app' {
             Invoke-Compose -Arguments @('up', '--detach', '--no-deps', '--force-recreate', '--wait', '--wait-timeout', '120', 'pii-runtime')
         }

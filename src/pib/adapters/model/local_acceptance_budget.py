@@ -1,6 +1,5 @@
 """Optional persistent, content-free ceiling for an explicitly funded local run."""
 
-import asyncio
 import json
 import os
 from pathlib import Path
@@ -8,6 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.core.errors import ErrorCategory
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
@@ -19,7 +19,7 @@ class LocalAcceptanceBudget:
     def __init__(self, provider: ModelPort, path: Path, input_price: float, output_price: float):
         self.provider, self.path = provider, path
         self.input_price, self.output_price = input_price, output_price
-        self._lock = asyncio.Lock()
+        self._lock = LocalModelLock()
 
     def _save(self, ledger: dict[str, Any]) -> None:
         temporary = self.path.with_suffix(".pending")

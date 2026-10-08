@@ -108,7 +108,8 @@ owner-scoped content hashes and decisions in memory; sanitized excerpts are cach
 in memory, never as a raw-chat disk cache. Screening calls are additional to the
 existing learner's per-run allowance.
 
-PR #46's approved whole-provider ceiling is 12 calls / USD 0.60, without paid
+PR #46's initially approved ceiling was 12 calls / USD 0.60. Suyog expanded the
+call ceiling to 24 on 8 October 2026, keeping the same USD 0.60 total, without paid
 graders. Ordinary startup auto-mounts the existing ignored
 `local-dev-private/acceptance/active-budget.json`. `LocalAcceptanceBudget` reserves
 conservatively and persists before every provider call, including screening,

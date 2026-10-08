@@ -5,12 +5,12 @@ Only a minimized permitted excerpt is admitted; narrative review never rewrites
 the candidate. Missing/ambiguous review fails closed. No raw-text disk cache.
 """
 
-import asyncio
 import json
 from typing import Literal
 
 from pydantic import Field
 
+from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
@@ -57,7 +57,7 @@ class LocalKnowledgePrivacy:
         self.model = model
         self._narrative_decisions: dict[str, bool] = {}
         self._excerpts: dict[str, str | None] = {}
-        self._lock = asyncio.Lock()
+        self._lock = LocalModelLock()
 
     async def _screen(self, principal: Principal, mode: str, text: str) -> PrivacyDecision:
         if not text.strip() or len(text) > 16000:
