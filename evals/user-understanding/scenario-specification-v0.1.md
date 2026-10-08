@@ -102,3 +102,30 @@ No external model evaluations have been run. The number of provider calls, model
 ## 7. Exit criteria for Phase 2
 
 Versioned minimal contracts plus privacy policy plus adjudicated runnable corpus, explicit retention/delete decisions, and a costed evaluation plan. The contracts and corpus here are design artifacts; they do not alone satisfy Phase 2 exit criteria.
+
+## 8. Approved cost-first evaluation amendment (8 October 2026)
+
+**Decision:** Evaluation is risk-based and cost-gated. Preserve broad scenario coverage without routinely paying for every scenario, critic and grader. This section supersedes any reading of the earlier execution plan as mandating large paid runs.
+
+### Tiered verification
+
+1. **Engineering checks (no provider spend):** frequent deterministic and mocked tests for ownership, privacy policy enforcement, persistence, consent, deletion, replay, concurrency, redaction, contracts and recovery. Mock results do not establish semantic quality.
+2. **Milestone semantic smoke:** approximately 5–8 deliberately selected, representative real-model cases, reviewed by a human against frozen expectations. Execute only when a meaningful semantic milestone needs verification.
+3. **Release verification:** broader validation and a sealed holdout after a candidate is stable; independent LLM grading only for disagreements or justified high-risk scenarios. No repeated full suites simply because a prompt or minor implementation detail changed.
+
+### Mandatory paid-call controls
+
+- **Zero paid model calls during Phase 2 design and Phase 3 knowledge-foundation engineering.** Create scenarios, expected outcomes, mocks and runners without provider requests.
+- Before the first paid semantic evaluation, perform an offline envelope estimate, instrument call/token/cost accounting, and obtain an explicit total spend ceiling. No paid evaluation is authorized by this document.
+- Runner must refuse to launch if its worst-case planned call envelope exceeds the remaining approved budget, including possible review/revision calls; account conservatively for uncertain billing and crash recovery.
+- Start with a tiny calibration sample to measure actual usage, then decide whether to fund broader testing. Don't silently increase sample sizes or rerun failed/ambiguous cases.
+- Cache raw **sanitized** model outputs and evaluator findings, indexed by input/prompt/model/version. Regrade or inspect stored outputs instead of regenerating them when the model behavior under test has not changed.
+- Stop a paid batch early for material privacy, user-authority or fidelity failures. Protect untouched holdout data from development-time tuning.
+- Prefer human adjudication of small real-model samples over repeated paid LLM grader ensembles. Disagreements can justify selective independent review with its cost counted.
+- Benchmark a consolidated learning-and-self-review invocation first. Add separate critic or revision calls only when measured fidelity improvement warrants operational cost.
+
+### Cost reporting and phase gates
+
+Each paid run reports planned maximum calls/tokens/estimated spend, actual calls/tokens/estimated spend, cache hits, terminated cases, failure categories and unbilled/unknown charges. Model-provider price and token accounting inputs must be versioned. **Do not confuse projected spend with a provider billing guarantee.**
+
+Phase 4's initial paid calibration remains blocked until the user explicitly approves a monetary ceiling based on a costed plan. Privacy/security engineering checks remain extensive because they need not require paid semantic inference.
