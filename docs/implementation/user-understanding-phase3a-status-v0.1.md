@@ -12,7 +12,7 @@
 ## Important limitations
 
 - The in-memory implementation is a **test adapter**, not a PostgreSQL adapter; state does not survive restart.
-- The SQL migration is schema groundwork; transactional PostgreSQL repository methods, production privacy redaction, retention jobs, evidence admissibility, deletion across backups and cache revocation are **not implemented**.
+- A transactional PostgreSQL adapter is now authored for current narratives, controls, version fencing, idempotency and logical deletion. **PostgreSQL integration tests and production wiring have not been executed/implemented.** Production privacy redaction, retention jobs, evidence admissibility, deletion across backups and cache revocation are not implemented.
 - In-memory `commit` deliberately assumes a trusted service has already approved the semantic proposal and privacy screening. It is **not** safe as a direct public API or LLM tool.
 - Learning `commit` must be invoked with the current `expected_generation` for asynchronous jobs; callers must not omit it when enforcing deletion/revocation fencing.
 - `tenant_id=None` in the domain must be mapped to an explicit non-null tenant scope by the future database adapter. No tenant inference from untrusted model data.
@@ -22,3 +22,7 @@
 ## Next engineering increment
 
 Build the PostgreSQL transactional adapter with atomic compare-and-swap, replay checks and deletion generations, then wire trusted service-level privacy/consent enforcement and validate on local PostgreSQL. Keep semantic decisions out of these deterministic infrastructure mechanisms.
+
+## Subsequent correctness refinement
+
+Deleted narratives now invalidate process-local replay receipts, and learning consent is checked before replay. A matching PostgreSQL transactional repository has been added, using the existing Database transaction abstraction and owner-scope fingerprint. These are implementation changes awaiting verification, not proof of production-ready privacy enforcement.
