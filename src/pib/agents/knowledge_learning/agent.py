@@ -1,7 +1,7 @@
 """One semantic invocation; structural grounding is checked before persistence."""
 
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime
 from importlib.resources import files
 from uuid import NAMESPACE_URL, uuid5
@@ -20,6 +20,7 @@ from pib.model.ports import ModelPort
 
 PROMPT_VERSION = "knowledge-learning-v0.7"
 REFLECTIVE_PROMPT_VERSION = "knowledge-reflection-v0.6"
+CORRECTION_PROMPT_VERSION = "knowledge-correction-v0.1"
 SCHEMA_VERSION = "knowledge-learning-response-v0.2"
 
 
@@ -29,8 +30,15 @@ def invalid(code: str) -> PortError:
 
 def prepare_request(signal: LearningSignal, max_output_tokens: int = 2500) -> ModelRequest:
     if (
-        signal.mode not in {"IMMEDIATE", "REFLECTIVE"}
-        or len(signal.evidence_refs) != len(signal.sanitized_excerpts)
+        signal.mode not in {"IMMEDIATE", "REFLECTIVE", "CORRECTION"}
+        or (
+            signal.mode != "CORRECTION"
+            and len(signal.evidence_refs) != len(signal.sanitized_excerpts)
+        )
+        or (
+            signal.mode == "CORRECTION"
+            and (signal.evidence_refs or len(signal.sanitized_excerpts) != 1)
+        )
         or len(set(signal.evidence_refs)) != len(signal.evidence_refs)
         or not signal.event_ref.strip()
         or len(signal.current_narratives) > 20
@@ -38,9 +46,15 @@ def prepare_request(signal: LearningSignal, max_output_tokens: int = 2500) -> Mo
         raise invalid("LEARNING_INPUT_INVALID")
     evidence: list[dict[str, str | None]] = [
         {"ref": ref, "excerpt": excerpt}
-        for ref, excerpt in zip(signal.evidence_refs, signal.sanitized_excerpts, strict=True)
+        for ref, excerpt in zip(
+            signal.evidence_refs,
+            signal.sanitized_excerpts if signal.mode != "CORRECTION" else (),
+            strict=True,
+        )
     ]
     context: dict[str, object] = {}
+    if signal.mode == "CORRECTION":
+        evidence = [{"ref": "owner-correction", "excerpt": signal.sanitized_excerpts[0]}]
     if signal.mode == "REFLECTIVE":
         if len(signal.evidence_context) != len(evidence) or not signal.reflection_as_of:
             raise invalid("LEARNING_REFLECTION_CONTEXT_INVALID")
@@ -73,10 +87,20 @@ def prepare_request(signal: LearningSignal, max_output_tokens: int = 2500) -> Mo
     return ModelRequest(
         operation_ref="learning:" + signal.event_ref,
         instructions=files("pib.agents.knowledge_learning.prompts")
-        .joinpath("reflection-v0.6.txt" if signal.mode == "REFLECTIVE" else "learning-v0.7.txt")
+        .joinpath(
+            "correction-v0.1.txt"
+            if signal.mode == "CORRECTION"
+            else "reflection-v0.6.txt"
+            if signal.mode == "REFLECTIVE"
+            else "learning-v0.7.txt"
+        )
         .read_text(encoding="utf-8"),
         input_json=value,
-        prompt_version=REFLECTIVE_PROMPT_VERSION if signal.mode == "REFLECTIVE" else PROMPT_VERSION,
+        prompt_version=CORRECTION_PROMPT_VERSION
+        if signal.mode == "CORRECTION"
+        else REFLECTIVE_PROMPT_VERSION
+        if signal.mode == "REFLECTIVE"
+        else PROMPT_VERSION,
         output_schema_version=SCHEMA_VERSION,
         max_output_tokens=max_output_tokens,
     )
@@ -184,7 +208,7 @@ class KnowledgeLearningAgent:
         self, principal: Principal, signal: LearningSignal
     ) -> tuple[NarrativeProposal, ...]:
         self.response = None
-        if not signal.evidence_refs:
+        if not signal.evidence_refs and signal.mode != "CORRECTION":
             return ()
         self.response = await self.model.generate(
             prepare_request(signal, self.max_output_tokens), LearningResponse
@@ -193,4 +217,20 @@ class KnowledgeLearningAgent:
             value = LearningResponse.model_validate(self.response.output)
         except ValidationError:
             raise invalid("LEARNING_SCHEMA_INVALID") from None
+        if signal.mode == "CORRECTION":
+            # The wire schema requires grounding refs. This fixed invocation-local
+            # label represents explicit management authority, never stored learning evidence.
+            proposals = proposals_from_response(
+                value, principal, replace(signal, evidence_refs=("owner-correction",))
+            )
+            return tuple(
+                replace(
+                    p,
+                    evidence_refs=(),
+                    additional_narratives=tuple(
+                        replace(n, evidence_refs=()) for n in p.additional_narratives
+                    ),
+                )
+                for p in proposals
+            )
         return proposals_from_response(value, principal, signal)

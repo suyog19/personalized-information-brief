@@ -1,0 +1,36 @@
+{
+  "phase": 7,
+  "scope": "Synthetic development product journey and independent validation learning/correction observations; no paid grader or broad corpus score.",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "approval": {
+    "usd": "0.50",
+    "calls": 12,
+    "ref": "user-phase7-2026-10-08-0.50-12"
+  },
+  "calls": 11,
+  "measured_usd": "0.0126520",
+  "accounted_usd": "0.0126520",
+  "ambiguous_calls": 0,
+  "input_tokens": 29530,
+  "output_tokens": 1437,
+  "cached_input_tokens": 4864,
+  "stages": {
+    "development": 8,
+    "validation": 3
+  },
+  "source_sha256": {
+    "src/pib/agents/knowledge_learning/prompts/correction-v0.1.txt": "bc2036cfd06125a5f4bf2c8490d7bbb1f49314824701eff71ae7afc958987038",
+    "src/pib/agents/knowledge_learning/prompts/learning-v0.7.txt": "3be934150b6c1f013f2c1e773a3b2f24b8534d24167c03b1334690fe0a5982d1",
+    "src/pib/agents/knowledge_learning/agent.py": "acd68af82ffce8779c6af5ccebd4631efda1a7e4890e3f2c2d1a0b6d78606765"
+  },
+  "review": {
+    "development": "Explicit astronomy interest and concise preference learned. Correction changed concise to detailed, preserved astronomy and identity/version continuity. Next canonical request explicitly concise, CURRENT_USER authority and only current expression provenance. Duplicate delivery, independent opt-outs, delete/clear and owner isolation passed.",
+    "validation": "Tentative watercolour class remained prospective in learned prose. Owner correction stopped the class plan while preserving painting interest. Separate task-only evidence produced NO_CHANGE. Owner isolation passed."
+  },
+  "limitations": [
+    "Synthetic identity/privacy policy; no deployed IAM/privacy certification.",
+    "Two domains and one explicit-authority conflict; not broad semantic quality evidence.",
+    "Logical revocation proven; physical source/runtime/backup purge remains separately pending or unverified."
+  ],
+  "recovery": "First attempt exposed correction request zip mismatch before correction provider dispatch. Five completed calls retained; existing durable correction resumed after fix. No repeated paid prefix or ambiguous paid attempt."
+}

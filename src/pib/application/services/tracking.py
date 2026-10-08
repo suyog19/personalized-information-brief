@@ -1,3 +1,4 @@
+from pib.application.knowledge_capability import AuthorizedKnowledgeCapability
 from pib.application.models import (
     AnswerTracking,
     ChangeCommand,
@@ -26,7 +27,9 @@ class TrackingService:
         orchestrator: ApplicationOrchestrator,
         projection: FormationProjectionPort,
         presentation: IntentPresentationService,
+        knowledge: AuthorizedKnowledgeCapability | None = None,
     ) -> None:
+        self.knowledge = knowledge
         self.repository = repository
         self.orchestrator = orchestrator
         self.projection = projection
@@ -41,6 +44,17 @@ class TrackingService:
 
     async def create(self, principal: Principal, command: CreateTracking) -> TrackingView:
         record = self.orchestrator.create_record(principal, command.message)
+        if command.learn_from_conversation:
+            if self.knowledge is None:
+                raise ProductError("UNAVAILABLE")
+            await self.knowledge._authorize(principal, "pii.knowledge.learn", "knowledge:owner")
+            repo = self.knowledge.service.repository
+            before = await repo.generation(principal)
+            if not (await repo.controls(principal)).learning_enabled:
+                raise ProductError("CONFLICT")
+            if before != await repo.generation(principal):
+                raise ProductError("CONFLICT")
+            record = record.model_copy(update={"learning_generation": before})
         # Persist the immutable admission before external dispatch. GET safely
         # reconciles lost acknowledgements through existing Runtime idempotency.
         await self.repository.create(record)
@@ -125,11 +139,23 @@ class TrackingService:
         self, principal: Principal, identity: str, message: CreateTracking, expected_token: str
     ) -> TrackingView:
         record = await self.owned(principal, identity)
+        changed = self.orchestrator.change_record(record, message.message)
+        if message.learn_from_conversation:
+            if self.knowledge is None:
+                raise ProductError("UNAVAILABLE")
+            await self.knowledge._authorize(principal, "pii.knowledge.learn", "knowledge:owner")
+            repo = self.knowledge.service.repository
+            before = await repo.generation(principal)
+            if not (
+                await repo.controls(principal)
+            ).learning_enabled or before != await repo.generation(principal):
+                raise ProductError("CONFLICT")
+            changed = changed.model_copy(update={"learning_generation": before})
         command = ChangeCommand(
             tracking_id=identity,
             expected_token=expected_token,
             message_fingerprint=fingerprint(message.model_dump(mode="json")),
-            record=self.orchestrator.change_record(record, message.message),
+            record=changed,
         )
         accepted = await self.repository.change(principal, command)
         if not accepted.admitted:

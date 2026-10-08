@@ -53,6 +53,41 @@ class PostgresUserKnowledgeRepository:
         assert row is not None
         return int(row["generation"])
 
+    async def _owner_mutation(
+        self,
+        cx: psycopg.AsyncConnection[dict[str, Any]],
+        scope: tuple[str, str],
+        generation: int,
+        expected: int | None,
+        key: str | None,
+        payload: list[object],
+    ) -> bool:
+        """Reuse content-free management receipts; CAS and mutation are atomic."""
+        if expected is None and key is None:
+            return False  # Existing trusted internal callers.
+        if expected is None or not key:
+            raise ValueError("Generation and idempotency key required together")
+        identity = "owner:" + fingerprint(key)
+        digest = fingerprint([payload, expected])
+        previous = await (
+            await cx.execute(
+                "SELECT fingerprint FROM pii.user_knowledge_management WHERE "
+                "tenant_scope=%s AND owner_scope=%s AND idempotency_key=%s",
+                (*scope, identity),
+            )
+        ).fetchone()
+        if previous:
+            if previous["fingerprint"] != digest:
+                raise KnowledgeConflict("Owner operation idempotency conflict")
+            return True
+        if generation != expected:
+            raise KnowledgeConflict("Stale knowledge generation")
+        await cx.execute(
+            "INSERT INTO pii.user_knowledge_management VALUES (%s,%s,%s,%s,%s)",
+            (*scope, identity, digest, generation + 1),
+        )
+        return False
+
     async def controls(self, principal: Principal) -> KnowledgeControls:
         scope = self._scope(principal)
         async with self.database.transaction() as cx:
@@ -70,11 +105,26 @@ class PostgresUserKnowledgeRepository:
         )
 
     async def set_controls(
-        self, principal: Principal, *, learning: bool, personalization: bool
+        self,
+        principal: Principal,
+        *,
+        learning: bool,
+        personalization: bool,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
     ) -> KnowledgeControls:
         scope = self._scope(principal)
         async with self.database.transaction() as cx:
             generation = await self._lock_generation(cx, scope)
+            if await self._owner_mutation(
+                cx,
+                scope,
+                generation,
+                expected_generation,
+                idempotency_key,
+                ["controls", learning, personalization],
+            ):
+                return await self.controls(principal)
             await cx.execute(
                 "UPDATE pii.user_knowledge_generations SET principal=%s "
                 "WHERE tenant_scope=%s AND owner_scope=%s",
@@ -262,10 +312,26 @@ class PostgresUserKnowledgeRepository:
             )
             return Narrative(narrative_id, version, prose, basis)
 
-    async def delete(self, principal: Principal, narrative_id: str) -> bool:
+    async def delete(
+        self,
+        principal: Principal,
+        narrative_id: str,
+        *,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
+    ) -> bool:
         scope = self._scope(principal)
         async with self.database.transaction() as cx:
             generation = await self._lock_generation(cx, scope)
+            if await self._owner_mutation(
+                cx,
+                scope,
+                generation,
+                expected_generation,
+                idempotency_key,
+                ["delete", narrative_id],
+            ):
+                return False
             await cx.execute(
                 "UPDATE pii.user_knowledge_generations SET evidence_cutoff=now() "
                 "WHERE tenant_scope=%s AND owner_scope=%s",
@@ -308,10 +374,20 @@ class PostgresUserKnowledgeRepository:
             )
             return result is not None
 
-    async def clear_all(self, principal: Principal) -> None:
+    async def clear_all(
+        self,
+        principal: Principal,
+        *,
+        expected_generation: int | None = None,
+        idempotency_key: str | None = None,
+    ) -> None:
         scope = self._scope(principal)
         async with self.database.transaction() as cx:
             generation = await self._lock_generation(cx, scope)
+            if await self._owner_mutation(
+                cx, scope, generation, expected_generation, idempotency_key, ["clear"]
+            ):
+                return
             await cx.execute(
                 "UPDATE pii.user_knowledge_generations SET evidence_cutoff=now() "
                 "WHERE tenant_scope=%s AND owner_scope=%s",

@@ -4,6 +4,7 @@ from pib.adapters.dapr.runtime import DaprAgentRuntimeAdapter
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.agents.knowledge_learning.agent import (
+    CORRECTION_PROMPT_VERSION,
     PROMPT_VERSION,
     REFLECTIVE_PROMPT_VERSION,
     SCHEMA_VERSION,
@@ -78,7 +79,11 @@ def semantic_learning_versions(provider: str, model: str) -> VersionEnvelope:
             "schema_version": SCHEMA_VERSION,
             "model_provider": provider,
             "model": model,
-            "prompt": PROMPT_VERSION + "+" + REFLECTIVE_PROMPT_VERSION,
+            "prompt": PROMPT_VERSION
+            + "+"
+            + REFLECTIVE_PROMPT_VERSION
+            + "+"
+            + CORRECTION_PROMPT_VERSION,
             "runtime_configuration": "phase5-immediate-reflective",
         }
     )

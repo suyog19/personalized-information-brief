@@ -43,6 +43,7 @@ class DaprAgentRuntimeAdapter:
         port: str = "50001",
     ) -> None:
         self.service = service
+        self.execution_services: dict[str, RuntimeService] = {}
         self.deliveries = deliveries
         self.client = DaprWorkflowClient(host=host, port=port)
         self.worker = WorkflowRuntime(
@@ -54,7 +55,7 @@ class DaprAgentRuntimeAdapter:
         def advance(context: Any, run_id: str) -> dict[str, Any]:
             try:
                 with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
-                    return runner.run(service.advance(run_id))
+                    return runner.run(self.advance(run_id))
             except Exception:
                 # Do not leak unbounded exception content into framework history.
                 return {"status": "RECOVER"}
@@ -81,6 +82,17 @@ class DaprAgentRuntimeAdapter:
 
         self.worker.register_activity(advance, name="pii_advance_v01")
         self.worker.register_workflow(intent_run, name="pii_intent_run_v01")
+
+    def register_execution_service(self, agent_definition: str, service: RuntimeService) -> None:
+        """Composition-time routing on one worker; contracts remain domain-neutral."""
+        if agent_definition in self.execution_services:
+            raise ValueError("Execution service already registered")
+        self.execution_services[agent_definition] = service
+
+    async def advance(self, run_id: str) -> dict[str, Any]:
+        record = await self.service.repository.load_for_worker(run_id)
+        service = self.execution_services.get(record.agent_definition, self.service)
+        return await service.advance(run_id)
 
     def start_worker(self) -> None:
         self.worker.start()  # type: ignore[no-untyped-call] # Dapr SDK lifecycle is unannotated.

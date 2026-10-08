@@ -36,3 +36,11 @@ export async function request<T>(path: string, token?: string, body?: unknown, s
   if (etag && value.id) value.etag = etag
   return value as T
 }
+
+export type Narrative = { id: string; version: number; prose: string; basis: 'EXPLICIT' | 'OBSERVED' | 'INFERRED' | 'MIXED'; applicability: string }
+export type KnowledgeView = {
+  status: 'AVAILABLE' | 'EMPTY' | 'UNAVAILABLE'; generation?: number
+  controls?: { learning_enabled: boolean; personalization_enabled: boolean; revision: number }
+  narratives?: Narrative[]
+}
+export type Correction = { id: string; status: string; outcome?: string }

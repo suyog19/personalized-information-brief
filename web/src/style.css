@@ -56,3 +56,7 @@ label.choice { display: flex; gap: 12px; margin: 0; align-items: center; }
  .saved-details > div { margin-block: 1rem; }
  .saved-details dt { font-weight: 600; }
  .saved-details dd { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+.knowledge-controls { margin: 2rem 0; padding: 1rem; border: 1px solid #c9c5bc; border-radius: 8px; }
+.knowledge-card { margin: 1rem 0; padding: 1rem; border: 1px solid #c9c5bc; border-radius: 8px; overflow-wrap: anywhere; }

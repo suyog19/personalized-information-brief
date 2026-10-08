@@ -1,0 +1,172 @@
+{
+  "principal": {
+    "user_id": "synthetic-phase7:validation:5e461a23412d47dc998f0d9b6c423946",
+    "tenant_id": null
+  },
+  "checks": {
+    "task_only_not_durable_interest": true,
+    "owner_isolation": true
+  },
+  "synthetic": true,
+  "validation:personal-context:f76f24aad6e648e9868e8df0e7144247": {
+    "agent_run_id": "validation:personal-context:f76f24aad6e648e9868e8df0e7144247",
+    "status": "COMPLETED",
+    "revision": 4,
+    "versions": {
+      "agent_definition": "knowledge-learning-v0.1",
+      "agent_contract": "uup-v0.1",
+      "prompt": "knowledge-learning-v0.7+knowledge-reflection-v0.6+knowledge-correction-v0.1",
+      "schema_version": "knowledge-learning-response-v0.2",
+      "semantic_policy": "uup-pilot-v0.1",
+      "model_provider": "openai",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "runtime": "pii-runtime-v0.1",
+      "runtime_configuration": "phase5-immediate-reflective",
+      "capability_versions": {
+        "knowledge": "uup-v0.1",
+        "authorization": "pii-authorization-v0.1"
+      }
+    },
+    "usage": {
+      "steps": 1,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "clarifications": 0,
+      "attempts": 1,
+      "retries": 0,
+      "context_calls": 0,
+      "input_tokens": 1738,
+      "output_tokens": 151,
+      "cost_usd": 0.0009368,
+      "latency_ms": 4302,
+      "reserved_tokens": 0,
+      "reserved_cost_usd": 0.0
+    },
+    "pending_input": null,
+    "result_ref": null,
+    "error": null
+  },
+  "personal-context": {
+    "outcome": "COMMITTED",
+    "event_ref": "validation:personal-context:f76f24aad6e648e9868e8df0e7144247",
+    "runtime_step_ref": "learning:validation:personal-context:f76f24aad6e648e9868e8df0e7144247"
+  },
+  "learned": {
+    "status": "AVAILABLE",
+    "generation": 2,
+    "controls": {
+      "learning_enabled": true,
+      "personalization_enabled": true,
+      "revision": 1
+    },
+    "narratives": [
+      {
+        "id": "knowledge:017fbfd4de1e57848695581b6e2e724b",
+        "version": 1,
+        "prose": "The person enjoys watercolour painting and is considering taking a beginners class next year.",
+        "basis": "EXPLICIT",
+        "applicability": "This describes a current interest and prospective learning goal in watercolour painting."
+      }
+    ]
+  },
+  "correction_id": "knowledge-correction:3f241fb153b6a6ff6a68ecfa7a5f724b5d349fe885d5b6123badf74c7fcee68f",
+  "knowledge-correction:3f241fb153b6a6ff6a68ecfa7a5f724b5d349fe885d5b6123badf74c7fcee68f": {
+    "agent_run_id": "knowledge-correction:3f241fb153b6a6ff6a68ecfa7a5f724b5d349fe885d5b6123badf74c7fcee68f",
+    "status": "COMPLETED",
+    "revision": 4,
+    "versions": {
+      "agent_definition": "knowledge-learning-v0.1",
+      "agent_contract": "uup-v0.1",
+      "prompt": "knowledge-learning-v0.7+knowledge-reflection-v0.6+knowledge-correction-v0.1",
+      "schema_version": "knowledge-learning-response-v0.2",
+      "semantic_policy": "uup-pilot-v0.1",
+      "model_provider": "openai",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "runtime": "pii-runtime-v0.1",
+      "runtime_configuration": "phase5-immediate-reflective",
+      "capability_versions": {
+        "knowledge": "uup-v0.1",
+        "authorization": "pii-authorization-v0.1"
+      }
+    },
+    "usage": {
+      "steps": 1,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "clarifications": 0,
+      "attempts": 1,
+      "retries": 0,
+      "context_calls": 0,
+      "input_tokens": 1042,
+      "output_tokens": 189,
+      "cost_usd": 0.0007191999999999999,
+      "latency_ms": 2851,
+      "reserved_tokens": 0,
+      "reserved_cost_usd": 0.0
+    },
+    "pending_input": null,
+    "result_ref": "knowledge-management:COMMITTED",
+    "error": null
+  },
+  "corrected": {
+    "status": "AVAILABLE",
+    "generation": 4,
+    "controls": {
+      "learning_enabled": true,
+      "personalization_enabled": true,
+      "revision": 1
+    },
+    "narratives": [
+      {
+        "id": "knowledge:017fbfd4de1e57848695581b6e2e724b",
+        "version": 2,
+        "prose": "The person enjoys watercolour painting and has decided not to take a beginners class next year, but remains interested in watercolour painting.",
+        "basis": "EXPLICIT",
+        "applicability": "This reflects the person's current interest in watercolour painting and updated decision about the beginners class."
+      }
+    ]
+  },
+  "validation:task-only:b00b8c50980a443ca03da8fbac41d834": {
+    "agent_run_id": "validation:task-only:b00b8c50980a443ca03da8fbac41d834",
+    "status": "COMPLETED",
+    "revision": 4,
+    "versions": {
+      "agent_definition": "knowledge-learning-v0.1",
+      "agent_contract": "uup-v0.1",
+      "prompt": "knowledge-learning-v0.7+knowledge-reflection-v0.6+knowledge-correction-v0.1",
+      "schema_version": "knowledge-learning-response-v0.2",
+      "semantic_policy": "uup-pilot-v0.1",
+      "model_provider": "openai",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "runtime": "pii-runtime-v0.1",
+      "runtime_configuration": "phase5-immediate-reflective",
+      "capability_versions": {
+        "knowledge": "uup-v0.1",
+        "authorization": "pii-authorization-v0.1"
+      }
+    },
+    "usage": {
+      "steps": 1,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "clarifications": 0,
+      "attempts": 1,
+      "retries": 0,
+      "context_calls": 0,
+      "input_tokens": 1840,
+      "output_tokens": 59,
+      "cost_usd": 0.0008304,
+      "latency_ms": 1498,
+      "reserved_tokens": 0,
+      "reserved_cost_usd": 0.0
+    },
+    "pending_input": null,
+    "result_ref": null,
+    "error": null
+  },
+  "task-only": {
+    "outcome": "NO_CHANGE",
+    "event_ref": "validation:task-only:b00b8c50980a443ca03da8fbac41d834",
+    "runtime_step_ref": "learning:validation:task-only:b00b8c50980a443ca03da8fbac41d834"
+  }
+}
