@@ -71,3 +71,12 @@ Implementation requirements:
 6. No extra model calls. Treat evidence expiry and privacy as application/persistence responsibilities, not Learning Agent semantic judgment.
 
 **Approval is architectural, not proof that the retention mechanism currently exists.** Phase 3 completion depends on verified enforcement across applicable storage surfaces.
+
+## Controlled evidence lifecycle groundwork
+
+- Migration 0008 adds nullable `created_at` to existing `pii.evidence`. Historical rows remain NULL (age unknown), and new rows receive database timestamps. The existing immutable trigger remains enabled.
+- Existing Agent #1 evidence INSERT now lists explicit columns, preventing migration 0008 from breaking positional inserts.
+- A read-only owner-scoped inspector reports aged candidates and counts candidates connected to active/waiting runs; it **does not authorize or execute a purge**.
+- Rows with unknown age and rows needed by active/waiting runs are not considered safe to purge.
+- Even candidates reported as eligible for further review are **not approved for deletion**: CanonicalIntent provenance, other runtime references, backup restore and evidence lifecycle dependencies still need comprehensive analysis and integration tests.
+- This is a safe incremental step toward the approved Approach A, not enforcement of the 30-day retention policy. No private production data was scanned.
