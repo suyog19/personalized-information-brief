@@ -101,3 +101,22 @@ def test_consent_change_fences_queued_write():
             await repo.commit(p, narrative_id="n", prose="Past preference", expected_version=None, idempotency_key="e", expected_generation=generation)
 
     asyncio.run(exercise())
+
+
+def test_delete_purges_replay_receipt_and_consent_blocks_replay():
+    async def exercise():
+        repo = InMemoryUserKnowledgeRepository()
+        p = Principal(user_id="u")
+        await repo.set_controls(p, learning=True, personalization=True)
+        original = await repo.commit(p, narrative_id="n", prose="Sensitive prior plan", expected_version=None, idempotency_key="original")
+        assert original.prose == "Sensitive prior plan"
+        await repo.delete(p, "n")
+        # A historical receipt must never return deleted prose on replay.
+        with pytest.raises(KnowledgeConflict):
+            await repo.commit(p, narrative_id="n", prose="Sensitive prior plan", expected_version=None, idempotency_key="original", expected_generation=1)
+        # A paused learning setting must also deny a previously successful replay.
+        await repo.commit(p, narrative_id="n2", prose="Interest", expected_version=None, idempotency_key="second")
+        await repo.set_controls(p, learning=False, personalization=True)
+        with pytest.raises(KnowledgeDenied):
+            await repo.commit(p, narrative_id="n2", prose="Interest", expected_version=None, idempotency_key="second")
+    asyncio.run(exercise())
