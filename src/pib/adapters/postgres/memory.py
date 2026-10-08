@@ -2,6 +2,7 @@ from pib.adapters.postgres.database import Database, owner_scope
 from pib.core.errors import ErrorCategory
 from pib.identity.models import Principal
 from pib.memory.models import ContextEvidence, ContextKind, ContextRequest, ContextResult
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.persistence.models import ConversationEvidence, EvidenceMetadata
 from pib.runtime.policy import fail
 
@@ -72,6 +73,9 @@ class PostgresMemory:
 
         from pib.persistence.models import EvidenceKind
 
+        if contains_obvious_secret_or_payment_data(evidence.original_expression):
+            raise fail(ErrorCategory.INVALID_OPERATION, "CONTEXT_TECHNICAL_PRIVACY_DENIED")
+
         if (
             evidence.kind == ContextKind.CONVERSATION
             or metadata.evidence_ref != evidence.evidence_ref
@@ -90,7 +94,12 @@ class PostgresMemory:
         async with self.database.transaction() as connection:
             body, meta = evidence.model_dump(mode="json"), metadata.model_dump(mode="json")
             await connection.execute(
-                "INSERT INTO pii.context_evidence VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s||':retention',0))",
+                (owner_scope(principal),),
+            )
+            await connection.execute(
+                "INSERT INTO pii.context_evidence(owner_scope,evidence_ref,kind,body,metadata) "
+                "VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
                 (
                     owner_scope(principal),
                     evidence.evidence_ref,

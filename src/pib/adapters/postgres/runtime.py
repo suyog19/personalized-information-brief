@@ -52,6 +52,10 @@ async def _command(
     key: str,
     digest: str,
 ) -> RunSnapshot | None:
+    await connection.execute(
+        "SELECT pg_advisory_xact_lock(hashtextextended(%s||':retention',0))",
+        (owner_scope(principal),),
+    )
     # Serialize even nonexistent command keys, using a PostgreSQL transaction lock.
     identity = fingerprint([owner_scope(principal), kind, scope, key])
     await connection.execute("SELECT pg_advisory_xact_lock(%s)", (int(identity[:15], 16),))
@@ -205,6 +209,15 @@ class PostgresRuntimeRepository:
             )
             if replay is not None:
                 return replay
+            revoked = await (
+                await connection.execute(
+                    "SELECT 1 FROM pii.retention_run_revocations WHERE "
+                    "owner_scope=%s AND run_id=%s",
+                    (owner_scope(request.principal), request.agent_run_id),
+                )
+            ).fetchone()
+            if revoked:
+                raise fail(ErrorCategory.INVALID_OPERATION, "RUN_SOURCE_EXPIRED")
             snapshot = RunSnapshot(
                 agent_run_id=request.agent_run_id,
                 status=RunStatus.CREATED,

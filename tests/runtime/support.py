@@ -42,6 +42,7 @@ class TestAuthorization:
                 "pii.runtime.recover",
                 "pii.context.read",
                 "intent.canonicalize",
+                "pii.knowledge.learn",
             },
             policy_version="test-only-v0.1",
             reason_code="TEST_PRINCIPAL_POLICY",
@@ -180,6 +181,26 @@ def application(
     dsn: str, *, authorization: Any = None, telemetry: Any = None, versions: Any = None
 ):
     database = Database(dsn)
+    if os.environ.get("PIB_TEST_USE_LEARNING") == "1":
+        from types import SimpleNamespace
+
+        from pib.bootstrap.user_understanding import compose_learning_runtime, learning_versions
+
+        runtime = compose_learning_runtime(
+            database=database,
+            semantics=TestLearning(database),
+            privacy=TestLearningPrivacy(),
+            authorization=authorization or TestAuthorization(),
+            telemetry=telemetry or PostgresTelemetry(dsn),
+            versions=versions or learning_versions(),
+            restore_fence=TestRestoreFence(),
+        )
+        return SimpleNamespace(
+            runtime=runtime,
+            service=runtime.service,
+            repository=runtime.service.repository,
+            database=database,
+        )
     return compose_durable(
         database=database,
         model=TestModel(database),
@@ -187,3 +208,49 @@ def application(
         versions=versions or deployed_versions("test", "test"),
         telemetry=telemetry or PostgresTelemetry(dsn),
     )
+
+
+class TestRestoreFence:
+    async def verify(self):
+        return True
+
+
+class TestLearningPrivacy:
+    async def permit_narrative(self, principal, prose):
+        return True
+
+
+class TestLearning:
+    def __init__(self, database):
+        self.database = database
+
+    async def evaluate(self, principal, signal):
+        from pib.application.user_knowledge_learning import NarrativeProposal
+
+        async with self.database.transaction() as cx:
+            await cx.execute(
+                "CREATE TABLE IF NOT EXISTS "
+                "pii.test_learning_calls(owner_scope text, event_ref text)"
+            )
+            from pib.adapters.postgres.database import owner_scope
+
+            await cx.execute(
+                "INSERT INTO pii.test_learning_calls VALUES (%s,%s)",
+                (owner_scope(principal), signal.event_ref),
+            )
+            row = await (
+                await cx.execute(
+                    "SELECT count(*) AS total FROM pii.test_learning_calls WHERE "
+                    "owner_scope=%s AND event_ref=%s",
+                    (owner_scope(principal), signal.event_ref),
+                )
+            ).fetchone()
+        if os.environ.get("PIB_TEST_LEARNING_FAIL_ONCE") == "1" and row["total"] == 1:
+            raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_http_503")
+        if os.environ.get("PIB_TEST_LEARNING_NO_CHANGE") == "1":
+            return ()
+        return (
+            NarrativeProposal(
+                "synthetic-narrative", "Likes astronomy", None, fidelity_accepted=True
+            ),
+        )

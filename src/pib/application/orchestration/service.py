@@ -7,6 +7,7 @@ from pib.application.models import ProductError, TrackingRecord
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import VersionEnvelope
 from pib.identity.models import Principal
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.runtime.models import (
     CancelRequest,
     ResourceLimits,
@@ -27,6 +28,8 @@ class ApplicationOrchestrator:
         self.versions = versions
 
     def create_record(self, principal: Principal, message: str) -> TrackingRecord:
+        if contains_obvious_secret_or_payment_data(message):
+            raise ProductError("INVALID_REQUEST")
         identity = uuid4().hex
         return TrackingRecord(
             id="trk_" + identity,

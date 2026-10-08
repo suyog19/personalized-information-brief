@@ -18,6 +18,7 @@ from pib.adapters.openai.scoped_model import ScopedOpenAIModel
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.evidence import PostgresConversationRepository
+from pib.adapters.postgres.evidence_lifecycle import PostgresEvidenceLifecycle
 from pib.adapters.postgres.memory import PostgresMemory
 from pib.adapters.postgres.presentations import PostgresIntentPresentationRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
@@ -27,8 +28,10 @@ from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.presentation.service import IntentPresentationService
 from pib.application.services.tracking import TrackingService
 from pib.bootstrap.durable_runtime import DurableApplication, production_application
+from pib.bootstrap.retention import RetentionHousekeeper
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import Principal
+from pib.observability.models import TelemetryEvent
 from pib.runtime.models import (
     CancelRequest,
     ResourceLimits,
@@ -92,12 +95,30 @@ class RuntimeAPI:
         authentication: Authentication,
         ceilings: ResourceLimits | None = None,
         product: ProductAPI | None = None,
+        retention: RetentionHousekeeper | None = None,
     ) -> None:
         self.application = application
         self.authentication = authentication
         self.ceilings = ceilings or ResourceLimits()
         self.worker_initialized = False
         self.product = product
+        self.retention = retention
+
+    async def reconcile_retention(self) -> None:
+        while True:
+            if self.retention is not None:
+                try:
+                    await self.retention.sweep()
+                except PortError:
+                    self.application.telemetry.emit(
+                        TelemetryEvent(
+                            name="privacy.retention.unavailable",
+                            agent_run_id="privacy:retention",
+                            trace_ref="privacy:retention",
+                            attributes={"outcome": "PENDING"},
+                        )
+                    )
+            await asyncio.sleep(60)
 
     async def reconcile(self) -> None:
         while True:
@@ -126,6 +147,7 @@ class RuntimeAPI:
         if scope["type"] == "lifespan":
             task: asyncio.Task[None] | None = None
             presentations: asyncio.Task[None] | None = None
+            retention: asyncio.Task[None] | None = None
             while True:
                 message = await receive()
                 if message["type"] == "lifespan.startup":
@@ -133,8 +155,13 @@ class RuntimeAPI:
                     self.worker_initialized = True
                     task = asyncio.create_task(self.reconcile())
                     presentations = asyncio.create_task(self.reconcile_presentations())
+                    retention = asyncio.create_task(self.reconcile_retention())
                     await send({"type": "lifespan.startup.complete"})
                 elif message["type"] == "lifespan.shutdown":
+                    if retention is not None:
+                        retention.cancel()
+                        with contextlib.suppress(asyncio.CancelledError):
+                            await retention
                     if presentations is not None:
                         presentations.cancel()
                         with contextlib.suppress(asyncio.CancelledError):
@@ -281,7 +308,16 @@ def main() -> None:
     # psycopg's async Windows transport needs SelectorEventLoop. Uvicorn accepts
     # a factory; run its server in the same explicitly selected loop.
     authentication = PlatformIAM(base_url, region)
-    api = RuntimeAPI(app, authentication, product=product_api(app, authentication))
+    api = RuntimeAPI(
+        app,
+        authentication,
+        product=product_api(app, authentication),
+        retention=RetentionHousekeeper(
+            app.database,
+            PostgresEvidenceLifecycle(app.database, app.runtime, authentication),
+            app.telemetry,
+        ),
+    )
     config = uvicorn.Config(api, host=args.host, port=args.port, access_log=False, loop="none")
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(uvicorn.Server(config).serve())
