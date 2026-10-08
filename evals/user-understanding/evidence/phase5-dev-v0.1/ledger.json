@@ -1,0 +1,41 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "approved_usd": "0.10",
+  "approval_ref": "phase5-user-approved-USD0.10-2026-10-08",
+  "prior_accounted_usd": "0",
+  "prior_calls": 0,
+  "maximum_usd": "0.0681108",
+  "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+  "calls": [
+    {
+      "operation_ref": "learning:P5-STABLE",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0085956",
+      "accounted_usd": "0.0010740",
+      "measured_usd": "0.0010740",
+      "usage": {
+        "input_tokens": 1973,
+        "output_tokens": 178,
+        "latency_ms": 4350,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0974f3a8b2209938016ac75ed4c07c87d1af4e7ed4203b15f0",
+      "model": "gpt-4.1-mini-2025-04-14"
+    }
+  ],
+  "sample_sha256": "f029da66a0822b1084f7dca01b32e48f277f35a2facc106e571a84e730e4ceda",
+  "selected_cases": [
+    "P5-STABLE",
+    "P5-TASKS",
+    "P5-CONFLICT",
+    "P5-STALE",
+    "P5-UNCHANGED",
+    "P5-PRIVACY",
+    "P5-IMMEDIATE-REFINE",
+    "P5-IMMEDIATE-TASK"
+  ],
+  "grader_calls": 0,
+  "semantic_quality": "FAILED",
+  "stopped_on": "P5-STABLE",
+  "failure_category": "OPERATOR_REVIEW_STOP"
+}

@@ -1,0 +1,84 @@
+{
+  "id": "P5-IMMEDIATE-REFINE",
+  "operations": [
+    "REFINE"
+  ],
+  "assessment": "USEFUL_CHANGE",
+  "status": "REVIEW_REQUIRED",
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "REFINE",
+        "affected_refs": [
+          {
+            "id": "ai",
+            "version": 1
+          }
+        ],
+        "proposed_narratives": [
+          {
+            "prose": "The user follows AI broadly, including computer vision and language research, AI agents, and prefers primary research sources.",
+            "basis": "EXPLICIT",
+            "applicability": "AI research interests and source preferences",
+            "evidence_refs": [
+              "prior:ai",
+              "P5-IMMEDIATE-REFINE:0"
+            ]
+          }
+        ],
+        "supporting_evidence_refs": [
+          "P5-IMMEDIATE-REFINE:0"
+        ],
+        "rationale": "EXPLICIT_CONTEXT"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  },
+  "normalized_proposals": [
+    {
+      "narrative_id": "ai",
+      "prose": "The user follows AI broadly, including computer vision and language research, AI agents, and prefers primary research sources.",
+      "expected_version": 1,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "REFINE",
+      "affected": [
+        {
+          "id": "ai",
+          "version": 1
+        }
+      ],
+      "applicability": "AI research interests and source preferences",
+      "evidence_refs": [
+        "prior:ai",
+        "P5-IMMEDIATE-REFINE:0"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ],
+  "prompt_version": "knowledge-learning-v0.7",
+  "operator_review": "PASS"
+}

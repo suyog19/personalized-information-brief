@@ -1,5 +1,7 @@
 """Minimized evidence and content-free terminal reflection receipts."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -18,6 +20,7 @@ class LearningEvidence:
     excerpt: str
     source_ref: str
     expires_at: datetime
+    source_occurred_at: datetime | None = None
 
 
 class PostgresLearningEvidence:
@@ -135,9 +138,9 @@ class PostgresLearningEvidence:
             await cx.execute(
                 "INSERT INTO "
                 "pii.learning_evidence(owner_scope,evidence_ref,sanitized_excerpt,"
-                "source_ref) "
-                "VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING",
-                (scope[1], ref, sanitized_excerpt, source_ref),
+                "source_ref,source_occurred_at) "
+                "VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+                (scope[1], ref, sanitized_excerpt, source_ref, source_occurred_at),
             )
             stored = await (
                 await cx.execute(
@@ -181,11 +184,38 @@ class PostgresLearningEvidence:
                 raise KnowledgeDenied("Evidence unavailable")
             by_ref = {
                 r["evidence_ref"]: LearningEvidence(
-                    r["evidence_ref"], r["sanitized_excerpt"], r["source_ref"], r["expires_at"]
+                    r["evidence_ref"],
+                    r["sanitized_excerpt"],
+                    r["source_ref"],
+                    r["expires_at"],
+                    r["source_occurred_at"],
                 )
                 for r in rows
             }
             return tuple(by_ref[ref] for ref in refs)
+
+    @asynccontextmanager
+    async def reflection_scope(self, principal: Principal) -> AsyncIterator[bool]:
+        """One reflective semantic worker per owner; crash releases the lock."""
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT pg_try_advisory_xact_lock(%s) AS acquired",
+                    (int(fingerprint([owner_scope(principal), "reflection-work"])[:15], 16),),
+                )
+            ).fetchone()
+            assert row is not None
+            yield bool(row["acquired"])
+
+    async def checkpoint(self, principal: Principal) -> str | None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT cursor_ref FROM pii.reflection_checkpoints WHERE owner_scope=%s",
+                    (owner_scope(principal),),
+                )
+            ).fetchone()
+            return str(row["cursor_ref"]) if row else None
 
     async def outcome(self, principal: Principal, event_ref: str, digest: str) -> str | None:
         async with self.database.transaction() as cx:
@@ -208,8 +238,14 @@ class PostgresLearningEvidence:
         outcome: str,
         cursor_ref: str | None = None,
         expected_checkpoint_ref: str | None = None,
+        expected_generation: int | None = None,
     ) -> None:
         async with self.database.transaction() as cx:
+            generation = None
+            if expected_generation is not None:
+                generation = await self.knowledge._lock_generation(
+                    cx, self.knowledge._scope(principal)
+                )
             await cx.execute(
                 "SELECT pg_advisory_xact_lock(%s)",
                 (int(fingerprint([owner_scope(principal), "reflection"])[:15], 16),),
@@ -252,6 +288,8 @@ class PostgresLearningEvidence:
                     and current["cursor_ref"] == cursor_ref
                 ):
                     return  # checkpoint and knowledge batch were committed atomically
+                if expected_generation is not None and generation != expected_generation:
+                    return  # deletion/correction/consent cannot advance a stale rejection cursor
                 if (current["cursor_ref"] if current else None) != expected_checkpoint_ref:
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "REFLECTION_CHECKPOINT_STALE")
                 await cx.execute(

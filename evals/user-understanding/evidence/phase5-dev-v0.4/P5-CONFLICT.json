@@ -1,0 +1,84 @@
+{
+  "id": "P5-CONFLICT",
+  "operations": [
+    "REFINE"
+  ],
+  "status": "REVIEW_REQUIRED",
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "REFINE",
+        "affected_refs": [
+          {
+            "id": "depth",
+            "version": 1
+          }
+        ],
+        "proposed_narratives": [
+          {
+            "prose": "The user is currently unsure whether concise or detailed explanations suit them overall; preference depends on context, and there is no settled general preference.",
+            "basis": "EXPLICIT",
+            "applicability": "General explanation preference",
+            "evidence_refs": [
+              "P5-CONFLICT:0",
+              "P5-CONFLICT:1"
+            ]
+          }
+        ],
+        "supporting_evidence_refs": [
+          "P5-CONFLICT:0",
+          "P5-CONFLICT:1"
+        ],
+        "rationale": "EXPLICIT_CONTEXT"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  },
+  "normalized_proposals": [
+    {
+      "narrative_id": "depth",
+      "prose": "The user is currently unsure whether concise or detailed explanations suit them overall; preference depends on context, and there is no settled general preference.",
+      "expected_version": 1,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "REFINE",
+      "affected": [
+        {
+          "id": "depth",
+          "version": 1
+        }
+      ],
+      "applicability": "General explanation preference",
+      "evidence_refs": [
+        "P5-CONFLICT:0",
+        "P5-CONFLICT:1"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ],
+  "prompt_version": "knowledge-reflection-v0.4",
+  "operator_review": "PASS"
+}

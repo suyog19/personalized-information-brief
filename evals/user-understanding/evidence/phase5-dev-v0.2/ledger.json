@@ -1,0 +1,71 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "approved_usd": "0.10",
+  "approval_ref": "phase5-user-approved-narrow-practice-versus-preference-remediation",
+  "prior_accounted_usd": "0.0010740",
+  "prior_calls": 1,
+  "maximum_usd": "0.0681468",
+  "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+  "calls": [
+    {
+      "operation_ref": "learning:P5-STABLE",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0086016",
+      "accounted_usd": "0.0010764",
+      "measured_usd": "0.0010764",
+      "usage": {
+        "input_tokens": 1971,
+        "output_tokens": 180,
+        "latency_ms": 4040,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0062544a38ac5a5e016ac75f1718b487d18edaec2add3ccd3f",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:P5-TASKS",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0086164",
+      "accounted_usd": "0.0009020",
+      "measured_usd": "0.0009020",
+      "usage": {
+        "input_tokens": 2019,
+        "output_tokens": 59,
+        "latency_ms": 2605,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0bd8c2cc37c43cc3016ac75f3cb0cc87d1b9158cac523b6e1f",
+      "model": "gpt-4.1-mini-2025-04-14"
+    },
+    {
+      "operation_ref": "learning:P5-CONFLICT",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0086796",
+      "accounted_usd": "0.0010876",
+      "measured_usd": "0.0010876",
+      "usage": {
+        "input_tokens": 2027,
+        "output_tokens": 173,
+        "latency_ms": 3448,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0d81148ee76ed0a8016ac75f74ddfc87d188299d129fc01fd9",
+      "model": "gpt-4.1-mini-2025-04-14"
+    }
+  ],
+  "sample_sha256": "f029da66a0822b1084f7dca01b32e48f277f35a2facc106e571a84e730e4ceda",
+  "selected_cases": [
+    "P5-STABLE",
+    "P5-TASKS",
+    "P5-CONFLICT",
+    "P5-STALE",
+    "P5-UNCHANGED",
+    "P5-PRIVACY",
+    "P5-IMMEDIATE-REFINE",
+    "P5-IMMEDIATE-TASK"
+  ],
+  "grader_calls": 0,
+  "semantic_quality": "FAILED",
+  "stopped_on": "P5-CONFLICT",
+  "failure_category": "DECISION_OR_FIDELITY"
+}

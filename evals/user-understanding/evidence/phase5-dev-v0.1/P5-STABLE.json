@@ -1,0 +1,74 @@
+{
+  "id": "P5-STABLE",
+  "operations": [
+    "CREATE"
+  ],
+  "status": "REVIEW_REQUIRED",
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": {
+    "assessment": "USEFUL_CHANGE",
+    "changes": [
+      {
+        "operation": "CREATE",
+        "affected_refs": [],
+        "proposed_narratives": [
+          {
+            "prose": "The user prefers to learn unfamiliar technical topics by first studying tutorial explanations and then reading original papers. This tutorial-first approach continues to be effective for the user as of the latest evidence.",
+            "basis": "EXPLICIT",
+            "applicability": "General technical topic learning preference.",
+            "evidence_refs": [
+              "P5-STABLE:0",
+              "P5-STABLE:1"
+            ]
+          }
+        ],
+        "supporting_evidence_refs": [
+          "P5-STABLE:0",
+          "P5-STABLE:1"
+        ],
+        "rationale": "EXPLICIT_CONTEXT"
+      }
+    ],
+    "semantic_review": {
+      "outcome": "PASS",
+      "evidence_grounded": true,
+      "meaning_preserved": true,
+      "scope_preserved": true,
+      "uncertainty_preserved": true,
+      "privacy_permitted": true,
+      "findings": [
+        "NO_DEFECT"
+      ]
+    }
+  },
+  "normalized_proposals": [
+    {
+      "narrative_id": "knowledge:490b577819295be3ae42522c9473275f",
+      "prose": "The user prefers to learn unfamiliar technical topics by first studying tutorial explanations and then reading original papers. This tutorial-first approach continues to be effective for the user as of the latest evidence.",
+      "expected_version": null,
+      "basis": "EXPLICIT",
+      "fidelity_accepted": true,
+      "operation": "CREATE",
+      "affected": [],
+      "applicability": "General technical topic learning preference.",
+      "evidence_refs": [
+        "P5-STABLE:0",
+        "P5-STABLE:1"
+      ],
+      "additional_narratives": [],
+      "review_outcome": "PASS"
+    }
+  ],
+  "prompt_version": "knowledge-reflection-v0.1",
+  "operator_review": "STOP"
+}

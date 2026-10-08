@@ -171,6 +171,17 @@ ReflectionCheckpoint:
 - The reflection checkpoint advances only once its considered evidence batch reaches a durable terminal outcome. Reject stale revisions and re-evaluate semantically after concurrent changes when permitted.
 - Explicit correction/deletion outranks older queued background work and must be acknowledged truthfully; deletion enforcement must not depend solely on learning-agent cooperation.
 
+Phase 5 implementation mapping: bounded reflection supplies admitted evidence's
+source reference and known occurrence timestamp (unknown remains null), plus a
+frozen processing timestamp. These are context fields, not additions to the
+model-generated knowledge-change schema. A reference-only durable dispatch
+reservation bridges admission crashes into the existing Runtime. The cursor maps
+to owner-serialized admission order, not transaction-start time; unsupported legacy
+cursors fail closed. Empty batches make no model call. A failed batch requires
+review instead of automatically repeating paid evaluation. Generation and cursor
+checks fence checkpoint advancement as well as knowledge publication. Host scheduling
+is opt-in and subject to the separate privacy/deployment controls.
+
 ## 7. Failure and privacy semantics across all contracts
 
 | Condition | Behavior |

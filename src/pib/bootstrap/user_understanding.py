@@ -5,6 +5,7 @@ from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.agents.knowledge_learning.agent import (
     PROMPT_VERSION,
+    REFLECTIVE_PROMPT_VERSION,
     SCHEMA_VERSION,
 )
 from pib.application.knowledge_capability import RestoreFence
@@ -74,11 +75,11 @@ def compose_learning_runtime(
 def semantic_learning_versions(provider: str, model: str) -> VersionEnvelope:
     return learning_versions().model_copy(
         update={
-            "prompt": PROMPT_VERSION,
             "schema_version": SCHEMA_VERSION,
             "model_provider": provider,
             "model": model,
-            "runtime_configuration": "phase4-immediate",
+            "prompt": PROMPT_VERSION + "+" + REFLECTIVE_PROMPT_VERSION,
+            "runtime_configuration": "phase5-immediate-reflective",
         }
     )
 

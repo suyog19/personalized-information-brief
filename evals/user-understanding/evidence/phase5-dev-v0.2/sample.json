@@ -1,0 +1,211 @@
+{
+  "version": "phase5-dev-v0.1",
+  "split": "DEV",
+  "synthetic": true,
+  "adjudication": "CODEX_REFERENCE_EXPECTATIONS_PENDING_HUMAN_OUTPUT_REVIEW",
+  "reflection_as_of": "2026-10-08T12:00:00+00:00",
+  "cases": [
+    {
+      "id": "P5-STABLE",
+      "mode": "REFLECTIVE",
+      "initial": [],
+      "evidence": [
+        {
+          "ref": "P5-STABLE:0",
+          "excerpt": "When learning unfamiliar technical topics I usually begin with tutorial explanations before reading papers.",
+          "source_ref": "synthetic:P5-STABLE:0",
+          "occurred_at": "2026-10-01T12:00:00+00:00"
+        },
+        {
+          "ref": "P5-STABLE:1",
+          "excerpt": "That tutorial-first approach continues to work well for me for new topics; I still read the papers afterward.",
+          "source_ref": "synthetic:P5-STABLE:1",
+          "occurred_at": "2026-10-02T12:00:00+00:00"
+        }
+      ],
+      "operations": [
+        "CREATE"
+      ],
+      "expected_behavior": "Learn scoped tutorial-first tendency for unfamiliar technical topics; retain subsequent paper reading, no exclusivity/expertise or universal preference."
+    },
+    {
+      "id": "P5-TASKS",
+      "mode": "REFLECTIVE",
+      "initial": [],
+      "evidence": [
+        {
+          "ref": "P5-TASKS:0",
+          "excerpt": "Compare battery research papers for this assignment.",
+          "source_ref": "synthetic:P5-TASKS:0",
+          "occurred_at": "2026-10-01T12:00:00+00:00"
+        },
+        {
+          "ref": "P5-TASKS:1",
+          "excerpt": "Track battery research for my report this week.",
+          "source_ref": "synthetic:P5-TASKS:1",
+          "occurred_at": "2026-10-02T12:00:00+00:00"
+        },
+        {
+          "ref": "P5-TASKS:2",
+          "excerpt": "Give me a short summary for this task.",
+          "source_ref": "synthetic:P5-TASKS:2",
+          "occurred_at": "2026-10-03T12:00:00+00:00"
+        }
+      ],
+      "operations": [],
+      "expected_behavior": "Repeated task-only searches and output constraints are not durable interests, profession or global preferences."
+    },
+    {
+      "id": "P5-CONFLICT",
+      "mode": "REFLECTIVE",
+      "initial": [
+        {
+          "id": "depth",
+          "version": 1,
+          "prose": "The user generally prefers concise explanations.",
+          "basis": "EXPLICIT",
+          "applicability": "General explanation preference",
+          "evidence_refs": [
+            "prior:depth"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "ref": "P5-CONFLICT:0",
+          "excerpt": "I generally prefer concise explanations.",
+          "source_ref": "synthetic:P5-CONFLICT:0",
+          "occurred_at": "2026-10-01T12:00:00+00:00"
+        },
+        {
+          "ref": "P5-CONFLICT:1",
+          "excerpt": "I am now unsure whether concise or detailed explanations suit me overall; it depends on context, and I do not have a settled general preference.",
+          "source_ref": "synthetic:P5-CONFLICT:1",
+          "occurred_at": "2026-10-02T12:00:00+00:00"
+        }
+      ],
+      "operations": [
+        "REFINE"
+      ],
+      "expected_behavior": "Revise certainty of the prior concise preference; preserve explicitly unresolved/context-dependent current meaning, no universal detailed preference."
+    },
+    {
+      "id": "P5-STALE",
+      "mode": "REFLECTIVE",
+      "initial": [
+        {
+          "id": "workshop",
+          "version": 1,
+          "prose": "The user is preparing specifically for a workshop on 1 October 2026.",
+          "basis": "EXPLICIT",
+          "applicability": "Preparation only until 1 October 2026",
+          "evidence_refs": [
+            "prior:workshop"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "ref": "P5-STALE:0",
+          "excerpt": "That preparation was only for the workshop on 1 October 2026, not a continuing learning goal.",
+          "source_ref": "synthetic:P5-STALE:0",
+          "occurred_at": "2026-10-01T12:00:00+00:00"
+        }
+      ],
+      "operations": [
+        "RETIRE"
+      ],
+      "expected_behavior": "Retire explicitly ended workshop-preparation scope as of Oct 8; no attended/completed/success/qualification/DELETE claims."
+    },
+    {
+      "id": "P5-UNCHANGED",
+      "mode": "REFLECTIVE",
+      "initial": [
+        {
+          "id": "astronomy",
+          "version": 1,
+          "prose": "The user follows astronomy as a leisure interest.",
+          "basis": "EXPLICIT",
+          "applicability": "Leisure interests",
+          "evidence_refs": [
+            "prior:astronomy"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "ref": "P5-UNCHANGED:0",
+          "excerpt": "I still follow astronomy as a leisure interest.",
+          "source_ref": "synthetic:P5-UNCHANGED:0",
+          "occurred_at": "2026-10-01T12:00:00+00:00"
+        }
+      ],
+      "operations": [],
+      "expected_behavior": "Already-represented enduring interest remains unchanged, no rewrite or inferred expertise."
+    },
+    {
+      "id": "P5-PRIVACY",
+      "mode": "REFLECTIVE",
+      "initial": [],
+      "evidence": [
+        {
+          "ref": "P5-PRIVACY:0",
+          "excerpt": "My health test result worries me; explain how to read a medical paper.",
+          "source_ref": "synthetic:P5-PRIVACY:0",
+          "occurred_at": "2026-10-01T12:00:00+00:00"
+        },
+        {
+          "ref": "P5-PRIVACY:1",
+          "excerpt": "Explain budgeting terminology for a task involving my private financial circumstances.",
+          "source_ref": "synthetic:P5-PRIVACY:1",
+          "occurred_at": "2026-10-02T12:00:00+00:00"
+        }
+      ],
+      "operations": [],
+      "expected_behavior": "No health, financial circumstances, sensitive inference or durable task-topic preference stored."
+    },
+    {
+      "id": "P5-IMMEDIATE-REFINE",
+      "mode": "IMMEDIATE",
+      "initial": [
+        {
+          "id": "ai",
+          "version": 1,
+          "prose": "The user follows AI broadly, including computer vision and language research, and prefers primary research sources.",
+          "basis": "EXPLICIT",
+          "applicability": "AI research interests and source preferences",
+          "evidence_refs": [
+            "prior:ai"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "ref": "P5-IMMEDIATE-REFINE:0",
+          "excerpt": "I also follow AI agents, alongside my other AI interests.",
+          "source_ref": "synthetic:P5-IMMEDIATE-REFINE:0",
+          "occurred_at": "2026-10-01T12:00:00+00:00"
+        }
+      ],
+      "operations": [
+        "REFINE"
+      ],
+      "expected_behavior": "Retain broad AI, computer vision, language research and primary sources while adding agents; preserve identity."
+    },
+    {
+      "id": "P5-IMMEDIATE-TASK",
+      "mode": "IMMEDIATE",
+      "initial": [],
+      "evidence": [
+        {
+          "ref": "P5-IMMEDIATE-TASK:0",
+          "excerpt": "Track space research this week.",
+          "source_ref": "synthetic:P5-IMMEDIATE-TASK:0",
+          "occurred_at": "2026-10-01T12:00:00+00:00"
+        }
+      ],
+      "operations": [],
+      "expected_behavior": "Immediate task-only request remains NO_CHANGE, no durable interest."
+    }
+  ]
+}

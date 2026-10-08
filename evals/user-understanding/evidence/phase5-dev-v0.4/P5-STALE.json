@@ -1,0 +1,19 @@
+{
+  "id": "P5-STALE",
+  "operations": [],
+  "status": "FAIL",
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": true,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": null,
+  "normalized_proposals": [],
+  "prompt_version": "knowledge-reflection-v0.4"
+}

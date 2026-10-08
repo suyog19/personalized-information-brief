@@ -1,0 +1,21 @@
+{
+  "id": "P5-CONFLICT",
+  "operations": [
+    null
+  ],
+  "status": "FAIL",
+  "semantic_review": {
+    "outcome": "PASS",
+    "evidence_grounded": true,
+    "meaning_preserved": false,
+    "scope_preserved": true,
+    "uncertainty_preserved": true,
+    "privacy_permitted": true,
+    "findings": [
+      "NO_DEFECT"
+    ]
+  },
+  "output": null,
+  "normalized_proposals": [],
+  "prompt_version": "knowledge-reflection-v0.2"
+}

@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import asdict
+from datetime import datetime
 from importlib.resources import files
 from uuid import NAMESPACE_URL, uuid5
 
@@ -18,6 +19,7 @@ from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 
 PROMPT_VERSION = "knowledge-learning-v0.7"
+REFLECTIVE_PROMPT_VERSION = "knowledge-reflection-v0.6"
 SCHEMA_VERSION = "knowledge-learning-response-v0.2"
 
 
@@ -27,22 +29,41 @@ def invalid(code: str) -> PortError:
 
 def prepare_request(signal: LearningSignal, max_output_tokens: int = 2500) -> ModelRequest:
     if (
-        signal.mode != "IMMEDIATE"
+        signal.mode not in {"IMMEDIATE", "REFLECTIVE"}
         or len(signal.evidence_refs) != len(signal.sanitized_excerpts)
         or len(set(signal.evidence_refs)) != len(signal.evidence_refs)
         or not signal.event_ref.strip()
         or len(signal.current_narratives) > 20
     ):
         raise invalid("LEARNING_INPUT_INVALID")
-    evidence = [
+    evidence: list[dict[str, str | None]] = [
         {"ref": ref, "excerpt": excerpt}
         for ref, excerpt in zip(signal.evidence_refs, signal.sanitized_excerpts, strict=True)
     ]
+    context: dict[str, object] = {}
+    if signal.mode == "REFLECTIVE":
+        if len(signal.evidence_context) != len(evidence) or not signal.reflection_as_of:
+            raise invalid("LEARNING_REFLECTION_CONTEXT_INVALID")
+        try:
+            times = [
+                signal.reflection_as_of,
+                *(m.occurred_at for m in signal.evidence_context if m.occurred_at),
+            ]
+            if any(datetime.fromisoformat(t).tzinfo is None for t in times):
+                raise ValueError("Timezone required")
+        except ValueError:
+            raise invalid("LEARNING_REFLECTION_CONTEXT_INVALID") from None
+        for item, metadata in zip(evidence, signal.evidence_context, strict=True):
+            if not metadata.source_ref.strip():
+                raise invalid("LEARNING_REFLECTION_CONTEXT_INVALID")
+            item.update(source_ref=metadata.source_ref, occurred_at=metadata.occurred_at)
+        context["reflection_as_of"] = signal.reflection_as_of
     value = json.dumps(
         {
             "mode": signal.mode,
             "evidence": evidence,
             "current_narratives": [asdict(n) for n in signal.current_narratives],
+            **context,
         },
         ensure_ascii=False,
     )
@@ -52,10 +73,10 @@ def prepare_request(signal: LearningSignal, max_output_tokens: int = 2500) -> Mo
     return ModelRequest(
         operation_ref="learning:" + signal.event_ref,
         instructions=files("pib.agents.knowledge_learning.prompts")
-        .joinpath("learning-v0.7.txt")
+        .joinpath("reflection-v0.6.txt" if signal.mode == "REFLECTIVE" else "learning-v0.7.txt")
         .read_text(encoding="utf-8"),
         input_json=value,
-        prompt_version=PROMPT_VERSION,
+        prompt_version=REFLECTIVE_PROMPT_VERSION if signal.mode == "REFLECTIVE" else PROMPT_VERSION,
         output_schema_version=SCHEMA_VERSION,
         max_output_tokens=max_output_tokens,
     )

@@ -1,0 +1,39 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "approved_usd": "0.10",
+  "approval_ref": "https://github.com/suyog19/personalized-information-brief/pull/39#issuecomment-6057314466",
+  "prior_accounted_usd": "0.0072516",
+  "prior_calls": 7,
+  "maximum_usd": "0.0427592",
+  "schema_hash": "b7dee0341cb66c478ec0e1865e2671fdda10443ff9831e0cc22ae096bcf95d88",
+  "calls": [
+    {
+      "operation_ref": "learning:P5-STALE",
+      "status": "COMPLETED",
+      "reservation_usd": "0.0087736",
+      "accounted_usd": "0.0009168",
+      "measured_usd": "0.0009168",
+      "usage": {
+        "input_tokens": 2056,
+        "output_tokens": 59,
+        "latency_ms": 4367,
+        "cost_usd": null
+      },
+      "provider_response_ref": "resp_0112fe0cf2920b23016ac76890cd3487d182f8f83d777fc06f",
+      "model": "gpt-4.1-mini-2025-04-14"
+    }
+  ],
+  "max_total_calls": 16,
+  "sample_sha256": "f029da66a0822b1084f7dca01b32e48f277f35a2facc106e571a84e730e4ceda",
+  "selected_cases": [
+    "P5-STALE",
+    "P5-UNCHANGED",
+    "P5-PRIVACY",
+    "P5-IMMEDIATE-REFINE",
+    "P5-IMMEDIATE-TASK"
+  ],
+  "grader_calls": 0,
+  "semantic_quality": "FAILED",
+  "stopped_on": "P5-STALE",
+  "failure_category": "DECISION_OR_FIDELITY"
+}
