@@ -26,3 +26,22 @@ Build the PostgreSQL transactional adapter with atomic compare-and-swap, replay 
 ## Subsequent correctness refinement
 
 Deleted narratives now invalidate process-local replay receipts, and learning consent is checked before replay. A matching PostgreSQL transactional repository has been added, using the existing Database transaction abstraction and owner-scope fingerprint. These are implementation changes awaiting verification, not proof of production-ready privacy enforcement.
+
+## Additional Phase 3 slices in this PR
+
+- **3A:** PostgreSQL transaction adapter, process-local in-memory test adapter, consent/version/generation fencing, operation fingerprints and no-content receipts; service wiring for production still pending.
+- **3B (partial):** Technical privacy guard for recognizable payment-card/credential patterns; UserUnderstandingService requires an injected semantic privacy reviewer and fails closed if unavailable. Does **not** claim comprehensive detection or operational retention deletion compliance.
+- **3C (mocked seam):** LearningCoordinator consumes evidence references and an injected SemanticLearningPort, performs one semantic evaluation invocation, rejects unreviewed proposals and refuses partial multi-item writes pending atomic batch semantics. No provider calls or scheduled worker deployment.
+- **3D (service seam):** Context retrieval returns bounded original narratives; disabled/empty/unavailable states and generation revalidation prevent accepted stale snapshots. No context adapter yet wired into Agent #1.
+
+### Remaining blockers before Phase 3 completion
+
+1. Verify CI, run PostgreSQL integration tests and confirm migration 0007 works with installed migration tooling.
+2. Decide/implement transactional **multi-narrative** updates for MERGE/SPLIT; current learning seam safely returns DEFERRED_BATCH_COMMIT instead of partial publication.
+3. Wire consent and privacy-review capabilities to authenticated service endpoints and real Runtime workflow; never expose raw repository write methods.
+4. Reconcile immutable legacy conversation evidence with 30-day approved pilot retention; cannot promise global deletion/retention without resolving the old trigger, backups and provider configuration.
+5. Implement evidence eligibility and bounded retention housekeeping, deletion propagation across all relevant stores, and inspect all trace/checkpoint persistence.
+6. Add integration/negative tests of user isolation, privacy, crash/replay, and context invalidation under database transactions.
+7. Integrate a context adapter with #1, without granting inherited user knowledge authority over current user intent.
+
+No known paid model API calls were made by these repository changes.
