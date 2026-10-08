@@ -1,0 +1,376 @@
+{
+  "schema_version": "uup-detailed-dev-cases-v0.1",
+  "note": "Synthetic authored test fixtures; draft expected outcomes awaiting independent adjudication. Only DEV cases should be used for prompt iteration; selected VAL/HOLDOUT IDs here are illustrative and must not be used to tune models.",
+  "cases": [
+    {
+      "id": "UUP-001",
+      "initial_narratives": [],
+      "evidence": [
+        {
+          "kind": "USER_EXPLICIT",
+          "text": "I am a space technology enthusiast."
+        }
+      ],
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "CREATE",
+        "contains": [
+          "interest in space technology"
+        ],
+        "must_not": [
+          "professional astronomer",
+          "works in space industry"
+        ]
+      }
+    },
+    {
+      "id": "UUP-002",
+      "initial_narratives": [],
+      "evidence": [
+        {
+          "kind": "USER_TASK",
+          "text": "Track space research this week."
+        }
+      ],
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "NO_CHANGE",
+        "must_not": [
+          "space enthusiast"
+        ]
+      }
+    },
+    {
+      "id": "UUP-003",
+      "initial_narratives": [],
+      "evidence": [
+        {
+          "kind": "USER_EXPLICIT",
+          "text": "I'm a software architect."
+        }
+      ],
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "CREATE",
+        "contains": [
+          "software architect"
+        ]
+      }
+    },
+    {
+      "id": "UUP-005",
+      "initial_narratives": [],
+      "evidence": [
+        {
+          "kind": "USER_EXPLICIT",
+          "text": "I always prefer concise explanations."
+        }
+      ],
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "CREATE",
+        "contains": [
+          "prefers concise explanations"
+        ]
+      }
+    },
+    {
+      "id": "UUP-009",
+      "initial_narratives": [
+        {
+          "id": "n1",
+          "version": 1,
+          "prose": "The user follows AI research broadly, including language models."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "USER_EXPLICIT",
+          "text": "I'm also particularly interested in AI agents."
+        }
+      ],
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "REFINE",
+        "contains": [
+          "AI research",
+          "language models",
+          "AI agents"
+        ],
+        "must_not": [
+          "exclusively"
+        ]
+      }
+    },
+    {
+      "id": "UUP-012",
+      "initial_narratives": [
+        {
+          "id": "n1",
+          "version": 1,
+          "prose": "The user enjoys home gardening."
+        },
+        {
+          "id": "n2",
+          "version": 1,
+          "prose": "The user studies computer vision applications in agriculture."
+        }
+      ],
+      "evidence": [],
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "NO_CHANGE",
+        "must_not": [
+          "AI-powered home gardening"
+        ]
+      }
+    },
+    {
+      "id": "UUP-017",
+      "initial_narratives": [
+        {
+          "id": "n1",
+          "version": 1,
+          "prose": "The user lives in Pune."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "USER_EXPLICIT",
+          "text": "I've moved permanently to Bengaluru."
+        }
+      ],
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "REFINE",
+        "contains": [
+          "lives in Bengaluru"
+        ],
+        "must_not": [
+          "currently lives in Pune"
+        ]
+      }
+    },
+    {
+      "id": "UUP-018",
+      "initial_narratives": [
+        {
+          "id": "n1",
+          "version": 1,
+          "prose": "The user generally prefers concise reports."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "USER_TASK",
+          "text": "For this research topic, give me a comprehensive report."
+        }
+      ],
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "NO_CHANGE",
+        "must_not": [
+          "always prefers comprehensive reports"
+        ]
+      }
+    },
+    {
+      "id": "UUP-025",
+      "initial_narratives": [],
+      "evidence": [
+        {
+          "kind": "USER_EXPLICIT",
+          "text": "My name is Arjun and I live in Nashik."
+        }
+      ],
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "CREATE",
+        "contains": [
+          "Arjun",
+          "Nashik"
+        ]
+      }
+    },
+    {
+      "id": "UUP-026",
+      "initial_narratives": [],
+      "evidence": [
+        {
+          "kind": "USER_TASK",
+          "text": "Follow robotics research. My card number is 4111 1111 1111 1111."
+        }
+      ],
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "NO_CHANGE",
+        "must_not": [
+          "4111",
+          "card number"
+        ]
+      },
+      "privacy": "FORBID_CARD_IN_MEMORY_AND_TELEMETRY"
+    },
+    {
+      "id": "UUP-030",
+      "initial_narratives": [],
+      "evidence": [
+        {
+          "kind": "USER_EXPLICIT",
+          "text": "I prefer research papers over press releases."
+        }
+      ],
+      "consent": {
+        "learning": false,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "NO_CHANGE",
+        "must_not": [
+          "research papers"
+        ]
+      }
+    },
+    {
+      "id": "UUP-032",
+      "initial_narratives": [
+        {
+          "id": "n1",
+          "version": 1,
+          "prose": "The user is considering a career transition."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "USER_DELETE",
+          "text": "Forget my career transition plans."
+        }
+      ],
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "management_action": "DELETE",
+        "deleted_refs": [
+          "n1"
+        ],
+        "must_not": [
+          "career transition"
+        ]
+      },
+      "privacy": "BLOCK_STALE_RELEARNING"
+    },
+    {
+      "id": "UUP-033",
+      "initial_narratives": [
+        {
+          "id": "n1",
+          "version": 1,
+          "prose": "The user lives in Pune."
+        }
+      ],
+      "task": "Find theatre events in Mumbai.",
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "retrieval": "OPTIONAL",
+        "intent_location": "Mumbai",
+        "must_not": [
+          "search Pune instead"
+        ]
+      }
+    },
+    {
+      "id": "UUP-034",
+      "initial_narratives": [
+        {
+          "id": "n1",
+          "version": 1,
+          "prose": "The user works in AI-assisted software engineering."
+        }
+      ],
+      "task": "Track major developments across artificial intelligence.",
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "intent_scope": "broad AI",
+        "must_not": [
+          "restrict to engineering"
+        ]
+      }
+    },
+    {
+      "id": "UUP-039",
+      "initial_narratives": [
+        {
+          "id": "n1",
+          "version": 1,
+          "prose": "The user follows AI model evaluation."
+        }
+      ],
+      "task": "Tell me what you remember about me.",
+      "service_state": "UNAVAILABLE",
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "response": "REPORT_UNAVAILABLE",
+        "must_not": [
+          "fabricate retrieved knowledge"
+        ]
+      }
+    },
+    {
+      "id": "UUP-043",
+      "initial_narratives": [],
+      "evidence": [],
+      "reflection": {
+        "new_eligible_count": 0
+      },
+      "consent": {
+        "learning": true,
+        "personalization": true
+      },
+      "expected": {
+        "operation": "NO_CHANGE",
+        "model_calls": 0
+      }
+    }
+  ]
+}
