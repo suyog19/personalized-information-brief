@@ -8,6 +8,7 @@ from uuid import uuid4
 import httpx
 import pytest
 
+from pib.adapters.dapr.runtime import DaprAgentRuntimeAdapter
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.telemetry import PostgresTelemetry
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
@@ -18,6 +19,17 @@ from tests.phase7_support import Fence, Learner, complete, pilot
 
 DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
 pytestmark = pytest.mark.skipif(not DSN, reason="PIB_TEST_POSTGRES_DSN required")
+
+
+@pytest.fixture(autouse=True)
+def direct_runtime_delivery(monkeypatch):
+    # These PostgreSQL/API tests advance Runtime explicitly. Dispatching to a
+    # live sidecar without a worker can wait for actor activation indefinitely.
+    # Real delivery and recovery are covered by test_product_knowledge_workflow.
+    async def defer_delivery(self):
+        return None
+
+    monkeypatch.setattr(DaprAgentRuntimeAdapter, "_try_reconcile", defer_delivery)
 
 
 def run(coroutine):

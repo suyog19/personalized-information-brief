@@ -148,6 +148,13 @@ conversation learning and explicit correction: the shared worker routes both
 agents, restarts after semantic success, and commits without a second model call.
 Existing PostgreSQL/Dapr conformance and full CI results are linked in PR #41.
 
+The first full CI attempt exposed a test-harness stall: the PostgreSQL/API
+journey advanced Runtime directly but also attempted workflow dispatch to a
+live Dapr sidecar before a worker started. Its fixture now defers that dispatch;
+the separate real Dapr worker tests retain actual workflow delivery and recovery.
+The seven journey/race cases pass with the sidecar present. This changes test
+execution only; the evaluated production semantics and paid evidence are unchanged.
+
 Phase 8 still owns deployed knowledge IAM permissions, production privacy and
 sanitizer policy, externally managed restore epochs/reconciliation, physical
 application/Dapr/source/backup retention verification and broader semantic gates.
