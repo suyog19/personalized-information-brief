@@ -57,3 +57,17 @@ Safe architectural options to review:
 2. Confine UUP learning to independently sanitized, bounded-lifetime evidence only and defer old conversation evidence migration. Faster, but the product cannot advertise a uniform 30-day conversation retention guarantee until legacy is addressed.
 
 Do not silently disable immutable triggers or claim deletion completeness. Provider and backup retention also require real environment inspection. This issue is a consequential #1 security/architecture boundary, not ordinary implementation detail.
+
+## Approved evidence lifecycle direction — 8 October 2026
+
+**Decision:** Adopt Approach A. Existing Agent #1 conversation evidence will gain a narrowly authorized, auditable expiration/deletion lifecycle while remaining immutable for ordinary reads/writes and Agent operation. Do **not** disable immutable triggers indiscriminately or permit general evidence mutation.
+
+Implementation requirements:
+1. Inventory evidence consumers, CanonicalIntent provenance, active and paused workflows, checkpoints, and backup restore paths before changing the trigger/purge boundary.
+2. Distinguish raw conversation/evidence retention (approved 30-day pilot default) from long-lived CanonicalIntent/task-state retention, which must be explicitly governed by the task lifecycle. Do not assume 30-day expiry of active task artifacts.
+3. Define a privileged purge operation enforcing ownership/scope, expiration eligibility, idempotency, minimal non-content audit, and safeguards against restoring deleted data.
+4. Resolve live references before purging. Where replay genuinely requires expired raw evidence, use an explicitly approved bounded safe fallback, not indefinite silent retention.
+5. Validate in PostgreSQL with synthetic active/completed/waiting/resumed scenarios, concurrent deletion, retries, old-version references and backup restoration.
+6. No extra model calls. Treat evidence expiry and privacy as application/persistence responsibilities, not Learning Agent semantic judgment.
+
+**Approval is architectural, not proof that the retention mechanism currently exists.** Phase 3 completion depends on verified enforcement across applicable storage surfaces.
