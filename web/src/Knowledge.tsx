@@ -26,6 +26,7 @@ export function Knowledge({ token, onExpired, onControlsChanged, controlsRevisio
   }
   useEffect(() => {
     const controller = new AbortController()
+    setView(null); setError('')
     void request<KnowledgeView>('/api/v1/knowledge', token, undefined, controller.signal)
       .then(value => { if (!controller.signal.aborted) setView(value) })
       .catch(cause => { if (!controller.signal.aborted) failed(cause) })

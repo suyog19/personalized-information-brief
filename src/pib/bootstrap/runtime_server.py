@@ -33,6 +33,7 @@ from pib.bootstrap.durable_runtime import DurableApplication, production_applica
 from pib.bootstrap.retention import RetentionHousekeeper
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import Principal
+from pib.model.ports import ModelPort
 from pib.observability.models import TelemetryEvent
 from pib.runtime.models import (
     CancelRequest,
@@ -326,24 +327,20 @@ def main() -> None:
             runner.run(database.migrate_all(args.migrations))
         return
     authentication = PlatformIAM(base_url, region)
-    provider = ScopedOpenAIModel(api_key=os.environ["OPENAI_API_KEY"], model=model)
+    provider: ModelPort = ScopedOpenAIModel(api_key=os.environ["OPENAI_API_KEY"], model=model)
     input_price = float(os.environ["PIB_INPUT_TOKEN_PRICE_USD"])
     output_price = float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"])
     if args.local:
-        from importlib import import_module
-
-        from pib.adapters.postgres.restore_fence import PostgresRestoreFence
+        from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+        from pib.bootstrap.local_knowledge_configuration import load_local_knowledge_configuration
         from pib.bootstrap.local_runtime import compose_local_runtime
 
         # Trusted deployment policy module: exports privacy and sanitizer objects.
         # No default raw-chat sanitizer and no auto-installation of a restore gate.
-        policy_name = os.environ.get("PIB_LOCAL_KNOWLEDGE_POLICY_MODULE")
-        try:
-            policy = import_module(policy_name) if policy_name else None
-        except ImportError:
-            # An absent deployment policy disables knowledge, not primary tasks.
-            policy = None
-        epoch = os.environ.get("PIB_KNOWLEDGE_RESTORE_EPOCH")
+        budget_path = os.environ.get("PIB_LOCAL_ACCEPTANCE_LEDGER")
+        if budget_path:
+            provider = LocalAcceptanceBudget(provider, Path(budget_path), input_price, output_price)
+        knowledge_configuration = load_local_knowledge_configuration(database, provider)
         api = compose_local_runtime(
             database=database,
             model=provider,
@@ -354,9 +351,9 @@ def main() -> None:
             model_name=model,
             input_token_price_usd=input_price,
             output_token_price_usd=output_price,
-            privacy=getattr(policy, "privacy", None),
-            sanitizer=getattr(policy, "sanitizer", None),
-            restore_fence=PostgresRestoreFence(database, epoch) if epoch else None,
+            privacy=knowledge_configuration.privacy,
+            sanitizer=knowledge_configuration.sanitizer,
+            restore_fence=knowledge_configuration.restore_fence,
             dapr_host=os.environ.get("PIB_DAPR_HOST", "127.0.0.1"),
             dapr_port=os.environ.get("PIB_DAPR_PORT", "50001"),
         )

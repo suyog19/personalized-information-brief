@@ -9,6 +9,49 @@ const initial: KnowledgeView = { status: 'EMPTY', generation: 0, controls: {
   learning_enabled: false, personalization_enabled: false, revision: 0,
 }, narratives: [] }
 
+test('shows loading while the knowledge request is pending without actionable consent', () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise(() => {}))
+  render(<Consent token="owner" reload={0} onExpired={vi.fn()} />)
+  expect(screen.getByRole('status')).toHaveTextContent('Checking personalization availability')
+  expect(screen.queryByRole('button', { name: 'Enable personalization' })).toBeNull()
+})
+
+for (const failure of ['http', 'network', 'unavailable', 'incomplete']) {
+  test(`surfaces ${failure} readiness failure and retry re-fetches before offering choices`, async () => {
+    const fetcher = vi.spyOn(globalThis, 'fetch')
+    if (failure === 'network') fetcher.mockRejectedValueOnce(new Error('offline'))
+    else fetcher.mockResolvedValueOnce(new Response(JSON.stringify(
+      failure === 'unavailable' ? { status: 'UNAVAILABLE' } : {}
+    ), { status: failure === 'http' ? 503 : 200 }))
+    fetcher.mockImplementation(async () => new Response(JSON.stringify(initial)))
+    render(<Consent token="owner" reload={0} onExpired={vi.fn()} />)
+    expect(await screen.findByRole('heading', { name: 'Personalization unavailable' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Enable personalization' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Retry personalization' }))
+    expect(await screen.findByRole('button', { name: 'Enable personalization' })).toBeVisible()
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+}
+
+test('an expired session is handed back to authentication without offering consent', async () => {
+  const expired = vi.fn()
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 401 }))
+  render(<Consent token="owner" reload={0} onExpired={expired} />)
+  await waitFor(() => expect(expired).toHaveBeenCalledOnce())
+  expect(screen.queryByRole('button', { name: 'Enable personalization' })).toBeNull()
+})
+
+test('a failed refresh clears old consent authority', async () => {
+  vi.spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(new Response(JSON.stringify(initial)))
+    .mockResolvedValueOnce(new Response('{}', { status: 503 }))
+  const app = render(<Consent token="owner" reload={0} onExpired={vi.fn()} />)
+  await screen.findByRole('button', { name: 'Enable personalization' })
+  app.rerender(<Consent token="owner" reload={1} onExpired={vi.fn()} />)
+  await screen.findByRole('heading', { name: 'Personalization unavailable' })
+  expect(screen.queryByRole('button', { name: 'Enable personalization' })).toBeNull()
+})
+
 for (const enabled of [true, false]) {
   test(`persists onboarding ${enabled ? 'acceptance' : 'decline'} across refresh and login`, async () => {
     let view = structuredClone(initial)

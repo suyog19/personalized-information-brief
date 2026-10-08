@@ -1,6 +1,6 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('up', 'build', 'status', 'logs', 'restart-app', 'down', 'reset', 'readiness', 'config')]
+    [ValidateSet('up', 'build', 'status', 'logs', 'restart-app', 'down', 'reset', 'readiness', 'knowledge-preflight', 'initialize-knowledge', 'invalidate-knowledge', 'config')]
     [string]$Command = 'status',
     [string]$Service = '',
     [Security.SecureString]$BearerSession
@@ -48,6 +48,12 @@ try {
         }
     }
     Set-ProcessValue 'PIB_LOCAL_POSTGRES_PASSWORD' (Get-LocalDatabasePassword)
+    New-Item -ItemType Directory -Force -Path (Join-Path $repositoryRoot 'local-dev-private/knowledge-authority') | Out-Null
+    New-Item -ItemType Directory -Force -Path (Join-Path $repositoryRoot 'local-dev-private/acceptance') | Out-Null
+    if (-not $env:PIB_LOCAL_ACCEPTANCE_LEDGER -and
+        (Test-Path -LiteralPath (Join-Path $repositoryRoot 'local-dev-private/acceptance/active-budget.json'))) {
+        Set-ProcessValue 'PIB_LOCAL_ACCEPTANCE_LEDGER' '/acceptance/active-budget.json'
+    }
     if ($Command -in @('up', 'restart-app')) {
         if (-not $env:OPENAI_API_KEY) { throw 'OPENAI_API_KEY must be present in the host process environment.' }
         $identity = (& aws sts get-caller-identity --profile pii-dev-workload --output json | ConvertFrom-Json)
@@ -69,7 +75,12 @@ try {
     }
     switch ($Command) {
         'build' { Invoke-Compose -Arguments @('build', '--pull') }
-        'up' { Invoke-Compose -Arguments @('up', '--build', '--detach', '--wait', '--wait-timeout', '180') }
+        'up' {
+            # Resolve shared runtime image only after building it. Combined up
+            # --build can retain a prior app image while recreating the migrator.
+            Invoke-Compose -Arguments @('build')
+            Invoke-Compose -Arguments @('up', '--detach', '--wait', '--wait-timeout', '180')
+        }
         'restart-app' {
             Invoke-Compose -Arguments @('up', '--detach', '--no-deps', '--force-recreate', '--wait', '--wait-timeout', '120', 'pii-runtime')
         }
@@ -92,6 +103,15 @@ try {
             # Never render interpolated secrets. Validate and print service names only.
             Invoke-Compose -Arguments @('config', '--quiet', '--no-env-resolution')
             Invoke-Compose -Arguments @('config', '--services', '--no-env-resolution')
+        }
+        'knowledge-preflight' {
+            Invoke-Compose -Arguments @('exec', '-T', 'pii-runtime', 'python', '-m', 'pib.bootstrap.local_dev', 'knowledge-preflight')
+        }
+        'initialize-knowledge' {
+            Invoke-Compose -Arguments @('run', '--rm', '--no-deps', '-T', 'knowledge-setup', 'initialize')
+        }
+        'invalidate-knowledge' {
+            Invoke-Compose -Arguments @('run', '--rm', '--no-deps', '-T', 'knowledge-setup', 'invalidate')
         }
         'readiness' {
             Invoke-Compose -Arguments @('ps', '--all')

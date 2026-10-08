@@ -122,13 +122,13 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Prepare unpaid normal-local browser boundary
+      - name: Prepare unpaid synthetic browser boundary
         working-directory: web
         run: |
           npm ci
           npm run build
           npx playwright install --with-deps chromium
-      - name: Real HTTP UI consent on normal local PostgreSQL and Dapr composition
+      - name: Synthetic owner HTTP consent with local composition and injected test policies
         env:
           PIB_CONSENT_TEST_ID: ci-${{ github.run_id }}-${{ matrix.python-version }}
           PIB_CONSENT_LOCAL_URL: http://127.0.0.1:18145
