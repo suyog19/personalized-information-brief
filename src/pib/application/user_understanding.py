@@ -77,13 +77,14 @@ class UserUnderstandingService:
         controls = await self.repository.controls(principal)
         if not controls.personalization_enabled:
             return ContextResult("DISABLED", (), None)
+        before = await self.repository.generation(principal)
         narratives = await self.repository.list_active(principal, for_personalization=True)
         if len(narratives) > max_items:
             return ContextResult("UNAVAILABLE", (), None)
         generation = await self.repository.generation(principal)
         # Revalidate after read; concurrent correction/deletion must not
         # publish a stale snapshot as a valid reusable context.
-        if generation != await self.repository.generation(principal):
+        if before != generation or not (await self.repository.controls(principal)).personalization_enabled:
             return ContextResult("UNAVAILABLE", (), None)
         return ContextResult("AVAILABLE" if narratives else "EMPTY", narratives, generation)
 
