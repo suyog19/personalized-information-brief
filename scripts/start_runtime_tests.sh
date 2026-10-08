@@ -3,11 +3,40 @@ set -euo pipefail
 # Disposable database only. No production defaults and no paid model calls.
 docker run -d --name pib-runtime-postgres -e POSTGRES_PASSWORD=pib-local \
   -e POSTGRES_DB=pib -p 55432:5432 postgres:17
+# pg_isready can briefly succeed while the initial PostgreSQL cluster is
+# still restarting. Check the actual SQL connection and retry createdb.
+ready=0
 for attempt in $(seq 1 60); do
-  if docker exec pib-runtime-postgres pg_isready -U postgres; then break; fi
+  if docker exec pib-runtime-postgres psql -U postgres -d pib -Atqc 'SELECT 1' \
+    2>/dev/null | grep -qx 1; then
+    ready=1
+    break
+  fi
   sleep 1
 done
-docker exec pib-runtime-postgres createdb -U postgres pib_runtime_tests
+if [ "$ready" != 1 ]; then
+  echo "PostgreSQL did not accept SQL within 60 attempts" >&2
+  exit 1
+fi
+created=0
+for attempt in $(seq 1 15); do
+  if docker exec pib-runtime-postgres createdb -U postgres pib_runtime_tests; then
+    created=1
+    break
+  fi
+  # A lost acknowledgement may mean the database was actually created.
+  if docker exec pib-runtime-postgres psql -U postgres -d pib -Atqc \
+    "SELECT 1 FROM pg_database WHERE datname='pib_runtime_tests'" \
+    2>/dev/null | grep -qx 1; then
+    created=1
+    break
+  fi
+  sleep 1
+done
+if [ "$created" != 1 ]; then
+  echo "PostgreSQL test database setup failed" >&2
+  exit 1
+fi
 mkdir -p /tmp/pib-dapr
 for binary in daprd placement scheduler; do
   archive="${binary}_linux_amd64.tar.gz"
