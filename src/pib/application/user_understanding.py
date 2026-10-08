@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from pib.identity.models import Principal
-from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied, Narrative
+from pib.memory.user_knowledge import KnowledgeDenied, Narrative
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 
 
@@ -19,10 +19,13 @@ class PrivacyReview(Protocol):
 class KnowledgeRepository(Protocol):
     async def controls(self, principal: Principal): ...
     async def generation(self, principal: Principal) -> int: ...
-    async def list_active(self, principal: Principal, *, for_personalization: bool = False) -> tuple[Narrative, ...]: ...
+    async def list_active(
+        self, principal: Principal, *, for_personalization: bool = False
+    ) -> tuple[Narrative, ...]: ...
     async def commit(self, principal: Principal, *, narrative_id: str, prose: str,
                      expected_version: int | None, idempotency_key: str,
-                     basis: str = "EXPLICIT", expected_generation: int | None = None) -> Narrative: ...
+                     basis: str = "EXPLICIT", expected_generation: int | None = None,
+    ) -> Narrative: ...
     async def delete(self, principal: Principal, narrative_id: str) -> bool: ...
     async def clear_all(self, principal: Principal) -> None: ...
 
@@ -39,7 +42,9 @@ class ContextResult:
 
 
 class UserUnderstandingService:
-    def __init__(self, repository: KnowledgeRepository, privacy_review: PrivacyReview | None = None):
+    def __init__(
+        self, repository: KnowledgeRepository, privacy_review: PrivacyReview | None = None
+    ) -> None:
         self.repository = repository
         self.privacy_review = privacy_review
 
@@ -87,13 +92,15 @@ class UserUnderstandingService:
         generation = await self.repository.generation(principal)
         # Revalidate after read; concurrent correction/deletion must not
         # publish a stale snapshot as a valid reusable context.
-        if before != generation or not (await self.repository.controls(principal)).personalization_enabled:
+        current_controls = await self.repository.controls(principal)
+        if before != generation or not current_controls.personalization_enabled:
             return ContextResult("UNAVAILABLE", (), None)
         return ContextResult("AVAILABLE" if narratives else "EMPTY", narratives, generation)
 
     async def context_still_current(self, principal: Principal, generation: int) -> bool:
         controls = await self.repository.controls(principal)
-        return controls.personalization_enabled and generation == await self.repository.generation(principal)
+        current = await self.repository.generation(principal)
+        return controls.personalization_enabled and generation == current
 
     async def delete(self, principal: Principal, narrative_id: str) -> bool:
         return await self.repository.delete(principal, narrative_id)
