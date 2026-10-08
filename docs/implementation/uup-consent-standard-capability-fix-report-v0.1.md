@@ -24,8 +24,8 @@ and assembles the capability in normal local execution with required privacy pol
 ## Local results
 
 - Ruff lint and format, mypy, Development corpus inspection (34 scenarios, no execution), package build and web build pass.
-- Python unit suite: 538 pass (including three normal-entrypoint tests).
-- Full local Python collection before adding the three CLI tests: 647 pass, 118 expected infrastructure skips. Infrastructure was exercised separately.
+- Python unit suite: 539 pass (including four normal-entrypoint tests).
+- Full local Python collection before adding the four CLI tests: 647 pass, 118 expected infrastructure skips. Infrastructure was exercised separately.
 - Real PostgreSQL/Dapr: 211 pass in the broad run, plus the remaining A12 database shutdown/atomicity test passes after fixing WSL Docker access. No infrastructure cases were skipped in that broad run.
 - Focused consent/product PostgreSQL run: 15 pass; the broad run additionally covers concurrent settings, rate limits/recovery and sanitizer-denial/re-enable cases.
 - Web unit suite: 32 pass. Standard browser suite: 10 pass; the separately configured actual HTTP consent journey: 1 pass.

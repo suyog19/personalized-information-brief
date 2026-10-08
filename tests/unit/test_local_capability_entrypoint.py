@@ -16,8 +16,10 @@ def test_container_runtime_selects_local_mode(monkeypatch):
     assert called == [["pib-runtime", "--local", "--host", "0.0.0.0", "--port", "8000"]]
 
 
-@pytest.mark.parametrize("local", [True, False])
-def test_cli_assembly_keeps_local_and_production_policy_boundaries(monkeypatch, local):
+@pytest.mark.parametrize("local,missing_module", [(True, False), (True, True), (False, False)])
+def test_cli_assembly_keeps_local_and_production_policy_boundaries(
+    monkeypatch, local, missing_module
+):
     import uvicorn
 
     for key, value in {
@@ -31,6 +33,8 @@ def test_cli_assembly_keeps_local_and_production_policy_boundaries(monkeypatch, 
     }.items():
         monkeypatch.setenv(key, value)
     monkeypatch.delenv("PIB_LOCAL_KNOWLEDGE_POLICY_MODULE", raising=False)
+    if missing_module:
+        monkeypatch.setenv("PIB_LOCAL_KNOWLEDGE_POLICY_MODULE", "missing_uup_deployment_policy")
     monkeypatch.delenv("PIB_KNOWLEDGE_RESTORE_EPOCH", raising=False)
     monkeypatch.setattr(sys, "argv", ["runtime", *(["--local"] if local else [])])
     monkeypatch.setattr(runtime_server, "ScopedOpenAIModel", lambda **kwargs: object())

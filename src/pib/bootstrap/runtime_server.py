@@ -338,7 +338,11 @@ def main() -> None:
         # Trusted deployment policy module: exports privacy and sanitizer objects.
         # No default raw-chat sanitizer and no auto-installation of a restore gate.
         policy_name = os.environ.get("PIB_LOCAL_KNOWLEDGE_POLICY_MODULE")
-        policy = import_module(policy_name) if policy_name else None
+        try:
+            policy = import_module(policy_name) if policy_name else None
+        except ImportError:
+            # An absent deployment policy disables knowledge, not primary tasks.
+            policy = None
         epoch = os.environ.get("PIB_KNOWLEDGE_RESTORE_EPOCH")
         api = compose_local_runtime(
             database=database,
