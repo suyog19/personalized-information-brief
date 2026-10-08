@@ -10,7 +10,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "fixtures-v0.1.json"
 VALID_SPLITS = {"DEV": 32, "VAL": 8, "HOLDOUT": 8}
-REQUIRED = {"id", "split", "area", "scenario", "expected_behavior", "initial_state", "status", "synthetic"}
+REQUIRED = {
+    "id",
+    "split",
+    "area",
+    "scenario",
+    "expected_behavior",
+    "initial_state",
+    "status",
+    "synthetic",
+}
 
 
 def validate() -> None:
