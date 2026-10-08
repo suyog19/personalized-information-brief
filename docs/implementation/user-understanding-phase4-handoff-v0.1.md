@@ -24,14 +24,15 @@ Implement the real **immediate** User Knowledge Learning Agent using the existin
 
 ## Cost-first implementation and verification
 
-**Zero paid API/model calls until a separate budget approval.** Phase 4 begins with:
+**Cost-minimal real-model development, not a mock-first mandate.** Phase 4 begins with the real ModelPort adapter and an early small, instrumented provider smoke after agreement on a strict spend ceiling. Unit mocks remain only for infrastructure behavior. First steps:
 - Definition of versioned Agent prompt, minimal structured output schema and typed mapping to `NarrativeProposal`.
+- Run an early 3–5-case *real-model* DEV smoke (CREATE, REFINE, NO_CHANGE, uncertainty) to expose actual provider/schema/semantic problems, without waiting for an elaborate mock harness.
 - Mocked deterministic schema/adapter tests, privacy-fail-closed tests, replay/concurrency tests.
 - Offline expansion/adjudication of a *small* representative DEV subset from `evals/user-understanding/`; no HOLDOUT tuning.
 - A bounded dry-run cost envelope estimator with explicit planned maximum provider calls, retries, prompt+output token assumptions and model pricing attribution. Do not invent price figures; source them from configured published prices when a real model is chosen.
 - No automatic broad DEV/VAL/HOLDOUT evaluations.
 
-Only after static/mocked tests pass, prepare a proposal for user approval of a **total USD/INR API spending ceiling** for 5–8 real-model DEV cases. Record baseline cost/latency/semantic defects and stop on critical privacy/fidelity error. There is **no** implied approval for additional critic calls or repeated runs.
+Before paid testing, agree a small **total USD/INR spending ceiling** and instrument the run to enforce it. Use only the calls needed to verify a meaningful semantic decision; broaden beyond the first 3–5 cases only if warranted. Record baseline cost/latency/semantic defects and stop on critical privacy/fidelity error. There is **no** implied approval for additional critic calls or repeated runs.
 
 ## Practical implementation checklist
 
@@ -41,7 +42,7 @@ Only after static/mocked tests pass, prepare a proposal for user approval of a *
 - Verify knowledge-changing outputs receive PASS from semantic fidelity, with REJECT/REVISE/NO_CHANGE meaningfully distinguished.
 - Strictly check grounding references and existing-version refs before allowing Phase 3 service commit.
 - Unit/integration tests for explicit fact, task-only, tentative goal, correction, scope, information loss over revisions, merge/split, prohibited sensitive inference and no-change.
-- Run Ruff, format, mypy, unit tests, PostgreSQL/Dapr mocks/integration, and CI without paid calls.
+- Run Ruff, format, mypy, unit tests, PostgreSQL/Dapr integration, and CI without *unnecessary* paid calls; semantic DEV smoke uses real calls within its ceiling.
 - Open PR for review; report actual test numbers, zero-spend confirmation, unresolved semantic quality and approval-required cost envelope.
 
 ## Acceptance
@@ -51,3 +52,7 @@ Phase 4 code readiness: real-model-capable adapter wired via `ModelPort`, schema
 Phase 4 semantic acceptance: separately approved small real-model evaluation demonstrates learning decision accuracy and fidelity on adjudicated DEV/VAL with no critical privacy breaches. **Mock passes do not satisfy this second gate.**
 
 Keep production enablement behind existing restore/privacy/consent deployment gates; production privacy verification remains an independent later milestone.
+
+## Cost philosophy correction — approved 8 October 2026
+
+The user clarified that **cost minimization, not zero LLM calls, is the requirement**. Real-provider calls should be introduced early and sparingly. Do not build additional mock interfaces, simulation pipelines, or elaborate scaffolding merely to avoid a few actual LLM calls. Reuse existing ModelPort, employ deterministic tests for infrastructure, and make a small real semantic sample the first proof of intelligence. Budget control, logging of measured usage, and avoidance of repeated full evaluations remain mandatory. This clarification supersedes contrary zero-spend language elsewhere in this handoff.
