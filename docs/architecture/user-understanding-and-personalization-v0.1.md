@@ -170,3 +170,66 @@ When useful, the product should be able to explain the broad basis for a persona
 ## 12. Out of scope for v0.1
 
 No database schema, embeddings/vector database selection, agent framework selection, provider-specific memory API choice, UI wireframes or implementation ticket decomposition. These follow architecture/privacy contract decisions and measured prototype evidence.
+
+
+---
+
+## 13. Phase 1 approved decisions — 8 October 2026
+
+**Status:** Phase 1 architecture decisions approved. Detailed contracts, evaluation thresholds and implementation remain Phase 2+ work. This section clarifies and supersedes earlier candidate language where it differs (especially the prohibition of *all* PII: limited personal context is permitted).
+
+### 13.1 Narrative representation and evolution (Phase 1A)
+
+- The unit of knowledge is a concise, self-contained natural-language narrative covering one coherent subject. No mandatory taxonomy, fixed narrative count, arbitrary paragraph length or knowledge graph.
+- The semantic learner owns **CREATE, REFINE, MERGE, SPLIT, RETIRE, NO CHANGE** decisions. Explicit **DELETE** and **CORRECT** are separate user-authorized lifecycle actions, not synonyms for RETIRE and REFINE.
+- Relationships between narratives are inferred semantically at use time, not automatically written as facts. Related subjects alone do not justify merging them.
+- For every knowledge-changing proposal, semantic fidelity review must consider **the complete affected narrative set** plus admissible evidence, checking retention of material meaning, grounding, uncertainty, scope, contradiction and privacy. Revision is bounded; failed review leaves knowledge unchanged. The implementation should test integrated self-review vs an independent review model call before adopting costly multiple-call pipelines.
+- Avoid brittle deterministic algorithms for semantic decisions; an Agent invocation may identify relevance, choose an operation, reconcile evidence and generate prose together.
+
+### 13.2 Privacy and user agency (Phase 1B)
+
+- **Permitted with purpose limitation:** useful general personal context such as name, city-level location, occupation, languages, general interests, preferences and goals. These are still personal data and require access controls.
+- **Excluded from learned User Knowledge by default:** high-risk/sensitive personal information (e.g. health details, intimate personal traits, private financial circumstances, government identifiers, precise residence), personal/payment credentials, card numbers/CVV, passwords, API secrets, tokens, and sensitive inferences.
+- Two separate protection boundaries: **conversational privacy** (ingress, raw messages, checkpoints, logs, evidence, backups, providers) and **knowledge privacy** (what becomes durable personalization knowledge). Temporary task processing is not license to create durable knowledge.
+- Privacy-aware ingress, semantic screening and technical safeguards are complementary. Explain when prohibited content will not become learned memory; do not falsely promise that a submitted message was never processed or retained elsewhere. Establish storage-specific minimization, access and retention controls.
+- **Correction**, **retirement**, **deletion** are distinct. Explicit user correction has higher authority than prior inference. Deleted knowledge must not be recreated by queued operations, reflection or surviving evidence. Deletion propagation includes eligible derived contexts, caches and retained evidence; handling of backups must have an explicit bounded policy.
+- Obtain clear onboarding consent for natural learning, and allow users to view, edit/correct, delete individually or all, pause learning and independently disable personalization. Optional direct profile input can include predefined attributes and free text. Knowledge UI should distinguish explicit statements from inferred understanding without requiring spurious confidence scores.
+- Bounded conversation history under user control is preferred; precise retention period and policy for sensitive processing remain Phase 2 decisions.
+
+### 13.3 Immediate and reflective learning (Phase 1C)
+
+- Every permissible interaction can contribute eligible evidence, but every interaction **must not** trigger an expensive model invocation.
+- Promptly assess explicit durable facts, preferences, corrections, tentative goals and forget requests; do not generalize one-off task instructions. Reuse existing semantic interpretation where possible. Ordinary learning is normally asynchronous and must not delay the main task. Explicit remember/correct/delete needs truthful confirmation of success/failure.
+- Periodic reflection examines new eligible observations, feedback and relevant narratives incrementally to identify patterns, evolving interests, conflicts and staleness. Use hybrid scheduling: a configurable daily opportunity as initial candidate plus evidence-triggered earlier execution; no new evidence means no model work. Maintain reflection checkpoints.
+- Contradictions require semantic reasoning over **scope, authority, recency, evidence quality and uncertainty**; newer is not always truer. Do not overwrite valid general preferences with narrow task instructions.
+- Reuse the shared runtime for bounded retries, recovery, cancellation, resource controls, idempotency and observability. Use optimistic version fencing and semantic reconsideration on conflicting concurrent updates. Queued jobs must not reintroduce deleted or corrected knowledge. A failed ordinary learning attempt does not invalidate its initiating task.
+- Prefer doing several related semantic judgments in one agent/model invocation rather than growing chains of deterministic classifiers and LLM calls. Measurements, not arbitrary guesses, should decide model budgets.
+
+### 13.4 Retrieval and application (Phase 1D)
+
+- Semantic relevance governs selection. For small eligible knowledge sets, pass bounded original narratives to the consuming agent; do not mandate vector search, graph storage, separate retrieval agent or independent selection model call.
+- Default task-specific context assembly returns relevant **original narratives** with their supported scope/uncertainty and minimal attribution; semantic synthesis is optional only when measured benefit justifies extra complexity/cost.
+- Authority order within user context: **explicit current user meaning > relevant established knowledge > tentative/inferred knowledge**. This does not override higher-priority security/privacy controls. Personalization may prioritize or present differently but must not silently narrow canonical intent, invent motivations, or suppress counterevidence.
+- Each agent receives only its authorized, task-relevant subset, optionally reused across a task with source versions. Invalidate on deletion, correction, permissions or other relevant changes; resumed workflows must revalidate stale context.
+- For ordinary tasks, personalization unavailability degrades gracefully to non-personalized behavior. Explicit memory-management tasks must report inability rather than invent success.
+- Evaluate relevance, safe omission, intent fidelity, measurable downstream benefit vs nonpersonalized baseline, latency and cost.
+
+### 13.5 Runtime, service and product integration (Phase 1E)
+
+- Reuse the existing **PIB Agent Runtime** and model infrastructure; do not introduce another agent framework or a fleet of microservices.
+- Introduce one logical **User Understanding Service** in the application layer exposing **Learn, Manage, Retrieve**. Service orchestrates; semantic learning agent reasons; protected storage boundary commits; other agents do not query tables directly.
+- Persistent user knowledge is independent from conversation history and its retention lifecycle.
+- Product offers **What PIB Knows About Me**, optional knowledge addition, narrative browsing/correction/deletion/clear-all and independent switches for learning and using knowledge. Conversational “remember,” “correct,” “forget,” and “what do you know” controls are equally important.
+- Three execution patterns: async event-driven ordinary learning, scheduled/evidence-triggered reflection, and synchronous authorized retrieval. Explicit correction/deletion is prioritized and result-confirmed.
+- Observe operation statuses, IDs/versions, latency, model calls/tokens/cost, fidelity and privacy outcome codes, and retrieval quality **without leaking narrative contents or secrets into telemetry**.
+- Protected storage enforces ownership, permitted accesses, privacy restrictions, atomic writes, concurrency fencing and deletion invariants; do not build handcrafted deterministic semantic decision engines.
+
+## 14. Phase 2 handoff and validation plan
+
+1. **Contracts:** Define minimal versioned interfaces for learning input/evidence, semantic change proposal and fidelity outcome, narrative records/revisions, owner-scoped Manage operations, retrieval request/context response, consent controls, deletion propagation and background-job checkpoints. Keep prose content open-ended and metadata lightweight.
+2. **Privacy policy:** Specify the actual permissible/prohibited data taxonomy, handling of name/city, treatment of incidental sensitive data across all storage surfaces, consent semantics, evidence retention and backup/provider limitations. Threat-model exposure through working state, model tools, logs and caches.
+3. **Evaluation corpus:** Assemble approximately 40–60 representative scenarios (DEV/VAL/HOLDOUT split) covering six learning operations, drift through multiple revisions, task-only vs enduring preference, explicit vs inferred, uncertainty, correction/deletion, redaction/retention, concurrency, retrieval relevance and downstream intent fidelity. Favor controlled paid sampling; establish quality thresholds from baseline.
+4. **Implementation sequence:** Knowledge foundation and privacy controls → immediate learner → incremental reflection → context retrieval/assembly → Agent #1 and product UI integration → production resilience/security/quality gates. Agents #2–#6 consume a stable interface when implemented, not speculative new implementations now.
+5. **Completion:** Passing unit/integration/runtime tests is necessary but not sufficient. Demonstrate safe natural learning and user controls, then prove *measurable* Agent #1 personalization benefit without compromising explicit intent or privacy.
+
+**Explicitly unresolved for Phase 2:** numerical budgets/limits, reflection thresholds, provider retention guarantees, precise privacy/deletion policy (especially backups and source transcripts), contract payloads, model-review call strategy and quality acceptance thresholds.
