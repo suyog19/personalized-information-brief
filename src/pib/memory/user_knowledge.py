@@ -67,10 +67,13 @@ class InMemoryUserKnowledgeRepository:
             self._revisions[scope] = self._revisions.get(scope, 0) + 1
             return after
 
-    async def list_active(self, principal: Principal, *, for_personalization: bool = False) -> tuple[Narrative, ...]:
+    async def list_active(
+        self, principal: Principal, *, for_personalization: bool = False
+    ) -> tuple[Narrative, ...]:
         with self._lock:
             scope = self._scope(principal)
-            if for_personalization and not self._controls.get(scope, KnowledgeControls()).personalization_enabled:
+            controls = self._controls.get(scope, KnowledgeControls())
+            if for_personalization and not controls.personalization_enabled:
                 return ()
             return tuple(sorted(self._narratives.get(scope, {}).values(), key=lambda x: x.id))
 
@@ -134,5 +137,7 @@ class InMemoryUserKnowledgeRepository:
         with self._lock:
             scope = self._scope(principal)
             self._narratives.pop(scope, None)
-            self._receipts = {key: value for key, value in self._receipts.items() if key[:2] != scope}
+            self._receipts = {
+                key: value for key, value in self._receipts.items() if key[:2] != scope
+            }
             self._revisions[scope] = self._revisions.get(scope, 0) + 1
