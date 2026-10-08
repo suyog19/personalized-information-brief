@@ -1,8 +1,12 @@
 """No-provider application seam tests."""
 import asyncio
 
-from pib.application.user_understanding import UserUnderstandingService, PrivacyReviewUnavailable
-from pib.application.user_knowledge_learning import LearningCoordinator, LearningSignal, NarrativeProposal
+from pib.application.user_knowledge_learning import (
+    LearningCoordinator,
+    LearningSignal,
+    NarrativeProposal,
+)
+from pib.application.user_understanding import PrivacyReviewUnavailable, UserUnderstandingService
 from pib.identity.models import Principal
 from pib.memory.user_knowledge import InMemoryUserKnowledgeRepository
 
@@ -37,7 +41,7 @@ def test_service_privacy_gate_fails_closed():
             await service.accept_proposal(p, narrative_id="n1", prose="A", expected_version=None,
                                           expected_generation=await repository.generation(p),
                                           idempotency_key="k")
-            assert False, "Missing reviewer must fail closed"
+            raise AssertionError("Missing reviewer must fail closed")
         except PrivacyReviewUnavailable:
             pass
         assert await repository.list_active(p) == ()
@@ -50,7 +54,9 @@ def test_learning_mock_success_and_context_toggle():
         repository = InMemoryUserKnowledgeRepository()
         await repository.set_controls(p, learning=True, personalization=True)
         service = UserUnderstandingService(repository, PermitAll())
-        mock = FixedLearning(NarrativeProposal("n1", "Likes astronomy", None, fidelity_accepted=True))
+        mock = FixedLearning(
+            NarrativeProposal("n1", "Likes astronomy", None, fidelity_accepted=True)
+        )
         coordinator = LearningCoordinator(service, mock)
         signal = LearningSignal("evt-1", ("ev-ref-1",), "IMMEDIATE", await repository.generation(p))
         assert await coordinator.execute(p, signal) == "COMMITTED"
@@ -73,7 +79,9 @@ def test_stale_learning_does_not_invoke_model():
         gen = await repository.generation(p)
         await repository.delete(p, "anything")
         service = UserUnderstandingService(repository, PermitAll())
-        mock = FixedLearning(NarrativeProposal("n", "Should not learn", None, fidelity_accepted=True))
+        mock = FixedLearning(
+            NarrativeProposal("n", "Should not learn", None, fidelity_accepted=True)
+        )
         result = await LearningCoordinator(service, mock).execute(
             p, LearningSignal("evt", ("ref",), "REFLECTIVE", gen)
         )
@@ -91,6 +99,9 @@ def test_unreviewed_or_multi_change_proposal_cannot_partially_commit():
         mock = FixedLearning(NarrativeProposal("n", "Unreviewed", None))
         coordinator = LearningCoordinator(service, mock)
         gen = await repository.generation(p)
-        assert await coordinator.execute(p, LearningSignal("e", ("r",), "IMMEDIATE", gen)) == "FIDELITY_REJECTED"
+        assert (
+            await coordinator.execute(p, LearningSignal("e", ("r",), "IMMEDIATE", gen))
+            == "FIDELITY_REJECTED"
+        )
         assert await repository.list_active(p) == ()
     asyncio.run(run())
