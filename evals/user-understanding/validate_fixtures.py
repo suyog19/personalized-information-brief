@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline structural validation of UUP scenario fixtures; never calls models."""
+
 from __future__ import annotations
 
 import json
@@ -10,7 +11,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "fixtures-v0.1.json"
 VALID_SPLITS = {"DEV": 32, "VAL": 8, "HOLDOUT": 8}
-REQUIRED = {"id", "split", "area", "scenario", "expected_behavior", "initial_state", "status", "synthetic"}
+REQUIRED = {
+    "id",
+    "split",
+    "area",
+    "scenario",
+    "expected_behavior",
+    "initial_state",
+    "status",
+    "synthetic",
+}
 
 
 def validate() -> None:
