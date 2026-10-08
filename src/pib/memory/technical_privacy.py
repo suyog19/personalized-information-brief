@@ -4,6 +4,7 @@ A separate semantic privacy reviewer is still mandatory for accepting narratives
 Never log or echo the candidate text on rejection.
 """
 from __future__ import annotations
+
 import re
 
 _CARD_CANDIDATE = re.compile(r"(?<!\d)(?:\d[ -]?){13,19}(?!\d)")
