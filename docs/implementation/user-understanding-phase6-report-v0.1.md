@@ -96,7 +96,21 @@ Final local checks: Ruff lint/format, strict mypy over 130 source files, package
 build and the complete pytest suite: **701 passed, 35 skipped**, with disposable PostgreSQL
 database (76.27 seconds). Runtime
 sidecar tests are verified by the explicit full CI dispatch because this PR stays
-draft. CI status is recorded below after completion.
+draft. The [explicit full CI run](https://github.com/suyog19/personalized-information-brief/actions/runs/37765608283)
+passed all seven jobs at implementation HEAD
+`032ec6d5c25b35fb80c9d20d0f041006512513f2`:
+
+- Fast Python: 526 unit tests; lint/format, typing, corpus inspection and build pass.
+- Fast web: 20 tests and production build pass.
+- Browser: five tests pass.
+- Full Python 3.11 and 3.14: 638 passed / 98 environment-dependent skipped each.
+- Durable runtime 3.11 and 3.14: 192 tests pass each, with real PostgreSQL/Dapr,
+  including new consumption integration and existing A1-A14 failure injection.
+
+The [CI summary](../../evals/user-understanding/evidence/phase6-v0.1/ci-summary.json)
+records exact job links and tested HEAD. A subsequent documentation/evidence-only
+commit records these results; production code and source hashes are unchanged.
+The draft PR's own fast checks also passed at the implementation HEAD.
 
 ## Remaining limitations
 
