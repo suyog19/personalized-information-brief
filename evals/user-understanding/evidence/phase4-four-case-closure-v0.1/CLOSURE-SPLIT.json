@@ -1,0 +1,8 @@
+{
+  "id": "CLOSURE-SPLIT",
+  "status": "REJECTED",
+  "error_code": "LEARNING_IDENTITY_INVALID",
+  "output": null,
+  "capture_limitation": "The initial runner saved provider token usage and the structural rejection code, but not the rejected response payload. Exact returned operation, prose, references and review findings are unavailable. No retry or retrieval call was made.",
+  "failure_class": "The production validator rejected a non-null draft ID in a non-REFINE operation. New narrative identities must be allocated by the platform. This conclusion comes from the exact rejection site; the returned operation is not inferred from the requested case."
+}

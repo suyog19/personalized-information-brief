@@ -1,6 +1,6 @@
 # Phase 4 — Four-case real-model closure gate
 
-**Status:** Execution specification, **NOT executed**. The user authorized this targeted next step on 8 October 2026. Phase 4 prior evidence: 7 real calls, calculated $0.0051832. No additional call has been made as part of this document.
+**Status:** Executed 8 October 2026; **STOPPED / FAILED** on the second case (`LEARNING_IDENTITY_INVALID`). MERGE passed Codex review; SPLIT was rejected; RETIRE and scope cases were not run. Two additional calls cost a calculated $0.0018060; Phase 4 cumulative evidence is 9 calls / $0.0069892. See [actual outputs and findings](evidence/phase4-four-case-closure-v0.1/review.md). Expectations below remain unchanged.
 
 ## Rules
 

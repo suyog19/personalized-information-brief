@@ -5,6 +5,7 @@ Updated 8 October 2026. Continues draft PR #38 on
 
 Implemented as an opt-in pilot, with a real-provider DEV observation sample.
 Production deployment remains gated by the Phase 3 privacy dependencies.
+The subsequent four-case closure gate **failed**; Phase 4 acceptance is not satisfied.
 No Phase 5 reflection, Phase 6 retrieval changes or Phase 7 UI are included.
 
 ## Implementation and orchestration review
@@ -104,6 +105,29 @@ v0.2 outputs are under `evals/user-understanding/evidence/phase4-dev-v0.1` and
 review, not independent human adjudication or paid grading. Human output review
 remains available in the committed evidence.
 
+## Four-case closure gate — failed
+
+The separately authorized [closure gate](../../evals/user-understanding/phase4-four-case-closure-gate.md)
+ran prompt v0.2 unchanged, with a hard additional $0.05 and aggregate $2 cap.
+MERGE preserved both supplied themes and exact refs/versions. The SPLIT case was
+rejected with `LEARNING_IDENTITY_INVALID` because a non-REFINE draft carried a
+non-null model-authored identity. The batch stopped; RETIRE and scope were not run.
+Two additional real calls used 2967 input / 387 output tokens, calculated
+$0.0018060. Overall Phase 4 total: **9 calls, $0.0069892, zero paid graders**.
+
+The first runner exception path lost the rejected response payload; only the safe
+rejection code and provider usage remain. Exact rejected operation/prose/review
+findings are explicitly unavailable. The runner now records sanitized structural
+diagnostics for future local-validation failures, with offline regression coverage;
+the missing payload was not reconstructed or recovered through another paid call.
+
+[Detailed review and proposed remediation](../../evals/user-understanding/evidence/phase4-four-case-closure-v0.1/review.md)
+retain the MERGE output, cost ledger, original frozen sample/prompt/schema and the
+stop decision. A proposed operation-specific schema restriction on new IDs is
+documented but not implemented; prompt iteration and further calls were prohibited
+inside this gate. The required 4/4 outcomes were not achieved. CI infrastructure
+success does not override this semantic/control failure; keep PR #38 draft/unmerged.
+
 ## Verification
 
 - Ruff, format check and mypy pass; Python wheel/sdist builds include both prompts.
@@ -124,8 +148,9 @@ and integration suite; no existing database was reset or silently patched.
 ## Remaining acceptance limits
 
 This is bounded DEV intelligence evidence, not generalization or production proof.
-MERGE/SPLIT/RETIRE mapping and atomicity have offline infrastructure coverage; these
-operations were not real-model evaluated in the approved five-case sample. No
+MERGE/SPLIT/RETIRE mapping and atomicity have offline infrastructure coverage.
+The closure gate now demonstrates a grounded MERGE but rejects the SPLIT case;
+RETIRE still lacks real-model evidence. No
 Validation/HOLDOUT, long revision sequence, indirect sensitive-inference suite,
 independent output reviewer or real-provider crash/reconciliation was run. Further
 semantic evaluation requires separately bounded scope/spending approval.
