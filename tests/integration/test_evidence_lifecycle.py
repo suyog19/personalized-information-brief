@@ -13,6 +13,7 @@ from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.evidence_lifecycle import PostgresEvidenceLifecycle
 from pib.adapters.postgres.restore_fence import PostgresRestoreFence
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
+from pib.agents.intent_formation.prompt_assets import AGENT_VERSION
 from pib.application.models import TrackingRecord
 from pib.bootstrap.durable_runtime import deployed_versions
 from pib.core.errors import PortError
@@ -75,7 +76,7 @@ def test_expired_conversation_cancels_active_work_before_purge_and_preserves_can
         start = StartRequest(
             agent_run_id="run:" + identity,
             principal=p,
-            agent_definition="semantic-v0.6",
+            agent_definition=AGENT_VERSION,
             idempotency_key="start",
             input={
                 "conversation_id": conversation,
@@ -217,7 +218,7 @@ def test_orphan_admission_expiry_blocks_late_dispatch_and_unprivileged_purge():
         start = StartRequest(
             agent_run_id="orphan:" + uuid4().hex,
             principal=p,
-            agent_definition="semantic-v0.6",
+            agent_definition=AGENT_VERSION,
             idempotency_key="start",
             input={"conversation_id": "synthetic", "raw": "Synthetic conversation"},
             versions=deployed_versions("test", "test"),

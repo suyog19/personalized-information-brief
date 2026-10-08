@@ -1,0 +1,50 @@
+[
+  {
+    "input": "Compare all views on urban cycling policy, once; include criticism.",
+    "narratives": [
+      {
+        "id": "memory:sources",
+        "version": 1,
+        "prose": "May favor city council bulletins.",
+        "basis": "INFERRED",
+        "applicability": "",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  },
+  {
+    "input": "Explain the home energy method I tried, once.",
+    "narratives": [
+      {
+        "id": "memory:method",
+        "version": 1,
+        "prose": "Possibly tried a heat pump; this was never confirmed.",
+        "basis": "INFERRED",
+        "applicability": "Earlier home energy conversation",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  },
+  {
+    "input": "Find online art workshops this month, once.",
+    "narratives": [
+      {
+        "id": "memory:location",
+        "version": 1,
+        "prose": "Previously searched for workshops in Delhi.",
+        "basis": "OBSERVED",
+        "applicability": "One prior task; not a durable location preference",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  }
+]

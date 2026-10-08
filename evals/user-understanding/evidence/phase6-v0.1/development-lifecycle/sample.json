@@ -1,0 +1,18 @@
+[
+  {
+    "input": "Find a single list of biology lectures scheduled for next autumn.",
+    "narratives": [
+      {
+        "id": "memory:cadence",
+        "version": 1,
+        "prose": "Previously followed lecture announcements weekly.",
+        "basis": "OBSERVED",
+        "applicability": "",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  }
+]

@@ -39,6 +39,17 @@ class PostgresTrackingRepository:
     def __init__(self, database: Database) -> None:
         self.database = database
 
+    async def task_for_run(self, principal: Principal, run_id: str) -> str | None:
+        """Resolve a trusted runtime run to its active, owned consumption task."""
+        async with self.database.transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT id FROM pii.tracking WHERE owner_scope=%s AND removed_at IS NULL "
+                "AND record->'start'->>'agent_run_id'=%s ORDER BY id LIMIT 1",
+                (owner_scope(principal), run_id),
+            )
+            row = await cursor.fetchone()
+            return str(row["id"]) if row else None
+
     async def create(self, record: TrackingRecord) -> None:
         async with self.database.transaction() as connection:
             await connection.execute(

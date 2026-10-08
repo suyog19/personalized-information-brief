@@ -1,5 +1,6 @@
 """Authenticated Manage/Retrieve seam, with no UI or Agent #1 semantic changes."""
 
+import logging
 from dataclasses import dataclass, replace
 from typing import Protocol
 
@@ -13,6 +14,8 @@ from pib.memory.knowledge_changes import KnowledgeChange, NarrativeRef
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.memory.user_knowledge import KnowledgeControls, KnowledgeDenied, Narrative
 from pib.runtime.policy import fingerprint
+
+logger = logging.getLogger(__name__)
 
 
 class RestoreFence(Protocol):
@@ -225,7 +228,11 @@ class AuthorizedKnowledgeCapability:
                     else None
                 ),
             )
-        except (KnowledgeDenied, PortError):
+        except KnowledgeDenied:
+            logger.warning("knowledge.retrieve.denied")
+            return ContextResult("UNAVAILABLE", (), None)
+        except PortError as error:
+            logger.warning("knowledge.retrieve.unavailable: %s", error.error.code)
             return ContextResult("UNAVAILABLE", (), None)
 
     async def revalidate(
@@ -237,10 +244,16 @@ class AuthorizedKnowledgeCapability:
     ) -> bool:
         try:
             if snapshot_ref != fingerprint([principal.model_dump(), task_ref, generation]):
+                logger.warning("knowledge.revalidate.snapshot_mismatch")
                 return False
             await self._authorize(principal, "pii.knowledge.retrieve", task_ref)
             if not await self.task_scope.permitted(principal, task_ref):
+                logger.warning("knowledge.revalidate.task_denied")
                 return False
             return await self.service.context_still_current(principal, generation)
-        except (KnowledgeDenied, PortError):
+        except KnowledgeDenied:
+            logger.warning("knowledge.revalidate.denied")
+            return False
+        except PortError as error:
+            logger.warning("knowledge.revalidate.unavailable: %s", error.error.code)
             return False

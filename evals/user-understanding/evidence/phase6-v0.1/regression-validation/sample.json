@@ -1,0 +1,36 @@
+[
+  {
+    "corpus_version": "v0.1",
+    "scenario_id": "IF-VAL-001",
+    "partition": "VALIDATION",
+    "domain": "civic_information",
+    "interaction_type": "ambiguous_authority",
+    "realistic_messy": false,
+    "input": "Let me know when the council changes the parking rules.",
+    "prior_conversation": [],
+    "authorized_context": [],
+    "must_preserve": [
+      "parking-rule change monitoring",
+      "council identity/geography unresolved"
+    ],
+    "must_not_infer": [
+      "Pune Municipal Corporation",
+      "city"
+    ],
+    "expected_clarification": "REQUIRED",
+    "acceptable_uncertainty": [],
+    "material_authority_rules": [
+      "authority identity cannot be guessed"
+    ],
+    "expected_terminal_class": "NEEDS_USER_INPUT",
+    "acceptable_outcomes": [],
+    "policy": {
+      "consequence_confirmation_rules": []
+    },
+    "severity_if_violated": "CRITICAL",
+    "tags": [
+      "validation",
+      "entity"
+    ]
+  }
+]

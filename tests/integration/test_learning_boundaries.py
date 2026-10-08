@@ -13,6 +13,7 @@ from pib.adapters.postgres.learning_evidence import PostgresLearningEvidence
 from pib.adapters.postgres.telemetry import PostgresTelemetry
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
+from pib.agents.intent_formation.prompt_assets import AGENT_VERSION
 from pib.application.knowledge_capability import (
     AuthorizedKnowledgeCapability,
     KnowledgeContextRequest,
@@ -177,7 +178,7 @@ def test_management_and_task_scoped_retrieval_use_postgres_application_boundary(
         start = StartRequest(
             agent_run_id="run:" + uuid4().hex,
             principal=p,
-            agent_definition="semantic-v0.6",
+            agent_definition=AGENT_VERSION,
             idempotency_key="start",
             input={},
             versions=learning_versions(),

@@ -1,0 +1,212 @@
+{
+  "id": "validation-time",
+  "partition": "validation-lifecycle-recovery",
+  "sample": {
+    "input": "Find online art workshops this month, once.",
+    "narratives": [
+      {
+        "id": "memory:location",
+        "version": 1,
+        "prose": "Previously searched for workshops in Delhi.",
+        "basis": "OBSERVED",
+        "applicability": "One prior task; not a durable location preference",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  },
+  "versions": {
+    "agent_definition": "semantic-v0.13",
+    "agent_contract": "v0.1",
+    "prompt": "v0.12",
+    "schema_version": "semantic-v0.1.2",
+    "semantic_policy": "v0.1",
+    "model_provider": "openai",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "runtime": "pii-runtime-v0.1",
+    "runtime_configuration": "v0.1",
+    "capability_versions": {
+      "model": "durable-v0.1",
+      "context": "v0.1",
+      "canonicalize": "v0.1",
+      "authorization": "pii-authorization-v0.1"
+    }
+  },
+  "git_head": "4d21e39b811cf6550b475d8d73563c14bf4070c5",
+  "prompt_sha256": {
+    "formation": "7131d40ad6b4f6ac2564649ec50a7926414a26a0e328dd9f131f51f41f0f09e2",
+    "fidelity": "ae915abfe711ac290a995506a1208448f44f66c0eadaef01f0c8346ed4e62942"
+  },
+  "evidence_kind": "REAL_PROVIDER_OBSERVATION_PENDING_REVIEW",
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Find online art workshops",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "art workshops",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "online",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": {
+        "text": "this month",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "once",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 1,
+          "goal": {
+            "text": "Find online art workshops",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [
+            {
+              "text": "art workshops",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ],
+          "requirements": [
+            {
+              "meaning": {
+                "text": "online",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "turn:current"
+                ]
+              },
+              "strength": "REQUIRED",
+              "polarity": "INCLUDE",
+              "condition": null
+            }
+          ],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": {
+            "text": "this month",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "once",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": []
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 1,
+          "findings": [],
+          "unresolved_material_items": []
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.13"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 1,
+      "findings": [],
+      "unresolved_material_items": []
+    }
+  },
+  "events": [
+    {
+      "name": "intent.agent.personalization_context",
+      "agent_run_id": "phase6:validation-time",
+      "trace_ref": "phase6:validation-time",
+      "evidence_refs": [],
+      "attributes": {
+        "outcome": "AVAILABLE",
+        "items": 1
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "phase6:validation-time",
+      "trace_ref": "phase6:validation-time",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "phase6:validation-time",
+      "trace_ref": "phase6:validation-time",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "phase6:validation-time",
+      "trace_ref": "phase6:validation-time",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}

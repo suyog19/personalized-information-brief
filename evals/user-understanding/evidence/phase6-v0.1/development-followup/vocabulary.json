@@ -1,0 +1,49 @@
+{
+  "id": "vocabulary",
+  "partition": "development-followup",
+  "sample": {
+    "input": "Explain the star-measurement technique I use, once.",
+    "narratives": [
+      {
+        "id": "memory:technique",
+        "version": 1,
+        "prose": "May use differential photometry for amateur astronomy; uncertain.",
+        "basis": "INFERRED",
+        "applicability": "Amateur astronomy terminology",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  },
+  "versions": {
+    "agent_definition": "semantic-v0.8",
+    "agent_contract": "v0.1",
+    "prompt": "v0.8",
+    "schema_version": "semantic-v0.1.2",
+    "semantic_policy": "v0.1",
+    "model_provider": "openai",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "runtime": "pii-runtime-v0.1",
+    "runtime_configuration": "v0.1",
+    "capability_versions": {
+      "model": "durable-v0.1",
+      "context": "v0.1",
+      "canonicalize": "v0.1",
+      "authorization": "pii-authorization-v0.1"
+    }
+  },
+  "git_head": "4d21e39b811cf6550b475d8d73563c14bf4070c5",
+  "prompt_sha256": {
+    "formation": "7e6440d23e0a5a4880e8e1d4e036ba1a3d4eacd5b6615335ec13dab89543e69a",
+    "fidelity": "7c396a0aeb9791f8fa0413cb02ff208b532a2395f21554e8cd37b3e41ef616ae"
+  },
+  "evidence_kind": "REAL_PROVIDER_OBSERVATION_PENDING_REVIEW",
+  "error": {
+    "category": "INVALID_STRUCTURED_OUTPUT",
+    "code": "unknown_evidence_reference",
+    "operation_ref": null
+  },
+  "events": []
+}

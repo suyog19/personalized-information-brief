@@ -147,8 +147,8 @@ def test_v04_attribution_preserved_artifacts_and_model_schemas():
 
     from pib.agents.intent_formation.prompt_assets import AGENT_VERSION, SCHEMA_VERSION
 
-    assert PROMPT_VERSION == "v0.6"
-    assert AGENT_VERSION == "semantic-v0.6"
+    assert PROMPT_VERSION == "v0.12"
+    assert AGENT_VERSION == "semantic-v0.13"
     assert SCHEMA_VERSION == "semantic-v0.1.2"
     manifest = json.loads(
         Path("evals/intent-formation/smoke/prompt-v0.4/preserved-assets.json").read_text()

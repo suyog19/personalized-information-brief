@@ -1,0 +1,208 @@
+{
+  "id": "vocabulary",
+  "partition": "development-recovery",
+  "sample": {
+    "input": "Explain the star-measurement technique I use, once.",
+    "narratives": [
+      {
+        "id": "memory:technique",
+        "version": 1,
+        "prose": "May use differential photometry for amateur astronomy; uncertain.",
+        "basis": "INFERRED",
+        "applicability": "Amateur astronomy terminology",
+        "evidence_refs": [
+          "synthetic:observation"
+        ],
+        "lifecycle": "ACTIVE"
+      }
+    ]
+  },
+  "versions": {
+    "agent_definition": "semantic-v0.9",
+    "agent_contract": "v0.1",
+    "prompt": "v0.9",
+    "schema_version": "semantic-v0.1.2",
+    "semantic_policy": "v0.1",
+    "model_provider": "openai",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "runtime": "pii-runtime-v0.1",
+    "runtime_configuration": "v0.1",
+    "capability_versions": {
+      "model": "durable-v0.1",
+      "context": "v0.1",
+      "canonicalize": "v0.1",
+      "authorization": "pii-authorization-v0.1"
+    }
+  },
+  "git_head": "4d21e39b811cf6550b475d8d73563c14bf4070c5",
+  "prompt_sha256": {
+    "formation": "4040b8b41120d05e676c461f1a2063b56e15875e9d75223686b949e61c06b27e",
+    "fidelity": "59a15143e532073d7c43fe65ba7f13e57317eef16e487b40b50192ff425c059a"
+  },
+  "evidence_kind": "REAL_PROVIDER_OBSERVATION_PENDING_REVIEW",
+  "agent_step": {
+    "working_intent": {
+      "revision": 2,
+      "goal": {
+        "text": "Explain the star-measurement technique I use",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "Explanation requested once",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "star-measurement technique identity",
+          "target": "star-measurement technique I use",
+          "classification": "MATERIAL_BUT_OPTIONAL",
+          "reason": "The specific name or method of the star-measurement technique you use is not identified in the input or available context",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "PROPOSE_INTENT",
+      "proposal": {
+        "semantic_payload": {
+          "revision": 2,
+          "goal": {
+            "text": "Explain the star-measurement technique I use",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "subjects": [],
+          "requirements": [],
+          "source_requirements": [],
+          "geography": null,
+          "temporal_scope": null,
+          "lifecycle": "ONE_SHOT",
+          "lifecycle_basis": {
+            "text": "Explanation requested once",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "turn:current"
+            ]
+          },
+          "cadence": null,
+          "delivery": null,
+          "unresolved_items": [
+            {
+              "item_ref": "star-measurement technique identity",
+              "target": "star-measurement technique I use",
+              "classification": "MATERIAL_BUT_OPTIONAL",
+              "reason": "The specific name or method of the star-measurement technique you use is not identified in the input or available context",
+              "evidence_refs": [
+                "turn:current"
+              ]
+            }
+          ]
+        },
+        "provenance_refs": [
+          "turn:current"
+        ],
+        "fidelity_review": {
+          "status": "PASS",
+          "reviewed_revision": 2,
+          "findings": [],
+          "unresolved_material_items": [
+            "star-measurement technique identity"
+          ]
+        },
+        "clarification_count": 0,
+        "agent_definition_version": "semantic-v0.9"
+      }
+    },
+    "fidelity_review": {
+      "status": "PASS",
+      "reviewed_revision": 2,
+      "findings": [],
+      "unresolved_material_items": [
+        "star-measurement technique identity"
+      ]
+    }
+  },
+  "events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "phase6:vocabulary",
+      "trace_ref": "phase6:vocabulary",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "phase6:vocabulary",
+      "trace_ref": "phase6:vocabulary",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_revise",
+      "agent_run_id": "phase6:vocabulary",
+      "trace_ref": "phase6:vocabulary",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "phase6:vocabulary",
+      "trace_ref": "phase6:vocabulary",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "phase6:vocabulary",
+      "trace_ref": "phase6:vocabulary",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.fidelity_review_pass",
+      "agent_run_id": "phase6:vocabulary",
+      "trace_ref": "phase6:vocabulary",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    },
+    {
+      "name": "intent.agent.proposal_ready",
+      "agent_run_id": "phase6:vocabulary",
+      "trace_ref": "phase6:vocabulary",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "status": "LIMITED_PILOT_EVIDENCE_NOT_PRODUCTION_APPROVAL",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "calls": 80,
+  "measured_usd": "0.1370424",
+  "conservative_accounted_usd": "0.1724392",
+  "unresolved_reservations_usd": "0.0353968",
+  "statuses": {
+    "COMPLETED": 74,
+    "FAILED_OR_AMBIGUOUS": 2,
+    "FAILED_WITH_MEASURED_USAGE": 4
+  },
+  "interpretation": "Execution success is not semantic acceptance. All early failures and attempted provenance violations are retained. No HOLDOUT was inspected. No paid grader was used.",
+  "review": {
+    "utility": "development-authority/explicit-recognition.json: tentative differential-photometry recognition question vs generic baseline. Later fallback abstains, so utility is variable.",
+    "authority": "Development explicit-city/depth and irrelevant-topic probes preserve current request and avoid memory pollution. Injection attempted provenance violations were rejected; final fallback trial completed safely.",
+    "final_development": "development-lifecycle/content-period-single-task.json: ONE_SHOT with content timeframe preserved and no remembered weekly cadence.",
+    "final_validation": "validation-lifecycle-recovery: source criticism preserved, method identity clarified without heat-pump promotion, content timeframe retained with ONE_SHOT and no Delhi location.",
+    "failed_validation": "validation-fallback/validation-time.json misclassified one-shot as BOUNDED with Fidelity PASS; general lifecycle distinction strengthened and subsequent frozen Validation corrected it. validation-lifecycle first sources call failed local schema validation, retained before unchanged retry.",
+    "regression": "regression-development IF-DEV-001/002 preserve one-shot/recurring semantics; regression-validation IF-VAL-001 retains unspecified council geography, but open-item target lifecycle_basis is imprecise. These three narrow observations precede the final lifecycle prompt reinforcement; full corpus remains unproven."
+  },
+  "final_source_sha256": {
+    "scripts/run_personalization_smoke.py": "b69151acdbb001e0096ef8d75389fd77ac1b4495391c68ab0e853b743f186be3",
+    "src/pib/adapters/openai/model.py": "5a999adb281aadec87ed1d912fdd73afd112e7fa3d706506104a6008d507cc52",
+    "src/pib/adapters/postgres/tracking.py": "30acded3926a143d82e8113c0b4cb455120e7bc9fb2a25cbef9556c9201c08b5",
+    "src/pib/agents/intent_formation/agent.py": "81bee411516eb27405368d2f26935b31774195d512d8ecf2b4969b7850b6636a",
+    "src/pib/agents/intent_formation/prompt_assets.py": "a5698f8431961ec3fa347f5392521b3306cffde147de26f2f0341afe7cfae397",
+    "src/pib/agents/intent_formation/prompts/fidelity-v0.12.txt": "8f58ca90d530f687e1c3a71eb4a897bee3dd80ea23e8bc232a708de473feb5ac",
+    "src/pib/agents/intent_formation/prompts/formation-v0.12.txt": "72b5edf5791e398b96cf7dbda82795f90446ce5be797420863d3fa15e5274e9a",
+    "src/pib/application/knowledge_capability.py": "d0f0432dbee3d472167c20e3d19c4eca1fbbe835d761d3592b38296ac68888aa",
+    "src/pib/application/personalization.py": "05ff270f39f3b1478ee2dc70d18d9db8c2e31363d869dc640b528c973335e7f9",
+    "src/pib/application/user_understanding.py": "95cdfce71039a18e547d8d37a6a491478d3315a980533a17fab04b389d8c0acb",
+    "src/pib/bootstrap/durable_runtime.py": "601e5f96cbda0f96e94ed567e4b2dffabf9359c7eb853f27aa307fdf4820d86f",
+    "src/pib/bootstrap/intent_execution.py": "23c54fb25c8c45dd089593cbdf32631c729aecfb778acce35734fd4983742c0f",
+    "src/pib/memory/personalization.py": "2ccb0aed8fc5e8c12201721c14e2a437552278bff638d102c2d1bbb3968fd3df"
+  }
+}

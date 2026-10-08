@@ -110,7 +110,18 @@ class OpenAIModelAdapter:
             output = json.loads(value.model_dump_json())
             if not isinstance(output, dict):
                 raise ValueError("structured output must be an object")
-        except (ValidationError, ValueError, TypeError):
+        except ValidationError as error:
+            self.last_response_metadata["validation_errors"] = [
+                {
+                    "location": list(item["loc"][:-1]) + ["UNEXPECTED_FIELD"]
+                    if item["type"] == "extra_forbidden"
+                    else list(item["loc"]),
+                    "type": item["type"],
+                }
+                for item in error.errors(include_input=False, include_context=False)
+            ]
+            raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "local_schema_validation") from None
+        except (ValueError, TypeError):
             raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "local_schema_validation") from None
         return ModelResponse(
             output=output,

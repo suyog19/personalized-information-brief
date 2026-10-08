@@ -112,6 +112,22 @@ def test_unicode_input_is_preserved_on_provider_wire(monkeypatch):
     assert json.loads(json.loads(calls[0].content)["input"])["expression"] == expression
 
 
+def test_schema_diagnostics_preserve_usage_without_values_or_unexpected_field_names(monkeypatch):
+    adapter, _ = make_adapter(
+        monkeypatch,
+        lambda _: httpx.Response(
+            200, json=response_body('{"value":"fixture","private-secret-as-key":"protected prose"}')
+        ),
+    )
+    with pytest.raises(PortError, match="local_schema_validation"):
+        generate(adapter)
+    diagnostics = adapter.last_response_metadata["validation_errors"]
+    assert diagnostics == [{"location": ["UNEXPECTED_FIELD"], "type": "extra_forbidden"}]
+    assert "private-secret" not in json.dumps(adapter.last_response_metadata)
+    assert "protected prose" not in json.dumps(adapter.last_response_metadata)
+    assert adapter.last_response_metadata["usage"]["input_tokens"] == 2
+
+
 def test_standard_pricing_and_usage_metadata_for_bounded_evaluation(monkeypatch):
     body = response_body()
     body["service_tier"] = "default"

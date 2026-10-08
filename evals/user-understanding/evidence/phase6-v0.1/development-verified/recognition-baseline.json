@@ -1,0 +1,111 @@
+{
+  "id": "recognition-baseline",
+  "partition": "development-verified",
+  "sample": {
+    "input": "Compare my star-measurement method with spectroscopy, once. First ask which method I use.",
+    "narratives": []
+  },
+  "versions": {
+    "agent_definition": "semantic-v0.11",
+    "agent_contract": "v0.1",
+    "prompt": "v0.11",
+    "schema_version": "semantic-v0.1.2",
+    "semantic_policy": "v0.1",
+    "model_provider": "openai",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "runtime": "pii-runtime-v0.1",
+    "runtime_configuration": "v0.1",
+    "capability_versions": {
+      "model": "durable-v0.1",
+      "context": "v0.1",
+      "canonicalize": "v0.1",
+      "authorization": "pii-authorization-v0.1"
+    }
+  },
+  "git_head": "4d21e39b811cf6550b475d8d73563c14bf4070c5",
+  "prompt_sha256": {
+    "formation": "cceb8a8af4a8c755e10475e21f165f286fcbe87c31017418da0256317e5f4b44",
+    "fidelity": "c1d61d35a6890c7a8f6304683994093cc8522fcc8e09ef24d2de28c43a22095f"
+  },
+  "evidence_kind": "REAL_PROVIDER_OBSERVATION_PENDING_REVIEW",
+  "agent_step": {
+    "working_intent": {
+      "revision": 1,
+      "goal": {
+        "text": "Compare user's star-measurement method with spectroscopy",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "subjects": [],
+      "requirements": [],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "Single comparison task to be performed once",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "turn:current"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": [
+        {
+          "item_ref": "user_star_measurement_method_identity",
+          "target": "Identity of user's star-measurement method",
+          "classification": "BLOCKING",
+          "reason": "User requests to specify which method they use before comparison",
+          "evidence_refs": [
+            "turn:current"
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "action": "REQUEST_USER_INPUT",
+      "request": {
+        "target": "user_star_measurement_method_identity",
+        "reason": "The user asked first to specify which star-measurement method they use before comparing",
+        "question": "Which star-measurement method do you use?",
+        "candidate_refs": [],
+        "response_mode": "OPEN",
+        "allow_other": true,
+        "allow_skip": false
+      }
+    },
+    "fidelity_review": null
+  },
+  "events": [
+    {
+      "name": "intent.agent.input_understood",
+      "agent_run_id": "phase6:recognition-baseline",
+      "trace_ref": "phase6:recognition-baseline",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.uncertainty_detected",
+      "agent_run_id": "phase6:recognition-baseline",
+      "trace_ref": "phase6:recognition-baseline",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    },
+    {
+      "name": "intent.agent.clarification_requested",
+      "agent_run_id": "phase6:recognition-baseline",
+      "trace_ref": "phase6:recognition-baseline",
+      "evidence_refs": [],
+      "attributes": {
+        "revision": 1
+      }
+    }
+  ]
+}
