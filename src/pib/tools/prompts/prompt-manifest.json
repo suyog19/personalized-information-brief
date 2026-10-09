@@ -1,0 +1,14 @@
+{
+  "inspect_source": {
+    "v0.1": {
+      "resource": "inspect_source-v0.1.txt",
+      "sha256": "02564336867c92b74af8bd4b18a75f38e7b7880adcd667b2bc4b6a4a1125469c"
+    }
+  },
+  "public_search": {
+    "v0.1": {
+      "resource": "public_search-v0.1.txt",
+      "sha256": "42508dcd47bb143e7ffa05fa1511ef9af76687bb0973caffdf4b284028f99b44"
+    }
+  }
+}

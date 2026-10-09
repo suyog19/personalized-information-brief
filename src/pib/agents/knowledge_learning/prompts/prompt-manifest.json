@@ -1,0 +1,72 @@
+{
+  "knowledge-correction": {
+    "v0.1": {
+      "resource": "correction-v0.1.txt",
+      "sha256": "5c90f081cb583f8f10d54d51b0851b203423970357154ae566cf87d84e081e33"
+    }
+  },
+  "knowledge-learning": {
+    "v0.1": {
+      "resource": "learning-v0.1.txt",
+      "sha256": "d7548400983045ad392db74319cb8ab05578a95859ba7b10e58a2a5cfa15d267"
+    },
+    "v0.2": {
+      "resource": "learning-v0.2.txt",
+      "sha256": "5cf368855e34f10f4998fe31ff266209e1886733fedb501d24cb485b0cd0f9f8"
+    },
+    "v0.3": {
+      "resource": "learning-v0.3.txt",
+      "sha256": "0409c8262b92f8aeee4c6799c2668307ce3a938a1736bd7491511af37660e980"
+    },
+    "v0.4": {
+      "resource": "learning-v0.4.txt",
+      "sha256": "5ca5b71010f02d731984512347fe6c78b3cbd8cef168c9f73e72f36e7707600d"
+    },
+    "v0.5": {
+      "resource": "learning-v0.5.txt",
+      "sha256": "d940011780fd9152eb679bac602387911135bc1c692dba27ebb970c724285f3e"
+    },
+    "v0.6": {
+      "resource": "learning-v0.6.txt",
+      "sha256": "f8cf1148f791ddc017272c3c59f1e12d35dbccbed0e76a259ffd1f3d70c218b8"
+    },
+    "v0.7": {
+      "resource": "learning-v0.7.txt",
+      "sha256": "34e5910f61324622c300d3ac90540ba9a18b662fd7dc411c77d9f000a3fcc583"
+    },
+    "v0.8": {
+      "resource": "learning-v0.8.txt",
+      "sha256": "83b8afd17ba1832618a6b9e030359d82048684873774e11274e1f1e95ca6f6b2"
+    }
+  },
+  "knowledge-reflection": {
+    "v0.1": {
+      "resource": "reflection-v0.1.txt",
+      "sha256": "022ea184ca9dbdf299692557729abc7cd097371977770629cdea580fa903c4d3"
+    },
+    "v0.2": {
+      "resource": "reflection-v0.2.txt",
+      "sha256": "6d0b23c8cb7e0cc82187cb3f9ad7cc398bca7616121431a126eb04c8fd1f00c8"
+    },
+    "v0.3": {
+      "resource": "reflection-v0.3.txt",
+      "sha256": "2f05ed4938cfc73ad23a0d59480b4b3a1c6fa21ea5517e3156410743806c8b2f"
+    },
+    "v0.4": {
+      "resource": "reflection-v0.4.txt",
+      "sha256": "02e6f4ff0b721fa1d790c13224bc6335002bba1827da09297f13974f19baf018"
+    },
+    "v0.5": {
+      "resource": "reflection-v0.5.txt",
+      "sha256": "f4dbfdfc3450920e97c0ddcaa03bee00fa4fb653e5dcdb75f3f4b6a33beaf455"
+    },
+    "v0.6": {
+      "resource": "reflection-v0.6.txt",
+      "sha256": "d04ccdd084c93bbd7557bcd48eeea6d520fece88e4b52931affb1e64cbabc470"
+    },
+    "v0.7": {
+      "resource": "reflection-v0.7.txt",
+      "sha256": "d0c8c5534773b3e8ea8789684805afa598d9bd96102d9796a72cf1223dffdc73"
+    }
+  }
+}

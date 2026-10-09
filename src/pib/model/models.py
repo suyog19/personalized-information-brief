@@ -1,3 +1,5 @@
+import hashlib
+
 from pydantic import Field, JsonValue
 
 from pib.core.types import Contract, NonNegativeInt, PositiveInt, Reference, Text
@@ -10,6 +12,22 @@ class ModelRequest(Contract):
     prompt_version: Text
     output_schema_version: Text
     max_output_tokens: PositiveInt
+
+    @property
+    def instructions_sha256(self) -> str:
+        """Fingerprint the final model-visible instructions, including trusted composition.
+
+        Deliberately not a serialized field: historical durable request fingerprints
+        and wire schemas must stay identical through this extraction.
+        """
+        return hashlib.sha256(self.instructions.encode("utf-8")).hexdigest()
+
+    @property
+    def prompt_attribution(self) -> dict[str, str]:
+        return {
+            "prompt_version": self.prompt_version,
+            "instructions_sha256": self.instructions_sha256,
+        }
 
 
 class ModelUsage(Contract):

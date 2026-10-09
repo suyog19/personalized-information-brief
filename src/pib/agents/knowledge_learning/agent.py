@@ -3,13 +3,13 @@
 import json
 from dataclasses import asdict, replace
 from datetime import datetime
-from importlib.resources import files
 from uuid import NAMESPACE_URL, uuid5
 
 from pydantic import ValidationError
 
 from pib.agents.knowledge_learning.models import LearningResponse
 from pib.core.errors import ControlError, ErrorCategory, PortError
+from pib.core.prompt_assets import load_instructions
 from pib.identity.models import Principal
 from pib.memory.knowledge_changes import KnowledgeChange, NarrativeRef, apply_changes
 from pib.memory.learning import LearningSignal, NarrativeProposal
@@ -86,15 +86,19 @@ def prepare_request(signal: LearningSignal, max_output_tokens: int = 2500) -> Mo
         raise invalid("LEARNING_CONTEXT_LIMIT")
     return ModelRequest(
         operation_ref="learning:" + signal.event_ref,
-        instructions=files("pib.agents.knowledge_learning.prompts")
-        .joinpath(
-            "correction-v0.1.txt"
+        instructions=load_instructions(
+            "pib.agents.knowledge_learning.prompts",
+            "knowledge-correction"
             if signal.mode == "CORRECTION"
-            else "reflection-v0.7.txt"
+            else "knowledge-reflection"
             if signal.mode == "REFLECTIVE"
-            else "learning-v0.8.txt"
-        )
-        .read_text(encoding="utf-8"),
+            else "knowledge-learning",
+            "v0.1"
+            if signal.mode == "CORRECTION"
+            else "v0.7"
+            if signal.mode == "REFLECTIVE"
+            else "v0.8",
+        ),
         input_json=value,
         prompt_version=CORRECTION_PROMPT_VERSION
         if signal.mode == "CORRECTION"

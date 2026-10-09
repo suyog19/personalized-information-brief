@@ -21,6 +21,7 @@ from pib.agents.research.passages import source_passage
 from pib.application.research import ResearchOperationGate
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
+from pib.core.prompt_assets import load_instructions
 from pib.core.research import (
     Briefing,
     BriefingFinding,
@@ -222,14 +223,22 @@ class ResearchExecution:
             catalog = list(PublicResearchTools.catalog()) + [
                 {
                     "name": "retrieve_evidence",
-                    "description": "Retrieve this run's persisted sources.",
+                    "description": load_instructions(
+                        "pib.agents.research.prompts", "retrieve_evidence", "v0.5"
+                    ),
                 },
                 {
                     "name": "record_finding",
-                    "description": "Record a supported narrative finding "
-                    "with an exact source passage, limitations and competing observations.",
+                    "description": load_instructions(
+                        "pib.agents.research.prompts", "record_finding", "v0.5"
+                    ),
                 },
-                {"name": "finish", "description": "Propose a briefing for independent review."},
+                {
+                    "name": "finish",
+                    "description": load_instructions(
+                        "pib.agents.research.prompts", "finish", "v0.5"
+                    ),
+                },
             ]
             if state.get("decision_payload") is None:
                 state["decision_payload"] = {

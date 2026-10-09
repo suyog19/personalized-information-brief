@@ -613,7 +613,10 @@ def test_pre_call_budget_reservation_is_atomic(
     run(scenario())
 
 
-def test_model_gateway_replay_fingerprint_and_missing_usage_accounting(database, principal):
+@pytest.mark.parametrize("legacy_attribution", [False, True])
+def test_model_gateway_replay_fingerprint_and_missing_usage_accounting(
+    database, principal, legacy_attribution
+):
     from pydantic import BaseModel
 
     from pib.adapters.postgres.telemetry import PostgresTelemetry
@@ -651,9 +654,30 @@ def test_model_gateway_replay_fingerprint_and_missing_usage_accounting(database,
             0,
         )
         provider = Provider()
+
+        class LegacyBoundary:
+            """Simulate the old gateway's attribution without changing persisted rows."""
+
+            def __getattr__(self, name):
+                return getattr(repository, name)
+
+            async def begin_operation(self, owner, operation):
+                return await repository.begin_operation(
+                    owner,
+                    operation.model_copy(
+                        update={
+                            "attribution": {
+                                k: v
+                                for k, v in operation.attribution.items()
+                                if k != "instructions_sha256"
+                            }
+                        }
+                    ),
+                )
+
         gateway = DurableModelGateway(
             provider=provider,
-            repository=repository,
+            repository=LegacyBoundary() if legacy_attribution else repository,
             principal=principal,
             agent_run_id=start.agent_run_id,
             conversation_id="conversation:1",
@@ -671,6 +695,7 @@ def test_model_gateway_replay_fingerprint_and_missing_usage_accounting(database,
             max_output_tokens=2,
         )
         first = await gateway.generate(request, Output)
+        gateway.repository = PostgresRuntimeRepository(Database(DSN), versions())
         reordered = request.model_copy(update={"input_json": '{"b":2, "a":1}'})
         assert await gateway.generate(reordered, Output) == first
         assert provider.calls == 1
@@ -678,6 +703,10 @@ def test_model_gateway_replay_fingerprint_and_missing_usage_accounting(database,
         assert usage.input_tokens > 0 and usage.output_tokens == 2 and usage.cost_usd > 0
         stored = await repository.operation(principal, start.agent_run_id, request.operation_ref)
         assert stored.attribution["usage_estimated"] is True
+        if legacy_attribution:
+            assert "instructions_sha256" not in stored.attribution
+        else:
+            assert stored.attribution["instructions_sha256"] == request.instructions_sha256
         assert stored.usage["cost_usd"] == usage.cost_usd
         with pytest.raises(PortError, match="IDEMPOTENCY_CONFLICT"):
             await gateway.generate(request.model_copy(update={"instructions": "Changed"}), Output)

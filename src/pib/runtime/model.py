@@ -84,7 +84,7 @@ class DurableModelGateway:
             attribution={
                 "provider": self.versions.model_provider,
                 "model": self.versions.model,
-                "prompt_version": request.prompt_version,
+                **request.prompt_attribution,
                 "schema_version": request.output_schema_version,
                 "max_output_tokens": request.max_output_tokens,
                 "token_reservation": (

@@ -99,6 +99,9 @@ def test_exact_schema_request_and_pii_only_response(monkeypatch):
     assert body["text"]["format"]["strict"] is True
     assert body["store"] is False
     assert body["model"] == "configured-model"
+    assert body["instructions"] == request().instructions
+    assert adapter.last_response_metadata["instructions_sha256"] == request().instructions_sha256
+    assert adapter.last_response_metadata["prompt_version"] == request().prompt_version
     assert len(calls) == 1
 
 

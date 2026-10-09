@@ -7,6 +7,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, JsonValue, model_validator
 
+from pib.core.prompt_assets import load_instructions
 from pib.core.types import Contract, NonNegativeInt, PositiveInt, Text
 from pib.evaluation.corpus import Partition
 
@@ -22,20 +23,7 @@ def rubric_text() -> str:
     appropriate model instructions: scenario-specific examples would contaminate
     calibration, even when they predate the human review.
     """
-    base = RUBRIC_PATH.read_text(encoding="utf-8")
-    before, after = base.split("## 19. Example Result", 1)
-    _, summary = after.split("## 20. Governing Summary", 1)
-    return (
-        before
-        + "## 20. Governing Summary"
-        + summary
-        + "\n"
-        + GUIDANCE_PATH.read_text(encoding="utf-8")
-        + "\n"
-        + Path("evals/intent-formation/evaluation-v0.5/guidance-v0.5.md").read_text(
-            encoding="utf-8"
-        )
-    )
+    return load_instructions("pib.evaluation.graders", "rubric-guidance", "v0.5")
 
 
 class Criterion(StrEnum):
