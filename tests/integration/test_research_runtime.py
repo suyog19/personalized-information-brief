@@ -416,6 +416,39 @@ def test_authorized_lifecycle_cancels_via_runtime_and_preserves_denied_dependenc
     run(exercise())
 
 
+@pytest.mark.parametrize("denied,outcome", [(None, "PURGED"), ("pii.runtime.cancel", "PENDING")])
+def test_housekeeper_reports_research_purge_or_pending_dependencies_truthfully(denied, outcome):
+    async def exercise():
+        from pib.adapters.postgres.evidence_lifecycle import PostgresEvidenceLifecycle
+        from pib.bootstrap.retention import RetentionHousekeeper
+
+        values, ledger, _ = await prepared()
+        db, p, tracking, _, record, cmd, research, source, result = values
+        await research.store_observation(p, cmd.run_ref, source)
+        await research.publish(p, cmd.run_ref, result)
+        await tracking.remove(p, record.id)
+        policy, telemetry = Policy(denied), Telemetry()
+        service = RuntimeService(
+            repository=ledger, execution=None, authorization=policy, telemetry=Telemetry()
+        )
+        housekeeper = RetentionHousekeeper(
+            db,
+            PostgresEvidenceLifecycle(db, service, policy),
+            telemetry,
+            research=PostgresResearchLifecycle(db, service, policy),
+        )
+        housekeeper.cursor = owner_scope(p)[:-1]
+        await housekeeper.sweep()
+        own = [
+            event
+            for event in telemetry.events
+            if event.agent_run_id == "retention:" + owner_scope(p)
+        ]
+        assert len(own) == 1 and own[0].attributes["outcome"] == outcome
+
+    run(exercise())
+
+
 @pytest.mark.parametrize("purge_before_receipt", [False, True])
 def test_delete_during_tool_call_cannot_publish_or_refill_purged_ledger(purge_before_receipt):
     async def exercise():

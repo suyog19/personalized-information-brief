@@ -54,10 +54,21 @@ class RetentionHousekeeper:
                 if owner_scope(principal) != row["owner_scope"]:
                     raise KnowledgeDenied("Owner attribution invalid")
                 operation = "retention:" + datetime.now(UTC).strftime("%Y%m%d%H%M")
-                if self.research is not None:
+                research = (
                     await self.research.expire(principal, operation)
+                    if self.research is not None
+                    else None
+                )
                 result = await self.lifecycle.expire(principal, operation)
-                outcome = "PURGED" if result.purged_records else "CHECKED"
+                if research is not None and research.active_runs_remaining:
+                    outcome = "PENDING"
+                else:
+                    outcome = (
+                        "PURGED"
+                        if result.purged_records
+                        or (research is not None and research.purged_records)
+                        else "CHECKED"
+                    )
             except (PortError, KnowledgeDenied, ValueError):
                 outcome = "PENDING"
             self.telemetry.emit(
