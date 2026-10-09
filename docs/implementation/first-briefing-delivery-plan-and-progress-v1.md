@@ -24,7 +24,7 @@ From an already accepted CanonicalIntent, the authenticated user can initiate a 
 | Phase | Deliverables | Exit gate | Status (2026-10-09) |
 | --- | --- | --- | --- |
 | 01 Baseline and architecture closure | Reconcile exploratory PR #43, vertical-slice PR #44 and impact/design PR #47; define scope, contracts, acceptance cases | Approved coherent baseline, no critical contradictions | IN PROGRESS |
-| 02 Security and lifecycle | DEV IAM research permission, owner-scoped data and retention/purge; version/delete fences | IAM allow/deny, privacy, deletion and retention verified | NOT STARTED |
+| 02 Security and lifecycle | DEV IAM research permission, owner-scoped data and retention/purge; version/delete fences | IAM allow/deny, privacy, deletion and retention verified | IN PROGRESS — dormant storage verified; live IAM and lifecycle integration gated |
 | 03 Research execution foundation | Exa behind provider-neutral port, durable Runtime operation ledger, cost ceilings and failure tests | Provider/recovery/idempotency/cost test evidence | NOT STARTED |
 | 04 Adaptive research intelligence | Bounded LLM-driven investigation, follow-up search, supported findings, sufficiency decisions | Real Development cases with evidence quality and correct abstention | NOT STARTED |
 | 05 Briefing and application integration | ResearchOutcome/Briefing, independent fidelity, Product API and durable projection | Complete authenticated API journey, truthful incomplete cases | NOT STARTED |
@@ -68,11 +68,11 @@ Use zero paid calls for documentation, static analysis, unit and deterministic i
 
 | ID | Question or blocker | Owner / route | Status |
 | --- | --- | --- | --- |
-| A1 | Reconcile three documentation PRs and avoid conflicts with old responsibility-oriented wording | PII architecture documentation review | PARTIAL — proposed ADR awaits review |
+| A1 | Reconcile three documentation PRs and avoid conflicts with old responsibility-oriented wording | PII architecture documentation review | Scoped routing ADR accepted at `57b9f55`; separate PR integration remains pending |
 | A2 | Verify Exa configured endpoint/type, costs, content retrieval and timeout/idempotency semantics | Provider documentation plus adapter contract | OPEN |
-| A3 | Verify exact DEV Platform IAM action/grant for research execution and read; never bypass external policy | Platform IAM authority | OPEN |
+| A3 | Verify exact DEV Platform IAM action/grant for research execution and read; never bypass external policy | Platform IAM authority | BLOCKED — actual Platform dev policy inspected; research actions absent; deployment evidence pending |
 | A4 | Specify minimal typed research/evidence/briefing schema and negative fidelity tests | PII owned contracts | PARTIAL — deterministic foundation verified; semantic/provider gates open |
-| A5 | Design research data inventory, retention/revocation, and concurrency fences against migration 0011 | PII DB/lifecycle | OPEN |
+| A5 | Design research data inventory, retention/revocation, and concurrency fences against migration 0011 | PII DB/lifecycle | PARTIAL — dormant storage/fences/purge verified; Runtime cancellation, worker grants and production/backup policy pending |
 | A6 | Verify provider-tool crash windows against operation ledger | Runtime integration tests | OPEN |
 | A7 | Agree live-call budget and reserve some for user's browser tests | User approval | NOT REQUESTED |
 
@@ -82,7 +82,7 @@ Use zero paid calls for documentation, static analysis, unit and deterministic i
 
 ## Next action
 
-**Package A / Phase 01:** Discuss the Research Agent architecture and review the proposed routing ADR before implementing any reasoning loop. Complete schema/version and coverage design, verify the external IAM/provider contracts, and specify research retention and crash-window proofs. Keep all unresolved gates explicit until evidence is obtained. The current task authorizes deterministic contract repair and verification only; earlier single-agent proposals do not settle the pending architecture discussion.
+**Package A / Phases 01–02:** Follow the accepted scoped routing ADR and [verified persistence/IAM design](first-briefing-persistence-and-iam-v0.1.md). Resolve the external research authorization policy, production retention and controlled worker composition; then prove Runtime cancellation/reconciliation and provider crash windows before live enablement. Complete schema/coverage and independent semantic fidelity design. The current task authorizes dormant persistence and deterministic verification; do not implement the Research Agent reasoning loop or initiate paid calls.
 
 ## References
 
@@ -193,3 +193,52 @@ All seven jobs ran and passed; none were skipped. This supersedes the historical
 - The separate Platform IAM authority could not be confirmed from code search in the candidate `suyog19/suyogjoshi-platform` repository; research-specific permission remains **OPEN**. Do not substitute `pii.runtime.start` for product research authorization without policy review.
 - The preceding workflow against head `7194e3d` was still in progress at inspection. This documentation edit has a new head and requires fresh latest-head CI evidence.
 - Next permitted implementation: code-only owner-scoped typed storage and deterministic concurrency/retention tests **after** reading the exact existing migration and policy design. No real research execution, model calls, or external search until all release gates close. Package A remains IN PROGRESS.
+
+## Verified dormant persistence and Platform policy inspection — 2026-10-09
+
+**Implementation/design commit:** [`a1a26f23040191d19b620cc464f04704e7593941`](https://github.com/suyog19/personalized-information-brief/commit/a1a26f23040191d19b620cc464f04704e7593941). Continued PR #47 without merging. The earlier entries above are historical; current gates are summarized here and in the blocker table.
+
+Read the accepted routing ADR and prompt-first resilience principles before implementation. The general failure class addressed is **stale, foreign or replayed research content surviving its exact owner/version/lifecycle authority**. Added provider-neutral storage contracts, PostgreSQL adapter and additive migration 0015, using existing PostgreSQL and lifecycle roles. [Persistence and IAM design](first-briefing-persistence-and-iam-v0.1.md) records the full inventory, lock order, conservative non-production deadline, authority boundaries and remaining activation gates.
+
+### Policy evidence
+
+Inspected actual Platform repository `suyog19/suyogjoshi-platform`: main `f55988a66910b36d2b2bc081a656ea793b1f0a37` had no PII policy implementation; dev `ead6fd6fca5484fb93dc8a7e4ee335dea7c8b650` contains the workload-authenticated eligibility policy and merged PRs #754/#756. Its closed action set includes `pii.evidence.expire`, but **no research execution/read action**. See the pinned implementation, API and test links in the design document. Repository inspection is not deployed DEV allow/deny evidence. No generic Runtime grant was substituted and no Platform policy was changed.
+
+### Verified local checks
+
+Executed against implementation commit `a1a26f23040191d19b620cc464f04704e7593941`:
+
+| Check | Verified result |
+| --- | --- |
+| `.venv/Scripts/python.exe -m ruff check .` | PASS |
+| `.venv/Scripts/python.exe -m ruff format --check .` | PASS — 344 files |
+| `.venv/Scripts/python.exe -m mypy` | PASS — 144 source files |
+| `.venv/Scripts/python.exe -m pytest tests/unit/test_research_contracts.py tests/unit/test_research_persistence.py -q` | PASS — 51 tests |
+| `.venv/Scripts/python.exe -m pytest tests/unit -q` | PASS — 608 tests |
+| Real PostgreSQL: `python -m pytest tests/integration/test_research_storage.py tests/integration/test_evidence_lifecycle.py tests/integration/test_postgres_tracking.py -q -p no:cacheprovider` | PASS — 23 tests (15 research, 8 existing regressions) |
+| `git diff --check` | PASS |
+
+PostgreSQL verification used an isolated `pii_research_tests_v2` database on the existing local PostgreSQL service and a disposable existing Runtime image with current source mounted read-only. No migration was applied to the user's `pii_dev` data. Repeated migration calls also verified migration replay. Credentials were not recorded. Tests used synthetic canonical data and policy decisions, not paid model/search or live IAM calls.
+
+Research tests cover concurrent identical admission/source/publication; conflicting replay; foreign user and tenant operations; cross-run source closure; stale edit token/canonical version; admission and publication racing edits/deletion; late publication/write/re-admission; active-Runtime purge deferral and retry receipts; immutable source/audit/revocation records; denied PUBLIC purge execution; unexpired-data preservation; expiry after a request waits for a tracking lock; and authorized, owner-scoped, idempotent purge. Unit tests prove IAM denial/outage prevents database access. Database privilege checks validate ordinary DML guards and restricted function execution, not resistance to a database superuser. These are deterministic boundary results, not semantic-quality evidence or cancellation crash-window proof.
+
+### GitHub Actions
+
+The architecture baseline at `57b9f55b5c9772749fe9d5aadecbbbea04b42ee6` passed **all seven jobs** in [run 37890117884](https://github.com/suyog19/personalized-information-brief/actions/runs/37890117884). Implementation commit `a1a26f23040191d19b620cc464f04704e7593941` independently passed **all seven jobs** in [run 37891370914](https://github.com/suyog19/personalized-information-brief/actions/runs/37891370914):
+
+- Fast Python checks: Ruff lint/format, mypy, **608 unit tests**, unpaid Development corpus inspection and build passed.
+- Fast web checks and full browser tests passed.
+- Full Python tests: **720 passed, 134 environment-gated skips**, on each of Python 3.11 and 3.14.
+- Full durable Runtime: **228 real PostgreSQL/Dapr tests passed** on each version, including all 15 new research lifecycle tests; both unpaid synthetic consent browser boundaries passed.
+
+No job was skipped. This is deterministic regression evidence, not research semantic evaluation. This subsequent documentation-only register commit has separate PR-head CI; the cited implementation result does not implicitly assert a later head's status.
+
+### Outstanding gates
+
+- **A3:** Platform must settle the research authorization policy and provide deployed signed allow/deny evidence. No live research ingress is enabled.
+- **A5/A6:** controlled worker EXECUTE grant/composition, Runtime start/cancel/reconcile and provider response-loss/crash-window proofs remain open. Revocation/purge do not claim cancellation of a running workflow. Pending purge requires a new operation after terminal reconciliation.
+- **A5:** production duration, metadata lifecycle, backups/restore suppression and deletion SLA remain unresolved. The dormant 30-day upper bound follows existing non-production evidence retention, not an approved production guarantee. Runtime operation-ledger content has its separate existing lifecycle.
+- **A2/A4:** provider contract/URL safety, launch budgets/coverage schema, prompt-first semantic work and independent fidelity validation remain open. Stored reference/provenance closure does not prove factual entailment.
+- **A7/acceptance:** no research spending initiated or approved here; Development/Validation research evidence and user browser acceptance remain outstanding. HOLDOUT was not inspected.
+
+**Package A and Phases 01–02 remain IN PROGRESS.** No reasoning loop, new infrastructure/framework, paid calls, research deployment or PR merge. Stop at the external policy/operational decisions above before composing live execution.
