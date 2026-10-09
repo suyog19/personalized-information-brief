@@ -173,3 +173,41 @@ The pass established that the present application has realistic extension seams,
 7. Define a controllable browser-level failure/recovery acceptance drill in the normal local environment.
 
 **Assessment:** No new infrastructure or framework is justified by inspection so far. Implementation design is still gated on the enumerated items. The resulting feature must remain local-development-only until explicitly approved otherwise.
+
+
+## 10. Third-pass targeted inspection — closing design uncertainties (2026-10-09)
+
+This pass inspected concrete code in the following additional files: `web/src/api.ts`, `src/pib/runtime/execution.py`, `src/pib/adapters/postgres/runtime.py`, `src/pib/adapters/postgres/evidence_lifecycle.py`, `src/pib/adapters/platform_iam/authorization.py`, `src/pib/bootstrap/durable_runtime.py`, and `migrations/0011_controlled_evidence_lifecycle.sql`.
+
+### Confirmed integration facts
+
+- **Typed browser transport:** `web/src/api.ts` uses a small generic `request<T>` wrapper, in-memory bearer authentication, no-store and If-Match support. Add typed research DTOs and routes without changing the generic transport contract unnecessarily. Existing `Tracking` states must not be reinterpreted as briefing states.
+- **Runtime execution contract:** `ExecutionPort` exposes `prepare_start`, `prepare_resume`, `step_identity`, and `step`; `StepResult` can terminate with a result reference. Agent-specific execution must be provided behind this port.
+- **Durability:** `PostgresRuntimeRepository` includes operation begin/finish methods and an operation ledger, alongside atomic admission/checkpoints. We need design-level proof that a specific external search operation is checkpointed/settled correctly, not a blanket assertion that all arbitrary tool calls are automatically exactly-once.
+- **Authentication and authorization:** `PlatformIAM` authenticates bearer tokens through `/me` and sends signed authorization decisions to the separate policy authority. Therefore adding a research action is a **cross-repository policy dependency** unless existing authorized actions legitimately cover it. A missing policy permission must fail closed, never be bypassed to make the demo work.
+- **Retention:** `PostgresEvidenceLifecycle` currently handles controlled evidence expiry and run cancellation. Migration 0011 installs revocation records, immutability guards, retention audit and protected purge functions. Research evidence/result storage must integrate with this mechanism or a compatible explicit lifecycle; accidental indefinite retention or resurrection is unacceptable.
+- **Existing dependency choice:** `compose_durable` already provides OpenAI model, Dapr Runtime and PostgreSQL adapters behind PII-owned ports. There is no demonstrated need for a new workflow framework, vector database or graph database in this first slice.
+
+### Design positions proposed for the first implementation (not yet approved)
+
+1. **Research launch:** Explicit, authenticated on-demand action on a saved, accepted Intent version; do not auto-activate recurring monitoring.
+2. **Research execution:** A single bounded LLM-driven researcher is the lowest-complexity testable hypothesis. Adaptive tool choice inside a run; no dedicated Planning Agent or mandatory downstream six-stage pipeline. This needs quality evaluation, not philosophical endorsement.
+3. **Evidence:** Store versioned/attributable source locators, acquisition time, relevant excerpts or bounded evidence claims as permitted, and evidence links for each material briefing assertion. Source pages and generated summaries are not automatically trustworthy canonical Evidence.
+4. **Result state:** Research run, research outcome and briefing are distinct from `Tracking.state=saved`. Distinguish terminal technical failure from completed but inconclusive research and from a defensible partial briefing.
+5. **Lifecycle and privacy:** Separate run-owned artifact(s), owner- and Intent-version-scoped access, tombstone and stale publication fences, consent-safe handling, and specified retention/revocation rules.
+6. **Browser contract:** Propose `POST /api/v1/tracking/{id}/research` to start; `GET /api/v1/tracking/{id}/research/{run_id}` for status/result, but finalize path, idempotency and DTO only after security and concurrency review.
+7. **Presentation:** Briefing representation and citation validation independent of existing Intent rendering; faithful uncertainty wording and explicit research coverage/limitations.
+8. **Manual acceptance:** Existing normal local startup, actual browser controls and real sources, no mocked critical path; explicit user sign-off remains last milestone gate.
+
+### Stop/go gates still requiring proof before implementation
+
+| Gate | Status | Evidence required |
+| --- | --- | --- |
+| Research tool-operation replay | OPEN | Trace model/search adapter boundaries; specify operation reservation, result reuse and uncertain-outcome treatment under crash |
+| IAM research action | OPEN | Identify actual policy action and corresponding grant/denial in Platform IAM (possibly a separate repository change) |
+| Research retention | OPEN | Exact research data inventory and lawful purge/revocation/cancellation mapping |
+| Evidence/briefing fidelity | OPEN | Typed minimal output contract plus independent evidence-to-claim validation with negative cases |
+| End-to-end browser behavior | DESIGN READY, NOT TESTED | Explicit route/result DTO, refresh/edit/delete races and manual test scripts |
+| Semantic quality | OPEN | Development evaluation corpus and bounded real-model spend approved before calls |
+
+**Decision:** These are well-scoped pre-implementation gates, not reasons to build a new platform. We may prepare the minimum technical design and exact test plan next; no production feature should be coded while authoritative policy, retention and tool-operation semantics are undefined.
