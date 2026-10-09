@@ -1,6 +1,6 @@
 # PII prompt management v0.1
 
-**Date:** 2026-10-09  
+**Date:** 2026-10-09
 **Scope:** Engineering support for the existing first briefing milestone. No semantic,
 model, cost, schema, authority or Runtime responsibility change.
 

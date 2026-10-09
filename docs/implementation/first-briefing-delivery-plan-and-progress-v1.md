@@ -425,7 +425,7 @@ Local evidence on the implementation worktree:
 | Web unit tests and production build | **45 passed**; build PASS |
 | Browser regressions | **13 passed**, one local consent environment-gated skip; full CI supplies the unpaid synthetic local consent boundary |
 | Unpaid corpus inspection | PASS; Development partition 34 scenarios; no semantic model calls |
-| `git diff --check` / frozen resource/evaluation diff | PASS; existing text/evaluation artifacts unchanged |
+| Whitespace / frozen resource/evaluation diff | PASS; existing text/evaluation artifacts unchanged. A path-scoped Git attribute preserves the exact rubric's inherited Markdown hard-break spaces; all other paths retain normal whitespace checks |
 
 Full CI is run explicitly on the migration branch because the existing PR-trigger filter
 targets `main` while this focused PR stacks on #48. Final Git/CI evidence is recorded
