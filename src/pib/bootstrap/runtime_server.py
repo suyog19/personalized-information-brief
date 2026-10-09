@@ -27,6 +27,7 @@ from pib.application.knowledge_product import KnowledgeProduct
 from pib.application.orchestration.projection import FormationProjection
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.presentation.service import IntentPresentationService
+from pib.application.research import ResearchApplicationService
 from pib.application.services.tracking import TrackingService
 from pib.bootstrap.conversation_learning import ConversationLearningDispatcher
 from pib.bootstrap.durable_runtime import DurableApplication, production_application
@@ -57,6 +58,7 @@ def product_api(
     application: DurableApplication,
     authentication: Authentication,
     knowledge: KnowledgeProduct | None = None,
+    research: ResearchApplicationService | None = None,
 ) -> ProductAPI:
     canonical = PostgresCanonicalIntentRepository(application.database)
     configuration = application.repository.deployed_versions
@@ -94,6 +96,7 @@ def product_api(
         ),
         authentication,
         knowledge,
+        research,
     )
 
 

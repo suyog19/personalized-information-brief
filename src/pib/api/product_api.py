@@ -21,6 +21,8 @@ from pib.application.models import (
     TrackingList,
     TrackingView,
 )
+from pib.application.research import ResearchApplicationService
+from pib.application.research_models import StartResearch
 from pib.application.services.tracking import TrackingService
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
@@ -59,10 +61,12 @@ class ProductAPI:
         service: TrackingService,
         authentication: Authentication,
         knowledge: KnowledgeProduct | None = None,
+        research: ResearchApplicationService | None = None,
     ) -> None:
         self.knowledge = knowledge
         self.service = service
         self.authentication = authentication
+        self.research = research
 
     async def body(self, receive: Receive) -> dict[str, Any]:
         body = bytearray()
@@ -109,6 +113,31 @@ class ProductAPI:
             if path.startswith("/api/v1/knowledge"):
                 result, status = await self.knowledge_route(principal, method, path, receive)
                 await self.reply(send, status, result)
+                return
+            research = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/research(?:/(research:[a-f0-9]{64})(/cancel)?)?",
+                path,
+            )
+            if research:
+                if self.research is None:
+                    raise ProductError("UNAVAILABLE")
+                tracking_id, run_ref, cancel = research.groups()
+                if method == "POST" and run_ref is None:
+                    research_view = await self.research.start(
+                        principal, tracking_id, parse(StartResearch, await self.body(receive))
+                    )
+                    status = 202
+                elif method == "GET" and run_ref and not cancel:
+                    research_view = await self.research.read(principal, tracking_id, run_ref)
+                elif method == "POST" and run_ref and cancel:
+                    if await self.body(receive):
+                        raise ProductError("INVALID_REQUEST")
+                    research_view = await self.research.cancel(principal, tracking_id, run_ref)
+                else:
+                    raise ProductError("NOT_FOUND")
+                await self.reply(
+                    send, status, research_view.model_dump(mode="json", exclude_none=True)
+                )
                 return
             if method == "POST" and path == "/api/v1/tracking":
                 view = await self.service.create(

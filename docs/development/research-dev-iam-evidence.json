@@ -1,0 +1,18 @@
+{
+  "recorded_at": "2026-10-09T07:29:03.167977+00:00",
+  "platform_commit": "c7b5149295e586b1c22fcb2b13b93dcd3888edfe",
+  "deployment_id": 6955118344,
+  "workflow_run": 37897129963,
+  "action": "pii.research.execute",
+  "checks": [
+    "active-user: HTTP 200; PASS",
+    "malformed: HTTP 400; PASS",
+    "unsupported-action: HTTP 400; PASS",
+    "non-workload: HTTP 403; PASS",
+    "near-match: HTTP 400; PASS",
+    "missing-subject: HTTP 200; PASS",
+    "tenant-denied: HTTP 403; PASS"
+  ],
+  "research_provider_calls": 0,
+  "model_calls": 0
+}

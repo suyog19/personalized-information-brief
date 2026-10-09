@@ -57,10 +57,15 @@ def check(profile: str, payload: dict, expect_allowed: bool) -> tuple[int, bool]
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--subject-id", required=True, help="userId from authenticated DEV /me")
+    parser.add_argument(
+        "--action",
+        choices=("pii.runtime.start", "pii.research.execute"),
+        default="pii.runtime.start",
+    )
     args = parser.parse_args()
     valid = {
         "schema_version": "pii-authorization-v0.1",
-        "action": "pii.runtime.start",
+        "action": args.action,
         "principal": {"subject_id": args.subject_id, "tenant_id": None},
     }
     cases = [
@@ -68,6 +73,22 @@ def main() -> int:
         ("malformed", "pii-dev-workload", {}, False),
         ("unsupported-action", "pii-dev-workload", {**valid, "action": "pii.unsupported"}, False),
         ("non-workload", "platform-dev-sso", valid, False),
+        ("near-match", "pii-dev-workload", {**valid, "action": args.action + ".extra"}, False),
+        (
+            "missing-subject",
+            "pii-dev-workload",
+            {
+                **valid,
+                "principal": {"subject_id": "nonexistent-research-subject", "tenant_id": None},
+            },
+            False,
+        ),
+        (
+            "tenant-denied",
+            "pii-dev-workload",
+            {**valid, "principal": {"subject_id": args.subject_id, "tenant_id": "unsupported"}},
+            False,
+        ),
     ]
     successful = True
     for label, profile, payload, expected in cases:

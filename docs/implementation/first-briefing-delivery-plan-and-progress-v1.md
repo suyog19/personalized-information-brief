@@ -25,9 +25,9 @@ From an already accepted CanonicalIntent, the authenticated user can initiate a 
 | --- | --- | --- | --- |
 | 01 Baseline and architecture closure | Reconcile exploratory PR #43, vertical-slice PR #44 and impact/design PR #47; define scope, contracts, acceptance cases | Approved coherent baseline, no critical contradictions | IN PROGRESS |
 | 02 Security and lifecycle | DEV IAM research permission, owner-scoped data and retention/purge; version/delete fences | IAM allow/deny, privacy, deletion and retention verified | IN PROGRESS — dormant storage verified; live IAM and lifecycle integration gated |
-| 03 Research execution foundation | Exa behind provider-neutral port, durable Runtime operation ledger, cost ceilings and failure tests | Provider/recovery/idempotency/cost test evidence | IN PROGRESS — generic tool recovery verified; concrete provider and launch composition pending |
+| 03 Research execution foundation | Exa behind provider-neutral port, durable Runtime operation ledger, cost ceilings and failure tests | Provider/recovery/idempotency/cost test evidence | IN PROGRESS — concrete Exa/public inspection adapters and launch composition implemented; live provider approval/verification pending |
 | 04 Adaptive research intelligence | Bounded LLM-driven investigation, follow-up search, supported findings, sufficiency decisions | Real Development cases with evidence quality and correct abstention | NOT STARTED |
-| 05 Briefing and application integration | ResearchOutcome/Briefing, independent fidelity, Product API and durable projection | Complete authenticated API journey, truthful incomplete cases | NOT STARTED |
+| 05 Briefing and application integration | ResearchOutcome/Briefing, independent fidelity, Product API and durable projection | Complete authenticated API journey, truthful incomplete cases | IN PROGRESS — authenticated launch/read/cancel service and gated Product API; semantic execution/fidelity and browser enablement pending |
 | 06 Browser experience | Research now, progress, citations, limitation display, refresh/relogin/edit/delete/errors | Normal local web journey ready for user | NOT STARTED |
 | 07 Quality and regression | Full CI + DB/Dapr/boundary and semantic evaluations, failure drills, cost report | All hard correctness/privacy gates, no critical regressions | IN PROGRESS — deterministic foundation/regression evidence; semantic and browser acceptance open |
 | 08 User manual acceptance | Browser guide and user-performed real tests; fixes/reverification | **Explicit user acceptance** | NOT STARTED |
@@ -70,7 +70,7 @@ Use zero paid calls for documentation, static analysis, unit and deterministic i
 | --- | --- | --- | --- |
 | A1 | Reconcile three documentation PRs and avoid conflicts with old responsibility-oriented wording | PII architecture documentation review | RESOLVED for scoped foundation — accepted ADR preserved; merged #43/#44 reconciled at `270fe0b` |
 | A2 | Verify Exa configured endpoint/type, costs, content retrieval and timeout/idempotency semantics | Provider documentation plus adapter contract | OPEN |
-| A3 | Verify exact DEV Platform IAM action/grant for research execution and read; never bypass external policy | Platform IAM authority | PARTIAL — exact execute action tested/CI verified in open #757; Protected approval/human merge, DEV rollout and real workload checks pending |
+| A3 | Verify exact DEV Platform IAM action/grant for research execution and read; never bypass external policy | Platform IAM authority | RESOLVED for DEV execution eligibility — #757 merged/deployed; signed workload allow/deny verified; PII ownership enforced independently |
 | A4 | Specify minimal typed research/evidence/briefing schema and negative fidelity tests | PII owned contracts | PARTIAL — deterministic foundation verified; semantic/provider gates open |
 | A5 | Design research data inventory, retention/revocation, and concurrency fences against migration 0011 | PII DB/lifecycle | PARTIAL — storage, authorized cancellation/reconciliation, local worker provisioning and controlled cleanup tested; production/backup policy pending |
 | A6 | Verify provider-tool crash windows against operation ledger | Runtime integration tests | PARTIAL — generic TOOL reservation/replay/ambiguity and real worker crash tests verified; concrete Exa contract/reconciliation still gated |
@@ -311,3 +311,33 @@ Platform head `134b2a6` independently passed [Product CI 37892955240](https://gi
 Recommended next increment: close the supported DEV policy gate, then build the bounded application/provider seams with unpaid contract tests before separately implementing the prompt-first adaptive reasoning loop. Preserve narrative-first findings, tool/skill choice and future retrieval interfaces; do not substitute deterministic research stages.
 
 **Phases 01–03 and 07 are IN PROGRESS. Phases 04–06 and 08 are NOT STARTED.** The overall milestone remains incomplete until the user manually tests and explicitly accepts the full normal-browser experience. Zero paid model/search calls; no production changes deployed; both PRs remain open and unmerged.
+
+## Application and public-tool integration — 2026-10-09
+
+This update supersedes the earlier open-PR/DEV-rollout statements above; historical verification remains bound to its cited commits.
+
+- Platform #757 and PII #47 are merged. Platform DEV deployment `6955118344` succeeded at merge commit `c7b5149295e586b1c22fcb2b13b93dcd3888edfe`. Seven signed workload checks for exact research allow, malformed request, unsupported/near-match action, non-workload, missing subject and unsupported tenant passed. The initial pre-rollout allow returned 400 and was treated as a blocker. See [sanitized DEV evidence](../development/research-dev-iam-evidence.json).
+- Added authenticated ResearchApplicationService and gated Product API launch/read/cancel. Server-owned canonical version, edit token, limits and execution policy are preserved in an immutable start command. Migration 0016 binds its exact canonical snapshot and extends controlled retention to unpublished launch payloads. Owner isolation, idempotency, lost acknowledgement, cancellation before admission, edit/delete fences and truthful terminal states are exercised on PostgreSQL.
+- Registered execution admission now routes to the selected service on the existing Dapr worker, as worker advance already did. A research execution boundary revalidates resource authority without taking over semantic decisions or introducing another retry engine. Normal startup registers no placeholder semantic researcher.
+- Added provider-neutral search/inspect catalog, concrete Exa auto-search adapter, pinned public-IP HTTPS source inspector, structured definitive tool errors, bounded responses and explicit Runtime-ledger composition. No automatic provider fallback. Exa pricing/features were inspected; actual provider acceptance is still gated by live-call approval.
+- Packaged a reusable research-methodology skill. Existing owner-scoped observation and narrative-publication retrieval provides the small knowledge boundary; no generic RAG or multi-agent platform. The adaptive LLM loop, independent semantic fidelity and real Development/Validation evidence remain outstanding.
+
+General failure classes addressed: wrong execution admission routing; launch acknowledgement loss or policy drift across replay; stale or unauthorized research publication; paid operation duplication/overspending; SSRF through DNS/redirects; unbounded or active source/provider payloads.
+
+Local verification:
+
+| Check | Evidence |
+| --- | --- |
+| Ruff lint / formatting / mypy | PASS; 369 Python files formatted; 159 source files checked |
+| Unit suite | PASS; 659 tests |
+| Real PostgreSQL/Dapr broad regression | 267 passed, 2 environment-gated process-control skips; one new test omitted outbox reconciliation and timed out, then was corrected |
+| Corrected/focused PostgreSQL/Dapr checks | 52 passed including registered research on actual Dapr and fresh migration 0016; two new Exa ledger assertions were corrected to test the actual cost ceiling and both passed on final rerun |
+| Concrete Exa ledger | PASS; reservation precedes dispatch, success replays, 503 retains ambiguous exposure, total cost ceiling blocks a second request |
+| Web units / build / browser regression | PASS; 39 web units; production build; 11 browser tests; one separate live local consent test skipped |
+| Distribution / whitespace | PASS; wheel/source build and `git diff --check` |
+
+Tests use disposable `pii_local_tests` and `pii_research_increment_tests`; no user's normal database migration or product restart was performed. The harness now accepts validated disposable database/test-path options and suppresses a pip root warning that PowerShell otherwise treated as a native-command error. HOLDOUT was untouched. Latest PR CI is recorded separately when available.
+
+**Cost:** 0 real model calls; 0 real Exa calls; $0 actual paid cost and $0 external reserved exposure. Proposed initial $1 allowance is still unapproved. [Implementation and live-call plan](research-application-and-public-tools-v0.1.md) bounds the first provider probe to 3 searches ($0.021 maximum), at most 3 inspections and 0 model calls; $0.979 remains reserved for later semantic evaluation and browser testing, unavailable to this probe. No automatic replenishment or per-run-to-total-budget inference.
+
+**Remaining:** initial allowance approval and real provider validation; adaptive semantic execution and independent fidelity; aggregate allocation before later model/browser calls; product browser enablement; production/backup retention decisions; user manual acceptance. Phases 02–03, 05 and 07 are IN PROGRESS. Phase 04 has guidance foundations only; no semantic implementation or quality claim. Phase 06 and UAT are NOT STARTED. The overall milestone remains incomplete; do not merge automatically.
