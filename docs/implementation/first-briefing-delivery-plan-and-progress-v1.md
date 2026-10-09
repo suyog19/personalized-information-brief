@@ -1,0 +1,94 @@
+# First evidence-backed briefing — delivery plan and progress register
+
+**Baseline approved in conversation:** 2026-10-09  
+**Status:** Active delivery milestone; not completed  
+**Owner acceptance:** User's explicit sign-off after manual testing on the normal local browser setup  
+**Source of truth:** This document for phase status, blockers and acceptance. Update it in the same PR as material progress, not through untracked verbal claims.
+
+## Goal
+
+From an already accepted CanonicalIntent, the authenticated user can initiate a real, bounded, on-demand investigation, receive an evidence-backed briefing with source links and uncertainties, and return to the result in the existing local browser app. The original Intent is not silently rewritten; one run does not imply recurring monitoring is active.
+
+## Non-negotiable engineering rules
+
+- **Analyze broadly, implement narrowly, verify comprehensively.** Maintain the impact matrix and trace requirements to tests before implementation.
+- Every iteration contributes to a complete end-to-end user value slice; avoid framework-first expansion.
+- Reuse existing Intent Formation, Runtime, application, IAM, PostgreSQL, User Knowledge and UI.
+- No unapproved paid model/search calls. Account for both implementation evaluation and final manual acceptance.
+- Differentiate real evidence sufficiency from technical run completion; preserve citation and uncertainty fidelity.
+- On edit/delete, fence stale publications, cancel/reconcile work and prevent research resurrection.
+- No claiming the milestone is complete until the user personally completes normal-browser tests and explicitly accepts it.
+
+## Phase plan and exit gates
+
+| Phase | Deliverables | Exit gate | Status (2026-10-09) |
+| --- | --- | --- | --- |
+| 01 Baseline and architecture closure | Reconcile exploratory PR #43, vertical-slice PR #44 and impact/design PR #47; define scope, contracts, acceptance cases | Approved coherent baseline, no critical contradictions | IN PROGRESS |
+| 02 Security and lifecycle | DEV IAM research permission, owner-scoped data and retention/purge; version/delete fences | IAM allow/deny, privacy, deletion and retention verified | NOT STARTED |
+| 03 Research execution foundation | Exa behind provider-neutral port, durable Runtime operation ledger, cost ceilings and failure tests | Provider/recovery/idempotency/cost test evidence | NOT STARTED |
+| 04 Adaptive research intelligence | Bounded LLM-driven investigation, follow-up search, supported findings, sufficiency decisions | Real Development cases with evidence quality and correct abstention | NOT STARTED |
+| 05 Briefing and application integration | ResearchOutcome/Briefing, independent fidelity, Product API and durable projection | Complete authenticated API journey, truthful incomplete cases | NOT STARTED |
+| 06 Browser experience | Research now, progress, citations, limitation display, refresh/relogin/edit/delete/errors | Normal local web journey ready for user | NOT STARTED |
+| 07 Quality and regression | Full CI + DB/Dapr/boundary and semantic evaluations, failure drills, cost report | All hard correctness/privacy gates, no critical regressions | NOT STARTED |
+| 08 User manual acceptance | Browser guide and user-performed real tests; fixes/reverification | **Explicit user acceptance** | NOT STARTED |
+
+Phases may overlap where dependencies and risk permit. These phases are **one milestone**, not eight obligatory PRs or approvals.
+
+## Four coherent delivery packages
+
+- **A — Architecture and contracts:** documentation reconciliation, exact versioned schemas, IAM/provider/retention design, impact/acceptance traceability.
+- **B — Safe research backend:** persistence, security, Runtime, tools, bounded semantic research.
+- **C — Briefing experience:** evidence fidelity, API, UI, user-observable flows.
+- **D — Acceptance corrections:** only verified bugs or gaps needed to pass defined gates.
+
+Create focused PRs only as needed; do not auto-merge. Merging is not user acceptance.
+
+## Acceptance scenarios (manual local browser, user-operated)
+
+1. Normal local startup and OTP login.
+2. Select existing saved Intent and start Research now.
+3. Observe truthful progress and real sourced briefing.
+4. Inspect links, support and limitations.
+5. Contradictory or insufficient public evidence is handled without fabrication.
+6. Refresh/reauth without losing the result or duplicating paid work.
+7. Duplicate research initiation handled safely.
+8. Edit Intent mid-run; old-version result not labeled current.
+9. Delete Intent mid-run; no visible revival or late publication.
+10. Documented realistic failure/recovery case through supported local runbook.
+11. Preserve existing Intent capture/clarification/edit/delete.
+12. Preserve User Knowledge consent, correction, deletion and personalization controls.
+
+**UAT state: NOT STARTED.** These scenarios are acceptance obligations, not results already obtained.
+
+## Cost controls
+
+Use zero paid calls for documentation, static analysis, unit and deterministic integration tests. Before live provider/model calls, verify endpoint/type pricing and maximum call envelope and explicitly obtain one total budget including Development, Validation and user UAT reserve. Track actual and reserved costs per run; never silently replenish.
+
+## Current concrete blockers / unknowns
+
+| ID | Question or blocker | Owner / route | Status |
+| --- | --- | --- | --- |
+| A1 | Reconcile three documentation PRs and avoid conflicts with old responsibility-oriented wording | PII architecture documentation review | OPEN |
+| A2 | Verify Exa configured endpoint/type, costs, content retrieval and timeout/idempotency semantics | Provider documentation plus adapter contract | OPEN |
+| A3 | Verify exact DEV Platform IAM action/grant for research execution and read; never bypass external policy | Platform IAM authority | OPEN |
+| A4 | Specify minimal typed research/evidence/briefing schema and negative fidelity tests | PII owned contracts | OPEN |
+| A5 | Design research data inventory, retention/revocation, and concurrency fences against migration 0011 | PII DB/lifecycle | OPEN |
+| A6 | Verify provider-tool crash windows against operation ledger | Runtime integration tests | OPEN |
+| A7 | Agree live-call budget and reserve some for user's browser tests | User approval | NOT REQUESTED |
+
+## Progress log
+
+- **2026-10-09:** Delivery baseline recorded after user alignment. Existing PR #47 contains impact analysis, minimal design, three design resolutions and provider/retention proposal. PRs #43 and #44 remain open; these have not been merged. No research production code, live research calls or user UAT is claimed.
+
+## Next action
+
+**Package A / Phase 01:** Reconcile the existing three docs, locate hard architectural contradictions (especially one-agent adaptive research versus old numbered responsibility sequencing), finalize minimal typed schema design, and verify the IAM and provider external contract. Keep all unresolved gates explicit until evidence is obtained.
+
+## References
+
+- [Architectural exploration PR #43](https://github.com/suyog19/personalized-information-brief/pull/43)
+- [Vertical slice delivery principle PR #44](https://github.com/suyog19/personalized-information-brief/pull/44)
+- [Impact and minimum design PR #47](https://github.com/suyog19/personalized-information-brief/pull/47)
+- [Minimum technical design](first-briefing-minimum-technical-design-v0.1.md)
+- [Three design resolutions](first-briefing-three-design-resolutions-v0.1.md)
+- [Provider/contracts/retention proposal](first-briefing-provider-contract-retention-v0.1.md)
