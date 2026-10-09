@@ -68,10 +68,10 @@ Use zero paid calls for documentation, static analysis, unit and deterministic i
 
 | ID | Question or blocker | Owner / route | Status |
 | --- | --- | --- | --- |
-| A1 | Reconcile three documentation PRs and avoid conflicts with old responsibility-oriented wording | PII architecture documentation review | OPEN |
+| A1 | Reconcile three documentation PRs and avoid conflicts with old responsibility-oriented wording | PII architecture documentation review | PARTIAL — proposed ADR awaits review |
 | A2 | Verify Exa configured endpoint/type, costs, content retrieval and timeout/idempotency semantics | Provider documentation plus adapter contract | OPEN |
 | A3 | Verify exact DEV Platform IAM action/grant for research execution and read; never bypass external policy | Platform IAM authority | OPEN |
-| A4 | Specify minimal typed research/evidence/briefing schema and negative fidelity tests | PII owned contracts | OPEN |
+| A4 | Specify minimal typed research/evidence/briefing schema and negative fidelity tests | PII owned contracts | PARTIAL — deterministic foundation verified; semantic/provider gates open |
 | A5 | Design research data inventory, retention/revocation, and concurrency fences against migration 0011 | PII DB/lifecycle | OPEN |
 | A6 | Verify provider-tool crash windows against operation ledger | Runtime integration tests | OPEN |
 | A7 | Agree live-call budget and reserve some for user's browser tests | User approval | NOT REQUESTED |
@@ -82,7 +82,7 @@ Use zero paid calls for documentation, static analysis, unit and deterministic i
 
 ## Next action
 
-**Package A / Phase 01:** Reconcile the existing three docs, locate hard architectural contradictions (especially one-agent adaptive research versus old numbered responsibility sequencing), finalize minimal typed schema design, and verify the IAM and provider external contract. Keep all unresolved gates explicit until evidence is obtained.
+**Package A / Phase 01:** Discuss the Research Agent architecture and review the proposed routing ADR before implementing any reasoning loop. Complete schema/version and coverage design, verify the external IAM/provider contracts, and specify research retention and crash-window proofs. Keep all unresolved gates explicit until evidence is obtained. The current task authorizes deterministic contract repair and verification only; earlier single-agent proposals do not settle the pending architecture discussion.
 
 ## References
 
@@ -128,3 +128,52 @@ Inspected the actual branch content of PR #43 (adaptive intelligence exploration
 - Inspected GitHub Actions for the initial contract commit: Fast Python checks **failed** at Ruff F401 (unused `Text` import in `src/pib/core/research.py`); Fast web checks passed. Full Python/runtime/browser checks were skipped because the prerequisite failed.
 - Removed unused import in commit `589a830800fd04c9a547596fab2a99ea671d4639`. **The follow-up CI result is not yet confirmed; do not report green verification prematurely.**
 - No paid provider/model calls. Phase 01 and Package A remain **IN PROGRESS**.
+
+## Package A verified contract foundation — 2026-10-09
+
+**Implementation reference:** [`a86206dc6055fc2b0f3ef911822cdf91b2eddb38`](https://github.com/suyog19/personalized-information-brief/commit/a86206dc6055fc2b0f3ef911822cdf91b2eddb38). Continued the existing PR #47 branch; no merge or deployment of research capability.
+
+Inspected the latest baseline [Actions run 37887925374](https://github.com/suyog19/personalized-information-brief/actions/runs/37887925374), at `1a59bb0e15a95d6e142e7958d4b6c2bd7abd2179`: Ruff lint passed, formatting failed in `tests/unit/test_research_contracts.py`, and later Python steps did not execute. Fast web checks passed; downstream full suites were skipped. The earlier unused-import fix therefore did not establish green CI.
+
+Reformatted the test file and repaired the general failure class of **structurally admissible artifacts with incomplete evidence closure or provenance**:
+
+- Check assessment references for every outcome finding, including findings omitted from the briefing; resolve competing-source references too.
+- Require a supplied supporting passage to be a verbatim contiguous part of its referenced observation's stored excerpt. An unavailable/contentless source or an invented passage cannot support a displayed claim. This checks passage provenance, **not semantic entailment**, source reliability or factual truth. Partial retrieval and exact subpassages remain valid.
+- Require an outcome reference for a completed research run; preserve the distinction between technical completion and semantic sufficiency, including completed inconclusive results.
+- Reject whitespace-only bounded text and require timezone-aware timestamps. This also prevents mixed naive/aware run times from escaping validation as a Python comparison error.
+
+### Verified local results
+
+Executed on Python 3.14.4, Ruff 0.16.10 and mypy 1.20.2:
+
+| Check | Verified result |
+| --- | --- |
+| `.venv/Scripts/python.exe -m ruff check .` | PASS |
+| `.venv/Scripts/python.exe -m ruff format --check .` | PASS — 338 files formatted |
+| `.venv/Scripts/python.exe -m mypy` | PASS — 142 source files |
+| `.venv/Scripts/python.exe -m pytest tests/unit/test_research_contracts.py -q` | PASS — 46 tests |
+| `.venv/Scripts/python.exe -m pytest tests/unit -q` | PASS — 603 tests |
+| `git diff --check` | PASS |
+
+Focused negative coverage includes exact run/outcome/Intent lineage, duplicate artifact identities, invented finding/citation IDs, unrelated existing citations, undisplayed dangling assessments, missing competing sources, fabricated passages, unavailable content, disputed/insufficient support, private-boundary labels, malformed fingerprints, whitespace-only text, missing timezones and terminal/time-order coherence. Positive cases retain partial retrieval, exact subpassages, inconclusive results and JSON round trips. These deterministic results are **not semantic-quality evidence**.
+
+### Remaining risks and blockers
+
+- **Architecture:** reasoning-loop architecture and routing ADR remain pending discussion/review. No loop, agent prompts, tool adapter, API, migration or browser research flow was implemented.
+- **Contracts (A4):** schema version/envelope, full required/attempted/met/unmet/unknown coverage representation, bounded launch/usage fields and independent semantic fidelity review still require design closure. Current checks do not prove that hard requirements, contradictions or qualifiers are faithfully conveyed in briefing prose. Provider acceptance of the exact future model-bound schemas remains unverified.
+- **Security (A3/A5):** exact deployed DEV research IAM permissions, authorized owner-scoped loading of every supplied artifact, edit/delete publication fences and research-specific retention/purge remain unverified. Matching refs and `information_boundary=PUBLIC` are not authorization. No bypass was added.
+- **Provider/recovery (A2/A6):** Exa configuration/pricing and ambiguous-call semantics, operation-ledger crash windows and safe fetch/redirect/address/response-size handling remain open. `HttpUrl` validates URL syntax/scheme, not public network reachability or SSRF safety.
+- **Budget/acceptance (A7):** no research model/search spending authorized or initiated in this task. Earlier Intent manual-test allowances are not research approval. Development/Validation semantic evidence and user browser acceptance remain outstanding; HOLDOUT was not inspected.
+
+**Package A / Phase 01 remains IN PROGRESS.** The deterministic foundation is locally verified; live research readiness and milestone completion are not claimed. CI verification is recorded separately below against its exact tested commit.
+
+### Verified GitHub Actions results
+
+[Foundation checks run 37888436634](https://github.com/suyog19/personalized-information-brief/actions/runs/37888436634) completed **SUCCESS** against exact implementation commit `a86206dc6055fc2b0f3ef911822cdf91b2eddb38`:
+
+- Fast Python checks: PASS (Ruff lint/format, mypy, unit tests, unpaid Development corpus inspection and package build).
+- Fast web checks and full browser tests: PASS.
+- Full Python tests: PASS on Python 3.11 and 3.14.
+- Full durable runtime: PASS on Python 3.11 and 3.14, including real disposable PostgreSQL/Dapr failure tests and the unpaid synthetic consent browser boundary.
+
+All seven jobs ran and passed; none were skipped. This supersedes the historical CI repair uncertainty above. These are contract/regression/runtime checks, not research semantic evaluation or real-user research UAT. This register update changes documentation only; its follow-up PR-head checks must be verified independently before claiming that later head is green.
