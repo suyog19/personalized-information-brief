@@ -242,3 +242,11 @@ No job was skipped. This is deterministic regression evidence, not research sema
 - **A7/acceptance:** no research spending initiated or approved here; Development/Validation research evidence and user browser acceptance remain outstanding. HOLDOUT was not inspected.
 
 **Package A and Phases 01–02 remain IN PROGRESS.** No reasoning loop, new infrastructure/framework, paid calls, research deployment or PR merge. Stop at the external policy/operational decisions above before composing live execution.
+
+## Platform IAM dependency implementation — 2026-10-09
+
+- Documentation PRs #43 and #44 have been successfully squash-merged into `main`, preserving the architectural exploration and vertical-slice development principle.
+- Created [Platform IAM PR #757](https://github.com/suyog19/suyogjoshi-platform/pull/757) against platform `dev`: adds only the exact `pii.research.execute` action to the existing trusted-workload/ACTIVE USER eligibility allowlist, with expanded existing positive/negative test cases. This **does not constitute a deployed DEV grant**. IAM is an eligibility authority and PII must also enforce exact owner/resource authorization.
+- **A3: IMPLEMENTED IN OPEN EXTERNAL PR, NOT VERIFIED/DEPLOYED**. Must pass platform CI, review and DEV deployment smoke, then verify live allow/deny from the PII workload before research is enabled.
+- PR #47 remains unmerged; recheck mergeability and its latest-head CI after bringing merged main documentation into the branch. Do not prematurely merge the research foundation.
+- No paid model/search calls and no Research Agent reasoning loop.
