@@ -92,3 +92,17 @@ Use zero paid calls for documentation, static analysis, unit and deterministic i
 - [Minimum technical design](first-briefing-minimum-technical-design-v0.1.md)
 - [Three design resolutions](first-briefing-three-design-resolutions-v0.1.md)
 - [Provider/contracts/retention proposal](first-briefing-provider-contract-retention-v0.1.md)
+
+
+## Package A — architecture reconciliation note (2026-10-09)
+
+Inspected the actual branch content of PR #43 (adaptive intelligence exploration), PR #44 (vertical-slice principle) and main's `docs/architecture/application-orchestration-product-boundary-v0.1.md`.
+
+- PR #43 explicitly states that responsibilities **do not** dictate agent count or pipeline, and leaves research topology open.
+- PR #44 requires complete end-to-end value and forbids mapping six responsibilities automatically to six agents. It supports, rather than overrides, PR #43.
+- The already accepted application-orchestration document says execution is a **graph, not a fixed pipeline**, and keeps business flow separate from Runtime. This is compatible with an adaptive first research run at the principle level.
+- **Specific contract tension remains:** its diagrams and responsibility-handoff narrative still imply separate #2 fulfilment planning before downstream execution in some examples. The first one-shot Research Agent must not silently assume #2 is mandatory, or reassign canonical responsibility ownership under an old diagram.
+- Proposed resolution: add a narrowly scoped clarification/ADR stating that the first research-on-demand use case is routed by the application orchestrator to a single research agent through the existing Runtime, without changing earlier CanonicalIntent authority. The numbered responsibilities remain **semantic concerns**, not forced per-agent dispatch stages. Preserve existing operational safety and downstream contracts; no broad rewrite.
+- PR #43 is exploratory, while PR #44 is a governing delivery principle. Keep their statuses distinct and integrate only after appropriate review rather than merging indiscriminately.
+
+**A1 is PARTIALLY RESOLVED at document-review level; ADR and PR integration remain open.** No implementation authorization, live spending or milestone acceptance is implied.
