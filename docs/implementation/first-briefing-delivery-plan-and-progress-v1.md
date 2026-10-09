@@ -177,3 +177,11 @@ Focused negative coverage includes exact run/outcome/Intent lineage, duplicate a
 - Full durable runtime: PASS on Python 3.11 and 3.14, including real disposable PostgreSQL/Dapr failure tests and the unpaid synthetic consent browser boundary.
 
 All seven jobs ran and passed; none were skipped. This supersedes the historical CI repair uncertainty above. These are contract/regression/runtime checks, not research semantic evaluation or real-user research UAT. This register update changes documentation only; its follow-up PR-head checks must be verified independently before claiming that later head is green.
+
+## Research Agent architecture inputs captured — 2026-10-09
+
+- User confirmed prompt-first agentic reasoning, no unnecessary deterministic semantic pipeline, narrative-first semantic knowledge, future RAG-capable knowledge ports, tool/skill-oriented execution, and robust handling of inherently imperfect external information.
+- These expectations are preserved in [Research Agent prompt-first and resilience principles](../architecture/research-agent-prompt-first-resilience-principles-v0.1.md). They refine the *design*, not the security and evidence integrity controls.
+- Codex updated PR #47 independently: its report records repository-wide Ruff/format, mypy, 46 focused research contract tests, 603 unit tests and full CI at implementation commit `a86206dc6055fc2b0f3ef911822cdf91b2eddb38`. Agent execution, IAM research grant, research retention, semantics and browser UAT remain open. A later branch head may need new CI verification.
+- **Next:** reconcile narrative-first domain content with existing typed contract boundaries; prepare focused tool/skill and knowledge port design; verify IAM, research retention and tool crash windows. Do not implement LLM loop before closing these gates.
+- Package A remains IN PROGRESS. No paid research calls.
