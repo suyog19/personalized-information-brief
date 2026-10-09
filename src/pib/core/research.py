@@ -5,16 +5,15 @@ Authentication, authorization, semantic evidence review and persistence fences
 are separate boundary responsibilities.
 """
 
-from datetime import datetime
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import Field, HttpUrl, model_validator
+from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.types import Contract, PositiveInt, Reference
 
-BriefText = Annotated[str, Field(min_length=1, max_length=8000)]
-ExcerptText = Annotated[str, Field(min_length=1, max_length=12000)]
+BriefText = Annotated[str, Field(min_length=1, max_length=8000, pattern=r"\S")]
+ExcerptText = Annotated[str, Field(min_length=1, max_length=12000, pattern=r"\S")]
 
 
 class ResearchState(StrEnum):
@@ -62,8 +61,8 @@ class ResearchRun(Contract):
     owner_scope: Reference
     intent: CanonicalIntentLink
     state: ResearchState
-    started_at: datetime
-    completed_at: datetime | None = None
+    started_at: AwareDatetime
+    completed_at: AwareDatetime | None = None
     outcome_ref: Reference | None = None
 
     @model_validator(mode="after")
@@ -78,6 +77,8 @@ class ResearchRun(Contract):
             raise ValueError("terminal research state must have completion time")
         if self.state != ResearchState.COMPLETED and self.outcome_ref is not None:
             raise ValueError("only completed research may reference an outcome")
+        if self.state == ResearchState.COMPLETED and self.outcome_ref is None:
+            raise ValueError("completed research requires an outcome reference")
         if self.completed_at is not None and self.completed_at < self.started_at:
             raise ValueError("completion precedes start")
         return self
@@ -86,7 +87,7 @@ class ResearchRun(Contract):
 class SourceObservation(Contract):
     observation_ref: Reference
     source_url: HttpUrl
-    retrieved_at: datetime
+    retrieved_at: AwareDatetime
     retrieval_status: RetrievalStatus
     tool_operation_ref: Reference
     content_sha256: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
@@ -140,7 +141,7 @@ class ResearchOutcome(Contract):
     findings: tuple[Finding, ...] = Field(max_length=30)
     unmet_requirements: tuple[BriefText, ...] = Field(default_factory=tuple, max_length=20)
     limitations: tuple[BriefText, ...] = Field(default_factory=tuple, max_length=20)
-    evaluated_at: datetime
+    evaluated_at: AwareDatetime
 
     @model_validator(mode="after")
     def coherent(self) -> "ResearchOutcome":
@@ -168,7 +169,7 @@ class Briefing(Contract):
     summary: BriefText
     findings: tuple[BriefingFinding, ...] = Field(max_length=30)
     limitations: tuple[BriefText, ...] = Field(default_factory=tuple, max_length=20)
-    observed_through: datetime
+    observed_through: AwareDatetime
 
 
 def validate_briefing_references(
@@ -177,24 +178,36 @@ def validate_briefing_references(
     assessments: tuple[EvidenceAssessment, ...],
     observations: tuple[SourceObservation, ...],
 ) -> None:
-    """Validate only referential closure; semantic fidelity requires separate review."""
+    """Validate references and passage provenance; semantic fidelity needs separate review."""
     if (
         briefing.outcome_ref != outcome.outcome_ref
         or briefing.run_ref != outcome.run_ref
         or briefing.intent != outcome.intent
     ):
         raise ValueError("briefing lineage differs from research outcome")
-    known_sources = {item.observation_ref for item in observations}
-    if len(known_sources) != len(observations):
+    source_by_ref = {item.observation_ref: item for item in observations}
+    if len(source_by_ref) != len(observations):
         raise ValueError("duplicate source observation")
     assessment_by_ref = {item.assessment_ref: item for item in assessments}
     if len(assessment_by_ref) != len(assessments):
         raise ValueError("duplicate evidence assessment")
-    if any(item.observation_ref not in known_sources for item in assessments):
-        raise ValueError("evidence assessment has missing source")
+    for item in assessments:
+        source = source_by_ref.get(item.observation_ref)
+        if source is None:
+            raise ValueError("evidence assessment has missing source")
+        if any(ref not in source_by_ref for ref in item.competing_observation_refs):
+            raise ValueError("evidence assessment has missing competing source")
+        # Exact passage membership proves provenance, not claim entailment.
+        if item.supporting_excerpt is not None and (
+            source.excerpt is None or item.supporting_excerpt not in source.excerpt
+        ):
+            raise ValueError("assessment excerpt absent from source observation")
     outcome_findings = {finding.finding_ref: finding for finding in outcome.findings}
     if len(outcome_findings) != len(outcome.findings):
         raise ValueError("duplicate research finding")
+    for finding in outcome.findings:
+        if any(ref not in assessment_by_ref for ref in finding.assessment_refs):
+            raise ValueError("research finding lacks evidence assessment")
     if len({finding.finding_ref for finding in briefing.findings}) != len(briefing.findings):
         raise ValueError("duplicate briefing finding")
     for displayed in briefing.findings:
@@ -203,9 +216,7 @@ def validate_briefing_references(
             raise ValueError("briefing finding absent from outcome")
         evidence = []
         for ref in original.assessment_refs:
-            assessment = assessment_by_ref.get(ref)
-            if assessment is None:
-                raise ValueError("research finding lacks evidence assessment")
+            assessment = assessment_by_ref[ref]
             if assessment.support == SupportStatus.SUPPORTED:
                 evidence.append(assessment.observation_ref)
         if not evidence:
