@@ -11,7 +11,7 @@ from typing import Annotated
 
 from pydantic import Field, HttpUrl, model_validator
 
-from pib.core.types import Contract, PositiveInt, Reference, Text
+from pib.core.types import Contract, PositiveInt, Reference
 
 BriefText = Annotated[str, Field(min_length=1, max_length=8000)]
 ExcerptText = Annotated[str, Field(min_length=1, max_length=12000)]
