@@ -1,6 +1,6 @@
-# ADR candidate — on-demand adaptive research routing
+# ADR — on-demand adaptive research routing
 
-**Status:** Proposed for approval; does not supersede existing architecture authority  
+**Status:** Accepted as a bounded first-slice implementation direction; does not supersede existing canonical invariants or authorize live external calls  
 **Date:** 2026-10-09  
 **Scope:** First evidence-backed briefing vertical slice, not all future PII responsibilities
 
@@ -10,7 +10,7 @@ The existing [Application Orchestration and Product Boundary](../architecture/ap
 
 The first slice needs a user-triggered, one-shot investigation of an **already accepted exact CanonicalIntent**, with evidence-backed briefing output. The original six responsibilities are semantic concerns, not one-to-one agent assignments.
 
-## Proposed decision
+## Scoped decision
 
 1. The Product API accepts **Research now** on an authenticated saved tracking item. It does not select agents or handle Runtime details.
 2. A Research Application Service authorizes admission, binds exact tracking owner and canonical ref/version, persists a start command, and manages product read/publication fences.
@@ -50,4 +50,4 @@ The first slice needs a user-triggered, one-shot investigation of an **already a
 
 This ADR clarifies **how the first use case is routed**, not whether the former six semantic concerns are obsolete. World Knowledge accumulation, recurring fulfilment, personalized attention and specialization remain separate future design decisions.
 
-**Pending:** Final review/approval, actual research IAM grant, retention design verification and real provider replay testing.
+**Pending implementation gates:** actual research IAM grant, retention design verification, provider tool-call replay testing, semantic evidence fidelity, and a separately approved live-call budget. This scoped decision is based on user agreement to a prompt-first, tool/skill-oriented adaptive researcher, narrative-first content with minimal control metadata, and failure-resistant handling of imperfect external sources. See [the design principles](research-agent-prompt-first-resilience-principles-v0.1.md). It is not approval of a fixed pipeline or final future agent topology.
