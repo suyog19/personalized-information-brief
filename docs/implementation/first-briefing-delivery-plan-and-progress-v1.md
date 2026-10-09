@@ -185,3 +185,11 @@ All seven jobs ran and passed; none were skipped. This supersedes the historical
 - Codex updated PR #47 independently: its report records repository-wide Ruff/format, mypy, 46 focused research contract tests, 603 unit tests and full CI at implementation commit `a86206dc6055fc2b0f3ef911822cdf91b2eddb38`. Agent execution, IAM research grant, research retention, semantics and browser UAT remain open. A later branch head may need new CI verification.
 - **Next:** reconcile narrative-first domain content with existing typed contract boundaries; prepare focused tool/skill and knowledge port design; verify IAM, research retention and tool crash windows. Do not implement LLM loop before closing these gates.
 - Package A remains IN PROGRESS. No paid research calls.
+
+## Autonomous progress — 2026-10-09 (scoped architecture closure)
+
+- Reconciled the user's latest instructions with the routing ADR. The first slice now explicitly accepts a **bounded, prompt-first Research Agent** behind the existing application/Runtime boundaries, without requiring a dedicated Planning Agent or fixed six-responsibility pipeline. This is *not* a permanent multi-agent decision.
+- Preserved source-content distrust, skills/tools, narrative-first findings and minimum metadata, future retrieval ports, and layered failure handling in the companion design principles.
+- The separate Platform IAM authority could not be confirmed from code search in the candidate `suyog19/suyogjoshi-platform` repository; research-specific permission remains **OPEN**. Do not substitute `pii.runtime.start` for product research authorization without policy review.
+- The preceding workflow against head `7194e3d` was still in progress at inspection. This documentation edit has a new head and requires fresh latest-head CI evidence.
+- Next permitted implementation: code-only owner-scoped typed storage and deterministic concurrency/retention tests **after** reading the exact existing migration and policy design. No real research execution, model calls, or external search until all release gates close. Package A remains IN PROGRESS.
