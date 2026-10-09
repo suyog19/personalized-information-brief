@@ -2,6 +2,7 @@
 
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.evidence_lifecycle import PostgresEvidenceLifecycle
+from pib.adapters.postgres.research_lifecycle import PostgresResearchLifecycle
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
@@ -101,7 +102,10 @@ def compose_product_runtime(
         authentication,
         product=product_api(app, authentication, product),
         retention=RetentionHousekeeper(
-            database, PostgresEvidenceLifecycle(database, app.runtime, authorization), telemetry
+            database,
+            PostgresEvidenceLifecycle(database, app.runtime, authorization),
+            telemetry,
+            research=PostgresResearchLifecycle(database, app.runtime, authorization),
         ),
         learning=ConversationLearningDispatcher(
             database,

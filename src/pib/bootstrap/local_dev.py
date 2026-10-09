@@ -39,7 +39,7 @@ async def infrastructure_health(database: Database) -> dict[str, bool]:
         cursor = await connection.execute(
             "SELECT version FROM pii.schema_migrations ORDER BY version"
         )
-        migrated = [row["version"] for row in await cursor.fetchall()] == list(range(1, 15))
+        migrated = [row["version"] for row in await cursor.fetchall()] == list(range(1, 16))
     async with httpx.AsyncClient(timeout=3) as client:
         response = await client.get(
             os.environ.get("PIB_DAPR_HTTP_URL", "http://127.0.0.1:3500") + "/v1.0/healthz/outbound"
@@ -138,9 +138,13 @@ def main() -> None:
                         "REVOKE INSERT, UPDATE, DELETE ON pii.knowledge_restore_gate FROM pii_app"
                     )
                     # Local app hosts the authenticated retention worker. Grant
-                    # only the existing purge entrypoint, never role membership.
+                    # only the narrow purge entrypoints, never role membership.
                     await connection.execute(
                         "GRANT EXECUTE ON FUNCTION pii.purge_expired_evidence(text,text) TO pii_app"
+                    )
+                    await connection.execute(
+                        "GRANT EXECUTE ON FUNCTION pii.purge_research_artifacts(text,text) "
+                        "TO pii_app"
                     )
                     await connection.execute(
                         "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA pii TO pii_app"
