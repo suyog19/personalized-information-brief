@@ -380,7 +380,8 @@ Phases 04–06 now have an implemented and locally demonstrated adaptive path; t
 Engineering support for this existing briefing milestone, **not a new user-value milestone**.
 The focused branch `feat/repository-prompt-management` is based on the exact open PR #48
 head `0e2e812b861a1107d8503a0818f31aa0f7c6a157`; #48 had all seven CI jobs green at
-inspection and remains unmerged. The migration PR is dependent on #48 and must be
+inspection and remains unmerged. [Migration PR #49](https://github.com/suyog19/personalized-information-brief/pull/49)
+is dependent on #48 and must be
 retargeted to `main` after #48 is integrated with explicit approval.
 
 General engineering failure class addressed: embedded or checkout-dependent trusted
@@ -421,6 +422,7 @@ Local evidence on the implementation worktree:
 | Final full Python suite | **815 passed**, 187 environment-gated skips without PostgreSQL/Dapr enabled |
 | Focused prompt/identity/equivalence controls | **23 passed** |
 | Real isolated PostgreSQL/Dapr broad regression | **278 passed**, two local process-control skips; `pii_prompt_management_tests`, no normal product database migration |
+| Final focused PostgreSQL replay/adaptive research | **34 passed**, including current and legacy gateway attribution replay, with final instruction hashing implementation |
 | Packaging | PASS; sdist built, wheel built from sdist, all historical manifests/resources included and loadable from installed package outside checkout; active compositions match original hashes |
 | Web unit tests and production build | **45 passed**; build PASS |
 | Browser regressions | **13 passed**, one local consent environment-gated skip; full CI supplies the unpaid synthetic local consent boundary |
@@ -430,6 +432,9 @@ Local evidence on the implementation worktree:
 Full CI is run explicitly on the migration branch because the existing PR-trigger filter
 targets `main` while this focused PR stacks on #48. Final Git/CI evidence is recorded
 below after the run completes; no workflow filter or infrastructure change is required.
+
+**Implementation commit:** [`4821caf`](https://github.com/suyog19/personalized-information-brief/commit/4821caf).
+Subsequent evidence/whitespace commits do not change model-visible instruction text.
 
 **Cost:** **0 paid model calls, 0 paid search calls, $0 cost** for this migration. No
 research experiment/browser allowance is consumed or expanded. Mocked providers are
