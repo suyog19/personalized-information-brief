@@ -109,3 +109,67 @@ This checklist will be finalized against design and testability before implement
 Complete **second-pass repository inspection**, including frontend, concrete Runtime adapters, database, consent/retention, source adapters, local startup and test inventory. Convert uncertain entries into impacted/unaffected with evidence and derive an exact dependency/regression matrix. Then design the smallest viable solution and obtain any necessary architectural approvals before writing production features.
 
 Do not merge or claim acceptance solely on the basis of this preliminary impact record.
+
+
+## 9. Second-pass repository inspection — confirmed findings (2026-10-09)
+
+The following code was inspected directly; all conclusions here are design inputs, not implemented research functionality.
+
+### Frontend and user journey
+
+- `web/src/App.tsx` owns the single-page tracking experience, manual navigation, authentication, polling, refresh and edit/delete states. Its route parser accepts `/following/{tracking_id}`; any research view should preserve direct-link restoration after reauthentication, cancellation of stale network requests and focus management.
+- `web/src/Knowledge.tsx` separately supports correction, deletion and independent learning/personalization controls. It should not be coupled to research progress or automatically treated as a briefing store.
+- `web/src/api.ts` and frontend tests **remain to be individually traced at function/test-case level** before API shape is finalized.
+- React/Vite/TypeScript with Vitest/Playwright are already in `web/package.json`. No frontend framework replacement is justified.
+
+### Runtime and application composition
+
+- `src/pib/adapters/dapr/runtime.py` already supports `register_execution_service(agent_definition, service)` and routes a persisted run by its agent definition to the registered RuntimeService. One Dapr worker retains controlled lifecycle and durable commands; a new research definition can potentially reuse this routing.
+- `src/pib/bootstrap/product_runtime.py` demonstrates composition of a separate knowledge-learning RuntimeService and integration into the same worker. Research will require its own semantic execution adapter/service with suitable version limits; **do not treat registration alone as proof that durable research tool calls have the necessary checkpoint or replay semantics**.
+- `src/pib/bootstrap/runtime_server.py` composes the ProductAPI, TrackingService, projection and presentation, with a background reconciler. Research should be integrated through the existing application boundary rather than directly from a browser to Dapr.
+- Existing `AgentRuntimePort` and Runtime policy provide start/status/resume/cancel but must be checked against research-specific longer waits and external tool result persistence.
+
+### Persistence and lifecycle
+
+- `src/pib/adapters/postgres/tracking.py` uses `owner_scope`, `removed_at` filtering, recorded start commands, run-id checks, edit-token/concurrency controls, and removal reconciliations. Research records should separately bind to `tracking_id` plus the immutable canonical ref/version and respect tombstones; do not add research state directly to the canonical Intent payload.
+- Existing presentation persistence relates to Intent representation; a research briefing is a different domain artifact. Need an owned run/result/read model, cited evidence references, historical lineage, publication fences, and retention model.
+- `src/pib/bootstrap/retention.py` sweeps across run/tracking/evidence/user-knowledge owners. New research artifacts must participate in authorized retention/deletion policies and privacy-ledger logic, not just vanish from the UI. Detailed retention SQL relationships remain a design gate.
+
+### Privacy and settings
+
+- User Knowledge has separate learning and personalization switches; research must not automatically grant itself permission to learn personal facts or create public/shared knowledge from private observations.
+- For the first PUBLIC-web slice, limit acquisition to public content, preserve source boundaries, and ensure ownership of private user research requests, result visibility and exposure.
+- Need to inspect authorization port/policy mappings before finalizing new API permissions. Do not assume an existing tracking permission automatically authorizes research execution.
+
+### Verification inventory
+
+- CI policy in `docs/development/ci-execution-policy.md` has fast static/unit/browser-build checks and full Playwright, Python, PostgreSQL+Dapr integration for review-ready PRs; green CI is necessary but not sufficient.
+- Existing frontend scripts `npm test`, `npm run build`, `npm run test:browser` can be extended; existing runtime/repository tests cover a foundation but not research evidence fidelity, run publication fences, source reliability or longitudinal results.
+- User's **manual browser acceptance is a strict final gate** using normal `scripts/local-dev.ps1 up`, not automated Playwright alone.
+
+### Updated impact-to-test traceability matrix
+
+| Change / boundary | Direct code entry | Required integration and regression verification |
+| --- | --- | --- |
+| Start research from saved item | `web/src/App.tsx`, `web/src/api.ts`, ProductAPI | Valid saved Intent only; consistent button states; duplicate clicks; bearer auth; exact version |
+| Research run dispatch | ApplicationOrchestrator, `product_runtime.py`, Dapr adapter | Correct agent definition/version; idempotent start; status; restart and tool replay |
+| Evidence and briefing storage | New owned persistence plus existing PostgreSQL DB | Provenance/citations; absent or contradictory evidence; owner boundaries; no unsupported conclusions |
+| Edit/delete during research | TrackingService and PostgresTrackingRepository | Tombstone and stale-version fences; cancellation; old result cannot surface as current |
+| Normal browser lifecycle | `App.tsx`, React API client, localhost startup | Refresh, login again, poll, unexpected 401/404/409/503, stale requests, accessibility |
+| Knowledge toggles/privacy | `Knowledge.tsx`, knowledge capability, retention | Learning OFF, personalization OFF, purge/restore pending, no accidental private-to-shared promotion |
+| Failure/cost/runtime telemetry | AgentRuntimePort, Dapr adapter, research tool adapters | Model/search spending envelope, timeout/recovery, partial results, diagnostic IDs |
+| Cross-system quality | Existing Python/Web/Playwright/CI suites + new semantic evals | Original #1 quality remains; independent sources; citation faithfulness; manual user sign-off |
+
+### Remaining evidence gaps / design blockers
+
+The pass established that the present application has realistic extension seams, but did **not** close every uncertainty:
+
+1. Trace `web/src/api.ts` and browser tests against proposed start/status/result contract.
+2. Inspect concrete model/tool-call budget/cost accounting and tool result checkpointing before promising resumability.
+3. Inspect PostgreSQL migrations and evidence lifecycle/purge logic to define research artifact retention and deletion semantics.
+4. Inspect IAM authorization contracts and policy configuration for the new research operation.
+5. Choose narrowly scoped research agent and evidence/briefing output contracts; identify evaluation corpus and quality gates.
+6. Resolve effect of future recurring user intent on one-shot research semantics; do not represent ongoing tracking as active after one research run.
+7. Define a controllable browser-level failure/recovery acceptance drill in the normal local environment.
+
+**Assessment:** No new infrastructure or framework is justified by inspection so far. Implementation design is still gated on the enumerated items. The resulting feature must remain local-development-only until explicitly approved otherwise.
