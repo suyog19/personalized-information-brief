@@ -106,3 +106,11 @@ Inspected the actual branch content of PR #43 (adaptive intelligence exploration
 - PR #43 is exploratory, while PR #44 is a governing delivery principle. Keep their statuses distinct and integrate only after appropriate review rather than merging indiscriminately.
 
 **A1 is PARTIALLY RESOLVED at document-review level; ADR and PR integration remain open.** No implementation authorization, live spending or milestone acceptance is implied.
+
+## Package A progress update — 2026-10-09
+
+- Drafted [on-demand research routing ADR](../architecture/adr-on-demand-adaptive-research-routing-v0.1.md), making clear that numbered responsibilities do not mandate an agent-per-responsibility pipeline. Existing Application Orchestrator and Runtime boundaries remain authoritative. **ADR pending review.**
+- Drafted [research contracts review checklist](../contracts/first-briefing-research-contract-review-v0.1.md), including independent evidence fidelity, prompt-injection/URL safety, lineage, retention and provider schema acceptance.
+- **A1:** architecture conflict is documented with a narrowly scoped proposed resolution; not yet approved/merged.
+- **A4:** minimum contract families identified and cross-boundary review requirements recorded; exact Python schemas and negative tests remain to implement.
+- **A2/A3/A5/A6/A7:** still open; no paid calls or production implementation. Phase 01 remains **IN PROGRESS**.
