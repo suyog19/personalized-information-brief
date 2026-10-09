@@ -122,3 +122,9 @@ Inspected the actual branch content of PR #43 (adaptive intelligence exploration
 - External check: Exa's current published pricing shows Fast/Auto Search at $7 per 1,000 requests with up to 10 results; extras/deep and contents have separate pricing. This is a **rate reference, not approval to incur charges**. Verify actual configured request parameters and response-loss/idempotency semantics before paid calls.
 - Platform IAM repository candidate `suyog19/suyogjoshi-platform` was identified via repository discovery, but the actual research action/grant is **not verified**. Do not infer from the existing generic Runtime grant.
 - **Package A / Phase 01 remains IN PROGRESS.** Contract code is drafted and committed, but provider schema acceptance, static/unit/CI verification, full IAM/retention design and design review remain pending. Zero live research/model calls made.
+
+## CI repair note — 2026-10-09
+
+- Inspected GitHub Actions for the initial contract commit: Fast Python checks **failed** at Ruff F401 (unused `Text` import in `src/pib/core/research.py`); Fast web checks passed. Full Python/runtime/browser checks were skipped because the prerequisite failed.
+- Removed unused import in commit `589a830800fd04c9a547596fab2a99ea671d4639`. **The follow-up CI result is not yet confirmed; do not report green verification prematurely.**
+- No paid provider/model calls. Phase 01 and Package A remain **IN PROGRESS**.
