@@ -314,6 +314,8 @@ Recommended next increment: close the supported DEV policy gate, then build the 
 
 ## Application and public-tool integration — 2026-10-09
 
+Delivery PR: [#48 — authenticated research application and bounded public tools](https://github.com/suyog19/personalized-information-brief/pull/48), open and unmerged.
+
 This update supersedes the earlier open-PR/DEV-rollout statements above; historical verification remains bound to its cited commits.
 
 - Platform #757 and PII #47 are merged. Platform DEV deployment `6955118344` succeeded at merge commit `c7b5149295e586b1c22fcb2b13b93dcd3888edfe`. Seven signed workload checks for exact research allow, malformed request, unsupported/near-match action, non-workload, missing subject and unsupported tenant passed. The initial pre-rollout allow returned 400 and was treated as a blocker. See [sanitized DEV evidence](../development/research-dev-iam-evidence.json).

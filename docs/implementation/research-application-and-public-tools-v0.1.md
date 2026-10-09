@@ -1,6 +1,6 @@
 # Research application and public tools increment v0.1
 
-**Date:** 2026-10-09  
+**Date:** 2026-10-09
 **Scope:** Application admission/read/cancel, concrete tools, prompt-first foundations. No adaptive semantic execution, production enablement, paid calls or milestone acceptance.
 
 ## Application and Runtime
