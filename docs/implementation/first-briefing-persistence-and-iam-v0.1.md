@@ -2,6 +2,8 @@
 
 **Scope:** dormant storage foundation under the accepted on-demand routing ADR. No Research Agent loop, provider calls, application route, Runtime registration or live research authorization is enabled. Read the existing prompt-first resilience principles with this design: narrative findings remain narrative; storage controls identity, provenance and lifecycle, not semantic reasoning.
 
+**Verified follow-up:** [Security and Runtime foundation](first-briefing-runtime-security-foundation-v0.1.md) adds authorized cancellation/reconciliation, local worker provisioning and generic tool recovery proofs. Platform PR #757 implements the candidate execution action and passes CI; it remains open and undeployed. The pinned policy inspection below describes the earlier dev baseline.
+
 ## Actual Platform authority inspected
 
 The authoritative implementation is in `suyog19/suyogjoshi-platform`, not this repository. Inspection on 2026-10-09 covered both main (`f55988a66910b36d2b2bc081a656ea793b1f0a37`) and dev (`ead6fd6fca5484fb93dc8a7e4ee335dea7c8b650`). Main did not contain the PII policy implementation. Dev includes merged Platform PRs #754 and #756.
@@ -57,4 +59,4 @@ Canonical history, User Knowledge and existing Runtime ledgers are not erased by
 
 Deterministic integration tests use real PostgreSQL and synthetic owned canonical records. They cover concurrent duplicate admission/source/publication, changed replay conflicts, foreign users/tenants, cross-run evidence, stale versions/tokens, admission/publication racing edit/delete, late writes, expiry after lock wait, live-data preservation, authorization denial, immutable audit, restricted purge execution, purge replay and active-Runtime deferral. Unit tests cover IAM outage/denial and invalid operation references before persistence access. Exact results and commits are in the delivery progress register.
 
-Activation still requires Platform research policy and deployed allow/deny evidence; Runtime start/cancel/reconcile and crash-window tests; narrow worker composition and full lifecycle/backup policy; provider contracts/URL safety; independent semantic fidelity; approved research budget; and end-to-end browser acceptance. Stop at these gates rather than substituting a generic grant or implementing the reasoning loop.
+Cancellation/reconciliation, narrow local worker composition and generic tool crash windows now have deterministic verification in the follow-up. Activation still requires supported Platform DEV rollout and real workload allow/deny evidence; product launch/read and immutable start-command composition; concrete provider contracts/URL safety; full lifecycle/backup policy; independent semantic fidelity; approved research budget; and end-to-end browser acceptance. Stop at these gates before live execution.

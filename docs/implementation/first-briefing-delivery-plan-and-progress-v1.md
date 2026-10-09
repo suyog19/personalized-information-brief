@@ -25,11 +25,11 @@ From an already accepted CanonicalIntent, the authenticated user can initiate a 
 | --- | --- | --- | --- |
 | 01 Baseline and architecture closure | Reconcile exploratory PR #43, vertical-slice PR #44 and impact/design PR #47; define scope, contracts, acceptance cases | Approved coherent baseline, no critical contradictions | IN PROGRESS |
 | 02 Security and lifecycle | DEV IAM research permission, owner-scoped data and retention/purge; version/delete fences | IAM allow/deny, privacy, deletion and retention verified | IN PROGRESS — dormant storage verified; live IAM and lifecycle integration gated |
-| 03 Research execution foundation | Exa behind provider-neutral port, durable Runtime operation ledger, cost ceilings and failure tests | Provider/recovery/idempotency/cost test evidence | NOT STARTED |
+| 03 Research execution foundation | Exa behind provider-neutral port, durable Runtime operation ledger, cost ceilings and failure tests | Provider/recovery/idempotency/cost test evidence | IN PROGRESS — generic tool recovery verified; concrete provider and launch composition pending |
 | 04 Adaptive research intelligence | Bounded LLM-driven investigation, follow-up search, supported findings, sufficiency decisions | Real Development cases with evidence quality and correct abstention | NOT STARTED |
 | 05 Briefing and application integration | ResearchOutcome/Briefing, independent fidelity, Product API and durable projection | Complete authenticated API journey, truthful incomplete cases | NOT STARTED |
 | 06 Browser experience | Research now, progress, citations, limitation display, refresh/relogin/edit/delete/errors | Normal local web journey ready for user | NOT STARTED |
-| 07 Quality and regression | Full CI + DB/Dapr/boundary and semantic evaluations, failure drills, cost report | All hard correctness/privacy gates, no critical regressions | NOT STARTED |
+| 07 Quality and regression | Full CI + DB/Dapr/boundary and semantic evaluations, failure drills, cost report | All hard correctness/privacy gates, no critical regressions | IN PROGRESS — deterministic foundation/regression evidence; semantic and browser acceptance open |
 | 08 User manual acceptance | Browser guide and user-performed real tests; fixes/reverification | **Explicit user acceptance** | NOT STARTED |
 
 Phases may overlap where dependencies and risk permit. These phases are **one milestone**, not eight obligatory PRs or approvals.
@@ -68,12 +68,12 @@ Use zero paid calls for documentation, static analysis, unit and deterministic i
 
 | ID | Question or blocker | Owner / route | Status |
 | --- | --- | --- | --- |
-| A1 | Reconcile three documentation PRs and avoid conflicts with old responsibility-oriented wording | PII architecture documentation review | Scoped routing ADR accepted at `57b9f55`; separate PR integration remains pending |
+| A1 | Reconcile three documentation PRs and avoid conflicts with old responsibility-oriented wording | PII architecture documentation review | RESOLVED for scoped foundation — accepted ADR preserved; merged #43/#44 reconciled at `270fe0b` |
 | A2 | Verify Exa configured endpoint/type, costs, content retrieval and timeout/idempotency semantics | Provider documentation plus adapter contract | OPEN |
-| A3 | Verify exact DEV Platform IAM action/grant for research execution and read; never bypass external policy | Platform IAM authority | BLOCKED — actual Platform dev policy inspected; research actions absent; deployment evidence pending |
+| A3 | Verify exact DEV Platform IAM action/grant for research execution and read; never bypass external policy | Platform IAM authority | PARTIAL — exact execute action tested/CI verified in open #757; Protected approval/human merge, DEV rollout and real workload checks pending |
 | A4 | Specify minimal typed research/evidence/briefing schema and negative fidelity tests | PII owned contracts | PARTIAL — deterministic foundation verified; semantic/provider gates open |
-| A5 | Design research data inventory, retention/revocation, and concurrency fences against migration 0011 | PII DB/lifecycle | PARTIAL — dormant storage/fences/purge verified; Runtime cancellation, worker grants and production/backup policy pending |
-| A6 | Verify provider-tool crash windows against operation ledger | Runtime integration tests | OPEN |
+| A5 | Design research data inventory, retention/revocation, and concurrency fences against migration 0011 | PII DB/lifecycle | PARTIAL — storage, authorized cancellation/reconciliation, local worker provisioning and controlled cleanup tested; production/backup policy pending |
+| A6 | Verify provider-tool crash windows against operation ledger | Runtime integration tests | PARTIAL — generic TOOL reservation/replay/ambiguity and real worker crash tests verified; concrete Exa contract/reconciliation still gated |
 | A7 | Agree live-call budget and reserve some for user's browser tests | User approval | NOT REQUESTED |
 
 ## Progress log
@@ -82,7 +82,7 @@ Use zero paid calls for documentation, static analysis, unit and deterministic i
 
 ## Next action
 
-**Package A / Phases 01–02:** Follow the accepted scoped routing ADR and [verified persistence/IAM design](first-briefing-persistence-and-iam-v0.1.md). Resolve the external research authorization policy, production retention and controlled worker composition; then prove Runtime cancellation/reconciliation and provider crash windows before live enablement. Complete schema/coverage and independent semantic fidelity design. The current task authorizes dormant persistence and deterministic verification; do not implement the Research Agent reasoning loop or initiate paid calls.
+**Phases 01–03:** Follow the accepted scoped routing ADR and [security/Runtime foundation](first-briefing-runtime-security-foundation-v0.1.md). Obtain the supported approved Platform DEV rollout and signed real-workload allow/deny evidence. Complete authorized product launch/read, immutable start-command composition and the concrete provider contract/URL safety/pricing tests using unpaid fixtures. Close coverage/fidelity design and approve a research evaluation/UAT budget before the separate reasoning-loop increment. Production retention remains separately gated; no paid calls or merges are authorized here.
 
 ## References
 
@@ -250,3 +250,64 @@ No job was skipped. This is deterministic regression evidence, not research sema
 - **A3: IMPLEMENTED IN OPEN EXTERNAL PR, NOT VERIFIED/DEPLOYED**. Must pass platform CI, review and DEV deployment smoke, then verify live allow/deny from the PII workload before research is enabled.
 - PR #47 remains unmerged; recheck mergeability and its latest-head CI after bringing merged main documentation into the branch. Do not prematurely merge the research foundation.
 - No paid model/search calls and no Research Agent reasoning loop.
+
+## Security and Runtime foundation handoff — 2026-10-09
+
+### Exact implementation references
+
+- Main reconciliation: [`270fe0b45f05c6c135943f728bafd989b3ab01eb`](https://github.com/suyog19/personalized-information-brief/commit/270fe0b45f05c6c135943f728bafd989b3ab01eb) brings main `e3b7b6783302d8676f979f6379d359c87f24c070` into PR #47, preserving merged PRs #43/#44 and the scoped ADR without conflicts. This is branch reconciliation, not a PR merge.
+- Foundation: [`ac71cddef198fcfb06329b74924025d239335697`](https://github.com/suyog19/personalized-information-brief/commit/ac71cddef198fcfb06329b74924025d239335697) implements research operation authority, cancellation/reconciliation, local worker provisioning and generic tool recovery on the existing Runtime ledger.
+- Retention observability: [`0c1b1d7e6f79c137b2094afbe262de0ee69132fa`](https://github.com/suyog19/personalized-information-brief/commit/0c1b1d7e6f79c137b2094afbe262de0ee69132fa) reports research-only removal as PURGED and unresolved active dependencies as PENDING, with two additional real PostgreSQL cases.
+- External IAM candidate: [`134b2a680fbe498b5dea5a962ce4e812dea62e3f`](https://github.com/suyog19/suyogjoshi-platform/commit/134b2a680fbe498b5dea5a962ce4e812dea62e3f), [Platform PR #757](https://github.com/suyog19/suyogjoshi-platform/pull/757), reviewed without changing policy code. Added required `status:no-auto-merge` metadata.
+
+General failure classes addressed: **uncertain external dispatch being repeated or losing reserved exposure**, and **revoked research retaining an active execution, resurfacing content or reporting pending cleanup as complete**. See [the foundation design and limitations](first-briefing-runtime-security-foundation-v0.1.md). Existing Runtime, PostgreSQL, Dapr and IAM remain the only infrastructure; no second engine or semantic research pipeline.
+
+### Implementation, verification and deployment are separate
+
+| Workstream | Implemented/reconciled | Tested | CI evidence | DEV deployment / acceptance |
+| --- | --- | --- | --- | --- |
+| Platform research eligibility | Exact execute action in open #757 | 126 focused policy tests PASS; trust/ACTIVE USER/null tenant/fail-closed behavior preserved | Product CI and Candidate Validation PASS at `134b2a6` | NOT DEPLOYED by this task; signed real workload allow/deny NOT VERIFIED; Protected approval/review and human dev merge required |
+| PII architecture reconciliation | Merged main documents into open #47 at `270fe0b` | No conflicts; prior #47 baseline also green at `36c7d91` | [Baseline run 37892977167](https://github.com/suyog19/personalized-information-brief/actions/runs/37892977167) and foundation CI below PASS | PR #47 OPEN; not merged; no user acceptance |
+| Lifecycle and retention | Exact owner/Runtime gate; revoked-run operation denial; authorized status/cancel; bounded reconciliation; narrow local worker provisioning; artifact plus existing ledger cleanup | Real PostgreSQL isolation, races, denied cancellation/recovery, worker privilege and late receipt cases PASS; real Dapr termination case PASS | Foundation CI at `ac71cdd` PASS; follow-up `0c1b1d7` also locally verified | Provisioning/composition code only; user's `pii_dev` not migrated/deployed; production/backup policy UNVERIFIED |
+| Tool recovery | Stable action identity/fingerprint, atomic budgets, success replay, bounded envelopes/timeouts, conservative ambiguity and safe diagnostics | Deterministic fake provider; four actual Dapr worker process-crash windows PASS; no second provider call on uncertain replay | Foundation CI at `ac71cdd` PASS | No Exa adapter, real search/model call, research execution registration or research browser flow |
+
+Platform repository DEV head remained `ead6fd6fca5484fb93dc8a7e4ee335dea7c8b650` at inspection. Its workflow permits only the exact current dev head, with environment branch rules excluding feature branches. Deploying the open candidate would require the prohibited unapproved merge or a workflow bypass. Neither was attempted. Green candidate CI does not prove deployed eligibility or satisfy Protected assurance.
+
+### Verified checks
+
+| Check | Result and scope |
+| --- | --- |
+| Ruff lint and format | PASS; 356 files formatted |
+| Mypy | PASS; 150 source files |
+| Focused research units | PASS; 68 tests across contracts, persistence and tools |
+| All units | PASS; 625 tests |
+| Focused PostgreSQL | PASS; **50 tests** across `test_research_runtime.py`, `test_research_storage.py`, `test_evidence_lifecycle.py`, `test_postgres_tracking.py`, including `0c1b1d7` |
+| Broad local `scripts/test-local-dev.ps1 -FullRuntime` | PASS; **252 passed, 2 skipped** at the earlier local test stage; later added cases were individually/focally verified and included in implementation CI |
+| Focused actual Dapr revocation/cancellation | PASS; 1 additional waiting-workflow case reached PostgreSQL CANCELLED and Dapr TERMINATED; late sources denied |
+| `git diff --check` | PASS |
+| Platform focused policy | PASS; **126 tests** at candidate `134b2a6` |
+
+The local broad skips are the explicitly disposable PostgreSQL-container and owned-sidecar-process failure drills, for which the ordinary local harness supplies no control references. They execute in CI. Local tests use isolated `pii_local_tests` / `pii_research_tests_v2` data and test-only policy/provider fixtures. The test script now mounts current source/migrations read-only and installs existing test dependencies; it does not pass model/API credentials. No user's normal database migration or production deployment was performed.
+
+### Exact CI verification
+
+[PII run 37895387929](https://github.com/suyog19/personalized-information-brief/actions/runs/37895387929) completed **SUCCESS** at implementation `ac71cddef198fcfb06329b74924025d239335697`; all seven jobs ran and passed:
+
+- Ruff lint/format, mypy, **625 units**, unpaid Development corpus inspection and build.
+- Fast web and full browser tests.
+- Full Python: **737 passed, 164 environment-gated skips** on each of Python 3.11 and 3.14.
+- Full durable Runtime: **258 real PostgreSQL/Dapr tests passed** on each version, including the five added Dapr lifecycle/process-crash cases and local-only skipped drills; both synthetic consent browser checks passed.
+
+Platform head `134b2a6` independently passed [Product CI 37892955240](https://github.com/suyog19/suyogjoshi-platform/actions/runs/37892955240) and [Candidate Validation 37892955426](https://github.com/suyog19/suyogjoshi-platform/actions/runs/37892955426), including the candidate attestation job. These are CI results, not DEV deployment or formal Protected approval. PII follow-up/register commits have their own latest-head checks; the cited result is bound only to `ac71cdd`.
+
+### Remaining gates and next increment
+
+1. **A3 / external release:** complete Platform Protected assurance and human dev merge, then supported DEV deployment and signed allow/deny from the real PII workload. No inferred grant or local bypass.
+2. **Phases 02–03 / composition:** implement authorized product launch/read and durable immutable research start command, exact research execution definition/version routing and recovery tests. No reasoning loop or product endpoint is registered here.
+3. **A2/A6 / concrete provider:** verify exact tool request/result, maximum pricing, ambiguous provider semantics, SSRF/redirect/address/response limits and provider retention. Generic operation safety is proven with a fake; real Exa behavior is not. Stable logical action IDs must come from durable agent state, never a fresh retry ID after ambiguity.
+4. **A5 / operational privacy:** production durations, metadata lifecycle, backups/restore propagation and deletion SLA remain undecided. Local body cleanup and logical fences are verified; complete erasure is not. In-flight remote work can outlive cancellation, and unresolved reserved exposure is retained.
+5. **A4/A7 / intelligence and acceptance:** coverage/fidelity design, separately approved research evaluation/UAT budget, real Development/Validation evidence and normal-browser user acceptance remain outstanding. HOLDOUT was not inspected.
+
+Recommended next increment: close the supported DEV policy gate, then build the bounded application/provider seams with unpaid contract tests before separately implementing the prompt-first adaptive reasoning loop. Preserve narrative-first findings, tool/skill choice and future retrieval interfaces; do not substitute deterministic research stages.
+
+**Phases 01–03 and 07 are IN PROGRESS. Phases 04–06 and 08 are NOT STARTED.** The overall milestone remains incomplete until the user manually tests and explicitly accepts the full normal-browser experience. Zero paid model/search calls; no production changes deployed; both PRs remain open and unmerged.
