@@ -374,3 +374,72 @@ The user's cumulative **$2.00** handoff authorization supersedes the earlier una
 - **User-accepted:** **NO**. Automated fixtures do not establish acceptance. The user must personally sign in, investigate an accepted saved Intent, inspect/refresh results, test edits/deletion/failures/recovery and verify Intent Formation/Knowledge regressions in their normal browser. Production retention/backup and deployment assurance remain independent gates.
 
 Phases 04–06 now have an implemented and locally demonstrated adaptive path; their semantic validation/quality gates remain **IN PROGRESS**, not complete. Phases 07–08 are **IN PROGRESS** with browser integration prepared and manual acceptance pending. Next general semantic improvement: pursue alternate accessible primary sources after failed locators and strengthen publication qualification consistency; repeat fresh Development/Validation within existing allocations before any broader quality claim. No merge or production deployment.
+
+## Repository-wide prompt management engineering — 2026-10-09
+
+Engineering support for this existing briefing milestone, **not a new user-value milestone**.
+The focused branch `feat/repository-prompt-management` is based on the exact open PR #48
+head `0e2e812b861a1107d8503a0818f31aa0f7c6a157`; #48 had all seven CI jobs green at
+inspection and remains unmerged. The migration PR is dependent on #48 and must be
+retargeted to `main` after #48 is integrated with explicit approval.
+
+General engineering failure class addressed: embedded or checkout-dependent trusted
+instructions lacking uniformly validated packaged revision/content attribution, with
+potential deployment drift or recovery mismatch. This is an extraction, not a research
+reasoning/fidelity correction. [Complete inventory](prompt-inventory-v0.1.md) records
+coverage, model/schema settings, assembly boundaries, risks and exclusions;
+[prompt-management convention](../architecture/prompt-management-v0.1.md) defines loading,
+composition, recovery, promotion/rollback and evaluation requirements.
+
+- Registered **51 text resources in eight component packages**, including all retained
+  historical Formation, Knowledge and grader roles, methodology and rubric guidance,
+  plus the existing separately validated shared semantic projection.
+- Extracted **12 text resources**: research role/review; presentation RULES/render/review;
+  local privacy; five model-visible tool descriptions; and exact grader rubric projection.
+  Existing resource text, prompt identity/version strings, schemas, model configuration,
+  runtime serialization/fingerprints and frozen evaluation artifacts are unchanged.
+- The shared stdlib resource loader validates supported identity/version and SHA256,
+  failing closed on missing/unsupported/changed resources. No downloads, registry,
+  service, new dependency, secrets or user context in prompt resources.
+- Captured independent hashes before extraction and subsequently compared **11 original
+  Python constant/catalog strings byte-for-byte with PR #48's Git objects**. Golden
+  assembled hashes and exact rubric-source projection tests prove composition unchanged.
+- ModelRequest exposes final exact instruction-byte SHA256 as a derived property;
+  Runtime/evaluator/adapter attribution records it. No new serialized request fields,
+  fingerprint format or provider schema. Actual PostgreSQL legacy-attribution replay
+  uses a new repository instance without another provider invocation; changed instructions
+  still conflict. Raw historical resources remain loadable; unsupported historical
+  assembled Agent definitions continue to fail closed rather than use current skills.
+
+Local evidence on the implementation worktree:
+
+| Check | Result |
+| --- | --- |
+| Ruff lint and formatting | PASS; 390 Python files checked for formatting |
+| Mypy | PASS; 170 production source files |
+| Unit suite | PASS; earlier standalone 701 tests; final added request-attribution test included in final full run |
+| Final full Python suite | **815 passed**, 187 environment-gated skips without PostgreSQL/Dapr enabled |
+| Focused prompt/identity/equivalence controls | **23 passed** |
+| Real isolated PostgreSQL/Dapr broad regression | **278 passed**, two local process-control skips; `pii_prompt_management_tests`, no normal product database migration |
+| Packaging | PASS; sdist built, wheel built from sdist, all historical manifests/resources included and loadable from installed package outside checkout; active compositions match original hashes |
+| Web unit tests and production build | **45 passed**; build PASS |
+| Browser regressions | **13 passed**, one local consent environment-gated skip; full CI supplies the unpaid synthetic local consent boundary |
+| Unpaid corpus inspection | PASS; Development partition 34 scenarios; no semantic model calls |
+| `git diff --check` / frozen resource/evaluation diff | PASS; existing text/evaluation artifacts unchanged |
+
+Full CI is run explicitly on the migration branch because the existing PR-trigger filter
+targets `main` while this focused PR stacks on #48. Final Git/CI evidence is recorded
+below after the run completes; no workflow filter or infrastructure change is required.
+
+**Cost:** **0 paid model calls, 0 paid search calls, $0 cost** for this migration. No
+research experiment/browser allowance is consumed or expanded. Mocked providers are
+deterministic boundary evidence only. No semantic-quality improvement or new evaluation
+result is claimed. HOLDOUT was not inspected/tuned; no PR merge or deployment performed.
+
+**Remaining milestone work:** the next separate quality increment addresses premature
+research stopping, evidence qualification drift and false fidelity approvals, with
+separately authorized real Development/Validation calls. Before handing the application
+over for acceptance, Codex must subsequently perform real end-to-end testing in the
+user's normal local browser with the existing authenticated OTP flow and connected Gmail
+where available. The user must still personally test and explicitly accept it. This
+prompt-management increment does **not** complete the overall First Briefing milestone.

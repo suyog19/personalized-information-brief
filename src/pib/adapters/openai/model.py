@@ -43,7 +43,7 @@ class OpenAIModelAdapter:
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         started = time.monotonic()
-        self.last_response_metadata = {}
+        self.last_response_metadata = dict(request.prompt_attribution)
 
         def fail(category: ErrorCategory, code: str) -> PortError:
             return PortError(
@@ -93,6 +93,7 @@ class OpenAIModelAdapter:
             raise fail(ErrorCategory.MODEL_UNAVAILABLE, "provider_api_error") from None
 
         self.last_response_metadata = {
+            **request.prompt_attribution,
             "response_id": response.id,
             "model": response.model,
             "service_tier": response.service_tier,

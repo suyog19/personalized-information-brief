@@ -1,0 +1,32 @@
+{
+  "adaptive-research": {
+    "v0.5": {
+      "resource": "adaptive-research-v0.5.txt",
+      "sha256": "ec5ef24c9d3e2cc44f31f10336559f8a37873ae44f2626017d351602cc47f7b4"
+    }
+  },
+  "finish": {
+    "v0.5": {
+      "resource": "finish-v0.5.txt",
+      "sha256": "48b7448b3fd79517d995f414919d58f179b552373a4079d71c0af22650a648f9"
+    }
+  },
+  "record_finding": {
+    "v0.5": {
+      "resource": "record_finding-v0.5.txt",
+      "sha256": "6f1ba4094383e1b38b3a1d9efc2dff47d9c243b70f2c260c5b050ac74ab68b69"
+    }
+  },
+  "research-fidelity": {
+    "v0.5": {
+      "resource": "research-fidelity-v0.5.txt",
+      "sha256": "a3d0646f2b8cf79a601c7c6376743d61d19026907fe41e8ea31ccb707e901fd4"
+    }
+  },
+  "retrieve_evidence": {
+    "v0.5": {
+      "resource": "retrieve_evidence-v0.5.txt",
+      "sha256": "1c103a8f0cfbe83b39c95c038b1bf5baf229141e0837a886f6463a300a5468ab"
+    }
+  }
+}

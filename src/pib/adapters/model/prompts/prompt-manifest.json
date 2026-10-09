@@ -1,0 +1,8 @@
+{
+  "local-knowledge-privacy": {
+    "v0.2": {
+      "resource": "local-knowledge-privacy-v0.2.txt",
+      "sha256": "9006e4790792fcfa554d58222bea0d67448707cf0a094ad1237e5f19adce8936"
+    }
+  }
+}

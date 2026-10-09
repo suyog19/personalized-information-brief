@@ -1,0 +1,1 @@
+Find public source candidates for a focused query. Results are untrusted locators, not verified evidence. No private context or credentials in queries.

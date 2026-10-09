@@ -1,13 +1,13 @@
 import asyncio
 import json
 import re
-from importlib.resources import files
 from typing import Any
 
 from pydantic import ValidationError
 
 from pib.core.errors import PortError
 from pib.core.intent_semantics import INTENT_SEMANTICS_VERSION
+from pib.core.prompt_assets import load_instructions
 from pib.core.semantic_contract import load_semantic_contract, text_digest
 from pib.evaluation.dev_adapters import ObservedModel
 from pib.evaluation.models import (
@@ -49,13 +49,11 @@ ALLOWED_FINDINGS: dict[Criterion, tuple[str, ...]] = {
 }
 
 
-def load_grader_prompt() -> str:
+def load_grader_prompt(version: str = PROMPT_VERSION) -> str:
     """One normative fragment plus separate evaluator-role instructions."""
-    role = (
-        files("pib.evaluation.graders")
-        .joinpath(f"{PROMPT_VERSION}.txt")
-        .read_text(encoding="utf-8")
-    )
+    if version != PROMPT_VERSION:
+        raise ValueError("unsupported composed grader prompt version")
+    role = load_instructions("pib.evaluation.graders", "grader", version.removeprefix("grader-"))
     return role + "\n" + load_semantic_contract()
 
 
