@@ -24,8 +24,8 @@ From an already accepted CanonicalIntent, the authenticated user can initiate a 
 | Phase | Deliverables | Exit gate | Status (2026-10-09) |
 | --- | --- | --- | --- |
 | 01 Baseline and architecture closure | Reconcile exploratory PR #43, vertical-slice PR #44 and impact/design PR #47; define scope, contracts, acceptance cases | Approved coherent baseline, no critical contradictions | IN PROGRESS |
-| 02 Security and lifecycle | DEV IAM research permission, owner-scoped data and retention/purge; version/delete fences | IAM allow/deny, privacy, deletion and retention verified | IN PROGRESS — dormant storage verified; live IAM and lifecycle integration gated |
-| 03 Research execution foundation | Exa behind provider-neutral port, durable Runtime operation ledger, cost ceilings and failure tests | Provider/recovery/idempotency/cost test evidence | IN PROGRESS — concrete Exa/public inspection adapters and launch composition implemented; live provider approval/verification pending |
+| 02 Security and lifecycle | DEV IAM research permission, owner-scoped data and retention/purge; version/delete fences | IAM allow/deny, privacy, deletion and retention verified | IN PROGRESS — live DEV IAM and dormant lifecycle storage verified; production/backup retention pending |
+| 03 Research execution foundation | Exa behind provider-neutral port, durable Runtime operation ledger, cost ceilings and failure tests | Provider/recovery/idempotency/cost test evidence | IN PROGRESS — 3 real Exa searches verified within $0.021; live inspection blocked at Runtime cost ceiling |
 | 04 Adaptive research intelligence | Bounded LLM-driven investigation, follow-up search, supported findings, sufficiency decisions | Real Development cases with evidence quality and correct abstention | NOT STARTED |
 | 05 Briefing and application integration | ResearchOutcome/Briefing, independent fidelity, Product API and durable projection | Complete authenticated API journey, truthful incomplete cases | IN PROGRESS — authenticated launch/read/cancel service and gated Product API; semantic execution/fidelity and browser enablement pending |
 | 06 Browser experience | Research now, progress, citations, limitation display, refresh/relogin/edit/delete/errors | Normal local web journey ready for user | NOT STARTED |
@@ -74,7 +74,7 @@ Use zero paid calls for documentation, static analysis, unit and deterministic i
 | A4 | Specify minimal typed research/evidence/briefing schema and negative fidelity tests | PII owned contracts | PARTIAL — deterministic foundation verified; semantic/provider gates open |
 | A5 | Design research data inventory, retention/revocation, and concurrency fences against migration 0011 | PII DB/lifecycle | PARTIAL — storage, authorized cancellation/reconciliation, local worker provisioning and controlled cleanup tested; production/backup policy pending |
 | A6 | Verify provider-tool crash windows against operation ledger | Runtime integration tests | PARTIAL — generic TOOL reservation/replay/ambiguity and real worker crash tests verified; concrete Exa contract/reconciliation still gated |
-| A7 | Agree live-call budget and reserve some for user's browser tests | User approval | NOT REQUESTED |
+| A7 | Agree live-call budget and reserve some for user's browser tests | User approval | Initial $0.021 approved and consumed; broader $1 and later semantic/UAT allocation unapproved |
 
 ## Progress log
 
@@ -343,3 +343,21 @@ Tests use disposable `pii_local_tests` and `pii_research_increment_tests`; no us
 **Cost:** 0 real model calls; 0 real Exa calls; $0 actual paid cost and $0 external reserved exposure. Proposed initial $1 allowance is still unapproved. [Implementation and live-call plan](research-application-and-public-tools-v0.1.md) bounds the first provider probe to 3 searches ($0.021 maximum), at most 3 inspections and 0 model calls; $0.979 remains reserved for later semantic evaluation and browser testing, unavailable to this probe. No automatic replenishment or per-run-to-total-budget inference.
 
 **Remaining:** initial allowance approval and real provider validation; adaptive semantic execution and independent fidelity; aggregate allocation before later model/browser calls; product browser enablement; production/backup retention decisions; user manual acceptance. Phases 02–03, 05 and 07 are IN PROGRESS. Phase 04 has guidance foundations only; no semantic implementation or quality claim. Phase 06 and UAT are NOT STARTED. The overall milestone remains incomplete; do not merge automatically.
+
+
+## Approved real Exa Development probe — 2026-10-09
+
+This supersedes the preceding approval-pending and zero-real-search statements. User approval was limited to **3 searches, 3 inspections, 0 LLM calls and US$0.021**, with no replenishment. The broader $1 proposal was not approved.
+
+- Inherited `EXA_API_KEY` was available; the value was never displayed, logged, persisted or committed. No alternate secrets mechanism was introduced.
+- Refreshed official Exa search endpoint/features and $7/1,000 Auto tariff for up to 10 results. No contents, summaries, synthesis, provider fallback or HTTP retry was enabled.
+- Rechecked actual signed DEV authorization: exact research execution allowed (200), missing owner explicitly denied (200), non-workload denied (403). Real PlatformIAM guarded each Runtime tool dispatch.
+- One isolated `pii_exa_approved_tests` Runtime run enforced `max_tool_calls=6`, `max_cost_usd=0.021`, fixed operation identities, reservation before dispatch and a durable rerun latch. Synthetic saved Intent lineage was used only for provider plumbing; no fixture publication or semantic-quality claim.
+- **3 searches succeeded**, each returning 5 bounded candidates and a provider request reference. PostgreSQL independently reconciled exactly 3 SUCCEEDED TOOL operations totalling **$0.021**; no model operation.
+- **0 inspections dispatched**. The first inspection failed before dispatch with `COST_LIMIT`, because the existing Runtime rejects even zero-cost new operations once settled cost reaches the run ceiling. Experiment stopped; no retries, new run, increased cap or policy bypass. Real source acquisition remains outstanding.
+- **Costs:** tariff-derived settled $0.021; reserved exposure $0; remaining initial allowance $0; real model calls 0. Actual provider billing unverified. Later semantic Development/Validation/browser spending requires separate approval; proposed $0.979 remains unavailable.
+- Metadata suggests topical official candidates, but 13/15 lack publication dates and repeated publishers do not establish source independence. No acquired evidence, adaptive semantic behavior, fidelity or real briefing quality was validated. See [sanitized provider evidence](../development/research-exa-live-evidence-2026-10-09.json) and [execution limitations](research-application-and-public-tools-v0.1.md).
+
+Implementation CI at `a8189002673214212fa1f3327d6e7230ccdc3081`: [37899844724](https://github.com/suyog19/personalized-information-brief/actions/runs/37899844724), all seven jobs passed; 659 units, 771 full Python tests and 272 PostgreSQL/Dapr tests per Python version, web/browser/build checks. This update changes documentation/evidence only.
+
+**Remaining:** live inspection under the existing budget semantics; adaptive Research Agent and independent fidelity; separately approved semantic/UAT allocation; browser enablement; production/backup retention; manual user acceptance. PR #48 remains open and unmerged. Overall milestone remains incomplete.

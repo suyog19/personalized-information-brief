@@ -62,14 +62,20 @@ After deployment, signed real DEV workload checks using an existing authenticate
 
 `scripts/smoke_dev_iam.py --action pii.research.execute` provides repeatable checks. Credentials, signed headers and subject identifiers are excluded from tracked evidence. No Platform writes/deployment shortcuts were used.
 
-## Initial live-call proposal: approval pending
+## Initial live-call allowance and execution
 
-Proposed total allowance: **US$1, with no automatic replenishment**. No existing model acceptance budget or free Exa credits imply research approval.
+The user explicitly approved **US$0.021 only**, at most 3 searches, 3 inspections and 0 LLM calls, for the initial PR #48 experiment. The broader US$1 proposal remains unapproved. No existing model acceptance budget or free Exa credits imply additional approval.
 
 Initial provider Development probe: at most **3 Exa auto search calls**, up to 10 results each, no optional billable features, plus at most 3 public-source inspections and **0 model calls**. Worst-case provider exposure: **$0.021**. Use one pre-admitted Runtime run with `max_tool_calls=6` and `max_cost_usd=0.021`; each paid operation reserves $0.007 before dispatch. Any ambiguous paid response consumes its reservation and stops that logical operation. No rerun with new IDs or replenishment without explicit reconciliation and approval.
 
-The remaining **$0.979 must remain unavailable to this probe**, reserved for later semantic Development/Validation and user-operated browser tests. Before those calls, verify exact model pricing, cross-run aggregate accounting and allocation within the same approved total. A per-run ceiling alone is not an aggregate $1 cap. This increment does not enable an automatically replenishing research service.
+The proposed remaining **$0.979 is unapproved and unavailable to this probe**; preserve it for later semantic Development/Validation and user-operated browser tests. Before those calls, verify exact model pricing, cross-run aggregate accounting and allocation within a separately approved total. A per-run ceiling alone is not an aggregate $1 cap. This increment does not enable an automatically replenishing research service.
 
 Provider probes validate transport/provider behavior, not briefing quality. Real adaptive model evaluations require the future semantic execution, independent fidelity gate and approved allocation. HOLDOUT remains untouched.
 
-**Current research costs:** real model calls 0; real Exa calls 0; actual paid cost $0; external reserved exposure $0. Synthetic ledger reservations are unpaid failure-test fixtures. Initial allowance has not been approved or consumed. Overall milestone and user browser acceptance remain incomplete.
+**Executed 2026-10-09:** inherited `EXA_API_KEY` availability was verified without displaying or persisting the value. Current endpoint/features/pricing and signed DEV exact allow/missing-owner/non-workload denial were rechecked. One isolated PostgreSQL Runtime run (`pii_exa_approved_tests`) used real IAM, fixed action identities, reservation-before-dispatch checks and a durable local rerun latch. Saved Intent data was explicitly synthetic; no publication or semantic researcher was used.
+
+All **3 real Exa searches succeeded**, with 5 bounded locators each and provider request references. Each reserved and settled $0.007. **0 inspections dispatched, 0 LLM calls, 0 retries**. The first zero-cost inspection was blocked before dispatch with `COST_LIMIT`: the existing Runtime rejects new operations once settled cost reaches the ceiling. No bypass, new run or replenishment was attempted. Live source retrieval is therefore still unverified. Future approved experiments should leave cost headroom while inspecting selected candidates; this observation does not authorize changing Runtime budget semantics.
+
+**Current research costs:** tariff-derived settled cost **$0.021**, outstanding reserved exposure **$0**, initial allowance remaining **$0**. Actual provider billing has not been independently reconciled; Exa documents response costs as estimates rather than invoice authority. See [sanitized live evidence](../development/research-exa-live-evidence-2026-10-09.json).
+
+Candidate titles/URLs are topically plausible and include official sources across three public domains. Thirteen of fifteen results omit publication dates, and several results share a publisher. These metadata observations do not establish currentness, source independence, factual support or briefing quality. Adaptive Development/Validation and normal-browser user acceptance remain outstanding. Overall milestone is incomplete.
