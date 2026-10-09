@@ -418,7 +418,7 @@ Local evidence on the implementation worktree:
 | --- | --- |
 | Ruff lint and formatting | PASS; 390 Python files checked for formatting |
 | Mypy | PASS; 170 production source files |
-| Unit suite | PASS; earlier standalone 701 tests; final added request-attribution test included in final full run |
+| Unit suite | PASS; **702 tests** on the final implementation in CI |
 | Final full Python suite | **815 passed**, 187 environment-gated skips without PostgreSQL/Dapr enabled |
 | Focused prompt/identity/equivalence controls | **23 passed** |
 | Real isolated PostgreSQL/Dapr broad regression | **278 passed**, two local process-control skips; `pii_prompt_management_tests`, no normal product database migration |
@@ -435,6 +435,26 @@ below after the run completes; no workflow filter or infrastructure change is re
 
 **Implementation commit:** [`4821caf`](https://github.com/suyog19/personalized-information-brief/commit/4821caf).
 Subsequent evidence/whitespace commits do not change model-visible instruction text.
+
+**Full CI verified:** [Foundation checks run 37920133020](https://github.com/suyog19/personalized-information-brief/actions/runs/37920133020)
+on exact head [`d3dcfbe5166ff5207ab93bf6976170c97ad0aebe`](https://github.com/suyog19/personalized-information-brief/commit/d3dcfbe5166ff5207ab93bf6976170c97ad0aebe)
+completed with **all seven jobs successful**, none skipped:
+
+- Fast Python: Ruff/format, mypy (170 sources), **702 unit tests**, unpaid Development
+  corpus inspection and distribution build passed.
+- Fast web: **45 tests** and production build passed.
+- Full Python: **815 passed, 187 environment-gated skips** on each of Python 3.11 and
+  3.14; installed sdist/wheel prompt loading passed on both.
+- Full browser: **13 passed**, one normal-local-consent environment skip.
+- Full durable Runtime: **282 real PostgreSQL/Dapr tests passed with no skips** on
+  each Python version, including packaging, legacy replay and process-control tests.
+  Both unpaid synthetic owner HTTP consent browser journeys passed.
+
+The subsequent documentation-only evidence commit records these completed results; no
+executable/package/resource/configuration changes follow the verified head. #49 remains
+open against #48's branch; PR-trigger check rollup is empty because of the existing
+main-only filter, so the explicit complete workflow run above is the authoritative CI
+evidence. Retargeting to main after approved integration of #48 will invoke normal PR CI.
 
 **Cost:** **0 paid model calls, 0 paid search calls, $0 cost** for this migration. No
 research experiment/browser allowance is consumed or expanded. Mocked providers are
