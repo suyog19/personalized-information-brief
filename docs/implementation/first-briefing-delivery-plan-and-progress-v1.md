@@ -468,3 +468,76 @@ over for acceptance, Codex must subsequently perform real end-to-end testing in 
 user's normal local browser with the existing authenticated OTP flow and connected Gmail
 where available. The user must still personally test and explicitly accept it. This
 prompt-management increment does **not** complete the overall First Briefing milestone.
+
+
+## Research quality experiment ? 2026-10-09 (acceptance gate failed)
+
+This is engineering/semantic quality work supporting the existing First Briefing
+milestone, not a new user-value milestone. PR #49 is now merged into open
+[PR #48](https://github.com/suyog19/personalized-information-brief/pull/48), baseline
+`10120282d839c02f7164f5f35f496c093386f73a`. Changes continue coherently on #48;
+no merge or normal-local candidate deployment is performed.
+
+[Diagnosis, comparative human adjudication and recovery/version evidence](research-quality-increment-v0.1.md)
+and [complete public experiment evidence](../development/research-quality-evidence-2026-10-09.json)
+record successes and failures. Frozen HOLDOUT and prior evaluation artifacts remain
+untouched. The baseline exact migration tree, historical hashes, 718 deterministic
+baseline checks and 61 focused real PostgreSQL/Dapr checks were verified before edits.
+
+Candidates: `adaptive-research-v0.6/v0.7`, `research-fidelity-v0.6/v0.7`, methodology
+v0.2 and matching local catalog resources. These address alternative discovery,
+consistent source/finding/briefing qualification and independent support-link review.
+Historical v0.5 resources/hashes/model/schema contracts remain exact. Default
+research/review stays **v0.5 pending quality acceptance**; explicit experimental
+selection pins every composition dependency and exact Runtime envelope.
+
+Paired real review caught population overreach with v0.6/v0.7 that v0.5 approved,
+and v0.7 accepted all three truthful controls. But **unrecorded summary details still
+received false approval**. An ambiguous qualification fixture was independently
+corrected in v0.2 without changing the original experiment. Correct rejection of the
+new explicit conflict also contained an inaccurate reviewer rationale.
+
+Real Development official/comparison cases failed safely without publication.
+Comparison still inspected duplicate copies of one study, then proposed unrecorded
+findings. Frozen Validation climate prematurely stopped with untried GISS candidates
+and falsely generalized failed inspections to all candidates; its reviewer approved
+that limitation. Security acquired an alternative primary mirror (better acquired
+coverage than the baseline) but repeated an unproductive URL and invalid passages,
+then failed safely. Contradiction-control coverage remains incomplete. **These are
+substantive defects; the Agent is not ready for acceptance.**
+
+Cost: **39 actual LLM calls, five paid searches, ten unpaid inspections; $0.427766
+estimated increment cost**. Cumulative settled estimate **$1.226810**; existing
+ambiguous exposure **$0.0106208**; remaining authorization **$0.7625692**, split
+Development **$0.0790892**, Validation **$0.083480**, browser **$0.600000** protected.
+No new ambiguous exposure, replenishment, allocation transfer or browser spending.
+Actual provider billing is unverified. Two Runtime model attempts were denied before
+provider dispatch and excluded from actual call counts. Further paid experiments
+stop at this evidence/budget boundary; no tuning follows Validation.
+
+Local checks: Ruff/format/mypy pass; Python regression **817 passed, 192
+configuration-gated skips** before the added fixture-integrity control, which passes
+separately. Installed sdist/wheel resources and exact historical hashes pass. Web
+**45 tests** and build pass; synthetic browser **13 passed**, one local consent skip.
+A new recovery test's coroutine invocation was fixed after the first broad runtime
+run; its 11 focused cases then passed. Final complete regression and full CI evidence
+are appended below once complete, including final replay cases for all three bundles.
+
+**Browser status:** no real OTP/Gmail or research journey attempted: the semantic
+quality gate failed. Synthetic browser results are regression evidence only. Normal
+browser availability was not assessed; no claim of inaccessible tooling is made.
+The user's normal local browser journey, Intent Formation/User Knowledge checks,
+personal testing and explicit acceptance remain required. The First Briefing
+milestone is **not complete**. A further model/reviewer architecture or experiment
+allocation decision, if needed, must be explicitly agreed; do not borrow browser funds.
+
+
+Final local engineering verification: **705 unit tests plus installed-package test
+(706 passed)**; final broad real PostgreSQL/Dapr **284 passed**, three local
+environment skips (package build dependency and two external process-control tests).
+Full CI supplies these three boundaries. Frozen-payload lost-checkpoint replay and
+fresh-worker recovery pass for v0.5, v0.6 and v0.7. All original default instruction
+and composed hashes remain exact. Final local full Python: **818 passed, 192 gated
+skips**. Ruff/format (393 files), mypy (170 sources), unpaid Development corpus
+inspection (34 scenarios) and Git whitespace checks pass. Full CI is requested for
+the implementation head; its exact run/head and results are recorded after completion.

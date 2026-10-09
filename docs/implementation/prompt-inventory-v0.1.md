@@ -109,3 +109,15 @@ See [the convention](../architecture/prompt-management-v0.1.md) and the
 [milestone progress register](first-briefing-delivery-plan-and-progress-v1.md) for final
 test/CI evidence and the PR dependency. Research quality, Codex's subsequent real OTP/Gmail
 normal-browser end-to-end testing, and the user's manual acceptance remain separate work.
+
+
+## Research quality candidates ? 2026-10-09
+
+The production default inventory above remains v0.5. Explicit experimental research
+and reviewer revisions v0.6/v0.7 and methodology v0.2 are now packaged and registered
+alongside every historical entry. Research-local retrieve/record/finish descriptions
+are pinned per bundle. No new prompt-bearing component or unexternalized production
+instruction was introduced. The semantic changes, exact assembled fingerprints,
+model/schema attribution and failed promotion gate are in the
+[quality increment](research-quality-increment-v0.1.md). These candidates are separate
+from the byte-preserving migration; no original prompt or evaluation artifact changed.

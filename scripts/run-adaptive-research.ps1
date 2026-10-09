@@ -3,10 +3,17 @@
 param(
     [ValidateSet('development', 'validation')][string]$Phase,
     [ValidateSet('empirical', 'controlled', 'comparison', 'official', 'unavailable', 'climate', 'security')][string]$Case,
-    [ValidateRange(1, 3)][int]$Trial = 1,
+    [ValidateRange(1, 20)][int]$Trial = 1,
+    [ValidateSet("v0.5", "v0.6", "v0.7")][string]$PromptRevision = "v0.7",
+    [ValidateRange(0.01, 0.30)][double]$MaxCost = 0.30,
+    [ValidateSet("v0.1", "v0.2")][string]$ReviewFixtureRevision = "v0.2",
+    [switch]$ReviewQuality,
     [switch]$ReviewFidelity
 )
 $ErrorActionPreference = 'Stop'
+if ($ReviewFidelity -and $ReviewQuality) { throw 'Select one review experiment.' }
+if ($ReviewQuality -and $Phase -ne 'development') { throw 'Quality fixtures are Development-only.' }
+if ($ReviewFidelity -and $Phase -ne 'validation') { throw 'Fidelity fixtures are Validation-only.' }
 $taskRoot = Split-Path -Parent $PSScriptRoot
 $sidecar = 'pii-adaptive-research-sidecar'
 $ledger = Join-Path $taskRoot 'local-dev-private/research-experiment/ledger.sqlite'
@@ -40,12 +47,18 @@ try {
         Start-Sleep -Seconds 1
     }
     if (-not $ready) { throw 'Experiment sidecar not ready.' }
-    $command = "python -m pip install --quiet --root-user-action=ignore --disable-pip-version-check pytest==9.0.2 && python scripts/run_adaptive_research_experiment.py --phase $Phase --case $Case --trial $Trial --ledger local-dev-private/research-experiment/ledger.sqlite --output local-dev-private/research-$Phase-$Case-trial$Trial.json"
+    $command = "python -m pip install --quiet --root-user-action=ignore --disable-pip-version-check pytest==9.0.2 && python scripts/run_adaptive_research_experiment.py --phase $Phase --case $Case --trial $Trial --prompt-version adaptive-research-$PromptRevision --max-cost-usd $MaxCost --ledger local-dev-private/research-experiment/ledger.sqlite --output local-dev-private/research-quality-$PromptRevision-$Phase-$Case-trial$Trial.json"
     if ($ReviewFidelity) {
         $command = 'python -m pip install --quiet --root-user-action=ignore --disable-pip-version-check pytest==9.0.2 && python scripts/review_research_fidelity_cases.py --ledger local-dev-private/research-experiment/ledger.sqlite --evidence local-dev-private/research-development-comparison-trial2.json --output local-dev-private/research-fidelity-validation.json'
         if ($Trial -gt 1) {
             $command = $command.Replace('research-fidelity-validation.json', "research-fidelity-validation-trial$Trial.json")
         }
+    }
+    if ($ReviewQuality) {
+        $command = "python -m pip install --quiet --root-user-action=ignore --disable-pip-version-check pytest==9.0.2 && python scripts/review_research_quality_cases.py --fixture-revision $ReviewFixtureRevision --ledger local-dev-private/research-experiment/ledger.sqlite --evidence local-dev-private/research-development-comparison-trial2.json --official-evidence local-dev-private/research-development-official-trial2.json --output local-dev-private/research-quality-paired-review-v0.1.json"
+    }
+    if ($ReviewQuality -and $ReviewFixtureRevision -eq "v0.2") {
+        $command = $command.Replace('research-quality-paired-review-v0.1.json', 'research-quality-review-v0.2.json')
     }
     & "$taskRoot/scripts/run-dev-docker.ps1" -Image pii-runtime:local-dev -DockerOptions @(
         '--user', '0', '--network', "container:$sidecar", '--env', 'PIB_TEST_POSTGRES_DSN',

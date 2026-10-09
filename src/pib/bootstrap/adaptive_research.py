@@ -34,6 +34,7 @@ def compose_adaptive_research(
     review_model_name: str,
     review_input_price: float,
     review_output_price: float,
+    prompt_version: str = PROMPT_VERSION,
 ) -> ResearchApplicationService:
     versions = deployed_versions(
         "openai",
@@ -52,13 +53,14 @@ def compose_adaptive_research(
     ).model_copy(
         update={
             "agent_definition": AGENT_VERSION,
-            "prompt": PROMPT_VERSION,
+            "prompt": prompt_version,
             "schema_version": SCHEMA_VERSION,
         }
     )
     operations = PostgresRuntimeRepository(database, versions)
     repository = PostgresResearchRepository(database)
     execution = ResearchExecution(
+        prompt_version=prompt_version,
         model=ExperimentModel(model, budget, input_price, output_price),
         review_model=ExperimentModel(review_model, budget, review_input_price, review_output_price),
         review_input_price=review_input_price,

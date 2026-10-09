@@ -16,6 +16,7 @@ from pib.adapters.model.research_experiment_budget import ExperimentBudget
 from pib.adapters.openai.scoped_model import ScopedOpenAIModel
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.research import PostgresResearchRepository
+from pib.agents.research.models import PROMPT_VERSION
 from pib.application.research_models import StartResearch
 from pib.bootstrap.adaptive_research import compose_adaptive_research
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions
@@ -83,7 +84,12 @@ async def experiment(args):
             raise ValueError("Actual IAM research preflight denied")
     if state_file.exists():
         saved = json.loads(state_file.read_text())
-        if saved["question"] != question or saved["phase"] != args.phase:
+        if (
+            saved["question"] != question
+            or saved["phase"] != args.phase
+            or saved.get("prompt_version", "adaptive-research-v0.5") != args.prompt_version
+            or saved.get("max_cost_usd", 0.30) != args.max_cost_usd
+        ):
             raise ValueError("Immutable experiment identity mismatch")
         from pib.adapters.postgres.database import Database
 
@@ -96,6 +102,8 @@ async def experiment(args):
         saved = {
             "question": question,
             "phase": args.phase,
+            "prompt_version": args.prompt_version,
+            "max_cost_usd": args.max_cost_usd,
             "tracking_id": item_id,
             "edit_token": item.edit_token,
             "research_run_ref": None,
@@ -116,12 +124,13 @@ async def experiment(args):
         max_model_calls=24,
         max_tool_calls=12,
         max_attempts=1,
-        max_cost_usd=0.30,
+        max_cost_usd=args.max_cost_usd,
         max_output_tokens=3000,
         max_total_tokens=600000,
         operation_timeout_seconds=45,
     )
     service = compose_adaptive_research(
+        prompt_version=args.prompt_version,
         database=database,
         runtime=app.runtime,
         model=provider,
@@ -188,6 +197,7 @@ async def experiment(args):
         operations = [row["record"] for row in rows]
         evidence = {
             "partition": args.phase,
+            "versions": command.versions.model_dump(mode="json"),
             "case": args.case,
             "question": question,
             "intent_basis": "Exact constructed saved canonical fixture from explicit handoff "
@@ -215,6 +225,17 @@ async def experiment(args):
                 if o["kind"] == "MODEL"
                 and o["attribution"]["prompt_version"].startswith("research-fidelity")
                 and o["status"] == "SUCCEEDED"
+            ],
+            "research_decisions": [
+                {
+                    "operation_ref": o["operation_ref"],
+                    "attribution": o["attribution"],
+                    "output": o["result"]["output"],
+                }
+                for o in operations
+                if o["kind"] == "MODEL"
+                and o["status"] == "SUCCEEDED"
+                and o["attribution"]["prompt_version"].startswith("adaptive-research")
             ],
             "model_schema_acceptance": [
                 {
@@ -254,6 +275,12 @@ if __name__ == "__main__":
     parser.add_argument("--phase", choices=list(CASES), required=True)
     parser.add_argument("--case", required=True)
     parser.add_argument("--trial", type=int, default=1)
+    parser.add_argument(
+        "--prompt-version",
+        choices=["adaptive-research-v0.5", "adaptive-research-v0.6", "adaptive-research-v0.7"],
+        default=PROMPT_VERSION,
+    )
+    parser.add_argument("--max-cost-usd", type=float, default=0.30)
     parser.add_argument("--ledger", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()

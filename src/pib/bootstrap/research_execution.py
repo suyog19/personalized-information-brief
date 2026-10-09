@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from pib.agents.research.agent import ResearchAgent
+from pib.agents.research.agent import ResearchAgent, research_revision
 from pib.agents.research.models import (
     AGENT_VERSION,
     PROMPT_VERSION,
@@ -87,7 +87,10 @@ class ResearchExecution:
         review_model: ModelPort | None = None,
         review_input_price: float | None = None,
         review_output_price: float | None = None,
+        prompt_version: str = PROMPT_VERSION,
     ) -> None:
+        self.revision = research_revision(prompt_version)
+        self.prompt_version = prompt_version
         self.model, self.tools, self.repository, self.operations = (
             model,
             tools,
@@ -109,7 +112,7 @@ class ResearchExecution:
         if (
             request.agent_definition != AGENT_VERSION
             or request.versions.agent_definition != AGENT_VERSION
-            or request.versions.prompt != PROMPT_VERSION
+            or request.versions.prompt != self.prompt_version
             or request.versions.schema_version != SCHEMA_VERSION
         ):
             raise fail(ErrorCategory.VERSION_INCOMPATIBLE, "RESEARCH_VERSION_MISMATCH")
@@ -180,10 +183,13 @@ class ResearchExecution:
                 timeout_seconds=record.limits.operation_timeout_seconds,
                 input_token_price_usd=self.review_input_price if review else self.input_price,
                 output_token_price_usd=self.review_output_price if review else self.output_price,
-            )
+            ),
+            prompt_version=record.snapshot.versions.prompt,
         )
 
     async def step(self, record: AgentRunRecord) -> StepResult:
+        if record.snapshot.versions.prompt != self.prompt_version:
+            raise fail(ErrorCategory.VERSION_INCOMPATIBLE, "RESEARCH_VERSION_MISMATCH")
         state: dict[str, Any] = dict(record.working_state)
         ref = state["research_run_ref"]
         # Publication-before-checkpoint recovery never repeats review/provider calls.
@@ -224,19 +230,19 @@ class ResearchExecution:
                 {
                     "name": "retrieve_evidence",
                     "description": load_instructions(
-                        "pib.agents.research.prompts", "retrieve_evidence", "v0.5"
+                        "pib.agents.research.prompts", "retrieve_evidence", self.revision
                     ),
                 },
                 {
                     "name": "record_finding",
                     "description": load_instructions(
-                        "pib.agents.research.prompts", "record_finding", "v0.5"
+                        "pib.agents.research.prompts", "record_finding", self.revision
                     ),
                 },
                 {
                     "name": "finish",
                     "description": load_instructions(
-                        "pib.agents.research.prompts", "finish", "v0.5"
+                        "pib.agents.research.prompts", "finish", self.revision
                     ),
                 },
             ]
@@ -253,6 +259,8 @@ class ResearchExecution:
                     "untrusted_history": state["history"],
                     "operating_date": record.updated_at.isoformat(),
                 }
+                if self.revision != "v0.5":
+                    state["decision_payload"]["recorded_assessments"] = state["assessments"]
                 return StepResult(working_state=state)
             decision = await self.agent(record).decide(
                 step + ":decision",

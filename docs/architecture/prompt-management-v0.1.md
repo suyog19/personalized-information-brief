@@ -98,3 +98,22 @@ Promote through a focused PR with review and green applicable CI. Roll back by d
 the prior Git revision/artifact with its original resources, composer and configuration.
 Retain compatible workers/artifacts for interrupted historical runs; never silently
 substitute a new version. No automatic merge or deployment is part of this migration.
+
+
+## Research quality candidate bundles (2026-10-09)
+
+Research now supports explicit immutable bundles v0.5, v0.6 and v0.7 through
+`ResearchAgent(..., prompt_version=...)` and `compose_adaptive_research`'s exact
+version option. Unsupported revisions fail closed. The role/reviewer/local catalog
+share that revision; v0.5 selects methodology v0.1, v0.6/v0.7 select v0.2. Composition
+boundaries remain the same. Candidate input includes recorded assessment context;
+v0.5 retains its historical input shape. Run state freezes the exact input before
+provider dispatch, and the Runtime still requires exact deployment VersionEnvelopes.
+A differently configured worker fails closed; recovery must retain its original
+model/configuration/envelope. Reviewer prompt and schema versions are distinct:
+all three bundles use the unchanged `research-fidelity-v0.5` output schema.
+
+The quality experiment did not satisfy promotion criteria. Deployment defaults remain
+v0.5; v0.6/v0.7 are retained for reproducibility, not silently promoted. See the
+[quality assessment](../implementation/research-quality-increment-v0.1.md) for
+real-call evidence, known defects, final hashes and the preserved browser reserve.

@@ -10,8 +10,10 @@ from pib.tools.public_research import InspectSource, PublicSearch
 
 AGENT_VERSION = "adaptive-research-v0.1"
 PROMPT_VERSION = "adaptive-research-v0.5"
+CANDIDATE_PROMPT_VERSION = "adaptive-research-v0.7"
 SCHEMA_VERSION = "adaptive-research-actions-v0.1"
 REVIEW_VERSION = "research-fidelity-v0.5"
+REVIEW_SCHEMA_VERSION = "research-fidelity-v0.5"
 
 
 class SearchAction(Contract):

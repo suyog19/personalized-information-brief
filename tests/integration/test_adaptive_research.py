@@ -28,11 +28,11 @@ from tests.integration.test_research_storage import DSN, run, setup
 pytestmark = pytest.mark.skipif(not DSN, reason="PIB_TEST_POSTGRES_DSN required")
 
 
-def versions():
+def versions(prompt_version=PROMPT_VERSION):
     return deployed_versions("fixture", "fixture").model_copy(
         update={
             "agent_definition": AGENT_VERSION,
-            "prompt": PROMPT_VERSION,
+            "prompt": prompt_version,
             "schema_version": SCHEMA_VERSION,
         }
     )
@@ -113,12 +113,13 @@ class Tools:
         )
 
 
-async def composed(model=None, tools=None, policy=None):
+async def composed(model=None, tools=None, policy=None, prompt_version=PROMPT_VERSION):
     values = await setup()
     db, p, tracking, _, item, _, repo, *_ = values
     model, tools, policy = model or Model(), tools or Tools(), policy or Policy()
-    ledger = PostgresRuntimeRepository(db, versions())
+    ledger = PostgresRuntimeRepository(db, versions(prompt_version))
     execution = ResearchExecution(
+        prompt_version=prompt_version,
         model=model,
         tools=lambda record: tools,
         repository=repo,
@@ -140,7 +141,7 @@ async def composed(model=None, tools=None, policy=None):
         PostgresCanonicalIntentRepository(db),
         policy,
         runtime,
-        versions(),
+        versions(prompt_version),
         ResourceLimits(
             max_steps=40, max_model_calls=12, max_tool_calls=8, max_attempts=1, max_cost_usd=0.2
         ),
@@ -209,9 +210,14 @@ def test_rejected_or_unbound_review_never_publishes(reject, wrong):
     run(exercise())
 
 
-def test_model_replay_uses_frozen_request_after_usage_changes():
+@pytest.mark.parametrize(
+    "prompt_version", ["adaptive-research-v0.5", "adaptive-research-v0.6", "adaptive-research-v0.7"]
+)
+def test_model_replay_uses_frozen_request_after_usage_changes(prompt_version):
     async def exercise():
-        values, _, runtime, ledger, execution, model, _, command = await composed()
+        values, _, runtime, ledger, execution, model, _, command = await composed(
+            prompt_version=prompt_version
+        )
         _, p, *_ = values
         await runtime.advance(command.agent_run_id)  # freeze decision input
         record = await ledger.get(p, command.agent_run_id)
@@ -219,6 +225,7 @@ def test_model_replay_uses_frozen_request_after_usage_changes():
         reloaded = await ledger.get(p, command.agent_run_id)
         replay = await execution.step(reloaded)
         assert result == replay and len(model.calls) == 1
+        assert model.calls[0].prompt_version == prompt_version
 
     run(exercise())
 
@@ -259,5 +266,49 @@ def test_latest_restores_owner_result_and_hides_edited_and_foreign_versions():
                 (item.id,),
             )
         assert await service.latest(principal, item.id) is None
+
+    run(exercise())
+
+
+@pytest.mark.parametrize(
+    "prompt_version", ["adaptive-research-v0.5", "adaptive-research-v0.6", "adaptive-research-v0.7"]
+)
+def test_version_pinned_recovery_context_and_review_schema(prompt_version):
+    async def exercise():
+        values, _, runtime, ledger, _, model, _, command = await composed(
+            prompt_version=prompt_version
+        )
+        # Recover using a newly constructed worker with the same exact deployment envelope.
+        fresh = ResearchExecution(
+            model=model,
+            tools=lambda record: Tools(),
+            repository=values[6],
+            operations=ledger,
+            authorization=Policy(),
+            telemetry=Telemetry(),
+            input_token_price_usd=0.4e-6,
+            output_token_price_usd=1.6e-6,
+            prompt_version=prompt_version,
+        )
+        restarted = RuntimeService(
+            repository=ledger,
+            execution=ResearchExecutionBoundary(fresh, values[6], Policy()),
+            authorization=Policy(),
+            telemetry=Telemetry(),
+        )
+        await runtime.advance(command.agent_run_id)
+        assert (await complete(restarted, command))["status"] == "COMPLETED"
+        decisions = [request for request in model.calls if request.prompt_version == prompt_version]
+        assert decisions
+        for request in decisions:
+            assert ("recorded_assessments" in json.loads(request.input_json)) == (
+                not prompt_version.endswith("v0.5")
+            )
+        review = model.calls[-1]
+        assert review.prompt_version == prompt_version.replace(
+            "adaptive-research", "research-fidelity"
+        )
+        assert review.output_schema_version == "research-fidelity-v0.5"
+        assert json.loads(decisions[-1].input_json)["recorded_findings"]
 
     run(exercise())
