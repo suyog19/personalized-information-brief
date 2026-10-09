@@ -174,3 +174,24 @@ full Python 818 passed/192 environment-gated skips; real PostgreSQL/Dapr 284
 passed/three local environment skips. Ruff/format (393 files), mypy (170 sources),
 unpaid Development corpus inspection (34 scenarios) and whitespace checks pass.
 Exact CI head/run/results and Git delivery evidence are in the progress register.
+
+
+A further context contributor is independently reproducible from the security
+source: HTML inline text becomes `CWE` followed by a newline and comma, while both
+proposed quotes use `CWE,`. `source_passage` returns `None` for both; it permits
+whitespace between existing tokens, not insertion before punctuation within a
+proposed token. The inspector collects separate text nodes. Thus this failure
+combines extraction/quote-matching context with the model's repeated proposal,
+not merely invented words. Preserve exact persisted passage integrity; assess a
+separately versioned extraction/context correction rather than silently loosening
+the existing resolver or historical behavior. No such change was made after Validation.
+
+Full CI on implementation `3b30065719c77c40ebe40dc815c697184e37ece8`:
+[Foundation checks 37924887959](https://github.com/suyog19/personalized-information-brief/actions/runs/37924887959),
+all seven jobs successful. Each Python version: 818 full-suite passes/192 configured
+skips and 287 real PostgreSQL/Dapr passes with **no skips**, including installed
+package loading and external process-control recovery. Both synthetic HTTP consent
+journeys pass. Fast checks: 705 units, lint/format/mypy, Development corpus inspection
+and build; web 45/build pass; full browser 13 pass/one normal-local environment skip.
+Subsequent delivery evidence updates only Markdown; candidates remain unpromoted,
+browser acceptance remains unattempted, and the quality gate remains failed.
