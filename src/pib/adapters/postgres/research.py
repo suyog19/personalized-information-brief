@@ -233,6 +233,17 @@ class PostgresResearchRepository:
                 return None
             raise
 
+    async def require_live(
+        self, principal: Principal, run_ref: str, runtime_run_ref: str
+    ) -> ResearchStorageRecord:
+        async with self.database.transaction() as cx:
+            row = await locked_run(cx, owner_scope(principal), run_ref)
+            if row["runtime_run_ref"] != runtime_run_ref:
+                raise unavailable()
+            if row["published_at"] is not None:
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_ALREADY_PUBLISHED")
+            return storage_record(row)
+
 
 class PostgresResearchRetention:
     """Uses the verified existing eligibility action, never a proposed research grant.

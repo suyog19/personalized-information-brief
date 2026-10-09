@@ -180,6 +180,10 @@ class CrashTelemetry:
 def application(
     dsn: str, *, authorization: Any = None, telemetry: Any = None, versions: Any = None
 ):
+    if os.environ.get("PIB_TEST_USE_TOOL_RUNTIME") == "1":
+        from tool_support import application as tool_application
+
+        return tool_application(dsn, telemetry=telemetry)
     database = Database(dsn)
     if os.environ.get("PIB_TEST_PRODUCT_PILOT") == "1":
         from tests.phase7_support import pilot

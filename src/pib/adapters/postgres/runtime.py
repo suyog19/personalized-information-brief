@@ -3,6 +3,7 @@
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
+from math import isfinite
 from typing import Any
 
 import psycopg
@@ -39,7 +40,12 @@ TERMINAL = {RunStatus.COMPLETED, RunStatus.CANCELLED, RunStatus.FAILED}
 
 def _amount(operation: RuntimeOperationRecord, key: str) -> float:
     value = operation.attribution.get(key, 0)
-    if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+    if (
+        not isinstance(value, (int, float))
+        or isinstance(value, bool)
+        or value < 0
+        or not isfinite(value)
+    ):
         raise fail(ErrorCategory.INVALID_OPERATION, "INVALID_RESERVATION")
     return float(value)
 
@@ -544,6 +550,14 @@ class PostgresRuntimeRepository:
             compatible(record.snapshot.versions, self.deployed_versions)
             if record.snapshot.status != RunStatus.RUNNING:
                 raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RUN_NOT_RUNNING")
+            if await (
+                await connection.execute(
+                    "SELECT 1 FROM pii.retention_run_revocations "
+                    "WHERE owner_scope=%s AND run_id=%s",
+                    (owner_scope(principal), operation.agent_run_id),
+                )
+            ).fetchone():
+                raise fail(ErrorCategory.RUN_CANCELLED, "RUN_REVOKED")
             cursor = await connection.execute(
                 "SELECT record FROM pii.operations WHERE run_id=%s AND operation_ref=%s FOR UPDATE",
                 (operation.agent_run_id, operation.operation_ref),
@@ -582,6 +596,11 @@ class PostgresRuntimeRepository:
                     raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CAPABILITY_CALL_LIMIT")
                 usage["context_calls"] += 1
             elif operation.kind == OperationKind.TOOL:
+                if (
+                    _amount(operation, "operation_timeout_seconds")
+                    > limits.operation_timeout_seconds
+                ):
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "TOOL_TIMEOUT_LIMIT")
                 if usage["context_calls"] + usage["tool_calls"] >= limits.max_tool_calls:
                     raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CAPABILITY_CALL_LIMIT")
                 usage["tool_calls"] += 1

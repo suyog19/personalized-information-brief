@@ -32,14 +32,14 @@ try {
     }
     if (-not $ready) { throw 'Test sidecar did not become ready.' }
     $testCommand = if ($FullRuntime) {
-        'python -m pip install --quiet pytest==9.0.2 && python -m pytest tests/integration tests/runtime -q'
+        'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration tests/runtime -q -p no:cacheprovider'
     } else {
-        'python -m pip install --quiet pytest==9.0.2 && python -m pytest tests/integration tests/runtime/test_product_workflow.py tests/runtime/test_dapr_runtime.py::test_dapr_one_shot_reaches_postgres_canonical tests/runtime/test_dapr_runtime.py::test_authenticated_http_to_real_workflow_canonical_completion -q'
+        'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration tests/runtime/test_product_workflow.py tests/runtime/test_dapr_runtime.py::test_dapr_one_shot_reaches_postgres_canonical tests/runtime/test_dapr_runtime.py::test_authenticated_http_to_real_workflow_canonical_completion -q -p no:cacheprovider'
     }
     & docker run --rm --user 0 --network "container:$sidecar" --env PIB_TEST_POSTGRES_DSN `
         --env 'PIB_TEST_DAPR=1' --env 'AWS_EC2_METADATA_DISABLED=true' `
-        --mount "type=bind,source=$root/tests,target=/app/tests,readonly" `
-        --mount "type=bind,source=$root/scripts,target=/app/scripts,readonly" `
+        --env 'PYTHONPATH=/workspace/src' `
+        --mount "type=bind,source=$root,target=/workspace,readonly" --workdir /workspace `
         --entrypoint /bin/sh pii-runtime:local-dev -c `
         $testCommand
     if ($LASTEXITCODE -ne 0) { throw 'Real PostgreSQL/Dapr integration tests failed.' }

@@ -142,6 +142,11 @@ class RuntimeAPI:
                     await self.product.service.reconcile_removals()
                 except PortError:
                     pass  # durable product tombstones retain incomplete cancellation
+            if self.retention is not None and self.retention.research is not None:
+                try:
+                    await self.retention.research.reconcile()
+                except PortError:
+                    pass  # research revocations remain durable for a later authorized pass
             await asyncio.sleep(1)
 
     async def reconcile_learning(self) -> None:

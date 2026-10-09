@@ -44,10 +44,10 @@ class RetentionPolicy:
         )
 
 
-async def setup():
+async def setup(principal=None):
     database = Database(DSN)
     await database.migrate_all(Path("migrations"))
-    principal = Principal(user_id="research-test:" + uuid4().hex)
+    principal = principal or Principal(user_id="research-test:" + uuid4().hex)
     tracking = PostgresTrackingRepository(database)
     orchestrator = ApplicationOrchestrator(None, deployed_versions("test", "test"))
     record = orchestrator.create_record(principal, "Synthetic owned information need")

@@ -149,6 +149,106 @@ def test_dapr_one_shot_reaches_postgres_canonical(worker):
     assert completed.usage.model_calls == 2
 
 
+def test_research_revocation_cancels_real_waiting_workflow_and_blocks_late_sources(worker):
+    from dapr.ext.workflow import WorkflowStatus
+
+    from pib.adapters.postgres.research_lifecycle import PostgresResearchLifecycle
+    from pib.core.errors import PortError
+    from pib.runtime.policy import fingerprint
+    from tests.integration.test_research_storage import setup
+
+    worker()
+    app = application(DSN)
+
+    async def admit():
+        values = await setup(Principal(user_id="runtime-test:" + uuid4().hex))
+        _, p, _, _, record, cmd, research, _, _ = values
+        await research.admit(p, cmd)
+        # The existing deterministic Intent fixture supplies a durable human wait.
+        # This tests shared lifecycle control, not a Research Agent implementation.
+        payload = dict(record.start.input)
+        payload["latest_user_input"] = {
+            **payload["latest_user_input"],
+            "original_expression": "clarify",
+        }
+        start = record.start.model_copy(
+            update={"agent_run_id": cmd.runtime_run_ref, "input": payload}
+        )
+        await app.runtime.start(start)
+        return values, start
+
+    values, start = run(admit())
+    wait_status(app, start, RunStatus.WAITING_FOR_USER)
+
+    async def revoke():
+        db, p, tracking, _, record, cmd, research, source, _ = values
+        await tracking.remove(p, record.id)
+        lifecycle = PostgresResearchLifecycle(db, app.runtime, app.service.authorization)
+        await lifecycle.reconcile()
+        with pytest.raises(PortError, match="RESEARCH_UNAVAILABLE"):
+            await research.store_observation(p, cmd.run_ref, source)
+
+    run(revoke())
+    wait_status(app, start, RunStatus.CANCELLED)
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        state = app.runtime.client.get_workflow_state(
+            "pib-" + fingerprint(start.agent_run_id), fetch_payloads=False
+        )
+        if state.runtime_status == WorkflowStatus.TERMINATED:
+            break
+        time.sleep(0.1)
+    assert state.runtime_status == WorkflowStatus.TERMINATED
+
+
+@pytest.mark.parametrize(
+    "event,status,calls",
+    [
+        ("tool.requested", RunStatus.COMPLETED, 1),
+        ("tool.reserved", RunStatus.FAILED, 0),
+        ("tool.received", RunStatus.FAILED, 1),
+        ("tool.succeeded", RunStatus.COMPLETED, 1),
+    ],
+)
+def test_real_worker_crash_at_tool_boundary_never_repeats_uncertain_dispatch(
+    worker, monkeypatch, event, status, calls
+):
+    from pib.runtime.tool import tool_operation_ref
+
+    monkeypatch.setenv("PIB_TEST_USE_TOOL_RUNTIME", "1")
+    first = worker(event)
+    app, start = application(DSN), request()
+    run(app.runtime.start(start))
+    deadline = time.monotonic() + 45
+    while first.poll() is None and time.monotonic() < deadline:
+        time.sleep(0.1)
+    assert first.poll() == 89
+    worker()
+    completed = wait_status(app, start, status)
+    assert completed.usage.model_calls == 0
+    if status == RunStatus.FAILED:
+        assert completed.error.code == "AMBIGUOUS_OPERATION"
+        assert completed.usage.reserved_cost_usd == pytest.approx(0.02)
+    else:
+        assert completed.usage.cost_usd == pytest.approx(0.01)
+        assert completed.usage.reserved_cost_usd == 0
+
+    async def provider_calls():
+        async with app.database.transaction() as cx:
+            await cx.execute(
+                "CREATE TABLE IF NOT EXISTS pii.test_tool_calls (operation_ref text NOT NULL)"
+            )
+            row = await (
+                await cx.execute(
+                    "SELECT count(*) AS n FROM pii.test_tool_calls WHERE operation_ref=%s",
+                    (tool_operation_ref(start.agent_run_id + ":synthetic-tool-step", "action:1"),),
+                )
+            ).fetchone()
+            return row["n"]
+
+    assert run(provider_calls()) == calls
+
+
 def test_authenticated_http_to_real_workflow_canonical_completion(worker):
     import httpx
 
