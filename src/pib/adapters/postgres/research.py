@@ -78,6 +78,21 @@ class PostgresResearchRepository:
     def __init__(self, database: Database) -> None:
         self.database = database
 
+    async def latest(self, principal: Principal, tracking_ref: str) -> ResearchStorageRecord | None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT r.run_ref FROM pii.research_runs r JOIN pii.tracking t "
+                    "ON t.owner_scope=r.owner_scope AND t.id=r.tracking_ref "
+                    "WHERE r.owner_scope=%s AND r.tracking_ref=%s AND t.removed_at IS NULL "
+                    "AND r.canonical_ref=t.record->>'canonical_ref' "
+                    "AND r.canonical_version=(t.record->>'canonical_version')::integer "
+                    "AND r.edit_token=t.record->>'edit_token' ORDER BY r.created_at DESC LIMIT 1",
+                    (owner_scope(principal), tracking_ref),
+                )
+            ).fetchone()
+        return await self.record(principal, row["run_ref"]) if row else None
+
     async def record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord | None:
         async with self.database.transaction() as cx:
             row = await (

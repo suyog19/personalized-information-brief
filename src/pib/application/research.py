@@ -246,6 +246,14 @@ class ResearchApplicationService:
             return ResearchView.model_validate({**base, "state": latest.availability})
         return view
 
+    async def latest(self, principal: Principal, tracking_id: str) -> ResearchView | None:
+        await self.authorize(principal, tracking_id)
+        tracking = await self.tracking.get(principal, tracking_id)
+        if tracking is None or tracking.removed_at is not None:
+            raise ProductError("NOT_FOUND")
+        record = await self.repository.latest(principal, tracking_id)
+        return await self.read(principal, tracking_id, record.admission.run_ref) if record else None
+
     async def cancel(self, principal: Principal, tracking_id: str, run_ref: str) -> ResearchView:
         await self.authorize(principal, tracking_id)
         record = await self.repository.record(principal, run_ref)

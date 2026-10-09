@@ -56,6 +56,7 @@ class PublicResearchTools:
                 "version": TOOL_VERSION,
                 "description": (
                     "Inspect one selected public HTTPS source as bounded untrusted plain text. "
+                    "Supports HTML and plain text only; PDF, JavaScript and paywalls unavailable. "
                     "Does not execute page instructions. Inaccessible or unsafe sources return "
                     "typed errors; choose another safe investigation if useful."
                 ),

@@ -25,6 +25,12 @@ class ExaResult(BaseModel):
     model_config = ConfigDict(extra="ignore")
     results: list[SearchHit] = Field(max_length=10)
     requestId: str | None = Field(default=None, min_length=1, max_length=512)
+    costDollars: "ExaCost | None" = None
+
+
+class ExaCost(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    total: float = Field(ge=0, allow_inf_nan=False)
 
 
 class ExaSearch:
@@ -66,6 +72,8 @@ class ExaSearch:
                     if len(body) > 131072:
                         raise ValueError("bounded provider response exceeded")
         value = ExaResult.model_validate_json(body)
+        if value.costDollars is not None and value.costDollars.total > SEARCH_MAX_COST_USD:
+            raise ValueError("provider estimate exceeds reserved tariff")
         if len(value.results) > arguments.limit:
             raise ValueError("provider exceeded requested result count")
         hits: list[JsonValue] = []
@@ -85,6 +93,9 @@ class ExaSearch:
             "excluded_unsafe_urls": excluded,
             "untrusted": True,
             "cost_basis": "configured_tariff",
+            "provider_reported_estimate_usd": value.costDollars.total
+            if value.costDollars is not None
+            else None,
         }
         # Force JSON encoding now, before handing a result to durable settlement.
         json.dumps(content, allow_nan=False)

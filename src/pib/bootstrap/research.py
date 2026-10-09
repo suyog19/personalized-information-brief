@@ -2,6 +2,7 @@
 
 from pib.adapters.dapr.runtime import DaprAgentRuntimeAdapter
 from pib.adapters.exa.search import SEARCH_MAX_COST_USD, ExaSearch
+from pib.adapters.model.research_experiment_budget import ExperimentBudget, ExperimentTool
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.research import PostgresResearchRepository
@@ -11,6 +12,7 @@ from pib.adapters.public_web.source import PublicSourceInspector
 from pib.application.research import ResearchApplicationService, ResearchOperationGate
 from pib.core.errors import ErrorCategory
 from pib.core.types import VersionEnvelope
+from pib.identity.models import AuthorizationRequest
 from pib.identity.ports import AuthorizationPort
 from pib.observability.ports import TelemetryPort
 from pib.runtime.execution import ExecutionPort, Intake, RuntimeService, StepResult
@@ -64,6 +66,19 @@ class ResearchExecutionBoundary:
         ref = record.working_state.get("research_run_ref")
         if not isinstance(ref, str):
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_COMMAND_REQUIRED")
+        publication = await self.repository.get(record.principal, ref)
+        if publication is not None:
+            decision = await self.authorization.authorize(
+                AuthorizationRequest(
+                    principal=record.principal, action="pii.research.execute", resource_ref=ref
+                )
+            )
+            if not decision.allowed:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_EXECUTION_DENIED")
+            # Completed publication is a read-only replay. New calls remain fenced.
+            return StepResult(
+                working_state=record.working_state, result_ref=publication.briefing.briefing_ref
+            )
         await ResearchOperationGate(
             self.repository, self.authorization, record.principal, ref, record.snapshot.agent_run_id
         ).check()
@@ -115,6 +130,7 @@ def compose_research_tools(
     operations: RuntimeOperationRepository,
     authorization: AuthorizationPort,
     telemetry: TelemetryPort,
+    experiment_budget: ExperimentBudget | None = None,
 ) -> PublicResearchTools:
     """Only execution composition calls this, after deployment and budget approval."""
     gate = ResearchOperationGate(
@@ -123,7 +139,9 @@ def compose_research_tools(
     timeout = min(20, record.limits.operation_timeout_seconds)
     return PublicResearchTools(
         RuntimeTool(
-            provider=ExaSearch(api_key),
+            provider=ExperimentTool(ExaSearch(api_key), experiment_budget, SEARCH_MAX_COST_USD)
+            if experiment_budget is not None
+            else ExaSearch(api_key),
             repository=operations,
             authorization=authorization,
             gate=gate,
@@ -134,7 +152,9 @@ def compose_research_tools(
             telemetry=telemetry,
         ),
         RuntimeTool(
-            provider=PublicSourceInspector(),
+            provider=ExperimentTool(PublicSourceInspector(), experiment_budget, 0)
+            if experiment_budget is not None
+            else PublicSourceInspector(),
             repository=operations,
             authorization=authorization,
             gate=gate,

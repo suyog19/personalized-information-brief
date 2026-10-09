@@ -57,6 +57,31 @@ def test_exa_exact_request_and_bounded_normalization():
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize("total", [0.007, 0.008, -1, "invalid"])
+def test_exa_estimate_is_recorded_or_fail_closed(total):
+    def respond(req):
+        return httpx.Response(
+            200,
+            stream=httpx.ByteStream(
+                json.dumps(
+                    {
+                        "results": [],
+                        "costDollars": {"total": total},
+                    }
+                ).encode()
+            ),
+        )
+
+    provider = ExaSearch("fixture-key", transport=httpx.MockTransport(respond))
+    if total == 0.007:
+        result = asyncio.run(provider.execute(request()))
+        assert result.content["provider_reported_estimate_usd"] == total
+        assert result.content["cost_basis"] == "configured_tariff"
+    else:
+        with pytest.raises(ValueError):
+            asyncio.run(provider.execute(request()))
+
+
 @pytest.mark.parametrize("status", [302, 400, 401, 429, 503])
 def test_exa_never_retries_http_or_redirect_errors(status):
     calls = []

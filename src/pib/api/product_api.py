@@ -119,9 +119,28 @@ class ProductAPI:
                 path,
             )
             if research:
+                tracking_id, run_ref, cancel = research.groups()
+                if method == "GET" and run_ref is None:
+                    # Owner validation remains the existing tracking read boundary.
+                    await self.service.owned(principal, tracking_id)
+                    latest = (
+                        await self.research.latest(principal, tracking_id)
+                        if self.research
+                        else None
+                    )
+                    await self.reply(
+                        send,
+                        200,
+                        {
+                            "available": self.research is not None,
+                            "research": latest.model_dump(mode="json", exclude_none=True)
+                            if latest
+                            else None,
+                        },
+                    )
+                    return
                 if self.research is None:
                     raise ProductError("UNAVAILABLE")
-                tracking_id, run_ref, cancel = research.groups()
                 if method == "POST" and run_ref is None:
                     research_view = await self.research.start(
                         principal, tracking_id, parse(StartResearch, await self.body(receive))

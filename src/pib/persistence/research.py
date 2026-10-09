@@ -69,6 +69,9 @@ class ResearchRepository(Protocol):
     async def record(
         self, principal: Principal, run_ref: Reference
     ) -> ResearchStorageRecord | None: ...
+    async def latest(
+        self, principal: Principal, tracking_ref: Reference
+    ) -> ResearchStorageRecord | None: ...
     async def save_start(self, principal: Principal, request: StartRequest) -> StartRequest: ...
     async def start_command(
         self, principal: Principal, run_ref: Reference

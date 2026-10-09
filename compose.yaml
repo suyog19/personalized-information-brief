@@ -81,6 +81,7 @@ services:
       PIB_KNOWLEDGE_RESTORE_EPOCH: ${PIB_KNOWLEDGE_RESTORE_EPOCH:-}
       PIB_LOCAL_KNOWLEDGE_AUTHORITY: /local-knowledge/authority.json
       PIB_LOCAL_ACCEPTANCE_LEDGER: ${PIB_LOCAL_ACCEPTANCE_LEDGER:-}
+      PIB_RESEARCH_EXPERIMENT_LEDGER: ${PIB_RESEARCH_EXPERIMENT_LEDGER:-}
       PIB_MODEL: ${PIB_MODEL:-gpt-6-sol}
       PIB_INPUT_TOKEN_PRICE_USD: ${PIB_INPUT_TOKEN_PRICE_USD:-0.000002}
       PIB_OUTPUT_TOKEN_PRICE_USD: ${PIB_OUTPUT_TOKEN_PRICE_USD:-0.000010}
@@ -90,6 +91,7 @@ services:
       AWS_EC2_METADATA_DISABLED: "true"
       # List entries inherit process values; config --no-env-resolution keeps them absent.
       OPENAI_API_KEY:
+      EXA_API_KEY:
       AWS_ACCESS_KEY_ID:
       AWS_SECRET_ACCESS_KEY:
       AWS_SESSION_TOKEN:
@@ -99,6 +101,7 @@ services:
     volumes:
       - ./local-dev-private/knowledge-authority:/local-knowledge:ro
       - ./local-dev-private/acceptance:/acceptance
+      - ./local-dev-private/research-experiment:/research-experiment
     healthcheck:
       test: [CMD, python, -m, pib.bootstrap.local_dev, health]
       interval: 10s
