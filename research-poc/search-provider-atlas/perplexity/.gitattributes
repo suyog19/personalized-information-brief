@@ -1,0 +1,10 @@
+*.py text eol=lf
+*.mjs text eol=lf
+*.md text eol=lf
+evidence/** -text whitespace=cr-at-eol
+schemas/** -text
+execution-source/** -text
+artifact-index.json -text
+plan.json -text
+comparison.json -text
+validation.json -text
