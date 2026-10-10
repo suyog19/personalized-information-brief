@@ -1,0 +1,72 @@
+{
+  "adaptive-research": {
+    "v0.5": {
+      "resource": "adaptive-research-v0.5.txt",
+      "sha256": "ec5ef24c9d3e2cc44f31f10336559f8a37873ae44f2626017d351602cc47f7b4"
+    },
+    "v0.6": {
+      "resource": "adaptive-research-v0.6.txt",
+      "sha256": "6000ea6f7015f9571f8a246bc4b9723374123852f98b25118d33d89db89e1c82"
+    },
+    "v0.7": {
+      "resource": "adaptive-research-v0.7.txt",
+      "sha256": "4d7e7fb0d6b900690d833b18188946f6db6f81209ca6cb7afcd40d8ee210fb27"
+    }
+  },
+  "finish": {
+    "v0.5": {
+      "resource": "finish-v0.5.txt",
+      "sha256": "48b7448b3fd79517d995f414919d58f179b552373a4079d71c0af22650a648f9"
+    },
+    "v0.6": {
+      "resource": "finish-v0.6.txt",
+      "sha256": "5ebaa406205d21789717ecab5846e4c50a76223b5d6ca357ec67cd8018fac7ff"
+    },
+    "v0.7": {
+      "resource": "finish-v0.7.txt",
+      "sha256": "5ebaa406205d21789717ecab5846e4c50a76223b5d6ca357ec67cd8018fac7ff"
+    }
+  },
+  "record_finding": {
+    "v0.5": {
+      "resource": "record_finding-v0.5.txt",
+      "sha256": "6f1ba4094383e1b38b3a1d9efc2dff47d9c243b70f2c260c5b050ac74ab68b69"
+    },
+    "v0.6": {
+      "resource": "record_finding-v0.6.txt",
+      "sha256": "e73499421e567be2e82539a67b12343faafb08de4ffeb215d13b64b1b6cff976"
+    },
+    "v0.7": {
+      "resource": "record_finding-v0.7.txt",
+      "sha256": "e73499421e567be2e82539a67b12343faafb08de4ffeb215d13b64b1b6cff976"
+    }
+  },
+  "research-fidelity": {
+    "v0.5": {
+      "resource": "research-fidelity-v0.5.txt",
+      "sha256": "a3d0646f2b8cf79a601c7c6376743d61d19026907fe41e8ea31ccb707e901fd4"
+    },
+    "v0.6": {
+      "resource": "research-fidelity-v0.6.txt",
+      "sha256": "41407dcc4471a78fdf8f127189d4f17b45a20c50b9a894ac02c9c32ee63acb7f"
+    },
+    "v0.7": {
+      "resource": "research-fidelity-v0.7.txt",
+      "sha256": "4937c49ff928ed1499b68cbf342597f3e7de08a3d898da2440e49f11f7644bd4"
+    }
+  },
+  "retrieve_evidence": {
+    "v0.5": {
+      "resource": "retrieve_evidence-v0.5.txt",
+      "sha256": "1c103a8f0cfbe83b39c95c038b1bf5baf229141e0837a886f6463a300a5468ab"
+    },
+    "v0.6": {
+      "resource": "retrieve_evidence-v0.6.txt",
+      "sha256": "1c103a8f0cfbe83b39c95c038b1bf5baf229141e0837a886f6463a300a5468ab"
+    },
+    "v0.7": {
+      "resource": "retrieve_evidence-v0.7.txt",
+      "sha256": "1c103a8f0cfbe83b39c95c038b1bf5baf229141e0837a886f6463a300a5468ab"
+    }
+  }
+}

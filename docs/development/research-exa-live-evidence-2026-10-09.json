@@ -1,0 +1,250 @@
+{
+  "approval": "User approved PR48 initial experiment: 3 searches, 3 inspections, 0 LLM, USD0.021; no replenishment",
+  "started_at": "2026-10-09T07:50:33.325582+00:00",
+  "searches": [
+    {
+      "query": "NASA global surface temperature data methodology official",
+      "operation_ref": "tool:edb7c9e9186b27be291cc9d0a7990d0f996a58455b415bf4ec33a5df39e505f8",
+      "content": {
+        "results": [
+          {
+            "url": "https://data.giss.nasa.gov/gistemp/sources/gistemp.html",
+            "title": "Data.GISS: GISTEMP: Sources Documentation",
+            "published_at": null
+          },
+          {
+            "url": "https://data.giss.nasa.gov/gistemp/index_v4.html",
+            "title": "Data.GISS: \nGISS Surface Temperature Analysis (GISTEMP v4)",
+            "published_at": null
+          },
+          {
+            "url": "https://data.giss.nasa.gov/gistemp/faq/",
+            "title": "Data.GISS: GISTEMP -- Frequently Asked Questions",
+            "published_at": null
+          },
+          {
+            "url": "https://data.giss.nasa.gov/gistemp/history/background.html",
+            "title": "Data.GISS: \nBackground of the GISTEMP Analysis",
+            "published_at": null
+          },
+          {
+            "url": "https://science.nasa.gov/earth/measuring_global_temperature/",
+            "title": "This is How Scientists Measure Global Temperature - NASA Science",
+            "published_at": "2025-01-10T00:00:00.000Z"
+          }
+        ],
+        "excluded_unsafe_urls": 0,
+        "untrusted": true,
+        "cost_basis": "configured_tariff"
+      },
+      "cost_usd": 0.007,
+      "provider_response_ref": "9764422d7daaa69f09ec11c648bc2edf",
+      "error": null
+    },
+    {
+      "query": "Python 3.14 release whats new official documentation",
+      "operation_ref": "tool:231be06ed93f35325b6fd6c1729be505a130562b92304b3553181f5823d79c87",
+      "content": {
+        "results": [
+          {
+            "url": "https://docs.python.org/3/whatsnew/3.14.html",
+            "title": "What's new in Python 3.14 — Python 3.14.8 documentation",
+            "published_at": null
+          },
+          {
+            "url": "https://www.python.org/downloads/release/python-3140/",
+            "title": "Python Release Python 3.14.0 | Python.org",
+            "published_at": null
+          },
+          {
+            "url": "https://docs.python.org/3/whatsnew/index.html",
+            "title": "What's New in Python — Python 3.14.8 documentation",
+            "published_at": null
+          },
+          {
+            "url": "https://docs.python.org/3/_sources/whatsnew/3.14.rst.txt",
+            "title": "3.14.rst",
+            "published_at": null
+          },
+          {
+            "url": "https://docs.python.org/3/whatsnew/changelog.html",
+            "title": "Changelog — Python 3.14.8 documentation",
+            "published_at": null
+          }
+        ],
+        "excluded_unsafe_urls": 0,
+        "untrusted": true,
+        "cost_basis": "configured_tariff"
+      },
+      "cost_usd": 0.007,
+      "provider_response_ref": "d8cd3917888bf0bb72cb3a45e016a034",
+      "error": null
+    },
+    {
+      "query": "World Health Organization influenza surveillance weekly update official",
+      "operation_ref": "tool:9796485fda49b422ee3a47ce95e0e15321430cc36c414c19c5191e7ec45b2a95",
+      "content": {
+        "results": [
+          {
+            "url": "https://www.who.int/teams/global-influenza-programme/surveillance-and-monitoring/respiratory-viruses",
+            "title": "Global respiratory virus updates - Global Influenza Programme",
+            "published_at": null
+          },
+          {
+            "url": "https://www.who.int/teams/global-influenza-programme/surveillance-and-monitoring/respiratory-viruses/influenza-updates-archive",
+            "title": "Respiratory virus updates archive - Global Influenza Programme",
+            "published_at": null
+          },
+          {
+            "url": "https://www.who.int/publications/m/item/global-respiratory-virus-activity--weekly-update-n--598",
+            "title": "Global Respiratory Virus Activity: Weekly Update N° 598",
+            "published_at": null
+          },
+          {
+            "url": "https://www.who.int/publications/m/item/global-respiratory-virus-activity--weekly-update-n--597",
+            "title": "Global Respiratory Virus Activity: Weekly Update N° 597",
+            "published_at": "2026-09-30T13:08:35.000Z"
+          },
+          {
+            "url": "https://www.who.int/publications/m/item/global-respiratory-virus-activity--weekly-update-n--596",
+            "title": "Global Respiratory Virus Activity: Weekly Update N° 596",
+            "published_at": null
+          }
+        ],
+        "excluded_unsafe_urls": 0,
+        "untrusted": true,
+        "cost_basis": "configured_tariff"
+      },
+      "cost_usd": 0.007,
+      "provider_response_ref": "02e9f6d3507d2201cf805b3abe467c43",
+      "error": null
+    }
+  ],
+  "inspections": [],
+  "reservations": [
+    {
+      "kind": "search",
+      "operation_ref": "tool:edb7c9e9186b27be291cc9d0a7990d0f996a58455b415bf4ec33a5df39e505f8",
+      "usage_before_dispatch": {
+        "steps": 0,
+        "model_calls": 0,
+        "tool_calls": 1,
+        "clarifications": 0,
+        "attempts": 1,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0,
+        "latency_ms": 0,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.007
+      }
+    },
+    {
+      "kind": "search",
+      "operation_ref": "tool:231be06ed93f35325b6fd6c1729be505a130562b92304b3553181f5823d79c87",
+      "usage_before_dispatch": {
+        "steps": 0,
+        "model_calls": 0,
+        "tool_calls": 2,
+        "clarifications": 0,
+        "attempts": 2,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.007,
+        "latency_ms": 1545,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.007
+      }
+    },
+    {
+      "kind": "search",
+      "operation_ref": "tool:9796485fda49b422ee3a47ce95e0e15321430cc36c414c19c5191e7ec45b2a95",
+      "usage_before_dispatch": {
+        "steps": 0,
+        "model_calls": 0,
+        "tool_calls": 3,
+        "clarifications": 0,
+        "attempts": 3,
+        "retries": 0,
+        "context_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.014,
+        "latency_ms": 2674,
+        "reserved_tokens": 0,
+        "reserved_cost_usd": 0.007
+      }
+    }
+  ],
+  "model_calls": 0,
+  "actual_provider_billing": "unverified",
+  "cost_basis": "configured_tariff",
+  "max_cost_usd": 0.021,
+  "runtime_run_ref": "runtime:66b2e9341dd94506aac42ad5d834c439",
+  "research_run_ref": "research:85c4ed6afc584bdc926ec40700c8b508",
+  "fixture_lineage": "Isolated synthetic saved Intent; real IAM owner and provider; no publication or quality claim",
+  "stopped_error": "COST_LIMIT",
+  "usage": {
+    "steps": 0,
+    "model_calls": 0,
+    "tool_calls": 3,
+    "clarifications": 0,
+    "attempts": 3,
+    "retries": 0,
+    "context_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.021,
+    "latency_ms": 5414,
+    "reserved_tokens": 0,
+    "reserved_cost_usd": 0.0
+  },
+  "search_dispatches": 3,
+  "inspection_dispatches": 0,
+  "finished_at": "2026-10-09T07:50:42.439944+00:00",
+  "credential_available_to_process": true,
+  "provider_endpoint": "https://api.exa.ai/search",
+  "provider_features": {
+    "type": "auto",
+    "numResults": 5,
+    "contents": false,
+    "summaries": false,
+    "synthesis": false
+  },
+  "pricing_verified_at": "2026-10-09",
+  "pricing_source": "https://exa.ai/pricing",
+  "contract_source": "https://exa.ai/docs/reference/search",
+  "iam_preflight": {
+    "exact_research_execute": {
+      "http": 200,
+      "pass": true
+    },
+    "missing_subject": {
+      "http": 200,
+      "denied": true
+    },
+    "non_workload": {
+      "http": 403,
+      "denied": true
+    },
+    "runtime_recover": "real PlatformIAM allowed; checked on each dispatch"
+  },
+  "database": "pii_exa_approved_tests",
+  "ledger_reconciliation": {
+    "TOOL_SUCCEEDED": 3,
+    "settled_cost_usd": 0.021,
+    "MODEL_operations": 0,
+    "inspection_operations": 0
+  },
+  "limitations": [
+    "First inspection blocked before dispatch: COST_LIMIT at fully settled run ceiling, including zero-cost operations. No retry, new run, budget increase or replenishment.",
+    "Live retrieval remains unverified; no evidence content was acquired or published.",
+    "Search metadata suggests topical official candidates, not factual or temporal sufficiency. Thirteen of fifteen locators have no publication date.",
+    "No adaptive Research Agent, semantic evaluation, independent fidelity or browser acceptance tested.",
+    "Tariff-derived settled cost is not verified provider billing."
+  ]
+}

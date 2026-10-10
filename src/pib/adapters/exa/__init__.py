@@ -1,0 +1,1 @@
+"""Exa public-search adapter."""

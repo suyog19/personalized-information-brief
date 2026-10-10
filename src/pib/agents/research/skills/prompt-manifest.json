@@ -1,0 +1,12 @@
+{
+  "research-methodology": {
+    "v0.1": {
+      "resource": "research-methodology.txt",
+      "sha256": "df0f4b17c6999081b0b8799eb46fe05ca98558fead0faaf7feae3ebb623de6bb"
+    },
+    "v0.2": {
+      "resource": "research-methodology-v0.2.txt",
+      "sha256": "ca36a80280d055b0bf8ce0a14322682f9305ab90d997f65e1d14d6b78f9bf122"
+    }
+  }
+}

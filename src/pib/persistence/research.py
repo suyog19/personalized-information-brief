@@ -13,6 +13,7 @@ from pib.core.research import (
 )
 from pib.core.types import Contract, Reference
 from pib.identity.models import Principal
+from pib.runtime.models import StartRequest
 
 StorageRef = Annotated[Reference, Field(max_length=256)]
 
@@ -32,6 +33,8 @@ class ResearchStorageRecord(Contract):
     created_at: AwareDatetime
     expires_at: AwareDatetime
     published_at: AwareDatetime | None = None
+    revoked_at: AwareDatetime | None = None
+    availability: Literal["live", "cancelled", "superseded", "expired"] = "live"
 
 
 class ResearchPublication(Contract):
@@ -63,3 +66,17 @@ class ResearchRepository(Protocol):
     async def require_live(
         self, principal: Principal, run_ref: Reference, runtime_run_ref: Reference
     ) -> ResearchStorageRecord: ...
+    async def record(
+        self, principal: Principal, run_ref: Reference
+    ) -> ResearchStorageRecord | None: ...
+    async def latest(
+        self, principal: Principal, tracking_ref: Reference
+    ) -> ResearchStorageRecord | None: ...
+    async def save_start(self, principal: Principal, request: StartRequest) -> StartRequest: ...
+    async def start_command(
+        self, principal: Principal, run_ref: Reference
+    ) -> StartRequest | None: ...
+    async def cancel(self, principal: Principal, run_ref: Reference) -> None: ...
+    async def observations(
+        self, principal: Principal, run_ref: Reference
+    ) -> tuple[SourceObservation, ...]: ...

@@ -13,7 +13,15 @@ $composeArgs = @('compose', '--project-name', 'pii-local-dev', '--project-direct
 
 function Invoke-Compose {
     param([string[]]$Arguments)
-    & docker @composeArgs @Arguments
+    # Compose writes progress to stderr even on success. PowerShell 5 must
+    # judge the native exit code rather than turn that progress into failure.
+    $composeErrorPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & docker @composeArgs @Arguments
+    } finally {
+        $ErrorActionPreference = $composeErrorPreference
+    }
     if ($LASTEXITCODE -ne 0) { throw "Docker Compose $($Arguments[0]) failed." }
 }
 
@@ -53,6 +61,13 @@ try {
     if (-not $env:PIB_LOCAL_ACCEPTANCE_LEDGER -and
         (Test-Path -LiteralPath (Join-Path $repositoryRoot 'local-dev-private/acceptance/active-budget.json'))) {
         Set-ProcessValue 'PIB_LOCAL_ACCEPTANCE_LEDGER' '/acceptance/active-budget.json'
+    }
+    # Explicit local experiment opt-in persists across credential refreshes.
+    # It selects the existing allowance; it never creates or replenishes one.
+    if (-not $env:PIB_RESEARCH_EXPERIMENT_LEDGER -and
+        (Test-Path -LiteralPath (Join-Path $repositoryRoot 'local-dev-private/research-experiment/browser-enabled')) -and
+        (Test-Path -LiteralPath (Join-Path $repositoryRoot 'local-dev-private/research-experiment/ledger.sqlite'))) {
+        Set-ProcessValue 'PIB_RESEARCH_EXPERIMENT_LEDGER' '/research-experiment/ledger.sqlite'
     }
     if ($Command -in @('up', 'restart-app')) {
         if (-not $env:OPENAI_API_KEY) { throw 'OPENAI_API_KEY must be present in the host process environment.' }

@@ -27,6 +27,7 @@ class ToolResponse(Contract):
     content: dict[str, JsonValue]
     cost_usd: float = Field(ge=0, allow_inf_nan=False)
     provider_response_ref: BoundedRef | None = None
+    error: "ToolError | None" = None
 
     @model_validator(mode="after")
     def bounded(self) -> Self:
@@ -40,3 +41,16 @@ class ToolPolicy(Contract):
 
     max_cost_usd: float = Field(ge=0, allow_inf_nan=False)
     timeout_seconds: float = Field(gt=0, le=120, allow_inf_nan=False)
+
+
+class ToolError(Contract):
+    code: Literal[
+        "INVALID_INPUT",
+        "UNSAFE_URL",
+        "SOURCE_UNAVAILABLE",
+        "UNSUPPORTED_CONTENT",
+        "RESPONSE_TOO_LARGE",
+        "TOOL_UNAVAILABLE",
+    ]
+    # Safe, definitive errors may guide a different investigation; never a retry grant.
+    message: Text = Field(max_length=256)

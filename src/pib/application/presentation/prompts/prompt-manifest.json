@@ -1,0 +1,20 @@
+{
+  "intent-presentation-fidelity": {
+    "v0.1": {
+      "resource": "fidelity-v0.1.txt",
+      "sha256": "abe36b6e8647aca8f17c19548835991eb2da8a0676a6acadd7cbed9d42ceadc1"
+    }
+  },
+  "intent-presentation-renderer": {
+    "v0.1": {
+      "resource": "renderer-v0.1.txt",
+      "sha256": "2133f0ec0e9a779dc0f3c5686df74892e62b43e6818e7ea983332dd1e6d7d02a"
+    }
+  },
+  "intent-presentation-rules": {
+    "v0.1": {
+      "resource": "rules-v0.1.txt",
+      "sha256": "f363ef6655935bc44537b65a0dc855ab3caa875d68b6b3340da67929daef8c2a"
+    }
+  }
+}

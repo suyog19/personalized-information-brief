@@ -11,6 +11,7 @@ from pib.core.research import SourceObservation, validate_briefing_references
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
 from pib.persistence.research import ResearchAdmission, ResearchPublication, ResearchStorageRecord
+from pib.runtime.models import StartRequest
 from pib.runtime.policy import fail, fingerprint
 
 Connection = AsyncConnection[dict[str, Any]]
@@ -67,6 +68,7 @@ def storage_record(row: dict[str, Any]) -> ResearchStorageRecord:
         created_at=row["created_at"],
         expires_at=row["expires_at"],
         published_at=row["published_at"],
+        revoked_at=row["revoked_at"],
     )
 
 
@@ -75,6 +77,141 @@ class PostgresResearchRepository:
 
     def __init__(self, database: Database) -> None:
         self.database = database
+
+    async def latest(self, principal: Principal, tracking_ref: str) -> ResearchStorageRecord | None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT r.run_ref FROM pii.research_runs r JOIN pii.tracking t "
+                    "ON t.owner_scope=r.owner_scope AND t.id=r.tracking_ref "
+                    "WHERE r.owner_scope=%s AND r.tracking_ref=%s AND t.removed_at IS NULL "
+                    "AND r.canonical_ref=t.record->>'canonical_ref' "
+                    "AND r.canonical_version=(t.record->>'canonical_version')::integer "
+                    "AND r.edit_token=t.record->>'edit_token' ORDER BY r.created_at DESC LIMIT 1",
+                    (owner_scope(principal), tracking_ref),
+                )
+            ).fetchone()
+        return await self.record(principal, row["run_ref"]) if row else None
+
+    async def record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord | None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT r.*,t.record AS tracking, r.expires_at>clock_timestamp() AS live "
+                    "FROM pii.research_runs r JOIN pii.tracking t "
+                    "ON t.owner_scope=r.owner_scope AND t.id=r.tracking_ref "
+                    "WHERE r.owner_scope=%s AND r.run_ref=%s AND t.removed_at IS NULL",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+            if row is None:
+                return None
+            t = row["tracking"]
+            availability = (
+                "superseded"
+                if t["edit_token"] != row["edit_token"]
+                or t.get("canonical_ref") != row["canonical_ref"]
+                or t.get("canonical_version") != row["canonical_version"]
+                or t["state"] != "saved"
+                else "expired"
+                if not row["live"]
+                else "cancelled"
+                if row["revoked_at"]
+                else "live"
+            )
+            return ResearchStorageRecord.model_validate(
+                {
+                    **storage_record(row).model_dump(),
+                    "availability": availability,
+                }
+            )
+
+    async def save_start(self, principal: Principal, request: StartRequest) -> StartRequest:
+        request = StartRequest.model_validate_json(request.model_dump_json())
+        if request.principal != principal:
+            raise unavailable()
+        run_ref = request.input.get("research_run_ref")
+        if not isinstance(run_ref, str):
+            raise unavailable()
+        scope, digest = owner_scope(principal), fingerprint(request.model_dump(mode="json"))
+        async with self.database.transaction() as cx:
+            row = await locked_run(cx, scope, run_ref)
+            if request.agent_run_id != row["runtime_run_ref"]:
+                raise unavailable()
+            prior = await (
+                await cx.execute(
+                    "SELECT fingerprint,body FROM pii.research_start_commands "
+                    "WHERE owner_scope=%s AND run_ref=%s",
+                    (scope, run_ref),
+                )
+            ).fetchone()
+            if prior:
+                if digest != prior["fingerprint"]:
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "IDEMPOTENCY_CONFLICT")
+                return StartRequest.model_validate(prior["body"])
+            await cx.execute(
+                "INSERT INTO pii.research_start_commands VALUES (%s,%s,%s,%s)",
+                (scope, run_ref, digest, Jsonb(request.model_dump(mode="json"))),
+            )
+            return request
+
+    async def start_command(self, principal: Principal, run_ref: str) -> StartRequest | None:
+        async with self.database.transaction() as cx:
+            await locked_run(cx, owner_scope(principal), run_ref)
+            row = await (
+                await cx.execute(
+                    "SELECT body FROM pii.research_start_commands "
+                    "WHERE owner_scope=%s AND run_ref=%s",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+            return StartRequest.model_validate(row["body"]) if row else None
+
+    async def cancel(self, principal: Principal, run_ref: str) -> None:
+        scope = owner_scope(principal)
+        async with self.database.transaction() as cx:
+            # Lock in the same order as edit, publication and controlled retention.
+            row = await (
+                await cx.execute(
+                    "SELECT tracking_ref FROM pii.research_runs "
+                    "WHERE owner_scope=%s AND run_ref=%s",
+                    (scope, run_ref),
+                )
+            ).fetchone()
+            if row is None:
+                raise unavailable()
+            await cx.execute(
+                "SELECT id FROM pii.tracking WHERE owner_scope=%s AND id=%s FOR UPDATE",
+                (scope, row["tracking_ref"]),
+            )
+            await cx.execute(
+                "UPDATE pii.research_runs SET revoked_at=coalesce(revoked_at,now()) "
+                "WHERE owner_scope=%s AND run_ref=%s",
+                (scope, run_ref),
+            )
+            await cx.execute(
+                "INSERT INTO pii.retention_run_revocations(owner_scope,run_id) "
+                "SELECT owner_scope,runtime_run_ref FROM pii.research_runs "
+                "WHERE owner_scope=%s AND run_ref=%s ON CONFLICT DO NOTHING",
+                (scope, run_ref),
+            )
+
+    async def observations(
+        self, principal: Principal, run_ref: str
+    ) -> tuple[SourceObservation, ...]:
+        async with self.database.transaction() as cx:
+            await locked_run(cx, owner_scope(principal), run_ref)
+            rows = await (
+                await cx.execute(
+                    "SELECT body FROM pii.research_observations "
+                    "WHERE owner_scope=%s AND run_ref=%s "
+                    "ORDER BY observation_ref LIMIT 601",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchall()
+            if len(rows) > 600:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_OBSERVATION_LIMIT")
+            return tuple(SourceObservation.model_validate(row["body"]) for row in rows)
 
     async def admit(
         self, principal: Principal, command: ResearchAdmission

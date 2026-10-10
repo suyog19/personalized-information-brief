@@ -1,5 +1,6 @@
 import { Consent } from './Consent'
 import { Knowledge } from './Knowledge'
+import { Research } from './Research'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError, request } from './api'
@@ -270,6 +271,8 @@ export function App() {
             <li key={index}>{item}</li>)}</ul></section>}
         <div className="saved-actions"><button disabled={busy} onClick={() => { setEditing(true); setChange(''); setError('') }}>Edit</button>
         <button className="quiet" onClick={another}>Follow something else</button></div>
+        <Research key={tracking.id + tracking.etag} trackingId={tracking.id} etag={tracking.etag}
+          token={session.accessToken} onAuthError={handleError} />
       </section>}
       {session && !knowledgeOpen && !missing && editing && <section>
         <h1 tabIndex={-1}>What would you like to change?</h1>

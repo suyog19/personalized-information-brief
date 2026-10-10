@@ -27,6 +27,7 @@ from pib.application.knowledge_product import KnowledgeProduct
 from pib.application.orchestration.projection import FormationProjection
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.presentation.service import IntentPresentationService
+from pib.application.research import ResearchApplicationService
 from pib.application.services.tracking import TrackingService
 from pib.bootstrap.conversation_learning import ConversationLearningDispatcher
 from pib.bootstrap.durable_runtime import DurableApplication, production_application
@@ -57,6 +58,7 @@ def product_api(
     application: DurableApplication,
     authentication: Authentication,
     knowledge: KnowledgeProduct | None = None,
+    research: ResearchApplicationService | None = None,
 ) -> ProductAPI:
     canonical = PostgresCanonicalIntentRepository(application.database)
     configuration = application.repository.deployed_versions
@@ -94,6 +96,7 @@ def product_api(
         ),
         authentication,
         knowledge,
+        research,
     )
 
 
@@ -362,6 +365,50 @@ def main() -> None:
             dapr_host=os.environ.get("PIB_DAPR_HOST", "127.0.0.1"),
             dapr_port=os.environ.get("PIB_DAPR_PORT", "50001"),
         )
+        # Explicit funded local research only. This ledger is independent of the
+        # older Intent/Knowledge allowance and retains every experimental run.
+        research_path = os.environ.get("PIB_RESEARCH_EXPERIMENT_LEDGER")
+        if research_path:
+            from pib.adapters.model.research_experiment_budget import ExperimentBudget
+            from pib.bootstrap.adaptive_research import compose_adaptive_research
+
+            exa_key = os.environ.get("EXA_API_KEY", "")
+            if not exa_key or api.product is None or api.retention is None:
+                raise ValueError("Research provider/application/retention safeguards required")
+            api.product.research = compose_adaptive_research(
+                database=database,
+                runtime=api.application.runtime,
+                model=ScopedOpenAIModel(
+                    api_key=os.environ["OPENAI_API_KEY"],
+                    model="gpt-4.1-2025-04-14",
+                    standard_pricing=True,
+                ),
+                model_name="gpt-4.1-2025-04-14",
+                api_key=exa_key,
+                budget=ExperimentBudget(Path(research_path), "browser"),
+                authorization=authentication,
+                telemetry=api.application.telemetry,
+                limits=ResourceLimits(
+                    max_steps=100,
+                    max_model_calls=24,
+                    max_tool_calls=12,
+                    max_attempts=1,
+                    max_cost_usd=0.30,
+                    max_output_tokens=3000,
+                    max_total_tokens=600000,
+                    operation_timeout_seconds=45,
+                ),
+                input_price=2e-6,
+                output_price=8e-6,
+                review_model=ScopedOpenAIModel(
+                    api_key=os.environ["OPENAI_API_KEY"],
+                    model="gpt-4.1-2025-04-14",
+                    standard_pricing=True,
+                ),
+                review_model_name="gpt-4.1-2025-04-14",
+                review_input_price=2e-6,
+                review_output_price=8e-6,
+            )
     else:
         app = production_application(
             dsn=database.dsn,

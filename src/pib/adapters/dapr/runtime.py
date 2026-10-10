@@ -147,7 +147,8 @@ class DaprAgentRuntimeAdapter:
         return await self.deliveries.deliver_pending(self._deliver)
 
     async def start(self, request: StartRequest) -> RunSnapshot:
-        snapshot = await self.service.start(request)
+        service = self.execution_services.get(request.agent_definition, self.service)
+        snapshot = await service.start(request)
         await self._try_reconcile()
         return snapshot
 

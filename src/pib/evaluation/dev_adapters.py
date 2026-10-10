@@ -83,7 +83,7 @@ class ObservedModel:
         record: dict[str, Any] = {
             "input": json.loads(request.input_json),
             "operation_ref": request.operation_ref,
-            "prompt_version": request.prompt_version,
+            **request.prompt_attribution,
             "schema_version": request.output_schema_version,
             "schema_identity": f"{output_type.__module__}.{output_type.__name__}",
             "schema_sha256": schema_hash(output_type),

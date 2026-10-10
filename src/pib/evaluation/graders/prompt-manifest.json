@@ -1,0 +1,42 @@
+{
+  "grader": {
+    "v0.1": {
+      "resource": "grader-v0.1.txt",
+      "sha256": "37e2019c4c72f185da198f5eabb1fcf544ab516db5d17b70b6bdfb94d14f711c"
+    },
+    "v0.2.1": {
+      "resource": "grader-v0.2.1.txt",
+      "sha256": "bb244ac3a51f83036dcdbe5e90d93b7ed047fe32132234f96d1acfbb5485cd3d"
+    },
+    "v0.2.2": {
+      "resource": "grader-v0.2.2.txt",
+      "sha256": "3125466b14220444e8f91402115420a6504151dbb15a3dd861ecbed5413370f9"
+    },
+    "v0.3": {
+      "resource": "grader-v0.3.txt",
+      "sha256": "36aedd9d22fc95b9e5f5d6d835e908e4d1e7e336d19cca513031181dd5ff19b2"
+    },
+    "v0.3.1": {
+      "resource": "grader-v0.3.1.txt",
+      "sha256": "c84adb9e26945c80225c493264b40f9559eec8b8bdc57c9c206c4e26ab2fa787"
+    },
+    "v0.3.2": {
+      "resource": "grader-v0.3.2.txt",
+      "sha256": "01261ca7af343deb117022b0517b0bd415a9cea0ac3a154ec47dcdaf8b5caf19"
+    },
+    "v0.4": {
+      "resource": "grader-v0.4.txt",
+      "sha256": "3855a90ba45c20ba1abf415c7da03da925db46eb03088c794bae8f124d223824"
+    },
+    "v0.5": {
+      "resource": "grader-v0.5.txt",
+      "sha256": "80f0f2ce29e8b49ec717b8e15dfda8076f3b283b660091be51051c3c18b3c408"
+    }
+  },
+  "rubric-guidance": {
+    "v0.5": {
+      "resource": "rubric-guidance-v0.5.txt",
+      "sha256": "5f092b043ac674e97b1febd9bce5401d1d0ec062ffd5ffce322d9dda7fe1cbdb"
+    }
+  }
+}

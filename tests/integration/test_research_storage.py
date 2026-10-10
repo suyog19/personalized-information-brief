@@ -44,15 +44,17 @@ class RetentionPolicy:
         )
 
 
-async def setup(principal=None):
+async def setup(principal=None, *, question=None):
     database = Database(DSN)
     await database.migrate_all(Path("migrations"))
     principal = principal or Principal(user_id="research-test:" + uuid4().hex)
     tracking = PostgresTrackingRepository(database)
     orchestrator = ApplicationOrchestrator(None, deployed_versions("test", "test"))
-    record = orchestrator.create_record(principal, "Synthetic owned information need")
+    record = orchestrator.create_record(principal, question or "Synthetic owned information need")
     canonical_ref = "intent:" + uuid4().hex
     data = request_data()
+    if question is not None:
+        data["proposal"]["semantic_payload"]["goal"]["text"] = question
     canonical = CanonicalIntent.model_validate(
         {
             "conversation_id": record.start.input["conversation_id"],

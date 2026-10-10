@@ -24,10 +24,10 @@ From an already accepted CanonicalIntent, the authenticated user can initiate a 
 | Phase | Deliverables | Exit gate | Status (2026-10-09) |
 | --- | --- | --- | --- |
 | 01 Baseline and architecture closure | Reconcile exploratory PR #43, vertical-slice PR #44 and impact/design PR #47; define scope, contracts, acceptance cases | Approved coherent baseline, no critical contradictions | IN PROGRESS |
-| 02 Security and lifecycle | DEV IAM research permission, owner-scoped data and retention/purge; version/delete fences | IAM allow/deny, privacy, deletion and retention verified | IN PROGRESS — dormant storage verified; live IAM and lifecycle integration gated |
-| 03 Research execution foundation | Exa behind provider-neutral port, durable Runtime operation ledger, cost ceilings and failure tests | Provider/recovery/idempotency/cost test evidence | IN PROGRESS — generic tool recovery verified; concrete provider and launch composition pending |
+| 02 Security and lifecycle | DEV IAM research permission, owner-scoped data and retention/purge; version/delete fences | IAM allow/deny, privacy, deletion and retention verified | IN PROGRESS — live DEV IAM and dormant lifecycle storage verified; production/backup retention pending |
+| 03 Research execution foundation | Exa behind provider-neutral port, durable Runtime operation ledger, cost ceilings and failure tests | Provider/recovery/idempotency/cost test evidence | IN PROGRESS — 3 real Exa searches verified within $0.021; live inspection blocked at Runtime cost ceiling |
 | 04 Adaptive research intelligence | Bounded LLM-driven investigation, follow-up search, supported findings, sufficiency decisions | Real Development cases with evidence quality and correct abstention | NOT STARTED |
-| 05 Briefing and application integration | ResearchOutcome/Briefing, independent fidelity, Product API and durable projection | Complete authenticated API journey, truthful incomplete cases | NOT STARTED |
+| 05 Briefing and application integration | ResearchOutcome/Briefing, independent fidelity, Product API and durable projection | Complete authenticated API journey, truthful incomplete cases | IN PROGRESS — authenticated launch/read/cancel service and gated Product API; semantic execution/fidelity and browser enablement pending |
 | 06 Browser experience | Research now, progress, citations, limitation display, refresh/relogin/edit/delete/errors | Normal local web journey ready for user | NOT STARTED |
 | 07 Quality and regression | Full CI + DB/Dapr/boundary and semantic evaluations, failure drills, cost report | All hard correctness/privacy gates, no critical regressions | IN PROGRESS — deterministic foundation/regression evidence; semantic and browser acceptance open |
 | 08 User manual acceptance | Browser guide and user-performed real tests; fixes/reverification | **Explicit user acceptance** | NOT STARTED |
@@ -70,11 +70,11 @@ Use zero paid calls for documentation, static analysis, unit and deterministic i
 | --- | --- | --- | --- |
 | A1 | Reconcile three documentation PRs and avoid conflicts with old responsibility-oriented wording | PII architecture documentation review | RESOLVED for scoped foundation — accepted ADR preserved; merged #43/#44 reconciled at `270fe0b` |
 | A2 | Verify Exa configured endpoint/type, costs, content retrieval and timeout/idempotency semantics | Provider documentation plus adapter contract | OPEN |
-| A3 | Verify exact DEV Platform IAM action/grant for research execution and read; never bypass external policy | Platform IAM authority | PARTIAL — exact execute action tested/CI verified in open #757; Protected approval/human merge, DEV rollout and real workload checks pending |
+| A3 | Verify exact DEV Platform IAM action/grant for research execution and read; never bypass external policy | Platform IAM authority | RESOLVED for DEV execution eligibility — #757 merged/deployed; signed workload allow/deny verified; PII ownership enforced independently |
 | A4 | Specify minimal typed research/evidence/briefing schema and negative fidelity tests | PII owned contracts | PARTIAL — deterministic foundation verified; semantic/provider gates open |
 | A5 | Design research data inventory, retention/revocation, and concurrency fences against migration 0011 | PII DB/lifecycle | PARTIAL — storage, authorized cancellation/reconciliation, local worker provisioning and controlled cleanup tested; production/backup policy pending |
 | A6 | Verify provider-tool crash windows against operation ledger | Runtime integration tests | PARTIAL — generic TOOL reservation/replay/ambiguity and real worker crash tests verified; concrete Exa contract/reconciliation still gated |
-| A7 | Agree live-call budget and reserve some for user's browser tests | User approval | NOT REQUESTED |
+| A7 | Agree live-call budget and reserve some for user's browser tests | User approval | Initial $0.021 approved and consumed; broader $1 and later semantic/UAT allocation unapproved |
 
 ## Progress log
 
@@ -311,3 +311,256 @@ Platform head `134b2a6` independently passed [Product CI 37892955240](https://gi
 Recommended next increment: close the supported DEV policy gate, then build the bounded application/provider seams with unpaid contract tests before separately implementing the prompt-first adaptive reasoning loop. Preserve narrative-first findings, tool/skill choice and future retrieval interfaces; do not substitute deterministic research stages.
 
 **Phases 01–03 and 07 are IN PROGRESS. Phases 04–06 and 08 are NOT STARTED.** The overall milestone remains incomplete until the user manually tests and explicitly accepts the full normal-browser experience. Zero paid model/search calls; no production changes deployed; both PRs remain open and unmerged.
+
+## Application and public-tool integration — 2026-10-09
+
+Delivery PR: [#48 — authenticated research application and bounded public tools](https://github.com/suyog19/personalized-information-brief/pull/48), open and unmerged.
+
+This update supersedes the earlier open-PR/DEV-rollout statements above; historical verification remains bound to its cited commits.
+
+- Platform #757 and PII #47 are merged. Platform DEV deployment `6955118344` succeeded at merge commit `c7b5149295e586b1c22fcb2b13b93dcd3888edfe`. Seven signed workload checks for exact research allow, malformed request, unsupported/near-match action, non-workload, missing subject and unsupported tenant passed. The initial pre-rollout allow returned 400 and was treated as a blocker. See [sanitized DEV evidence](../development/research-dev-iam-evidence.json).
+- Added authenticated ResearchApplicationService and gated Product API launch/read/cancel. Server-owned canonical version, edit token, limits and execution policy are preserved in an immutable start command. Migration 0016 binds its exact canonical snapshot and extends controlled retention to unpublished launch payloads. Owner isolation, idempotency, lost acknowledgement, cancellation before admission, edit/delete fences and truthful terminal states are exercised on PostgreSQL.
+- Registered execution admission now routes to the selected service on the existing Dapr worker, as worker advance already did. A research execution boundary revalidates resource authority without taking over semantic decisions or introducing another retry engine. Normal startup registers no placeholder semantic researcher.
+- Added provider-neutral search/inspect catalog, concrete Exa auto-search adapter, pinned public-IP HTTPS source inspector, structured definitive tool errors, bounded responses and explicit Runtime-ledger composition. No automatic provider fallback. Exa pricing/features were inspected; actual provider acceptance is still gated by live-call approval.
+- Packaged a reusable research-methodology skill. Existing owner-scoped observation and narrative-publication retrieval provides the small knowledge boundary; no generic RAG or multi-agent platform. The adaptive LLM loop, independent semantic fidelity and real Development/Validation evidence remain outstanding.
+
+General failure classes addressed: wrong execution admission routing; launch acknowledgement loss or policy drift across replay; stale or unauthorized research publication; paid operation duplication/overspending; SSRF through DNS/redirects; unbounded or active source/provider payloads.
+
+Local verification:
+
+| Check | Evidence |
+| --- | --- |
+| Ruff lint / formatting / mypy | PASS; 369 Python files formatted; 159 source files checked |
+| Unit suite | PASS; 659 tests |
+| Real PostgreSQL/Dapr broad regression | 267 passed, 2 environment-gated process-control skips; one new test omitted outbox reconciliation and timed out, then was corrected |
+| Corrected/focused PostgreSQL/Dapr checks | 52 passed including registered research on actual Dapr and fresh migration 0016; two new Exa ledger assertions were corrected to test the actual cost ceiling and both passed on final rerun |
+| Concrete Exa ledger | PASS; reservation precedes dispatch, success replays, 503 retains ambiguous exposure, total cost ceiling blocks a second request |
+| Web units / build / browser regression | PASS; 39 web units; production build; 11 browser tests; one separate live local consent test skipped |
+| Distribution / whitespace | PASS; wheel/source build and `git diff --check` |
+
+Tests use disposable `pii_local_tests` and `pii_research_increment_tests`; no user's normal database migration or product restart was performed. The harness now accepts validated disposable database/test-path options and suppresses a pip root warning that PowerShell otherwise treated as a native-command error. HOLDOUT was untouched. Latest PR CI is recorded separately when available.
+
+**Cost:** 0 real model calls; 0 real Exa calls; $0 actual paid cost and $0 external reserved exposure. Proposed initial $1 allowance is still unapproved. [Implementation and live-call plan](research-application-and-public-tools-v0.1.md) bounds the first provider probe to 3 searches ($0.021 maximum), at most 3 inspections and 0 model calls; $0.979 remains reserved for later semantic evaluation and browser testing, unavailable to this probe. No automatic replenishment or per-run-to-total-budget inference.
+
+**Remaining:** initial allowance approval and real provider validation; adaptive semantic execution and independent fidelity; aggregate allocation before later model/browser calls; product browser enablement; production/backup retention decisions; user manual acceptance. Phases 02–03, 05 and 07 are IN PROGRESS. Phase 04 has guidance foundations only; no semantic implementation or quality claim. Phase 06 and UAT are NOT STARTED. The overall milestone remains incomplete; do not merge automatically.
+
+
+## Approved real Exa Development probe — 2026-10-09
+
+This supersedes the preceding approval-pending and zero-real-search statements. User approval was limited to **3 searches, 3 inspections, 0 LLM calls and US$0.021**, with no replenishment. The broader $1 proposal was not approved.
+
+- Inherited `EXA_API_KEY` was available; the value was never displayed, logged, persisted or committed. No alternate secrets mechanism was introduced.
+- Refreshed official Exa search endpoint/features and $7/1,000 Auto tariff for up to 10 results. No contents, summaries, synthesis, provider fallback or HTTP retry was enabled.
+- Rechecked actual signed DEV authorization: exact research execution allowed (200), missing owner explicitly denied (200), non-workload denied (403). Real PlatformIAM guarded each Runtime tool dispatch.
+- One isolated `pii_exa_approved_tests` Runtime run enforced `max_tool_calls=6`, `max_cost_usd=0.021`, fixed operation identities, reservation before dispatch and a durable rerun latch. Synthetic saved Intent lineage was used only for provider plumbing; no fixture publication or semantic-quality claim.
+- **3 searches succeeded**, each returning 5 bounded candidates and a provider request reference. PostgreSQL independently reconciled exactly 3 SUCCEEDED TOOL operations totalling **$0.021**; no model operation.
+- **0 inspections dispatched**. The first inspection failed before dispatch with `COST_LIMIT`, because the existing Runtime rejects even zero-cost new operations once settled cost reaches the run ceiling. Experiment stopped; no retries, new run, increased cap or policy bypass. Real source acquisition remains outstanding.
+- **Costs:** tariff-derived settled $0.021; reserved exposure $0; remaining initial allowance $0; real model calls 0. Actual provider billing unverified. Later semantic Development/Validation/browser spending requires separate approval; proposed $0.979 remains unavailable.
+- Metadata suggests topical official candidates, but 13/15 lack publication dates and repeated publishers do not establish source independence. No acquired evidence, adaptive semantic behavior, fidelity or real briefing quality was validated. See [sanitized provider evidence](../development/research-exa-live-evidence-2026-10-09.json) and [execution limitations](research-application-and-public-tools-v0.1.md).
+
+Implementation CI at `a8189002673214212fa1f3327d6e7230ccdc3081`: [37899844724](https://github.com/suyog19/personalized-information-brief/actions/runs/37899844724), all seven jobs passed; 659 units, 771 full Python tests and 272 PostgreSQL/Dapr tests per Python version, web/browser/build checks. This update changes documentation/evidence only.
+
+**Remaining:** live inspection under the existing budget semantics; adaptive Research Agent and independent fidelity; separately approved semantic/UAT allocation; browser enablement; production/backup retention; manual user acceptance. PR #48 remains open and unmerged. Overall milestone remains incomplete.
+
+## Adaptive research and funded local browser increment — 2026-10-09
+
+The user's cumulative **$2.00** handoff authorization supersedes the earlier unapproved semantic/UAT budget statements, includes the historical $0.021, and permits no replenishment. Delivery continues in [PR #48](https://github.com/suyog19/personalized-information-brief/pull/48), unmerged. See [implementation, quality limits and acceptance instructions](adaptive-research-experiment-v0.1.md) and [sanitized aggregate/live evidence](../development/adaptive-research-evidence-2026-10-09.json).
+
+- **Implemented:** prompt-native typed action selection using the exact canonical snapshot, general methodology skill, Exa search, safe underlying-source inspection, authorized evidence retrieval, narrative findings, deterministic reference/passage checks, independently reviewed publication and concise source-linked briefing. Existing Dapr Runtime, IAM, PostgreSQL and operation ledger are reused. Frozen requests/actions and publication-before-checkpoint replay preserve recovery without duplicate calls.
+- **Engineering tested:** Ruff/format/mypy pass; 679 units; full Python 791 passed/186 gated skips; broad PostgreSQL/Dapr 277 passed/2 gated skips; final focused research/recovery 60 passed; web 45 units/build; browser 13 passed/1 gated skip including research at 360/1440 pixels. Exact CI results are bound to the pushed head separately. Mocked engineering outputs are not semantic evidence.
+- **Real-model demonstrated:** final Development produces useful but incomplete primary-abstract findings, with missing comparisons disclosed. Earlier false approvals (incorrect sufficient/empty partial) are explicitly semantic failures. Python qualification/summary drift and limited-search absence wording remain quality limits. Frozen live Validation returns two honest inconclusive results after source failures; broad successful investigation quality is **not** established. Corrected independent review fixtures pass truthful-partial/unsupported-generalization/abstention checks; the original abstention fixture defect remains recorded. HOLDOUT untouched.
+- **Cumulative paid operations:** 15 Exa searches including 3 historical; 25 direct HTTPS inspection attempts; 115 model attempts including 24 independent reviews (one ambiguous model attempt). Known reported tokens: 527,502 input / 28,490 output; ambiguous usage unknown. No Exa content endpoint or paid retry. Tariff-derived settled **$0.799044**; outstanding worst-case reservation **$0.0106208**; remaining authorization **$1.1903352**. Actual provider billing unverified. The separate **$0.600 browser allocation is untouched** and persists across restarts.
+- **Browser integration:** saved-Intent launch/progress/cancel, exact-version latest results, source links, uncertainty/limitations and refresh/relogin restoration. Explicit local funded opt-in reuses the persistent private aggregate ledger; ordinary production remains disabled. Existing Intent Formation/Knowledge controls are preserved. Normal browser acceptance instructions are in the linked report; provider keys stay out of evidence/browser storage.
+- **User-accepted:** **NO**. Automated fixtures do not establish acceptance. The user must personally sign in, investigate an accepted saved Intent, inspect/refresh results, test edits/deletion/failures/recovery and verify Intent Formation/Knowledge regressions in their normal browser. Production retention/backup and deployment assurance remain independent gates.
+
+Phases 04–06 now have an implemented and locally demonstrated adaptive path; their semantic validation/quality gates remain **IN PROGRESS**, not complete. Phases 07–08 are **IN PROGRESS** with browser integration prepared and manual acceptance pending. Next general semantic improvement: pursue alternate accessible primary sources after failed locators and strengthen publication qualification consistency; repeat fresh Development/Validation within existing allocations before any broader quality claim. No merge or production deployment.
+
+## Repository-wide prompt management engineering — 2026-10-09
+
+Engineering support for this existing briefing milestone, **not a new user-value milestone**.
+The focused branch `feat/repository-prompt-management` is based on the exact open PR #48
+head `0e2e812b861a1107d8503a0818f31aa0f7c6a157`; #48 had all seven CI jobs green at
+inspection and remains unmerged. [Migration PR #49](https://github.com/suyog19/personalized-information-brief/pull/49)
+is dependent on #48 and must be
+retargeted to `main` after #48 is integrated with explicit approval.
+
+General engineering failure class addressed: embedded or checkout-dependent trusted
+instructions lacking uniformly validated packaged revision/content attribution, with
+potential deployment drift or recovery mismatch. This is an extraction, not a research
+reasoning/fidelity correction. [Complete inventory](prompt-inventory-v0.1.md) records
+coverage, model/schema settings, assembly boundaries, risks and exclusions;
+[prompt-management convention](../architecture/prompt-management-v0.1.md) defines loading,
+composition, recovery, promotion/rollback and evaluation requirements.
+
+- Registered **51 text resources in eight component packages**, including all retained
+  historical Formation, Knowledge and grader roles, methodology and rubric guidance,
+  plus the existing separately validated shared semantic projection.
+- Extracted **12 text resources**: research role/review; presentation RULES/render/review;
+  local privacy; five model-visible tool descriptions; and exact grader rubric projection.
+  Existing resource text, prompt identity/version strings, schemas, model configuration,
+  runtime serialization/fingerprints and frozen evaluation artifacts are unchanged.
+- The shared stdlib resource loader validates supported identity/version and SHA256,
+  failing closed on missing/unsupported/changed resources. No downloads, registry,
+  service, new dependency, secrets or user context in prompt resources.
+- Captured independent hashes before extraction and subsequently compared **11 original
+  Python constant/catalog strings byte-for-byte with PR #48's Git objects**. Golden
+  assembled hashes and exact rubric-source projection tests prove composition unchanged.
+- ModelRequest exposes final exact instruction-byte SHA256 as a derived property;
+  Runtime/evaluator/adapter attribution records it. No new serialized request fields,
+  fingerprint format or provider schema. Actual PostgreSQL legacy-attribution replay
+  uses a new repository instance without another provider invocation; changed instructions
+  still conflict. Raw historical resources remain loadable; unsupported historical
+  assembled Agent definitions continue to fail closed rather than use current skills.
+
+Local evidence on the implementation worktree:
+
+| Check | Result |
+| --- | --- |
+| Ruff lint and formatting | PASS; 390 Python files checked for formatting |
+| Mypy | PASS; 170 production source files |
+| Unit suite | PASS; **702 tests** on the final implementation in CI |
+| Final full Python suite | **815 passed**, 187 environment-gated skips without PostgreSQL/Dapr enabled |
+| Focused prompt/identity/equivalence controls | **23 passed** |
+| Real isolated PostgreSQL/Dapr broad regression | **278 passed**, two local process-control skips; `pii_prompt_management_tests`, no normal product database migration |
+| Final focused PostgreSQL replay/adaptive research | **34 passed**, including current and legacy gateway attribution replay, with final instruction hashing implementation |
+| Packaging | PASS; sdist built, wheel built from sdist, all historical manifests/resources included and loadable from installed package outside checkout; active compositions match original hashes |
+| Web unit tests and production build | **45 passed**; build PASS |
+| Browser regressions | **13 passed**, one local consent environment-gated skip; full CI supplies the unpaid synthetic local consent boundary |
+| Unpaid corpus inspection | PASS; Development partition 34 scenarios; no semantic model calls |
+| Whitespace / frozen resource/evaluation diff | PASS; existing text/evaluation artifacts unchanged. A path-scoped Git attribute preserves the exact rubric's inherited Markdown hard-break spaces; all other paths retain normal whitespace checks |
+
+Full CI is run explicitly on the migration branch because the existing PR-trigger filter
+targets `main` while this focused PR stacks on #48. Final Git/CI evidence is recorded
+below after the run completes; no workflow filter or infrastructure change is required.
+
+**Implementation commit:** [`4821caf`](https://github.com/suyog19/personalized-information-brief/commit/4821caf).
+Subsequent evidence/whitespace commits do not change model-visible instruction text.
+
+**Full CI verified:** [Foundation checks run 37920133020](https://github.com/suyog19/personalized-information-brief/actions/runs/37920133020)
+on exact head [`d3dcfbe5166ff5207ab93bf6976170c97ad0aebe`](https://github.com/suyog19/personalized-information-brief/commit/d3dcfbe5166ff5207ab93bf6976170c97ad0aebe)
+completed with **all seven jobs successful**, none skipped:
+
+- Fast Python: Ruff/format, mypy (170 sources), **702 unit tests**, unpaid Development
+  corpus inspection and distribution build passed.
+- Fast web: **45 tests** and production build passed.
+- Full Python: **815 passed, 187 environment-gated skips** on each of Python 3.11 and
+  3.14; installed sdist/wheel prompt loading passed on both.
+- Full browser: **13 passed**, one normal-local-consent environment skip.
+- Full durable Runtime: **282 real PostgreSQL/Dapr tests passed with no skips** on
+  each Python version, including packaging, legacy replay and process-control tests.
+  Both unpaid synthetic owner HTTP consent browser journeys passed.
+
+The subsequent documentation-only evidence commit records these completed results; no
+executable/package/resource/configuration changes follow the verified head. #49 remains
+open against #48's branch; PR-trigger check rollup is empty because of the existing
+main-only filter, so the explicit complete workflow run above is the authoritative CI
+evidence. Retargeting to main after approved integration of #48 will invoke normal PR CI.
+
+**Cost:** **0 paid model calls, 0 paid search calls, $0 cost** for this migration. No
+research experiment/browser allowance is consumed or expanded. Mocked providers are
+deterministic boundary evidence only. No semantic-quality improvement or new evaluation
+result is claimed. HOLDOUT was not inspected/tuned; no PR merge or deployment performed.
+
+**Remaining milestone work:** the next separate quality increment addresses premature
+research stopping, evidence qualification drift and false fidelity approvals, with
+separately authorized real Development/Validation calls. Before handing the application
+over for acceptance, Codex must subsequently perform real end-to-end testing in the
+user's normal local browser with the existing authenticated OTP flow and connected Gmail
+where available. The user must still personally test and explicitly accept it. This
+prompt-management increment does **not** complete the overall First Briefing milestone.
+
+
+## Research quality experiment ? 2026-10-09 (acceptance gate failed)
+
+This is engineering/semantic quality work supporting the existing First Briefing
+milestone, not a new user-value milestone. PR #49 is now merged into open
+[PR #48](https://github.com/suyog19/personalized-information-brief/pull/48), baseline
+`10120282d839c02f7164f5f35f496c093386f73a`. Changes continue coherently on #48;
+no merge or normal-local candidate deployment is performed.
+
+[Diagnosis, comparative human adjudication and recovery/version evidence](research-quality-increment-v0.1.md)
+and [complete public experiment evidence](../development/research-quality-evidence-2026-10-09.json)
+record successes and failures. Frozen HOLDOUT and prior evaluation artifacts remain
+untouched. The baseline exact migration tree, historical hashes, 718 deterministic
+baseline checks and 61 focused real PostgreSQL/Dapr checks were verified before edits.
+
+Candidates: `adaptive-research-v0.6/v0.7`, `research-fidelity-v0.6/v0.7`, methodology
+v0.2 and matching local catalog resources. These address alternative discovery,
+consistent source/finding/briefing qualification and independent support-link review.
+Historical v0.5 resources/hashes/model/schema contracts remain exact. Default
+research/review stays **v0.5 pending quality acceptance**; explicit experimental
+selection pins every composition dependency and exact Runtime envelope.
+
+Paired real review caught population overreach with v0.6/v0.7 that v0.5 approved,
+and v0.7 accepted all three truthful controls. But **unrecorded summary details still
+received false approval**. An ambiguous qualification fixture was independently
+corrected in v0.2 without changing the original experiment. Correct rejection of the
+new explicit conflict also contained an inaccurate reviewer rationale.
+
+Real Development official/comparison cases failed safely without publication.
+Comparison still inspected duplicate copies of one study, then proposed unrecorded
+findings. Frozen Validation climate prematurely stopped with untried GISS candidates
+and falsely generalized failed inspections to all candidates; its reviewer approved
+that limitation. Security acquired an alternative primary mirror (better acquired
+coverage than the baseline) but repeated an unproductive URL and invalid passages,
+then failed safely. Contradiction-control coverage remains incomplete. **These are
+substantive defects; the Agent is not ready for acceptance.**
+
+Cost: **39 actual LLM calls, five paid searches, ten unpaid inspections; $0.427766
+estimated increment cost**. Cumulative settled estimate **$1.226810**; existing
+ambiguous exposure **$0.0106208**; remaining authorization **$0.7625692**, split
+Development **$0.0790892**, Validation **$0.083480**, browser **$0.600000** protected.
+No new ambiguous exposure, replenishment, allocation transfer or browser spending.
+Actual provider billing is unverified. Two Runtime model attempts were denied before
+provider dispatch and excluded from actual call counts. Further paid experiments
+stop at this evidence/budget boundary; no tuning follows Validation.
+
+Local checks: Ruff/format/mypy pass; Python regression **817 passed, 192
+configuration-gated skips** before the added fixture-integrity control, which passes
+separately. Installed sdist/wheel resources and exact historical hashes pass. Web
+**45 tests** and build pass; synthetic browser **13 passed**, one local consent skip.
+A new recovery test's coroutine invocation was fixed after the first broad runtime
+run; its 11 focused cases then passed. Final complete regression and full CI evidence
+are appended below once complete, including final replay cases for all three bundles.
+
+**Browser status:** no real OTP/Gmail or research journey attempted: the semantic
+quality gate failed. Synthetic browser results are regression evidence only. Normal
+browser availability was not assessed; no claim of inaccessible tooling is made.
+The user's normal local browser journey, Intent Formation/User Knowledge checks,
+personal testing and explicit acceptance remain required. The First Briefing
+milestone is **not complete**. A further model/reviewer architecture or experiment
+allocation decision, if needed, must be explicitly agreed; do not borrow browser funds.
+
+
+Final local engineering verification: **705 unit tests plus installed-package test
+(706 passed)**; final broad real PostgreSQL/Dapr **284 passed**, three local
+environment skips (package build dependency and two external process-control tests).
+Full CI supplies these three boundaries. Frozen-payload lost-checkpoint replay and
+fresh-worker recovery pass for v0.5, v0.6 and v0.7. All original default instruction
+and composed hashes remain exact. Final local full Python: **818 passed, 192 gated
+skips**. Ruff/format (393 files), mypy (170 sources), unpaid Development corpus
+inspection (34 scenarios) and Git whitespace checks pass. Full CI is requested for
+the implementation head; its exact run/head and results are recorded after completion.
+
+
+**Implementation:** [`3b30065719c77c40ebe40dc815c697184e37ece8`](https://github.com/suyog19/personalized-information-brief/commit/3b30065719c77c40ebe40dc815c697184e37ece8)
+on [PR #48](https://github.com/suyog19/personalized-information-brief/pull/48).
+**Full CI:** [Foundation checks 37924887959](https://github.com/suyog19/personalized-information-brief/actions/runs/37924887959)
+on that exact implementation head completed with **all seven jobs successful**:
+
+- Fast Python: 705 units, Ruff/format, mypy, unpaid Development corpus inspection
+  and distribution build.
+- Full Python 3.11 and 3.14: 818 passed/192 configuration-gated skips on each;
+  installed sdist/wheel resources and hashes pass on both.
+- Durable Runtime 3.11 and 3.14: **287 real PostgreSQL/Dapr tests passed with no
+  skips** on each, including packaging and external process-control recovery.
+  Both unpaid synthetic owner HTTP consent browser journeys pass.
+- Fast web: 45 tests and build; full browser: 13 pass/one normal-local consent
+  environment skip.
+
+The follow-up documentation-only commit records these completed results and the
+inline-markup quote context diagnosis. No executable, prompt, schema, model,
+configuration or frozen evidence changes follow the verified implementation head.
+No paid calls follow the recorded cost snapshot. PR #48 remains open and unmerged;
+v0.5 remains the deployment default. **Quality and browser acceptance gates remain
+open; the overall milestone is not complete.**

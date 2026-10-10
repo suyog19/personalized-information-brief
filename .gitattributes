@@ -1,0 +1,2 @@
+# Preserve the original rubric's model-visible Markdown hard-break spaces.
+src/pib/evaluation/graders/rubric-guidance-v0.5.txt whitespace=-blank-at-eol

@@ -44,3 +44,13 @@ export type KnowledgeView = {
   narratives?: Narrative[]
 }
 export type Correction = { id: string; status: string; outcome?: string }
+
+export type ResearchView = {
+  id: string; tracking_id: string
+  state: 'queued' | 'researching' | 'completed' | 'partial' | 'inconclusive' | 'failed' | 'cancelled' | 'superseded' | 'expired'
+  briefing?: {
+    title: string; summary: string; observed_through: string; limitations: string[]
+    findings: { finding_ref: string; text: string; citation_observation_refs: string[] }[]
+  }
+  sources: { id: string; url: string; title?: string }[]
+}
