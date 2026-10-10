@@ -257,3 +257,24 @@ Public verification requires a separate approved deployment receipt; no provider
 dispatch is implemented by this helper. The eight remaining exact Core cases total
 18 credits; historical Search evidence and its permanent 11-credit exposure remain
 unchanged. Research retains its separate cost/ownership/recovery/retention blockers.
+
+## Verified Pages deployment and sealed remaining Core campaign
+
+The approved fixture is live at https://tavily-atlas-fixture-20261010.pages.dev/atlas/.
+Deployment/13 public readiness observations are preserved under
+`hosting/cloudflare-pages-deployment-20261010-v1`. Existing infrastructure is unchanged.
+
+Eight remaining Core requests each ran once and returned HTTP 200. Basic and multi
+Extract plus guarded MCP Extract returned owned content; advanced Extract reported
+a fetch failure, and both Map/Crawl variants returned empty results. They are
+executed evidence with explicit failure/inconclusive limits, not positive graph tests.
+The new 18-credit ledger is sealed, with aggregate retained exposure 29/USD0.
+Displayed usage changed 21 to22 (one displayed credit), with978 remaining; this is
+not an individual debit/fractional-billing audit. No held credits are released.
+
+Read-only verification: `python verify_core_remaining.py`; evidence and exact
+activation: `campaign/core18-pages-20261010-v1`. `core_remaining.py` and the MCP
+bridge use a fixed fresh ledger, exact cases, immutable pins, strict TLS and one
+provider POST per operation. The sealed ledger prevents replay. Default workbench
+remains disabled. Neither Research task was created; contract/recovery blockers
+remain in document19. Historical Search and sealed stop evidence are unchanged.
