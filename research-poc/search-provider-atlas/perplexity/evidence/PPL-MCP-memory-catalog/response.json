@@ -1,0 +1,1 @@
+{"exit_code":1,"failure_class":"CalledProcessError","investigator_observation":"Native Windows path was passed to Node ESM --import; file URL is required. No provider operation occurred.","protocol_response_received":false}

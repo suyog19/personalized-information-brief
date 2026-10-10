@@ -1,0 +1,46 @@
+name: Perplexity POC offline checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/perplexity/**'
+      - '.github/workflows/perplexity-poc-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/perplexity/**'
+      - '.github/workflows/perplexity-poc-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Perplexity controls and evidence (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Independent tooling
+        run: python -m pip install -r research-poc/search-provider-atlas/perplexity/requirements-dev.txt
+      - name: Deterministic controls and evidence
+        working-directory: research-poc/search-provider-atlas/perplexity
+        run: python -m unittest discover -v
+      - name: Offline integrity verification
+        working-directory: research-poc/search-provider-atlas/perplexity
+        run: python verify_evidence.py
+      - name: Ruff
+        run: python -m ruff check research-poc/search-provider-atlas/perplexity
+      - name: Format
+        run: python -m ruff format --check research-poc/search-provider-atlas/perplexity
+      - name: Type checking
+        run: python -m mypy --config-file research-poc/search-provider-atlas/perplexity/mypy.ini research-poc/search-provider-atlas/perplexity

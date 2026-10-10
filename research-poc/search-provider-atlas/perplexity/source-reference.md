@@ -1,0 +1,26 @@
+# Source register and retention decisions
+
+Reviewed 10 October 2026. DOC, SRC, DISCOVERED and EXECUTED remain separate.
+Machine provenance, source hashes and retrieval times are under schemas/.
+
+- [Atlas charter](../../../docs/research/search-provider-atlas/00-research-charter-and-decisions.md).
+- [Protocol v0.2 from PR #54](https://github.com/suyog19/personalized-information-brief/blob/docs/atlas-parallel-discovery-20261010/docs/research/search-provider-atlas/evidence-preservation-protocol-v0.2.md).
+- [Perplexity dossier PR #58](https://github.com/suyog19/personalized-information-brief/pull/58), documents 01–06 reviewed directly; documentation branch not merged.
+- [Search OpenAPI](https://docs.perplexity.ai/api-reference/search-post): query types, domain/date/country/language, result/content limits and fields; captured functional JSON, prose/examples omitted.
+- [Search quickstart](https://docs.perplexity.ai/docs/search/quickstart), [Fast Search](https://docs.perplexity.ai/docs/search/fast-search), [date filters](https://docs.perplexity.ai/docs/search/filters/date-time-filters), [language filter](https://docs.perplexity.ai/docs/search/filters/language-filter), [domain filter](https://docs.perplexity.ai/docs/search/filters/domain-filter): documentation-only context.
+- [Pricing](https://docs.perplexity.ai/docs/getting-started/pricing): Search pricing section reviewed for $5/$1 per 1,000 successful requests, per-request multi-query unit and no token surcharge. Agent/other products excluded from admission.
+- [Agent OpenAPI](https://docs.perplexity.ai/api-reference/agent-post), [web search](https://docs.perplexity.ai/docs/agent-api/tools/web-search), [fetch content](https://docs.perplexity.ai/docs/agent-api/tools/fetch-url-content): Agent tool/type/streaming contracts; never called. The historical fetch-url.md source route returned HTML rather than the expected current Markdown page; the corrected source is separately captured as agent-fetch-content.
+- [Hosted API MCP](https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server): published transport/authentication options. No explicit hosted metadata zero-billing guarantee found; no hosted call made.
+- [Official MCP source pin](https://github.com/perplexityai/modelcontextprotocol/tree/c58e4ad254608952606f09a40934ab6cca65bfad): MIT licensed source definitions, search formatting and tool declarations. npm 1.3.0 tarball SHA-512 and installed files verified; install scripts disabled. Local MCP DISCOVERED evidence is separate from these source declarations.
+- [Developer plugin source pin](https://github.com/perplexityai/api-platform-developers/tree/1f1594c4250bb5cc97e69db78af3757cf2c8bc32): Apache-2.0 license, three published skills and keyless Docs MCP connection definition. Documentation lookup endpoint not contacted.
+- [Python SDK release](https://pypi.org/project/perplexityai/0.43.8/), [TypeScript SDK](https://www.npmjs.com/package/@perplexity-ai/perplexity_ai/v/0.38.8): checksum-verified archives, licenses and functional signatures/types retained. SDKs not executed. Python retry constant and TypeScript client source both default to two retries.
+- [Search SDK docs](https://docs.perplexity.ai/docs/search-sdk/overview), [release](https://pypi.org/project/pplx-srch-sdk/0.2.0/), [public source pin](https://github.com/perplexityai/perplexity-search-sdk/tree/638c83e0923ba4b95c6701239c3fc2abb7a18879): distribution/platform metadata and published Python wrappers inspected. Native binary internals and Windows execution not verified.
+- [Embeddings](https://docs.perplexity.ai/api-reference/embeddings-post), [contextualized embeddings](https://docs.perplexity.ai/api-reference/contextualized-embeddings-post), [Decisions](https://docs.perplexity.ai/api-reference/decisions-post), [Orchestrator Chat](https://docs.perplexity.ai/api-reference/gateway-chat-completions-post), [Responses](https://docs.perplexity.ai/api-reference/gateway-responses-post), [Messages](https://docs.perplexity.ai/api-reference/gateway-messages-post): functional schemas captured; no execution.
+- [General API terms](https://www.perplexity.ai/en-GB/hub/legal/perplexity-api-terms-of-service), last updated 23 January 2026, and [Search Addendum](https://www.perplexity.ai/en-GB/hub/legal/perplexity-api-terms-of-service-search), last updated 22 September 2025: browser-readable official pages independently reviewed after direct CLI capture returned HTTP 403. CLI manifests truthfully retain that failure. Search Addendum §1.2.2 overrides other-product assumptions, §2.2 covers provider retention/use of Search Data, §2.3 restricts personal-data inputs, and Schedule 1 denies customer ownership of Search output. This is not permission to republish third-party source prose.
+
+Permitted factual locators/hosts/dates and investigator-authored operational
+observations are retained. Returned titles, excerpts and raw response bodies are
+not stored privately or committed. Hashes cannot recover discarded content.
+Public documentation bodies/package archives live only under gitignored .local;
+functional contracts and appropriately licensed source definitions are committed.
+No account secret, cookie, session identifier or user personalization was preserved.
