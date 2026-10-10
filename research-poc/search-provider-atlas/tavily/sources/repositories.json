@@ -1,0 +1,932 @@
+[
+  {
+    "name": "mcp",
+    "url": "https://github.com/tavily-ai/tavily-mcp.git",
+    "commit": "1c1d54c2a619afe52544f775c8d82a56ac6d8bb5",
+    "files": [
+      {
+        "path": ".gitignore",
+        "sha256": "47d8430cd3440c738b5c1e0a7702cc5875e437d41608afaae753b7029adb49fb"
+      },
+      {
+        "path": "Dockerfile",
+        "sha256": "09b2e15c87b52fd622761a2b265233c8e1244c5d0ccfafd0b15d26abadd86b06"
+      },
+      {
+        "path": "LICENCE",
+        "sha256": "fb93ba4424b3572bf1c60d2546a3aa39baddd2bc02e950315f55a734c57544da"
+      },
+      {
+        "path": "README.md",
+        "sha256": "86143098cdbe88129a577bc63048ee9764b3c05e8e13ea1d95cd74e22cd28927"
+      },
+      {
+        "path": "assets/Banner_NEW.png",
+        "sha256": "c89ef4042f492756ad35c6328299dcfdd6ccfca107e138c3331747fbbfd2b96d"
+      },
+      {
+        "path": "assets/claude-desktop-ref.png",
+        "sha256": "c67b3fb6e71476c7fc52b0ae4a6923de6d02515e437bc1975eb3e8447e00878d"
+      },
+      {
+        "path": "assets/cursor-reference.png",
+        "sha256": "8a02be7b293203e3a4c546ba87908376d7fb69a1c7e40405934a666721422cb2"
+      },
+      {
+        "path": "assets/demo_new.gif",
+        "sha256": "9ebdcf3f5e5f91278123cc0be62b5224d93506de1c50583bf923a44b48b08a2e"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "c7444185d7daa3c6bd3969cbc4dc010cf9cfb3e2393e78505e0ef65eaa7d0ed0"
+      },
+      {
+        "path": "package.json",
+        "sha256": "39474255b2be2d4041f0176bdf110732c242896c366140688e16c864d22dd6f2"
+      },
+      {
+        "path": "smithery.yaml",
+        "sha256": "dca160717a8874c2781fce462a882d1f97f02423ce665c258040e33b0cd9e1ca"
+      },
+      {
+        "path": "src/format-results.ts",
+        "sha256": "f4faca94765802c380d3afaec924b6d23fc9eef9b7f2893137d099e9b2513b2e"
+      },
+      {
+        "path": "src/index.ts",
+        "sha256": "f542951b7ff3f356f10f394a334b3fdec84c17b81ec1f602820b919824526c7f"
+      },
+      {
+        "path": "tests/format-results.test.mjs",
+        "sha256": "68e26cb9b94e3dfcf34489500b7f764494a6e3359fc0abfef0dcaf01e79c3b14"
+      },
+      {
+        "path": "tsconfig.json",
+        "sha256": "c509b5a55e8a5545fc9d4abcb67c6a4781164a095742e3cf422135774e1f6604"
+      }
+    ]
+  },
+  {
+    "name": "python",
+    "url": "https://github.com/tavily-ai/tavily-python.git",
+    "commit": "46505f119e6ac0f30d63a4dce0ed9f923705ad97",
+    "files": [
+      {
+        "path": ".github/workflows/tests.yml",
+        "sha256": "81b1dd2116fc492d58c73001f796f6fa50451d67881b1b1c659956f7779a90f2"
+      },
+      {
+        "path": ".gitignore",
+        "sha256": "a56c2c05f1575947785459cbbdcd8037f2094b0040d5fd26d2d5b23edbed52e6"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "5487dae77c2e475439bd62828b6c5e4896e79f3f7bcc1dbec10efc59fc8bb77f"
+      },
+      {
+        "path": "README.md",
+        "sha256": "9eb616d4531ce1528bab06b72eb293bb8177431aa03ed558b9417746e7ff5cf6"
+      },
+      {
+        "path": "examples/company_information.py",
+        "sha256": "8eda5ae0149181e3fc82a899792097bf3142e251629207824ae7c47f9436a623"
+      },
+      {
+        "path": "examples/hybrid_rag.py",
+        "sha256": "24300cb5ed218c84668a957498ed01621234e7c0f2d094de3e614f59d2af3856"
+      },
+      {
+        "path": "examples/openai_assistant.py",
+        "sha256": "300ec058547300c4eecc12147bc450308ca1bc6c88e21c760c4a536509ab866c"
+      },
+      {
+        "path": "pytest.ini",
+        "sha256": "62cfd083c45481c7f14678a912e3a75970482f5923fbd99a8caabc604770c322"
+      },
+      {
+        "path": "requirements.txt",
+        "sha256": "65c97d4d82a40d762c3b008d204c291bcfe25aa71a083b7259fc83533e96a19e"
+      },
+      {
+        "path": "setup.py",
+        "sha256": "eb131a5e400b3857a77906e13f96f48b6c3db4cd375b145fb33632ad0ba9019d"
+      },
+      {
+        "path": "tavily/__init__.py",
+        "sha256": "acf5a5b712cbed52d40cf3653bef1ce89a42f9e91bbfa3f1b3dc10223d8651a6"
+      },
+      {
+        "path": "tavily/async_tavily.py",
+        "sha256": "fc117e7da760142d4296bec80510d3e6c2a3ff7dcbf509b93a20174d7190b292"
+      },
+      {
+        "path": "tavily/config.py",
+        "sha256": "b2a44d280e9f98c3c8023762584d88e8eb3e4837b905dde2b930a4d54a12f09f"
+      },
+      {
+        "path": "tavily/errors.py",
+        "sha256": "befad55616155a3159deeae86da779ad6dac0bc3ca6a99acf097f4dcea4979b6"
+      },
+      {
+        "path": "tavily/hybrid_rag/__init__.py",
+        "sha256": "2c9508ff8fa6313b28f8609ac2399d12ccbcad19e1daaa574e29a7afb2ab1760"
+      },
+      {
+        "path": "tavily/hybrid_rag/hybrid_rag.py",
+        "sha256": "9bbd62e9a4ee9daad0ea62a6537c39c1a841f37a99dd1cb31903d41201ae51ba"
+      },
+      {
+        "path": "tavily/tavily.py",
+        "sha256": "ae04a26f26be7ae311e2d895a3b5e8dae3f24bfe5e8554ae5ce14c622ed89907"
+      },
+      {
+        "path": "tavily/utils.py",
+        "sha256": "4b45af771f2ed586aa97e85e7203327a6a98f2c7ed09639bca5b24ee17eafc45"
+      },
+      {
+        "path": "tests/__init__.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "tests/conftest.py",
+        "sha256": "c50e33ec93e5dc00286a8c54de77c5b5338ffcb8bce855aa29f6dac1e0ab6738"
+      },
+      {
+        "path": "tests/request_intercept.py",
+        "sha256": "53cf5c08bda42a785debce3625d8990362468006a7bc8853b7be6e91a3125593"
+      },
+      {
+        "path": "tests/test_crawl.py",
+        "sha256": "43f499b63a3001af3f681d0d811e6abf61d982976be6184d5a6a37898bd57bf0"
+      },
+      {
+        "path": "tests/test_custom_session.py",
+        "sha256": "90f27c423ecc9b9deb87c6cfbb2d08980998537aafe982c9dddd8034608ca9d3"
+      },
+      {
+        "path": "tests/test_errors.py",
+        "sha256": "b12c7f5e5be52d7e73b64b6499a4f5d023351976521d824f5acc0b3bcd481da5"
+      },
+      {
+        "path": "tests/test_feedback.py",
+        "sha256": "801158a3d48368c8fe53aa8b063e709b0d5607fc605f38d04a099eb6c345b248"
+      },
+      {
+        "path": "tests/test_map.py",
+        "sha256": "9690d706734d14d6a81dd2bf67bc6cdd272e66a3bc03cb2fff300b2e22030670"
+      },
+      {
+        "path": "tests/test_request_header_overrides.py",
+        "sha256": "849f590d43007050beeaf2bd6030428ed4c2b57cc36004e6f47389df712431d5"
+      },
+      {
+        "path": "tests/test_research.py",
+        "sha256": "8c94dd8606d54cec9e7d1305e4b76085f4d1cd0eeaaf602eab78d0c7a94db3cd"
+      },
+      {
+        "path": "tests/test_search.py",
+        "sha256": "4615e2312114eed71fe722fb9e351bcdef01ac5e5b173944e6b5a6bf4f06550c"
+      },
+      {
+        "path": "tests/test_session_pooling.py",
+        "sha256": "85d24bab83f2751c55bd96ad1a522d0db3923e9fb260ca4b21195ed6889338a3"
+      }
+    ]
+  },
+  {
+    "name": "js",
+    "url": "https://github.com/tavily-ai/tavily-js.git",
+    "commit": "3a112bf2bf9210d59fb8c327f3693a44526bb675",
+    "files": [
+      {
+        "path": ".gitignore",
+        "sha256": "ec451809bc697ba2e5c9f8624ceab9488b09642043e2fb852a291fbd61cabdde"
+      },
+      {
+        "path": ".npmignore",
+        "sha256": "ad10d0aad0096e1380d7f192223655a656dcd70e5437c4bf62e08b0f63d385df"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "5487dae77c2e475439bd62828b6c5e4896e79f3f7bcc1dbec10efc59fc8bb77f"
+      },
+      {
+        "path": "README.md",
+        "sha256": "5c2766f69786b1af4959d19b63cd205bec6c1060f0eb8dd209c45065ff621a37"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "9b9003174330d1a220a05f20ef34b320cc595b389ccbe65cf551a1d9d6854450"
+      },
+      {
+        "path": "package.json",
+        "sha256": "5acf6bc004b56822424f4367376cfa45d8bf9bfc6fce3bf01926313ae53e98f8"
+      },
+      {
+        "path": "src/client.ts",
+        "sha256": "10123c1c043d474b01ba825236bf2f365e221cfbc5ec869732d07af2f8774c67"
+      },
+      {
+        "path": "src/crawl.ts",
+        "sha256": "37ac529255f58b6b7eaf7e237f40303e4bb2df7aa2aa2c4d0c7a3d2e4d228182"
+      },
+      {
+        "path": "src/errors.ts",
+        "sha256": "745ffcfdd57e8284394f190f91fdb5d3d9958211e8ee514afe602a6ef012681a"
+      },
+      {
+        "path": "src/extract.ts",
+        "sha256": "f820f0b16e682b40387330ba96c1a3bc609e7c3e8b425270afa001207ad87634"
+      },
+      {
+        "path": "src/feedback.ts",
+        "sha256": "bb19a0bae4416d9753a5d76bb54efc8b2449a3a5e2e9f050f3605994a1318038"
+      },
+      {
+        "path": "src/index.ts",
+        "sha256": "71c55f1f11644de005acb41be35ca5268f8797a3e3119a7ebb2dc1b314d7c0a5"
+      },
+      {
+        "path": "src/map.ts",
+        "sha256": "e704455aba72a06ae00d7354fab18e90255134a9e99bfabbf54e146486a2c7fd"
+      },
+      {
+        "path": "src/research.ts",
+        "sha256": "5a5ea9c04881073f0b19bbc39080d5c0a675f1f8d4fb5ad339a062838bd58909"
+      },
+      {
+        "path": "src/search.ts",
+        "sha256": "fbb5b9062cefd0491a99b4a4dbcd5f9f7ba13b6042fca6f03fc23da5a39191bb"
+      },
+      {
+        "path": "src/types.ts",
+        "sha256": "cd7872b71d353870c88416af5e0d50f705f403f1c0a21c154a5ebc423d3eadcf"
+      },
+      {
+        "path": "src/utils.ts",
+        "sha256": "08adf167a734700a5858969481c7389f95fbab112830ac01f953abaa8fff1310"
+      },
+      {
+        "path": "tsconfig.json",
+        "sha256": "e2d417a4fa27aea847df10d00d14a67b221ba2a54d0a5b92e5733c433177aed7"
+      },
+      {
+        "path": "tsup.config.ts",
+        "sha256": "9a20719647368458e102906ce161252bacffc43b9f9a8ccaa0594a762d7d8a9e"
+      }
+    ]
+  },
+  {
+    "name": "cli",
+    "url": "https://github.com/tavily-ai/tavily-cli.git",
+    "commit": "fd745230e6756933e3a190bfdc61ea1eb2db3993",
+    "files": [
+      {
+        "path": ".gitignore",
+        "sha256": "36ec67bb62b1799e66a7975a40dcab8ff62931f48d079284b91c171216293b22"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "210f46a25f3142007008bc426656354107b479f0d2cbb72b7af77410f14fce69"
+      },
+      {
+        "path": "README.md",
+        "sha256": "fc5f51750e1b412a9101052a3bf178e156c5dbb2910cec41bbfca973e4232650"
+      },
+      {
+        "path": "install.sh",
+        "sha256": "7d1dc17e2dbe384a6c47c85e0c84c3f48bca6ab7a3994baa5fae87c4f5bc37e0"
+      },
+      {
+        "path": "pyproject.toml",
+        "sha256": "ff8cf5f19d7802eb2f694dcb5494ca19a126d53da5a8db2577754702fd83c636"
+      },
+      {
+        "path": "tavily_cli/__init__.py",
+        "sha256": "f1bfcd2daeae3773cb98669371b316f2505fffe6121c2acf3f10929cec63ec82"
+      },
+      {
+        "path": "tavily_cli/cli.py",
+        "sha256": "e1567904676f564dbd474a33cfc593f884119784f9f47d10c94ce39eb11378d3"
+      },
+      {
+        "path": "tavily_cli/commands/__init__.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "tavily_cli/commands/auth.py",
+        "sha256": "3c6eeaeb0e7fb16b9b71707971f4da77ca39028ab6e6413e1c013cbc3c970cb9"
+      },
+      {
+        "path": "tavily_cli/commands/crawl.py",
+        "sha256": "00195cd35ee84727cca41cf1b4069500fadec8d0b9cbe964f0528d9fdaa311ae"
+      },
+      {
+        "path": "tavily_cli/commands/extract.py",
+        "sha256": "753011bea7626d1b0b312897eeeec7e954f9d140c0760efb999d2ba30c04bf64"
+      },
+      {
+        "path": "tavily_cli/commands/feedback.py",
+        "sha256": "1a8e44071c904da0fdf760bfa93accf3d69f7c3bfd4995d2baaa2ebe5d4de34d"
+      },
+      {
+        "path": "tavily_cli/commands/init.py",
+        "sha256": "573d0e3661846e93683140d35c34b9703842e685f1d93da72bc228e39f431625"
+      },
+      {
+        "path": "tavily_cli/commands/map_cmd.py",
+        "sha256": "da829620d3a47fad62edeb61d21aa9d2f0ecb9a8cbd748d096d5743db85d069e"
+      },
+      {
+        "path": "tavily_cli/commands/research.py",
+        "sha256": "4279402299d1b2dfba5b7851a95d0ed7f0b2ec371fdea0fc891b435a56595b61"
+      },
+      {
+        "path": "tavily_cli/commands/search.py",
+        "sha256": "9606a5fdf12d8030108a596b466b1244c240a69c8eb1d154fafe4673feca2e12"
+      },
+      {
+        "path": "tavily_cli/commands/update.py",
+        "sha256": "73ad16dbdb5b71334fa090b2083a6db2a0e86ed8ee43287e59a1edf20529dbb1"
+      },
+      {
+        "path": "tavily_cli/common.py",
+        "sha256": "dcdabe8a5700c21c225e95602a47da125fa81b3ab14e42bd43ef71fa92298834"
+      },
+      {
+        "path": "tavily_cli/config.py",
+        "sha256": "a711530da2a69eebdb74767b374a7f00ac20d16360b65d25b4bb6b3e98471120"
+      },
+      {
+        "path": "tavily_cli/init_skills.py",
+        "sha256": "65e34bc8448d97918c7db77aa0e0954b98079d3de5a06f8d8a64c2ec18b98b6e"
+      },
+      {
+        "path": "tavily_cli/keyless.py",
+        "sha256": "25e499ff10a3c7761fa9eb3eee2a091c7dcc9cd7fa623b5efd2434a312a2fa26"
+      },
+      {
+        "path": "tavily_cli/mcp_client.py",
+        "sha256": "1696e35b8610c1dd9e6e48fa27eb0cf5c699add2e63bd8d0bbe54f7c00433020"
+      },
+      {
+        "path": "tavily_cli/oauth.py",
+        "sha256": "75099c314671866df23ff21297d473cfd7ec2eda86813765bd9ba1f9e80b8830"
+      },
+      {
+        "path": "tavily_cli/output.py",
+        "sha256": "a74eeb71dd9ac52fdaa5a478043cc5cbd85464c58990411bdc57f455cf729d95"
+      },
+      {
+        "path": "tavily_cli/repl.py",
+        "sha256": "5594b0f79580dc5ad746ff48748989fff875c7e47afb0a49e929667690cc0103"
+      },
+      {
+        "path": "tavily_cli/theme.py",
+        "sha256": "222eb131ae63f017e636ab085f5cf6d931982a311e97240cdad742881bf8fd03"
+      },
+      {
+        "path": "tests/test_cli.py",
+        "sha256": "f19031e73780ee0123b79549275157e5c236e1e33a368440bd9607a513e0cfe2"
+      },
+      {
+        "path": "tests/test_init.py",
+        "sha256": "6abab2ab685cd605b084fc26ba42b81634b618fe5ff8648e503933e289735fa5"
+      },
+      {
+        "path": "tests/test_install_sh.py",
+        "sha256": "ce251bc2a849dad713a4a599b457f1e882d49115a53a9543ed0969f918c7b672"
+      },
+      {
+        "path": "tests/test_oauth.py",
+        "sha256": "cd6ace1d9810f35c85f49178ec67e5464e19ea79b407ff5a9a837097c3c613d5"
+      },
+      {
+        "path": "tests/test_update.py",
+        "sha256": "d9696b5140ea4462fc910347c5f7fcb47a6123cb512f0b13a2b81ba0fb01494e"
+      }
+    ]
+  },
+  {
+    "name": "skills",
+    "url": "https://github.com/tavily-ai/skills.git",
+    "commit": "778122e5f9c680f541eeceda5a5b36405eb7980c",
+    "files": [
+      {
+        "path": ".claude-plugin/marketplace.json",
+        "sha256": "b7105b19e7fd8b5baa759ee624731eb772fe3cd9bc5ade1a2df0824a710a6f8d"
+      },
+      {
+        "path": ".claude-plugin/plugin.json",
+        "sha256": "9dba85297ad98b250f20ebe0c3bd24f69b4e6717607fab32e79ca85e332ed7c1"
+      },
+      {
+        "path": ".gitignore",
+        "sha256": "13577e8e0acb0f7e902044a082908f24f406dfc88e65a0c2937bfb8ee41b5238"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "3a6f01d3dc3c51e09a15c9fd63fa965688c8b549bf2dce183116d9c5528c596e"
+      },
+      {
+        "path": "README.md",
+        "sha256": "21808dc4b1deee7ee1cc5f002c36b60786a62fefb841cfc4093bd93b8361a43a"
+      },
+      {
+        "path": "skills/tavily-best-practices/SKILL.md",
+        "sha256": "8972384d52e22c76b82928c309f8faff3bfa2f68c4e4d7ad3ce1fd882d99048e"
+      },
+      {
+        "path": "skills/tavily-best-practices/references/crawl.md",
+        "sha256": "725e613330a6a3775fe265e6fa0c782f469f6f8580788012c78893a9ac010b84"
+      },
+      {
+        "path": "skills/tavily-best-practices/references/extract.md",
+        "sha256": "7995998ce1969bf54892f84c9f1e583582eea9a354ab666c0869607635e41d5e"
+      },
+      {
+        "path": "skills/tavily-best-practices/references/integrations.md",
+        "sha256": "d53ba9f73d14f24a4ac81f5d77d584b4ff7fbbd4dd3b70f5e7c21cbc175cb65b"
+      },
+      {
+        "path": "skills/tavily-best-practices/references/research.md",
+        "sha256": "99e3c706b5ed3a51842204f43c552b75e3243d6facc3b8b7c9878a1a163e1ec7"
+      },
+      {
+        "path": "skills/tavily-best-practices/references/sdk.md",
+        "sha256": "b0c745315f2ca16647a2c298644dc9918ea31bf732921b02841e26814da2087a"
+      },
+      {
+        "path": "skills/tavily-best-practices/references/search.md",
+        "sha256": "db5d7f52e42ec93f54b6cb04224e63ce689fd54ca2e3011754908eb54ce82261"
+      },
+      {
+        "path": "skills/tavily-cli/SKILL.md",
+        "sha256": "f7b8f34b9059f0bce6c2b15b72efa3b8f5d8780799a5d70db3e93f06aa3b8556"
+      },
+      {
+        "path": "skills/tavily-crawl/SKILL.md",
+        "sha256": "7384255f8e8916234b78a68070a969ab54c49fd47e5eca09afc059f20b7f9f3b"
+      },
+      {
+        "path": "skills/tavily-dynamic-search/SKILL.md",
+        "sha256": "3c443efacd86d35a912de1908915c0528f66238ca262d72216e73f5758e43876"
+      },
+      {
+        "path": "skills/tavily-extract/SKILL.md",
+        "sha256": "18964691b572d7857ab854a6a2b7bd0bc8ff068c83310395afbc17ae207e1316"
+      },
+      {
+        "path": "skills/tavily-map/SKILL.md",
+        "sha256": "ecab50751a7186e092c1e8d7bdaebe6381e00505f3ae6ee8d4a879a3ec45fc54"
+      },
+      {
+        "path": "skills/tavily-research/SKILL.md",
+        "sha256": "d62b2b1ba9804ec077c2e79f6433a3e60deb02a845d6481ac4b47d3961452970"
+      },
+      {
+        "path": "skills/tavily-search/SKILL.md",
+        "sha256": "be3974d5763cc02d6c178fa32466767ec3ba2f4ce48ab1a7e9d926c02d6461fa"
+      }
+    ]
+  },
+  {
+    "name": "toolkit",
+    "url": "https://github.com/tavily-ai/tavily-cookbook.git",
+    "commit": "442e2820e6402ff57681c1ec92af037c9978fc9b",
+    "files": [
+      {
+        "path": ".github/workflows/publish.yml",
+        "sha256": "61e0383d58d9635e6dbc2155e3370e1afe358ec3b82aecf151d798070980987d"
+      },
+      {
+        "path": ".github/workflows/test.yml",
+        "sha256": "e18c61ae0879b1f1f522e128d8fe85b098413fe52c3f96e5841110c7a175ecab"
+      },
+      {
+        "path": ".gitignore",
+        "sha256": "5ba9c2ec6fac3dceef75192ca63e461bfc84cf61977da959001f318a62107805"
+      },
+      {
+        "path": "CLAUDE.md",
+        "sha256": "a1887fa3722e7d62f624264b088585acc237e82a7abd4f44bf5acac7d59957a1"
+      },
+      {
+        "path": "LICENSE",
+        "sha256": "83c07daab3389791901b8e611ad91f9df5053c48ab253f90137b01fffbbe1625"
+      },
+      {
+        "path": "README.md",
+        "sha256": "9196ef7a0b344b0914393e697ccbd5d21e75f0ec52544059d4ac9c1829ad7ea0"
+      },
+      {
+        "path": "agent-toolkit/CHANGELOG.md",
+        "sha256": "c084b37b2e645588008d91e2317ccb836f526342a190edee7d3d95ae18826bb2"
+      },
+      {
+        "path": "agent-toolkit/README.MD",
+        "sha256": "a5ce5b0745c369c30b106706ed9085fca1ee0e631f743680197af1a31e8f27e1"
+      },
+      {
+        "path": "agent-toolkit/__init__.py",
+        "sha256": "d135f1bc43c97dab55b3d2430444e32271a7ea2bd5d9df826ab2f0f412346459"
+      },
+      {
+        "path": "agent-toolkit/agents/README.MD",
+        "sha256": "203f3d0fe23a28346f139e42f5e4f801e1788dcec805dac54f670d103f9072c3"
+      },
+      {
+        "path": "agent-toolkit/agents/__init__.py",
+        "sha256": "03f64d67ac634a045c39fa35627361bff75fb691cc9617f9b19adeae9ec5ac3f"
+      },
+      {
+        "path": "agent-toolkit/agents/hybrid_researcher.py",
+        "sha256": "59ba63668ea87becd22082b951bb80df9112b636c905d29f40f6fcee815357f9"
+      },
+      {
+        "path": "agent-toolkit/evals/README.md",
+        "sha256": "a68ead8b8f91e996e5acb6d7a493dbfc616159a34d7bc997599f8891fdeda451"
+      },
+      {
+        "path": "agent-toolkit/models.py",
+        "sha256": "3e588b05efcb3cc849296d1c58eb9b62872aa89906b0a1773fdfd901a99b9e77"
+      },
+      {
+        "path": "agent-toolkit/pyproject.toml",
+        "sha256": "63e73a5d57c561129914aea23fe4489af3da8b35b0ecaa3948b9fc97e2e578f8"
+      },
+      {
+        "path": "agent-toolkit/requirements.txt",
+        "sha256": "3eddd08eac313dc8ae167010384c4c5b08cb0e40ec8c42903e347f28081b07d7"
+      },
+      {
+        "path": "agent-toolkit/tests/README.MD",
+        "sha256": "0cf25dd06aa55eb13a600f79bd365f9ed0c611deb75cfc72036fa86f15d0f3fb"
+      },
+      {
+        "path": "agent-toolkit/tests/conftest.py",
+        "sha256": "49bf05d1763c1ea93e3eb78cb717ee6112bcf73a0dc88ffb6d0df7b0359e2fbc"
+      },
+      {
+        "path": "agent-toolkit/tests/test_async_search_and_dedup.py",
+        "sha256": "6fa4208b169bcd0395fc5ec8669f179909b01980027dcd6f5bc4940d8182d02d"
+      },
+      {
+        "path": "agent-toolkit/tests/test_clean_web_content.py",
+        "sha256": "f43bcbe588c88b9bfd548e38fe6026c082f0a44ecd8ab5a660feaae0a30ac03e"
+      },
+      {
+        "path": "agent-toolkit/tests/test_crawl_and_summarize.py",
+        "sha256": "ba9e47b88783d387c53b92bac8b4da782c784e0cf39487a7a10ff433a85c703d"
+      },
+      {
+        "path": "agent-toolkit/tests/test_extract_and_summarize.py",
+        "sha256": "24f1f8aca306f91ddc18e566a97ee8b02a0f222dcbc63884e847e3172fc718ce"
+      },
+      {
+        "path": "agent-toolkit/tests/test_hybrid_research_integration.py",
+        "sha256": "8e4a2f39fbeb632c8ae17b6384e721717764f00b036098542edf7649501e3455"
+      },
+      {
+        "path": "agent-toolkit/tests/test_search_and_answer.py",
+        "sha256": "60422fcbf387aa0d54a60807b48a0e0f552203e4597fe6fc750e28d75f9325ee"
+      },
+      {
+        "path": "agent-toolkit/tests/test_search_and_format.py",
+        "sha256": "53898e0f0c8970fedb4e1af6d0eb0f5a6d6aa53a230b59e80878e6dfed8e6f5c"
+      },
+      {
+        "path": "agent-toolkit/tests/test_social_media.py",
+        "sha256": "aa2ce41ee3197e77624f1d7e24e4651ff7a61a4c881ac03ee5560a24ddd6956d"
+      },
+      {
+        "path": "agent-toolkit/tools/README.md",
+        "sha256": "5f1385587e01f9ebbb5d23ea7d0b9772793812d9f509cc5621a555514d0fd00f"
+      },
+      {
+        "path": "agent-toolkit/tools/__init__.py",
+        "sha256": "2ab2fc1becd1d234a820cb8ae6c00b3127cbe2e628fafb0130eb6a8dc8d53cb7"
+      },
+      {
+        "path": "agent-toolkit/tools/async_search_and_dedup.py",
+        "sha256": "0c781aaa2ce8f8f20eee246fe6b9586bdbb30327af3afa8c07d9e5c742d6aa21"
+      },
+      {
+        "path": "agent-toolkit/tools/crawl_and_summarize.py",
+        "sha256": "028ecf3135673deff34e57b841dcac51e603a1e22b7ad136bc42bdbdd25c8cc4"
+      },
+      {
+        "path": "agent-toolkit/tools/extract_and_summarize.py",
+        "sha256": "b36998a7c9a8627b6413189cd425f83b2f11c82fbc7c438e692e6d2b4699a5a4"
+      },
+      {
+        "path": "agent-toolkit/tools/search_and_answer.py",
+        "sha256": "19b69d077aadb2d86c8f8e2f8774f117d53172ad33df4dbc05b8e71f258f654c"
+      },
+      {
+        "path": "agent-toolkit/tools/search_and_format.py",
+        "sha256": "ac19ab3d9bd1942e137326521cb71ad448adf597b7d674143162e2c09485cbb4"
+      },
+      {
+        "path": "agent-toolkit/tools/social_media.py",
+        "sha256": "c274bd8d8207595f079697cd5bdd68f647afa703a1e9aa42ae9a636aa5f9783e"
+      },
+      {
+        "path": "agent-toolkit/use-cases/claude_sdk/chatbot.py",
+        "sha256": "ac093de472fb64dff36047ae984a31194c0f095178dd8bdbaedb62fc9705a926"
+      },
+      {
+        "path": "agent-toolkit/use-cases/claude_sdk/company_intelligence_deep_agent.py",
+        "sha256": "72fe951f382ef470ba3b1ee29fbabc5c238288739e16ea33e02ed6d55781c41f"
+      },
+      {
+        "path": "agent-toolkit/use-cases/claude_sdk/requirements.txt",
+        "sha256": "b5295f588f9e1c85e2b2d22602843c85910732edc8e311fa0015d780d546166b"
+      },
+      {
+        "path": "agent-toolkit/use-cases/claude_sdk/social_media_research.py",
+        "sha256": "aaacd13f3920ebc4943f3a2b64016de1732ed369188322b10df2ca50cd960279"
+      },
+      {
+        "path": "agent-toolkit/use-cases/langgraph/chatbot.py",
+        "sha256": "2a96286c5ce3a12aa298e58ce530ce3c2d74514c146b223b4d99149c4e8f4f00"
+      },
+      {
+        "path": "agent-toolkit/use-cases/langgraph/company_intelligence_deep_agent.py",
+        "sha256": "5992b4e83dd0bea902070cd17cedc8cbf1ab83c8655537f82c25ad6ae1a49d16"
+      },
+      {
+        "path": "agent-toolkit/use-cases/langgraph/requirements.txt",
+        "sha256": "50648e48867bf06716137bd39ecd403d1b505ab116aaa2f6c024e41bf4731382"
+      },
+      {
+        "path": "agent-toolkit/use-cases/langgraph/social_media_research.py",
+        "sha256": "4ce8bc98979531a1b864c1a47cbb0c3a415da8ab07093d419bfc85995a225b02"
+      },
+      {
+        "path": "agent-toolkit/use-cases/quickstart-notebooks/reddit_company_sentiment.ipynb",
+        "sha256": "c8a7480c273a57dca7e526bea2541d09be8cf9c5f9703fca4cdfaf8e37ac4a55"
+      },
+      {
+        "path": "agent-toolkit/use-cases/readme.md",
+        "sha256": "2470428ed6434165172c7d7a78ea568965eb9851e8f8a770d245b09614eb151d"
+      },
+      {
+        "path": "agent-toolkit/utilities/README.md",
+        "sha256": "4c5e3bd1decfbca32ff9068b880e3ebab3d0217f8bd73da5cb9e0416d41c7148"
+      },
+      {
+        "path": "agent-toolkit/utilities/__init__.py",
+        "sha256": "31d14b94994d520f87fae8f008a8879f427e78620f04093948091f3de3e82a92"
+      },
+      {
+        "path": "agent-toolkit/utilities/research_stream.py",
+        "sha256": "86a4853eb8c719c99f8cef65779a2d25bc8e3abee0867133714b5fbf4fe9e628"
+      },
+      {
+        "path": "agent-toolkit/utilities/utils.py",
+        "sha256": "6034bf078dd356be5350fd5f8acc36565f0dd9c41119f973a9f77bdb9786cf86"
+      },
+      {
+        "path": "cookbooks/CLAUDE.MD",
+        "sha256": "2c2f183d80a409224ecf930dbb9a3d1f42d2cffaf1cf0f1dfca268a52a76ae48"
+      },
+      {
+        "path": "cookbooks/README.md",
+        "sha256": "151d7bdcd2e40aecd7bfce92a055638cbe9bea9e02b6edb9c1a453229beaa755"
+      },
+      {
+        "path": "cookbooks/assets/api-key.png",
+        "sha256": "aa0149e70a3602a23378074e492ec62e280b3ad79f2b09603d3baea005f7e300"
+      },
+      {
+        "path": "cookbooks/assets/crawl/breadth-depth.png",
+        "sha256": "5d4b855941349c52da65a6f30e7d6665b82570fa509900bf7c0696ebd7293f98"
+      },
+      {
+        "path": "cookbooks/assets/crawl/web-agent.svg",
+        "sha256": "f7e6e8c93b5cf3d31ba0f4a41f73db0697d4cacbd3526726769be132c3cfe5a1"
+      },
+      {
+        "path": "cookbooks/assets/sign-up.png",
+        "sha256": "f7f338e711d08a49b75873af9e370861dee4398b20b47eaf8a05d99052d462c3"
+      },
+      {
+        "path": "cookbooks/crawl/agent_grounding.ipynb",
+        "sha256": "49abf60305cd50acbf70ef373e56c565663d9e721b7aaed7949d2efee523d037"
+      },
+      {
+        "path": "cookbooks/crawl/crawl_to_rag.ipynb",
+        "sha256": "2610854573f059358001b3b68b1b543daced88760918011d61348c02376d449e"
+      },
+      {
+        "path": "cookbooks/crawl/data_collection.ipynb",
+        "sha256": "a4eadfd406fa793ce1aa029ea7fa8827a6107400d375338aa7773875ecd6ab97"
+      },
+      {
+        "path": "cookbooks/crawl/getting_started.ipynb",
+        "sha256": "c9b70e07cb18cacb7ec7b911541c7a62b32db196aa8f6f7990578e3e27174c98"
+      },
+      {
+        "path": "cookbooks/getting-started/README.md",
+        "sha256": "434bca0154719e3344b2c14257a4e0e0c83ac21c4505798baab3a3890256bb61"
+      },
+      {
+        "path": "cookbooks/getting-started/assets/api-key.png",
+        "sha256": "aa0149e70a3602a23378074e492ec62e280b3ad79f2b09603d3baea005f7e300"
+      },
+      {
+        "path": "cookbooks/getting-started/assets/hybrid.svg",
+        "sha256": "98f83579788ac64a8caedbe44a20801c042aad6034d5ad72dab269eda5400f54"
+      },
+      {
+        "path": "cookbooks/getting-started/assets/sign-up.png",
+        "sha256": "f7f338e711d08a49b75873af9e370861dee4398b20b47eaf8a05d99052d462c3"
+      },
+      {
+        "path": "cookbooks/getting-started/assets/web-agent.svg",
+        "sha256": "f7e6e8c93b5cf3d31ba0f4a41f73db0697d4cacbd3526726769be132c3cfe5a1"
+      },
+      {
+        "path": "cookbooks/getting-started/hybrid-agent-tutorial.ipynb",
+        "sha256": "13b729bc9bac047460d92ef9c94225bd1e5cbf9ccaec1e3acb38b95ca3e30a53"
+      },
+      {
+        "path": "cookbooks/getting-started/requirements.txt",
+        "sha256": "ae8fe91ad0712bb3045b045dfbd6efbb19af9adc111f3af86077a8e54ee104a5"
+      },
+      {
+        "path": "cookbooks/getting-started/search-extract-crawl.ipynb",
+        "sha256": "5e9b5429fe2fe437aaf3f2078791633cf057cf9ce394e214dc96a19c368ca33b"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/db/21729269-38fb-4dfd-8869-770aca3a55f2/data_level0.bin",
+        "sha256": "bb76ae0f6ca830a9a048b0cf53962a78c88c5c7fcda63fc846077d3456eb3890"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/db/21729269-38fb-4dfd-8869-770aca3a55f2/header.bin",
+        "sha256": "ec666c9828420c69fc6b597461d8c18487becec1527c7d1cff9b898cbb393c2d"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/db/21729269-38fb-4dfd-8869-770aca3a55f2/length.bin",
+        "sha256": "753ae2c6e0db15d2faae00333a41758c5a97027e8c19e89c296e9ed02657a9f5"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/db/21729269-38fb-4dfd-8869-770aca3a55f2/link_lists.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/db/chroma.sqlite3",
+        "sha256": "840df076f67c1449c99c3e8031d909445f9ea0128b7f832e83acbae260c4ebff"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/docs/amazon.pdf",
+        "sha256": "a4aada1fc5c24099da657a3ffe08da49baf494fb63af46f632e223fc20bca6bb"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/docs/apple.pdf",
+        "sha256": "1812024b17774763e0f4b8d3be94d05eca0bf2ebc108d0e61270cfe2c211cea4"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/docs/google.pdf",
+        "sha256": "fbc486c32d058a96a49e3db18d542eb304b65fe91e4f0a817b5828458e939930"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/docs/meta.pdf",
+        "sha256": "6c02d200ef1b0329a39063f443ecf1da5823e93a969e0c0be4e3b1c826b883b0"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/docs/microsoft.pdf",
+        "sha256": "aac8804de0a3c0cd9763093cd3b1d62cd19ea4586a0ee3cf0b5ad8642507290d"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/docs/tesla.pdf",
+        "sha256": "3bafc476a8e2ff80552d0d761f99c448c92ff2b305bc3a9ddfcb15c8548fbded"
+      },
+      {
+        "path": "cookbooks/getting-started/supplemental/vectorize_tutorial.ipynb",
+        "sha256": "0a45a548f5bf918ead09701b63b69e77fa428e8f320ca20d5f276057c8f7f712"
+      },
+      {
+        "path": "cookbooks/getting-started/web-agent-tutorial.ipynb",
+        "sha256": "54b90136598a8447fcda4bcd59e76ab71347ad343424400af8c2a3b3586076fb"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/.DS_Store",
+        "sha256": "872e6dc6e7b17de6d18cbaf70ccf5e9f5d443c60f6b0286544d912e78cd7222e"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/README.md",
+        "sha256": "4c19cad7cbb650e91726206e2a735a5944398f35866593a2a07d43993b692c05"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/assets/agent.svg",
+        "sha256": "03fc34641cc24a8814e50688bb946be6232dc5348f0aacd9853b565ad7fe62c9"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/assets/api-key.png",
+        "sha256": "aa0149e70a3602a23378074e492ec62e280b3ad79f2b09603d3baea005f7e300"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/assets/architecture.png",
+        "sha256": "c512190fcdbf431746dd6055a0e7496daf96a1abfdb6744cb36ec3c7e1fe1fc2"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/assets/architecture_interactive.png",
+        "sha256": "141fd5e399d5acc392507991d6bc02d521d868e71f1ce09cecef660aff993340"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/assets/recording.mp4",
+        "sha256": "f29c366c74d7384db962465697862d50083c7874e3cc27ec7e2e220d676a5483"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/assets/sign-up.png",
+        "sha256": "f7f338e711d08a49b75873af9e370861dee4398b20b47eaf8a05d99052d462c3"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/deep-research.ipynb",
+        "sha256": "a55b2d4931dc5fcaca5a10146f36189b4ddcb45e074a17819d372eda09c9ec8a"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/interactive_cli/.env.example",
+        "sha256": "23c9983f71bbdb031f0c575ceffeca5bff873be12e273ac9ca7b0b9c0e1d9c50"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/interactive_cli/.gitignore",
+        "sha256": "d8a8574b50a36453bd0aa552387fb2e5bc69ff6c70152fe866b39839f807d528"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/interactive_cli/README.md",
+        "sha256": "f624af67002d72be05ff7c8b82a3aa890d27444afa4d56523aaf34cd1eb53616"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/interactive_cli/deep_research.py",
+        "sha256": "23a79847714224cbfffef374a60b846c02308c4ab7fb234c3152ea2784dae207"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/interactive_cli/pyproject.toml",
+        "sha256": "5e59b949bc8f6349600381fcf6af464e3b2fbe90cb23d7be2fa5cf8291001b08"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/interactive_cli/utils/prompts.py",
+        "sha256": "7bbaa44525d8c9e264f5d9074715efcd9b0c988e3c9817face7717450b59e032"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/interactive_cli/utils/utils.py",
+        "sha256": "3a4ac58a77604e2a07af1990a91d7a1335188a4bd7f6262a7c34725c1c82c639"
+      },
+      {
+        "path": "cookbooks/integrations/aws-strands/interactive_cli/uv.lock",
+        "sha256": "87a1509731445ce37b33c7cd5c3b094f79dd045106d817774882799712ecb05b"
+      },
+      {
+        "path": "cookbooks/integrations/langchain/langchain.ipynb",
+        "sha256": "a0789540b59936e6dbfb31171a8752e73c9196da4d517956ce49dcccd7b9051a"
+      },
+      {
+        "path": "cookbooks/mcp/remote-mcp.ipynb",
+        "sha256": "2913e6b15acbc9734f42e99c37a64d127a6cd166ecf91e0e7e4f0072913e9155"
+      },
+      {
+        "path": "cookbooks/research/hybrid_research.ipynb",
+        "sha256": "4f0341be3863196bf1bfda45161bd2134cf07c3ef3c3db95d9c4eb902c6d241e"
+      },
+      {
+        "path": "cookbooks/research/polling.ipynb",
+        "sha256": "4d773885b6ce6db5e802fb5a4971f5a2ccba995c8799f78a1004706db2be009b"
+      },
+      {
+        "path": "cookbooks/research/query_refinement.ipynb",
+        "sha256": "5207eb3dccc308fc0934f0c27b0b477782b6a2277a2dcc0aef203d2e60723e80"
+      },
+      {
+        "path": "cookbooks/research/streaming.ipynb",
+        "sha256": "81285644c33fdff922e7949892cb1b76f18ee60ee8076629f2c8e390b053d701"
+      },
+      {
+        "path": "cookbooks/research/structured_output.ipynb",
+        "sha256": "33a5feb5f27343f45334ad20aff4bbf7970f0cd12436c65a2a4dca2aa40f61e4"
+      },
+      {
+        "path": "cookbooks/search/linkedin_profile_search.ipynb",
+        "sha256": "eb249d9c8e89624bf6f38bc70fce6260bf92f4f3f857f0e2ee4a9f8075324b7c"
+      },
+      {
+        "path": "cookbooks/search/product_news_tracker.ipynb",
+        "sha256": "53b9e8cdc66dea402e0b47ae56a892a379d15e9ab9751ce5e18a6819d1c0fc2e"
+      },
+      {
+        "path": "demos/agent-toolkit/people_research_agent.mp4",
+        "sha256": "79657bd3c3b92825abd6884f183dbbc99f7db11732e24a81a4806c1ecd0aba66"
+      },
+      {
+        "path": "demos/research-endpoint/market_researcher.mp4",
+        "sha256": "fb1982bdb2e7c8cc19294420699f5a509519e79fd36a62fc5a041c6cea5fdf27"
+      },
+      {
+        "path": "demos/research-endpoint/tavily_x_n8n_30fps.mp4",
+        "sha256": "3977b17d7db676bfc294397da90ce964c656f218486c7fd17974b3bc7fe10053"
+      }
+    ]
+  }
+]

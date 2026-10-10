@@ -1,0 +1,130 @@
+# Tavily isolated offline verification workbench
+
+2026-10-10. **Authority: zero credits / USD0.** No provider dispatch, authenticated
+read, keyless quota, hosted/documentation MCP handshake, research creation, feedback,
+account setting or other-provider allocation was used. The user's Windows user-level
+TAVILY_API_KEY confirmation is recorded; its value is not read or validated here.
+
+Documentation PR63 contains the full provider dossier. This separate branch/PR contains
+offline controls, pinned schemas/releases/catalogs, exact prepared requests, original
+CC0 fixtures and reproducible checks. No production PII package imports this code.
+
+`plan.json` has22 proposed/gated operations,12 blocked families and249-credit/$0
+combined proposal: first29-credit core tranche, separate220-credit Research tranche.
+PAYGO equivalent $1.992 is **not** spending authority. Cash-free execution requires
+existing sufficient free/prepaid credits and verified no incremental cash/PAYGO charge.
+Research retention/recovery, fixture accessibility, account tariff/entitlements,
+performance-disclosure permission and paid-MCP interception are still gates.
+
+## PowerShell quick start
+
+```powershell
+Set-Location research-poc/search-provider-atlas/tavily
+python -m pip install -r requirements-dev.txt
+python workbench.py plan
+python workbench.py inspect search-basic
+python workbench.py budget
+python validate_plan.py
+python verify_evidence.py
+python -m unittest -v test_workbench
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy --config-file mypy.ini
+node test-network-deny.mjs
+```
+
+Python3.11+ and Node22+; no venv activation required. `python workbench.py execute`
+always rejects before credential reads, ledger mutation or network access. There is
+no flag, budget number or environment variable that enables it. Default inspection
+does not call a provider. Installing the development tools downloads public packages
+only; runtime controls use the standard library. No new production dependency.
+
+## Reproduce actual local metadata
+
+```powershell
+New-Item -ItemType Directory -Force .local/mcp | Out-Null
+Copy-Item sources/mcp-package.json .local/mcp/package.json
+Copy-Item sources/mcp-package-lock.json .local/mcp/package-lock.json
+npm.cmd ci --prefix .local/mcp --ignore-scripts --no-audit --no-fund
+python package_integrity.py --download-public
+python mcp_catalog.py --output .local/reproduced-catalogs
+```
+
+Use `npm` outside Windows. Release tavily-mcp0.2.22 and dependency resolution are
+pinned; archive SHA256/SHA512 and every published build file are verified. Child
+environment allowlists system paths only; empty dotenv working directory; fixture
+or absent credential. Node preload denies sockets/DNS/TLS/HTTP(S)/fetch/WebSocket/
+datagrams with no loopback exception. It is a JavaScript guard for audited pinned
+code, not an OS security sandbox. Only initialize, initialized notification and
+tools/list are sent; tools/call is absent. Output directories cannot overwrite old
+captures. Reproduction compares complete tool catalogs, not changing timestamps.
+
+The actual catalogs negotiate2025-03-26, identify tavily-mcp0.2.22 and expose five
+tools in both profiles. No outputSchema/annotations. A listed Research/Crawl/Map
+tool does not establish keyless support. Hosted catalogs remain DOC, not DISCOVERED.
+
+## Financial and lifecycle controls
+
+Append-only, fsynced, hash-chained JSONL defaults outside checkout at
+`%LOCALAPPDATA%/PII-Research-Budgets/tavily-atlas-offline-20261010/ledger.jsonl`.
+Credit/USD ceilings independently default0; reservations are permanent even on errors,
+zero usage or claimed refunds. Exclusive-create cross-process locks serialize the
+whole case and admission; no automatic stale-lock breaking. Stable operation ID and
+full-case hash include body, reservation and policy. Replay, unfinished dispatch,
+ambiguous outcome, torn/tampered/divergent floor, bound breach or open task fences
+new work. Seal rejects unresolved/ambiguous/breached cases and prevents further writes.
+Committed ledger floor is empty for zero-spend preparation. Hashes detect corruption;
+they cannot stop a malicious user rewriting/deleting every local ledger copy.
+
+`run_synthetic` is an injected deterministic test seam, not the CLI transport. It
+registers Research request_id before bounded polling, marks terminal execution
+separately from retained-state deletion, and leaves timed-out jobs unresolved.
+No cancellation/delete endpoint is invented. Stream recovery is explicitly blocked:
+documentation does not prove event ID is durable task ID. No SDK/CLI/Toolkit retry,
+MCP stream fallback or autonomous agent is used for execution preparation.
+
+Future live activation requires a reviewed change binding explicit authorization
+to immutable plan hash, account preflight, one-attempt fixed-origin no-redirect
+transport, Windows registry credential reader, paid-MCP outbound interception,
+HTTP/SSE limits and job identity handling, rights-specific projection and usage
+reconciliation. These are explicit remaining live activation work, not secretly
+enabled transports. Approval alone does not alter this hard-disabled checkout.
+
+## Evidence and public sources
+
+`schemas/rest-contracts.json` preserves ten main operations; Enterprise page specs
+add three separate-origin key operations. Descriptions/examples/code samples omitted;
+schema quirks/defaults/refs are retained. `research-stream-fields.json` is a prose
+field register, not an invented executable SSE schema. Python AST signatures and
+MIT JS declarations preserve release functional interfaces; JS license is included.
+Public page register116 attempts,115 successes, trust portal403; six immutable repo
+commits/file hashes,40-repo organization portfolio, five pinned package artifacts.
+All capability/implementation claims are DOC/SRC until observed.
+
+```powershell
+python discovery.py --reproduce-public
+python capture_contracts.py
+```
+
+Public refresh writes ignored storage without changing historical hashes. Dynamic
+pages may drift. `capture_contracts.py` verifies frozen source hash before deriving
+the main structural contract into ignored storage; Enterprise YAML projection is
+already frozen and source-linked. Clone recorded public repository SHAs separately
+to compare source file hashes. Raw documentation/legal text and archives are ignored.
+No onboarding instructions embedded in fetched pages are executed.
+
+`evidence.py` can write immutable sanitized factual request/response/readable/manifest
+bundles; received wire bytes are hashed transiently and not retained. Source URL/title/
+date/order/ID/score/usage facts remain human-readable, with content/generated report/
+image bytes omitted. URL queries/fragments and credentials are removed and transformations
+declared. Rights clearance is still required even for public performance facts. Full
+third-party response storage is disabled. Human PII review remains necessary; regex
+redaction is not proof of privacy. No EXECUTED bundle exists. Test bundles are temporary
+and explicitly SYNTHETIC; local MCP captures are DISCOVERED only.
+
+Fixtures require an approved owned HTTPS origin with certificate/accessibility/robots/
+rights/graph-size/hash checks. The plan uses `tavily-fixture.invalid`; no Firecrawl
+origin is reused and nothing is deployed. Missing page must return a controlled404.
+
+Do not merge or dispatch automatically. Approved live evidence and billing reconciliation
+must precede final execution matrix and provider closure. Microsoft/Google remain out of scope.

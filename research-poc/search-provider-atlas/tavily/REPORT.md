@@ -1,0 +1,65 @@
+# Tavily offline preparation report
+
+2026-10-10. Provider costs **0 credits / USD0**. No account credential read, provider
+tool, keyless quota, research job, feedback write or account mutation. Other-provider
+allocations and historical evidence untouched. No PII production changes.
+
+Documentation PR63 and the separate workbench PR preserve a full dated public inventory,
+ten main REST operations plus three separate Enterprise key operations, exact structural
+schemas and nested field references, five pinned released packages and six repository
+commits, a40-repository portfolio register,116 public capture attempts (115 successful,
+trust portal403), Research events/lifecycle/bounds, pricing/legal/account gates and the
+complete prepared basket. The dossier is public-surface documentation complete; the
+provider investigation remains live-incomplete. No independent empirical quality review
+or independent human sign-off was performed.
+
+Actual local discoveries: released tavily-mcp0.2.22, network-denied STDIO, protocol
+2025-03-26, server tavily-mcp0.2.22, five tools including Research in both fixture-key
+and credential-free profiles; no outputSchema or annotations. Complete initialize/list
+exchanges are preserved. Installed build files match SHA256/SHA512-pinned archive.
+Repository HEAD package0.2.23/server0.2.22 differs from npm release; hosted deployment
+not checked. Source audit establishes narrower MCP inputs, Search general-only/minimum5,
+override-before-dispatch defaults, legacy key in body, Research polling and second POST
+fallback, text metadata loss. SDK freshness extensions exceed primary OpenAPI; JS
+reconstructs main outputs, Python returns raw dictionaries. Toolkit0.1.0 retrieval
+retries/fan-out and synthetic credits=0 fallback are cost-accounting hazards. These
+source observations are not EXECUTED service evidence.
+
+Exact proposal:22 proposed/gated cases,12 blocked families; **249 credits/$0** combined,
+**29 credits/$0** recommended first tranche and **220 credits/$0** separate Research.
+PAYGO equivalent $1.992 is not authority. Research mini published max110/task gives a
+financial basis but cannot resolve file/task retention, deletion or stream task-ID
+recovery. No arbitrary caller max_credits, cancel/delete/resume/replay established.
+Fixture deliberately .invalid; deploy/accessibility/HTTPS/robots/owned-content checks
+must be satisfied without reusing Firecrawl's origin. MCP paid interception remains
+an activation requirement. Feedback/admin/x402/keyless remain separately blocked.
+
+Rights: Platform Terms May4,2026 restrict public performance disclosures and grant
+input/feedback/improvement/AI-processing rights; Privacy November24,2025 is not a
+finite task TTL or all-product ZDR guarantee. Output/source publication and private
+retention require scoped permission. Paid Logs, Enterprise/owner reporting, Research
+account pricing/availability and negotiated ZDR/DPA/region are **unconfirmed**, not
+observed unavailable. No entitlement request was made.
+
+Validation performed locally:
+
+- 24 deterministic synthetic safety tests pass, including four-process contention,
+ independent credit/USD ceilings, stable hash/replay, locks, crash/torn/tamper/floor,
+ unknown task/poll timeout/bound breach, sealing, redaction and rights projection.
+- Ruff lint/format and strict mypy11 workbench files pass; nine Node network entry
+ points denied before provider code loads; schema/arithmetic validation249/$0.
+- Source/archive/catalog/evidence integrity and credential-pattern scans; doc source
+ hashes and local Markdown links; public links supported by dated capture status.
+- Clean Python3.11 repository:625 unit tests, mypy150 source files, root Ruff/format,
+ Development corpus inspection34 scenarios (no semantic model calls), wheel/sdist build.
+
+GitHub CI results and head-specific links are recorded in the PR body once runs finish.
+Draft policy skips full Python/browser/durable jobs; no semantic change calls for live
+model evals. CI uses synthetic data and public package downloads with install scripts
+disabled; local MCP never invokes tools. No mock is labeled provider execution.
+
+Remaining activation work is explicit in README and plan; no working paid transport,
+registry credential reader, hosted MCP adapter or stream recovery path exists here.
+Approval cannot activate them through a flag. After approved live execution, reconcile
+usage/logs and retained-state outcomes, seal evidence, produce the final provider matrix
+and closure report. Do not merge, dispatch or proceed to Microsoft/Google automatically.

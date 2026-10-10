@@ -1,0 +1,43 @@
+{
+  "evidence_level": "DOC",
+  "checked": "2026-10-10",
+  "source_url": "https://docs.tavily.com/documentation/api-credits",
+  "source_sha256": "9fd68a155e9b59c02308c21fe39d341d636982b99f9652293d6f9d9af58e2fc8",
+  "credits": {
+    "search": {
+      "basic": 1,
+      "advanced": 2,
+      "fast": 1,
+      "ultra-fast": 1
+    },
+    "extract_per_5_successes": {
+      "basic": 1,
+      "advanced": 2
+    },
+    "map_per_10_successes": {
+      "regular": 1,
+      "instructions": 2
+    },
+    "crawl": "map + extract",
+    "research": {
+      "mini": {
+        "minimum": 4,
+        "maximum": 110
+      },
+      "pro": {
+        "minimum": 15,
+        "maximum": 250
+      }
+    }
+  },
+  "paygo_usd_per_credit": "0.008",
+  "authority": {
+    "credits": "0",
+    "usd": "0"
+  },
+  "limitations": [
+    "source pricing assertion, not measured account tariff",
+    "bucket round-up is admission policy, not observed billing",
+    "no automatic retry, top-up or PAYGO changes"
+  ]
+}
