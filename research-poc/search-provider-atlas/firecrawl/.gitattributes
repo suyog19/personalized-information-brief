@@ -1,0 +1,2 @@
+# Evidence hashes are over committed bytes on every OS; disable CRLF conversion.
+* -text

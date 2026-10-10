@@ -40,7 +40,7 @@ def main() -> None:
             json.dumps(output, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
     repos = []
-    for name in ("core", "docs", "mcp", "cli", "skills", "workflow"):
+    for name in ("core", "docs", "mcp", "cli", "skills", "workflows"):
         repo = ROOT / ".local" / f"{name}-source"
         sha = subprocess.check_output(
             ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True

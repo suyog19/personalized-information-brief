@@ -120,7 +120,7 @@ do not overwrite historical registers in an evidence-only review. Raw HTML/docs
 are ignored. Structural JSON omits copyrighted descriptive prose/examples while
 preserving schemas/defaults/refs. `sources/repositories.json` pins six Git commits
 and file hashes (core/docs/MCP/CLI/skills/workflows). Clone their public repositories
-into `.local/{core,docs,mcp,cli,skills,workflow}-source`, checkout the recorded SHAs,
+into `.local/{core,docs,mcp,cli,skills,workflows}-source`, checkout the recorded SHAs,
 then `capture_contracts.py` derives v1/v2/webhook schemas from downloaded public
 specifications and records all source-file hashes. Source implementations do not
 establish deployed availability. Terms/pricing/package/release URL and byte hashes

@@ -121,6 +121,15 @@ def main() -> None:
         if output.exists():
             raise ValueError("catalog capture exists; do not overwrite historical evidence")
         result = exchange(profile)
+        if directory != ROOT / "schemas":
+            historical = json.loads((ROOT / "schemas" / f"mcp-local-{profile}.json").read_bytes())
+            fresh_transcript = result["transcript"]
+            assert isinstance(fresh_transcript, list)
+            if (
+                fresh_transcript[-1]["response"]["result"]["tools"]
+                != (historical["transcript"][-1]["response"]["result"]["tools"])
+            ):
+                raise ValueError("tool catalog/schema drift from pinned capture")
         output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         transcript = result["transcript"]
         assert isinstance(transcript, list)
