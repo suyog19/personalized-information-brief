@@ -63,3 +63,22 @@ registry credential reader, hosted MCP adapter or stream recovery path exists he
 Approval cannot activate them through a flag. After approved live execution, reconcile
 usage/logs and retained-state outcomes, seal evidence, produce the final provider matrix
 and closure report. Do not merge, dispatch or proceed to Microsoft/Google automatically.
+
+## Approved Core tranche: pre-dispatch safety stop
+
+User authorized up to 29 existing credits / USD0, as recorded in PR63 document11.
+Actual read-only billing inspection found PAYGO enabled, Set limit off and an
+unlimited PAYGO allowance. Displayed account usage is 10/1500; key/account binding
+is unverified. The cash gate failed before dispatch. Fixture .invalid and disabled
+live transport/MCP interception remain additional gates. No settings changed.
+
+[Preflight record](evidence/TVL-CORE1-PREFLIGHT-STOP/preflight.json),
+[17 individual operation statuses](evidence/TVL-CORE1-PREFLIGHT-STOP/operations.json),
+[readable observations](evidence/TVL-CORE1-PREFLIGHT-STOP/observations.md) and
+[sealed ledger snapshot](evidence/TVL-CORE1-PREFLIGHT-STOP/ledger.jsonl) preserve the
+actual safety stop. Zero basket requests, zero holds, zero estimated executed costs;
+actual account debit not independently measured. No new transport, tests or scope
+were introduced. Historical proposed plan/zero-authority offline phase remain frozen;
+current approval is separate and cannot bypass account/fixture/transport gates.
+The primary persistent ledger is now sealed. Do not reopen/rewrite this tranche.
+Research remains unauthorized. Validation and head-specific CI are in the PR body.

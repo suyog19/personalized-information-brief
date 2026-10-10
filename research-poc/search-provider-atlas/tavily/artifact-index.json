@@ -16,8 +16,8 @@
   "network-deny.mjs": "9c48fac79517fe7c6019466a8801f6f4f7df53fc813db6a30506383cb2e6f51f",
   "package_integrity.py": "a9e6b7e0d017406cb075f91ea2cc461ffb000f57fbfe011fe6441cfe3417d797",
   "plan.json": "92d7ab0572c2f63884162db0c7be808614816236d7eb343f263f0e4ad3d0c3c4",
-  "README.md": "54d577894006bbdd6801b103ed3d1a1f1c6412e526d580f8e89dc6ee3067a005",
-  "REPORT.md": "a18cb45c90b78ff9a257876d03f55a4b82a5efd290ce85b9fd68817a18e7353e",
+  "README.md": "c985b7eda4b6a13cc40a1d27d8cdc35da51b5dcd41bb36725d8ca2ad4a28a274",
+  "REPORT.md": "0770071939bd0855812c8d12791cb05ac9c5bec374fe53b0348a54bead9d7a47",
   "requirements-dev.txt": "84b3e214327c8d67de50ee2bd47f0f8c4e8c74225c78d8cf9feb20d590d5503c",
   "schemas/enterprise-contracts.json": "b808d8c8df2a1990097081de511c6c621f96cf9b7bb18d7bb1929c0f1be655fd",
   "schemas/js-index.d.ts": "cd933980847fda781a7d63797f1d90b1a4c836047a037eb8522be547a6dcc66a",
@@ -42,5 +42,10 @@
   "transport.py": "22ab5aa6644875f36b41e62c203a5c531d243428378c9c17f7e59098fcb95fe5",
   "validate_plan.py": "d2500e2b894eb3fc5b417bde843216a109e28fc2586356029a7f31d81ca7f232",
   "verify_evidence.py": "861edc17f6d8beaf6a16ac94559aa78ae7e3d01d0eabcdd3b762dad00c80ca9e",
-  "workbench.py": "87795d3bc96482bf98529a1338758e97d5992b3d0340857a3fefa2c8bbba5a9d"
+  "workbench.py": "87795d3bc96482bf98529a1338758e97d5992b3d0340857a3fefa2c8bbba5a9d",
+  "evidence/TVL-CORE1-PREFLIGHT-STOP/ledger.jsonl": "59a4c0ad249889b69e3e7ffa746c55f80c2ba56b602a201bb4dacad49b82989f",
+  "evidence/TVL-CORE1-PREFLIGHT-STOP/manifest.json": "61201474031691bbb8ff01662767b44f8e8532fac094dc9b95eb979244160925",
+  "evidence/TVL-CORE1-PREFLIGHT-STOP/observations.md": "1b267fb32e59f355d0bea2dd8170844ce7d527606d9a565ad732a6d8a9f14c0a",
+  "evidence/TVL-CORE1-PREFLIGHT-STOP/operations.json": "b1cb1cf494c82eee79346fac7fe45c63930a05d633dcd6dc8248f127e0cab389",
+  "evidence/TVL-CORE1-PREFLIGHT-STOP/preflight.json": "7ad7f07c9ed754fc463ba6e36c8969bf5c07632bcd1fbbe73e60f63db0dc75d1"
 }
