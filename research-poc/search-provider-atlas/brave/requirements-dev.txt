@@ -1,0 +1,3 @@
+# Independent POC tooling; runtime Python code uses only the standard library.
+ruff==0.12.11
+mypy==1.17.1

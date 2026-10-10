@@ -1,0 +1,1 @@
+{"auth":"X-Subscription-Token from HKCU; value omitted","body":null,"headers":{"Accept":"application/json","Accept-Encoding":"identity","User-Agent":"PII-Atlas-Brave-Verification/0.1"},"method":"GET","transport":"REST","url":"https://api.search.brave.com/res/v1/suggest/search?q=python+iter&count=3&rich=true"}

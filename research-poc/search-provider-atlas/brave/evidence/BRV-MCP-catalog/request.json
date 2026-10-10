@@ -1,0 +1,1 @@
+{"initialize":"2025-03-26","mode":"catalog","package":"@brave/brave-search-mcp-server@2.1.4","policy":"no fetches for catalog; one fixed GET without redirects for web","tool_call":null,"tools/list":{},"transport":"MCP STDIO"}

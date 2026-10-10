@@ -1,0 +1,1 @@
+{"capabilities":{"logging":{},"tools":{"listChanged":true}},"instructions":"Use this server to search the Web for various types of data via the Brave Search API.","protocolVersion":"2025-03-26","serverInfo":{"name":"brave-search-mcp-server","title":"Brave Search MCP Server","version":"2.1.4"}}

@@ -1,0 +1,46 @@
+name: Brave POC offline checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/brave/**'
+      - '.github/workflows/brave-poc-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/brave/**'
+      - '.github/workflows/brave-poc-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Brave controls and evidence (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Independent tooling
+        run: python -m pip install -r research-poc/search-provider-atlas/brave/requirements-dev.txt
+      - name: Deterministic safety and integrity
+        working-directory: research-poc/search-provider-atlas/brave
+        run: python -m unittest discover -v
+      - name: Offline evidence verification
+        working-directory: research-poc/search-provider-atlas/brave
+        run: python verify_evidence.py
+      - name: Ruff
+        run: python -m ruff check research-poc/search-provider-atlas/brave
+      - name: Format
+        run: python -m ruff format --check research-poc/search-provider-atlas/brave
+      - name: POC type checking
+        run: python -m mypy --config-file research-poc/search-provider-atlas/brave/mypy.ini research-poc/search-provider-atlas/brave
