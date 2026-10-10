@@ -1,0 +1,22 @@
+{
+  "account_allowance": 1000,
+  "account_changes": 0,
+  "account_used": 22,
+  "auto_upgrade_after_refresh": "unchecked",
+  "derived_available": 978,
+  "evidence_level": "DISCOVERED_UI_READ_ONLY",
+  "full_key_equality": "Historically established; not reverified or unmasked this review",
+  "invoices": "No invoices",
+  "observed_at": "2026-10-10T15:55:38Z",
+  "paygo_after_refresh": "Disabled; both controls unchecked",
+  "plan": "Researcher Free",
+  "provider_operation_dispatches": 0,
+  "scope": "Visible Overview/Billing including Invoices; no per-request ledger exposed in these views. No claim that all account/API surfaces lack such records. No credential, key fingerprint, email or payment information retained.",
+  "surfaces": [
+    "https://app.tavily.com/billing",
+    "https://app.tavily.com/home"
+  ],
+  "upcoming_payments": "No upcoming payments",
+  "visible_default_key_environment": "dev",
+  "visible_default_key_used": 22
+}

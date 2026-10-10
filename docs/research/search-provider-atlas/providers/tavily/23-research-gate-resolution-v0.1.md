@@ -16,7 +16,7 @@ Its gate assessment and empty ledger floor have zero dispatch authority.
 | Disconnect / cancellation | A known ID can be polled. Client timeout cannot confirm cancellation. No inspected cancellation or accepted-creation lookup contract. | Hold110 permanently and fence on ambiguous creation; never create a duplicate. |
 | Streaming identity | Event envelope id describes a stream event, with examples such as evt_002. | DOC resolved semantics; pollable task-ID mapping/recovery remains absent. B remains blocked. |
 | Ownership / state | Bearer authentication is specified, but task lookup authorization scope, key rotation, state lifetime and deletion procedure are not established. | UNVERIFIED; require account-applicable contract/support answers. |
-| Cash boundary | Historical Free account had PAYGO and Auto upgrade off; no setting is changed. | DISCOVERED historical, not refreshed this review. Recheck balance/key/cash controls immediately before activation. |
+| Cash boundary | Refreshed Free dashboard still has PAYGO and Auto upgrade off,22/1000 used and978 remaining; no setting changed. | DISCOVERED read-only UI. Full key equality was historical, not repeated here; recheck key/cash controls immediately before activation. |
 
 Sources: [pricing](https://docs.tavily.com/documentation/api-credits),
 [creation](https://docs.tavily.com/documentation/api-reference/endpoint/research),
@@ -35,6 +35,16 @@ counts or duration limits. [Research best practices](https://docs.tavily.com/doc
 recommend mini for narrow tasks and polling for background work, but provide no
 termination deadline. Session tracking groups related calls; it is not documented
 as creation idempotency or lost-ID recovery.
+
+Read-only dashboard follow-up at2026-10-10 15:55 UTC: after refresh both PAYGO
+controls and Auto upgrade remain unchecked. The default Development key row and
+account counter both show22 used. Invoices shows no invoices and no upcoming
+payments. Overview/Billing expose no per-request debit record in the inspected
+views; this is a scoped observation, not proof that a Logs API or other account
+surface cannot expose one. No key was unmasked, no tariff probe was made and no
+setting changed. This supplements the earlier offline capsule without altering
+its capture-time gate assessment or historical ledger. The account remains at978
+displayed credits; future activation still requires fresh exact credential matching.
 
 Rights have a documented answer that should not be disguised as a privacy guarantee:
 [Platform Terms](https://www.tavily.com/terms), sections6.5–6.6, allow Tavily and
