@@ -1,13 +1,14 @@
 """Deterministic plumbing tests. These establish no Exa capabilities."""
+
 import contextlib
 import io
 import json
 import os
-from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
 from decimal import Decimal
+from pathlib import Path
+from unittest.mock import patch
 
 import workbench as w
 
@@ -114,17 +115,23 @@ class WorkbenchTests(unittest.TestCase):
             self.reserve("two")
 
     def test_arbitrary_parameters_and_expensive_operations_rejected(self):
-        for endpoint, request in (("/agent/runs", {"effort": "high"}),
+        for endpoint, request in (
+            ("/agent/runs", {"effort": "high"}),
             ("/search", {**w.BASE, "type": "auto", "numResults": 100}),
-            ("/search", {**w.BASE, "type": "auto", "contents": {"summary": True}})):
+            ("/search", {**w.BASE, "type": "auto", "contents": {"summary": True}}),
+        ):
             with self.subTest(endpoint=endpoint), self.assertRaises(ValueError):
                 w.reserve_cost(endpoint, request)
 
     def test_credential_redaction_nested_echo_and_encoding(self):
         secret = "fake+key/test"
-        value = {"x-api-key": secret, "items": [secret, "fake%2Bkey%2Ftest"],
-                 "Authorization": "Bearer abc", "mcp-session-id": "xyz",
-                 "text": "hello user@example.com"}
+        value = {
+            "x-api-key": secret,
+            "items": [secret, "fake%2Bkey%2Ftest"],
+            "Authorization": "Bearer abc",
+            "mcp-session-id": "xyz",
+            "text": "hello user@example.com",
+        }
         output = json.dumps(w.sanitize(value, secret))
         for fragment in (secret, "fake%2Bkey%2Ftest", "user@example.com", "xyz", "Bearer abc"):
             self.assertNotIn(fragment, output)
@@ -134,9 +141,19 @@ class WorkbenchTests(unittest.TestCase):
             w.save(self.root / "artifact.json", {"echo": "fake-secret"})
 
     def test_page_material_not_persisted(self):
-        body = {"requestId": "test", "costDollars": {"total": 0.007},
-                "results": [{"url": "https://docs.python.org/page?tracking=x", "title": "UNIQUE TITLE",
-                             "text": "UNIQUE PAGE TEXT", "author": "PERSON", "highlights": ["UNIQUE EXCERPT"]}]}
+        body = {
+            "requestId": "test",
+            "costDollars": {"total": 0.007},
+            "results": [
+                {
+                    "url": "https://docs.python.org/page?tracking=x",
+                    "title": "UNIQUE TITLE",
+                    "text": "UNIQUE PAGE TEXT",
+                    "author": "PERSON",
+                    "highlights": ["UNIQUE EXCERPT"],
+                }
+            ],
+        }
         out = json.dumps(w.projection(body))
         for value in ("UNIQUE TITLE", "UNIQUE PAGE TEXT", "PERSON", "UNIQUE EXCERPT", "tracking=x"):
             self.assertNotIn(value, out)
@@ -144,7 +161,9 @@ class WorkbenchTests(unittest.TestCase):
         self.assertIn("sha256", out)
 
     def test_sse_parse(self):
-        parsed = w.parse_response({"body": b'event: message\ndata: {"jsonrpc":"2.0","id":2,"result":{"tools":[]}}\n\n'})
+        parsed = w.parse_response(
+            {"body": b'event: message\ndata: {"jsonrpc":"2.0","id":2,"result":{"tools":[]}}\n\n'}
+        )
         self.assertEqual(parsed["result"], {"tools": []})
 
     def test_missing_or_invalid_cost_is_ambiguous(self):
@@ -153,34 +172,73 @@ class WorkbenchTests(unittest.TestCase):
 
     def test_paid_capture_reserves_before_transport_and_skips_replay(self):
         calls = []
+
         def transport(*args):
             self.assertTrue(self.ledger.path.exists())
             calls.append(args)
-            return {"body": b'{"requestId":"test","costDollars":{"total":0.004},"results":[]}',
-                    "headers": {}, "started_at": "t0", "finished_at": "t1", "elapsed_ms": 1,
-                    "http_status": 200}
-        with patch.object(w, "ROOT", self.root), patch.dict(os.environ, {"EXA_API_KEY": "fake-secret"}), contextlib.redirect_stdout(io.StringIO()):
+            return {
+                "body": b'{"requestId":"test","costDollars":{"total":0.004},"results":[]}',
+                "headers": {},
+                "started_at": "t0",
+                "finished_at": "t1",
+                "elapsed_ms": 1,
+                "http_status": 200,
+            }
+
+        with (
+            patch.object(w, "ROOT", self.root),
+            patch.dict(os.environ, {"EXA_API_KEY": "fake-secret"}),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
             for _ in range(2):
-                w.capture("one", "instant", "https://api.exa.ai/search", w.CASES["instant"][1],
-                          Decimal("0.014"), self.ledger, authenticated=True, transport=transport)
+                w.capture(
+                    "one",
+                    "instant",
+                    "https://api.exa.ai/search",
+                    w.CASES["instant"][1],
+                    Decimal("0.014"),
+                    self.ledger,
+                    authenticated=True,
+                    transport=transport,
+                )
         self.assertEqual(len(calls), 1)
         manifest = json.loads((self.root / "evidence/one/manifest.json").read_text())
         for name in ("request.json", "response.json"):
-            self.assertEqual(w.digest((self.root / "evidence/one" / name).read_bytes()), manifest["sha256"][name])
+            self.assertEqual(
+                w.digest((self.root / "evidence/one" / name).read_bytes()), manifest["sha256"][name]
+            )
 
     def test_dry_run_cli_never_networks_or_reads_key(self):
-        with patch.object(w, "exchange", side_effect=AssertionError("network")), contextlib.redirect_stdout(io.StringIO()) as out:
+        with (
+            patch.object(w, "exchange", side_effect=AssertionError("network")),
+            contextlib.redirect_stdout(io.StringIO()) as out,
+        ):
             self.assertEqual(w.main(["run", "instant"]), 0)
         self.assertIn('"dispatched": false', out.getvalue())
         self.assertFalse(self.ledger.path.exists())
 
     def test_transport_timeout_retains_exposure_and_records_evidence(self):
         def transport(*args):
-            return {"body": b"", "headers": {}, "started_at": "t0", "finished_at": "t1",
-                    "elapsed_ms": 90000, "http_status": None, "transport_error": "TimeoutError"}
+            return {
+                "body": b"",
+                "headers": {},
+                "started_at": "t0",
+                "finished_at": "t1",
+                "elapsed_ms": 90000,
+                "http_status": None,
+                "transport_error": "TimeoutError",
+            }
+
         with patch.object(w, "ROOT", self.root), contextlib.redirect_stdout(io.StringIO()):
-            w.capture("one", "instant", "https://api.exa.ai/search", w.CASES["instant"][1],
-                      Decimal("0.014"), self.ledger, transport=transport)
+            w.capture(
+                "one",
+                "instant",
+                "https://api.exa.ai/search",
+                w.CASES["instant"][1],
+                Decimal("0.014"),
+                self.ledger,
+                transport=transport,
+            )
         manifest = json.loads((self.root / "evidence/one/manifest.json").read_text())
         self.assertEqual(manifest["transport_error"], "TimeoutError")
         self.assertIsNone(manifest["provider_estimated_usd"])
@@ -189,8 +247,15 @@ class WorkbenchTests(unittest.TestCase):
 
     def test_missing_key_blocks_before_reservation(self):
         with patch.dict(os.environ, {}, clear=True), self.assertRaises(ValueError):
-            w.capture("one", "instant", "https://api.exa.ai/search", {}, Decimal("0.014"),
-                      self.ledger, authenticated=True)
+            w.capture(
+                "one",
+                "instant",
+                "https://api.exa.ai/search",
+                {},
+                Decimal("0.014"),
+                self.ledger,
+                authenticated=True,
+            )
         self.assertFalse(self.ledger.path.exists())
 
     def test_cli_disallows_arbitrary_case(self):
@@ -198,7 +263,10 @@ class WorkbenchTests(unittest.TestCase):
             w.main(["run", "agent-high", "--execute"])
 
     def test_authenticated_discovery_blocks_before_network(self):
-        with patch.object(w, "exchange", side_effect=AssertionError("network")), self.assertRaises(ValueError):
+        with (
+            patch.object(w, "exchange", side_effect=AssertionError("network")),
+            self.assertRaises(ValueError),
+        ):
             w.discover(self.ledger, authenticated=True)
 
     def test_credential_destination_rejected_before_network(self):
@@ -206,7 +274,9 @@ class WorkbenchTests(unittest.TestCase):
             w.exchange("https://evil.example/", {}, authenticated=True)
 
     def test_redirects_disabled(self):
-        self.assertIsNone(w.NoRedirect().redirect_request(None, None, 302, "", {}, "https://evil.example"))
+        self.assertIsNone(
+            w.NoRedirect().redirect_request(None, None, 302, "", {}, "https://evil.example")
+        )
 
 
 if __name__ == "__main__":
