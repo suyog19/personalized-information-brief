@@ -546,4 +546,3 @@ Origin: `https://api-key-generator.tavily.com/`; security `[{"bearerAuth": []}]`
 | `response 200 (application/json).expires_at` | no/undeclared | `{"type":"string"}` |
 | `response 200 (application/json).key_type` | no/undeclared | `{"type":"string","enum":["development","production"]}` |
 | `response 200 (application/json).status` | no/undeclared | `{"type":"string","enum":["active","deactivated"]}` |
-
