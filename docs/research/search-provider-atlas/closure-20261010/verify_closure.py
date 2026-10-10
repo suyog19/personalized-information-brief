@@ -134,9 +134,10 @@ def verify() -> None:
     for line in diff.splitlines():
         status, name = line.split("\t", 1)
         assert status == "A", f"Historical/production modification: {line}"
-        assert name.startswith("docs/research/search-provider-atlas/") or name == (
-            ".github/workflows/atlas-closure-checks.yml"
-        ), f"Out-of-scope change: {line}"
+        assert name.startswith("docs/research/search-provider-atlas/") or name in {
+            ".github/workflows/atlas-closure-checks.yml",
+            ".gitattributes",
+        }, f"Out-of-scope change: {line}"
     print(
         f"PASS: {len(manifest)} artifact hashes; {len(rows)} source records; "
         f"388 index entries; {len(revisions)} source pins; {reference_count} schema refs; "

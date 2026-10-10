@@ -68,3 +68,7 @@ generic monitor of future documentation. For GitHub Actions checkout must fetch
 history. Historical provider verifiers are run separately. Neither read performs
 billable provider execution. Updating the integrity manifest requires deliberate
 review; a hash pass is integrity evidence, not semantic or legal validation.
+
+Root Git attributes preserve exact bytes only for these new closure files and the
+new workflow; no historical file pattern or provider artifact is changed. This
+prevents Windows checkout conversion from invalidating the offline byte hashes.

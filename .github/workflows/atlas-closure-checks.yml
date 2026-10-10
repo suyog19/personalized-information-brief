@@ -29,8 +29,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Stable evidence bytes on Windows
-        run: git -c core.autocrlf=false checkout HEAD -- docs/research/search-provider-atlas .github/workflows/atlas-closure-checks.yml
       - name: Offline closure verification
         run: python docs/research/search-provider-atlas/closure-20261010/verify_closure.py
       - name: Exa deterministic controls and historical integrity
