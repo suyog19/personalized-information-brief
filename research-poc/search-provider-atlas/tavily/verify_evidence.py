@@ -8,6 +8,7 @@ from pathlib import Path
 
 from controls import digest
 from evidence import verify_bundle
+from recovery import validate_activation
 from validate_plan import validate
 
 ROOT = Path(__file__).resolve().parent
@@ -39,7 +40,16 @@ def main() -> None:
         raw = (ROOT / relative).read_text(encoding="utf-8")
         if re.search(r"tvly-[A-Za-z0-9_-]{16,}|Bearer\s+(?!\[|<|Windows)[A-Za-z0-9_-]{24,}", raw):
             raise ValueError(f"possible credential: {relative}")
-    print(json.dumps({"artifacts": len(index), "plan": validate(), "provider_executions": 0}))
+    print(
+        json.dumps(
+            {
+                "artifacts": len(index),
+                "plan": validate(),
+                "recovery": validate_activation(ROOT),
+                "provider_executions": 0,
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

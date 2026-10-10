@@ -147,3 +147,52 @@ were introduced. Historical proposed plan/zero-authority offline phase remain fr
 current approval is separate and cannot bypass account/fixture/transport gates.
 The primary persistent ledger is now sealed. Do not reopen/rewrite this tranche.
 Research remains unauthorized. Validation and head-specific CI are in the PR body.
+
+## Offline recovery after sealed first tranche
+
+[Owner billing steps](recovery/account-actions.md) distinguish disablement from an
+unproven zero/soft limit. No billing/API/account requests or changes made; public
+billing documentation only. Six direct hosting readiness GETs use strict TLS and
+no redirects; all fail certificate hostname validation. Read-only GitHub/local
+source inspection shows original CC0 two-page fixture graph, no external links,
+missing robots file in published root and no Tavily calibration/table/path match.
+Permission to reuse is absent; no origin binding, deployment or DNS change.
+
+[Fresh immutable proposal](recovery/activation-core2.json),
+[per-case disposition](recovery/case-disposition.json) and
+[recovery integrity manifest](recovery/manifest.json) preserve exact original Core
+cases and sealed history. New persistent empty ledger at
+%LOCALAPPDATA%/PII-Research-Budgets/tavily-core-recovery-20261010-v1/ledger.jsonl
+has0-credit/USD0 ceilings and no authority, holds or execution. Original plan,
+five first-tranche evidence files and persistent sealed ledger remain unchanged.
+
+Recommended next candidate: eight Search plus MCP Search =11 credits/USD0,
+conditionally after account/rights/new authorization and reviewed live adapter.
+Remaining three Extract, two Map, two Crawl and MCP Extract =18 credits/USD0
+stay fixture-blocked. No case can dispatch now. Full original Core remains29;
+Research and extra tests excluded. Host/path binding needs a superseding immutable
+record and explicit reuse/publication permission, not edits to this frozen proposal.
+
+Offline REST checks exercise actual serialization with an injected connection and
+socket denial: hold before connection, strict TLS context, fixed443 origin/POST,
+30s timeout,1MiB response cap, no retry/redirect/fallback, retained holds/ambiguity
+for HTTP failures, timeout, oversized/malformed responses. No real HTTPS connection
+or credential reader is wired in. Pinned actual MCP0.2.22 runs with network denial
+and synthetic Axios adapter: Search/Extract success/429/500/timeout each1 attempt;
+Advanced default override denied. Adapter enforces exact plan body/route and removes
+legacy body API key, keeps Bearer, forces no proxy/redirects and30s. This demonstrates
+an OFFLINE boundary, not a functioning paid adapter or provider execution. Future
+live response reconciliation and artifact rights still need activation review.
+
+```powershell
+python recovery.py
+python -m unittest -v test_workbench test_recovery
+python mcp_interception.py
+python verify_evidence.py
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy --config-file mypy.ini
+```
+
+No provider dispatch, real credential read, account change, purchase or PII change.
+No new authority requested through CLI; workbench execute remains hard-disabled.
