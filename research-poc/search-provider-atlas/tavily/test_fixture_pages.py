@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import fixture_pages as fixture
+from recovery import prepare
 
 
 class FixtureSafety(unittest.TestCase):
@@ -45,6 +46,16 @@ class FixtureSafety(unittest.TestCase):
     def test_no_search_or_research_replay(self) -> None:
         cases = fixture.bind_cases(fixture.ORIGIN)
         self.assertFalse(any("search" in c["id"] or "research" in c["id"] for c in cases))
+
+    def test_prepared_rest_exact_payloads(self) -> None:
+        import json
+
+        for case in fixture.bind_cases(fixture.ORIGIN):
+            if case["interface"] == "REST":
+                wire = prepare(case)
+                self.assertEqual(json.loads(wire.body), case["body"])
+                self.assertEqual(wire.host, "api.tavily.com")
+                self.assertEqual(wire.path, case["path"])
 
     def test_extra_worker_and_content_tamper_block_package(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

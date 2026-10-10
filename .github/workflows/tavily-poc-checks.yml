@@ -44,3 +44,4 @@ jobs:
           python package_integrity.py --download-public
           python mcp_catalog.py --output .local/reproduced-catalogs
           python mcp_interception.py
+          python verify_fixture_mcp.py

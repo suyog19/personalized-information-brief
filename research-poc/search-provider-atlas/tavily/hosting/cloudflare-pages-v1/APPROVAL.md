@@ -49,3 +49,8 @@ immutable adapter/request pins, replay protection and reliable MCP interception.
 Reproduce offline: `python fixture_pages.py offline`; `python -m unittest -v
 test_fixture_pages`. Neither command contacts Cloudflare or Tavily. This preparation
 does not grant authority to create/publish; explicit owner approval is required.
+
+Prepared MCP Extract interception: `python verify_fixture_mcp.py` runs the pinned
+local package with denied networking and synthetic success/429/500/timeout
+responses. Its four transcripts are explicitly SYNTHETIC and show exactly one
+adapter invocation with the prepared Pages URL. They are not live provider evidence.
