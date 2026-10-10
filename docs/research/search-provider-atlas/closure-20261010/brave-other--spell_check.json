@@ -1,0 +1,195 @@
+{
+  "source_url": "https://api-dashboard.search.brave.com/api-reference/other/spell_check/index.html.md",
+  "source_sha256": "0e6fc8349b34dccee2a25cc7ebdaa932f1525652f012a7b84f5941036ee179e5",
+  "method": "GET",
+  "path": "/v1/spellcheck/search",
+  "tables": {
+    "Authorization": [
+      [
+        "x-subscription-token",
+        "header",
+        "string",
+        "Yes",
+        ""
+      ]
+    ],
+    "Query Parameters": [
+      [
+        "q",
+        "query",
+        "string",
+        "Yes",
+        ""
+      ],
+      [
+        "lang",
+        "query",
+        "string",
+        "No",
+        "ar`, `eu`, `bn`, `bg`, `ca`, `zh-hans`, `zh-hant`, `hr`, `cs`, `da`, `nl`, `en`, `en-gb`, `et`, `fi`, `fr`, `gl`, `de`, `el`, `gu`, `he`, `hi`, `hu`, `is`, `it`, `ja`, `jp`, `kn`, `ko`, `lv`, `lt`, `ms`, `ml`, `mr`, `nb`, `pl`, `pt-br`, `pt-pt`, `pa`, `ro`, `ru`, `sr`, `sk`, `sl`, `es`, `sv`, `ta`, `te`, `th`, `tr`, `uk`, `vi`; default `en"
+      ],
+      [
+        "country",
+        "query",
+        "string",
+        "No",
+        "AR`, `AU`, `AT`, `BE`, `BR`, `CA`, `CL`, `DK`, `FI`, `FR`, `DE`, `GR`, `HK`, `IN`, `ID`, `IT`, `JP`, `KR`, `MY`, `MX`, `NL`, `NZ`, `NO`, `CN`, `PL`, `PT`, `PH`, `RU`, `SA`, `ZA`, `ES`, `SE`, `CH`, `TW`, `TR`, `GB`, `US`, `ALL`; default `US"
+      ]
+    ],
+    "Headers": [
+      [
+        "api-version",
+        "header",
+        "string",
+        "No",
+        ""
+      ],
+      [
+        "accept",
+        "header",
+        "string",
+        "No",
+        "application/json`, `*/*`; default `application/json"
+      ],
+      [
+        "cache-control",
+        "header",
+        "string",
+        "No",
+        "no-cache"
+      ],
+      [
+        "user-agent",
+        "header",
+        "string",
+        "No",
+        ""
+      ]
+    ],
+    "200": [
+      [
+        "type",
+        "string?"
+      ],
+      [
+        "query",
+        "object"
+      ],
+      [
+        "query.original",
+        "string"
+      ],
+      [
+        "results",
+        "object[]?"
+      ],
+      [
+        "results[].query",
+        "string"
+      ]
+    ],
+    "404": [
+      [
+        "type",
+        "string?"
+      ],
+      [
+        "error",
+        "object"
+      ],
+      [
+        "error.id",
+        "string"
+      ],
+      [
+        "error.status",
+        "int"
+      ],
+      [
+        "error.detail",
+        "string?"
+      ],
+      [
+        "error.meta",
+        "object?"
+      ],
+      [
+        "error.code",
+        "string"
+      ],
+      [
+        "time",
+        "int?"
+      ]
+    ],
+    "422": [
+      [
+        "type",
+        "string?"
+      ],
+      [
+        "error",
+        "object"
+      ],
+      [
+        "error.id",
+        "string"
+      ],
+      [
+        "error.status",
+        "int"
+      ],
+      [
+        "error.detail",
+        "string?"
+      ],
+      [
+        "error.meta",
+        "object?"
+      ],
+      [
+        "error.code",
+        "string"
+      ],
+      [
+        "time",
+        "int?"
+      ]
+    ],
+    "429": [
+      [
+        "type",
+        "string?"
+      ],
+      [
+        "error",
+        "object"
+      ],
+      [
+        "error.id",
+        "string"
+      ],
+      [
+        "error.status",
+        "int"
+      ],
+      [
+        "error.detail",
+        "string?"
+      ],
+      [
+        "error.meta",
+        "object?"
+      ],
+      [
+        "error.code",
+        "string"
+      ],
+      [
+        "time",
+        "int?"
+      ]
+    ]
+  },
+  "format": "Reference table projection, NOT OpenAPI or validating JSON Schema"
+}

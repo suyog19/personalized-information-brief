@@ -1,0 +1,1217 @@
+[
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "README.md",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/README.md",
+    "sha256": "08a2ffb7efbfd07dbadac74435f8cabb2a265cc3389dfcc4a3303b42c21a934f",
+    "bytes": 7653,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "package.json",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/package.json",
+    "sha256": "bfd63123eb43f536b29ec35425a5fe807b293a3e1fcee34f63f73eedb2c9350b",
+    "bytes": 2388,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "skills/exa-agent/SKILL.md",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/skills/exa-agent/SKILL.md",
+    "sha256": "313819bd811314700649c0ef704d725587edd7c470bbdc1434e1b0d7bc14bd11",
+    "bytes": 9301,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "skills/search/SKILL.md",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/skills/search/SKILL.md",
+    "sha256": "0aacd119c70b57144e7358c5829061a0d25a734ea29afb668392861250c9e42f",
+    "bytes": 14300,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/agentProgress.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/agentProgress.ts",
+    "sha256": "0a408ec9e52e295c0b4fdf59d04b4b8e34d10a79b03ad37870bced30ebb209f7",
+    "bytes": 10533,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/agentRun.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/agentRun.ts",
+    "sha256": "6a568203c98ccaf449fa0ff2fa27d3073ad00234f6fa0d29c1c2994568081416",
+    "bytes": 21629,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/agentSchemaTemplates.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/agentSchemaTemplates.ts",
+    "sha256": "810428ffea9e1f39e236eaeedd6c3eef1b09a4f2bcd38797980f0a31fc5e2c71",
+    "bytes": 862,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/companyResearch.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/companyResearch.ts",
+    "sha256": "b93932af77b72d983958dd51c7562369dfbc15cd203d3541d69a70994229d45f",
+    "bytes": 4133,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/config.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/config.ts",
+    "sha256": "52a3a0e7113a310860d026c75f852ff61a6d97ffe93f9a83460cf378fe366b97",
+    "bytes": 2675,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/deepResearchCheck.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/deepResearchCheck.ts",
+    "sha256": "b17b0296fb1a9db1d375b9f128331e03dee9eaa1881b10a7403603ec44d60ac9",
+    "bytes": 6611,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/deepResearchStart.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/deepResearchStart.ts",
+    "sha256": "2d3bfe9793403e969a593bb2ae88c99e99f372647e476be36051f257315b87f6",
+    "bytes": 4592,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/deepSearch.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/deepSearch.ts",
+    "sha256": "e37f594b0f6581c278b5eaf9ba2abc4e584544b861fbc4cef224fa2b63ef45e7",
+    "bytes": 8677,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/exaCode.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/exaCode.ts",
+    "sha256": "8ea3a8a3d63d48871aacdfa1296abc19025e8db338e90b58e6b36172587cb644",
+    "bytes": 4592,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/linkedInSearch.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/linkedInSearch.ts",
+    "sha256": "7059e85ed2f1ec17dbea5261aae6a41134457e1d1fc7fe5e2ee80cd340b54892",
+    "bytes": 4468,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/peopleSearch.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/peopleSearch.ts",
+    "sha256": "689bb4747cd9e26ccf89dd5ee1b163d9334039e2125fba4c1cc6aa3d5574c84f",
+    "bytes": 4107,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/validation.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/validation.ts",
+    "sha256": "322de51a3037df3b7d9db477db4987e81ce1a3f27dfdfa12ab65e04e956756bb",
+    "bytes": 1374,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/webFetch.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/webFetch.ts",
+    "sha256": "9b9bd92618043b625f53ae4241e94a42d88f253281ad3bb4fd8b3c8ed255f24a",
+    "bytes": 5300,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/webSearch.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/webSearch.ts",
+    "sha256": "a19b524faecb8c5a884c3ac7444f8645fa85df7da0e208bdc755dca166d21e21",
+    "bytes": 5697,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/tools/webSearchAdvanced.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/tools/webSearchAdvanced.ts",
+    "sha256": "3f94a41f846e49da6e691944c9cd1bf3838182001b7ce8b6989b1a723df1e72c",
+    "bytes": 10442,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/utils/agentErrorHandler.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/utils/agentErrorHandler.ts",
+    "sha256": "dda60e1b641c2ddcdf138265e4256c4e7a4b61791d58474d147b8ddfbf694865",
+    "bytes": 1748,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/utils/agentSkill.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/utils/agentSkill.ts",
+    "sha256": "56e14800fab9c0bb809ad45db8fa9d97d90f0b5e679a203b35bd982c33af568f",
+    "bytes": 1161,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/utils/auth.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/utils/auth.ts",
+    "sha256": "8f33beb3ccafdd644060af6516bb76da76690fd7767d13053630b100a53c234f",
+    "bytes": 1942,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/utils/errorHandler.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/utils/errorHandler.ts",
+    "sha256": "96b07f1f16120d80195b4065796f210b758ac6149760fdc1ea387b4a015a8b7b",
+    "bytes": 3747,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/utils/exaResponseSanitizer.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/utils/exaResponseSanitizer.ts",
+    "sha256": "c9b46bee40b78373dd93b2b4f7d654c172d0af8c8727ff225b7ed0e774c38bc9",
+    "bytes": 8610,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/utils/logger.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/utils/logger.ts",
+    "sha256": "102dbec97bfaa8a9f5f3fe12ea53629cbe004be2afbba35ac5f936218a59b050",
+    "bytes": 822,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/utils/mcpClientMetadata.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/utils/mcpClientMetadata.ts",
+    "sha256": "b2d04ab52f0aff54ea9ab79f79bdfe6df234e839a7cfca27d088c756a48ea958",
+    "bytes": 4885,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "path": "src/utils/response.ts",
+    "url": "https://github.com/exa-labs/exa-mcp-server/blob/e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7/src/utils/response.ts",
+    "sha256": "21c2127600c153ee8f1b3ac35a8f6c350499a85d87fbe79a6d7bdc37bb450dc0",
+    "bytes": 480,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-py",
+    "commit": "525e004f635d208b3c1d6bb73319473fa41b7a03",
+    "path": "README.md",
+    "url": "https://github.com/exa-labs/exa-py/blob/525e004f635d208b3c1d6bb73319473fa41b7a03/README.md",
+    "sha256": "2f708d5affce0cc740930773fb3e4e5c8d1b3e2399173d325b97bada0885cd30",
+    "bytes": 8754,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-py",
+    "commit": "525e004f635d208b3c1d6bb73319473fa41b7a03",
+    "path": "exa_py/agent/monitors/__init__.py",
+    "url": "https://github.com/exa-labs/exa-py/blob/525e004f635d208b3c1d6bb73319473fa41b7a03/exa_py/agent/monitors/__init__.py",
+    "sha256": "c5ba9ce3207764274072e1ad51566bb9fba4dcbf2dc007b466bd36f0f3e98c78",
+    "bytes": 2386,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-py",
+    "commit": "525e004f635d208b3c1d6bb73319473fa41b7a03",
+    "path": "exa_py/agent/monitors/async_base.py",
+    "url": "https://github.com/exa-labs/exa-py/blob/525e004f635d208b3c1d6bb73319473fa41b7a03/exa_py/agent/monitors/async_base.py",
+    "sha256": "46d2b9b20a50bb1563eb4f78f25d20c75f91a672731ee41c9a3d7fcd3dfb1a5a",
+    "bytes": 1917,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-py",
+    "commit": "525e004f635d208b3c1d6bb73319473fa41b7a03",
+    "path": "exa_py/agent/monitors/async_client.py",
+    "url": "https://github.com/exa-labs/exa-py/blob/525e004f635d208b3c1d6bb73319473fa41b7a03/exa_py/agent/monitors/async_client.py",
+    "sha256": "3318a129483ebcbba769e7b54c0e5bff251fa4025702a553d1ccdde0d8782a3a",
+    "bytes": 26091,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-py",
+    "commit": "525e004f635d208b3c1d6bb73319473fa41b7a03",
+    "path": "exa_py/agent/monitors/base.py",
+    "url": "https://github.com/exa-labs/exa-py/blob/525e004f635d208b3c1d6bb73319473fa41b7a03/exa_py/agent/monitors/base.py",
+    "sha256": "43159b3d71b0a0b906112f97facddf88cf50c1471b00343bfd7838ec8f472533",
+    "bytes": 1877,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-py",
+    "commit": "525e004f635d208b3c1d6bb73319473fa41b7a03",
+    "path": "exa_py/agent/monitors/client.py",
+    "url": "https://github.com/exa-labs/exa-py/blob/525e004f635d208b3c1d6bb73319473fa41b7a03/exa_py/agent/monitors/client.py",
+    "sha256": "776de32626892e6206852e81c033e02755791c460ad829204c583aa5b4844d8d",
+    "bytes": 26045,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-py",
+    "commit": "525e004f635d208b3c1d6bb73319473fa41b7a03",
+    "path": "exa_py/agent/monitors/types.py",
+    "url": "https://github.com/exa-labs/exa-py/blob/525e004f635d208b3c1d6bb73319473fa41b7a03/exa_py/agent/monitors/types.py",
+    "sha256": "9a49193f1f3c289fa46af0c0a8ad0c1d7c03b1772e7f3d5f2df390d3c0152fb8",
+    "bytes": 10917,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-py",
+    "commit": "525e004f635d208b3c1d6bb73319473fa41b7a03",
+    "path": "pyproject.toml",
+    "url": "https://github.com/exa-labs/exa-py/blob/525e004f635d208b3c1d6bb73319473fa41b7a03/pyproject.toml",
+    "sha256": "26e0e7676a7f54fe443111b2030bb48e5e302e3521c7c50f3dbb7f3397771144",
+    "bytes": 1237,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-py",
+    "commit": "525e004f635d208b3c1d6bb73319473fa41b7a03",
+    "path": "tests/unit/test_agent_monitors.py",
+    "url": "https://github.com/exa-labs/exa-py/blob/525e004f635d208b3c1d6bb73319473fa41b7a03/tests/unit/test_agent_monitors.py",
+    "sha256": "066f0e67b8d3bac6972f516f5d80e3bef7a1c99c345676c666a782e21505fdcf",
+    "bytes": 21081,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-js",
+    "commit": "6adbb40af48dd7ddf894b31e1b237901afa0af62",
+    "path": "README.md",
+    "url": "https://github.com/exa-labs/exa-js/blob/6adbb40af48dd7ddf894b31e1b237901afa0af62/README.md",
+    "sha256": "0f98df610b384946f14502ca8fbd1f357aafbd07d4e255590f2a0722c3056779",
+    "bytes": 8806,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-js",
+    "commit": "6adbb40af48dd7ddf894b31e1b237901afa0af62",
+    "path": "package.json",
+    "url": "https://github.com/exa-labs/exa-js/blob/6adbb40af48dd7ddf894b31e1b237901afa0af62/package.json",
+    "sha256": "996d2e1928fcb0df8b984609afcecf38c900dd773f128c2bc3f477bb3b25c860",
+    "bytes": 2655,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-js",
+    "commit": "6adbb40af48dd7ddf894b31e1b237901afa0af62",
+    "path": "src/agent/monitors/base.ts",
+    "url": "https://github.com/exa-labs/exa-js/blob/6adbb40af48dd7ddf894b31e1b237901afa0af62/src/agent/monitors/base.ts",
+    "sha256": "7d569c742c06f89d1f52f731d605f0214f85e8dc6ee177415e70cfdc262d2439",
+    "bytes": 1734,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-js",
+    "commit": "6adbb40af48dd7ddf894b31e1b237901afa0af62",
+    "path": "src/agent/monitors/client.ts",
+    "url": "https://github.com/exa-labs/exa-js/blob/6adbb40af48dd7ddf894b31e1b237901afa0af62/src/agent/monitors/client.ts",
+    "sha256": "f5626dda2ef9c40a80ba26c056f9f3933702837e7a6f93fd0f043de9a955141b",
+    "bytes": 11159,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-js",
+    "commit": "6adbb40af48dd7ddf894b31e1b237901afa0af62",
+    "path": "src/agent/monitors/index.ts",
+    "url": "https://github.com/exa-labs/exa-js/blob/6adbb40af48dd7ddf894b31e1b237901afa0af62/src/agent/monitors/index.ts",
+    "sha256": "f46b55af3fbd4e82be73a904886477729b061ad3a84b2e1ca27fa00d7f3c5ab8",
+    "bytes": 201,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-js",
+    "commit": "6adbb40af48dd7ddf894b31e1b237901afa0af62",
+    "path": "src/agent/monitors/types.ts",
+    "url": "https://github.com/exa-labs/exa-js/blob/6adbb40af48dd7ddf894b31e1b237901afa0af62/src/agent/monitors/types.ts",
+    "sha256": "59a3b2f5dee98c2efb39fb27103a5d8f11d4bf53516f24ca0e00ce6ce3c73462",
+    "bytes": 9393,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-js",
+    "commit": "6adbb40af48dd7ddf894b31e1b237901afa0af62",
+    "path": "src/tools/anthropic.ts",
+    "url": "https://github.com/exa-labs/exa-js/blob/6adbb40af48dd7ddf894b31e1b237901afa0af62/src/tools/anthropic.ts",
+    "sha256": "8a12641389d1837b5e9dc9b3d04e733fc7dd410850e9326f720ffa0f2bfe90d1",
+    "bytes": 3808,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-js",
+    "commit": "6adbb40af48dd7ddf894b31e1b237901afa0af62",
+    "path": "src/tools/core.ts",
+    "url": "https://github.com/exa-labs/exa-js/blob/6adbb40af48dd7ddf894b31e1b237901afa0af62/src/tools/core.ts",
+    "sha256": "2a57db7093e6062fad22318911eaea9dd40849c817809e7047fd534fd42dc20a",
+    "bytes": 9163,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-js",
+    "commit": "6adbb40af48dd7ddf894b31e1b237901afa0af62",
+    "path": "src/tools/index.ts",
+    "url": "https://github.com/exa-labs/exa-js/blob/6adbb40af48dd7ddf894b31e1b237901afa0af62/src/tools/index.ts",
+    "sha256": "6990f48cddf2cd14873eb198e5cbbe411d3358ada66ce063ad71363e4a9cbb8b",
+    "bytes": 600,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/exa-js",
+    "commit": "6adbb40af48dd7ddf894b31e1b237901afa0af62",
+    "path": "src/tools/openai.ts",
+    "url": "https://github.com/exa-labs/exa-js/blob/6adbb40af48dd7ddf894b31e1b237901afa0af62/src/tools/openai.ts",
+    "sha256": "41dd6d9c134f68bb7c4c90e691f72cd7b0abaf2ff9931a7d66cdf96f7df71be2",
+    "bytes": 10052,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/agent-skills",
+    "commit": "5c3fd25c258a34cfaad196fecb1b135a2dc7fa87",
+    "path": "README.md",
+    "url": "https://github.com/exa-labs/agent-skills/blob/5c3fd25c258a34cfaad196fecb1b135a2dc7fa87/README.md",
+    "sha256": "77b80b641216c371df1bc1bc322b6734b4c7c7672988f7148c873aefd7bda337",
+    "bytes": 1439,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/agent-skills",
+    "commit": "5c3fd25c258a34cfaad196fecb1b135a2dc7fa87",
+    "path": "skills/build-with-exa/SKILL.md",
+    "url": "https://github.com/exa-labs/agent-skills/blob/5c3fd25c258a34cfaad196fecb1b135a2dc7fa87/skills/build-with-exa/SKILL.md",
+    "sha256": "fc5bacd84f1d14234525c211ee070f481174389288d53353fc7e037de3d47969",
+    "bytes": 12524,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/agent-skills",
+    "commit": "5c3fd25c258a34cfaad196fecb1b135a2dc7fa87",
+    "path": "skills/company-research/SKILL.md",
+    "url": "https://github.com/exa-labs/agent-skills/blob/5c3fd25c258a34cfaad196fecb1b135a2dc7fa87/skills/company-research/SKILL.md",
+    "sha256": "20f819119fe348e8784ff0ef2e47ac9082eeb26c4d74388aaa91524849b32fc6",
+    "bytes": 5755,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/agent-skills",
+    "commit": "5c3fd25c258a34cfaad196fecb1b135a2dc7fa87",
+    "path": "skills/exa-contents/SKILL.md",
+    "url": "https://github.com/exa-labs/agent-skills/blob/5c3fd25c258a34cfaad196fecb1b135a2dc7fa87/skills/exa-contents/SKILL.md",
+    "sha256": "3cab67afe227763bf95a1ac8f04ffd57b44efa0f76770a35a08c0ea32250bd7e",
+    "bytes": 8857,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/agent-skills",
+    "commit": "5c3fd25c258a34cfaad196fecb1b135a2dc7fa87",
+    "path": "skills/exa-search/SKILL.md",
+    "url": "https://github.com/exa-labs/agent-skills/blob/5c3fd25c258a34cfaad196fecb1b135a2dc7fa87/skills/exa-search/SKILL.md",
+    "sha256": "e9bdef18f49e301e3976b055ce0a4556d8ba50da3553fcb0adf727137d9c688c",
+    "bytes": 13445,
+    "label": "SRC"
+  },
+  {
+    "repo": "exa-labs/agent-skills",
+    "commit": "5c3fd25c258a34cfaad196fecb1b135a2dc7fa87",
+    "path": "skills/lead-generation/SKILL.md",
+    "url": "https://github.com/exa-labs/agent-skills/blob/5c3fd25c258a34cfaad196fecb1b135a2dc7fa87/skills/lead-generation/SKILL.md",
+    "sha256": "96a57ad18fee359b436cfc3f97a6e068a9a3234988817295b3d4231d31dbaf83",
+    "bytes": 8239,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "README.md",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/README.md",
+    "sha256": "28c79458c9801725937c2318d0d12e28a995416c3b9f8a1c6b9b9f8169afdce0",
+    "bytes": 21907,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "package.json",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/package.json",
+    "sha256": "10e7f879d6f2ef661dc1b72f4e63daeb363bd8650c47bd64b6be3be99ed1fce3",
+    "bytes": 1735,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/images/index.test.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/images/index.test.ts",
+    "sha256": "862e195120dbed6792dedc1aac2cef199634e78eac05f35c5543ed9665a0aac1",
+    "bytes": 2393,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/images/index.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/images/index.ts",
+    "sha256": "f6430faee7252b5401b706c2b26deeaa69579de1277793cbdc897cb51dd5ab08",
+    "bytes": 2486,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/images/schemas/input.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/images/schemas/input.ts",
+    "sha256": "1f24994cd5e7fa72373971ce5b8d37e58d6ac7342e5b696b05f69aaff3a993c5",
+    "bytes": 1493,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/images/schemas/output.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/images/schemas/output.ts",
+    "sha256": "e5240df279f6546ef0b76e6823396a5d0e4c1d90cfe104ccbd92c84f944a2938",
+    "bytes": 597,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/images/schemas/response.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/images/schemas/response.ts",
+    "sha256": "5d919f0aa0edfc901cb946a9bb9ddf2ed63f97e66fc8bab39bb23cfeb2841d1e",
+    "bytes": 367,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/images/types.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/images/types.ts",
+    "sha256": "81370734972ef11aebc243cc2ca0e27dbea3b07d82293109b2d6c44d98f99747",
+    "bytes": 2582,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/index.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/index.ts",
+    "sha256": "dc04ff546292a94634b235b4e3b32dfa98631b8968517ff7085b5f0dd348edbc",
+    "bytes": 564,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/llm_context/index.test.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/llm_context/index.test.ts",
+    "sha256": "fa9fa21aa50683b15de96898b7f4e1d417521d554cb39f1f20eee68cbcc04824",
+    "bytes": 2067,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/llm_context/index.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/llm_context/index.ts",
+    "sha256": "511ce496ec196fc23e21c314703f3e2abdb6251e5bf3b01c8300aae5109271c2",
+    "bytes": 2596,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/llm_context/schemas/input.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/llm_context/schemas/input.ts",
+    "sha256": "9512aa7c538a12696d8d7caa60f42c03fa55bf9b8e75e9993e80e9bfa8b1eb7a",
+    "bytes": 7848,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/llm_context/schemas/output.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/llm_context/schemas/output.ts",
+    "sha256": "c015675989017494aa3cb62bc2b57ffc76f3204130d165e9bb0563da99fb383c",
+    "bytes": 2981,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/local/formatOpeningHours.test.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/local/formatOpeningHours.test.ts",
+    "sha256": "f5b5f0bd262f3300a5f74de6b8758ccb71923e255eece042a22e1248df7e619d",
+    "bytes": 4660,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/local/index.test.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/local/index.test.ts",
+    "sha256": "9d11572d98566cfb1654597a4dd2a82b847219f50cff424953258363a4632108",
+    "bytes": 2716,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/local/index.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/local/index.ts",
+    "sha256": "b94e35fd0d21fe549eb44e53baeb9b40f90b7f1447a51e8b44c87b509d24b85d",
+    "bytes": 6437,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/local/params.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/local/params.ts",
+    "sha256": "a5360533b480ee9a434bb6833e5fe9882dd859e04250256d04ced17e02c5ae65",
+    "bytes": 448,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/local/types.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/local/types.ts",
+    "sha256": "fd74c9e70fac50ae1231d288b4e5544b70c7039a5d74f1996465c2bca0a8c5ae",
+    "bytes": 8488,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/news/index.test.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/news/index.test.ts",
+    "sha256": "4984b937ba80e6a31d14ba1d384bc2d00688d47f5755bafe9b7d7a9f29df7573",
+    "bytes": 1097,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/news/index.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/news/index.ts",
+    "sha256": "28b93bb4ce777cb6af9b9d00057ddb2a9ff4fa50b007ba0cc11c47de1d2c365c",
+    "bytes": 2633,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/news/params.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/news/params.ts",
+    "sha256": "42168f182d0340f6e67363e0f152cca25debb3c6c976ee6d0c325977a10a5cc4",
+    "bytes": 3275,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/news/types.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/news/types.ts",
+    "sha256": "f8a82e1b526ad4beb7cf83e43c26b2c5e0b6b48eb7df1a973bc94528f9f9053b",
+    "bytes": 2430,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/place_search/index.test.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/place_search/index.test.ts",
+    "sha256": "a9dc147b24d67a3788feabca9bb02991d01b594584177b536f6ece7bd7779ee6",
+    "bytes": 736,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/place_search/index.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/place_search/index.ts",
+    "sha256": "812984fc32aa7a1d1a285a3c9ad371810839a0c85dfe9155c4114512e6ca6c28",
+    "bytes": 2930,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/place_search/schemas/input.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/place_search/schemas/input.ts",
+    "sha256": "a91594165c7f5b7cdf502b91a7e5b40102079a3d25468082ef4abc9e1b1fa40e",
+    "bytes": 5912,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/place_search/schemas/output.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/place_search/schemas/output.ts",
+    "sha256": "9b126de01341b53a506a489a4763652ce7a0eb1431e3faec762b759223bc1c24",
+    "bytes": 12691,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/summarizer/index.test.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/summarizer/index.test.ts",
+    "sha256": "3e180663970f29f649f195e62965568d4c5ec965a9783129f7fd76f744c9376d",
+    "bytes": 803,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/summarizer/index.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/summarizer/index.ts",
+    "sha256": "d06f6f930bde825a26b2cacde77aedec518007592917ca5828d5eac400d1a4dc",
+    "bytes": 3555,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/summarizer/params.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/summarizer/params.ts",
+    "sha256": "5ed9609da96237f2abea30e68fa69be54aaaae981f5033cfe74365d05959af5b",
+    "bytes": 557,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/summarizer/types.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/summarizer/types.ts",
+    "sha256": "bc7be738e3604ccb11391706fd10a7cba443bc4b03e1969ca3c43dda105496b9",
+    "bytes": 4790,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/videos/index.test.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/videos/index.test.ts",
+    "sha256": "8b7c357e47f2baebac18db77f526fc988122fb56df4f6abc328e737746610993",
+    "bytes": 1181,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/videos/index.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/videos/index.ts",
+    "sha256": "f0bb19b7c0142d269372b681ca1a732c6bff5a7cfa673aa2f1400a680990e299",
+    "bytes": 1730,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/videos/params.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/videos/params.ts",
+    "sha256": "207acde1c6a264ae5547992dc368116d24114ee97791da426f3d2a5a0f7a08b1",
+    "bytes": 2735,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/videos/types.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/videos/types.ts",
+    "sha256": "f1f2ce0b6a07fca7543835a4b9e4d4e18018eaadb44a3a2386f2f12371e68dc6",
+    "bytes": 3286,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/web/index.test.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/web/index.test.ts",
+    "sha256": "743b78e67a5f7391921f418abdfeff9dcb7c99a214443759d78da4541ffbea08",
+    "bytes": 960,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/web/index.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/web/index.ts",
+    "sha256": "c55b06a95b8cd2e794e9ce1645570edef8258d3facfc1192b005347644a16ec5",
+    "bytes": 4924,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/web/params.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/web/params.ts",
+    "sha256": "a58976d8d7c1f5a981e5bbc323f885e4084469bdd2aba3a5c0dd0687e84f889f",
+    "bytes": 5960,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "path": "src/tools/web/types.ts",
+    "url": "https://github.com/brave/brave-search-mcp-server/blob/e4866a959a635038f8f889804aba6061ed214bf4/src/tools/web/types.ts",
+    "sha256": "08792456006c421a50c8e28934ff093da8880328bdf60a170c0fff21b6afc24c",
+    "bytes": 30374,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-cli",
+    "commit": "5df7479f457e176baa250b2abad944f19628d0b8",
+    "path": "Cargo.toml",
+    "url": "https://github.com/brave/brave-search-cli/blob/5df7479f457e176baa250b2abad944f19628d0b8/Cargo.toml",
+    "sha256": "8d314e5204bca0e16f45ddbf3d364e51393456a6060659206faf4a62c77f6206",
+    "bytes": 908,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-cli",
+    "commit": "5df7479f457e176baa250b2abad944f19628d0b8",
+    "path": "README.md",
+    "url": "https://github.com/brave/brave-search-cli/blob/5df7479f457e176baa250b2abad944f19628d0b8/README.md",
+    "sha256": "118bc91c475322733ed3e090441a67969d4e2d31d75d27721e72dc68be3b22b8",
+    "bytes": 19628,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-cli",
+    "commit": "5df7479f457e176baa250b2abad944f19628d0b8",
+    "path": "src/api.rs",
+    "url": "https://github.com/brave/brave-search-cli/blob/5df7479f457e176baa250b2abad944f19628d0b8/src/api.rs",
+    "sha256": "5606692bc38dd9292dff865e983e512aa222266b006a1acb26e0f199587dbb0e",
+    "bytes": 43825,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "README.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/README.md",
+    "sha256": "9d13dadc182980dd9be06a00698fb2f04483db6236d0a5a6741d540863c35c6f",
+    "bytes": 13242,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "clawhub/bx-search/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/clawhub/bx-search/SKILL.md",
+    "sha256": "deba80ea1d9405e65ebf9447969d1a63360441cf1e7e2d92133a8f5637f866e2",
+    "bytes": 15314,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/answers/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/answers/SKILL.md",
+    "sha256": "3c5488bfcb36e3867eba00800b2d76e55b013f86258b24d993977a2709e52da7",
+    "bytes": 9341,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/bx/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/bx/SKILL.md",
+    "sha256": "4adc49bfccb4380dcd9d18ed7833c2189fd2e4f23a637fa8c8466b486b12be61",
+    "bytes": 9302,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/images-search/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/images-search/SKILL.md",
+    "sha256": "f5ba562a15f79494c96c968e5d3a0fb60b27d822dfac50487bda0927c8cc6d9e",
+    "bytes": 5617,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/llm-context/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/llm-context/SKILL.md",
+    "sha256": "729c39285a9648bed69c61d81d06e5113bf57c99bfeb234353757cdc9d5cf6aa",
+    "bytes": 13081,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/local-descriptions/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/local-descriptions/SKILL.md",
+    "sha256": "bac572de3ec5a3fac24d1325d28285580c6cba1f6da5901fcc6ddee6ed5c4bf8",
+    "bytes": 4086,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/local-place-search/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/local-place-search/SKILL.md",
+    "sha256": "60435de90d162738d9b178250a58a4168d5a169df7859d7bb99064bd8427211e",
+    "bytes": 13498,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/local-pois/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/local-pois/SKILL.md",
+    "sha256": "a02263e4d6b8da1b29468bb54ff390d38a142e5bd47dfc27514a1f13df37b4bd",
+    "bytes": 7671,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/news-search/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/news-search/SKILL.md",
+    "sha256": "6cb80b66ac55fa0a3b5d6fee78f81c286c99e781d765d2ca5f76a1f9647b4073",
+    "bytes": 8127,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/spellcheck/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/spellcheck/SKILL.md",
+    "sha256": "7c408a494450ffdb44fb391f805a4f76269b67969b0a7e7692d787a4d7d90e21",
+    "bytes": 2323,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/suggest/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/suggest/SKILL.md",
+    "sha256": "99cc31a7688b66e68273b6348c2d46cf271957ac21c24ec4619d476c52aa7c1d",
+    "bytes": 3562,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/videos-search/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/videos-search/SKILL.md",
+    "sha256": "91c5d7ec5c96e9c8c2512d65e3a7bcfb6ebdb61cd9784cac4f288ab337311bb3",
+    "bytes": 7268,
+    "label": "SRC"
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "path": "skills/web-search/SKILL.md",
+    "url": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/web-search/SKILL.md",
+    "sha256": "71b36b64b6ab05c3372dbbc8a7e42f11c099de6f381e9000cda95552f5232cbe",
+    "bytes": 14857,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-sdk-python",
+    "commit": "5b3a1d2b3fe8a484c1be317c6363a920768071f1",
+    "path": "README.md",
+    "url": "https://github.com/parallel-web/parallel-sdk-python/blob/5b3a1d2b3fe8a484c1be317c6363a920768071f1/README.md",
+    "sha256": "d6fb9295a7eeedd8bdcdba64da1d2e2096e95e40ddac1df2d48f68ab97771a28",
+    "bytes": 12953,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-sdk-python",
+    "commit": "5b3a1d2b3fe8a484c1be317c6363a920768071f1",
+    "path": "pyproject.toml",
+    "url": "https://github.com/parallel-web/parallel-sdk-python/blob/5b3a1d2b3fe8a484c1be317c6363a920768071f1/pyproject.toml",
+    "sha256": "3718aefa9f1f4adbfed1dee591f0c95d482deab61e71142072dc5efb6e4b7144",
+    "bytes": 6530,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-sdk-python",
+    "commit": "5b3a1d2b3fe8a484c1be317c6363a920768071f1",
+    "path": "src/parallel/_base_client.py",
+    "url": "https://github.com/parallel-web/parallel-sdk-python/blob/5b3a1d2b3fe8a484c1be317c6363a920768071f1/src/parallel/_base_client.py",
+    "sha256": "7c9d6595997596ccc1fc1c7eae6c7106701e2d82247be0a5e2f2d079560d0096",
+    "bytes": 73927,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-sdk-python",
+    "commit": "5b3a1d2b3fe8a484c1be317c6363a920768071f1",
+    "path": "src/parallel/_constants.py",
+    "url": "https://github.com/parallel-web/parallel-sdk-python/blob/5b3a1d2b3fe8a484c1be317c6363a920768071f1/src/parallel/_constants.py",
+    "sha256": "074d076d138ec505ea4853881508d299d78f7ec73260db97c98fff8f6a819638",
+    "bytes": 681,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-sdk-typescript",
+    "commit": "700e90e1d55db812926ef30bce06dfee0ce6d968",
+    "path": "README.md",
+    "url": "https://github.com/parallel-web/parallel-sdk-typescript/blob/700e90e1d55db812926ef30bce06dfee0ce6d968/README.md",
+    "sha256": "2824d98deec1bcf0616867d89c16174fe07c29dd7d74ec127edc2f781a582202",
+    "bytes": 12321,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-sdk-typescript",
+    "commit": "700e90e1d55db812926ef30bce06dfee0ce6d968",
+    "path": "package.json",
+    "url": "https://github.com/parallel-web/parallel-sdk-typescript/blob/700e90e1d55db812926ef30bce06dfee0ce6d968/package.json",
+    "sha256": "f83d9614569695259b6ed7f20c5765684a39a5eba797985fede7cc78bfc6b8d9",
+    "bytes": 2123,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-web-tools",
+    "commit": "12393045b6a17b32a9a28f68c48f1526066b5c29",
+    "path": "README.md",
+    "url": "https://github.com/parallel-web/parallel-web-tools/blob/12393045b6a17b32a9a28f68c48f1526066b5c29/README.md",
+    "sha256": "6122affcafb03c00983856e09f5a0df425877c5a56edd12800d6c36b3565bc6c",
+    "bytes": 18638,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-web-tools",
+    "commit": "12393045b6a17b32a9a28f68c48f1526066b5c29",
+    "path": "pyproject.toml",
+    "url": "https://github.com/parallel-web/parallel-web-tools/blob/12393045b6a17b32a9a28f68c48f1526066b5c29/pyproject.toml",
+    "sha256": "7afbc7fb955400fa805dfe818ebd8c5478160a155f1958b30374bd13fd65409a",
+    "bytes": 4853,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "README.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/README.md",
+    "sha256": "59368c74abc4be62336bfd8a256e99f9c1647cd48a38aae28a87354550906faa",
+    "bytes": 9480,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "package.json",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/package.json",
+    "sha256": "d529810f3467b96abbea2844c0850039fcdaa4a26d3e2905486bf4b118291301",
+    "bytes": 651,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/choose-your-parallel-api/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/choose-your-parallel-api/SKILL.md",
+    "sha256": "752cefd7f0faa9f535598347150d77d8ca9a5491d40986bc6439e41344e7c7e4",
+    "bytes": 18633,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/migrate-to-parallel/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/migrate-to-parallel/SKILL.md",
+    "sha256": "967a76f4400d77b37928403282a3628f97e1d4177eaea65ba456bda242778530",
+    "bytes": 18947,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/parallel-cli-setup/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/parallel-cli-setup/SKILL.md",
+    "sha256": "f1b3392a659639e3f5d5a88a04c2d1acc7a813e4f7ddf8d982a5162b054f4107",
+    "bytes": 3947,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/parallel-data-enrichment/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/parallel-data-enrichment/SKILL.md",
+    "sha256": "ed50689fe9fa195c1036843e488f00b9c421f616eca2e8f379d53ee93dfeb1e8",
+    "bytes": 7080,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/parallel-deep-research/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/parallel-deep-research/SKILL.md",
+    "sha256": "6d3523c233da02ecff3391f590ca3d61e345abebaad6026dd77d751fe3b7be10",
+    "bytes": 7691,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/parallel-findall/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/parallel-findall/SKILL.md",
+    "sha256": "52ba700d8703c5c69fea808e3a17baf5890d574e769be7167ba4310abbeed427",
+    "bytes": 9929,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/parallel-mcp-setup/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/parallel-mcp-setup/SKILL.md",
+    "sha256": "d4aaceb1d59e8beef5f89950f8576a1e06c00a71838803f5e031507a20cce3b5",
+    "bytes": 6224,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/parallel-memory/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/parallel-memory/SKILL.md",
+    "sha256": "0199db203ee4f3f5453bb19436ec56a78c07a406e5512c19a5307c3b25bd410c",
+    "bytes": 3504,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/parallel-monitor/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/parallel-monitor/SKILL.md",
+    "sha256": "b18f09ceaec9f302325dc1dc769dca7bc827a713337fc01124348545866ed87a",
+    "bytes": 7734,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/parallel-search-setup/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/parallel-search-setup/SKILL.md",
+    "sha256": "cbc997bcd00a739b62accc301330c53f8e2751e7fd6dcb155a028b1cc6f4e4cd",
+    "bytes": 7600,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/parallel-web-extract/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/parallel-web-extract/SKILL.md",
+    "sha256": "cdbb4a0a5481ee056bccba57fa89a33d05ce0ce917a06d56badad625511d2448",
+    "bytes": 4773,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/parallel-web-search/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/parallel-web-search/SKILL.md",
+    "sha256": "04513eb28394901f51332623bd79e04e5dbbe88e3b04a7672d6810b4f34fab6d",
+    "bytes": 5304,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/result/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/result/SKILL.md",
+    "sha256": "0d5a34b42f31528caac76c0a7177727f242228735617ab352580a801451eb100",
+    "bytes": 410,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "path": "skills/status/SKILL.md",
+    "url": "https://github.com/parallel-web/parallel-agent-skills/blob/92694a248ce444fb74d9bc120a9b93e69316b9f8/skills/status/SKILL.md",
+    "sha256": "04eaf957c23ccf78c0b0d159467e5f69a0b2db349d95773d96d15085ac65f24e",
+    "bytes": 367,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/search-mcp",
+    "commit": "ac8e207b9fb1d5febb95d95b90c3a107ebdbdcbc",
+    "path": "README.md",
+    "url": "https://github.com/parallel-web/search-mcp/blob/ac8e207b9fb1d5febb95d95b90c3a107ebdbdcbc/README.md",
+    "sha256": "9bb10893ccbeb033f6d0aa6968c49afc3d37390b13cc1d310ce564f232ec60ae",
+    "bytes": 8893,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/search-mcp",
+    "commit": "ac8e207b9fb1d5febb95d95b90c3a107ebdbdcbc",
+    "path": "skills/parallel-search-setup/SKILL.md",
+    "url": "https://github.com/parallel-web/search-mcp/blob/ac8e207b9fb1d5febb95d95b90c3a107ebdbdcbc/skills/parallel-search-setup/SKILL.md",
+    "sha256": "8a034c63313eda9598c8a4cdf18d108e8fbeec517d9750142f44e1087c9c2c5d",
+    "bytes": 4784,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/task-mcp",
+    "commit": "bc0daf6b76cf0e403c0c3aeac15ff67452adf018",
+    "path": "README.md",
+    "url": "https://github.com/parallel-web/task-mcp/blob/bc0daf6b76cf0e403c0c3aeac15ff67452adf018/README.md",
+    "sha256": "273856525edc40e8ab2f21ce74779e55431a1df1f0ffe48f941467e580bcf58e",
+    "bytes": 6098,
+    "label": "SRC"
+  },
+  {
+    "repo": "parallel-web/task-mcp",
+    "commit": "bc0daf6b76cf0e403c0c3aeac15ff67452adf018",
+    "path": "package.json",
+    "url": "https://github.com/parallel-web/task-mcp/blob/bc0daf6b76cf0e403c0c3aeac15ff67452adf018/package.json",
+    "sha256": "cd9fa13d9fd2b839683be4b5f077ee8caba6abf61d5f9981e08393338355ba56",
+    "bytes": 63,
+    "label": "SRC"
+  }
+]

@@ -1,0 +1,15 @@
+# Preserve exact bytes for the new dated atlas closure only.
+/.gitattributes -text
+/.github/workflows/atlas-closure-checks.yml -text
+/docs/research/search-provider-atlas/closure-20261010/** -text
+/docs/research/search-provider-atlas/privacy-rights-and-independent-evidence-v0.1.md -text
+/docs/research/search-provider-atlas/provider-completion-audit-v0.1.md -text
+/docs/research/search-provider-atlas/providers/exa/11-final-capability-matrix-v0.1.md -text
+/docs/research/search-provider-atlas/providers/exa/12-closure-and-remaining-gaps-v0.1.md -text
+/docs/research/search-provider-atlas/providers/exa/13-operational-contracts-and-source-discoveries-v0.1.md -text
+/docs/research/search-provider-atlas/providers/brave/06-final-capability-matrix-v0.1.md -text
+/docs/research/search-provider-atlas/providers/brave/07-closure-and-remaining-gaps-v0.1.md -text
+/docs/research/search-provider-atlas/providers/brave/08-operational-contracts-and-client-audit-v0.1.md -text
+/docs/research/search-provider-atlas/providers/parallel/07-final-capability-matrix-v0.1.md -text
+/docs/research/search-provider-atlas/providers/parallel/08-closure-and-remaining-gaps-v0.1.md -text
+/docs/research/search-provider-atlas/providers/parallel/09-operational-contracts-and-interface-gaps-v0.1.md -text

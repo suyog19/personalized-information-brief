@@ -1,0 +1,80 @@
+[
+  {
+    "repo": "exa-labs/exa-mcp-server",
+    "commit": "e9c3b0126a3373eb1aeaca162e84d0791ff4c7f7",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "exa-labs/exa-py",
+    "commit": "525e004f635d208b3c1d6bb73319473fa41b7a03",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "exa-labs/exa-js",
+    "commit": "6adbb40af48dd7ddf894b31e1b237901afa0af62",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "exa-labs/agent-skills",
+    "commit": "5c3fd25c258a34cfaad196fecb1b135a2dc7fa87",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "brave/brave-search-mcp-server",
+    "commit": "e4866a959a635038f8f889804aba6061ed214bf4",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "brave/brave-search-cli",
+    "commit": "5df7479f457e176baa250b2abad944f19628d0b8",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "brave/brave-search-skills",
+    "commit": "62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "parallel-web/parallel-sdk-python",
+    "commit": "5b3a1d2b3fe8a484c1be317c6363a920768071f1",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "parallel-web/parallel-sdk-typescript",
+    "commit": "700e90e1d55db812926ef30bce06dfee0ce6d968",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "parallel-web/parallel-web-tools",
+    "commit": "12393045b6a17b32a9a28f68c48f1526066b5c29",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "parallel-web/parallel-agent-skills",
+    "commit": "92694a248ce444fb74d9bc120a9b93e69316b9f8",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "parallel-web/search-mcp",
+    "commit": "ac8e207b9fb1d5febb95d95b90c3a107ebdbdcbc",
+    "label": "SRC",
+    "installed_or_executed": false
+  },
+  {
+    "repo": "parallel-web/task-mcp",
+    "commit": "bc0daf6b76cf0e403c0c3aeac15ff67452adf018",
+    "label": "SRC",
+    "installed_or_executed": false
+  }
+]

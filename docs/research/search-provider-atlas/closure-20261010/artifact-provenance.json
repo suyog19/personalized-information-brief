@@ -1,0 +1,37 @@
+[
+  {
+    "artifact": "exa-openapi.json",
+    "source_url": "https://exa.ai/docs/exa-spec.json",
+    "source_sha256": "f71afb48ea12c417c0e9efe9aeced18b161ca0b6d9441e69a55d33c64bc61a01",
+    "label": "DOC",
+    "transform": "Parse JSON (Team YAML parsed to JSON), recursively omit description/summary/example/examples/externalDocs; serialize JSON."
+  },
+  {
+    "artifact": "exa-team-openapi.json",
+    "source_url": "https://exa.ai/docs/team-management-spec.yaml",
+    "source_sha256": "3cb487d56b67a3f0ae45fe0750341a9ceedfbd6084b36bf1b14b0802bb785c8d",
+    "label": "DOC",
+    "transform": "Parse JSON (Team YAML parsed to JSON), recursively omit description/summary/example/examples/externalDocs; serialize JSON."
+  },
+  {
+    "artifact": "parallel-docs-latest-openapi-openapi.json",
+    "source_url": "https://docs.parallel.ai/docs-latest-openapi.json",
+    "source_sha256": "23b883012519a2dd937b66df2f6c432f599c7bb556926ab732136a54f577c8cf",
+    "label": "DOC",
+    "transform": "Parse JSON (Team YAML parsed to JSON), recursively omit description/summary/example/examples/externalDocs; serialize JSON."
+  },
+  {
+    "artifact": "parallel-account-openapi.json",
+    "source_url": "https://api.parallel.ai/account/service/openapi.json",
+    "source_sha256": "4ccd87caf8e1d765848211f72379b8ee7bd3924ee0c91e4f5f4629fb14e53b35",
+    "label": "DOC",
+    "transform": "Parse JSON (Team YAML parsed to JSON), recursively omit description/summary/example/examples/externalDocs; serialize JSON."
+  },
+  {
+    "artifact": "brave-payment-openapi.json",
+    "source_url": "https://search.agent.s.brave.app/openapi.json",
+    "source_sha256": "f384d76ed6921b34e26df912c357f586e4e38fd76c58e8adc189c0803d9319f4",
+    "label": "DOC",
+    "transform": "Parse JSON (Team YAML parsed to JSON), recursively omit description/summary/example/examples/externalDocs; serialize JSON."
+  }
+]
