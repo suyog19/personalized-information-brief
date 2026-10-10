@@ -65,3 +65,11 @@ PAYGO enabled without a selected limit, unbound HTTPS fixture and disabled live
 transport. All17 Core operations were NOT_DISPATCHED; the first-tranche ledger
 is sealed with zero reservations. Historical proposed plan remains unchanged;
 Research is unauthorized and final execution matrix/closure remains pending.
+
+## Additive offline recovery
+
+[Recovery report](13-offline-recovery-and-replacement-activation-v0.1.md) preserves
+the sealed stop unchanged and records owner billing steps, strict-TLS fixture
+failure, actual network-denied client-wire checks and a fresh zero-authority
+immutable proposal. Candidate Search group11 credits/USD0; fixture group18
+remains blocked. No new approval or provider dispatch, and no final closure.

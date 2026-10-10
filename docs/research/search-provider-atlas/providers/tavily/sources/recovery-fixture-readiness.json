@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://firecrawl-fixture.suyogjoshi.com/atlas-v1/index.html",
+    "timestamp": "2026-10-10T14:13:35.934115+00:00",
+    "tls_strict": true,
+    "redirect_followed": false,
+    "status": null,
+    "error_type": "URLError",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>"
+  },
+  {
+    "url": "https://firecrawl-fixture.suyogjoshi.com/atlas-v1/page-two.html",
+    "timestamp": "2026-10-10T14:13:36.085404+00:00",
+    "tls_strict": true,
+    "redirect_followed": false,
+    "status": null,
+    "error_type": "URLError",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>"
+  },
+  {
+    "url": "https://firecrawl-fixture.suyogjoshi.com/robots.txt",
+    "timestamp": "2026-10-10T14:13:36.136629+00:00",
+    "tls_strict": true,
+    "redirect_followed": false,
+    "status": null,
+    "error_type": "URLError",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>"
+  },
+  {
+    "url": "https://firecrawl-fixture.suyogjoshi.com/atlas-v1/sitemap.xml",
+    "timestamp": "2026-10-10T14:13:36.157479+00:00",
+    "tls_strict": true,
+    "redirect_followed": false,
+    "status": null,
+    "error_type": "URLError",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>"
+  },
+  {
+    "url": "https://firecrawl-fixture.suyogjoshi.com/sitemap.xml",
+    "timestamp": "2026-10-10T14:13:36.197008+00:00",
+    "tls_strict": true,
+    "redirect_followed": false,
+    "status": null,
+    "error_type": "URLError",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>"
+  },
+  {
+    "url": "https://firecrawl-fixture.suyogjoshi.com/atlas-v1/missing.html",
+    "timestamp": "2026-10-10T14:13:36.227564+00:00",
+    "tls_strict": true,
+    "redirect_followed": false,
+    "status": null,
+    "error_type": "URLError",
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>"
+  }
+]

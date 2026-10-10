@@ -1,0 +1,42 @@
+[
+  {
+    "url": "https://help.tavily.com/articles/8280756099-how-to-set-a-limit-for-pay-as-you-go-option",
+    "timestamp": "2026-10-10T14:15:27.499497+00:00",
+    "sha256": "5cffe5ae0e80df020d020173aa1f7a1bf63d7002fa551eb8014123656fb0d8f9",
+    "bytes": 31843,
+    "class": "DOC",
+    "full_text_committed": false
+  },
+  {
+    "url": "https://help.tavily.com/articles/3950309978-understanding-pay-as-you-go-and-billing-resets",
+    "timestamp": "2026-10-10T14:15:28.890891+00:00",
+    "sha256": "52d08f41cf858774088e6d231d25019cd6d300bc3fb5e4fc76bb5c691f166b0d",
+    "bytes": 35784,
+    "class": "DOC",
+    "full_text_committed": false
+  },
+  {
+    "url": "https://help.tavily.com/articles/6650653032-how-to-cancel-your-current-plan-and-keep-the-pay-as-you-go-plan-active",
+    "timestamp": "2026-10-10T14:15:30.167736+00:00",
+    "sha256": "9baff3ed28343c75b9e96cdcfd6acf27723ad69d2c09cc28451c099a6e9a2bc6",
+    "bytes": 31202,
+    "class": "DOC",
+    "full_text_committed": false
+  },
+  {
+    "url": "https://www.tavily.com/pricing",
+    "timestamp": "2026-10-10T14:15:30.767988+00:00",
+    "sha256": "337a73b2c1d6e1033bc79ce5a245842116b3201a7e67c36d66bddeeceaff7d44",
+    "bytes": 75046,
+    "class": "DOC",
+    "full_text_committed": false
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/endpoint/usage",
+    "timestamp": "2026-10-10T14:15:31.039888+00:00",
+    "sha256": "529b2340951aad2d1d9196b2caa6b3eda1b085974e6e275246b9eba803ba2a7e",
+    "bytes": 418340,
+    "class": "DOC",
+    "full_text_committed": false
+  }
+]
