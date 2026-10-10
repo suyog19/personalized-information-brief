@@ -151,6 +151,7 @@ Local validation:33 deterministic workbench tests; nine pinned denied-network MC
 checks plus parent-mailbox synthetic check; Ruff and strict typing19 workbench files;
 source/evidence/activation/ledger integrity and credential-pattern scans pass. Repository
 suite737 passed/166 prerequisite skips; typing150 source files and src/tests Ruff pass.
-CI results are recorded after the PR heads are pushed. The [current matrix](16-final-capability-matrix-and-residual-gaps-v0.1.md)
+[CI validation record](17-campaign-validation-record-v0.1.md) records passing Windows/Linux
+and Foundation checks plus explicit draft-policy skips. The [current matrix](16-final-capability-matrix-and-residual-gaps-v0.1.md)
 states the exact coverage. **Search campaign closure is complete; Tavily provider closure
 is incomplete until fixture and Research gates yield approved, reconciled evidence.**
