@@ -35,7 +35,7 @@
     "package_integrity.py": "eae9b66673e097b11796395add334903493b6df070950f88b3a06faaa3d0c9fc",
     "plan.json": "2096d9e5b23d4de80e27b64802bc50fb8cf4cdf95db5673da24a09ff62258ef1",
     "README.md": "8890573ac8edcc683f598d01563e406829d65d2c6536ae81b3811073ce1f7e69",
-    "REPORT.md": "e014bbed5b038b9dba4a152b6b15daf77f7076b6fecef54e87bbee1735054d6d",
+    "REPORT.md": "1193f8d5480c360c17a625d1a2e813aab3f832bc7aea1ce7390221be157eb92d",
     "requirements-dev.txt": "637f76c3081b2d2e13a62781f4793586e80628e1576f5dbef11721324cb1c75f",
     "schemas/mcp-local-fixture-key.json": "fd436540408d93f8a30fbfae341e8bc5eff30a24d3b258b3aab7bf659610aea2",
     "schemas/mcp-local-keyless.json": "b69684dc5f51b3299df4bd177d89b7f75f2b6fea7900581c63261ccded12768d",
@@ -59,6 +59,7 @@
     "validate_plan.py": "9ce082ac6e732e5efae4ab8182d404c8ae9fb989d70b1fef63b4d82cbecdc1f7",
     "verify_evidence.py": "721ab2975c1b50cb6017136b7a9c2f3c1782a7ba7cf81e324cd2b6a823e6f65a",
     "workbench.py": "a4ebce0c76ce722e8c33d245fb9fd5c4ef0c52125ad40e33e1cbbe4a1fb1b9b0",
-    "sources/first-tranche-preflight-20261010.json": "d8e9f6dc8f5ed7511ced0a4f3f11211fe36a7c4e859d36050891ca17b9bd7208"
+    "sources/first-tranche-preflight-20261010.json": "d8e9f6dc8f5ed7511ced0a4f3f11211fe36a7c4e859d36050891ca17b9bd7208",
+    "sources/subdomain-publication-proposal-20261010.json": "fbd6b9db520da99d57b55dbdf0a028947a0c453bfff8f4704fbea92c34514cee"
   }
 }

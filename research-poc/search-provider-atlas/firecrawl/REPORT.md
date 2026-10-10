@@ -46,3 +46,22 @@ ledger unchanged with no open jobs. Live execution was never initialized. The
 preflight stop is preserved with hashes; no executed financial tranche is falsely
 reported sealed. Await suitable owned-origin review and explicit publication
 permission before activation. Firecrawl capabilities remain unverified.
+
+## Dedicated-subdomain proposal: approval pending
+
+The user selected https://firecrawl-fixture.suyogjoshi.com and reports1,000
+dashboard credits; maximum authorized spending remains64 credits/$0. Public DNS
+reports NXDOMAIN for the new fixture name, also checked against an authoritative
+nameserver. Existing apex/www records and user-site Pages settings were inspected
+read-only and remain unchanged.
+
+Prepared `.local/subdomain-publication-candidate/` with original two HTML pages,
+new two-URL sitemaps, synthetic404, license, .nojekyll and exact CNAME file. Proposed
+addition: CNAME firecrawl-fixture -> suyog19.github.io, TTL3600seconds. New public
+repository suyog19/firecrawl-atlas-fixture, main:/ Pages, dedicated custom domain,
+HTTPS enforced after certificate provisioning. Nothing has been created, published
+or changed in DNS. Review record:
+`sources/subdomain-publication-proposal-20261010.json`; dossier document11 gives
+exact settings and publication/verification sequence. Explicit publication/DNS
+approval and remaining account checks are still required. Original plan remains
+unbound, provider requests0, reservations0, cash$0, resources0.
