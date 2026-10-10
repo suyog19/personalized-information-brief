@@ -80,3 +80,19 @@ identity verification before applying it. Authoritative DNS remains NXDOMAIN;
 addition, certificate and public responses are unverified. User handoff is open.
 See sources/fixture-publication-20261010.json. No provider dispatch, reservation
 or resource occurred. Plan remains unbound; account conditions remain pending.
+
+## DNS applied; HTTPS prerequisite pending
+
+The user completed GoDaddy verification. The dashboard and authoritative DNS
+confirm the single approved CNAME with TTL3600. All five HTTP paths returned
+expected statuses/content types and exact reviewed bytes without redirects:
+two HTML200, both sitemap200/XML, missing.html404 with the synthetic template.
+The exact HTML bytes have no external dependencies. These are HTTP observations,
+not HTTPS verification. TLS fails hostname validation; GitHub certificate is
+null and HTTPS enforcement false. GitHub health reports InvalidDNSError despite
+authoritative resolution; its precise cause is unestablished.
+
+Account Free/no-card/no-cash/no-top-ups/exclusive-use/no-add-ons conditions are
+now user-confirmed, with1,000 reported available credits. Fixture HTTPS remains
+a mandatory gate. No plan binding, provider request, reservation or resource.
+New receipt: sources/fixture-dns-and-tls-preflight-20261010.json.
