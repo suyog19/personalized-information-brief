@@ -26,6 +26,16 @@ The machine-functional schema remains pinned and unchanged. Public references an
 section-specific observations are registered in `sources/followup-public-contract-review.json`.
 Those observations are not an archived HTML/specification snapshot.
 
+The [rate-limit contract](https://docs.tavily.com/documentation/rate-limits) resolves
+another boundary: Research creation is20 requests/minute for either key environment;
+polling uses the default100/minute Development or1000/minute Production limit.
+Production keys require a paid plan or enabled PAYGO; this investigation will not
+enable either. These are request-rate limits, not task concurrency, internal tool
+counts or duration limits. [Research best practices](https://docs.tavily.com/documentation/best-practices/best-practices-research)
+recommend mini for narrow tasks and polling for background work, but provide no
+termination deadline. Session tracking groups related calls; it is not documented
+as creation idempotency or lost-ID recovery.
+
 Rights have a documented answer that should not be disguised as a privacy guarantee:
 [Platform Terms](https://www.tavily.com/terms), sections6.5–6.6, allow Tavily and
 third-party AI providers to retain/use AI inputs and outputs for model improvement
