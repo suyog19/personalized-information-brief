@@ -131,3 +131,19 @@ python -m mypy --config-file mypy.ini
 
 No provider dispatch, real credential read, account change, purchase or PII change.
 No new authority requested through CLI; workbench execute remains hard-disabled.
+
+## Search11 account verification and exact activation draft
+
+[Search11 activation record](activation/search11-20261010-v1/activation.json)
+records refreshed PAYGO Disabled/both controls off, Auto upgrade off and990
+existing Free credits. Exact local environment/dashboard key equality is verified
+without returning or storing the key. Original sealed evidence stays unchanged.
+Fresh separate Search11 ledger/floor is empty with zero authority. Nine exact Search
+operations total11 proposed credits/USD0. No fixture-dependent or Research case.
+
+Approval, reviewed live REST/MCP adapter activation and public disclosure/output
+rights remain blockers. Offline tests/interception pass; current CLI is still disabled
+and the adapter is synthetic. Cash assessment is scoped to the observed Free account,
+with no enabled overflow/upgrade path; recheck at activation. No provider API dispatch,
+account/billing write, purchase or production change. Details and limitations are in
+[readable observations](activation/search11-20261010-v1/observations.md).

@@ -30,6 +30,7 @@ jobs:
       - run: python -m ruff format --check .
       - run: python -m mypy --config-file mypy.ini
       - run: python verify_evidence.py
+      - run: python verify_search11.py
       - run: node test-network-deny.mjs
       - name: Install public pinned MCP without install scripts
         shell: pwsh

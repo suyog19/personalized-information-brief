@@ -12,12 +12,12 @@
   "fixtures/LICENSE": "414fd0179aacb35dd4ff0d9b7d2f649c8efd7772be44a50d9383aad9b06a904b",
   "fixtures/robots.txt": "dd6a8c2029083e886ea76490a7636dbc02982145fb422da18994f6fe3c586bc9",
   "mcp_catalog.py": "7d930116ba6b0a7759cc25e4818d61b2d71b59776c368cf04fb0bc4112020065",
-  "mypy.ini": "ce09eff4c479b38241918fd343d6baad98c806d89b3a4adc94578cc09a4c79d6",
+  "mypy.ini": "7111dd73ce67237a1b845b1428fe57d2c68d73a28419d42e07d07e16b239b330",
   "network-deny.mjs": "9c48fac79517fe7c6019466a8801f6f4f7df53fc813db6a30506383cb2e6f51f",
   "package_integrity.py": "a9e6b7e0d017406cb075f91ea2cc461ffb000f57fbfe011fe6441cfe3417d797",
   "plan.json": "92d7ab0572c2f63884162db0c7be808614816236d7eb343f263f0e4ad3d0c3c4",
-  "README.md": "b0849d7162024958d6f3e77eb5ef9826cec3bed0c06a79ed175b00931f52c98e",
-  "REPORT.md": "23d410c0a5b952d0240a9536753d8ddcfac45b53a513cdb3e919f332a4bd5ad0",
+  "README.md": "312e1ce0ebfb52cd0da7b02caae419f5a7f3b2cece60e6bf98471afa62b4c142",
+  "REPORT.md": "a5738313b65cff583f5c95ec49458158490021c2e45b1f183c8cbbe1fbb7114d",
   "requirements-dev.txt": "84b3e214327c8d67de50ee2bd47f0f8c4e8c74225c78d8cf9feb20d590d5503c",
   "schemas/enterprise-contracts.json": "b808d8c8df2a1990097081de511c6c621f96cf9b7bb18d7bb1929c0f1be655fd",
   "schemas/js-index.d.ts": "cd933980847fda781a7d63797f1d90b1a4c836047a037eb8522be547a6dcc66a",
@@ -61,5 +61,10 @@
   "recovery/manifest.json": "cb3122f22f9dd7077fa52188777c85ce2466dce39390f3d26ecc7e5b7907978f",
   "recovery/mcp-wire.json": "aac25a0fed35806c46749d59d0bc0cfe92601b835fe6186c02ed8a96b04cd368",
   "recovery/offline-verification.json": "a49fa801d05649a65d20b94c1aa5184aa92f9214e880974dda85944b35ce4075",
-  "recovery/public-register.json": "bca7238952589cd5d324847ff7511912a560b903a4c1a13db8afb9def21b65ac"
+  "recovery/public-register.json": "bca7238952589cd5d324847ff7511912a560b903a4c1a13db8afb9def21b65ac",
+  "activation/search11-20261010-v1/activation.json": "0bc6ea96c72e8b7706018a0618a4bfdf4aa2973eda0e69f586e235faf73dc904",
+  "activation/search11-20261010-v1/ledger-floor.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "activation/search11-20261010-v1/manifest.json": "fed577f390963fd72fdf1ce50d5351d0100ec2f0c2be97bb0a2f37ae59304831",
+  "activation/search11-20261010-v1/observations.md": "7e26f11ef672342ce525e83cd174c54607f4382e802c99f30da81cddc2813c6d",
+  "verify_search11.py": "1635df48f4e7fbba5c9f00a1a02ec88d034d5d1d7eecd250f6191c5c7e2cece8"
 }
