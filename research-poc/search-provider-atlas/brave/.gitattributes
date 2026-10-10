@@ -1,0 +1,2 @@
+# Evidence byte hashes must survive Windows/Linux checkout unchanged.
+* -text whitespace=cr-at-eol
