@@ -11,7 +11,7 @@ Preferred isolation: a **dedicated public GitHub Pages repository** under the us
 - It must serve the previously prepared **two synthetic CC0 HTML pages**, fixed internal links, and an exactly-two-URL sitemap.
 - This is a **proposed path, not an existing verified URL**. Do not assume the Pages service is active or that files are currently deployed at this address.
 - Before publication check existing repo/name, ownership, Pages settings, deployment path, and whether a custom-domain redirect alters the actual origin. Do not overwrite an existing repository or unrelated site contents.
-- Publishing an intentionally public, non-sensitive, standalone GitHub Pages fixture is approved as part of the user's requested POC preparation, subject to Codex confirming no existing resources will be overwritten and no new billable hosting/third-party resource will be created. If authorization, repo settings or URL resolution is ambiguous, stop and ask before mutation.
+- The user requested a recommended owned fixture origin, not automatic publication. Codex may inspect and prepare the public fixture offline, but must obtain explicit user permission before creating the separate GitHub repository, enabling Pages or publishing files. Confirm no existing resources will be overwritten and no billable hosting/third-party resource will be created. If authorization, repo settings or URL resolution is ambiguous, stop and ask before mutation.
 - Avoid using `suyogjoshi.com` production website or exposing PII app/UI/services.
 - The fixture can be hosted under any verified equivalent owned origin if GitHub Pages is unsuitable, but **any different origin must be explicitly reviewed**; do not silently substitute arbitrary public sites.
 
