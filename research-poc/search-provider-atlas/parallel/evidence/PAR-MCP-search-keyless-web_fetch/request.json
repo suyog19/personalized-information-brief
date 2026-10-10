@@ -1,0 +1,1 @@
+{"auth_mode":"keyless","body":{"id":4,"jsonrpc":"2.0","method":"tools/call","params":{"arguments":{"full_content":false,"objective":"Find official Python documentation for itertools.batched signature and version availability.","urls":["https://docs.python.org/3/library/itertools.html"]},"name":"web_fetch"}},"method":"POST","url":"https://search.parallel.ai/mcp"}

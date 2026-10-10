@@ -1,0 +1,1 @@
+{"auth_mode":"keyless","body":{"jsonrpc":"2.0","method":"notifications/initialized"},"method":"POST","url":"https://search.parallel.ai/mcp"}

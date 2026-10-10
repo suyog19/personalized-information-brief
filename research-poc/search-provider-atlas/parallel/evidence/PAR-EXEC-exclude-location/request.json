@@ -1,0 +1,1 @@
+{"auth_mode":"authenticated","body":{"advanced_settings":{"excerpt_settings":{"max_chars_per_result":500},"location":"in","max_results":3,"source_policy":{"exclude_domains":["reddit.com","stackoverflow.com"]}},"max_chars_total":1500,"mode":"fast","search_queries":["Python itertools batched official documentation"]},"method":"POST","url":"https://api.parallel.ai/v1/search"}
