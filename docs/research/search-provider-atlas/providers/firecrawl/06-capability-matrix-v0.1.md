@@ -52,3 +52,13 @@ resources, omitted cost limits, schema drift and rights-unsafe evidence storage.
 None of the offline tests establish search relevance, scraping fidelity or live
 cleanup success. Further tranches must inspect those results and reconcile DOC/SRC
 discrepancies before Firecrawl exploration can be closed.
+
+## Authorized first-tranche continuation — 2026-10-10
+
+The17-operation64-credit/$0 tranche is now user-authorized, but execution stopped
+at fixture-host preflight: the proposed github.io URL actually returns301 to
+the excluded production domain. Credential availability was established safely;
+account/balance/cash/entitlements/concurrency remain unverified. No Firecrawl
+operation ran, and no capability evidence classification is upgraded. See the
+[preflight stop](10-first-tranche-preflight-stop-20261010.md) for exact observations
+and publication/origin decisions required before resumption.
