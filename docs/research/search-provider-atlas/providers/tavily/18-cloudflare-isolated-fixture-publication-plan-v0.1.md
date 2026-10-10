@@ -9,8 +9,8 @@ settings were not opened. The current Workers plan is Free ($0), and the separat
 Pages Direct Upload creation form is accessible. The proposed project does not
 exist in this account inventory. The Pages name form accepts the proposed name and displays its exact pages.dev hostname; creation/deployment and the actual URL remain unverified.
 
-Create only `tavily-atlas-fixture-20261010`, using **Continue to Pages â†’ Drag and
-drop your files â†’ Get started**. Avoid the main Worker static-upload workflow.
+Create only `tavily-atlas-fixture-20261010`, using **Continue to Pages Ã¢â€ â€™ Drag and
+drop your files Ã¢â€ â€™ Get started**. Avoid the main Worker static-upload workflow.
 Proposed origin: `https://tavily-atlas-fixture-20261010.pages.dev`; it is not yet a
 published or verified URL. Stop if Cloudflare assigns a different name/origin.
 
@@ -55,3 +55,13 @@ Current blockers: publication approval; actual hostname/TLS/content verification
 fresh Tavily account recheck and remaining-case adapter activation; Research-specific
 guarantees in [the vendor question register](19-research-contract-guarantees-and-vendor-questions-v0.1.md).
 This is an infrastructure proposal, not a final Tavily closure or execution result.
+
+Offline validation: 42 deterministic tests, Ruff/format, strict typing (22 workbench
+files), 134 source/evidence artifact hashes and credential-pattern scans pass.
+Historical ledger and original evidence equality pass. Nine original MCP wire
+checks and four additional prepared Pages MCP Extract checks run with denied
+networking and synthetic success/error responses; none is provider execution
+evidence. Documentation integrity verifies 23 registered source/reference artifacts
+and local links. Updated Windows/Linux and Foundation CI runs are requested on both
+PR heads; report their actual status separately. Full application tests were not
+rerun for this isolated documentation/static-fixture preparation.
