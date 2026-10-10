@@ -1,0 +1,16 @@
+{
+  "enterprise-contracts.json": "b808d8c8df2a1990097081de511c6c621f96cf9b7bb18d7bb1929c0f1be655fd",
+  "live-verification-plan.json": "deb4bcdfa9fe5cadce84f56f09a0acdf9e26534c86f45145cc9401708f48030f",
+  "mcp-LICENSE": "fb93ba4424b3572bf1c60d2546a3aa39baddd2bc02e950315f55a734c57544da",
+  "mcp-local-fixture-key.json": "380380bc27705c83cec71d6819bf3f32b4df52547bd8ae57c498e2b1b3aec454",
+  "mcp-local-keyless.json": "e6ade16eb031f54305ac1169693142b3166c79a197a4c9e7b8102f6a05c36e49",
+  "operations.json": "41aa0b3636f81cacb15cb0f886feb9d6f7000c4ba09605dd9a71414fbb0d1754",
+  "org-repositories.json": "79a17a246cd2b28fb486d66340dfbe4b7a81bd3ba4ee3be4d1ed8fdeba18ff06",
+  "packages.json": "27cb26e0a7395251f8d27c08dcfe13cd3492e94c91653c2e992a5d620bd33a9a",
+  "pricing-admission.json": "72f3cdaaba80cfd345db371202e2df4e2fd10c81ffddecda80f6dae0fd4dd201",
+  "public-register.json": "15c199559c03218a50aeb73e6aa65701371e4ac2a347c78513ad0e42d457948e",
+  "python-signatures.json": "1c21164424614ce86b28a64ec69533a4f1e20367460e7ae181536d1c6610c82d",
+  "repositories.json": "d67e5e38ab1e14cf5bad6ef948edf1c07efdcb635cf10a0a9cc7e3d98d5b8180",
+  "research-stream-fields.json": "e2e4705ad8aaec1b0ab8b6777af97c3e9f42dd422f5c669b7332318bdaf46bea",
+  "rest-contracts.json": "cdc33b7d741aadbf8a9d77daa889f2ab0bdd6d41acca0cebab4eca33a2f33f84"
+}

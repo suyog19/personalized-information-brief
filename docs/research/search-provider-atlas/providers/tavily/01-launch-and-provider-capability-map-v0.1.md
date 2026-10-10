@@ -50,3 +50,7 @@ Firecrawl PRs #61/#62 and fixture TLS monitoring are separate. Do not alter the 
 
 Documentation and public-source inspection only. No Tavily API key has been established, **zero Tavily credits/USD authorized**, no Tavily provider request executed. Public specification/source downloads are permitted when license/access allows; no authenticated tool call without its own approval.
 
+
+## Offline phase update - 2026-10-10
+
+Documents 03-10 complete the dated public inventory and offline preparation. The user has confirmed the Windows user-level key; it remains unread/unvalidated. Actual network-denied local MCP catalogs include Research. Current authority remains zero credits/USD0; the proposed basket and unresolved gates are in document07. No final live closure is claimed.

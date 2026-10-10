@@ -1,0 +1,600 @@
+[
+  {
+    "name": "tavily-python",
+    "html_url": "https://github.com/tavily-ai/tavily-python",
+    "description": "The Tavily Python SDK allows for easy interaction with the Tavily API, offering the full range of our search, extract, crawl, map, and research functionalities directly from your Python programs. Easily integrate smart search, content extraction, and research capabilities into your applications, harnessing Tavily's powerful features.",
+    "archived": false,
+    "fork": false,
+    "default_branch": "master",
+    "updated_at": "2026-10-09T17:43:40Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "use-cases",
+    "html_url": "https://github.com/tavily-ai/use-cases",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-07T00:59:22Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-js",
+    "html_url": "https://github.com/tavily-ai/tavily-js",
+    "description": "Official TypeScript/JavaScript library for Tavily.",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-08T22:05:09Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-lgptr",
+    "html_url": "https://github.com/tavily-ai/tavily-lgptr",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-03-18T14:52:25Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily_company_researcher",
+    "html_url": "https://github.com/tavily-ai/tavily_company_researcher",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-07-07T20:10:55Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-mcp",
+    "html_url": "https://github.com/tavily-ai/tavily-mcp",
+    "description": "Production ready MCP server with real-time search, extract, map & crawl.",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-10T08:08:22Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "langchain-tavily",
+    "html_url": "https://github.com/tavily-ai/langchain-tavily",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-08T17:21:05Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-chat",
+    "html_url": "https://github.com/tavily-ai/tavily-chat",
+    "description": "Conversational agent that fuses chat data with live web results through Tavily search, extract, and crawl.",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-08T22:05:10Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-n8n-node",
+    "html_url": "https://github.com/tavily-ai/tavily-n8n-node",
+    "description": "A node for n8n that integrates the Tavily API, enabling powerful web search and content extraction within your no-code automation workflows.",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-06T11:49:07Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "watsonx-tavily-spreadsheets",
+    "html_url": "https://github.com/tavily-ai/watsonx-tavily-spreadsheets",
+    "description": "Pair Tavily search with IBM watsonx granite models to fill spreadsheet cells with web‑sourced insights and citations.",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-08-02T15:09:46Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-sheets",
+    "html_url": "https://github.com/tavily-ai/tavily-sheets",
+    "description": "Pair Tavily search with an LLM to fill spreadsheet cells with web‑sourced insights and citations.",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-09T19:56:18Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "meeting-prep-agent",
+    "html_url": "https://github.com/tavily-ai/meeting-prep-agent",
+    "description": "Prepare for meetings with company and attendee research notes, integrated with Google Calendar through MCP",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-08T22:05:09Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": ".github",
+    "html_url": "https://github.com/tavily-ai/.github",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-02-01T15:50:24Z",
+    "license": {
+      "key": "other",
+      "name": "Other",
+      "spdx_id": "NOASSERTION",
+      "url": null,
+      "node_id": "MDc6TGljZW5zZTA="
+    }
+  },
+  {
+    "name": "image-caption-evaluator",
+    "html_url": "https://github.com/tavily-ai/image-caption-evaluator",
+    "description": "A public repo for evaluating image captions",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-06-14T23:16:44Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-agent-wab",
+    "html_url": "https://github.com/tavily-ai/tavily-agent-wab",
+    "description": "Web agent presented at Fully Connected 2025 conference",
+    "archived": true,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-07-04T11:18:31Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-search-evals",
+    "html_url": "https://github.com/tavily-ai/tavily-search-evals",
+    "description": "A public repository for running search benchmarks across multiple search providers",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-09-30T04:29:54Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "crawl2rag",
+    "html_url": "https://github.com/tavily-ai/crawl2rag",
+    "description": "Crawl any website with Tavily, embed the content, and deploy the RAG on MongoDB Atlas vector search.",
+    "archived": true,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-08T22:05:10Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-agentCore-mcp",
+    "html_url": "https://github.com/tavily-ai/tavily-agentCore-mcp",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-02-01T15:50:41Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-cookbook",
+    "html_url": "https://github.com/tavily-ai/tavily-cookbook",
+    "description": "Code and guides designed to help developers build with Tavily, offering copy-able code snippets that you can easily integrate into your own projects. ",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-08T22:05:09Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "market-researcher",
+    "html_url": "https://github.com/tavily-ai/market-researcher",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-09-23T03:45:21Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "ai-sdk",
+    "html_url": "https://github.com/tavily-ai/ai-sdk",
+    "description": "AI SDK tools for Tavily, built for Vercel's AI SDK v5.",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-09-14T17:11:12Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "langchainjs",
+    "html_url": "https://github.com/tavily-ai/langchainjs",
+    "description": "🦜🔗 Build context-aware reasoning applications",
+    "archived": false,
+    "fork": true,
+    "default_branch": "main",
+    "updated_at": "2026-04-16T15:00:37Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "n8n",
+    "html_url": "https://github.com/tavily-ai/n8n",
+    "description": "Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations.",
+    "archived": false,
+    "fork": true,
+    "default_branch": "master",
+    "updated_at": "2026-02-01T15:50:47Z",
+    "license": {
+      "key": "other",
+      "name": "Other",
+      "spdx_id": "NOASSERTION",
+      "url": null,
+      "node_id": "MDc6TGljZW5zZTA="
+    }
+  },
+  {
+    "name": "crewAI",
+    "html_url": "https://github.com/tavily-ai/crewAI",
+    "description": "Framework for orchestrating role-playing, autonomous AI agents. By fostering collaborative intelligence, CrewAI empowers agents to work together seamlessly, tackling complex tasks.",
+    "archived": false,
+    "fork": true,
+    "default_branch": "main",
+    "updated_at": "2026-04-16T14:52:12Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "dify-official-plugins",
+    "html_url": "https://github.com/tavily-ai/dify-official-plugins",
+    "description": null,
+    "archived": false,
+    "fork": true,
+    "default_branch": "main",
+    "updated_at": "2026-02-01T15:50:25Z",
+    "license": {
+      "key": "apache-2.0",
+      "name": "Apache License 2.0",
+      "spdx_id": "Apache-2.0",
+      "url": "https://api.github.com/licenses/apache-2.0",
+      "node_id": "MDc6TGljZW5zZTI="
+    }
+  },
+  {
+    "name": "skills",
+    "html_url": "https://github.com/tavily-ai/skills",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-10T08:53:58Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-cursor-plugin",
+    "html_url": "https://github.com/tavily-ai/tavily-cursor-plugin",
+    "description": "Official Tavily plugin for Cursor. Adds web search, content extraction, website crawling, and AI-powered research capabilities.",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-07T06:25:32Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "insurance-demo",
+    "html_url": "https://github.com/tavily-ai/insurance-demo",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-08-20T12:13:46Z",
+    "license": null
+  },
+  {
+    "name": "tavily-cli",
+    "html_url": "https://github.com/tavily-ai/tavily-cli",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-09-26T14:04:13Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "tavily-power",
+    "html_url": "https://github.com/tavily-ai/tavily-power",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-09-08T19:58:39Z",
+    "license": null
+  },
+  {
+    "name": "drug_discovery_competitor_monitoring",
+    "html_url": "https://github.com/tavily-ai/drug_discovery_competitor_monitoring",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-04-17T16:20:43Z",
+    "license": null
+  },
+  {
+    "name": "package-intelligence-demo",
+    "html_url": "https://github.com/tavily-ai/package-intelligence-demo",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-04-17T16:20:28Z",
+    "license": null
+  },
+  {
+    "name": "brand-intelligence-demo",
+    "html_url": "https://github.com/tavily-ai/brand-intelligence-demo",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-04-16T17:35:42Z",
+    "license": null
+  },
+  {
+    "name": "legal-demo",
+    "html_url": "https://github.com/tavily-ai/legal-demo",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-05-06T05:17:18Z",
+    "license": null
+  },
+  {
+    "name": "NeMo-Agent-Toolkit-tavily",
+    "html_url": "https://github.com/tavily-ai/NeMo-Agent-Toolkit-tavily",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-08-12T02:30:32Z",
+    "license": {
+      "key": "apache-2.0",
+      "name": "Apache License 2.0",
+      "spdx_id": "Apache-2.0",
+      "url": "https://api.github.com/licenses/apache-2.0",
+      "node_id": "MDc6TGljZW5zZTI="
+    }
+  },
+  {
+    "name": "Use-Case-Skills",
+    "html_url": "https://github.com/tavily-ai/Use-Case-Skills",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-09-23T16:08:51Z",
+    "license": null
+  },
+  {
+    "name": "tavily-grok-plugin",
+    "html_url": "https://github.com/tavily-ai/tavily-grok-plugin",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-09-26T06:54:02Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "opencode-tavily",
+    "html_url": "https://github.com/tavily-ai/opencode-tavily",
+    "description": null,
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-10-05T13:39:15Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  },
+  {
+    "name": "convex-tavily",
+    "html_url": "https://github.com/tavily-ai/convex-tavily",
+    "description": "Component for using Tavily in Convex apps",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-09-10T18:32:09Z",
+    "license": {
+      "key": "apache-2.0",
+      "name": "Apache License 2.0",
+      "spdx_id": "Apache-2.0",
+      "url": "https://api.github.com/licenses/apache-2.0",
+      "node_id": "MDc6TGljZW5zZTI="
+    }
+  },
+  {
+    "name": "tavily-jev-public",
+    "html_url": "https://github.com/tavily-ai/tavily-jev-public",
+    "description": "A local competitor-monitoring tutorial using Tavily search and jev classification.",
+    "archived": false,
+    "fork": false,
+    "default_branch": "main",
+    "updated_at": "2026-09-24T20:23:07Z",
+    "license": {
+      "key": "mit",
+      "name": "MIT License",
+      "spdx_id": "MIT",
+      "url": "https://api.github.com/licenses/mit",
+      "node_id": "MDc6TGljZW5zZTEz"
+    }
+  }
+]

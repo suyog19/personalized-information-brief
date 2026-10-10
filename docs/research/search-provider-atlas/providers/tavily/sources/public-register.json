@@ -1,0 +1,1158 @@
+[
+  {
+    "url": "https://docs.tavily.com/llms.txt",
+    "final_url": "https://docs.tavily.com/llms.txt",
+    "status": 200,
+    "sha256": "c11757543f173ec302d462c77a128fbb3a3d09b306212a1f434c28c712b62b62",
+    "bytes": 18500,
+    "retrieved_at": "2026-10-10T13:23:02.845883+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/agents.md",
+    "final_url": "https://docs.tavily.com/agents.md",
+    "status": 200,
+    "sha256": "5815ef405a8267dbc875298ca4011ac269ae0244d317e1e348fe819f1274e789",
+    "bytes": 9046,
+    "retrieved_at": "2026-10-10T13:23:03.508104+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/agents.md#documentation-mcp-server",
+    "final_url": "https://docs.tavily.com/agents.md#documentation-mcp-server",
+    "status": 200,
+    "sha256": "5815ef405a8267dbc875298ca4011ac269ae0244d317e1e348fe819f1274e789",
+    "bytes": 9046,
+    "retrieved_at": "2026-10-10T13:23:04.485087+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/llms.txt",
+    "final_url": "https://docs.tavily.com/llms.txt",
+    "status": 200,
+    "sha256": "c11757543f173ec302d462c77a128fbb3a3d09b306212a1f434c28c712b62b62",
+    "bytes": 18500,
+    "retrieved_at": "2026-10-10T13:23:03.669827+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/llms-full.txt",
+    "final_url": "https://docs.tavily.com/llms-full.txt",
+    "status": 200,
+    "sha256": "a3f0929926752724cbee45bccb9f8aff9aa6dc453dc1a3c9ffefea3d0f313b09",
+    "bytes": 748185,
+    "retrieved_at": "2026-10-10T13:23:05.321205+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/about.md",
+    "final_url": "https://docs.tavily.com/documentation/about.md",
+    "status": 200,
+    "sha256": "0a4f44bc820a97b173349962a138c3ea0b907358272a2e39ce604fa8ccb17b92",
+    "bytes": 5610,
+    "retrieved_at": "2026-10-10T13:23:03.504984+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/quickstart.md",
+    "final_url": "https://docs.tavily.com/documentation/quickstart.md",
+    "status": 200,
+    "sha256": "91a0d48223b077816ebfaac813733e4e3fde7002a0ae1baac7962d89312f906f",
+    "bytes": 2121,
+    "retrieved_at": "2026-10-10T13:23:03.317347+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-credits.md",
+    "final_url": "https://docs.tavily.com/documentation/api-credits.md",
+    "status": 200,
+    "sha256": "9fd68a155e9b59c02308c21fe39d341d636982b99f9652293d6f9d9af58e2fc8",
+    "bytes": 3382,
+    "retrieved_at": "2026-10-10T13:23:03.499864+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/rate-limits.md",
+    "final_url": "https://docs.tavily.com/documentation/rate-limits.md",
+    "status": 200,
+    "sha256": "f3a9b50f90aea7eb81c0a7ba9a57122c5ce1d80900bf8f0cdb2c9fce728b1135",
+    "bytes": 2514,
+    "retrieved_at": "2026-10-10T13:23:03.529129+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/keyless.md",
+    "final_url": "https://docs.tavily.com/documentation/keyless.md",
+    "status": 200,
+    "sha256": "a409351f1e91fd83805b5363e975edc4039fb83950c3d3d59cf0fbeea7c558e5",
+    "bytes": 5217,
+    "retrieved_at": "2026-10-10T13:23:03.526312+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/faq/faq.md",
+    "final_url": "https://docs.tavily.com/faq/faq.md",
+    "status": 200,
+    "sha256": "ca450c16e552b4f66a4171f6485ba2fa6080c4c0054cc4bc6da2c51ed27ffaa3",
+    "bytes": 6433,
+    "retrieved_at": "2026-10-10T13:23:03.499631+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/help.md",
+    "final_url": "https://help.tavily.com/",
+    "status": 200,
+    "sha256": "6f06b38dcdf453b7d0cdd0c7986cb42e0d76b40d30a7114a397258f5806261f1",
+    "bytes": 32282,
+    "retrieved_at": "2026-10-10T13:23:05.761173+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/introduction.md",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/introduction.md",
+    "status": 200,
+    "sha256": "645fc2552b2684a174b9bca5e216cb6c5e07e9d91e958bdf5749371a960b6806",
+    "bytes": 3757,
+    "retrieved_at": "2026-10-10T13:23:03.950461+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/endpoint/search.md",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/endpoint/search.md",
+    "status": 200,
+    "sha256": "3b3d3fc403cf7fee81d59d068ae876ce3fd6f5765bf0139bb98f81912dbbabd3",
+    "bytes": 31830,
+    "retrieved_at": "2026-10-10T13:23:05.014132+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/endpoint/extract.md",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/endpoint/extract.md",
+    "status": 200,
+    "sha256": "200fb5074a7131a24105c09eeb756c1e6deee7db35cc640244c9ecf36d4c06db",
+    "bytes": 17628,
+    "retrieved_at": "2026-10-10T13:23:04.234610+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/endpoint/crawl.md",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/endpoint/crawl.md",
+    "status": 200,
+    "sha256": "9d66f4d92a844a2e2579ecb3e63e29db39bec22b4728abb87c58e6b61e927778",
+    "bytes": 29431,
+    "retrieved_at": "2026-10-10T13:23:04.337357+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/endpoint/map.md",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/endpoint/map.md",
+    "status": 200,
+    "sha256": "ffcb4bbf4b1c25055660e81be8c806d4ff601a8b58633c41566e9c71914cb773",
+    "bytes": 10847,
+    "retrieved_at": "2026-10-10T13:23:04.389969+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/endpoint/research.md",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/endpoint/research.md",
+    "status": 200,
+    "sha256": "32f79d6c93fe82dae298b03a5f4cc565040ad42bd4aed4d4c45aab3bdeed9e20",
+    "bytes": 15399,
+    "retrieved_at": "2026-10-10T13:23:04.312820+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/endpoint/research-get.md",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/endpoint/research-get.md",
+    "status": 200,
+    "sha256": "f68cf65aa117a83a56b69f5a05c6911d95132028de46ced1d504ff07c78631cc",
+    "bytes": 8919,
+    "retrieved_at": "2026-10-10T13:23:04.389830+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/endpoint/research-streaming.md",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/endpoint/research-streaming.md",
+    "status": 200,
+    "sha256": "a35da399132e231b59ca4814712959a643450b71eb3f2288d9627fdb031b84a9",
+    "bytes": 9343,
+    "retrieved_at": "2026-10-10T13:23:05.608237+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/endpoint/feedback.md",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/endpoint/feedback.md",
+    "status": 200,
+    "sha256": "071727489042a62c59c450daf54e38f37670cf67021812db4765124ebd755ec0",
+    "bytes": 14161,
+    "retrieved_at": "2026-10-10T13:23:04.805419+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/endpoint/usage.md",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/endpoint/usage.md",
+    "status": 200,
+    "sha256": "23185c233be1e68ca143a408e3d91c1cc74584857ceebef5d1f3fd31cd1d249f",
+    "bytes": 7497,
+    "retrieved_at": "2026-10-10T13:23:05.039811+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/endpoint/logs.md",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/endpoint/logs.md",
+    "status": 200,
+    "sha256": "709f2952746f8e5e675d1f0a5aca92de442b67dd4405a30f617174708063dd7e",
+    "bytes": 8602,
+    "retrieved_at": "2026-10-10T13:23:05.132478+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/enterprise/generate-keys.md",
+    "final_url": "https://docs.tavily.com/documentation/enterprise/generate-keys.md",
+    "status": 200,
+    "sha256": "2b970e9c6b4adbeaa1f85c7e1f36d3ac1681916103bc1159e05dd0193366b115",
+    "bytes": 4908,
+    "retrieved_at": "2026-10-10T13:23:05.018437+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/enterprise/deactivate-keys.md",
+    "final_url": "https://docs.tavily.com/documentation/enterprise/deactivate-keys.md",
+    "status": 200,
+    "sha256": "2c1e824b8d2994cc98b163e0b1526cea4ca772a9e7f04a6ec3fcdc7e1c99d021",
+    "bytes": 2851,
+    "retrieved_at": "2026-10-10T13:23:04.908833+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/enterprise/key-info.md",
+    "final_url": "https://docs.tavily.com/documentation/enterprise/key-info.md",
+    "status": 200,
+    "sha256": "5bad241c42344208813fe2a822bd82e55c90d7dda12ba34f1db4ac0fb29c9f6f",
+    "bytes": 2561,
+    "retrieved_at": "2026-10-10T13:23:05.041265+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/enterprise/org-usage.md",
+    "final_url": "https://docs.tavily.com/documentation/enterprise/org-usage.md",
+    "status": 200,
+    "sha256": "1ecd1d0d8ee82b362df844e951bb22f111f037e3d9eb0feb08299173a360b44d",
+    "bytes": 10830,
+    "retrieved_at": "2026-10-10T13:23:05.537024+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/sdk/python/quick-start.md",
+    "final_url": "https://docs.tavily.com/sdk/python/quick-start.md",
+    "status": 200,
+    "sha256": "6b8a45d18ec6481b3203c93b07542362df080ef9181b89a2d47c01eb2c701a6d",
+    "bytes": 3064,
+    "retrieved_at": "2026-10-10T13:23:05.581440+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/sdk/python/reference.md",
+    "final_url": "https://docs.tavily.com/sdk/python/reference.md",
+    "status": 200,
+    "sha256": "0e990038184c1b941d4a778c5eee7553233e1b576c17f376b41e969dc051dd8f",
+    "bytes": 54856,
+    "retrieved_at": "2026-10-10T13:23:05.665250+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/sdk/javascript/quick-start.md",
+    "final_url": "https://docs.tavily.com/sdk/javascript/quick-start.md",
+    "status": 200,
+    "sha256": "0902b7a7f41c90ed1a19ca83bb33e68ec7ed8eb7f10ce0fa201ebafbb42e0082",
+    "bytes": 3226,
+    "retrieved_at": "2026-10-10T13:23:05.598207+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/sdk/javascript/reference.md",
+    "final_url": "https://docs.tavily.com/sdk/javascript/reference.md",
+    "status": 200,
+    "sha256": "9c860f1fa42c71c4a3dd84e9dce0b972589ae9469ae6963912eceacb3a8661e4",
+    "bytes": 97902,
+    "retrieved_at": "2026-10-10T13:23:05.636247+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/best-practices/best-practices-search.md",
+    "final_url": "https://docs.tavily.com/documentation/best-practices/best-practices-search.md",
+    "status": 200,
+    "sha256": "d61ed4016c459930cdfc38a02d2ff5e368aa6d34c1d7b38ac9156395da1c2869",
+    "bytes": 15964,
+    "retrieved_at": "2026-10-10T13:23:05.601399+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/best-practices/best-practices-extract.md",
+    "final_url": "https://docs.tavily.com/documentation/best-practices/best-practices-extract.md",
+    "status": 200,
+    "sha256": "bcbc57d717e55ce8efc9bff6b2dd44f60d3156d0f3aee1fb9b9b1350123f813a",
+    "bytes": 8347,
+    "retrieved_at": "2026-10-10T13:23:05.762976+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/best-practices/best-practices-crawl.md",
+    "final_url": "https://docs.tavily.com/documentation/best-practices/best-practices-crawl.md",
+    "status": 200,
+    "sha256": "f27b29fa544e82dc05249c40d791dc02fbcd457bf19fe59a2b6e1dda2b491023",
+    "bytes": 9952,
+    "retrieved_at": "2026-10-10T13:23:05.907398+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/best-practices/best-practices-research.md",
+    "final_url": "https://docs.tavily.com/documentation/best-practices/best-practices-research.md",
+    "status": 200,
+    "sha256": "6c2a9c2728299f969e0117da1a967c2b3ebd2f431c59a96b9c7c4dd7ee736c83",
+    "bytes": 5099,
+    "retrieved_at": "2026-10-10T13:23:06.081431+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/best-practices/api-key-management.md",
+    "final_url": "https://docs.tavily.com/documentation/best-practices/api-key-management.md",
+    "status": 200,
+    "sha256": "5c860b478ad2f3f183852af0aa03568b2a6618c67498321631e0764e969900f8",
+    "bytes": 2146,
+    "retrieved_at": "2026-10-10T13:23:06.271409+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/mcp.md",
+    "final_url": "https://docs.tavily.com/documentation/mcp.md",
+    "status": 200,
+    "sha256": "201e51912d8a93d3e018448db4750e4305ab867ea74cd623fddf1267676524c2",
+    "bytes": 17173,
+    "retrieved_at": "2026-10-10T13:23:06.273193+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/tavily-cli.md",
+    "final_url": "https://docs.tavily.com/documentation/tavily-cli.md",
+    "status": 200,
+    "sha256": "9e66612084ef300d298de01adcaf1e4f1462705669a60499f7426acd98768494",
+    "bytes": 15188,
+    "retrieved_at": "2026-10-10T13:23:06.272056+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/agent-skills.md",
+    "final_url": "https://docs.tavily.com/documentation/agent-skills.md",
+    "status": 200,
+    "sha256": "9114a85c81cfa15ddde2f724622cbf9037294707880e0a9ad1c4301237913898",
+    "bytes": 10633,
+    "retrieved_at": "2026-10-10T13:23:06.283262+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/machine-payments/x402.md",
+    "final_url": "https://docs.tavily.com/documentation/machine-payments/x402.md",
+    "status": 200,
+    "sha256": "52c77ff76ed5fcc4cc0b27d0f1c1e3d3a7725329b215efe288a2204246ed40e4",
+    "bytes": 8165,
+    "retrieved_at": "2026-10-10T13:23:06.180899+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/agent-builder.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/agent-builder.md",
+    "status": 200,
+    "sha256": "6eea7ec0acce68ae48f10def719106f0f981e0570138bda9f8d27d09dc2239d9",
+    "bytes": 5590,
+    "retrieved_at": "2026-10-10T13:23:06.284940+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/agno.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/agno.md",
+    "status": 200,
+    "sha256": "4e522aba8ff38699a57d3dd9de740c7802228b4a3522716644ff41eb64d63c8f",
+    "bytes": 2983,
+    "retrieved_at": "2026-10-10T13:23:06.284765+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/anthropic.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/anthropic.md",
+    "status": 200,
+    "sha256": "97b206003abd5a8382a7d7a426655e11a225b244354238876d8873624cf39093",
+    "bytes": 29345,
+    "retrieved_at": "2026-10-10T13:23:06.462826+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/arcade-dev.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/arcade-dev.md",
+    "status": 200,
+    "sha256": "82f6789af2594767b548634e913b01fe35fb78e54182c3303dccc2d2de7473ce",
+    "bytes": 5653,
+    "retrieved_at": "2026-10-10T13:23:06.786981+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/cartesia.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/cartesia.md",
+    "status": 200,
+    "sha256": "d78d1bbe24ab8ba776a4a48e77962133b120dd28e3568ced18afd0a74151c5e5",
+    "bytes": 7809,
+    "retrieved_at": "2026-10-10T13:23:06.743238+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/claude.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/claude.md",
+    "status": 200,
+    "sha256": "833c8abe2fd0a98f687d4fbfca8d67a812c070a0e700323ddb013430ea243478",
+    "bytes": 7706,
+    "retrieved_at": "2026-10-10T13:23:06.751229+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/composio.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/composio.md",
+    "status": 200,
+    "sha256": "8276c7869bcddc6873ac9e562b3ec7acac9d0ba9b0e7af4b59fa30b394ffa8c6",
+    "bytes": 4174,
+    "retrieved_at": "2026-10-10T13:23:07.046616+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/convex.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/convex.md",
+    "status": 200,
+    "sha256": "3484d13f6055c4877f2922ce776637f5b3523fecb66e697aeeae706fe9c28846",
+    "bytes": 5017,
+    "retrieved_at": "2026-10-10T13:23:06.951047+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/crewai.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/crewai.md",
+    "status": 200,
+    "sha256": "527c9c69bb12d70677f2f11d21bb442bead2db5af50a8590a08899acf205dac0",
+    "bytes": 14921,
+    "retrieved_at": "2026-10-10T13:23:06.857993+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/devin.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/devin.md",
+    "status": 200,
+    "sha256": "c1cee93398ed35d7b62d9abe0abf8c00b519ac8f0837043d5590513e041f9e1f",
+    "bytes": 3667,
+    "retrieved_at": "2026-10-10T13:23:06.813883+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/dify.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/dify.md",
+    "status": 200,
+    "sha256": "faef1bfb74b2e630d2af931c0315ad9551e81bc3fdc37724200f664064bb04db",
+    "bytes": 3306,
+    "retrieved_at": "2026-10-10T13:23:07.135324+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/elevenlabs.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/elevenlabs.md",
+    "status": 200,
+    "sha256": "075457bf9d31dc4482c55e593273f2a04fdef920d093a9b596188a5375530572",
+    "bytes": 2902,
+    "retrieved_at": "2026-10-10T13:23:06.743411+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/flowise.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/flowise.md",
+    "status": 200,
+    "sha256": "f36086436d2ba2ac00bc479c9436ce7fda50f3a52fce1b1e9c8676b647585d4b",
+    "bytes": 3318,
+    "retrieved_at": "2026-10-10T13:23:07.114327+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/google-adk.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/google-adk.md",
+    "status": 200,
+    "sha256": "23469c1dd944b27a437038d0f4ef7435937cf99f253017142933c7d0bfaf52b1",
+    "bytes": 6008,
+    "retrieved_at": "2026-10-10T13:23:08.010214+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/gradium.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/gradium.md",
+    "status": 200,
+    "sha256": "5fca846b326ef9347178d1089bdcf5329af967592ffd98175a65f5c443c6bc53",
+    "bytes": 5303,
+    "retrieved_at": "2026-10-10T13:23:07.933588+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/grok-build.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/grok-build.md",
+    "status": 200,
+    "sha256": "c8828a548aebbad659489b9b43d03c24c72b8cf738eb2b2472b0dcc2662ffd8e",
+    "bytes": 5146,
+    "retrieved_at": "2026-10-10T13:23:07.483749+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/haystack.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/haystack.md",
+    "status": 200,
+    "sha256": "5f02e988807617c9ce7072e72dccd2b6c5ec1b551bb038c695e872c12d248213",
+    "bytes": 4602,
+    "retrieved_at": "2026-10-10T13:23:07.525974+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/hermes-agent.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/hermes-agent.md",
+    "status": 200,
+    "sha256": "c53d6becdbbe9d977bf1fc8dc2f7685c164d235fab28a913b67d5af58566aa1e",
+    "bytes": 6338,
+    "retrieved_at": "2026-10-10T13:23:07.520064+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/langchain.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/langchain.md",
+    "status": 200,
+    "sha256": "5c8c6d0109a1b23c6a206ed4e2da88b070d53ecaf11fddfb83e37fa3999754be",
+    "bytes": 14877,
+    "retrieved_at": "2026-10-10T13:23:07.549078+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/langflow.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/langflow.md",
+    "status": 200,
+    "sha256": "1eb9788987f9a9dc3bbb4cc9f1c16f8a29eaa67a3cedf71ec606c7d04f23d4fb",
+    "bytes": 3375,
+    "retrieved_at": "2026-10-10T13:23:08.013572+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/librechat.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/librechat.md",
+    "status": 200,
+    "sha256": "ab0991623f2548c913b3949628ad99d2223dcf8494dee64067a15ca096d10b8a",
+    "bytes": 4913,
+    "retrieved_at": "2026-10-10T13:23:08.009961+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/llamaindex.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/llamaindex.md",
+    "status": 200,
+    "sha256": "c9c92a124f307671bc6d7c349c024d0f6596616de3c7ebf28e4b661901c7bdd9",
+    "bytes": 1502,
+    "retrieved_at": "2026-10-10T13:23:08.013169+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/make.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/make.md",
+    "status": 200,
+    "sha256": "053e3278b0b040932df514f2ba49b50901b9e4fddee8d8d055084869754fcc80",
+    "bytes": 3809,
+    "retrieved_at": "2026-10-10T13:23:08.013327+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/mastra.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/mastra.md",
+    "status": 200,
+    "sha256": "fa6fc62014128d281899493c828b878fd22f15a173a8979df87e329683d0ea84",
+    "bytes": 6621,
+    "retrieved_at": "2026-10-10T13:23:08.054217+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/merge-gateway.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/merge-gateway.md",
+    "status": 200,
+    "sha256": "f0a4568d51f4eef9cfbb2d8eee8dc6306681cdda3ba311e75d81daba676c7ab0",
+    "bytes": 6122,
+    "retrieved_at": "2026-10-10T13:23:08.611724+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/microsoft.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/microsoft.md",
+    "status": 200,
+    "sha256": "8d554cd7ac3db50ee25c3fb1a362b973c655d7e268d8e513ad7f8a44657e37a8",
+    "bytes": 7521,
+    "retrieved_at": "2026-10-10T13:23:08.419249+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/n8n.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/n8n.md",
+    "status": 200,
+    "sha256": "ca016779e3b1a19105c47009c103197fbc8e7b60fb71be35580d3a6156bd948e",
+    "bytes": 4249,
+    "retrieved_at": "2026-10-10T13:23:08.551999+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/openai.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/openai.md",
+    "status": 200,
+    "sha256": "dc2104d5170c88086e3cb8f9753eb65c4d3c97d5f7ebc328bb57bc0f3eb46813",
+    "bytes": 36177,
+    "retrieved_at": "2026-10-10T13:23:08.613416+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/openclaw.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/openclaw.md",
+    "status": 200,
+    "sha256": "a1a7ddd32467deeb8a08aa34c7592fa2dc144ab09efe63963b42d0a2ab9294c8",
+    "bytes": 6385,
+    "retrieved_at": "2026-10-10T13:23:08.656426+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/opencode.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/opencode.md",
+    "status": 200,
+    "sha256": "1bf433fc252f891684c3c7c064bc95c684d85d8012f8c0bb6e4af4f4feef78c4",
+    "bytes": 5669,
+    "retrieved_at": "2026-10-10T13:23:08.681965+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/pydantic-ai.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/pydantic-ai.md",
+    "status": 200,
+    "sha256": "9c0c855578d2a1e07dabe26f474907b9fb0b0b4b0c02f117124f1a4f3d9d4d32",
+    "bytes": 3307,
+    "retrieved_at": "2026-10-10T13:23:09.079762+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/stackai.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/stackai.md",
+    "status": 200,
+    "sha256": "76349fc4ad87da64617ebb2840448d03b883cc035488bb17f53ad97c5cc6abfe",
+    "bytes": 4543,
+    "retrieved_at": "2026-10-10T13:23:08.611589+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/truefoundry.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/truefoundry.md",
+    "status": 200,
+    "sha256": "a48cdd3cbc8e9d0ea6900e1c8cf520b783506b9afcf7a7737f96b1144325b14e",
+    "bytes": 5977,
+    "retrieved_at": "2026-10-10T13:23:08.552407+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/tines.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/tines.md",
+    "status": 200,
+    "sha256": "90d9872bf80b5099d7aa9a4be043fc3527c96f5ef0ba7408356d3ef486575550",
+    "bytes": 3251,
+    "retrieved_at": "2026-10-10T13:23:08.993952+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/vellum.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/vellum.md",
+    "status": 200,
+    "sha256": "b201cd75b84907ab83e520ae9b0d84e7407be277211c9f37521557c1891065c5",
+    "bytes": 2549,
+    "retrieved_at": "2026-10-10T13:23:10.016057+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/vercel.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/vercel.md",
+    "status": 200,
+    "sha256": "739a5290ddcad1f69a9eea6b7411a762e466cfc167ef3b26ac751314ff6b0a77",
+    "bytes": 7429,
+    "retrieved_at": "2026-10-10T13:23:09.668540+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/integrations/zapier.md",
+    "final_url": "https://docs.tavily.com/documentation/integrations/zapier.md",
+    "status": 200,
+    "sha256": "4b4ad1a188453a29eccb1f89a429e0db56e0282da92cd4799b3fd3e4bc8081eb",
+    "bytes": 5151,
+    "retrieved_at": "2026-10-10T13:23:09.489657+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/partnerships/amazon.md",
+    "final_url": "https://docs.tavily.com/documentation/partnerships/amazon.md",
+    "status": 200,
+    "sha256": "a938c0ea24f51717333cf9e78cb134a32b8d7ff75bec2dfa6a9300f94a5fe2d4",
+    "bytes": 6865,
+    "retrieved_at": "2026-10-10T13:23:09.791032+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/partnerships/azure.md",
+    "final_url": "https://docs.tavily.com/documentation/partnerships/azure.md",
+    "status": 200,
+    "sha256": "ddee08018e88566ae0081c0ada9939b8150cffca43c1d8a100657f62083af94e",
+    "bytes": 6731,
+    "retrieved_at": "2026-10-10T13:23:09.555351+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/partnerships/databricks.md",
+    "final_url": "https://docs.tavily.com/documentation/partnerships/databricks.md",
+    "status": 200,
+    "sha256": "960037b24e1568c5bf308ab31d24499df551beade8f17742ef270fa30c3adb39",
+    "bytes": 9359,
+    "retrieved_at": "2026-10-10T13:23:09.504138+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/partnerships/ibm.md",
+    "final_url": "https://docs.tavily.com/documentation/partnerships/ibm.md",
+    "status": 200,
+    "sha256": "260f34ef7b7f5e15bcde22ee4a12d8a96823b174729cd6d8943af260a1ec2509",
+    "bytes": 5506,
+    "retrieved_at": "2026-10-10T13:23:09.615697+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/partnerships/snowflake.md",
+    "final_url": "https://docs.tavily.com/documentation/partnerships/snowflake.md",
+    "status": 200,
+    "sha256": "b0f1dc1674e4a98d87041e6fcaa20a8e75914ce352cba198d96dd910a5f4da1e",
+    "bytes": 6091,
+    "retrieved_at": "2026-10-10T13:23:09.872762+00:00",
+    "evidence_level": "DOC",
+    "classification": "integration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/hub.md",
+    "final_url": "https://docs.tavily.com/examples/hub.md",
+    "status": 200,
+    "sha256": "c3d4ae24d585a734e99a3fd560b622244142cedb97b90afe54457a3be2d81989",
+    "bytes": 3610,
+    "retrieved_at": "2026-10-10T13:23:09.665756+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/agent-toolkit/overview.md",
+    "final_url": "https://docs.tavily.com/examples/agent-toolkit/overview.md",
+    "status": 200,
+    "sha256": "09991be2a471c0dba80a4b1d2aa4fb0e40aaa6c797b2ac24608d0abf8fe06320",
+    "bytes": 5470,
+    "retrieved_at": "2026-10-10T13:23:09.504664+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/agent-toolkit/tools.md",
+    "final_url": "https://docs.tavily.com/examples/agent-toolkit/tools.md",
+    "status": 200,
+    "sha256": "ca71eebfbe559675e1986d32a9d43e120e0606421b52ae6fd227aaf21bf9479e",
+    "bytes": 7674,
+    "retrieved_at": "2026-10-10T13:23:10.225158+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/agent-toolkit/chatbot.md",
+    "final_url": "https://docs.tavily.com/examples/agent-toolkit/chatbot.md",
+    "status": 200,
+    "sha256": "4c621689a3772078a7c98410ac417b37ff10d1d952b0ca52f3b27893790d8d11",
+    "bytes": 6215,
+    "retrieved_at": "2026-10-10T13:23:10.058206+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/agent-toolkit/hybrid-research.md",
+    "final_url": "https://docs.tavily.com/examples/agent-toolkit/hybrid-research.md",
+    "status": 200,
+    "sha256": "e40ba711cec834f6e7cd70e524405b26f435decf7056b2d9d710bc8d4d21069d",
+    "bytes": 7822,
+    "retrieved_at": "2026-10-10T13:23:10.288067+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/agent-toolkit/company-intelligence.md",
+    "final_url": "https://docs.tavily.com/examples/agent-toolkit/company-intelligence.md",
+    "status": 200,
+    "sha256": "69ce40ebf2cd21551bad7ee508e356491663d5710829aaa00d3d6162b0b8c805",
+    "bytes": 7114,
+    "retrieved_at": "2026-10-10T13:23:10.395594+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/agent-toolkit/social-media-research.md",
+    "final_url": "https://docs.tavily.com/examples/agent-toolkit/social-media-research.md",
+    "status": 200,
+    "sha256": "bf72a7e36d77c39fecc65988263055704901fa2b4dbe17f6a40e65b3e5b1b8df",
+    "bytes": 6886,
+    "retrieved_at": "2026-10-10T13:23:10.717678+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/quick-tutorials/search-api.md",
+    "final_url": "https://docs.tavily.com/examples/quick-tutorials/search-api.md",
+    "status": 200,
+    "sha256": "6c93f55dc42c0f50e48f2bcca44fc462c4cdc36880b4d6ae23e7b468ff5ed20d",
+    "bytes": 6400,
+    "retrieved_at": "2026-10-10T13:23:10.230355+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/quick-tutorials/extract-api.md",
+    "final_url": "https://docs.tavily.com/examples/quick-tutorials/extract-api.md",
+    "status": 200,
+    "sha256": "8d0b848d7a6d809171172a131669f2a7631b6ac040425328f264c77935c42e0a",
+    "bytes": 6152,
+    "retrieved_at": "2026-10-10T13:23:10.404167+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/quick-tutorials/map-api.md",
+    "final_url": "https://docs.tavily.com/examples/quick-tutorials/map-api.md",
+    "status": 200,
+    "sha256": "b60db174272025007062ce270f51a7724fb091626b63fe6dbf38fc45873bfe8c",
+    "bytes": 5468,
+    "retrieved_at": "2026-10-10T13:23:10.491091+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/quick-tutorials/crawl-api.md",
+    "final_url": "https://docs.tavily.com/examples/quick-tutorials/crawl-api.md",
+    "status": 200,
+    "sha256": "d1bdfe12a8fb5052650a9fa7313875865d1fc4a8c9e6accf302915619bcccffe",
+    "bytes": 8066,
+    "retrieved_at": "2026-10-10T13:23:10.490902+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/quick-tutorials/research-streaming.md",
+    "final_url": "https://docs.tavily.com/examples/quick-tutorials/research-streaming.md",
+    "status": 200,
+    "sha256": "a872456a8abae9382a27e634e3083751c5e27aa1abfc22c1a51429cdbfb250fa",
+    "bytes": 9271,
+    "retrieved_at": "2026-10-10T13:23:10.873593+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/quick-tutorials/product-news-tracker.md",
+    "final_url": "https://docs.tavily.com/examples/quick-tutorials/product-news-tracker.md",
+    "status": 200,
+    "sha256": "1dc25aa6e85ba16ddca9db2ce8e8a7e43149242f55663d2aa8a64e80335ce763",
+    "bytes": 5794,
+    "retrieved_at": "2026-10-10T13:23:10.824737+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/quick-tutorials/cookbook.md",
+    "final_url": "https://docs.tavily.com/examples/quick-tutorials/cookbook.md",
+    "status": 200,
+    "sha256": "ddd0d2ad610c08d5ac035a4959dc71ed9425ac92fcfec25bd16d573bd2b2d3f2",
+    "bytes": 5012,
+    "retrieved_at": "2026-10-10T13:23:11.132787+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/use-cases/chat.md",
+    "final_url": "https://docs.tavily.com/examples/use-cases/chat.md",
+    "status": 200,
+    "sha256": "5e61372111af60824ddcc0c52f9956f0d14c79b5390b8cdef9827fd4b235e979",
+    "bytes": 4663,
+    "retrieved_at": "2026-10-10T13:23:10.972251+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/use-cases/company-research.md",
+    "final_url": "https://docs.tavily.com/examples/use-cases/company-research.md",
+    "status": 200,
+    "sha256": "57f469f33cc6fe1de563668290e704741ed8dc1d17c6363189df32c27487112d",
+    "bytes": 2564,
+    "retrieved_at": "2026-10-10T13:23:10.964726+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/use-cases/crawl-to-rag.md",
+    "final_url": "https://docs.tavily.com/examples/use-cases/crawl-to-rag.md",
+    "status": 200,
+    "sha256": "3a94578ff8981611a835fc0ae62e784f7abed17685be67ade57aed7ed385fd0a",
+    "bytes": 2173,
+    "retrieved_at": "2026-10-10T13:23:11.053095+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/use-cases/data-enrichment.md",
+    "final_url": "https://docs.tavily.com/examples/use-cases/data-enrichment.md",
+    "status": 200,
+    "sha256": "e7a5d18e5b32af2d0b6bcae9290602a095dff988e2488266379e484c0c56c5e9",
+    "bytes": 1350,
+    "retrieved_at": "2026-10-10T13:23:11.321691+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/use-cases/market-researcher.md",
+    "final_url": "https://docs.tavily.com/examples/use-cases/market-researcher.md",
+    "status": 200,
+    "sha256": "11eb97b85fe2b6a76626c69b1b90228673b5560902fff04347d7219a9003ef37",
+    "bytes": 1826,
+    "retrieved_at": "2026-10-10T13:23:11.366169+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/use-cases/meeting-prep.md",
+    "final_url": "https://docs.tavily.com/examples/use-cases/meeting-prep.md",
+    "status": 200,
+    "sha256": "47006dfb6cc60e5f899f294e3e77a984a4dfadfa0b6c30de8f54ec15d6234008",
+    "bytes": 2170,
+    "retrieved_at": "2026-10-10T13:23:11.152697+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/use-cases/web-eval.md",
+    "final_url": "https://docs.tavily.com/examples/use-cases/web-eval.md",
+    "status": 200,
+    "sha256": "11a3fac3300022ee8ef3616e89ee4ef4ddf51851673664082bb893512922c6c0",
+    "bytes": 4166,
+    "retrieved_at": "2026-10-10T13:23:11.345359+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/examples/open-sources/projects.md",
+    "final_url": "https://docs.tavily.com/examples/open-sources/projects.md",
+    "status": 200,
+    "sha256": "109d41525ffdae45459621a7683e6b53c9309479bac7eb7940eb7560969a2c16",
+    "bytes": 8376,
+    "retrieved_at": "2026-10-10T13:23:11.448832+00:00",
+    "evidence_level": "DOC",
+    "classification": "tutorial-external-orchestration"
+  },
+  {
+    "url": "https://docs.tavily.com/changelog.md",
+    "final_url": "https://docs.tavily.com/changelog.md",
+    "status": 200,
+    "sha256": "67e12f12eb628ec6c89df54e86c456dca2e7e85b06817439a1f6e4471f70fae7",
+    "bytes": 29380,
+    "retrieved_at": "2026-10-10T13:23:11.456058+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/documentation/api-reference/openapi.json",
+    "final_url": "https://docs.tavily.com/documentation/api-reference/openapi.json",
+    "status": 200,
+    "sha256": "4958dc0b567ec857892acd088d9a664bb2b35ea501dccc656401c0049986a03a",
+    "bytes": 157052,
+    "retrieved_at": "2026-10-10T13:23:11.724718+00:00",
+    "evidence_level": "DOC",
+    "classification": "reference"
+  },
+  {
+    "url": "https://docs.tavily.com/agents.md",
+    "final_url": "https://docs.tavily.com/agents.md",
+    "status": 200,
+    "sha256": "5815ef405a8267dbc875298ca4011ac269ae0244d317e1e348fe819f1274e789",
+    "bytes": 9046,
+    "retrieved_at": "2026-10-10T13:23:11.517641+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://docs.tavily.com/llms-full.txt",
+    "final_url": "https://docs.tavily.com/llms-full.txt",
+    "status": 200,
+    "sha256": "a3f0929926752724cbee45bccb9f8aff9aa6dc453dc1a3c9ffefea3d0f313b09",
+    "bytes": 748185,
+    "retrieved_at": "2026-10-10T13:23:11.916267+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://www.tavily.com/terms",
+    "final_url": "https://www.tavily.com/terms",
+    "status": 200,
+    "sha256": "1175ddaa9336e405043f9c87410bc165e8dbb259780a3bc9e7267750a11570cd",
+    "bytes": 254236,
+    "retrieved_at": "2026-10-10T13:23:11.981329+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://www.tavily.com/privacy",
+    "final_url": "https://www.tavily.com/privacy",
+    "status": 200,
+    "sha256": "accd4d4d0f5185aa2030494b5c6b6f873e93f3dc1ee2b83b0ac06559329b6483",
+    "bytes": 204834,
+    "retrieved_at": "2026-10-10T13:23:11.934380+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://www.tavily.com/website-terms",
+    "final_url": "https://www.tavily.com/website-terms",
+    "status": 200,
+    "sha256": "55f792a4f460981c0fa8fce93be685f72908a47701908d3e547d8ea3a5f36c81",
+    "bytes": 169666,
+    "retrieved_at": "2026-10-10T13:23:12.147056+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://trust.tavily.com/",
+    "error": "HTTP Error 403: Forbidden",
+    "evidence_level": "UNVERIFIED",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://api.github.com/orgs/tavily-ai/repos?per_page=100",
+    "final_url": "https://api.github.com/orgs/tavily-ai/repos?per_page=100",
+    "status": 200,
+    "sha256": "ec8ba64e8cc77380ae154a454fa66bc40afe9a29d58552da300dc9d2b566a9ac",
+    "bytes": 224296,
+    "retrieved_at": "2026-10-10T13:23:12.612473+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://registry.npmjs.org/tavily-mcp",
+    "final_url": "https://registry.npmjs.org/tavily-mcp",
+    "status": 200,
+    "sha256": "77d97e0b0918b2355de5e6f748f2d40cfd37f60b59a9ceaab58ca68edd507181",
+    "bytes": 65520,
+    "retrieved_at": "2026-10-10T13:23:12.874869+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://registry.npmjs.org/@tavily/core",
+    "final_url": "https://registry.npmjs.org/@tavily/core",
+    "status": 200,
+    "sha256": "db9c63adf044cf2d7bdb497e50a8fe3d36525565c08c7dec0401d1434fd28232",
+    "bytes": 104945,
+    "retrieved_at": "2026-10-10T13:23:12.634857+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  },
+  {
+    "url": "https://pypi.org/pypi/tavily-python/json",
+    "final_url": "https://pypi.org/pypi/tavily-python/json",
+    "status": 200,
+    "sha256": "d178d0e8540e61bfa54d5d7f3fb3ba9b63f8bb3dbf1c09d0b509425cbcdb3d07",
+    "bytes": 118830,
+    "retrieved_at": "2026-10-10T13:23:12.064708+00:00",
+    "evidence_level": "DOC",
+    "classification": "developer-operational-legal"
+  }
+]
