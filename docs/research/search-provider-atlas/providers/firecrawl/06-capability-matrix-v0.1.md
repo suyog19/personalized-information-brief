@@ -10,7 +10,7 @@ this matrix records coverage and the next falsifiable test, not invented schemas
 | Public family / capability | Interface and evidence | Next actual verification / admission |
 | --- | --- | --- |
 | Web, news, image Search; filters; highlights/categories | POST /search; DOC/SRC | Four one-result source/filter probes; advanced highlight/category/ZDR cases separate |
-| Search Feedback | POST /search/feedback; DOC/SRC | Bind a real searchId; one synthetic rating, inspect credit effect; separate authorized follow-up, never replenish ledger |
+| Search Feedback / general feedback | POST /search/{jobId}/feedback and /feedback; DOC/SRC | Bind a real job ID/recent operation; one synthetic rating, inspect credit effect; separate authorized follow-up, never replenish ledger |
 | Search + scraping | /search scrapeOptions; DOC/SRC | One web result, example.com restriction, no PDF parser; 6-credit reservation |
 | Scrape parsing/rendering/actions/headers/cookies/proxy | POST /scrape; DOC/SRC | Owned HTML marker, markdown/html/links; scripted actions and proxy/ZDR tiers separate fixed cases; no real cookies |
 | 17 format declarations / structured JSON | /scrape formats; DOC/SRC | Basic and fixed JSON schema probes; menu/source-only deterministicJson and media need tariff/schema reconciliation |
@@ -26,11 +26,11 @@ this matrix records coverage and the next falsifiable test, not invented schemas
 | Scrape-bound Interact | /scrape/{jobId}/interact; DOC/SRC | Code-only single action/stop; source default TTL10m requires separate reservation/cleanup test |
 | Standalone Browser Sandbox | /interact lifecycle and /browser aliases; DOC/SRC | ttl60/activityTtl10, single owned destination/code, explicit DELETE and destroyed/absent verification |
 | Browser profiles / recordings / CDP | profile option, source-only delete/status/replay; DOC/SRC | Synthetic profile save/reopen/delete; contractual deletion missing from public OpenAPI; session URLs are secrets |
-| Monitor page/site/web, history/runs/notifications | /monitors CRUD/history/runs; DOC/SRC | Finite two-check, judge=false, no actions/recipients; no create-paused/endAt/maxChecks -> blocked |
+| Monitor page/site/web, checks/notifications | /monitor CRUD/run/checks; DOC/SRC | Finite two-check, judge=false, no actions/recipients; no create-paused/endAt/maxChecks -> blocked |
 | Research-paper index | search/inspect/read/related; DOC/SRC | k1, single explicit paper ID, bounded excerpts/citations; pricing not fully published |
 | Developer index | POST /search/developer; DOC/SRC | k1/passages1/doc; observe repository/snippet metadata without retaining copied passages |
 | Government index | POST /search/gov; DOC/SRC | k1, current DOC price0; real response not yet authoritative legal evidence |
-| Alexandria / provider tools | /find-tools, /tools/execute; DOC/SRC | Free discovery pending authorization; exact tool schema/price/terms/side effects gate each execution |
+| Alexandria / provider tools | POST /scrape with alexandria invocation; DOC/SRC | Free find-tools capability pending authorization; exact tool schema/price/terms/side effects gate each execution |
 | Routed LinkedIn/X and third-party catalogs | Scrape providers / Agent exchange; DOC/SRC | Excluded; separate terms, personal-data and additive-cost consent required |
 | Support Ask / documentation search | /support/ask, /support/docs-search; DOC/SRC | Synthetic documentation query; account access/AI metering unknown |
 | Hosted keyless MCP | Published three-tool profile; DOC/SRC | No hosted handshake; nonbillable guarantee not established |

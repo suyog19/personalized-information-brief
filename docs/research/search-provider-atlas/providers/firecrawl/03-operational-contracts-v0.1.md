@@ -65,6 +65,22 @@ historical versions, guidance and reproductions. A hit does not prove current
 governing law. SDK methods require sufficiently recent versions; docs cite
 Node 4.44.1/Python 4.49.2, while the local MCP dependency is older Node 4.42.0.
 
+Search feedback is `POST /search/{jobId}/feedback`, distinct from general
+`POST /feedback`. The latter supports endpoint-specific reports. Alexandria
+feedback requires a team operation within20minutes and refunds1credit subject
+to per-website10/day and team100/day caps; all ratings qualify. Refunds never
+replenish local experiment authorization.
+
+Alexandria discovery/execution uses **POST /scrape**, not invented standalone
+`/find-tools` or `/tools/execute` routes. `alexandria` carries provider, capability
+and options (one or a bounded list of invocations); discovery uses provider
+`firecrawl`, capability `find-tools`. Results are `data.alexandria[]` with each
+tool's contract/price/data/errors; item and top-level next requests differ. SDK
+findTools/find_tools and CLI find-tools are conveniences over this envelope.
+Search with sources alexandria can return tool contracts without execution.
+Terms errors expose requiresAction.url; never open/accept it automatically.
+[Alexandria](https://docs.firecrawl.dev/features/alexandria).
+
 ## Scrape, rendering, formats and cache
 
 `POST /scrape` has mutually exclusive ordinary URL and Alexandria invocation
