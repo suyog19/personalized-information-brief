@@ -1,5 +1,36 @@
 # Tavily isolated offline verification workbench
 
+## Current campaign status (supersedes historical authority below)
+
+The owner authorized 249 existing credits / USD0. The separate immutable
+`campaign/consolidated-20261010-v1/activation.json` pinned the original 19 paid
+cases, original plan and new transport code. Nine eligible Search calls actually
+executed: eight REST and one pinned local MCP. All returned HTTP200. REST reported
+10 credits; the refreshed account counter changed10 to21 (11 credits total),
+leaving979. Permanent exposure11, cash0, no open jobs, ledger sealed.
+
+The new public CC0 fixture repository exists, but GitHub Pages inherits the
+account custom domain: the default github.io URL returns301 to suyogjoshi.com.
+No redirect was followed or DNS/production configuration changed. The eight
+fixture-dependent Core cases and two Research cases were NOT_DISPATCHED.
+Research retention/work-duration/entitlement gates and stream task-ID recovery
+remain unresolved. This campaign is closed; full provider closure is incomplete.
+
+See [campaign observations](campaign/consolidated-20261010-v1/observations.md).
+The default historical CLI remains disabled. Explicit campaign execution requires
+the separately hashed activation, eligible case, fresh account check and durable
+reservation; its sealed ledger now rejects every further dispatch. There is no
+automatic continuation or credit reuse. `verify_evidence.py`'s zero-execution count
+describes the historical offline record; `verify_campaign.py` verifies actual calls.
+
+```powershell
+python verify_campaign.py
+python -m unittest -v test_workbench test_recovery test_campaign
+python -m mypy --config-file mypy.ini
+```
+
+The older sections below preserve the original preparation context.
+
 2026-10-10. **Authority: zero credits / USD0.** No provider dispatch, authenticated
 read, keyless quota, hosted/documentation MCP handshake, research creation, feedback,
 account setting or other-provider allocation was used. The user's Windows user-level

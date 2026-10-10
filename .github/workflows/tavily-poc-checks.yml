@@ -25,12 +25,13 @@ jobs:
         with:
           node-version: '22'
       - run: python -m pip install -r requirements-dev.txt
-      - run: python -m unittest -v test_workbench test_recovery
+      - run: python -m unittest -v test_workbench test_recovery test_campaign
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m mypy --config-file mypy.ini
       - run: python verify_evidence.py
       - run: python verify_search11.py
+      - run: python verify_campaign.py
       - run: node test-network-deny.mjs
       - name: Install public pinned MCP without install scripts
         shell: pwsh
