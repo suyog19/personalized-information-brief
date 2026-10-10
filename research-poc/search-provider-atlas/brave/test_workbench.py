@@ -116,6 +116,10 @@ class Safety(unittest.TestCase):
         self.assertNotIn(secret, json.dumps(out))
         self.assertNotIn("id", out["session"])
 
+    def test_non_windows_credential_access_blocked(self):
+        with patch.object(c.sys, "platform", "linux"), self.assertRaises(ValueError):
+            c.credential()
+
     def test_save_secret_guard(self):
         with self.assertRaises(ValueError):
             c.save(self.root / "x.json", {"a": "fixture"}, "fixture")

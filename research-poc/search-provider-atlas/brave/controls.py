@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 import urllib.parse
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -34,6 +35,8 @@ def digest(data):
 
 def credential():
     # Read HKCU directly. Never trust a process-level override or print the value.
+    if sys.platform != "win32":
+        raise ValueError("credential access requires the Windows user registry")
     import winreg
 
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
