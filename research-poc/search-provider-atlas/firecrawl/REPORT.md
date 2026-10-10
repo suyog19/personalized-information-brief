@@ -24,3 +24,25 @@ fan-out, ambiguous dispatch, replay, torn ledgers, unresolved resources and unsa
 evidence retention. It changes no production Agent/Runtime contract or semantic
 behavior and performs no DEV/VALIDATION/HOLDOUT evaluation. Live activation is a
 reviewed follow-up after explicit authorization; the current CLI remains disabled.
+
+## Authorized continuation: preflight stop on2026-10-10
+
+User authority is now64 existing credits/$0 for the same17 operations, subject
+to publication, fixture and account preconditions. The credential is available
+in Windows user environment; its value was not printed/saved or tested with
+Firecrawl. No provider dispatch or financial reservation occurred.
+
+The proposed fixture repository does not exist. Existing user Pages uses
+`suyogjoshi.com`; independent HEAD of the proposed github.io fixture URL returned
+301 to that domain. No redirect was followed, settings changed or site published.
+An offline publication candidate is prepared in `.local/publication-candidate`,
+with original two pages, two-URL sitemaps, synthetic404, license and file hashes.
+Its manifest is reviewable but does not authorize publication or bind plan.json.
+
+Account plan/card/balance/top-ups/policies/entitlements and no concurrent spending
+remain unverified. Exact observations are in
+`sources/first-tranche-preflight-20261010.json`. Exposure0, cash$0, jobs0; dispatch
+ledger unchanged with no open jobs. Live execution was never initialized. The
+preflight stop is preserved with hashes; no executed financial tranche is falsely
+reported sealed. Await suitable owned-origin review and explicit publication
+permission before activation. Firecrawl capabilities remain unverified.

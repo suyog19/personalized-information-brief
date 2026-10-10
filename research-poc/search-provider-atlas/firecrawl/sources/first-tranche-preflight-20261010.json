@@ -1,0 +1,51 @@
+{
+  "date": "2026-10-10",
+  "status": "STOPPED_BEFORE_PUBLICATION_OR_PROVIDER_DISPATCH",
+  "budget_authorized": {
+    "existing_credits": 64,
+    "incremental_usd": 0,
+    "operation_count": 17
+  },
+  "credential": {
+    "source": "Windows HKCU user environment FIRECRAWL_API_KEY",
+    "available": true,
+    "value_saved": false,
+    "validity_tested": false
+  },
+  "repository": {
+    "name": "suyog19/firecrawl-atlas-fixture",
+    "exists": false,
+    "checked_owner": "suyog19",
+    "created": false
+  },
+  "existing_pages": {
+    "cname": "suyogjoshi.com",
+    "https_enforced": true,
+    "configuration_changed": false
+  },
+  "proposed_host_probe": {
+    "method": "HEAD",
+    "url": "https://suyog19.github.io/firecrawl-atlas-fixture/atlas-v1/",
+    "status": 301,
+    "location": "https://suyogjoshi.com/firecrawl-atlas-fixture/atlas-v1/",
+    "redirect_followed": false
+  },
+  "account_preflight": {
+    "plan_card_topups_balance_entitlements": "not independently verified",
+    "shared_key_spending": "not verified",
+    "firecrawl_requests": 0
+  },
+  "plan_sha256": "2096d9e5b23d4de80e27b64802bc50fb8cf4cdf95db5673da24a09ff62258ef1",
+  "plan_modified": false,
+  "reserved_credits": 0,
+  "cash_charged": 0,
+  "provider_credits_charged": 0,
+  "jobs_created": [],
+  "ledger": "unchanged; zero reservations and no open jobs; execution tranche never started",
+  "publication_bundle_sha256": "05f1fa396d4dc8ad08ebc7fc7bc1d20b9a028d0f654778dea22da0151a0b5c2d",
+  "blockers": [
+    "proposed github.io host actually redirects to excluded production domain",
+    "publication requires explicit permission and a reviewed suitable origin",
+    "account/balance/cash/entitlement/concurrency confirmation remains required"
+  ]
+}
