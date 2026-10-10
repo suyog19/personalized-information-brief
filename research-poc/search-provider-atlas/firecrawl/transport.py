@@ -8,6 +8,8 @@ import urllib.request
 import uuid
 from typing import Any
 
+from multipart import parse_payload
+
 LIVE_AUTHORIZED = False
 ORIGIN = "https://api.firecrawl.dev/v2"
 
@@ -36,14 +38,19 @@ class RestTransport:
             or any(token in path for token in ("://", "..", "#", "?"))
         ):
             raise ValueError("request outside reviewed fixed contract")
-        payload = json.dumps(body, allow_nan=False).encode() if method == "POST" else None
+        content_type = "application/json"
+        payload: bytes | None
+        if method == "POST" and path == "/parse":
+            payload, content_type = parse_payload(body)
+        else:
+            payload = json.dumps(body, allow_nan=False).encode() if method == "POST" else None
         request = urllib.request.Request(
             ORIGIN + path,
             data=payload,
             method=method,
             headers={
                 "Authorization": "Bearer " + self.key,
-                "Content-Type": "application/json",
+                "Content-Type": content_type,
                 "x-request-id": str(
                     uuid.uuid5(uuid.NAMESPACE_URL, self.operation + ":" + method + ":" + path)
                 ),

@@ -12,7 +12,7 @@ BLOCKED entries. It is not whole-platform live completion or an approved budget.
 `.invalid` fixture destinations must be bound to an approved owned public host
 in a reviewed activation change. Credentials and account settings are unconfirmed.
 
-## PowerShell quick start — offline only
+## PowerShell quick start â€” offline only
 
 ```powershell
 Set-Location research-poc/search-provider-atlas/firecrawl
@@ -91,8 +91,9 @@ is also disabled before the Windows registry read. There is deliberately no
 budget flag that bypasses phase authority. A reviewed live activation still needs
 authorization-record binding, fixture/plan validation, account/settings preflight,
 rights-specific evidence projections and postflight usage reconciliation. Parse's
-multipart adapter, a PDF fixture, hosted transport and paid MCP interception are
-explicitly pending blocked tranches. They are not claimed executable today.
+multipart cloud response verification, hosted transport and paid MCP interception are
+explicitly pending blocked tranches. Owned HTML/PDF multipart byte construction is
+implemented and tested; Parse pricing remains blocked. No Parse was dispatched.
 
 `evidence.py` writes immutable sanitized request/response/readable/manifest files
 and verifies SHA256. Owned synthetic content only is allowed for full responses;

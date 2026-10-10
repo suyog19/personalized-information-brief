@@ -12,3 +12,5 @@ fixture digests. That controlled update is necessary to verify a changed result.
 
 The HTML files are also tiny deterministic Parse inputs. A one-page PDF fixture is
 required only for the separately blocked PDF test; no unapproved document is uploaded.
+
+`one-page.pdf` is an owned CC0 single-page marker fixture (atlas-pdf-v1, item count2). Generated with ReportLab invariant metadata; text/page count verified with pypdf and visually inspected after PyMuPDF rendering. No upload occurred. Parse requests use maxPages1.

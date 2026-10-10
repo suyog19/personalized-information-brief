@@ -71,7 +71,7 @@ def main() -> None:
     output = {
         "retrieved_at": datetime.now(UTC).isoformat(),
         "evidence_level": "DOC",
-        "scope": "English public documentation; other languages are translations",
+        "scope": "Root and recursive indexes; includes translations and legacy",
         "entries": sorted(entries, key=lambda row: str(row["url"])),
     }
     (ROOT / "sources").mkdir(exist_ok=True)

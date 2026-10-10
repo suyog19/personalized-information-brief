@@ -591,7 +591,7 @@
       "admission": "BLOCKED",
       "reserve_credits": null,
       "reserve_usd": null,
-      "blocker": "Confirm non-PDF tariff; bind fixture upload and multipart adapter before admission",
+      "blocker": "Confirm non-PDF tariff before admission; owned fixture and offline multipart builder prepared",
       "steps": [
         {
           "method": "POST",
@@ -612,7 +612,7 @@
       "admission": "BLOCKED",
       "reserve_credits": null,
       "reserve_usd": null,
-      "blocker": "Reconcile billing base+PDF-page versus Parse 1/page; multipart one-page fixture and maxPages:1",
+      "blocker": "Reconcile billing base+PDF-page versus Parse 1/page before admission; owned rendered one-page fixture and maxPages:1 multipart builder prepared",
       "steps": [
         {
           "method": "POST",
@@ -647,7 +647,19 @@
             ],
             "enableWebSearch": false,
             "includeSubdomains": false,
-            "showSources": true
+            "showSources": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fixture"
+              ],
+              "additionalProperties": false
+            }
           }
         }
       ],

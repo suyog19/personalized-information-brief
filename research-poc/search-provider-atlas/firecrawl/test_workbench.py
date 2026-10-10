@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 from controls import Ledger, digest, encode, lock, redact, webhook_valid
 from evidence import preserve, verify
+from multipart import parse_payload
 from transport import RestTransport
 from workbench import ROOT, run_case
 
@@ -52,6 +53,18 @@ class ControlsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.reserve(credits=credits, usd=cash)
         self.assertFalse(self.path.exists())
+
+    def test_owned_multipart_fixture_bound_and_no_arbitrary_upload(self):
+        payload, content_type = parse_payload(
+            {"fixture_file": "fixtures/one-page.pdf", "parsers": [{"type": "pdf", "maxPages": 1}]}
+        )
+        self.assertIn(b"%PDF-", payload)
+        self.assertIn(b'"maxPages": 1', payload)
+        self.assertIn("boundary=atlas-", content_type)
+        self.assertLess(len(payload), 10_000)
+        for filename in ("../secret.pdf", "C:/private.pdf", "fixtures/page-two.html"):
+            with self.assertRaises(ValueError):
+                parse_payload({"fixture_file": filename})
 
     def test_reservation_precedes_transport_crash_and_fences_restart(self):
         case = json.loads((ROOT / "plan.json").read_text())["cases"][0]
