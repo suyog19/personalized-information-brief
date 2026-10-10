@@ -1,0 +1,1 @@
+{"auth_mode":"fixture only; no account credential","hosted":false,"interface":"local in-memory MCP SDK transport","methods":["initialize","notifications/initialized","tools/list"],"network":"all sockets denied","package":"@perplexity-ai/mcp-server@1.3.0","tools_call":false}
