@@ -89,3 +89,12 @@ source/evidence integrity, original-history equality, credential-pattern scans a
 Windows/Linux offline CI. No PII semantic implementation changed, so real-model
 evaluation is not applicable. Both PRs remain open/unmerged for closure review;
 Microsoft and Google work has not begun.
+
+Follow-up reconciliation: [Core anomaly investigation](22-core-anomaly-investigation-v0.1.md)
+establishes all-failed HTTP200 and documented usage-threshold semantics, validates
+local filter/robots/graph compatibility, and leaves server-side causes inconclusive.
+[Research gate resolution](23-research-gate-resolution-v0.1.md) distinguishes the
+published110-credit maximum and known-ID polling from the missing account/work/state
+and streaming-recovery guarantees. No operation was repeated, no Research task was
+created and no historical hold was released. The proposed three-credit diagnostic
+pair has zero authority and requires an explicit allocation amendment within249.
