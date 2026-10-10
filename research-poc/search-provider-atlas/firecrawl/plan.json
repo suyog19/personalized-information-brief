@@ -1,0 +1,784 @@
+{
+  "version": "firecrawl-atlas-offline-20261010",
+  "approved_credits": "0",
+  "approved_usd": "0",
+  "proposed_total_credits": "64",
+  "proposed_total_usd": "0",
+  "account_assumptions": [
+    "Free plan/no card OR existing plan with pay-as-you-go disabled and sufficient prepaid credits",
+    "No threat-scan surcharge, routed LinkedIn/X URLs, ZDR, FIRE-1, extra formats or automatic retries",
+    "Dedicated credential and no concurrent unrelated spending",
+    "Controlled fixture origin must be approved and bound in reviewed plan before execution"
+  ],
+  "fixture_origin": "https://atlas-fixture.invalid/atlas-v1",
+  "fixture_binding_status": "UNRESOLVED; .invalid prevents accidental dispatch",
+  "cases": [
+    {
+      "id": "search-basic",
+      "family": "Search",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search",
+          "body": {
+            "query": "IANA example domain",
+            "limit": 1,
+            "sources": [
+              "web"
+            ],
+            "highlights": false,
+            "domainTools": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "search-filter",
+      "family": "Search",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search",
+          "body": {
+            "query": "IANA example domain",
+            "limit": 1,
+            "sources": [
+              "web"
+            ],
+            "highlights": false,
+            "domainTools": false,
+            "includeDomains": [
+              "example.com"
+            ],
+            "tbs": "qdr:y",
+            "safe": true
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "search-news",
+      "family": "Search",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search",
+          "body": {
+            "query": "IANA example domain",
+            "limit": 1,
+            "sources": [
+              "news"
+            ],
+            "highlights": false,
+            "domainTools": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "search-images",
+      "family": "Search",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search",
+          "body": {
+            "query": "IANA example domain",
+            "limit": 1,
+            "sources": [
+              "images"
+            ],
+            "highlights": false,
+            "domainTools": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "search-scrape",
+      "family": "Search + Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "6",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search",
+          "body": {
+            "query": "IANA example domain",
+            "limit": 1,
+            "sources": [
+              "web"
+            ],
+            "includeDomains": [
+              "example.com"
+            ],
+            "highlights": false,
+            "domainTools": false,
+            "scrapeOptions": {
+              "formats": [
+                "markdown"
+              ],
+              "parsers": []
+            }
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "scrape-basic",
+      "family": "Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/scrape",
+          "body": {
+            "url": "https://atlas-fixture.invalid/atlas-v1/index.html",
+            "formats": [
+              "markdown"
+            ],
+            "parsers": [],
+            "onlyCleanContent": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "scrape-json",
+      "family": "Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "10",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/scrape",
+          "body": {
+            "url": "https://atlas-fixture.invalid/atlas-v1/index.html",
+            "formats": [
+              {
+                "type": "json",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fixture": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fixture"
+                  ]
+                }
+              }
+            ],
+            "parsers": [],
+            "onlyCleanContent": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "scrape-formats",
+      "family": "Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/scrape",
+          "body": {
+            "url": "https://atlas-fixture.invalid/atlas-v1/index.html",
+            "formats": [
+              "markdown",
+              "html",
+              "links"
+            ],
+            "parsers": [],
+            "onlyCleanContent": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "scrape-cache",
+      "family": "Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/scrape",
+          "body": {
+            "url": "https://atlas-fixture.invalid/atlas-v1/index.html",
+            "formats": [
+              "markdown"
+            ],
+            "parsers": [],
+            "onlyCleanContent": false,
+            "maxAge": 60000
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "change-baseline",
+      "family": "Scrape",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/scrape",
+          "body": {
+            "url": "https://atlas-fixture.invalid/atlas-v1/index.html",
+            "formats": [
+              "markdown",
+              {
+                "type": "changeTracking",
+                "modes": [
+                  "git-diff"
+                ]
+              }
+            ],
+            "parsers": [],
+            "onlyCleanContent": false,
+            "maxAge": 0
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED",
+      "blocker": "Persistent team snapshots do not expire; no documented snapshot-delete contract. Separate consent to synthetic persistent retention required."
+    },
+    {
+      "id": "change-repeat",
+      "family": "Scrape",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/scrape",
+          "body": {
+            "url": "https://atlas-fixture.invalid/atlas-v1/index.html",
+            "formats": [
+              "markdown",
+              {
+                "type": "changeTracking",
+                "modes": [
+                  "git-diff"
+                ]
+              }
+            ],
+            "parsers": [],
+            "onlyCleanContent": false,
+            "maxAge": 0
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED",
+      "blocker": "Persistent team snapshots do not expire; no documented snapshot-delete contract. Separate consent to synthetic persistent retention required."
+    },
+    {
+      "id": "map",
+      "family": "Map",
+      "admission": "PROPOSED",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/map",
+          "body": {
+            "url": "https://atlas-fixture.invalid/atlas-v1",
+            "limit": 2,
+            "includeSubdomains": false,
+            "sitemap": "only",
+            "timeout": 30000
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "crawl-complete",
+      "family": "Crawl",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/crawl",
+          "body": {
+            "url": "https://atlas-fixture.invalid/atlas-v1/index.html",
+            "limit": 2,
+            "maxDiscoveryDepth": 1,
+            "allowExternalLinks": false,
+            "allowSubdomains": false,
+            "scrapeOptions": {
+              "formats": [
+                "markdown"
+              ],
+              "parsers": []
+            }
+          },
+          "register": true
+        },
+        {
+          "method": "GET",
+          "path": "/crawl/{id}/errors"
+        },
+        {
+          "method": "GET",
+          "path": "/crawl/{id}",
+          "verify_terminal": true
+        }
+      ],
+      "live_status": "UNVERIFIED",
+      "cleanup_path": "/crawl/{id}",
+      "poll_policy": {
+        "max_reads": 12,
+        "interval_seconds": 5,
+        "timeout_is_not_cancel": true
+      }
+    },
+    {
+      "id": "crawl-cancel",
+      "family": "Crawl",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/crawl",
+          "body": {
+            "url": "https://atlas-fixture.invalid/atlas-v1/index.html",
+            "limit": 2,
+            "maxDiscoveryDepth": 1,
+            "allowExternalLinks": false,
+            "allowSubdomains": false,
+            "scrapeOptions": {
+              "formats": [
+                "markdown"
+              ],
+              "parsers": []
+            }
+          },
+          "register": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/crawl/{id}",
+          "cleanup_attempt": true
+        },
+        {
+          "method": "GET",
+          "path": "/crawl/{id}/errors"
+        },
+        {
+          "method": "GET",
+          "path": "/crawl/{id}",
+          "verify_terminal": true
+        }
+      ],
+      "live_status": "UNVERIFIED",
+      "cleanup_path": "/crawl/{id}",
+      "poll_policy": {
+        "max_reads": 12,
+        "interval_seconds": 5,
+        "timeout_is_not_cancel": true
+      }
+    },
+    {
+      "id": "batch-partial",
+      "family": "Batch Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/batch/scrape",
+          "body": {
+            "urls": [
+              "https://atlas-fixture.invalid/atlas-v1/index.html",
+              "https://atlas-fixture.invalid/atlas-v1/missing.html"
+            ],
+            "formats": [
+              "markdown"
+            ],
+            "parsers": []
+          },
+          "register": true
+        },
+        {
+          "method": "GET",
+          "path": "/batch/scrape/{id}/errors"
+        },
+        {
+          "method": "GET",
+          "path": "/batch/scrape/{id}",
+          "verify_terminal": true
+        }
+      ],
+      "live_status": "UNVERIFIED",
+      "cleanup_path": "/batch/scrape/{id}",
+      "poll_policy": {
+        "max_reads": 12,
+        "interval_seconds": 5,
+        "timeout_is_not_cancel": true
+      }
+    },
+    {
+      "id": "batch-cancel",
+      "family": "Batch Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/batch/scrape",
+          "body": {
+            "urls": [
+              "https://atlas-fixture.invalid/atlas-v1/index.html",
+              "https://atlas-fixture.invalid/atlas-v1/missing.html"
+            ],
+            "formats": [
+              "markdown"
+            ],
+            "parsers": []
+          },
+          "register": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/batch/scrape/{id}",
+          "cleanup_attempt": true
+        },
+        {
+          "method": "GET",
+          "path": "/batch/scrape/{id}/errors"
+        },
+        {
+          "method": "GET",
+          "path": "/batch/scrape/{id}",
+          "verify_terminal": true
+        }
+      ],
+      "live_status": "UNVERIFIED",
+      "cleanup_path": "/batch/scrape/{id}",
+      "poll_policy": {
+        "max_reads": 12,
+        "interval_seconds": 5,
+        "timeout_is_not_cancel": true
+      }
+    },
+    {
+      "id": "browser-code",
+      "family": "Browser Sandbox",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/interact",
+          "body": {
+            "ttl": 60,
+            "activityTtl": 10,
+            "streamWebView": false
+          },
+          "register": true
+        },
+        {
+          "method": "POST",
+          "path": "/interact/{id}/execute",
+          "body": {
+            "code": "await page.goto('https://atlas-fixture.invalid/atlas-v1/index.html'); console.log(await page.title());",
+            "language": "node",
+            "timeout": 10
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/interact/{id}",
+          "cleanup_attempt": true
+        },
+        {
+          "method": "GET",
+          "path": "/interact",
+          "verify_absent": true
+        }
+      ],
+      "live_status": "UNVERIFIED",
+      "cleanup_path": "/interact/{id}",
+      "cleanup_verification": "session absent or status destroyed; TTL at most 60s",
+      "allowed_destination": "https://atlas-fixture.invalid/atlas-v1/index.html"
+    },
+    {
+      "id": "developer",
+      "family": "Developer Index",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search/developer",
+          "body": {
+            "query": "Python asyncio TaskGroup",
+            "k": 1,
+            "passages": 1,
+            "types": [
+              "doc"
+            ]
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "gov",
+      "family": "Government Index",
+      "admission": "PROPOSED",
+      "reserve_credits": "0",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search/gov",
+          "body": {
+            "query": "United States Constitution Article I",
+            "k": 1
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "parse-html",
+      "family": "Parse",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "Confirm non-PDF tariff; bind fixture upload and multipart adapter before admission",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/parse",
+          "body": {
+            "fixture_file": "fixtures/index.html",
+            "formats": [
+              "markdown"
+            ]
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "parse-pdf",
+      "family": "Parse",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "Reconcile billing base+PDF-page versus Parse 1/page; multipart one-page fixture and maxPages:1",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/parse",
+          "body": {
+            "fixture_file": "fixtures/one-page.pdf",
+            "parsers": [
+              {
+                "type": "pdf",
+                "maxPages": 1
+              }
+            ]
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "extract",
+      "family": "Extract",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "15 tokens/credit; no published hard token or credit ceiling in Extract request",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/extract",
+          "body": {
+            "urls": [
+              "https://atlas-fixture.invalid/atlas-v1/index.html"
+            ],
+            "enableWebSearch": false,
+            "includeSubdomains": false,
+            "showSources": true
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "agent",
+      "family": "Agent",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "maxCredits is published, but hard web-tool/iteration/runtime cap and in-flight overshoot bound are absent; require vendor/account cap assurance",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/agent",
+          "body": {
+            "prompt": "Return fixture marker from supplied URL",
+            "urls": [
+              "https://atlas-fixture.invalid/atlas-v1/index.html"
+            ],
+            "maxCredits": 20,
+            "strictConstrainToURLs": true,
+            "effort": "low",
+            "exchange": {
+              "enabled": false
+            }
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "scrape-interact",
+      "family": "Interact",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "Scrape-bound TTL defaults 10min and cannot be set in published execute schema; validate 40-credit worst-case reservation separately",
+      "steps": [],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "profiles",
+      "family": "Persistent browser profiles",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "Profile DELETE exists in pinned source but not captured public OpenAPI; prove contractual retention/deletion and synthetic state cleanup before persistent test",
+      "steps": [],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "monitor",
+      "family": "Monitor",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "Create schedules indefinitely; no maxChecks/endAt/create-paused field in captured schema; deletion alone is not lifetime cost bound",
+      "steps": [],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "research-search",
+      "family": "Research Index",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "Confirm per-operation search/inspect/read/related tariff absent from captured reference",
+      "steps": [],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "mcp-hosted",
+      "family": "Hosted MCP",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "No explicit nonbillable metadata-handshake guarantee; credentials and separate discovery authorization required",
+      "steps": [],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "mcp-paid",
+      "family": "MCP execution",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "SDK 3-attempt 502 retry plus search fallback and URL-mode Interact fan-out require outgoing request enforcement",
+      "steps": [],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "alexandria",
+      "family": "Alexandria",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "Per-tool contracts/prices/terms/team entitlement and external side effects must be approved before execution",
+      "steps": [],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "support",
+      "family": "Support Ask / Docs Search",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "No finite AI support metering bound established; may access account job data",
+      "steps": [],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "enterprise",
+      "family": "Enterprise controls",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "DPA/ZDR/SSO/SCIM/SIEM/threat/key/IP restriction entitlement and dedicated test team required",
+      "steps": [],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "platforms",
+      "family": "Platform key administration",
+      "admission": "BLOCKED",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blocker": "Privileged key/account changes outside current authorization",
+      "steps": [],
+      "live_status": "UNVERIFIED"
+    }
+  ]
+}

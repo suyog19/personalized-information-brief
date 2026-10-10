@@ -1,0 +1,1043 @@
+{
+  "evidence_level": "DOC",
+  "source_url": "https://docs.firecrawl.dev/api-reference/webhooks-openapi.json",
+  "source_sha256": "73f98adf93e919073c186fa2d376073910cea1aae2daa0491fff07f921b76d46",
+  "transformation": "Descriptions/examples omitted; structural declarations retained",
+  "specification": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "Firecrawl Webhooks",
+      "version": "v2"
+    },
+    "webhooks": {
+      "crawlStarted": {
+        "post": {
+          "operationId": "crawlStarted",
+          "tags": [
+            "Crawl"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "crawl.started"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {},
+                      "default": []
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "crawlPage": {
+        "post": {
+          "operationId": "crawlPage",
+          "tags": [
+            "Crawl"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "crawl.page"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ScrapeDocument"
+                      }
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "crawlCompleted": {
+        "post": {
+          "operationId": "crawlCompleted",
+          "tags": [
+            "Crawl"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "crawl.completed"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {},
+                      "default": []
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "batchScrapeStarted": {
+        "post": {
+          "operationId": "batchScrapeStarted",
+          "tags": [
+            "Batch Scrape"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "batch_scrape.started"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {},
+                      "default": []
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "batchScrapePage": {
+        "post": {
+          "operationId": "batchScrapePage",
+          "tags": [
+            "Batch Scrape"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "batch_scrape.page"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ScrapeDocument"
+                      }
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "batchScrapeCompleted": {
+        "post": {
+          "operationId": "batchScrapeCompleted",
+          "tags": [
+            "Batch Scrape"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "batch_scrape.completed"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {},
+                      "default": []
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "agentStarted": {
+        "post": {
+          "operationId": "agentStarted",
+          "tags": [
+            "Agent"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "agent.started"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {},
+                      "default": []
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "agentAction": {
+        "post": {
+          "operationId": "agentAction",
+          "tags": [
+            "Agent"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "agent.action"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "creditsUsed": {
+                            "type": "number"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "input": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        }
+                      }
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "agentCompleted": {
+        "post": {
+          "operationId": "agentCompleted",
+          "tags": [
+            "Agent"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "agent.completed"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "creditsUsed": {
+                            "type": "number"
+                          },
+                          "data": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        }
+                      }
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "agentFailed": {
+        "post": {
+          "operationId": "agentFailed",
+          "tags": [
+            "Agent"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data",
+                    "error"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": false
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "agent.failed"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "creditsUsed": {
+                            "type": "number"
+                          },
+                          "stopReason": {
+                            "type": "string",
+                            "enum": [
+                              "credit_limit_reached"
+                            ]
+                          },
+                          "partial": {},
+                          "partialSchemaValid": {
+                            "type": "boolean"
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "agentCancelled": {
+        "post": {
+          "operationId": "agentCancelled",
+          "tags": [
+            "Agent"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "agent.cancelled"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "creditsUsed": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "monitorPage": {
+        "post": {
+          "operationId": "monitorPage",
+          "tags": [
+            "Monitor"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "monitor.page"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MonitorPageData"
+                      }
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      },
+      "monitorCheckCompleted": {
+        "post": {
+          "operationId": "monitorCheckCompleted",
+          "tags": [
+            "Monitor"
+          ],
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/FirecrawlSignature"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "type",
+                    "id",
+                    "webhookId",
+                    "data"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "monitor.check.completed"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "webhookId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MonitorCheckCompletedData"
+                      }
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "metadata": {
+                      "$ref": "#/components/schemas/WebhookMetadata"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {}
+          }
+        }
+      }
+    },
+    "components": {
+      "parameters": {
+        "FirecrawlSignature": {
+          "name": "X-Firecrawl-Signature",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        }
+      },
+      "schemas": {
+        "WebhookMetadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "ScrapeDocument": {
+          "type": "object",
+          "properties": {
+            "markdown": {
+              "type": "string"
+            },
+            "html": {
+              "type": "string"
+            },
+            "rawHtml": {
+              "type": "string"
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "screenshot": {
+              "type": "string"
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "sourceURL": {
+                  "type": "string"
+                },
+                "statusCode": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "MonitorPageData": {
+          "type": "object",
+          "required": [
+            "monitorId",
+            "checkId",
+            "url",
+            "status"
+          ],
+          "properties": {
+            "monitorId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "checkId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "same",
+                "new",
+                "changed",
+                "error"
+              ]
+            },
+            "previousScrapeId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "currentScrapeId": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            },
+            "error": {
+              "type": "string",
+              "nullable": true
+            },
+            "isMeaningful": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "judgment": {
+              "$ref": "#/components/schemas/MonitorPageJudgment"
+            },
+            "diff": {
+              "type": "object",
+              "nullable": true,
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "json": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "MonitorPageJudgment": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "meaningful": {
+              "type": "boolean"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "meaningfulChanges": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "added",
+                      "removed",
+                      "changed"
+                    ]
+                  },
+                  "before": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "after": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "MonitorCheckCompletedData": {
+          "type": "object",
+          "required": [
+            "monitorId",
+            "checkId",
+            "status",
+            "summary"
+          ],
+          "properties": {
+            "monitorId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "checkId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "completed",
+                "partial",
+                "failed",
+                "skipped_overlap"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
