@@ -44,3 +44,9 @@ Every family ends with `DOC/SRC`, `DISCOVERED`, `EXECUTED`, `INCONCLUSIVE` and/o
 **No Firecrawl-specific provider credit or cash authorization exists yet.** Before dispatch, obtain (a) credential/access method, (b) max credits and max USD, (c) whether free-credit usage is allowed and (d) confirmation of auto-topup setting or a fail-closed inability to spend beyond a cap. Do not assume there is a credit balance or a Firecrawl key.
 
 **Current next step:** Complete document/source-level discovery, then request exactly the necessary access and finite budget.
+
+## Expanded offline investigation
+
+This initial inventory is historical. The reconciled 2026-10-10 dossier is indexed
+in [README](README.md); documents03–09 and the structural specifications govern
+the current inventory and64-credit/$0 proposal. No live execution occurred.

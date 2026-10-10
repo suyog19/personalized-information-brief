@@ -80,3 +80,9 @@ Do **not** execute unbounded Agent/Browser/Crawl/Monitor or any persistent resou
 5. Run isolated POC only after approvals; close with full capability matrix, operational/rights dossier, actual evidence and remaining gaps.
 
 No PII application/Runtime/UI changes, no provider-selection or cross-vendor ranking. Firecrawl research remains in its own GitHub PR and POC branch.
+
+## Expanded offline investigation
+
+This initial inventory is historical. The reconciled 2026-10-10 dossier is indexed
+in [README](README.md); documents03–09 and the structural specifications govern
+the current inventory and64-credit/$0 proposal. No live execution occurred.

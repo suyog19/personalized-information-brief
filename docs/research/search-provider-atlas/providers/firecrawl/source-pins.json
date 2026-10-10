@@ -1,0 +1,26 @@
+[
+  {
+    "name": "core",
+    "commit": "6f892bc5026efc6355d017ec38dfffb84c228100"
+  },
+  {
+    "name": "docs",
+    "commit": "9e263729c57d9b426e97d1cf9aeb884822663b55"
+  },
+  {
+    "name": "mcp",
+    "commit": "7b6791faae3c7fefd18604fa5fcbd331d47dca73"
+  },
+  {
+    "name": "cli",
+    "commit": "21a08f5579e3616dbec0bb28250fab0076a2c1a3"
+  },
+  {
+    "name": "skills",
+    "commit": "5348e9ed68062cff515f741eb61de92eeb509d12"
+  },
+  {
+    "name": "workflows",
+    "commit": "94cc91229d6cedc0613f140d3d013b150bc8e1b0"
+  }
+]
