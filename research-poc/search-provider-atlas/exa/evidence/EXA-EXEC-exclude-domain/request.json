@@ -1,0 +1,14 @@
+{
+  "auth_mode": "api-key-header",
+  "body": {
+    "excludeDomains": [
+      "reddit.com",
+      "stackoverflow.com"
+    ],
+    "numResults": 3,
+    "query": "Python itertools batched official documentation",
+    "type": "auto"
+  },
+  "method": "POST",
+  "url": "https://api.exa.ai/search"
+}

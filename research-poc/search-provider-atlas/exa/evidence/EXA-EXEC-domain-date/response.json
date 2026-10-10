@@ -1,0 +1,164 @@
+{
+  "costDollars": {
+    "search": {
+      "neural": 0.007
+    },
+    "total": 0.007
+  },
+  "requestId": "769a6ce9035dd51e478b3a646a0e445d",
+  "resolvedSearchType": "",
+  "results": [
+    {
+      "content": {},
+      "fields": [
+        "author",
+        "id",
+        "publishedDate",
+        "title",
+        "url"
+      ],
+      "host": "exa.ai",
+      "publishedDate": "2026-04-22T00:00:00.000Z",
+      "url_sha256": "6f4844fa096b7a2bfaa131c5ef5602d32bcb8cccbff6c8c360881f609716a381"
+    },
+    {
+      "content": {},
+      "fields": [
+        "author",
+        "id",
+        "publishedDate",
+        "title",
+        "url"
+      ],
+      "host": "exa.ai",
+      "publishedDate": "2026-08-28T00:00:00.000Z",
+      "url_sha256": "c1f3a5c3b0135fa3eb441521554901fc79c86a33cd46ab7257c69e23bc936fc1"
+    },
+    {
+      "content": {},
+      "fields": [
+        "author",
+        "id",
+        "publishedDate",
+        "title",
+        "url"
+      ],
+      "host": "exa.ai",
+      "publishedDate": "2026-06-16T00:00:00.000Z",
+      "url_sha256": "3f372982745682146499abc4c126ea234ed315d2e790832126f26bce2cd2fe6d"
+    }
+  ],
+  "searchTime": 2544.8,
+  "shape": {
+    "costDollars": {
+      "search": {
+        "neural": {
+          "type": "float"
+        }
+      },
+      "total": {
+        "type": "float"
+      }
+    },
+    "requestId": {
+      "characters": 32,
+      "sha256": "c8dab9af82051c47d2c894d15846487fe73a6447ac1a28ff15f21ad6080b14b8",
+      "type": "string"
+    },
+    "resolvedSearchType": {
+      "characters": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "type": "string"
+    },
+    "results": {
+      "items": [
+        {
+          "author": {
+            "characters": 12,
+            "sha256": "9512600a6e4b48357fa6fee8800729306c6d8e14eede819c949efd16afe356b0",
+            "type": "string"
+          },
+          "id": {
+            "characters": 41,
+            "sha256": "6f4844fa096b7a2bfaa131c5ef5602d32bcb8cccbff6c8c360881f609716a381",
+            "type": "string"
+          },
+          "publishedDate": {
+            "characters": 24,
+            "sha256": "3628333a99368c09a55c51e9d03a3ec3465326c8b4f3c9ea85cbb00e070ecca7",
+            "type": "string"
+          },
+          "title": {
+            "characters": 25,
+            "sha256": "a39959273418e14c9b9a80d0b894bb2f1985f5882dffb3c726eb637be58c5113",
+            "type": "string"
+          },
+          "url": {
+            "characters": 41,
+            "sha256": "6f4844fa096b7a2bfaa131c5ef5602d32bcb8cccbff6c8c360881f609716a381",
+            "type": "string"
+          }
+        },
+        {
+          "author": {
+            "characters": 8,
+            "sha256": "491df6a007f3fba23e345f5bb2b588626623d86d322e43c69eb16a52198f25ba",
+            "type": "string"
+          },
+          "id": {
+            "characters": 38,
+            "sha256": "c1f3a5c3b0135fa3eb441521554901fc79c86a33cd46ab7257c69e23bc936fc1",
+            "type": "string"
+          },
+          "publishedDate": {
+            "characters": 24,
+            "sha256": "e28b427bac456ac6d4f89aca951892282b8c26847bf40854db3e1e83a3b93b18",
+            "type": "string"
+          },
+          "title": {
+            "characters": 29,
+            "sha256": "dfa5d4b10e61a29892a4e1280961f298b33203654b03629bc6c6fbccb2bf71ee",
+            "type": "string"
+          },
+          "url": {
+            "characters": 38,
+            "sha256": "c1f3a5c3b0135fa3eb441521554901fc79c86a33cd46ab7257c69e23bc936fc1",
+            "type": "string"
+          }
+        },
+        {
+          "author": {
+            "characters": 8,
+            "sha256": "491df6a007f3fba23e345f5bb2b588626623d86d322e43c69eb16a52198f25ba",
+            "type": "string"
+          },
+          "id": {
+            "characters": 29,
+            "sha256": "3f372982745682146499abc4c126ea234ed315d2e790832126f26bce2cd2fe6d",
+            "type": "string"
+          },
+          "publishedDate": {
+            "characters": 24,
+            "sha256": "4ccd4a13072e877f6a64850c55101c8f2f3eb8ce737c550ebdaea202aefe2b4c",
+            "type": "string"
+          },
+          "title": {
+            "characters": 32,
+            "sha256": "89c66227b37f041bd0c348a4b29c93c4c6f5173584ba2515be373e660407a31f",
+            "type": "string"
+          },
+          "url": {
+            "characters": 29,
+            "sha256": "3f372982745682146499abc4c126ea234ed315d2e790832126f26bce2cd2fe6d",
+            "type": "string"
+          }
+        }
+      ],
+      "length": 3,
+      "type": "array"
+    },
+    "searchTime": {
+      "type": "float"
+    }
+  }
+}

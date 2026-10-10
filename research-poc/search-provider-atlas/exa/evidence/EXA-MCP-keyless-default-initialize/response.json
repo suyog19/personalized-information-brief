@@ -1,0 +1,34 @@
+{
+  "id": 1,
+  "jsonrpc": "2.0",
+  "result": {
+    "capabilities": {
+      "prompts": {
+        "listChanged": true
+      },
+      "resources": {
+        "listChanged": true
+      },
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "protocolVersion": "2025-03-26",
+    "serverInfo": {
+      "description": "Exa web search, page fetching and research-agent tools for AI agents over MCP.",
+      "icons": [
+        {
+          "mimeType": "image/png",
+          "sizes": [
+            "32x32"
+          ],
+          "src": "https://exa.ai/images/favicon-32x32.png"
+        }
+      ],
+      "name": "exa-search-server",
+      "title": "Exa",
+      "version": "3.4.2",
+      "websiteUrl": "https://exa.ai"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "auth_mode": "keyless",
+  "body": {
+    "id": 2,
+    "jsonrpc": "2.0",
+    "method": "tools/list",
+    "params": {}
+  },
+  "method": "POST",
+  "url": "https://mcp.exa.ai/mcp"
+}

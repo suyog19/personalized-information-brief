@@ -1,0 +1,14 @@
+{
+  "auth_mode": "api-key-header",
+  "body": {
+    "ids": [
+      "https://docs.python.org/3/library/itertools.html"
+    ],
+    "maxAgeHours": -1,
+    "text": {
+      "maxCharacters": 1500
+    }
+  },
+  "method": "POST",
+  "url": "https://api.exa.ai/contents"
+}

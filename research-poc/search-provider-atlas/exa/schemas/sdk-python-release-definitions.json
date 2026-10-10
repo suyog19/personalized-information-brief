@@ -1,0 +1,143 @@
+{
+  "classification": "SRC",
+  "definitions": {
+    "AnswerResult": {
+      "fields": {
+        "author": "Optional[str]",
+        "id": "str",
+        "published_date": "Optional[str]",
+        "text": "Optional[str]",
+        "title": "Optional[str]",
+        "url": "str"
+      },
+      "methods": {}
+    },
+    "ContentsOptions": {
+      "fields": {
+        "context": "Union[ContextContentsOptions, Literal[True]]",
+        "extras": "ExtrasOptions",
+        "highlights": "Union[HighlightsContentsOptions, Literal[True]]",
+        "livecrawl": "LIVECRAWL_OPTIONS",
+        "livecrawl_timeout": "int",
+        "max_age_hours": "int",
+        "snapshot_as_of": "str",
+        "subpage_target": "Union[str, List[str]]",
+        "subpages": "int",
+        "summary": "Union[SummaryContentsOptions, Literal[True]]",
+        "text": "Union[TextContentsOptions, Literal[True]]"
+      },
+      "methods": {}
+    },
+    "ContextContentsOptions": {
+      "fields": {
+        "max_characters": "int"
+      },
+      "methods": {}
+    },
+    "Exa": {
+      "fields": {},
+      "methods": {
+        "answer": "self, query: str, *, stream: Optional[bool]=False, text: Optional[bool]=False, system_prompt: Optional[str]=None, model: Optional[Literal['exa', 'exa-pro']]=None, output_schema: Optional[JSONSchemaInput]=None, user_location: Optional[str]=None",
+        "find_similar": "self, url: str, *, contents: Optional[Union[ContentsOptions, Literal[False]]]=None, num_results: Optional[int]=None, include_domains: Optional[List[str]]=None, exclude_domains: Optional[List[str]]=None, start_crawl_date: Optional[str]=None, end_crawl_date: Optional[str]=None, start_published_date: Optional[str]=None, end_published_date: Optional[str]=None, include_text: Optional[List[str]]=None, exclude_text: Optional[List[str]]=None, exclude_source_domain: Optional[bool]=None, category: Optional[Category]=None, flags: Optional[List[str]]=None",
+        "get_contents": "self, urls: Union[str, List[str], List[_Result]], **kwargs",
+        "search": "self, query: str, *, stream: Optional[bool]=False, contents: Optional[Union[ContentsOptions, Literal[False]]]=None, num_results: Optional[int]=None, include_domains: Optional[List[str]]=None, exclude_domains: Optional[List[str]]=None, start_crawl_date: Optional[str]=None, end_crawl_date: Optional[str]=None, start_published_date: Optional[str]=None, end_published_date: Optional[str]=None, include_text: Optional[List[str]]=None, exclude_text: Optional[List[str]]=None, type: Optional[Union[SearchType, str]]=None, category: Optional[Category]=None, flags: Optional[List[str]]=None, moderation: Optional[bool]=None, user_location: Optional[str]=None, additional_queries: Optional[List[str]]=None, system_prompt: Optional[str]=None, output_schema: Optional[DeepOutputSchema]=None, objective: Optional[str]=None, betas: Optional[Sequence[str]]=None, extra_body: Optional[Dict[str, Any]]=None",
+        "search_and_contents": "self, query: str, *, extra_body: Optional[Dict[str, Any]]=None, **kwargs: Any"
+      }
+    },
+    "ExtrasOptions": {
+      "fields": {
+        "image_links": "int",
+        "links": "int"
+      },
+      "methods": {}
+    },
+    "HighlightsContentsOptions": {
+      "fields": {
+        "dynamic": "bool",
+        "highlights_per_url": "int",
+        "max_characters": "int",
+        "num_sentences": "int",
+        "query": "str"
+      },
+      "methods": {}
+    },
+    "Result": {
+      "fields": {
+        "highlight_scores": "Optional[List[float]]",
+        "highlights": "Optional[List[str]]",
+        "summary": "Optional[str]",
+        "text": "Optional[str]"
+      },
+      "methods": {}
+    },
+    "ResultWithSummary": {
+      "fields": {
+        "summary": "str"
+      },
+      "methods": {}
+    },
+    "ResultWithText": {
+      "fields": {
+        "text": "str"
+      },
+      "methods": {}
+    },
+    "ResultWithTextAndSummary": {
+      "fields": {
+        "summary": "str",
+        "text": "str"
+      },
+      "methods": {}
+    },
+    "SummaryContentsOptions": {
+      "fields": {
+        "query": "str",
+        "schema": "JSONSchemaInput"
+      },
+      "methods": {}
+    },
+    "TextContentsOptions": {
+      "fields": {
+        "exclude_sections": "List[SECTION_TAG]",
+        "include_html_tags": "bool",
+        "include_sections": "List[SECTION_TAG]",
+        "max_characters": "int",
+        "verbosity": "VERBOSITY_OPTIONS"
+      },
+      "methods": {}
+    },
+    "_Result": {
+      "fields": {
+        "author": "Optional[str]",
+        "crawl_date": "Optional[str]",
+        "entities": "Optional[List[Entity]]",
+        "extras": "Optional[Dict]",
+        "favicon": "Optional[str]",
+        "id": "str",
+        "image": "Optional[str]",
+        "published_date": "Optional[str]",
+        "score": "Optional[float]",
+        "snapshot_at": "Optional[str]",
+        "subpages": "Optional[List[_Result]]",
+        "title": "Optional[str]",
+        "url": "str"
+      },
+      "methods": {}
+    }
+  },
+  "evidence_id": "EXA-SRC-sdk-python-release",
+  "finished_at": "2026-10-10T06:34:25.492789+00:00",
+  "http_status": 200,
+  "installed_or_executed": false,
+  "ledger": {
+    "outcome_seq": 53,
+    "reserve_seq": 52,
+    "reserve_usd": "0"
+  },
+  "package": "exa-py",
+  "source_sha256": "e6672a88c43ec78f2a70fa5336aa5d26961b87695cdb6fd546775aefb5676166",
+  "source_url": "https://files.pythonhosted.org/packages/1a/36/5b467bcb4bd0612404784779252ccdef98b424d12b3e0e1d472f754e6dce/exa_py-2.25.0-py3-none-any.whl",
+  "started_at": "2026-10-10T06:34:25.385285+00:00",
+  "version": "2.25.0",
+  "wheel_sha256": "8d44cc80cbb591952a37a186e2af2130a99f00b0e67954139cd5e2fdfda1f561"
+}

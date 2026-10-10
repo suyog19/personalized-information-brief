@@ -1,0 +1,158 @@
+{
+  "costDollars": {
+    "search": {
+      "neural": 0.004
+    },
+    "total": 0.004
+  },
+  "requestId": "aba7dbca6d576c1b13034bab036b3efa",
+  "resolvedSearchType": "",
+  "results": [
+    {
+      "content": {},
+      "fields": [
+        "id",
+        "image",
+        "title",
+        "url"
+      ],
+      "host": "docs.python.org",
+      "publishedDate": null,
+      "url_sha256": "4a9248d3444ebce99752a9cafdb0151a5541f7e703bfbcd74abd6c54e63b56d7"
+    },
+    {
+      "content": {},
+      "fields": [
+        "favicon",
+        "id",
+        "image",
+        "title",
+        "url"
+      ],
+      "host": "docs.python.org",
+      "publishedDate": null,
+      "url_sha256": "b8bbbfdb8187c44e502fbb25f807f82d19a57cabc9cd728e20bcf7894b870325"
+    },
+    {
+      "content": {},
+      "fields": [
+        "favicon",
+        "id",
+        "image",
+        "title",
+        "url"
+      ],
+      "host": "docs.python.org",
+      "publishedDate": null,
+      "url_sha256": "675db639b268f183a30a31c7158fa3c15b5dc46df35cf8e994c1bc30ad12f4f9"
+    }
+  ],
+  "searchTime": 331.4,
+  "shape": {
+    "costDollars": {
+      "search": {
+        "neural": {
+          "type": "float"
+        }
+      },
+      "total": {
+        "type": "float"
+      }
+    },
+    "requestId": {
+      "characters": 32,
+      "sha256": "40284f91e11f75c420b88a07b1474b3a78fbeb09430fbd73b340e9fb5d642a6a",
+      "type": "string"
+    },
+    "resolvedSearchType": {
+      "characters": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "type": "string"
+    },
+    "results": {
+      "items": [
+        {
+          "id": {
+            "characters": 48,
+            "sha256": "4a9248d3444ebce99752a9cafdb0151a5541f7e703bfbcd74abd6c54e63b56d7",
+            "type": "string"
+          },
+          "image": {
+            "characters": 91,
+            "sha256": "b66edb716f9b749b9b875da4fcbb09c55a7a18bfc746ea03d9fd49255b3a0835",
+            "type": "string"
+          },
+          "title": {
+            "characters": 92,
+            "sha256": "9a20e898774b9c24f9a52bc4108880a221c9796938a62c0dbda033dccc629f0e",
+            "type": "string"
+          },
+          "url": {
+            "characters": 48,
+            "sha256": "4a9248d3444ebce99752a9cafdb0151a5541f7e703bfbcd74abd6c54e63b56d7",
+            "type": "string"
+          }
+        },
+        {
+          "favicon": {
+            "characters": 53,
+            "sha256": "f18f7811fcf96f071043cd69799020bf9a5abd7788f72358f1ebac262b961842",
+            "type": "string"
+          },
+          "id": {
+            "characters": 61,
+            "sha256": "b8bbbfdb8187c44e502fbb25f807f82d19a57cabc9cd728e20bcf7894b870325",
+            "type": "string"
+          },
+          "image": {
+            "characters": 46,
+            "sha256": "a6dd7e532fa2d5e643eac3bd754b2af19221eacea0498b7d5105ff9d7ea90ea5",
+            "type": "string"
+          },
+          "title": {
+            "characters": 92,
+            "sha256": "157939a90c918e64a6a204011fa6de8a885144ffe250084f2cd178d920e5789f",
+            "type": "string"
+          },
+          "url": {
+            "characters": 61,
+            "sha256": "b8bbbfdb8187c44e502fbb25f807f82d19a57cabc9cd728e20bcf7894b870325",
+            "type": "string"
+          }
+        },
+        {
+          "favicon": {
+            "characters": 43,
+            "sha256": "a5658b4f5815b11f6ee9467cd0018b8d6711873b426591469febaaa02b15407e",
+            "type": "string"
+          },
+          "id": {
+            "characters": 51,
+            "sha256": "675db639b268f183a30a31c7158fa3c15b5dc46df35cf8e994c1bc30ad12f4f9",
+            "type": "string"
+          },
+          "image": {
+            "characters": 43,
+            "sha256": "a5658b4f5815b11f6ee9467cd0018b8d6711873b426591469febaaa02b15407e",
+            "type": "string"
+          },
+          "title": {
+            "characters": 93,
+            "sha256": "5a9994d96cb34d16ad8bf57404d5b78a8dd9504341474014b5dc6f04ebad54d6",
+            "type": "string"
+          },
+          "url": {
+            "characters": 51,
+            "sha256": "675db639b268f183a30a31c7158fa3c15b5dc46df35cf8e994c1bc30ad12f4f9",
+            "type": "string"
+          }
+        }
+      ],
+      "length": 3,
+      "type": "array"
+    },
+    "searchTime": {
+      "type": "float"
+    }
+  }
+}

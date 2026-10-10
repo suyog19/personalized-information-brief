@@ -1,0 +1,138 @@
+{
+  "costDollars": {
+    "total": 0.015
+  },
+  "requestId": "1ccc480ea5bc388f318b1b1175e1d1c3",
+  "resolvedSearchType": "",
+  "results": [
+    {
+      "content": {},
+      "fields": [
+        "id",
+        "image",
+        "title",
+        "url"
+      ],
+      "host": "docs.python.org",
+      "publishedDate": null,
+      "url_sha256": "4a9248d3444ebce99752a9cafdb0151a5541f7e703bfbcd74abd6c54e63b56d7"
+    },
+    {
+      "content": {},
+      "fields": [
+        "id",
+        "title",
+        "url"
+      ],
+      "host": "docs.python.org",
+      "publishedDate": null,
+      "url_sha256": "c44b5f88708902597e8c2939ae251cce6d55eeed452a03bd266643f9aff1cce5"
+    },
+    {
+      "content": {},
+      "fields": [
+        "favicon",
+        "id",
+        "image",
+        "title",
+        "url"
+      ],
+      "host": "docs.python.org",
+      "publishedDate": null,
+      "url_sha256": "b8bbbfdb8187c44e502fbb25f807f82d19a57cabc9cd728e20bcf7894b870325"
+    }
+  ],
+  "searchTime": 11074.7,
+  "shape": {
+    "costDollars": {
+      "total": {
+        "type": "float"
+      }
+    },
+    "requestId": {
+      "characters": 32,
+      "sha256": "582a6e009a82540c929b44eb6fbc58154617635b24755c4bd2c1a2f55120dbf5",
+      "type": "string"
+    },
+    "resolvedSearchType": {
+      "characters": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "type": "string"
+    },
+    "results": {
+      "items": [
+        {
+          "id": {
+            "characters": 48,
+            "sha256": "4a9248d3444ebce99752a9cafdb0151a5541f7e703bfbcd74abd6c54e63b56d7",
+            "type": "string"
+          },
+          "image": {
+            "characters": 91,
+            "sha256": "b66edb716f9b749b9b875da4fcbb09c55a7a18bfc746ea03d9fd49255b3a0835",
+            "type": "string"
+          },
+          "title": {
+            "characters": 92,
+            "sha256": "563d9f9c0a641a6e94778b910946073749e6b401f859a1630989a74718a41901",
+            "type": "string"
+          },
+          "url": {
+            "characters": 48,
+            "sha256": "4a9248d3444ebce99752a9cafdb0151a5541f7e703bfbcd74abd6c54e63b56d7",
+            "type": "string"
+          }
+        },
+        {
+          "id": {
+            "characters": 60,
+            "sha256": "c44b5f88708902597e8c2939ae251cce6d55eeed452a03bd266643f9aff1cce5",
+            "type": "string"
+          },
+          "title": {
+            "characters": 13,
+            "sha256": "003070ffaf8ca6cd18d024b5dd66ca5b8aa65aa2592ad8247923252901b7cdb1",
+            "type": "string"
+          },
+          "url": {
+            "characters": 60,
+            "sha256": "c44b5f88708902597e8c2939ae251cce6d55eeed452a03bd266643f9aff1cce5",
+            "type": "string"
+          }
+        },
+        {
+          "favicon": {
+            "characters": 53,
+            "sha256": "f18f7811fcf96f071043cd69799020bf9a5abd7788f72358f1ebac262b961842",
+            "type": "string"
+          },
+          "id": {
+            "characters": 61,
+            "sha256": "b8bbbfdb8187c44e502fbb25f807f82d19a57cabc9cd728e20bcf7894b870325",
+            "type": "string"
+          },
+          "image": {
+            "characters": 46,
+            "sha256": "a6dd7e532fa2d5e643eac3bd754b2af19221eacea0498b7d5105ff9d7ea90ea5",
+            "type": "string"
+          },
+          "title": {
+            "characters": 92,
+            "sha256": "157939a90c918e64a6a204011fa6de8a885144ffe250084f2cd178d920e5789f",
+            "type": "string"
+          },
+          "url": {
+            "characters": 61,
+            "sha256": "b8bbbfdb8187c44e502fbb25f807f82d19a57cabc9cd728e20bcf7894b870325",
+            "type": "string"
+          }
+        }
+      ],
+      "length": 3,
+      "type": "array"
+    },
+    "searchTime": {
+      "type": "float"
+    }
+  }
+}

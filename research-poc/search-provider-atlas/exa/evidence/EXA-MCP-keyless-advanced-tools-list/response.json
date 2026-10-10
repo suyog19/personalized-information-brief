@@ -1,0 +1,253 @@
+{
+  "id": 2,
+  "jsonrpc": "2.0",
+  "result": {
+    "tools": [
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": true
+        },
+        "description": "Search the web for any topic and get clean, ready-to-use content.\n\n      Best for: Finding current information, news, facts, people, companies, or answering questions about any topic.\n      Returns: Clean text content from top search results.\n\n      Query tips:\n      describe the ideal page, not keywords. \"blog post comparing React and Vue performance\" not \"React vs Vue\".\n      Use category:people / category:company to search through Linkedin profiles / companies respectively.\n      If highlights are insufficient, follow up with web_fetch_exa on the best URLs.",
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": false,
+          "properties": {
+            "numResults": {
+              "description": "Number of search results to return (default: 10).",
+              "type": "number"
+            },
+            "objective": {
+              "description": "Goal for this search turn; say which documents should rank first, which should be excluded, and what specific facts or figures to pull from them.",
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "query": {
+              "description": "Natural language search query. Should be a semantically rich description of the ideal page, not just keywords. Optionally include category:<type> (company, people) to focus results — e.g. 'category:people John Doe software engineer'.",
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "query",
+            "objective"
+          ],
+          "type": "object"
+        },
+        "name": "web_search_exa"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": true
+        },
+        "description": "Advanced web search with full control over filters, domains, dates, and content options.\n\nBest for: When you need specific filters like date ranges, domain restrictions, or category filters.\nNot recommended for: Simple searches - use web_search_exa instead.\nReturns: Search results with optional highlights, summaries, and subpage content.",
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": false,
+          "properties": {
+            "additionalQueries": {
+              "description": "Additional query variations to expand search coverage",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "category": {
+              "description": "Filter results to a specific category",
+              "enum": [
+                "company",
+                "publication",
+                "news",
+                "pdf",
+                "github",
+                "personal site",
+                "people",
+                "financial report"
+              ],
+              "type": "string"
+            },
+            "contextMaxCharacters": {
+              "description": "Max characters for context string (not included by default)",
+              "minimum": 1,
+              "type": "number"
+            },
+            "enableHighlights": {
+              "description": "Enable highlights extraction",
+              "type": "boolean"
+            },
+            "enableSummary": {
+              "description": "Enable summary generation for results",
+              "type": "boolean"
+            },
+            "endCrawlDate": {
+              "description": "Only include results crawled before this date (ISO 8601: YYYY-MM-DD)",
+              "type": "string"
+            },
+            "endPublishedDate": {
+              "description": "Only include results published before this date (ISO 8601: YYYY-MM-DD)",
+              "type": "string"
+            },
+            "excludeDomains": {
+              "description": "Exclude results from these domains",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "excludeText": {
+              "description": "Exclude results containing ANY of these text strings",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "highlightsMaxCharacters": {
+              "description": "Maximum total characters across all highlights per URL. Preferred over highlightsNumSentences.",
+              "type": "number"
+            },
+            "highlightsNumSentences": {
+              "description": "Deprecated: mapped to ~1333 chars/sentence. Use highlightsMaxCharacters instead.",
+              "type": "number"
+            },
+            "highlightsPerUrl": {
+              "description": "Deprecated: currently ignored server-side. Use highlightsMaxCharacters instead.",
+              "type": "number"
+            },
+            "highlightsQuery": {
+              "description": "Query for highlight relevance",
+              "type": "string"
+            },
+            "includeDomains": {
+              "description": "Only include results from these domains (e.g., ['arxiv.org', 'github.com'])",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "includeText": {
+              "description": "Only include results containing ALL of these text strings",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "livecrawlTimeout": {
+              "description": "Timeout in milliseconds for fetching fresh content when maxAgeHours triggers a live fetch",
+              "type": "number"
+            },
+            "maxAgeHours": {
+              "description": "Maximum age of cached content in hours. 0 = always fetch fresh content, omit = use cached content with fresh fetch fallback",
+              "type": "number"
+            },
+            "moderation": {
+              "description": "Filter out unsafe/inappropriate content",
+              "type": "boolean"
+            },
+            "numResults": {
+              "description": "Number of results (1-100, default: 10)",
+              "type": "number"
+            },
+            "query": {
+              "description": "Search query - can be a question, statement, or keywords",
+              "minLength": 1,
+              "type": "string"
+            },
+            "startCrawlDate": {
+              "description": "Only include results crawled after this date (ISO 8601: YYYY-MM-DD)",
+              "type": "string"
+            },
+            "startPublishedDate": {
+              "description": "Only include results published after this date (ISO 8601: YYYY-MM-DD)",
+              "type": "string"
+            },
+            "subpageTarget": {
+              "description": "Keywords to target when selecting subpages",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "subpages": {
+              "description": "Number of subpages to crawl from each result (1-10)",
+              "type": "number"
+            },
+            "summaryQuery": {
+              "description": "Focus query for summary generation",
+              "type": "string"
+            },
+            "textMaxCharacters": {
+              "description": "Max characters for text extraction per result",
+              "minimum": 1,
+              "type": "number"
+            },
+            "type": {
+              "description": "Search type - 'auto': high quality and works with all filters (recommended), 'fast': quick results, 'instant': fastest results",
+              "enum": [
+                "auto",
+                "fast",
+                "instant"
+              ],
+              "type": "string"
+            },
+            "userLocation": {
+              "description": "ISO country code for geo-targeted results (e.g., 'US', 'GB', 'DE')",
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "type": "object"
+        },
+        "name": "web_search_advanced_exa"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true,
+          "readOnlyHint": true
+        },
+        "description": "Read a webpage's full content as clean markdown. Use after web_search_exa when highlights are insufficient or to read any URL.\n\nBest for: Extracting full content from known URLs. Batch multiple URLs in one call.\nReturns: Clean text content and metadata from the page(s).",
+        "execution": {
+          "taskSupport": "forbidden"
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "additionalProperties": false,
+          "properties": {
+            "maxCharacters": {
+              "description": "Maximum characters to extract per page (default: 3000)",
+              "minimum": 1,
+              "type": "number"
+            },
+            "urls": {
+              "description": "URLs to read. Batch multiple URLs in one call.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "urls"
+          ],
+          "type": "object"
+        },
+        "name": "web_fetch_exa"
+      }
+    ]
+  }
+}

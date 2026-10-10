@@ -1,0 +1,128 @@
+{
+  "costDollars": {
+    "search": {
+      "neural": 0.007
+    },
+    "total": 0.007
+  },
+  "requestId": "1c3d1c29f4207d70f2e648352b27a65b",
+  "resolvedSearchType": "",
+  "results": [
+    {
+      "content": {},
+      "fields": [
+        "id",
+        "title",
+        "url"
+      ],
+      "host": "docs.python.org",
+      "publishedDate": null,
+      "url_sha256": "4a9248d3444ebce99752a9cafdb0151a5541f7e703bfbcd74abd6c54e63b56d7"
+    },
+    {
+      "content": {},
+      "fields": [
+        "id",
+        "title",
+        "url"
+      ],
+      "host": "github.com",
+      "publishedDate": null,
+      "url_sha256": "59c0a29ad89e0e93c9add85eb9ce2b691d5536db8aaf3442d17d0735b4ac47b6"
+    },
+    {
+      "content": {},
+      "fields": [
+        "id",
+        "title",
+        "url"
+      ],
+      "host": "docs.python.org",
+      "publishedDate": null,
+      "url_sha256": "c44b5f88708902597e8c2939ae251cce6d55eeed452a03bd266643f9aff1cce5"
+    }
+  ],
+  "searchTime": 310.1,
+  "shape": {
+    "costDollars": {
+      "search": {
+        "neural": {
+          "type": "float"
+        }
+      },
+      "total": {
+        "type": "float"
+      }
+    },
+    "requestId": {
+      "characters": 32,
+      "sha256": "68b4a79e0534dd7801750d042803682952c4d2bf713bd73faf56e193572666ae",
+      "type": "string"
+    },
+    "resolvedSearchType": {
+      "characters": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "type": "string"
+    },
+    "results": {
+      "items": [
+        {
+          "id": {
+            "characters": 48,
+            "sha256": "4a9248d3444ebce99752a9cafdb0151a5541f7e703bfbcd74abd6c54e63b56d7",
+            "type": "string"
+          },
+          "title": {
+            "characters": 92,
+            "sha256": "563d9f9c0a641a6e94778b910946073749e6b401f859a1630989a74718a41901",
+            "type": "string"
+          },
+          "url": {
+            "characters": 48,
+            "sha256": "4a9248d3444ebce99752a9cafdb0151a5541f7e703bfbcd74abd6c54e63b56d7",
+            "type": "string"
+          }
+        },
+        {
+          "id": {
+            "characters": 69,
+            "sha256": "59c0a29ad89e0e93c9add85eb9ce2b691d5536db8aaf3442d17d0735b4ac47b6",
+            "type": "string"
+          },
+          "title": {
+            "characters": 25,
+            "sha256": "dc4aad2e6d83f79bb1296aa5b1e1567f11ef347d522c2eb3a82645f772cd6e5e",
+            "type": "string"
+          },
+          "url": {
+            "characters": 69,
+            "sha256": "59c0a29ad89e0e93c9add85eb9ce2b691d5536db8aaf3442d17d0735b4ac47b6",
+            "type": "string"
+          }
+        },
+        {
+          "id": {
+            "characters": 60,
+            "sha256": "c44b5f88708902597e8c2939ae251cce6d55eeed452a03bd266643f9aff1cce5",
+            "type": "string"
+          },
+          "title": {
+            "characters": 13,
+            "sha256": "003070ffaf8ca6cd18d024b5dd66ca5b8aa65aa2592ad8247923252901b7cdb1",
+            "type": "string"
+          },
+          "url": {
+            "characters": 60,
+            "sha256": "c44b5f88708902597e8c2939ae251cce6d55eeed452a03bd266643f9aff1cce5",
+            "type": "string"
+          }
+        }
+      ],
+      "length": 3,
+      "type": "array"
+    },
+    "searchTime": {
+      "type": "float"
+    }
+  }
+}
