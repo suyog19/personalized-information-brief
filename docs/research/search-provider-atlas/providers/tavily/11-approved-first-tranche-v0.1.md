@@ -32,3 +32,12 @@
 - Stop and seal after approved tranche or first blocking failure, report operation-by-operation executed/inconclusive/not dispatched statuses, conservative exposure, provider-reported charges and any observed account balance delta.
 
 **Current evidence status:** This document is an authorization record, NOT proof of Tavily execution. No Tavily API calls are made by creating it.
+
+## First-tranche status update
+
+The owner subsequently authorized29 existing credits / USD0 for Core only.
+[Actual preflight stop report](12-first-tranche-preflight-stop-v0.1.md) records
+PAYGO enabled without a selected limit, unbound HTTPS fixture and disabled live
+transport. All17 Core operations were NOT_DISPATCHED; the first-tranche ledger
+is sealed with zero reservations. Historical proposed plan remains unchanged;
+Research is unauthorized and final execution matrix/closure remains pending.

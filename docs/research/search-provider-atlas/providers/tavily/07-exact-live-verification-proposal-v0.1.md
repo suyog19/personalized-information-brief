@@ -66,3 +66,12 @@ account/rights/fixture and paid-MCP interception gates offline, then separately 
 Research's **220 credits / $0** only when its gates are satisfied. The combined upper
 proposal stays249; no claim of whole-platform live completeness until approved evidence
 is reconciled and a final matrix/closure report is produced.
+
+## First-tranche status update
+
+The owner subsequently authorized29 existing credits / USD0 for Core only.
+[Actual preflight stop report](12-first-tranche-preflight-stop-v0.1.md) records
+PAYGO enabled without a selected limit, unbound HTTPS fixture and disabled live
+transport. All17 Core operations were NOT_DISPATCHED; the first-tranche ledger
+is sealed with zero reservations. Historical proposed plan remains unchanged;
+Research is unauthorized and final execution matrix/closure remains pending.

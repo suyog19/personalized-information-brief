@@ -56,3 +56,12 @@ surface; live investigation incomplete. Credentials are user-confirmed in Window
 user environment but not read/validated. Account entitlements unconfirmed, not observed
 unavailable. Request budget explicitly before the first provider call. Do not proceed
 to Microsoft/Google, merge either PR, or label this as final execution closure.
+
+## First-tranche status update
+
+The owner subsequently authorized29 existing credits / USD0 for Core only.
+[Actual preflight stop report](12-first-tranche-preflight-stop-v0.1.md) records
+PAYGO enabled without a selected limit, unbound HTTPS fixture and disabled live
+transport. All17 Core operations were NOT_DISPATCHED; the first-tranche ledger
+is sealed with zero reservations. Historical proposed plan remains unchanged;
+Research is unauthorized and final execution matrix/closure remains pending.

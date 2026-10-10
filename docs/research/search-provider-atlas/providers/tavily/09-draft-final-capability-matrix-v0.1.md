@@ -34,3 +34,12 @@ immutable releases/commits, explicit mismatches and29+220-credit proposal. Not e
 live service success, quality, citation fidelity, cache freshness, actual invoice units,
 all-product ZDR, account rollout or a final closed investigation. Closure requires
 approved live artifacts, usage reconciliation and truthful residual-gap labeling.
+
+## First-tranche status update
+
+The owner subsequently authorized29 existing credits / USD0 for Core only.
+[Actual preflight stop report](12-first-tranche-preflight-stop-v0.1.md) records
+PAYGO enabled without a selected limit, unbound HTTPS fixture and disabled live
+transport. All17 Core operations were NOT_DISPATCHED; the first-tranche ledger
+is sealed with zero reservations. Historical proposed plan remains unchanged;
+Research is unauthorized and final execution matrix/closure remains pending.
