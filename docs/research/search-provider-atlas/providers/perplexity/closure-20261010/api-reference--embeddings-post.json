@@ -1,0 +1,239 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Perplexity AI API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.perplexity.ai"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/v1/embeddings": {
+      "post": {
+        "operationId": "embeddings_v1_embeddings_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmbeddingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EmbeddingsRequest": {
+        "type": "object",
+        "title": "Embeddings Request",
+        "required": [
+          "input",
+          "model"
+        ],
+        "properties": {
+          "input": {
+            "title": "Input",
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "maxItems": 512
+              }
+            ]
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "enum": [
+              "pplx-embed-v1-0.6b",
+              "pplx-embed-v1-4b"
+            ]
+          },
+          "dimensions": {
+            "type": "integer",
+            "title": "Dimensions",
+            "minimum": 128,
+            "maximum": 2560
+          },
+          "encoding_format": {
+            "type": "string",
+            "title": "Encoding Format",
+            "enum": [
+              "base64_int8",
+              "base64_binary"
+            ],
+            "default": "base64_int8"
+          }
+        }
+      },
+      "EmbeddingsResponse": {
+        "type": "object",
+        "title": "Embeddings Response",
+        "properties": {
+          "object": {
+            "type": "string",
+            "title": "Object"
+          },
+          "data": {
+            "type": "array",
+            "title": "Data",
+            "items": {
+              "$ref": "#/components/schemas/EmbeddingObject"
+            }
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/EmbeddingsUsage"
+          }
+        }
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "EmbeddingObject": {
+        "type": "object",
+        "title": "Embedding Object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "title": "Object"
+          },
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "embedding": {
+            "type": "string",
+            "title": "Embedding"
+          }
+        }
+      },
+      "EmbeddingsUsage": {
+        "type": "object",
+        "title": "Embeddings Usage",
+        "properties": {
+          "prompt_tokens": {
+            "type": "integer",
+            "title": "Prompt Tokens"
+          },
+          "total_tokens": {
+            "type": "integer",
+            "title": "Total Tokens"
+          },
+          "cost": {
+            "type": "object",
+            "title": "Cost",
+            "properties": {
+              "input_cost": {
+                "type": "number",
+                "title": "Input Cost"
+              },
+              "total_cost": {
+                "type": "number",
+                "title": "Total Cost"
+              },
+              "currency": {
+                "type": "string",
+                "title": "Currency",
+                "enum": [
+                  "USD"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

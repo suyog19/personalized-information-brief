@@ -1,0 +1,697 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Decisions API",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.perplexity.ai/v1"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/decisions": {
+      "post": {
+        "operationId": "decisions_v1_decisions_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/x-request-id"
+              },
+              "x-ratelimit-limit": {
+                "$ref": "#/components/headers/x-ratelimit-limit"
+              },
+              "x-ratelimit-remaining": {
+                "$ref": "#/components/headers/x-ratelimit-remaining"
+              },
+              "x-ratelimit-used": {
+                "$ref": "#/components/headers/x-ratelimit-used"
+              },
+              "x-ratelimit-reset": {
+                "$ref": "#/components/headers/x-ratelimit-reset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DecisionsRequest": {
+        "type": "object",
+        "title": "DecisionsRequest",
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": true
+              },
+              {
+                "type": "array",
+                "items": {}
+              }
+            ],
+            "title": "State"
+          },
+          "questions": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "minProperties": 1,
+            "title": "Questions",
+            "maxProperties": 128
+          }
+        },
+        "required": [
+          "model",
+          "state",
+          "questions"
+        ],
+        "additionalProperties": false
+      },
+      "DecisionsResponse": {
+        "type": "object",
+        "title": "DecisionsResponse",
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Answer"
+            },
+            "minProperties": 1,
+            "title": "Answers"
+          },
+          "usage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "answers",
+          "usage"
+        ]
+      },
+      "Question": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/NoulQuestion"
+          },
+          {
+            "$ref": "#/components/schemas/ChoiceQuestion"
+          },
+          {
+            "$ref": "#/components/schemas/ScoreQuestion"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "choice": "#/components/schemas/ChoiceQuestion",
+            "noul": "#/components/schemas/NoulQuestion",
+            "score": "#/components/schemas/ScoreQuestion"
+          }
+        }
+      },
+      "Answer": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/NoulAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/ScoreAnswer"
+          },
+          {
+            "$ref": "#/components/schemas/ChoiceAnswer"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "choice": "#/components/schemas/ChoiceAnswer",
+            "noul": "#/components/schemas/NoulAnswer",
+            "score": "#/components/schemas/ScoreAnswer"
+          }
+        }
+      },
+      "Usage": {
+        "type": "object",
+        "title": "Usage",
+        "properties": {
+          "input_tokens": {
+            "type": "integer",
+            "title": "Input Tokens"
+          },
+          "output_tokens": {
+            "type": "integer",
+            "title": "Output Tokens"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "output_tokens"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "title": "ErrorResponse",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Error"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "NoulQuestion": {
+        "type": "object",
+        "title": "NoulQuestion",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "noul"
+            ],
+            "title": "Type"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "type": "object",
+                "additionalProperties": true,
+                "nullable": true
+              },
+              {
+                "type": "array",
+                "items": {},
+                "nullable": true
+              }
+            ],
+            "title": "Instructions"
+          },
+          "criteria": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NoulCriteria"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "ChoiceQuestion": {
+        "type": "object",
+        "title": "ChoiceQuestion",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "choice"
+            ],
+            "title": "Type"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "type": "object",
+                "additionalProperties": true,
+                "nullable": true
+              },
+              {
+                "type": "array",
+                "items": {},
+                "nullable": true
+              }
+            ],
+            "title": "Instructions"
+          },
+          "criteria": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "nullable": true
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "nullable": true
+                },
+                {
+                  "type": "array",
+                  "items": {},
+                  "nullable": true
+                }
+              ]
+            },
+            "title": "Criteria",
+            "minProperties": 1,
+            "maxProperties": 255
+          }
+        },
+        "required": [
+          "criteria",
+          "type"
+        ]
+      },
+      "ScoreQuestion": {
+        "type": "object",
+        "title": "ScoreQuestion",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "score"
+            ],
+            "title": "Type"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "type": "object",
+                "additionalProperties": true,
+                "nullable": true
+              },
+              {
+                "type": "array",
+                "items": {},
+                "nullable": true
+              }
+            ],
+            "title": "Instructions"
+          },
+          "criteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                {
+                  "type": "array",
+                  "items": {}
+                }
+              ]
+            },
+            "title": "Criteria",
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "criteria",
+          "type"
+        ]
+      },
+      "NoulAnswer": {
+        "type": "object",
+        "title": "NoulAnswer",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "noul"
+            ],
+            "title": "Type"
+          },
+          "noul": {
+            "type": "number",
+            "title": "Noul"
+          }
+        },
+        "required": [
+          "noul",
+          "type"
+        ]
+      },
+      "ScoreAnswer": {
+        "type": "object",
+        "title": "ScoreAnswer",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "score"
+            ],
+            "title": "Type"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "legend": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                {
+                  "type": "array",
+                  "items": {}
+                }
+              ]
+            },
+            "title": "Legend"
+          },
+          "probabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Probabilities"
+          }
+        },
+        "required": [
+          "score",
+          "confidence",
+          "legend",
+          "probabilities",
+          "type"
+        ]
+      },
+      "ChoiceAnswer": {
+        "type": "object",
+        "title": "ChoiceAnswer",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "choice"
+            ],
+            "title": "Type"
+          },
+          "choice": {
+            "type": "string",
+            "title": "Choice"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "probabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Probabilities"
+          }
+        },
+        "required": [
+          "choice",
+          "confidence",
+          "probabilities",
+          "type"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "title": "Error",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "type": "integer",
+                "nullable": true
+              }
+            ]
+          },
+          "param": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "message",
+          "type"
+        ]
+      },
+      "NoulCriteria": {
+        "type": "object",
+        "nullable": true,
+        "title": "NoulCriteria",
+        "properties": {
+          "true": {
+            "anyOf": [
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "type": "object",
+                "additionalProperties": true,
+                "nullable": true
+              },
+              {
+                "type": "array",
+                "items": {},
+                "nullable": true
+              }
+            ],
+            "title": "True"
+          },
+          "false": {
+            "anyOf": [
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "type": "object",
+                "additionalProperties": true,
+                "nullable": true
+              },
+              {
+                "type": "array",
+                "items": {},
+                "nullable": true
+              }
+            ],
+            "title": "False"
+          }
+        }
+      }
+    },
+    "headers": {
+      "x-request-id": {
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "x-ratelimit-limit": {
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "x-ratelimit-remaining": {
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "x-ratelimit-used": {
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "x-ratelimit-reset": {
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "Retry-After": {
+        "schema": {
+          "type": "integer"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/x-request-id"
+          }
+        }
+      },
+      "Unauthorized": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "NotFound": {},
+      "MethodNotAllowed": {
+        "headers": {
+          "Allow": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "x-request-id": {
+            "$ref": "#/components/headers/x-request-id"
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "x-request-id": {
+            "$ref": "#/components/headers/x-request-id"
+          }
+        }
+      },
+      "TooManyRequests": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "$ref": "#/components/headers/Retry-After"
+          },
+          "x-request-id": {
+            "$ref": "#/components/headers/x-request-id"
+          }
+        }
+      },
+      "InternalServerError": {},
+      "BadGateway": {},
+      "ServiceUnavailable": {},
+      "GatewayTimeout": {}
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

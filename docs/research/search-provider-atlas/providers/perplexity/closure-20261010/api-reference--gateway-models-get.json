@@ -1,0 +1,135 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Perplexity Orchestrator API (OpenAI-compatible)",
+    "version": "2.3.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.perplexity.ai"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/router/v1/models": {
+      "get": {
+        "operationId": "gateway_list_models",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ModelList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "x-order": 1
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Model"
+            },
+            "x-order": 2
+          }
+        },
+        "required": [
+          "object",
+          "data"
+        ]
+      },
+      "Model": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-order": 1
+          },
+          "object": {
+            "type": "string",
+            "x-order": 2
+          },
+          "created": {
+            "type": "integer",
+            "format": "int64",
+            "x-order": 3
+          },
+          "owned_by": {
+            "type": "string",
+            "x-order": 4
+          },
+          "pricing": {
+            "$ref": "#/components/schemas/ModelPricing"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "created",
+          "owned_by",
+          "pricing"
+        ]
+      },
+      "ModelPricing": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "number",
+            "format": "double",
+            "x-order": 1
+          },
+          "output": {
+            "type": "number",
+            "format": "double",
+            "x-order": 2
+          },
+          "cache_write": {
+            "type": "number",
+            "format": "double",
+            "x-order": 3
+          },
+          "cache_read": {
+            "type": "number",
+            "format": "double",
+            "x-order": 4
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "usd_per_1m_tokens"
+            ],
+            "x-order": 5
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "unit"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

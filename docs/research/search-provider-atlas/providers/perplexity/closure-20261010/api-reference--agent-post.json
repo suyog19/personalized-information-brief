@@ -1,0 +1,2792 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Perplexity AI API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.perplexity.ai"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/v1/agent": {
+      "post": {
+        "operationId": "createAgent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResponsesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponsesResponse"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseStreamEvent"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "$ref": "#/components/schemas/ErrorInfo"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ResponsesRequest": {
+        "properties": {
+          "input": {
+            "$ref": "#/components/schemas/Input"
+          },
+          "background": {
+            "type": "boolean"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "language_preference": {
+            "type": "string"
+          },
+          "max_output_tokens": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "max_steps": {
+            "format": "int32",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "models": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array"
+          },
+          "preset": {
+            "type": "string"
+          },
+          "profile": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileReference"
+              }
+            ]
+          },
+          "previous_response_id": {
+            "type": "string"
+          },
+          "reasoning": {
+            "$ref": "#/components/schemas/ReasoningConfig"
+          },
+          "response_format": {
+            "$ref": "#/components/schemas/ResponseFormat"
+          },
+          "store": {
+            "type": "boolean"
+          },
+          "stream": {
+            "type": "boolean"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/Tool"
+            },
+            "type": "array"
+          },
+          "tool_choice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ToolChoice"
+              }
+            ]
+          },
+          "skills": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "$ref": "#/components/schemas/Skill"
+            }
+          },
+          "temperature": {
+            "format": "double",
+            "maximum": 2,
+            "minimum": 0,
+            "type": "number"
+          },
+          "top_p": {
+            "format": "double",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object",
+        "title": "ResponsesRequest"
+      },
+      "ResponsesResponse": {
+        "properties": {
+          "created_at": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorInfo"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ResponsesObjectType"
+          },
+          "output": {
+            "items": {
+              "$ref": "#/components/schemas/OutputItem"
+            },
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ResponsesUsage"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "created_at",
+          "status",
+          "model",
+          "output"
+        ],
+        "type": "object",
+        "title": "ResponsesResponse"
+      },
+      "ResponseStreamEvent": {
+        "discriminator": {
+          "mapping": {
+            "response.completed": "#/components/schemas/ResponseCompletedEvent",
+            "response.created": "#/components/schemas/ResponseCreatedEvent",
+            "response.failed": "#/components/schemas/ResponseFailedEvent",
+            "response.in_progress": "#/components/schemas/ResponseInProgressEvent",
+            "response.output_item.added": "#/components/schemas/OutputItemAddedEvent",
+            "response.output_item.done": "#/components/schemas/OutputItemDoneEvent",
+            "response.output_text.delta": "#/components/schemas/TextDeltaEvent",
+            "response.output_text.done": "#/components/schemas/TextDoneEvent",
+            "response.reasoning.fetch_url_queries": "#/components/schemas/FetchUrlQueriesEvent",
+            "response.reasoning.fetch_url_results": "#/components/schemas/FetchUrlResultsEvent",
+            "response.reasoning.search_queries": "#/components/schemas/SearchQueriesEvent",
+            "response.reasoning.search_results": "#/components/schemas/SearchResultsEvent",
+            "response.reasoning.image_search_queries": "#/components/schemas/ImageSearchQueriesEvent",
+            "response.reasoning.image_search_results": "#/components/schemas/ImageSearchResultsEvent",
+            "response.reasoning.started": "#/components/schemas/ReasoningStartedEvent",
+            "response.reasoning.stopped": "#/components/schemas/ReasoningStoppedEvent"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ResponseCreatedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseInProgressEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseCompletedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseFailedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/OutputItemAddedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/OutputItemDoneEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TextDeltaEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TextDoneEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ReasoningStartedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SearchQueriesEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SearchResultsEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ImageSearchQueriesEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ImageSearchResultsEvent"
+          },
+          {
+            "$ref": "#/components/schemas/FetchUrlQueriesEvent"
+          },
+          {
+            "$ref": "#/components/schemas/FetchUrlResultsEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ReasoningStoppedEvent"
+          }
+        ],
+        "title": "ResponseStreamEvent"
+      },
+      "ErrorInfo": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "title": "ErrorInfo"
+      },
+      "Input": {
+        "oneOf": [
+          {
+            "title": "StringInput",
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/InputItem"
+            },
+            "title": "InputItemArray",
+            "type": "array"
+          }
+        ],
+        "title": "Input"
+      },
+      "ProfileReference": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "custom"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "type": "object",
+        "title": "ProfileReference"
+      },
+      "ReasoningConfig": {
+        "properties": {
+          "effort": {
+            "enum": [
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "title": "ReasoningConfig"
+      },
+      "ResponseFormat": {
+        "properties": {
+          "json_schema": {
+            "$ref": "#/components/schemas/JSONSchemaFormat"
+          },
+          "type": {
+            "enum": [
+              "json_schema"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "title": "ResponseFormat"
+      },
+      "Tool": {
+        "discriminator": {
+          "mapping": {
+            "fetch_url": "#/components/schemas/FetchUrlTool",
+            "finance_search": "#/components/schemas/FinanceSearchTool",
+            "function": "#/components/schemas/FunctionTool",
+            "people_search": "#/components/schemas/PeopleSearchTool",
+            "sandbox": "#/components/schemas/SandboxTool",
+            "web_search": "#/components/schemas/WebSearchTool",
+            "image_search": "#/components/schemas/ImageSearchTool",
+            "mcp": "#/components/schemas/McpTool",
+            "connector": "#/components/schemas/ConnectorTool"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WebSearchTool"
+          },
+          {
+            "$ref": "#/components/schemas/ImageSearchTool"
+          },
+          {
+            "$ref": "#/components/schemas/FinanceSearchTool"
+          },
+          {
+            "$ref": "#/components/schemas/PeopleSearchTool"
+          },
+          {
+            "$ref": "#/components/schemas/FetchUrlTool"
+          },
+          {
+            "$ref": "#/components/schemas/FunctionTool"
+          },
+          {
+            "$ref": "#/components/schemas/SandboxTool"
+          },
+          {
+            "$ref": "#/components/schemas/McpTool"
+          },
+          {
+            "$ref": "#/components/schemas/ConnectorTool"
+          }
+        ],
+        "title": "Tool"
+      },
+      "ToolChoice": {
+        "oneOf": [
+          {
+            "type": "string",
+            "enum": [
+              "none",
+              "auto",
+              "required"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": true
+          }
+        ],
+        "title": "ToolChoice"
+      },
+      "Skill": {
+        "title": "Skill",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BuiltinSkill"
+          },
+          {
+            "$ref": "#/components/schemas/InlineSkill"
+          },
+          {
+            "$ref": "#/components/schemas/CustomSkill"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "builtin": "#/components/schemas/BuiltinSkill",
+            "inline": "#/components/schemas/InlineSkill",
+            "custom": "#/components/schemas/CustomSkill"
+          }
+        }
+      },
+      "ResponsesObjectType": {
+        "enum": [
+          "response"
+        ],
+        "type": "string",
+        "title": "ResponsesObjectType"
+      },
+      "OutputItem": {
+        "discriminator": {
+          "mapping": {
+            "fetch_url_results": "#/components/schemas/FetchUrlResultsOutputItem",
+            "finance_results": "#/components/schemas/FinanceResultsOutputItem",
+            "function_call": "#/components/schemas/FunctionCallOutputItem",
+            "message": "#/components/schemas/MessageOutputItem",
+            "people_search_results": "#/components/schemas/PeopleSearchResultsOutputItem",
+            "sandbox_results": "#/components/schemas/SandboxResultsOutputItem",
+            "search_results": "#/components/schemas/SearchResultsOutputItem",
+            "image_search_results": "#/components/schemas/ImageSearchResultsOutputItem",
+            "mcp_list_tools": "#/components/schemas/McpListToolsOutputItem",
+            "mcp_call": "#/components/schemas/McpCallOutputItem",
+            "tool_search_output": "#/components/schemas/ToolSearchOutputItem",
+            "mcp_approval_request": "#/components/schemas/McpApprovalRequestOutputItem"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MessageOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/SearchResultsOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/ImageSearchResultsOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/FetchUrlResultsOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/FinanceResultsOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/PeopleSearchResultsOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/FunctionCallOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/SandboxResultsOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/McpListToolsOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/McpCallOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/McpApprovalRequestOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/ToolSearchOutputItem"
+          }
+        ],
+        "title": "OutputItem"
+      },
+      "Status": {
+        "enum": [
+          "completed",
+          "failed",
+          "incomplete",
+          "in_progress",
+          "queued",
+          "cancelled"
+        ],
+        "type": "string",
+        "title": "Status"
+      },
+      "ResponsesUsage": {
+        "properties": {
+          "cost": {
+            "$ref": "#/components/schemas/ResponsesCost"
+          },
+          "input_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "input_tokens_details": {
+            "properties": {
+              "cache_creation_input_tokens": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "cache_read_input_tokens": {
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "output_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tool_calls_details": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ToolCallDetails"
+            },
+            "type": "object"
+          },
+          "total_tokens": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "output_tokens",
+          "total_tokens"
+        ],
+        "type": "object",
+        "title": "ResponsesUsage"
+      },
+      "ResponseCompletedEvent": {
+        "properties": {
+          "response": {
+            "$ref": "#/components/schemas/ResponsesResponse"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number"
+        ],
+        "type": "object",
+        "title": "ResponseCompletedEvent"
+      },
+      "ResponseCreatedEvent": {
+        "properties": {
+          "response": {
+            "$ref": "#/components/schemas/ResponsesResponse"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number"
+        ],
+        "type": "object",
+        "title": "ResponseCreatedEvent"
+      },
+      "ResponseFailedEvent": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorInfo"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number",
+          "error"
+        ],
+        "type": "object",
+        "title": "ResponseFailedEvent"
+      },
+      "ResponseInProgressEvent": {
+        "properties": {
+          "response": {
+            "$ref": "#/components/schemas/ResponsesResponse"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number"
+        ],
+        "type": "object",
+        "title": "ResponseInProgressEvent"
+      },
+      "OutputItemAddedEvent": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/OutputItem"
+          },
+          "output_index": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number",
+          "item",
+          "output_index"
+        ],
+        "type": "object",
+        "title": "OutputItemAddedEvent"
+      },
+      "OutputItemDoneEvent": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/OutputItem"
+          },
+          "output_index": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number",
+          "item",
+          "output_index"
+        ],
+        "type": "object",
+        "title": "OutputItemDoneEvent"
+      },
+      "TextDeltaEvent": {
+        "properties": {
+          "content_index": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "delta": {
+            "type": "string"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "content_index",
+          "delta"
+        ],
+        "type": "object",
+        "title": "TextDeltaEvent"
+      },
+      "TextDoneEvent": {
+        "properties": {
+          "content_index": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "content_index",
+          "text"
+        ],
+        "type": "object",
+        "title": "TextDoneEvent"
+      },
+      "FetchUrlQueriesEvent": {
+        "properties": {
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "thought": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          },
+          "urls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number",
+          "urls"
+        ],
+        "type": "object",
+        "title": "FetchUrlQueriesEvent"
+      },
+      "FetchUrlResultsEvent": {
+        "properties": {
+          "contents": {
+            "items": {
+              "$ref": "#/components/schemas/UrlContent"
+            },
+            "type": "array"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "thought": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number",
+          "contents"
+        ],
+        "type": "object",
+        "title": "FetchUrlResultsEvent"
+      },
+      "SearchQueriesEvent": {
+        "properties": {
+          "queries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "thought": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number",
+          "queries"
+        ],
+        "type": "object",
+        "title": "SearchQueriesEvent"
+      },
+      "SearchResultsEvent": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            },
+            "type": "array"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "thought": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ResponsesUsage"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number",
+          "results"
+        ],
+        "type": "object",
+        "title": "SearchResultsEvent"
+      },
+      "ImageSearchQueriesEvent": {
+        "properties": {
+          "call_id": {
+            "type": "string"
+          },
+          "queries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "thought": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number",
+          "call_id",
+          "queries"
+        ],
+        "type": "object",
+        "title": "ImageSearchQueriesEvent"
+      },
+      "ImageSearchResultsEvent": {
+        "properties": {
+          "call_id": {
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ImageResult"
+            },
+            "type": "array"
+          },
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "thought": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ResponsesUsage"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number",
+          "call_id",
+          "results"
+        ],
+        "type": "object",
+        "title": "ImageSearchResultsEvent"
+      },
+      "ReasoningStartedEvent": {
+        "properties": {
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "thought": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number"
+        ],
+        "type": "object",
+        "title": "ReasoningStartedEvent"
+      },
+      "ReasoningStoppedEvent": {
+        "properties": {
+          "sequence_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "thought": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          }
+        },
+        "required": [
+          "type",
+          "sequence_number"
+        ],
+        "type": "object",
+        "title": "ReasoningStoppedEvent"
+      },
+      "InputItem": {
+        "discriminator": {
+          "mapping": {
+            "function_call": "#/components/schemas/FunctionCallInput",
+            "function_call_output": "#/components/schemas/FunctionCallOutputInput",
+            "message": "#/components/schemas/InputMessage",
+            "mcp_approval_response": "#/components/schemas/McpApprovalResponseInput",
+            "mcp_approval_request": "#/components/schemas/McpApprovalRequestInput",
+            "mcp_call": "#/components/schemas/McpCallInput",
+            "mcp_list_tools": "#/components/schemas/McpListToolsInput"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/InputMessage"
+          },
+          {
+            "$ref": "#/components/schemas/FunctionCallOutputInput"
+          },
+          {
+            "$ref": "#/components/schemas/FunctionCallInput"
+          },
+          {
+            "$ref": "#/components/schemas/McpApprovalResponseInput"
+          },
+          {
+            "$ref": "#/components/schemas/McpApprovalRequestInput"
+          },
+          {
+            "$ref": "#/components/schemas/McpCallInput"
+          },
+          {
+            "$ref": "#/components/schemas/McpListToolsInput"
+          }
+        ],
+        "title": "InputItem"
+      },
+      "JSONSchemaFormat": {
+        "properties": {
+          "name": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "schema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "strict": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "schema"
+        ],
+        "type": "object",
+        "title": "JSONSchemaFormat"
+      },
+      "FetchUrlTool": {
+        "properties": {
+          "max_urls": {
+            "format": "int32",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "type": {
+            "enum": [
+              "fetch_url"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "title": "FetchUrlTool"
+      },
+      "FinanceSearchTool": {
+        "properties": {
+          "type": {
+            "enum": [
+              "finance_search"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "title": "FinanceSearchTool"
+      },
+      "FunctionTool": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "type": {
+            "enum": [
+              "function"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ],
+        "type": "object",
+        "title": "FunctionTool"
+      },
+      "PeopleSearchTool": {
+        "properties": {
+          "type": {
+            "enum": [
+              "people_search"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "title": "PeopleSearchTool"
+      },
+      "SandboxTool": {
+        "properties": {
+          "type": {
+            "enum": [
+              "sandbox"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "title": "SandboxTool"
+      },
+      "WebSearchTool": {
+        "properties": {
+          "filters": {
+            "$ref": "#/components/schemas/WebSearchFilters"
+          },
+          "search_type": {
+            "enum": [
+              "web",
+              "fast"
+            ],
+            "type": "string"
+          },
+          "max_results": {
+            "format": "int32",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "max_tokens": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "max_tokens_per_page": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "type": {
+            "enum": [
+              "web_search"
+            ],
+            "type": "string"
+          },
+          "user_location": {
+            "$ref": "#/components/schemas/ToolUserLocation"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "title": "WebSearchTool"
+      },
+      "ImageSearchTool": {
+        "properties": {
+          "type": {
+            "enum": [
+              "image_search"
+            ],
+            "type": "string"
+          },
+          "max_results": {
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 30,
+            "default": 5,
+            "type": "integer"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/ImageSearchFilters"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "title": "ImageSearchTool"
+      },
+      "McpTool": {
+        "properties": {
+          "type": {
+            "enum": [
+              "mcp"
+            ],
+            "type": "string"
+          },
+          "server_label": {
+            "type": "string"
+          },
+          "server_url": {
+            "type": "string"
+          },
+          "authorization": {
+            "type": "string"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "allowed_tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "defer_loading": {
+            "type": "boolean"
+          },
+          "require_approval": {
+            "$ref": "#/components/schemas/RequireApproval"
+          }
+        },
+        "required": [
+          "type",
+          "server_label",
+          "server_url"
+        ],
+        "type": "object",
+        "title": "McpTool"
+      },
+      "ConnectorTool": {
+        "properties": {
+          "type": {
+            "enum": [
+              "connector"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "server_label": {
+            "type": "string"
+          },
+          "server_description": {
+            "type": "string"
+          },
+          "allowed_tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "require_approval": {
+            "$ref": "#/components/schemas/RequireApproval"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "server_label"
+        ],
+        "type": "object",
+        "title": "ConnectorTool"
+      },
+      "BuiltinSkill": {
+        "title": "BuiltinSkill",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "name"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "builtin"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "enum": [
+              "office",
+              "office/docx",
+              "office/pdf",
+              "office/pptx",
+              "office/xlsx"
+            ]
+          }
+        }
+      },
+      "InlineSkill": {
+        "title": "InlineSkill",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "name",
+          "description",
+          "instructions"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "inline"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "instructions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          }
+        }
+      },
+      "CustomSkill": {
+        "title": "CustomSkill",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "custom"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "FetchUrlResultsOutputItem": {
+        "properties": {
+          "contents": {
+            "items": {
+              "$ref": "#/components/schemas/UrlContent"
+            },
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "fetch_url_results"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "contents"
+        ],
+        "type": "object",
+        "title": "FetchUrlResultsOutputItem"
+      },
+      "FinanceResultsOutputItem": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/FinanceResult"
+            },
+            "type": "array"
+          },
+          "tickers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "finance_results"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "results"
+        ],
+        "type": "object",
+        "title": "FinanceResultsOutputItem"
+      },
+      "FunctionCallOutputItem": {
+        "properties": {
+          "arguments": {
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "thought_signature": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "function_call"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "status",
+          "name",
+          "call_id",
+          "arguments"
+        ],
+        "type": "object",
+        "title": "FunctionCallOutputItem"
+      },
+      "MessageOutputItem": {
+        "properties": {
+          "content": {
+            "items": {
+              "$ref": "#/components/schemas/ContentPart"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/RoleType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "type": {
+            "enum": [
+              "message"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "status",
+          "role",
+          "content"
+        ],
+        "type": "object",
+        "title": "MessageOutputItem"
+      },
+      "PeopleSearchResultsOutputItem": {
+        "properties": {
+          "queries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            },
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "people_search_results"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "results"
+        ],
+        "type": "object",
+        "title": "PeopleSearchResultsOutputItem"
+      },
+      "SandboxResultsOutputItem": {
+        "properties": {
+          "type": {
+            "enum": [
+              "sandbox_results"
+            ],
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "stdout": {
+            "type": "string"
+          },
+          "stderr": {
+            "type": "string"
+          },
+          "exit_code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "duration_ms": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "timed_out",
+              "failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "status"
+        ],
+        "type": "object",
+        "title": "SandboxResultsOutputItem"
+      },
+      "SearchResultsOutputItem": {
+        "properties": {
+          "queries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            },
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "search_results"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "results"
+        ],
+        "type": "object",
+        "title": "SearchResultsOutputItem"
+      },
+      "ImageSearchResultsOutputItem": {
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "queries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ImageResult"
+            },
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "image_search_results"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "results"
+        ],
+        "type": "object",
+        "title": "ImageSearchResultsOutputItem"
+      },
+      "McpListToolsOutputItem": {
+        "properties": {
+          "type": {
+            "enum": [
+              "mcp_list_tools"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "server_label": {
+            "type": "string"
+          },
+          "connector_id": {
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/McpToolDef"
+            },
+            "type": "array"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "server_label",
+          "tools"
+        ],
+        "type": "object",
+        "title": "McpListToolsOutputItem"
+      },
+      "McpCallOutputItem": {
+        "properties": {
+          "type": {
+            "enum": [
+              "mcp_call"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "server_label": {
+            "type": "string"
+          },
+          "connector_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approval_request_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "server_label",
+          "name",
+          "arguments"
+        ],
+        "type": "object",
+        "title": "McpCallOutputItem"
+      },
+      "ToolSearchOutputItem": {
+        "properties": {
+          "type": {
+            "enum": [
+              "tool_search_output"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "call_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "execution": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/NamespaceTool"
+            },
+            "type": "array"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "execution",
+          "tools",
+          "status"
+        ],
+        "type": "object",
+        "title": "ToolSearchOutputItem"
+      },
+      "McpApprovalRequestOutputItem": {
+        "properties": {
+          "type": {
+            "enum": [
+              "mcp_approval_request"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "server_label": {
+            "type": "string"
+          },
+          "connector_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "string"
+          },
+          "thought_signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "server_label",
+          "name",
+          "arguments"
+        ],
+        "type": "object",
+        "title": "McpApprovalRequestOutputItem"
+      },
+      "ResponsesCost": {
+        "properties": {
+          "cache_creation_cost": {
+            "format": "double",
+            "type": "number"
+          },
+          "cache_read_cost": {
+            "format": "double",
+            "type": "number"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "input_cost": {
+            "format": "double",
+            "type": "number"
+          },
+          "output_cost": {
+            "format": "double",
+            "type": "number"
+          },
+          "tool_calls_cost": {
+            "format": "double",
+            "type": "number"
+          },
+          "tool_calls_cost_details": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "total_cost": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "currency",
+          "input_cost",
+          "output_cost",
+          "total_cost"
+        ],
+        "type": "object",
+        "title": "ResponsesCost"
+      },
+      "ToolCallDetails": {
+        "properties": {
+          "invocation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cost_usd": {
+            "format": "double",
+            "type": "number"
+          },
+          "token_usage": {
+            "items": {
+              "$ref": "#/components/schemas/ToolCallTokenUsage"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "title": "ToolCallDetails"
+      },
+      "EventType": {
+        "enum": [
+          "response.created",
+          "response.in_progress",
+          "response.completed",
+          "response.failed",
+          "response.output_item.added",
+          "response.output_item.done",
+          "response.output_text.delta",
+          "response.output_text.done",
+          "response.reasoning.started",
+          "response.reasoning.search_queries",
+          "response.reasoning.search_results",
+          "response.reasoning.image_search_queries",
+          "response.reasoning.image_search_results",
+          "response.reasoning.fetch_url_queries",
+          "response.reasoning.fetch_url_results",
+          "response.reasoning.stopped"
+        ],
+        "type": "string",
+        "title": "EventType"
+      },
+      "UrlContent": {
+        "properties": {
+          "snippet": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "title",
+          "snippet"
+        ],
+        "type": "object",
+        "title": "UrlContent"
+      },
+      "SearchResult": {
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "last_updated": {
+            "type": "string"
+          },
+          "snippet": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SearchSource"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "title",
+          "snippet"
+        ],
+        "type": "object",
+        "title": "SearchResult"
+      },
+      "ImageResult": {
+        "properties": {
+          "image_url": {
+            "type": "string"
+          },
+          "origin_url": {
+            "type": "string"
+          },
+          "height": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "width": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "image_url",
+          "origin_url",
+          "height",
+          "width"
+        ],
+        "type": "object",
+        "title": "ImageResult"
+      },
+      "FunctionCallInput": {
+        "properties": {
+          "arguments": {
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "thought_signature": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "function_call"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "name",
+          "arguments"
+        ],
+        "type": "object",
+        "title": "FunctionCallInput"
+      },
+      "FunctionCallOutputInput": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "output": {
+            "oneOf": [
+              {
+                "title": "StringOutput",
+                "type": "string"
+              },
+              {
+                "items": {
+                  "discriminator": {
+                    "mapping": {
+                      "input_image": "#/components/schemas/FunctionCallOutputImagePart",
+                      "input_text": "#/components/schemas/FunctionCallOutputTextPart"
+                    },
+                    "propertyName": "type"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FunctionCallOutputTextPart"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FunctionCallOutputImagePart"
+                    }
+                  ]
+                },
+                "title": "OutputPartArray",
+                "type": "array"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "completed",
+              "incomplete"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "thought_signature": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "function_call_output"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "call_id",
+          "output"
+        ],
+        "type": "object",
+        "title": "FunctionCallOutputInput"
+      },
+      "InputMessage": {
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/InputContent"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant",
+              "system",
+              "developer"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "message"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "role",
+          "content"
+        ],
+        "type": "object",
+        "title": "InputMessage"
+      },
+      "McpApprovalResponseInput": {
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "mcp_approval_response"
+            ],
+            "type": "string"
+          },
+          "approval_request_id": {
+            "type": "string"
+          },
+          "approve": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "approval_request_id",
+          "approve"
+        ],
+        "type": "object",
+        "title": "McpApprovalResponseInput"
+      },
+      "McpApprovalRequestInput": {
+        "properties": {
+          "type": {
+            "enum": [
+              "mcp_approval_request"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "server_label": {
+            "type": "string"
+          },
+          "connector_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "string"
+          },
+          "thought_signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "server_label",
+          "name",
+          "arguments"
+        ],
+        "type": "object",
+        "title": "McpApprovalRequestInput"
+      },
+      "McpCallInput": {
+        "properties": {
+          "type": {
+            "enum": [
+              "mcp_call"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "server_label": {
+            "type": "string"
+          },
+          "connector_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approval_request_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "server_label",
+          "name",
+          "arguments"
+        ],
+        "type": "object",
+        "title": "McpCallInput"
+      },
+      "McpListToolsInput": {
+        "properties": {
+          "type": {
+            "enum": [
+              "mcp_list_tools"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "server_label": {
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/McpToolDef"
+            },
+            "type": "array"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "title": "McpListToolsInput"
+      },
+      "WebSearchFilters": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SearchDomainFilter"
+          },
+          {
+            "$ref": "#/components/schemas/DateFilters"
+          }
+        ],
+        "title": "WebSearchFilters"
+      },
+      "ToolUserLocation": {
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "latitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "region": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "title": "ToolUserLocation"
+      },
+      "ImageSearchFilters": {
+        "properties": {
+          "domain_filter": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
+          "format_filter": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "bmp",
+                "gif",
+                "jpeg",
+                "png",
+                "webp",
+                "svg"
+              ]
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
+          "safe_search": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "title": "ImageSearchFilters"
+      },
+      "RequireApproval": {
+        "oneOf": [
+          {
+            "title": "ApprovalMode",
+            "type": "string",
+            "enum": [
+              "always",
+              "never"
+            ]
+          },
+          {
+            "$ref": "#/components/schemas/ApprovalFilters"
+          },
+          {
+            "title": "NoApprovalPolicy",
+            "type": "null"
+          }
+        ],
+        "title": "RequireApproval"
+      },
+      "FinanceResult": {
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tickers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "category",
+          "content"
+        ],
+        "type": "object",
+        "title": "FinanceResult"
+      },
+      "ContentPart": {
+        "properties": {
+          "annotations": {
+            "items": {
+              "$ref": "#/components/schemas/Annotation"
+            },
+            "type": "array"
+          },
+          "text": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ContentPartType"
+          }
+        },
+        "required": [
+          "type",
+          "text"
+        ],
+        "type": "object",
+        "title": "ContentPart"
+      },
+      "RoleType": {
+        "enum": [
+          "assistant"
+        ],
+        "type": "string",
+        "title": "RoleType"
+      },
+      "McpToolDef": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "input_schema": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "annotations": {
+            "additionalProperties": true,
+            "properties": {
+              "read_only": {
+                "type": "boolean"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "input_schema"
+        ],
+        "type": "object",
+        "title": "McpToolDef"
+      },
+      "NamespaceTool": {
+        "properties": {
+          "type": {
+            "enum": [
+              "namespace"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/NamespaceToolDef"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "description",
+          "tools"
+        ],
+        "type": "object",
+        "title": "NamespaceTool"
+      },
+      "Currency": {
+        "enum": [
+          "USD"
+        ],
+        "type": "string"
+      },
+      "ToolCallTokenUsage": {
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "input_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "input_tokens_details": {
+            "$ref": "#/components/schemas/InputTokensDetails"
+          },
+          "output_tokens_details": {
+            "$ref": "#/components/schemas/OutputTokensDetails"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "output_tokens",
+          "input_tokens_details",
+          "output_tokens_details"
+        ],
+        "type": "object",
+        "title": "ToolCallTokenUsage"
+      },
+      "SearchSource": {
+        "enum": [
+          "web"
+        ],
+        "type": "string",
+        "title": "SearchSource"
+      },
+      "FunctionCallOutputImagePart": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "enum": [
+              "low",
+              "high",
+              "auto"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "input_image"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "image_url"
+        ],
+        "type": "object",
+        "title": "FunctionCallOutputImagePart"
+      },
+      "FunctionCallOutputTextPart": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "input_text"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "text"
+        ],
+        "type": "object",
+        "title": "FunctionCallOutputTextPart"
+      },
+      "InputContent": {
+        "oneOf": [
+          {
+            "title": "StringContent",
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/InputContentPart"
+            },
+            "title": "ContentPartArray",
+            "type": "array"
+          }
+        ],
+        "title": "InputContent"
+      },
+      "SearchDomainFilter": {
+        "properties": {
+          "search_domain_filter": {
+            "items": {
+              "maxLength": 253,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "title": "SearchDomainFilter"
+      },
+      "DateFilters": {
+        "properties": {
+          "last_updated_after_filter": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "last_updated_before_filter": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "search_after_date_filter": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "search_before_date_filter": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "search_recency_filter": {
+            "$ref": "#/components/schemas/SearchRecencyFilter"
+          }
+        },
+        "type": "object",
+        "title": "DateFilters"
+      },
+      "ApprovalFilters": {
+        "additionalProperties": false,
+        "properties": {
+          "always": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalFilter"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "never": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalFilter"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ApprovalFilters"
+      },
+      "Annotation": {
+        "properties": {
+          "end_index": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "start_index": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "title": "Annotation"
+      },
+      "ContentPartType": {
+        "enum": [
+          "output_text"
+        ],
+        "type": "string",
+        "title": "ContentPartType"
+      },
+      "NamespaceToolDef": {
+        "properties": {
+          "type": {
+            "enum": [
+              "function"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ],
+        "type": "object",
+        "title": "NamespaceToolDef"
+      },
+      "InputTokensDetails": {
+        "properties": {
+          "cached_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cache_creation_input_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "cache_read_input_tokens": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cached_tokens"
+        ],
+        "type": "object",
+        "title": "InputTokensDetails"
+      },
+      "OutputTokensDetails": {
+        "properties": {
+          "reasoning_tokens": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reasoning_tokens"
+        ],
+        "type": "object",
+        "title": "OutputTokensDetails"
+      },
+      "InputContentPart": {
+        "properties": {
+          "image_url": {
+            "maxLength": 2048,
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "input_text",
+              "input_image",
+              "input_file"
+            ],
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "file_data": {
+            "type": "string"
+          },
+          "file_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "title": "InputContentPart"
+      },
+      "Date": {
+        "type": "string",
+        "title": "Date"
+      },
+      "SearchRecencyFilter": {
+        "enum": [
+          "hour",
+          "day",
+          "week",
+          "month",
+          "year"
+        ],
+        "type": "string",
+        "title": "SearchRecencyFilter"
+      },
+      "ApprovalFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "read_only": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ApprovalFilter"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
