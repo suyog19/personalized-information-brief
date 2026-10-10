@@ -65,3 +65,18 @@ or changed in DNS. Review record:
 exact settings and publication/verification sequence. Explicit publication/DNS
 approval and remaining account checks are still required. Original plan remains
 unbound, provider requests0, reservations0, cash$0, resources0.
+
+## Authorized fixture publication: DNS identity gate
+
+The reviewed eight-file bundle was published to the new public repository
+https://github.com/suyog19/firecrawl-atlas-fixture at commit
+0b368ca33361c5df3e2d2e94d0533666da6dec0a. Pages built main:/ successfully and
+has the approved custom domain. Source hashes were checked before publication.
+No existing website, Pages configuration or DNS record was changed.
+
+The DNS dashboard contained47 records and no conflicting fixture record. One
+approved CNAME was staged, TTL3600, and Save clicked once. GoDaddy requires user
+identity verification before applying it. Authoritative DNS remains NXDOMAIN;
+addition, certificate and public responses are unverified. User handoff is open.
+See sources/fixture-publication-20261010.json. No provider dispatch, reservation
+or resource occurred. Plan remains unbound; account conditions remain pending.
