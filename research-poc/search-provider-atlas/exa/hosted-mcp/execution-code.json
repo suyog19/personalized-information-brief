@@ -1,0 +1,8 @@
+{
+  "classification": "EXECUTION_SOURCE_CHECKSUMS",
+  "files": {
+    "hosted_session.py": "252571978001d2d1b61bae0f9a007c95ee3e4f37186a772b8555f2e6a1042b82",
+    "hosted_mcp.py": "580961e90ac9310159c4181187f2090e3a9a09ec489a8fca71027e51a63dd73b",
+    "workbench.py": "1e2be68e3f6a8f13dcfe98bcc8e55c9e25c79db72ac1dcf47647ec2805efff5b"
+  }
+}

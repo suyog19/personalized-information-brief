@@ -1,0 +1,38 @@
+[
+  {
+    "name": "mcp",
+    "url": "https://exa.ai/docs/get-started/exa-mcp.md",
+    "classification": "PUBLIC_DOCUMENT_CAPTURE",
+    "started_at": "2026-10-10T08:34:42.902146+00:00",
+    "finished_at": "2026-10-10T08:34:43.789516+00:00",
+    "http_status": 200,
+    "elapsed_ms": 887.36,
+    "wire_sha256": "a7283171537f598978feb9bc518240a6696d5b7d2f2c22b7d7233ff7905191ea",
+    "retention": "Full document local ignored; committed metadata/hash only",
+    "provider_operation": false
+  },
+  {
+    "name": "pricing",
+    "url": "https://exa.ai/docs/admin/pricing.md",
+    "classification": "PUBLIC_DOCUMENT_CAPTURE",
+    "started_at": "2026-10-10T08:34:43.789591+00:00",
+    "finished_at": "2026-10-10T08:34:44.776681+00:00",
+    "http_status": 200,
+    "elapsed_ms": 987.15,
+    "wire_sha256": "66917065ca12363ae2250735dc81f93cce6a2159fa35a1806912d823f9f776b4",
+    "retention": "Full document local ignored; committed metadata/hash only",
+    "provider_operation": false
+  },
+  {
+    "name": "billing",
+    "url": "https://exa.ai/docs/admin/billing.md",
+    "classification": "PUBLIC_DOCUMENT_CAPTURE",
+    "started_at": "2026-10-10T08:34:44.776790+00:00",
+    "finished_at": "2026-10-10T08:34:45.707528+00:00",
+    "http_status": 200,
+    "elapsed_ms": 930.75,
+    "wire_sha256": "694f5c2bc1b5c3db720f59072e6570a277a7c30df89cce0967813a6e28177c47",
+    "retention": "Full document local ignored; committed metadata/hash only",
+    "provider_operation": false
+  }
+]

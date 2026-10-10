@@ -1,0 +1,79 @@
+{
+  "ambiguous": false,
+  "classification": "EXECUTED",
+  "elapsed_ms": 1513.45,
+  "evidence_id": "EXA-HMCP-test-A",
+  "finished_at": "2026-10-10T08:33:11.513453+00:00",
+  "http_status": 200,
+  "input_schema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "properties": {
+      "numResults": {
+        "description": "Number of search results to return (default: 10).",
+        "type": "number"
+      },
+      "objective": {
+        "description": "Goal for this search turn; say which documents should rank first, which should be excluded, and what specific facts or figures to pull from them.",
+        "maxLength": 4096,
+        "minLength": 1,
+        "type": "string"
+      },
+      "query": {
+        "description": "Natural language search query. Should be a semantically rich description of the ideal page, not just keywords. Optionally include category:<type> (company, people) to focus results — e.g. 'category:people John Doe software engineer'.",
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "required": [
+      "query",
+      "objective"
+    ],
+    "type": "object"
+  },
+  "ledger": {
+    "intent_seq": 69,
+    "outcome_seq": 70,
+    "proven_maximum_usd": null,
+    "reserve_seq": 55,
+    "session_hold_usd": "0.15"
+  },
+  "limitations": [
+    "Unknown maximum charges explicitly accepted by user",
+    "No client retry; server retry count and billing receipts unobservable",
+    "Raw third-party content not persisted"
+  ],
+  "protocol_version": "2025-03-26",
+  "provider_estimated_usd": null,
+  "response_headers": {
+    "Content-Type": "text/event-stream"
+  },
+  "rpc_error": false,
+  "sanitization": "Key/session headers redacted; tool text only shapes/hashes/URL hosts",
+  "server_info": {
+    "description": "Exa web search, page fetching and research-agent tools for AI agents over MCP.",
+    "icons": [
+      {
+        "mimeType": "image/png",
+        "sizes": [
+          "32x32"
+        ],
+        "src": "https://exa.ai/images/favicon-32x32.png"
+      }
+    ],
+    "name": "exa-search-server",
+    "title": "Exa",
+    "version": "3.4.2",
+    "websiteUrl": "https://exa.ai"
+  },
+  "sha256": {
+    "request.json": "4f0cd73cf023c3f0d32bb402554e72fe6983f193f007fa1ab34248ecf22bc280",
+    "response.json": "d902714c1b5c744aa85561980cad77381c6fcad2d4ba34a43c4bd4de30b76203",
+    "wire_response": "a3f52be9911200cc5671c42958a9ad52abaab4fe59a9bfb954573ccbaf5076f5"
+  },
+  "started_at": "2026-10-10T08:33:10.000012+00:00",
+  "tool": "web_search_exa",
+  "tool_error": null,
+  "tranche_id": "hosted-mcp-2026-10-10",
+  "transport_error": null
+}

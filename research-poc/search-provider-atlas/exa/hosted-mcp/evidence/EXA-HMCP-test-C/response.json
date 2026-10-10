@@ -1,0 +1,76 @@
+{
+  "content": [
+    {
+      "shape": {
+        "_meta": {
+          "searchTime": {
+            "type": "float"
+          }
+        },
+        "text": {
+          "characters": 650,
+          "sha256": "da11a7502abf699fd10f4eae5f2ef52090bd4fcf71903f507e751051b5126132",
+          "type": "string"
+        },
+        "type": {
+          "characters": 4,
+          "sha256": "982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1",
+          "type": "string"
+        }
+      },
+      "source_references": [
+        {
+          "host": "docs.python.org",
+          "url_sha256": "4a9248d3444ebce99752a9cafdb0151a5541f7e703bfbcd74abd6c54e63b56d7"
+        }
+      ],
+      "type": "text"
+    }
+  ],
+  "id": 77,
+  "isError": null,
+  "jsonrpc": "2.0",
+  "rpc_error_code": null,
+  "shape": {
+    "id": {
+      "type": "int"
+    },
+    "jsonrpc": {
+      "characters": 3,
+      "sha256": "d84bdb34d4eeef4034d77e5403f850e35bc4a51b1143e3a83510e1aaad839748",
+      "type": "string"
+    },
+    "result": {
+      "_meta": {
+        "ai.exa/usage": {
+          "costDollars": {
+            "type": "float"
+          }
+        }
+      },
+      "content": {
+        "items": [
+          {
+            "_meta": {
+              "searchTime": {
+                "type": "float"
+              }
+            },
+            "text": {
+              "characters": 650,
+              "sha256": "da11a7502abf699fd10f4eae5f2ef52090bd4fcf71903f507e751051b5126132",
+              "type": "string"
+            },
+            "type": {
+              "characters": 4,
+              "sha256": "982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1",
+              "type": "string"
+            }
+          }
+        ],
+        "length": 1,
+        "type": "array"
+      }
+    }
+  }
+}

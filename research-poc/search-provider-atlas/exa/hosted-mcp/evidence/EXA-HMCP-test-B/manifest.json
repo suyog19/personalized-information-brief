@@ -1,0 +1,211 @@
+{
+  "ambiguous": false,
+  "classification": "EXECUTED",
+  "elapsed_ms": 1914.52,
+  "evidence_id": "EXA-HMCP-test-B",
+  "finished_at": "2026-10-10T08:33:13.459311+00:00",
+  "http_status": 200,
+  "input_schema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "properties": {
+      "additionalQueries": {
+        "description": "Additional query variations to expand search coverage",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "category": {
+        "description": "Filter results to a specific category",
+        "enum": [
+          "company",
+          "publication",
+          "news",
+          "pdf",
+          "github",
+          "personal site",
+          "people",
+          "financial report"
+        ],
+        "type": "string"
+      },
+      "contextMaxCharacters": {
+        "description": "Max characters for context string (not included by default)",
+        "minimum": 1,
+        "type": "number"
+      },
+      "enableHighlights": {
+        "description": "Enable highlights extraction",
+        "type": "boolean"
+      },
+      "enableSummary": {
+        "description": "Enable summary generation for results",
+        "type": "boolean"
+      },
+      "endCrawlDate": {
+        "description": "Only include results crawled before this date (ISO 8601: YYYY-MM-DD)",
+        "type": "string"
+      },
+      "endPublishedDate": {
+        "description": "Only include results published before this date (ISO 8601: YYYY-MM-DD)",
+        "type": "string"
+      },
+      "excludeDomains": {
+        "description": "Exclude results from these domains",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "excludeText": {
+        "description": "Exclude results containing ANY of these text strings",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "highlightsMaxCharacters": {
+        "description": "Maximum total characters across all highlights per URL. Preferred over highlightsNumSentences.",
+        "type": "number"
+      },
+      "highlightsNumSentences": {
+        "description": "Deprecated: mapped to ~1333 chars/sentence. Use highlightsMaxCharacters instead.",
+        "type": "number"
+      },
+      "highlightsPerUrl": {
+        "description": "Deprecated: currently ignored server-side. Use highlightsMaxCharacters instead.",
+        "type": "number"
+      },
+      "highlightsQuery": {
+        "description": "Query for highlight relevance",
+        "type": "string"
+      },
+      "includeDomains": {
+        "description": "Only include results from these domains (e.g., ['arxiv.org', 'github.com'])",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "includeText": {
+        "description": "Only include results containing ALL of these text strings",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "livecrawlTimeout": {
+        "description": "Timeout in milliseconds for fetching fresh content when maxAgeHours triggers a live fetch",
+        "type": "number"
+      },
+      "maxAgeHours": {
+        "description": "Maximum age of cached content in hours. 0 = always fetch fresh content, omit = use cached content with fresh fetch fallback",
+        "type": "number"
+      },
+      "moderation": {
+        "description": "Filter out unsafe/inappropriate content",
+        "type": "boolean"
+      },
+      "numResults": {
+        "description": "Number of results (1-100, default: 10)",
+        "type": "number"
+      },
+      "query": {
+        "description": "Search query - can be a question, statement, or keywords",
+        "minLength": 1,
+        "type": "string"
+      },
+      "startCrawlDate": {
+        "description": "Only include results crawled after this date (ISO 8601: YYYY-MM-DD)",
+        "type": "string"
+      },
+      "startPublishedDate": {
+        "description": "Only include results published after this date (ISO 8601: YYYY-MM-DD)",
+        "type": "string"
+      },
+      "subpageTarget": {
+        "description": "Keywords to target when selecting subpages",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "subpages": {
+        "description": "Number of subpages to crawl from each result (1-10)",
+        "type": "number"
+      },
+      "summaryQuery": {
+        "description": "Focus query for summary generation",
+        "type": "string"
+      },
+      "textMaxCharacters": {
+        "description": "Max characters for text extraction per result",
+        "minimum": 1,
+        "type": "number"
+      },
+      "type": {
+        "description": "Search type - 'auto': high quality and works with all filters (recommended), 'fast': quick results, 'instant': fastest results",
+        "enum": [
+          "auto",
+          "fast",
+          "instant"
+        ],
+        "type": "string"
+      },
+      "userLocation": {
+        "description": "ISO country code for geo-targeted results (e.g., 'US', 'GB', 'DE')",
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "type": "object"
+  },
+  "ledger": {
+    "intent_seq": 71,
+    "outcome_seq": 72,
+    "proven_maximum_usd": null,
+    "reserve_seq": 55,
+    "session_hold_usd": "0.15"
+  },
+  "limitations": [
+    "Unknown maximum charges explicitly accepted by user",
+    "No client retry; server retry count and billing receipts unobservable",
+    "Raw third-party content not persisted"
+  ],
+  "protocol_version": "2025-03-26",
+  "provider_estimated_usd": "0.007",
+  "response_headers": {
+    "Content-Type": "text/event-stream"
+  },
+  "rpc_error": false,
+  "sanitization": "Key/session headers redacted; tool text only shapes/hashes/URL hosts",
+  "server_info": {
+    "description": "Exa web search, page fetching and research-agent tools for AI agents over MCP.",
+    "icons": [
+      {
+        "mimeType": "image/png",
+        "sizes": [
+          "32x32"
+        ],
+        "src": "https://exa.ai/images/favicon-32x32.png"
+      }
+    ],
+    "name": "exa-search-server",
+    "title": "Exa",
+    "version": "3.4.2",
+    "websiteUrl": "https://exa.ai"
+  },
+  "sha256": {
+    "request.json": "c14b5fbb0da2d31f904d2b04dbf6df36a9e7c79bf1a5e1a9eefe5274646678b9",
+    "response.json": "8f9ee0cbcd9ddeef7cdd934eb363a05e50c6137f7258e882ec7e83eb2d02697c",
+    "wire_response": "1fb3f1e0d6451847cf60e06a0318ac6a21323ba766de092074f9c488d2bf40b1"
+  },
+  "started_at": "2026-10-10T08:33:11.544796+00:00",
+  "tool": "web_search_advanced_exa",
+  "tool_error": null,
+  "tranche_id": "hosted-mcp-2026-10-10",
+  "transport_error": null
+}

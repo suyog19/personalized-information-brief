@@ -1,0 +1,23 @@
+{
+  "auth_mode": "api-key-header",
+  "body": {
+    "id": 75,
+    "jsonrpc": "2.0",
+    "method": "tools/call",
+    "params": {
+      "arguments": {
+        "numResults": 2,
+        "objective": "Find official Python documentation explaining itertools.batched, its signature and version availability; prefer docs.python.org.",
+        "query": "Python itertools batched official documentation"
+      },
+      "name": "web_search_exa"
+    }
+  },
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "MCP-Protocol-Version": "2025-03-26",
+    "Mcp-Session-Id": "[REDACTED]"
+  },
+  "method": "POST",
+  "url": "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa,agent_run"
+}

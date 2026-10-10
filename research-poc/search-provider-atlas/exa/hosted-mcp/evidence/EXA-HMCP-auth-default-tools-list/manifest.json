@@ -1,0 +1,54 @@
+{
+  "ambiguous": false,
+  "classification": "DISCOVERED",
+  "elapsed_ms": 315.35,
+  "evidence_id": "EXA-HMCP-auth-default-tools-list",
+  "finished_at": "2026-10-10T08:33:08.976485+00:00",
+  "http_status": 200,
+  "input_schema": null,
+  "ledger": {
+    "intent_seq": 61,
+    "outcome_seq": 62,
+    "proven_maximum_usd": null,
+    "reserve_seq": 55,
+    "session_hold_usd": "0.15"
+  },
+  "limitations": [
+    "Unknown maximum charges explicitly accepted by user",
+    "No client retry; server retry count and billing receipts unobservable",
+    "Raw third-party content not persisted"
+  ],
+  "protocol_version": "2025-03-26",
+  "provider_estimated_usd": null,
+  "response_headers": {
+    "Content-Type": "text/event-stream"
+  },
+  "rpc_error": false,
+  "sanitization": "Key/session headers redacted; tool text only shapes/hashes/URL hosts",
+  "server_info": {
+    "description": "Exa web search, page fetching and research-agent tools for AI agents over MCP.",
+    "icons": [
+      {
+        "mimeType": "image/png",
+        "sizes": [
+          "32x32"
+        ],
+        "src": "https://exa.ai/images/favicon-32x32.png"
+      }
+    ],
+    "name": "exa-search-server",
+    "title": "Exa",
+    "version": "3.4.2",
+    "websiteUrl": "https://exa.ai"
+  },
+  "sha256": {
+    "request.json": "60e60a2d2a0eb424ff80d3e09b06bae9b892c8e00d191173d4567070a37ac7da",
+    "response.json": "bbbff57123be9804ab2fd9016a0fb0bb14119432571a8ca369ede0bd3b348ac6",
+    "wire_response": "1e45cc13883dd708b219f5753e879c5fde218c272c40a35fe31fb5169d8a2450"
+  },
+  "started_at": "2026-10-10T08:33:08.661143+00:00",
+  "tool": null,
+  "tool_error": null,
+  "tranche_id": "hosted-mcp-2026-10-10",
+  "transport_error": null
+}
