@@ -83,7 +83,7 @@ and cache follow provider retention; this is not a promise of total data erasure
 | Feedback | One real searchId, synthetic feedback, inspect refund metadata | Separate state/feedback consent; no credit re-use |
 | Remaining Scrape features | Owned action button; headers; PDF maxPages1; each extra format; ZDR/Lockdown hit/miss | Modifier-specific price and entitlement; public schema/source discrepancies; cache rights |
 | Change tracking | Revision1 baseline, revision2 diff, inspect unchanged/changed outputs | Snapshots do not expire; no contractual delete API; explicit synthetic retention consent |
-| Parse | Owned tiny HTML and one-page PDF, markdown/layout/pages/blocks, maxPages1 | Multipart adapter and actual PDF fixture still required; PDF base+page versus1/page conflict; non-PDF tariff missing |
+| Parse | Owned tiny HTML and rendered one-page PDF, markdown/layout/pages/blocks, maxPages1; offline multipart builder | PDF base+page versus1/page conflict; non-PDF tariff missing; actual cloud response verification pending |
 | Extract | One URL, fixed fixture schema, enableWebSearch=false/showSources=true | No published hard token/credit ceiling; request vendor/account hard spending guarantee |
 | Agent/deep research | strict oneURL, maxCredits20, effort low, exchange disabled; inspect citations/status/cancel | Hard web-tool/iteration/time bounds and overshoot assurance; maxCredits alone is insufficient for all requested controls |
 | Agent threads/chat | One thread+one message with explicit maxCredits on each | No assumed inherited cap; action approvals and cleanup/history contract |
