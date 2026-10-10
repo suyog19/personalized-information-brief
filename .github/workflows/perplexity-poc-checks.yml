@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - 'research-poc/search-provider-atlas/perplexity/**'
+      - 'docs/research/search-provider-atlas/providers/perplexity/**'
       - '.github/workflows/perplexity-poc-checks.yml'
   push:
     branches: [main]
     paths:
       - 'research-poc/search-provider-atlas/perplexity/**'
+      - 'docs/research/search-provider-atlas/providers/perplexity/**'
       - '.github/workflows/perplexity-poc-checks.yml'
 
 permissions:
@@ -38,6 +40,8 @@ jobs:
       - name: Offline integrity verification
         working-directory: research-poc/search-provider-atlas/perplexity
         run: python verify_evidence.py
+      - name: Closure source integrity verification
+        run: python docs/research/search-provider-atlas/providers/perplexity/closure-20261010/verify_sources.py
       - name: Ruff
         run: python -m ruff check research-poc/search-provider-atlas/perplexity
       - name: Format

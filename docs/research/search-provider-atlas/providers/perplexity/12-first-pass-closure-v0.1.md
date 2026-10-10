@@ -27,6 +27,6 @@ The [governance and discovery record](11-governance-and-discovery-boundaries-v0.
 
 No additional API/MCP operations, subscriptions, credential reads or charges during closure. Prior tariff estimate $0.032 and retained exposure $0.064 remain unchanged; first tranche sealed, aggregate $0.30, second $0.15 allocation not authorized for automatic execution. No paid rerun to recover discarded text.
 
-Offline closure source hashes and all preserved Perplexity evidence/ledger integrity must pass before merging. Repository Ruff/format, typing, unit and applicable CI checks are required at the final PR head; final check results and tested SHA are attached to PR #58. Production PII code/configuration and prior provider evidence are outside this change. No semantic-model evaluation is needed because no production semantic behavior changes.
+Offline closure source hashes and all preserved Perplexity evidence/ledger integrity must pass before merging. The isolated Perplexity Windows/Linux CI workflow now includes this documentation snapshot's verifier. Repository Ruff/format, typing, unit and applicable CI checks are required at the final PR head; final check results and tested SHA are attached to PR #58. Production PII code/configuration and prior provider evidence are outside this change. No semantic-model evaluation is needed because no production semantic behavior changes.
 
 This completes the broad first-pass inventory while preserving the listed execution gaps. It does not rank providers, authorize another tranche, or settle PII architecture.
