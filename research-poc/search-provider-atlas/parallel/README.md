@@ -1,4 +1,4 @@
-﻿# Parallel capability verification workbench
+# Parallel capability verification workbench
 
 Independent Python 3.11+ standard-library CLI. No `pib` imports, vendor SDK installation, production changes, or shared Exa authority. Read [REPORT.md](REPORT.md) and [source-reference.md](source-reference.md).
 
@@ -37,6 +37,6 @@ Budget authority: `%LOCALAPPDATA%\PII-Research-Budgets\parallel-atlas-2026-10-10
 
 Source outputs exist only in memory. `.local/` contains ignored public documentation snapshots, not raw provider page content. Git evidence is the exact synthetic input plus actual sanitized factual response projection: source URLs, IDs, counts, lengths, hashes, dates, metadata shapes, numeric usage where returned, and timestamps. It deliberately does not retain page prose, titles, images, or credentials. Raw-response hashes establish provenance but cannot reconstruct discarded bodies.
 
-`execution-source/workbench.txt` preserves the actual live client source; `execution-code.json` records its digest. Current Python differs only by string wrapping for lint. Public OpenAPI, SDK definitions, licenses, source manifests, operation inventory, requests, responses and budget events are covered by `artifact-index.json`. CI is offline on both Windows and Linux and has no provider credentials.
+`execution-source/workbench.json` (base64 to preserve exact Windows source bytes) preserves the actual live client source; `execution-code.json` records its digest. Current Python differs only by string wrapping for lint. Public OpenAPI, SDK definitions, licenses, source manifests, operation inventory, requests, responses and budget events are covered by `artifact-index.json`. CI is offline on both Windows and Linux and has no provider credentials.
 
 Current scope is internal research in this private repository. The customer-terms publication restriction is recorded in the source notes; no public results publication or wider distribution is authorized here.

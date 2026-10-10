@@ -1,5 +1,6 @@
 """Read-only offline evidence verification; no network or credentials."""
 
+import base64
 import json
 from decimal import Decimal
 
@@ -43,6 +44,10 @@ def verify(root=ROOT):
     assert set(checked) == set(reservations) == set(outcomes), "missing evidence/outcome"
     for case in CASES:
         assert "PAR-EXEC-" + case in checked
+    archive = json.loads((root / "execution-source/workbench.json").read_text())
+    source = base64.b64decode(archive["content"], validate=True)
+    execution = json.loads((root / "execution-code.json").read_text())
+    assert digest(source) == execution["workbench_sha256"], "executed source checksum"
     index = json.loads((root / "artifact-index.json").read_text())
     for path, h in index["sha256"].items():
         target = (root / path).resolve()
