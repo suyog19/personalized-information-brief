@@ -243,3 +243,17 @@ and the adapter is synthetic. Cash assessment is scoped to the observed Free acc
 with no enabled overflow/upgrade path; recheck at activation. No provider API dispatch,
 account/billing write, purchase or production change. Details and limitations are in
 [readable observations](activation/search11-20261010-v1/observations.md).
+
+## Isolated Cloudflare Pages proposal
+
+[Exact publication proposal](hosting/cloudflare-pages-v1/APPROVAL.md) and seven
+allowlisted CC0 assets are prepared. No Cloudflare project or deployment is created.
+Read-only account inspection: Free current plan, one existing project, proposed
+name accepted on the Pages Direct Upload form. Publication awaits explicit approval.
+
+Run `python fixture_pages.py offline` and `python -m unittest test_fixture_pages`.
+Reproduce the upload ZIP with `python fixture_pages.py package --output <new.zip>`.
+Public verification requires a separate approved deployment receipt; no provider
+dispatch is implemented by this helper. The eight remaining exact Core cases total
+18 credits; historical Search evidence and its permanent 11-credit exposure remain
+unchanged. Research retains its separate cost/ownership/recovery/retention blockers.

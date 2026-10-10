@@ -1,0 +1,22 @@
+{
+  "account_settings_changed": false,
+  "classification": "DISCOVERED: read-only account UI; no deployment or provider execution",
+  "current_plan": "Free",
+  "domains_or_dns_opened_or_changed": false,
+  "existing_project_count": 1,
+  "existing_project_default_origins": [
+    "https://suyogjoshi-dev.pages.dev"
+  ],
+  "existing_project_names": [
+    "suyogjoshi-dev"
+  ],
+  "existing_project_opened_or_changed": false,
+  "global_hostname_available": "UNVERIFIED until project-name validation; stop on alternate origin",
+  "inventory_complete": true,
+  "mutations": 0,
+  "observed_on_utc": "2026-10-10",
+  "pages_direct_upload_form_accessible": true,
+  "plan_cash_usd": "0",
+  "project_name_form_validation": "accepted; displays exact proposed pages.dev hostname; Create project not clicked",
+  "proposed_project_present": false
+}
