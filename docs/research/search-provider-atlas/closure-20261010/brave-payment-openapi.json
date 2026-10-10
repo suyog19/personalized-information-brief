@@ -1,0 +1,163 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Brave Search API",
+    "version": "0.5.0"
+  },
+  "x-service-info": {
+    "categories": [
+      "search"
+    ],
+    "docs": {
+      "homepage": "https://github.com/brave/bx402",
+      "apiReference": "https://api-dashboard.search.brave.com/documentation",
+      "llms": "/llms.txt"
+    }
+  },
+  "paths": {
+    "/res/v1/web/search": {
+      "get": {
+        "responses": {
+          "200": {},
+          "402": {}
+        },
+        "x-payment-info": {
+          "offers": [
+            {
+              "intent": "charge",
+              "method": "x402",
+              "amount": "5000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+            }
+          ]
+        }
+      }
+    },
+    "/res/v1/llm/context": {
+      "get": {
+        "responses": {
+          "200": {},
+          "402": {}
+        },
+        "x-payment-info": {
+          "offers": [
+            {
+              "intent": "charge",
+              "method": "x402",
+              "amount": "5000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+            }
+          ]
+        }
+      }
+    },
+    "/res/v1/news/search": {
+      "get": {
+        "responses": {
+          "200": {},
+          "402": {}
+        },
+        "x-payment-info": {
+          "offers": [
+            {
+              "intent": "charge",
+              "method": "x402",
+              "amount": "5000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+            }
+          ]
+        }
+      }
+    },
+    "/res/v1/videos/search": {
+      "get": {
+        "responses": {
+          "200": {},
+          "402": {}
+        },
+        "x-payment-info": {
+          "offers": [
+            {
+              "intent": "charge",
+              "method": "x402",
+              "amount": "5000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+            }
+          ]
+        }
+      }
+    },
+    "/res/v1/images/search": {
+      "get": {
+        "responses": {
+          "200": {},
+          "402": {}
+        },
+        "x-payment-info": {
+          "offers": [
+            {
+              "intent": "charge",
+              "method": "x402",
+              "amount": "5000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+            }
+          ]
+        }
+      }
+    },
+    "/res/v1/local/place_search": {
+      "get": {
+        "responses": {
+          "200": {},
+          "402": {}
+        },
+        "x-payment-info": {
+          "offers": [
+            {
+              "intent": "charge",
+              "method": "x402",
+              "amount": "5000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+            }
+          ]
+        }
+      }
+    },
+    "/res/v1/local/pois": {
+      "get": {
+        "responses": {
+          "200": {},
+          "402": {}
+        },
+        "x-payment-info": {
+          "offers": [
+            {
+              "intent": "charge",
+              "method": "x402",
+              "amount": "5000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+            }
+          ]
+        }
+      }
+    },
+    "/res/v1/local/descriptions": {
+      "get": {
+        "responses": {
+          "200": {},
+          "402": {}
+        },
+        "x-payment-info": {
+          "offers": [
+            {
+              "intent": "charge",
+              "method": "x402",
+              "amount": "5000",
+              "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

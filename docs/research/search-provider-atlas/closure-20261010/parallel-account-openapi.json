@@ -1,0 +1,556 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FastAPI",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/service/v1/balance": {
+      "get": {
+        "tags": [
+          "Balance"
+        ],
+        "operationId": "get_balance_service_v1_balance_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/service/v1/balance/add": {
+      "post": {
+        "tags": [
+          "Balance"
+        ],
+        "operationId": "add_balance_service_v1_balance_add_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBalanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/service/v1/apps": {
+      "get": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "list_apps_service_v1_apps_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAppsForOrgResponseModel"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "create_app_service_v1_apps_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAppRequestModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateAppResponseModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/service/v1/apps/{app_id}": {
+      "delete": {
+        "tags": [
+          "Apps"
+        ],
+        "operationId": "delete_app_service_v1_apps__app_id__delete",
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "App Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/service/v1/apps/{app_id}/keys": {
+      "post": {
+        "tags": [
+          "Keys"
+        ],
+        "operationId": "create_key_service_v1_apps__app_id__keys_post",
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "App Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiKeyRequestModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateKeyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/service/v1/apps/{app_id}/keys/{api_key_id}": {
+      "delete": {
+        "tags": [
+          "Keys"
+        ],
+        "operationId": "delete_key_service_v1_apps__app_id__keys__api_key_id__delete",
+        "parameters": [
+          {
+            "name": "app_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "App Id"
+            }
+          },
+          {
+            "name": "api_key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Api Key Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BalanceResponse": {
+        "properties": {
+          "org_id": {
+            "type": "string",
+            "title": "Org Id"
+          },
+          "credit_balance_cents": {
+            "type": "number",
+            "title": "Credit Balance Cents"
+          },
+          "pending_debit_balance_cents": {
+            "type": "number",
+            "title": "Pending Debit Balance Cents"
+          },
+          "will_invoice": {
+            "type": "boolean",
+            "title": "Will Invoice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "credit_balance_cents",
+          "pending_debit_balance_cents",
+          "will_invoice"
+        ],
+        "title": "BalanceResponse"
+      },
+      "CreateKeyResponse": {
+        "properties": {
+          "api_key_id": {
+            "type": "string",
+            "title": "Api Key Id"
+          },
+          "api_key_name": {
+            "type": "string",
+            "title": "Api Key Name"
+          },
+          "app_id": {
+            "type": "string",
+            "title": "App Id"
+          },
+          "app_name": {
+            "type": "string",
+            "title": "App Name"
+          },
+          "created_by_user_id": {
+            "type": "string",
+            "title": "Created By User Id"
+          },
+          "created_by_user_email": {
+            "type": "string",
+            "title": "Created By User Email"
+          },
+          "display_value": {
+            "type": "string",
+            "title": "Display Value"
+          },
+          "raw_api_key": {
+            "type": "string",
+            "format": "password",
+            "title": "Raw Api Key",
+            "writeOnly": true
+          },
+          "created_at": {
+            "type": "integer",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_key_id",
+          "api_key_name",
+          "app_id",
+          "app_name",
+          "created_by_user_id",
+          "created_by_user_email",
+          "display_value",
+          "raw_api_key",
+          "created_at"
+        ],
+        "title": "CreateKeyResponse"
+      },
+      "AddBalanceRequest": {
+        "properties": {
+          "amount_cents": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Cents"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Idempotency Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount_cents",
+          "idempotency_key"
+        ],
+        "title": "AddBalanceRequest"
+      },
+      "GetAppsForOrgResponseModel": {
+        "properties": {
+          "apps": {
+            "items": {
+              "$ref": "#/components/schemas/AppItem"
+            },
+            "type": "array",
+            "title": "Apps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "apps"
+        ],
+        "title": "GetAppsForOrgResponseModel"
+      },
+      "AppItem": {
+        "properties": {
+          "app_name": {
+            "type": "string",
+            "title": "App Name"
+          },
+          "org_name": {
+            "type": "string",
+            "title": "Org Name"
+          },
+          "app_id": {
+            "type": "string",
+            "title": "App Id"
+          },
+          "org_id": {
+            "type": "string",
+            "title": "Org Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "app_name",
+          "org_name",
+          "app_id",
+          "org_id"
+        ],
+        "title": "AppItem"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "CreateAppResponseModel": {
+        "properties": {
+          "app_id": {
+            "type": "string",
+            "title": "App Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "app_id"
+        ],
+        "title": "CreateAppResponseModel"
+      },
+      "CreateApiKeyRequestModel": {
+        "properties": {
+          "api_key_name": {
+            "type": "string",
+            "title": "Api Key Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "api_key_name"
+        ],
+        "title": "CreateApiKeyRequestModel"
+      },
+      "CreateAppRequestModel": {
+        "properties": {
+          "app_name": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "App Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "app_name"
+        ],
+        "title": "CreateAppRequestModel"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.parallel.ai/account"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Apps"
+    },
+    {
+      "name": "Keys"
+    },
+    {
+      "name": "Balance"
+    },
+    {
+      "name": "Service"
+    }
+  ]
+}

@@ -1,0 +1,1926 @@
+[
+  {
+    "body": "Preserves the October 10 research decisions, evidence preservation protocol, provider portfolio and phased investigation plan, plus initial Exa documentation-led capability dossier.\n\nDocumentation-only: no implementation changes, no paid provider calls, and no claim of live API/MCP verification. Further Exa work and provider dossiers will require evidence-backed updates.\n\nUser requested repository preservation rather than downloadable-only artifacts.",
+    "files": [
+      {
+        "path": "docs/research/search-provider-atlas/00-research-charter-and-decisions.md",
+        "additions": 68,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/README.md",
+        "additions": 8,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/exa/01-capability-discovery-v0.1.md",
+        "additions": 82,
+        "deletions": 0
+      }
+    ],
+    "mergeCommit": {
+      "oid": "3ee33a83e7c2cd334360f47daa1e344b158d44f5"
+    },
+    "mergedAt": "2026-10-10T06:05:14Z",
+    "number": 50,
+    "state": "MERGED",
+    "title": "docs: establish Search Provider Capability Atlas research charter",
+    "url": "https://github.com/suyog19/personalized-information-brief/pull/50"
+  },
+  {
+    "body": "Continues the provider-first capability investigation after PR #50. Records official documented controls, endpoint differences, MCP exposure, evidence IDs and verification gaps. No paid provider calls, no live Exa MCP sessions, no implementation changes.",
+    "files": [
+      {
+        "path": "docs/research/search-provider-atlas/providers/exa/02-search-contents-mcp-deep-dive-v0.1.md",
+        "additions": 62,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/exa/03-platform-agent-monitor-batch-websets-v0.1.md",
+        "additions": 98,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/exa/04-integration-economics-privacy-benchmarks-v0.1.md",
+        "additions": 79,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/exa/05-mcp-registry-skills-gap-audit-v0.1.md",
+        "additions": 76,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/exa/06-source-level-mcp-parity-v0.1.md",
+        "additions": 72,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/exa/07-live-evidence-plan-and-budget-v0.1.md",
+        "additions": 67,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/exa/08-authorization-and-poc-boundaries-v0.1.md",
+        "additions": 41,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/exa/09-mcp-stage-a-billing-retry-investigation-v0.1.md",
+        "additions": 40,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/exa/10-hosted-mcp-live-findings-v0.1.md",
+        "additions": 47,
+        "deletions": 0
+      }
+    ],
+    "mergeCommit": {
+      "oid": "e7173c969453e7c1a169d95d684f8de60c298d3d"
+    },
+    "mergedAt": "2026-10-10T08:54:37Z",
+    "number": 51,
+    "state": "MERGED",
+    "title": "docs(atlas): Exa Search, Contents and MCP capability deep dive",
+    "url": "https://github.com/suyog19/personalized-information-brief/pull/51"
+  },
+  {
+    "body": "Exa's documented/source-defined capabilities needed live verification with reproducible evidence and strict spending controls. Add an independently executable standard-library workbench entirely under `research-poc/search-provider-atlas/exa/`, with a reviewed synthetic REST matrix, public OpenAPI/SDK metadata capture, live keyless MCP discovery, and sanitized evidence/report.\n\nThe general failure classes addressed are accidental duplicate/ambiguous provider spending and capability drift between source registrations, documentation, and hosted deployment. Durable append-only reservations, process locking, payload replay fencing, no automatic retries/redirects, and a sealed tranche preserve the budget. No PII application, Runtime, migrations, production configuration, or production semantics changed. This is separate from documentation PR #51; do not merge automatically.\n\n## Actual evidence and findings\n\n- Eleven actual REST calls returned HTTP 200: instant/fast/auto, domain/date and exclusion filters, objective, highlights, known-URL Contents, and all three deep search modes.\n- Captured public OpenAPI 2.0.0, actual MCP initialize/tools/list in default and opt-in keyless sessions (server 3.4.2), SDK release metadata, and checksum-verified Python SDK 2.25.0 AST definitions without installing/executing the SDK.\n- Live general MCP search requires `objective`, contrary to the inspected source audit; advanced MCP search omits it. REST `resolvedSearchType` was empty in all search responses. Objective effect remains inconclusive because its ordered URL hashes matched baseline.\n- No raw page text/title/author/highlights committed or persisted. Retained factual metadata, field shapes, lengths, hashes, timestamps, request IDs, cost estimates, ledger references, and sanitization records. Exact synthetic requests are preserved.\n- Authenticated MCP discovery skipped without explicit zero-billing confirmation. MCP tool execution skipped because hosted retries lacked a proven maximum charge. No Agent/Connect/Websets/persistent resource or non-Exa paid service invoked.\n\n## Budget\n\nInitial ceiling **$0.30**; overall separate Exa approval **$2.00**. Reported estimates sum to **$0.086**; full worst-case reservations remain **$0.232**. Actual billing is unreconciled, and no reservation was released. **Tranche sealed**, no automatic budget expansion or remaining-tranche execution. Budget ledger is preserved locally and as a committed append-only restart floor.\n\n## Validation\n\n- **30 deterministic unit tests passed**, including independent ceiling enforcement, sanitizer, locking, crash/timeout reservations, seal, safe replay, corrupt/divergent ledger refusal, and redirect prevention. Mock responses establish plumbing only.\n- Offline verification passed for request/output checksums, payload fingerprints, ledger references/reservations, complete execution basket, and live-derived schemas.\n- Replayed a completed paid case: skipped with **no network dispatch**.\n- Credential scan and staged-path isolation passed; `.local/` and caches excluded; scoped LF attributes preserve evidence hashes on Windows.\n- PowerShell reproduction commands, complete capability findings/limitations, and a subsequent-tranche proposal are in the POC README and REPORT.\n",
+    "files": [
+      {
+        "path": "research-poc/search-provider-atlas/exa/.gitattributes",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/.gitignore",
+        "additions": 3,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/README.md",
+        "additions": 104,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/REPORT.md",
+        "additions": 156,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-auto/manifest.json",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-auto/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-auto/request.json",
+        "additions": 10,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-auto/response.json",
+        "additions": 128,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep-lite/manifest.json",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep-lite/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep-lite/request.json",
+        "additions": 10,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep-lite/response.json",
+        "additions": 120,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep-reasoning/manifest.json",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep-reasoning/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep-reasoning/request.json",
+        "additions": 10,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep-reasoning/response.json",
+        "additions": 138,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep/manifest.json",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep/request.json",
+        "additions": 10,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-deep/response.json",
+        "additions": 126,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-domain-date/manifest.json",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-domain-date/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-domain-date/request.json",
+        "additions": 15,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-domain-date/response.json",
+        "additions": 164,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-exclude-domain/manifest.json",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-exclude-domain/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-exclude-domain/request.json",
+        "additions": 14,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-exclude-domain/response.json",
+        "additions": 128,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-fast/manifest.json",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-fast/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-fast/request.json",
+        "additions": 10,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-fast/response.json",
+        "additions": 128,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-highlights/manifest.json",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-highlights/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-highlights/request.json",
+        "additions": 15,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-highlights/response.json",
+        "additions": 206,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-instant/manifest.json",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-instant/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-instant/request.json",
+        "additions": 10,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-instant/response.json",
+        "additions": 158,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-known-url/manifest.json",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-known-url/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-known-url/request.json",
+        "additions": 14,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-known-url/response.json",
+        "additions": 134,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-objective/manifest.json",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-objective/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-objective/request.json",
+        "additions": 11,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-EXEC-objective/response.json",
+        "additions": 128,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-initialize/manifest.json",
+        "additions": 42,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-initialize/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-initialize/request.json",
+        "additions": 18,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-initialize/response.json",
+        "additions": 34,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-initialized/manifest.json",
+        "additions": 41,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-initialized/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-initialized/request.json",
+        "additions": 9,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-initialized/response.json",
+        "additions": 7,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-tools-list/manifest.json",
+        "additions": 42,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-tools-list/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-tools-list/request.json",
+        "additions": 11,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-advanced-tools-list/response.json",
+        "additions": 253,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-initialize/manifest.json",
+        "additions": 42,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-initialize/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-initialize/request.json",
+        "additions": 18,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-initialize/response.json",
+        "additions": 34,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-initialized/manifest.json",
+        "additions": 41,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-initialized/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-initialized/request.json",
+        "additions": 9,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-initialized/response.json",
+        "additions": 7,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-tools-list/manifest.json",
+        "additions": 42,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-tools-list/observations.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-tools-list/request.json",
+        "additions": 11,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/EXA-MCP-keyless-default-tools-list/response.json",
+        "additions": 82,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/budget-ledger.jsonl",
+        "additions": 53,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/evidence/index.json",
+        "additions": 201,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/plan.json",
+        "additions": 144,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/EXA-MCP-keyless-advanced-tools.json",
+        "additions": 249,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/EXA-MCP-keyless-default-tools.json",
+        "additions": 78,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/docs-index-manifest.json",
+        "additions": 24,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/index.json",
+        "additions": 18,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/mcp-guide-manifest.json",
+        "additions": 24,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/mcp-package-version-manifest.json",
+        "additions": 32,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/pricing-manifest.json",
+        "additions": 24,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/rest-openapi-manifest.json",
+        "additions": 72,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/rest-openapi.json",
+        "additions": 15083,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/sdk-js-version-manifest.json",
+        "additions": 32,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/sdk-python-release-definitions.json",
+        "additions": 143,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/sdk-python-version-manifest.json",
+        "additions": 27,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/schemas/team-openapi-manifest.json",
+        "additions": 25,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/test_workbench.py",
+        "additions": 283,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/validation.json",
+        "additions": 17,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/verify_evidence.py",
+        "additions": 125,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/workbench.py",
+        "additions": 908,
+        "deletions": 0
+      }
+    ],
+    "mergeCommit": {
+      "oid": "00537cb27f4e76db39568e93b6be9bbc2711cc13"
+    },
+    "mergedAt": "2026-10-10T08:08:00Z",
+    "number": 52,
+    "state": "MERGED",
+    "title": "research(atlas): bounded Exa verification POC with live evidence",
+    "url": "https://github.com/suyog19/personalized-information-brief/pull/52"
+  },
+  {
+    "body": "Authenticated Exa hosted MCP capabilities were previously unverified because metadata billing and hosted retry ceilings were unknown. Following the user's explicit acceptance of unknown maximum charges, execute a fixed hosted-only basket and preserve real protocol/tool evidence in the isolated Exa POC.\n\n## Live findings\n\n- Official hosted endpoint only; protocol 2025-03-26, exa-search-server 3.4.2.\n- Authenticated default discovery adds `agent_run`; opt-in discovery adds advanced search. Shared schemas/annotations exactly match PR #52's keyless catalogs. Agent was discovered, never executed.\n- One successful call each: general search with objective, advanced auto search restricted to docs.python.org, known-URL fetch. No client retry or additional paid operation.\n- General/fetch return formatted text; advanced returns JSON in a text block with a request ID and a $0.007 estimate. Advanced result text lengths were 500 and 504 with a requested limit of 500.\n- REST comparison, actual requests, safe output projections, timestamps, latency, hashes, redaction records and limitations are under `hosted-mcp/REPORT.md`.\n\n## Financial qualification and capture gap\n\nReserve and retain the full new $0.15 accounting hold; preserve the old $0.232 reservations and sealed $0.30 tranche byte-for-byte. Cumulative accounting holds are $0.382, both tranches sealed. **These are not a proven maximum financial exposure**: the user accepted unknown charges, actual debits remain unreconciled, and no server retry guarantee is inferred.\n\nThe execution-time projector retained numeric MCP usage only as shapes for general search/fetch. Their numeric costs cannot be recovered from memory-only raw responses; **$0.007 is B's retained estimate, not total expenditure**. Record this limitation explicitly and fix usage/searchTime extraction with an offline regression test, without rerunning either paid call. Execution-source hashes preserve the distinction between the executed client and its subsequent capture fix.\n\n## Verification and scope\n\n- 59 deterministic POC tests passed, including all original 30; fixtures establish plumbing only.\n- Read-only historical/new evidence integrity verification passed; original 92 tracked POC files remain byte-identical. Historical ledger prefix is unchanged; new shared-authority entries are append-only.\n- Actual safe replay skipped without network dispatch; credential artifact scan passed.\n- Repository Ruff check/format passed, mypy passed (150 files), unit suite passed (625 tests).\n- Add a narrowly scoped offline POC CI job, without credentials, alongside existing foundation CI. Final CI results will be reported here after completion.\n\nNo application, Runtime, migrations, production configuration, local MCP server, other paid provider or production architecture changed. Separate from documentation PR #51 and merged POC PR #52. Do not merge automatically.\n",
+    "files": [
+      {
+        "path": ".github/workflows/exa-poc-checks.yml",
+        "additions": 32,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/README.md",
+        "additions": 49,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/REPORT.md",
+        "additions": 149,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/authenticated-advanced-catalog.json",
+        "additions": 471,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/authenticated-default-catalog.json",
+        "additions": 300,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/budget-ledger.jsonl",
+        "additions": 75,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/capture-gaps.json",
+        "additions": 10,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/cost-policy.json",
+        "additions": 14,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-advanced-initialize/manifest.json",
+        "additions": 54,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-advanced-initialize/request.json",
+        "additions": 21,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-advanced-initialize/response.json",
+        "additions": 34,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-advanced-initialized/manifest.json",
+        "additions": 52,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-advanced-initialized/request.json",
+        "additions": 14,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-advanced-initialized/response.json",
+        "additions": 7,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-advanced-tools-list/manifest.json",
+        "additions": 54,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-advanced-tools-list/request.json",
+        "additions": 16,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-advanced-tools-list/response.json",
+        "additions": 475,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-default-initialize/manifest.json",
+        "additions": 54,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-default-initialize/request.json",
+        "additions": 21,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-default-initialize/response.json",
+        "additions": 34,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-default-initialized/manifest.json",
+        "additions": 52,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-default-initialized/request.json",
+        "additions": 14,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-default-initialized/response.json",
+        "additions": 7,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-default-tools-list/manifest.json",
+        "additions": 54,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-default-tools-list/request.json",
+        "additions": 16,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-auth-default-tools-list/response.json",
+        "additions": 304,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-test-A/manifest.json",
+        "additions": 79,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-test-A/request.json",
+        "additions": 23,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-test-A/response.json",
+        "additions": 80,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-test-B/manifest.json",
+        "additions": 211,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-test-B/request.json",
+        "additions": 29,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-test-B/response.json",
+        "additions": 214,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-test-C/manifest.json",
+        "additions": 75,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-test-C/request.json",
+        "additions": 24,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/evidence/EXA-HMCP-test-C/response.json",
+        "additions": 76,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/execution-code.json",
+        "additions": 8,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/integrity.json",
+        "additions": 41,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/observations.json",
+        "additions": 108,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/planned-requests.json",
+        "additions": 44,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/risk-acceptance.json",
+        "additions": 10,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/session-summary.json",
+        "additions": 14,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/sources.json",
+        "additions": 38,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted-mcp/validation.json",
+        "additions": 115,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted_mcp.py",
+        "additions": 243,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/hosted_session.py",
+        "additions": 387,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/test_hosted_mcp.py",
+        "additions": 167,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/test_hosted_session.py",
+        "additions": 172,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/exa/verify_hosted.py",
+        "additions": 113,
+        "deletions": 0
+      }
+    ],
+    "mergeCommit": {
+      "oid": "0152dcb338b71aa236d4b1c86a796dfa34b6ca37"
+    },
+    "mergedAt": "2026-10-10T08:47:42Z",
+    "number": 53,
+    "state": "MERGED",
+    "title": "research(atlas): live authenticated Exa hosted MCP verification",
+    "url": "https://github.com/suyog19/personalized-information-brief/pull/53"
+  },
+  {
+    "body": "Begins provider-first, evidence-labeled investigation of Parallel's Search, Task, Chat, Search MCP, Task MCP, SDKs and emerging APIs. Includes official links, observed documented capabilities, explicit unknowns and the next verification plan. No provider API/MCP execution, no paid calls, and no PII application changes. Will add deeper technical findings before requesting review.",
+    "files": [
+      {
+        "path": "docs/research/search-provider-atlas/evidence-preservation-protocol-v0.2.md",
+        "additions": 49,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/parallel/01-capability-reconnaissance-v0.1.md",
+        "additions": 71,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/parallel/02-expanded-product-modes-and-pricing-v0.1.md",
+        "additions": 93,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/parallel/03-rest-mcp-sdk-skill-interface-audit-v0.1.md",
+        "additions": 81,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/parallel/04-cost-and-live-proof-proposal-v0.1.md",
+        "additions": 52,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/parallel/05-authorization-and-isolated-poc-boundary-v0.1.md",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/parallel/06-first-tranche-live-findings-v0.1.md",
+        "additions": 39,
+        "deletions": 0
+      }
+    ],
+    "mergeCommit": {
+      "oid": "7904a12502c99f830c399d8a2a348844b84c7db9"
+    },
+    "mergedAt": "2026-10-10T10:45:19Z",
+    "number": 54,
+    "state": "MERGED",
+    "title": "docs(atlas): start Parallel provider capability reconnaissance",
+    "url": "https://github.com/suyog19/personalized-information-brief/pull/54"
+  },
+  {
+    "body": "Parallel's published capabilities needed current machine-readable definitions and bounded live proof. Add an independent standard-library workbench under `research-poc/search-provider-atlas/parallel/`, complete schema/source snapshots, factual response projections, append-only accounting, reproducible PowerShell commands, and offline Windows/Linux CI. Separate from documentation PR #54; do not merge automatically.\r\n\r\nThe general engineering failure classes addressed are duplicate/ambiguous provider dispatch, budget loss across restarts/worktrees, and evidence corruption across Windows/Git line-ending conversion. No PII application, Runtime, migrations, UI, production configuration/dependencies, other provider, or historical Exa evidence changes.\r\n\r\n## Live evidence\r\n\r\n- Ten real authenticated REST requests, all HTTP 200: four Search modes, objective/complementary queries, source/date/fetch/excerpt configuration, exclusions/location, GA Extract, fast Image Search.\r\n- Actual initialize/notifications/tools/list for keyless Search, authenticated Search and authenticated Task MCP. Search 1.27.0 catalogs match; Task 1.0.5 exposes four tools. No Task creation tool invoked.\r\n- One documented-free keyless MCP web_search and web_fetch call, both successful. Both wrap JSON in text and omit usage. Authenticated MCP tool calls skipped because hosted financial amplification is unknown.\r\n- Full current/legacy/account OpenAPI snapshots, portfolio operation inventory, checksum-verified Python/TypeScript SDK 1.3.5 definitions and MIT licenses, CLI 0.9.3 and 14 published skills inventory. No SDK/CLI installation or provider execution through them.\r\n- Search/Extract GA paths verified. Source-filtered results had null publication dates, so date-filter correctness/freshness remain inconclusive. Actual outputs include metadata:null absent from the captured response schema. No provider-quality ranking.\r\n\r\n## Budget and retention\r\n\r\nPublished fixed-tariff estimate **$0.022**; full conservative reservations **$0.044** retained permanently. First-tranche ceiling **$0.15**, independent overall **$0.50**. **Tranche sealed**, no remaining $0.35 consumed. Actual vendor billing is unreconciled; usage is not an invoice or spending cap.\r\n\r\nCredentials read directly from Windows user environment, never persisted/logged. Exact synthetic requests and rights-conservative factual output projections retained, with IDs, usage where supplied, shapes/lengths/hashes, times, status, reservation references and actual executed client digest. Source prose/images discarded from memory. Internal research in this private repository; customer-terms limits on broader evaluation-result publication are recorded in source notes.\r\n\r\n## Verification\r\n\r\n- **26 deterministic safety/integrity tests passed**: independent ceilings, seal, stable-ID/payload replay, cross-process lock, ambiguous exposure retention, redaction, no redirects, evidence/schema tampering.\r\n- Read-only verification passed for **21 operations / 125 indexed artifacts**; all artifact hashes checked against exact staged Git bytes. Executed Windows client bytes archived losslessly.\r\n- Actual paid replay skipped with no network dispatch; credential and branch-isolation scans passed.\r\n- Repository Ruff lint/format passed, mypy passed (150 source files), **625 unit tests passed**, package build passed, offline DEVELOPMENT corpus inspection passed (34 scenarios). No paid semantic evaluations required because application semantics are unchanged.\r\n- Dedicated offline POC CI runs on Windows/Linux without credentials; foundation CI provides full repository checks. **All nine GitHub checks passed** for commit `63deead594e07a84a0d1e7671a1ec996ce919bc8`: Parallel offline checks on Windows/Linux; fast Python/web; full Python 3.11/3.14; browser; PostgreSQL/Dapr durable runtime 3.11/3.14.\r\n\r\nFindings, explicit gaps, evidence provenance, reconciliation and repeatable PowerShell commands are in `README.md`, `REPORT.md`, `source-reference.md`, `validation.json` and `reconciliation.json`.\r\n",
+    "files": [
+      {
+        "path": ".github/workflows/parallel-poc-checks.yml",
+        "additions": 35,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/.gitattributes",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/.gitignore",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/README.md",
+        "additions": 42,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/REPORT.md",
+        "additions": 63,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/discovery.py",
+        "additions": 214,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-advanced/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-advanced/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-advanced/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-advanced/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-basic/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-basic/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-basic/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-basic/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-complementary/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-complementary/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-complementary/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-complementary/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-exclude-location/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-exclude-location/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-exclude-location/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-exclude-location/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-extract/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-extract/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-extract/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-extract/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-fast/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-fast/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-fast/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-fast/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-image-fast/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-image-fast/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-image-fast/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-image-fast/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-objective/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-objective/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-objective/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-objective/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-source-freshness/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-source-freshness/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-source-freshness/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-source-freshness/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-turbo/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-turbo/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-turbo/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-EXEC-turbo/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-initialize/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-initialize/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-initialize/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-initialize/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-initialized/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-initialized/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-initialized/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-initialized/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-tools-list/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-tools-list/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-tools-list/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-auth-tools-list/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-initialize/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-initialize/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-initialize/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-initialize/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-initialized/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-initialized/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-initialized/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-initialized/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-tools-list/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-tools-list/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-tools-list/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-tools-list/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-web_fetch/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-web_fetch/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-web_fetch/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-web_fetch/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-web_search/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-web_search/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-web_search/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-search-keyless-web_search/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-initialize/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-initialize/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-initialize/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-initialize/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-initialized/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-initialized/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-initialized/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-initialized/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-tools-list/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-tools-list/observations.md",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-tools-list/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/PAR-MCP-task-auth-tools-list/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/evidence/budget-ledger.jsonl",
+        "additions": 43,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/execution-code.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/execution-source/workbench.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/plan.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/reconciliation.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/schemas/account-openapi-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/schemas/account-openapi.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/schemas/cli-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/parallel/schemas/cli-npm-release-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      }
+    ],
+    "mergeCommit": {
+      "oid": "b2abf6a8d064c2ff90d6bd90003f9f966916ee1e"
+    },
+    "mergedAt": "2026-10-10T09:26:56Z",
+    "number": 55,
+    "state": "MERGED",
+    "title": "research(atlas): bounded Parallel capability verification and live evidence",
+    "url": "https://github.com/suyog19/personalized-information-brief/pull/55"
+  },
+  {
+    "body": "Begins a provider-first, evidence-linked inventory of Brave Search APIs, LLM Context, News/Images/Videos/Place, Answers, Autosuggest/Spellcheck, Goggles, agent-payment integrations and pricing. Follows Atlas evidence protocol v0.2 and explicitly separates vendor claims from execution proof. No live Brave calls, credentials, budget use or PII application changes. Continue technical API/MCP/skills survey in this draft PR.",
+    "files": [
+      {
+        "path": "docs/research/search-provider-atlas/providers/brave/01-capability-reconnaissance-v0.1.md",
+        "additions": 80,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/brave/02-llm-context-mcp-governance-v0.1.md",
+        "additions": 87,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/brave/03-rest-mcp-pricing-and-live-proof-plan-v0.1.md",
+        "additions": 80,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/brave/04-budget-approval-and-poc-boundaries-v0.1.md",
+        "additions": 29,
+        "deletions": 0
+      },
+      {
+        "path": "docs/research/search-provider-atlas/providers/brave/05-first-tranche-verified-findings-v0.1.md",
+        "additions": 42,
+        "deletions": 0
+      }
+    ],
+    "mergeCommit": {
+      "oid": "8a1504688054d4a133de7126814e42185269cd5a"
+    },
+    "mergedAt": "2026-10-10T10:11:30Z",
+    "number": 56,
+    "state": "MERGED",
+    "title": "docs(atlas): Brave Search provider-first capability reconnaissance",
+    "url": "https://github.com/suyog19/personalized-information-brief/pull/56"
+  },
+  {
+    "body": "Brave now has an isolated capability workbench with a sealed $0.15 first-tranche ceiling, durable reservations/replay protection, real REST evidence, actual local STDIO tool discovery, and readable retention-safe response records. Production PII and documentation PR #56 remain outside this change.\r\n\r\n## Observed results\r\n- 16 official REST reference operations captured; 8 actual tools discovered from the official npm MCP server pinned to 2.1.4.\r\n- 10 of 12 REST requests succeeded: Web variants/Goggles, LLM Context GET/POST, News, Image, Video, and Place. Autosuggest/Spellcheck rejected this key with OPTION_NOT_IN_PLAN; neither was retried.\r\n- LLM Context returned 7 chunks for 2 URLs despite requested snippet caps of 4 total/2 per URL; token compliance is not claimed.\r\n- MCP initialization/tools/list succeeded. The Web call was locally blocked before fetch because the policy omitted Zod defaults. An offline correction and fixture tests address this serialization failure class. Successful live MCP search remains unverified; no retry occurred.\r\n- $0.1120 reserved exposure retained and tranche sealed. Successful REST tariff estimate $0.0500; including rejected REST attempts $0.0510. Billing is unreconciled, and the remaining $0.15 was not spent.\r\n- Standard Brave terms restrict result retention; no account exception was established. Readable files explain actual structure/errors/differences, but no returned titles, URLs, excerpts or raw provider content were persisted.\r\n\r\n## Validation\r\n- 33 deterministic POC tests, offline manifest/hash/ledger verification and exact user-credential leak comparison passed.\r\n- POC Ruff lint/format and independent mypy checks passed; Node fetch-policy tests use an in-memory fixture only.\r\n- Repository Ruff lint/format, strict mypy (150 files), 625 unit tests, and Python sdist/wheel build passed using the repository venv.\r\n- All 9 GitHub checks passed on a4e4b60ffa20b94ec40d9761d5d9e3cf79e0c3d0: Brave Windows/Linux checks, fast Python/web, full Python 3.11/3.14, browser, and durable PostgreSQL/Dapr runtime 3.11/3.14. [Brave CI](https://github.com/suyog19/personalized-information-brief/actions/runs/38042976620); [repository CI](https://github.com/suyog19/personalized-information-brief/actions/runs/38042976651). The POC CI is offline and has no provider credentials.\r\n\r\nSee research-poc/search-provider-atlas/brave/REPORT.md for interface differences, observed limitations, source pins, budget accounting and unexecuted next tests; README.md contains reproducible PowerShell commands. No paid LLM/other provider, Answers, summarizer, HTTP MCP listener, stablecoin payments or production capability was used. Keep this PR open and unmerged.\r\n",
+    "files": [
+      {
+        "path": ".github/workflows/brave-poc-checks.yml",
+        "additions": 46,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/.gitattributes",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/.gitignore",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/README.md",
+        "additions": 90,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/REPORT.md",
+        "additions": 266,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/artifact-index.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/comparison.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/controls.py",
+        "additions": 203,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/discovery.py",
+        "additions": 170,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-catalog/investigator-notes.md",
+        "additions": 3,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-catalog/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-catalog/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-catalog/response-readable.md",
+        "additions": 19,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-catalog/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-catalog/rpc-requests.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-web/investigator-notes.md",
+        "additions": 3,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-web/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-web/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-web/response-readable.md",
+        "additions": 22,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-web/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-MCP-web/rpc-requests.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-goggles/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-goggles/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-goggles/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-goggles/response-readable.md",
+        "additions": 27,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-goggles/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-images/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-images/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-images/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-images/response-readable.md",
+        "additions": 26,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-images/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-llm-get/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-llm-get/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-llm-get/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-llm-get/response-readable.md",
+        "additions": 35,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-llm-get/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-llm-post/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-llm-post/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-llm-post/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-llm-post/response-readable.md",
+        "additions": 35,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-llm-post/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-news/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-news/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-news/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-news/response-readable.md",
+        "additions": 27,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-news/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-places/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-places/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-places/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-places/response-readable.md",
+        "additions": 26,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-places/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-spellcheck/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-spellcheck/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-spellcheck/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-spellcheck/response-readable.md",
+        "additions": 20,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-spellcheck/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-suggest/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-suggest/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-suggest/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-suggest/response-readable.md",
+        "additions": 20,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-suggest/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-videos/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-videos/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-videos/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-videos/response-readable.md",
+        "additions": 26,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-videos/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web-filtered/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web-filtered/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web-filtered/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web-filtered/response-readable.md",
+        "additions": 27,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web-filtered/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web-freshness/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web-freshness/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web-freshness/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web-freshness/response-readable.md",
+        "additions": 27,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web-freshness/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web/investigator-notes.md",
+        "additions": 5,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web/manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web/request.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web/response-readable.md",
+        "additions": 27,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/BRV-REST-web/response.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/evidence/budget-ledger.jsonl",
+        "additions": 29,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/execution-source/catalog.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/execution-source/paid.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/mcp_session.py",
+        "additions": 186,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/mypy.ini",
+        "additions": 6,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/network-policy.mjs",
+        "additions": 35,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/plan.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/requirements-dev.txt",
+        "additions": 3,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/schemas/answers-guide-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/schemas/answers-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/schemas/answers.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/schemas/authentication-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/schemas/cli-release-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/schemas/cli-tree-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/schemas/goggles-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/schemas/images-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/schemas/images.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/schemas/integrations-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "research-poc/search-provider-atlas/brave/schemas/llm-get-manifest.json",
+        "additions": 1,
+        "deletions": 0
+      }
+    ],
+    "mergeCommit": {
+      "oid": "c9719501d43de9f7fdc8c1c14f15db7b8682308e"
+    },
+    "mergedAt": "2026-10-10T10:01:11Z",
+    "number": 57,
+    "state": "MERGED",
+    "title": "research(atlas): Brave REST evidence and official MCP discovery",
+    "url": "https://github.com/suyog19/personalized-information-brief/pull/57"
+  }
+]

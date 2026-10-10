@@ -1,0 +1,2738 @@
+{
+  "https://exa.ai/docs/llms.txt": [
+    {
+      "title": "Start building with Exa",
+      "url": "https://exa.ai/docs/index.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/index.md"
+    },
+    {
+      "title": "Developer quickstart",
+      "url": "https://exa.ai/docs/get-started/quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/get-started/quickstart.md"
+    },
+    {
+      "title": "Exa MCP",
+      "url": "https://exa.ai/docs/get-started/exa-mcp.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/get-started/exa-mcp.md"
+    },
+    {
+      "title": "Agent Skills",
+      "url": "https://exa.ai/docs/get-started/agent-skills/overview.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/get-started/agent-skills/overview.md"
+    },
+    {
+      "title": "Build with Exa Skill",
+      "url": "https://exa.ai/docs/get-started/agent-skills/build-with-exa.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/get-started/agent-skills/build-with-exa.md"
+    },
+    {
+      "title": "Exa Search Skill",
+      "url": "https://exa.ai/docs/get-started/agent-skills/exa-search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/get-started/agent-skills/exa-search.md"
+    },
+    {
+      "title": "Exa Contents Skill",
+      "url": "https://exa.ai/docs/get-started/agent-skills/exa-contents.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/get-started/agent-skills/exa-contents.md"
+    },
+    {
+      "title": "Exa Search API",
+      "url": "https://exa.ai/docs/search/quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/quickstart.md"
+    },
+    {
+      "title": "Deep Search",
+      "url": "https://exa.ai/docs/search/deep-search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/deep-search.md"
+    },
+    {
+      "title": "Highlights",
+      "url": "https://exa.ai/docs/search/highlights.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/highlights.md"
+    },
+    {
+      "title": "Exa Snapshot",
+      "url": "https://exa.ai/docs/search/snapshot.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/snapshot.md"
+    },
+    {
+      "title": "Search Best Practices",
+      "url": "https://exa.ai/docs/search/best-practices.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/best-practices.md"
+    },
+    {
+      "title": "Data Index",
+      "url": "https://exa.ai/docs/search/data/overview.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/data/overview.md"
+    },
+    {
+      "title": "News",
+      "url": "https://exa.ai/docs/search/data/news.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/data/news.md"
+    },
+    {
+      "title": "Code & Docs",
+      "url": "https://exa.ai/docs/search/data/code.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/data/code.md"
+    },
+    {
+      "title": "Companies & People",
+      "url": "https://exa.ai/docs/search/data/companies-people.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/data/companies-people.md"
+    },
+    {
+      "title": "Financial Markets",
+      "url": "https://exa.ai/docs/search/data/financial.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/data/financial.md"
+    },
+    {
+      "title": "Research Publications",
+      "url": "https://exa.ai/docs/search/data/research.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/data/research.md"
+    },
+    {
+      "title": "Legal & Public Records",
+      "url": "https://exa.ai/docs/search/data/legal.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/data/legal.md"
+    },
+    {
+      "title": "Sports, Weather & Places",
+      "url": "https://exa.ai/docs/search/data/sports-weather-places.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/data/sports-weather-places.md"
+    },
+    {
+      "title": "Cybersecurity",
+      "url": "https://exa.ai/docs/search/data/security.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/search/data/security.md"
+    },
+    {
+      "title": "Exa Agent",
+      "url": "https://exa.ai/docs/agent/quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/quickstart.md"
+    },
+    {
+      "title": "Agent Best Practices",
+      "url": "https://exa.ai/docs/agent/best-practices.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/best-practices.md"
+    },
+    {
+      "title": "Examples",
+      "url": "https://exa.ai/docs/agent/examples.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/examples.md"
+    },
+    {
+      "title": "Agent Ultra",
+      "url": "https://exa.ai/docs/agent/agent-ultra.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/agent-ultra.md"
+    },
+    {
+      "title": "Exa Connect",
+      "url": "https://exa.ai/docs/agent/connect/overview.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/overview.md"
+    },
+    {
+      "title": "Fiber.ai",
+      "url": "https://exa.ai/docs/agent/connect/fiber.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/fiber.md"
+    },
+    {
+      "title": "Similarweb",
+      "url": "https://exa.ai/docs/agent/connect/similarweb.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/similarweb.md"
+    },
+    {
+      "title": "Baselayer",
+      "url": "https://exa.ai/docs/agent/connect/baselayer.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/baselayer.md"
+    },
+    {
+      "title": "Polymarket",
+      "url": "https://exa.ai/docs/agent/connect/polymarket.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/polymarket.md"
+    },
+    {
+      "title": "Macrobond",
+      "url": "https://exa.ai/docs/agent/connect/macrobond.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/macrobond.md"
+    },
+    {
+      "title": "Affiliate.com",
+      "url": "https://exa.ai/docs/agent/connect/affiliatecom.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/affiliatecom.md"
+    },
+    {
+      "title": "Particle",
+      "url": "https://exa.ai/docs/agent/connect/particle.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/particle.md"
+    },
+    {
+      "title": "Financial Datasets",
+      "url": "https://exa.ai/docs/agent/connect/financialdatasets.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/financialdatasets.md"
+    },
+    {
+      "title": "Jinko",
+      "url": "https://exa.ai/docs/agent/connect/jinko.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/jinko.md"
+    },
+    {
+      "title": "Combining providers",
+      "url": "https://exa.ai/docs/agent/connect/combining-providers.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/combining-providers.md"
+    },
+    {
+      "title": "Additional providers",
+      "url": "https://exa.ai/docs/agent/connect/additional-partners.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/agent/connect/additional-partners.md"
+    },
+    {
+      "title": "Contents API",
+      "url": "https://exa.ai/docs/contents/quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/contents/quickstart.md"
+    },
+    {
+      "title": "Monitors API",
+      "url": "https://exa.ai/docs/monitors/quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/monitors/quickstart.md"
+    },
+    {
+      "title": "Batch API",
+      "url": "https://exa.ai/docs/batch/quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/batch/quickstart.md"
+    },
+    {
+      "title": "SDK Quickstart",
+      "url": "https://exa.ai/docs/sdks/quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/sdks/quickstart.md"
+    },
+    {
+      "title": "Exa in Codex and ChatGPT",
+      "url": "https://exa.ai/docs/integrations/chatgpt-codex.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/chatgpt-codex.md"
+    },
+    {
+      "title": "Exa in Claude Code, Web, and Desktop",
+      "url": "https://exa.ai/docs/integrations/claude-web-desktop.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/claude-web-desktop.md"
+    },
+    {
+      "title": "OpenAI SDK Compatibility",
+      "url": "https://exa.ai/docs/integrations/openai-sdk.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/openai-sdk.md"
+    },
+    {
+      "title": "OpenAI Tool Calling",
+      "url": "https://exa.ai/docs/integrations/tool-calling/openai.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/tool-calling/openai.md"
+    },
+    {
+      "title": "Anthropic Tool Calling",
+      "url": "https://exa.ai/docs/integrations/tool-calling/anthropic.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/tool-calling/anthropic.md"
+    },
+    {
+      "title": "AI SDK by Vercel",
+      "url": "https://exa.ai/docs/integrations/vercel/ai-sdk.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/vercel/ai-sdk.md"
+    },
+    {
+      "title": "Vercel AI Gateway",
+      "url": "https://exa.ai/docs/integrations/vercel/ai-gateway.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/vercel/ai-gateway.md"
+    },
+    {
+      "title": "fx by Vercel Labs",
+      "url": "https://exa.ai/docs/integrations/vercel/fx.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/vercel/fx.md"
+    },
+    {
+      "title": "Stripe Projects",
+      "url": "https://exa.ai/docs/integrations/marketplaces/stripe-projects.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/marketplaces/stripe-projects.md"
+    },
+    {
+      "title": "Pay with x402",
+      "url": "https://exa.ai/docs/integrations/payments/x402/quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/payments/x402/quickstart.md"
+    },
+    {
+      "title": "World AgentKit",
+      "url": "https://exa.ai/docs/integrations/payments/x402/agentkit.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/payments/x402/agentkit.md"
+    },
+    {
+      "title": "Pay with MPP (Tempo)",
+      "url": "https://exa.ai/docs/integrations/payments/mpp/quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/payments/mpp/quickstart.md"
+    },
+    {
+      "title": "Tempo MPP GTM Enrichment Cookbook",
+      "url": "https://exa.ai/docs/integrations/payments/mpp/gtm-enrichment.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/payments/mpp/gtm-enrichment.md"
+    },
+    {
+      "title": "Nevermined",
+      "url": "https://exa.ai/docs/integrations/payments/nevermined.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/payments/nevermined.md"
+    },
+    {
+      "title": "Exa in Slack",
+      "url": "https://exa.ai/docs/integrations/exa-slack.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/exa-slack.md"
+    },
+    {
+      "title": "Hermes Agent",
+      "url": "https://exa.ai/docs/integrations/hermes-agent.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/hermes-agent.md"
+    },
+    {
+      "title": "n8n",
+      "url": "https://exa.ai/docs/integrations/n8n.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/n8n.md"
+    },
+    {
+      "title": "OpenClaw",
+      "url": "https://exa.ai/docs/integrations/openclaw.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/openclaw.md"
+    },
+    {
+      "title": "OpenRouter",
+      "url": "https://exa.ai/docs/integrations/openrouter.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/openrouter.md"
+    },
+    {
+      "title": "Baseten",
+      "url": "https://exa.ai/docs/integrations/baseten.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/baseten.md"
+    },
+    {
+      "title": "Gumloop",
+      "url": "https://exa.ai/docs/integrations/gumloop.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/gumloop.md"
+    },
+    {
+      "title": "Exa for Google Sheets",
+      "url": "https://exa.ai/docs/integrations/exa-for-sheets.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/exa-for-sheets.md"
+    },
+    {
+      "title": "CrewAI",
+      "url": "https://exa.ai/docs/integrations/crewai.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/crewai.md"
+    },
+    {
+      "title": "AG2",
+      "url": "https://exa.ai/docs/integrations/ag2.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/ag2.md"
+    },
+    {
+      "title": "ElevenLabs",
+      "url": "https://exa.ai/docs/integrations/elevenlabs.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/elevenlabs.md"
+    },
+    {
+      "title": "OpenHuman",
+      "url": "https://exa.ai/docs/integrations/openhuman.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/openhuman.md"
+    },
+    {
+      "title": "TrueFoundry",
+      "url": "https://exa.ai/docs/integrations/truefoundry.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/truefoundry.md"
+    },
+    {
+      "title": "Snowflake",
+      "url": "https://exa.ai/docs/integrations/snowflake.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/snowflake.md"
+    },
+    {
+      "title": "Grok Build",
+      "url": "https://exa.ai/docs/integrations/grok-build.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/grok-build.md"
+    },
+    {
+      "title": "LlamaIndex",
+      "url": "https://exa.ai/docs/integrations/llamaindex.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/llamaindex.md"
+    },
+    {
+      "title": "Pydantic AI",
+      "url": "https://exa.ai/docs/integrations/pydantic-ai.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/pydantic-ai.md"
+    },
+    {
+      "title": "LangChain",
+      "url": "https://exa.ai/docs/integrations/langchain.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/langchain.md"
+    },
+    {
+      "title": "Browserbase",
+      "url": "https://exa.ai/docs/integrations/browserbase.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/integrations/browserbase.md"
+    },
+    {
+      "title": "Pricing",
+      "url": "https://exa.ai/docs/admin/pricing.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/admin/pricing.md"
+    },
+    {
+      "title": "Billing and Rate Limits",
+      "url": "https://exa.ai/docs/admin/billing.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/admin/billing.md"
+    },
+    {
+      "title": "Managing Your Team",
+      "url": "https://exa.ai/docs/admin/team-management.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/admin/team-management.md"
+    },
+    {
+      "title": "Security Overview",
+      "url": "https://exa.ai/docs/admin/security/overview.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/admin/security/overview.md"
+    },
+    {
+      "title": "Zero Data Retention",
+      "url": "https://exa.ai/docs/admin/security/zero-data-retention.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/admin/security/zero-data-retention.md"
+    },
+    {
+      "title": "HIPAA",
+      "url": "https://exa.ai/docs/admin/security/hipaa.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/admin/security/hipaa.md"
+    },
+    {
+      "title": "Enterprise Managed Auth for Claude",
+      "url": "https://exa.ai/docs/admin/mcp-enterprise-managed-auth.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/admin/mcp-enterprise-managed-auth.md"
+    },
+    {
+      "title": "Status Page",
+      "url": "https://exa.ai/docs/admin/status.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/admin/status.md"
+    },
+    {
+      "title": "Error Codes",
+      "url": "https://exa.ai/docs/admin/error-codes.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/admin/error-codes.md"
+    },
+    {
+      "title": "OpenAPI Specification",
+      "url": "https://exa.ai/docs/admin/openapi-spec.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/admin/openapi-spec.md"
+    },
+    {
+      "title": "FAQs",
+      "url": "https://exa.ai/docs/admin/faqs.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/admin/faqs.md"
+    },
+    {
+      "title": "Websets",
+      "url": "https://exa.ai/docs/websets/quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/quickstart.md"
+    },
+    {
+      "title": "How to Use Imports",
+      "url": "https://exa.ai/docs/websets/imports-and-search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/imports-and-search.md"
+    },
+    {
+      "title": "Get started",
+      "url": "https://exa.ai/docs/websets/dashboard/get-started.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/dashboard/get-started.md"
+    },
+    {
+      "title": "Import from CSV",
+      "url": "https://exa.ai/docs/websets/dashboard/import-from-csv.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/dashboard/import-from-csv.md"
+    },
+    {
+      "title": "Exclude Results",
+      "url": "https://exa.ai/docs/websets/dashboard/exclude-results.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/dashboard/exclude-results.md"
+    },
+    {
+      "title": "Integrations",
+      "url": "https://exa.ai/docs/websets/dashboard/integrations.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/dashboard/integrations.md"
+    },
+    {
+      "title": "Search",
+      "url": "https://exa.ai/docs/reference/search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/search.md"
+    },
+    {
+      "title": "Contents",
+      "url": "https://exa.ai/docs/reference/get-contents.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/get-contents.md"
+    },
+    {
+      "title": "Create a run",
+      "url": "https://exa.ai/docs/reference/agent-api/create-a-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/agent-api/create-a-run.md"
+    },
+    {
+      "title": "Get an Agent run",
+      "url": "https://exa.ai/docs/reference/agent-api/get-a-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/agent-api/get-a-run.md"
+    },
+    {
+      "title": "List Agent runs",
+      "url": "https://exa.ai/docs/reference/agent-api/list-runs.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/agent-api/list-runs.md"
+    },
+    {
+      "title": "Cancel a run",
+      "url": "https://exa.ai/docs/reference/agent-api/cancel-a-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/agent-api/cancel-a-run.md"
+    },
+    {
+      "title": "Stop a run",
+      "url": "https://exa.ai/docs/reference/agent-api/stop-a-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/agent-api/stop-a-run.md"
+    },
+    {
+      "title": "Delete a run",
+      "url": "https://exa.ai/docs/reference/agent-api/delete-a-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/agent-api/delete-a-run.md"
+    },
+    {
+      "title": "List run events",
+      "url": "https://exa.ai/docs/reference/agent-api/list-run-events.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/agent-api/list-run-events.md"
+    },
+    {
+      "title": "Create a monitor",
+      "url": "https://exa.ai/docs/reference/monitors/create-a-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/monitors/create-a-monitor.md"
+    },
+    {
+      "title": "List monitors",
+      "url": "https://exa.ai/docs/reference/monitors/list-monitors.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/monitors/list-monitors.md"
+    },
+    {
+      "title": "Get a monitor",
+      "url": "https://exa.ai/docs/reference/monitors/get-a-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/monitors/get-a-monitor.md"
+    },
+    {
+      "title": "Update a monitor",
+      "url": "https://exa.ai/docs/reference/monitors/update-a-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/monitors/update-a-monitor.md"
+    },
+    {
+      "title": "Delete a monitor",
+      "url": "https://exa.ai/docs/reference/monitors/delete-a-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/monitors/delete-a-monitor.md"
+    },
+    {
+      "title": "Trigger a monitor",
+      "url": "https://exa.ai/docs/reference/monitors/trigger-a-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/monitors/trigger-a-monitor.md"
+    },
+    {
+      "title": "Batch action on monitors",
+      "url": "https://exa.ai/docs/reference/monitors/batch-monitors.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/monitors/batch-monitors.md"
+    },
+    {
+      "title": "List runs",
+      "url": "https://exa.ai/docs/reference/monitors/runs/list-runs.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/monitors/runs/list-runs.md"
+    },
+    {
+      "title": "Get a run",
+      "url": "https://exa.ai/docs/reference/monitors/runs/get-a-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/monitors/runs/get-a-run.md"
+    },
+    {
+      "title": "Answer",
+      "url": "https://exa.ai/docs/reference/answer.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/answer.md"
+    },
+    {
+      "title": "Create a batch",
+      "url": "https://exa.ai/docs/reference/batches/create-a-batch.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/batches/create-a-batch.md"
+    },
+    {
+      "title": "List batches",
+      "url": "https://exa.ai/docs/reference/batches/list-batches.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/batches/list-batches.md"
+    },
+    {
+      "title": "Get a batch",
+      "url": "https://exa.ai/docs/reference/batches/get-a-batch.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/batches/get-a-batch.md"
+    },
+    {
+      "title": "Cancel a batch",
+      "url": "https://exa.ai/docs/reference/batches/cancel-a-batch.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/batches/cancel-a-batch.md"
+    },
+    {
+      "title": "Delete a batch",
+      "url": "https://exa.ai/docs/reference/batches/delete-a-batch.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/batches/delete-a-batch.md"
+    },
+    {
+      "title": "Create API key",
+      "url": "https://exa.ai/docs/reference/team-management/create-api-key.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/team-management/create-api-key.md"
+    },
+    {
+      "title": "List API keys",
+      "url": "https://exa.ai/docs/reference/team-management/list-api-keys.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/team-management/list-api-keys.md"
+    },
+    {
+      "title": "Get API key",
+      "url": "https://exa.ai/docs/reference/team-management/get-api-key.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/team-management/get-api-key.md"
+    },
+    {
+      "title": "Get API key usage",
+      "url": "https://exa.ai/docs/reference/team-management/get-api-key-usage.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/team-management/get-api-key-usage.md"
+    },
+    {
+      "title": "Update API key",
+      "url": "https://exa.ai/docs/reference/team-management/update-api-key.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/team-management/update-api-key.md"
+    },
+    {
+      "title": "Delete API key",
+      "url": "https://exa.ai/docs/reference/team-management/delete-api-key.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/reference/team-management/delete-api-key.md"
+    },
+    {
+      "title": "Create a webset",
+      "url": "https://exa.ai/docs/websets/api/websets/create-a-webset.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/create-a-webset.md"
+    },
+    {
+      "title": "Get a webset",
+      "url": "https://exa.ai/docs/websets/api/websets/get-a-webset.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/get-a-webset.md"
+    },
+    {
+      "title": "Update a webset",
+      "url": "https://exa.ai/docs/websets/api/websets/update-a-webset.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/update-a-webset.md"
+    },
+    {
+      "title": "Delete a webset",
+      "url": "https://exa.ai/docs/websets/api/websets/delete-a-webset.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/delete-a-webset.md"
+    },
+    {
+      "title": "Preview a webset",
+      "url": "https://exa.ai/docs/websets/api/websets/preview-a-webset.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/preview-a-webset.md"
+    },
+    {
+      "title": "Cancel a running webset",
+      "url": "https://exa.ai/docs/websets/api/websets/cancel-a-running-webset.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/cancel-a-running-webset.md"
+    },
+    {
+      "title": "List all websets",
+      "url": "https://exa.ai/docs/websets/api/websets/list-all-websets.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/list-all-websets.md"
+    },
+    {
+      "title": "Get an item",
+      "url": "https://exa.ai/docs/websets/api/websets/items/get-an-item.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/items/get-an-item.md"
+    },
+    {
+      "title": "Delete an item",
+      "url": "https://exa.ai/docs/websets/api/websets/items/delete-an-item.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/items/delete-an-item.md"
+    },
+    {
+      "title": "List all items for a webset",
+      "url": "https://exa.ai/docs/websets/api/websets/items/list-all-items-for-a-webset.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/items/list-all-items-for-a-webset.md"
+    },
+    {
+      "title": "Create a search",
+      "url": "https://exa.ai/docs/websets/api/websets/searches/create-a-search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/searches/create-a-search.md"
+    },
+    {
+      "title": "Get a search",
+      "url": "https://exa.ai/docs/websets/api/websets/searches/get-a-search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/searches/get-a-search.md"
+    },
+    {
+      "title": "Cancel a running search",
+      "url": "https://exa.ai/docs/websets/api/websets/searches/cancel-a-running-search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/searches/cancel-a-running-search.md"
+    },
+    {
+      "title": "Create an enrichment",
+      "url": "https://exa.ai/docs/websets/api/websets/enrichments/create-an-enrichment.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/enrichments/create-an-enrichment.md"
+    },
+    {
+      "title": "Get an enrichment",
+      "url": "https://exa.ai/docs/websets/api/websets/enrichments/get-an-enrichment.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/enrichments/get-an-enrichment.md"
+    },
+    {
+      "title": "Update an enrichment",
+      "url": "https://exa.ai/docs/websets/api/websets/enrichments/update-an-enrichment.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/enrichments/update-an-enrichment.md"
+    },
+    {
+      "title": "Delete an enrichment",
+      "url": "https://exa.ai/docs/websets/api/websets/enrichments/delete-an-enrichment.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/enrichments/delete-an-enrichment.md"
+    },
+    {
+      "title": "Cancel a running enrichment",
+      "url": "https://exa.ai/docs/websets/api/websets/enrichments/cancel-a-running-enrichment.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/websets/enrichments/cancel-a-running-enrichment.md"
+    },
+    {
+      "title": "Create an import",
+      "url": "https://exa.ai/docs/websets/api/imports/create-an-import.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/imports/create-an-import.md"
+    },
+    {
+      "title": "Get an import",
+      "url": "https://exa.ai/docs/websets/api/imports/get-import.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/imports/get-import.md"
+    },
+    {
+      "title": "Update an import",
+      "url": "https://exa.ai/docs/websets/api/imports/update-import.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/imports/update-import.md"
+    },
+    {
+      "title": "Delete an import",
+      "url": "https://exa.ai/docs/websets/api/imports/delete-import.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/imports/delete-import.md"
+    },
+    {
+      "title": "List imports",
+      "url": "https://exa.ai/docs/websets/api/imports/list-imports.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/imports/list-imports.md"
+    },
+    {
+      "title": "Create a Websets monitor",
+      "url": "https://exa.ai/docs/websets/api/monitors/create-a-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/monitors/create-a-monitor.md"
+    },
+    {
+      "title": "Get a Websets monitor",
+      "url": "https://exa.ai/docs/websets/api/monitors/get-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/monitors/get-monitor.md"
+    },
+    {
+      "title": "Update a Websets monitor",
+      "url": "https://exa.ai/docs/websets/api/monitors/update-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/monitors/update-monitor.md"
+    },
+    {
+      "title": "Delete a Websets monitor",
+      "url": "https://exa.ai/docs/websets/api/monitors/delete-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/monitors/delete-monitor.md"
+    },
+    {
+      "title": "List Websets monitors",
+      "url": "https://exa.ai/docs/websets/api/monitors/list-monitors.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/monitors/list-monitors.md"
+    },
+    {
+      "title": "List monitor runs",
+      "url": "https://exa.ai/docs/websets/api/monitors/runs/list-monitor-runs.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/monitors/runs/list-monitor-runs.md"
+    },
+    {
+      "title": "Get a monitor run",
+      "url": "https://exa.ai/docs/websets/api/monitors/runs/get-monitor-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/monitors/runs/get-monitor-run.md"
+    },
+    {
+      "title": "Create a webhook",
+      "url": "https://exa.ai/docs/websets/api/webhooks/create-a-webhook.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/webhooks/create-a-webhook.md"
+    },
+    {
+      "title": "Get a webhook",
+      "url": "https://exa.ai/docs/websets/api/webhooks/get-a-webhook.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/webhooks/get-a-webhook.md"
+    },
+    {
+      "title": "Update a webhook",
+      "url": "https://exa.ai/docs/websets/api/webhooks/update-a-webhook.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/webhooks/update-a-webhook.md"
+    },
+    {
+      "title": "Delete a webhook",
+      "url": "https://exa.ai/docs/websets/api/webhooks/delete-a-webhook.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/webhooks/delete-a-webhook.md"
+    },
+    {
+      "title": "List webhooks",
+      "url": "https://exa.ai/docs/websets/api/webhooks/list-webhooks.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/webhooks/list-webhooks.md"
+    },
+    {
+      "title": "List webhook attempts",
+      "url": "https://exa.ai/docs/websets/api/webhooks/attempts/list-webhook-attempts.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/webhooks/attempts/list-webhook-attempts.md"
+    },
+    {
+      "title": "Verifying signatures",
+      "url": "https://exa.ai/docs/websets/api/webhooks/verifying-signatures.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/webhooks/verifying-signatures.md"
+    },
+    {
+      "title": "Event types",
+      "url": "https://exa.ai/docs/websets/api/events/types.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/events/types.md"
+    },
+    {
+      "title": "List all events",
+      "url": "https://exa.ai/docs/websets/api/events/list-all-events.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/events/list-all-events.md"
+    },
+    {
+      "title": "Get an event",
+      "url": "https://exa.ai/docs/websets/api/events/get-an-event.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/events/get-an-event.md"
+    },
+    {
+      "title": "Get team info",
+      "url": "https://exa.ai/docs/websets/api/teams/get-team-info.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/websets/api/teams/get-team-info.md"
+    },
+    {
+      "title": "Changelog",
+      "url": "https://exa.ai/docs/changelog.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/changelog.md"
+    },
+    {
+      "title": "Changelog",
+      "url": "https://exa.ai/docs/changelog.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://exa.ai/docs/changelog.md"
+    },
+    {
+      "title": "exa-spec",
+      "url": "https://exa.ai/docs/exa-spec.json",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "/docs/exa-spec.json"
+    },
+    {
+      "title": "exa-spec",
+      "url": "https://exa.ai/docs/exa-spec.yaml",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "/docs/exa-spec.yaml"
+    },
+    {
+      "title": "team-management-spec",
+      "url": "https://exa.ai/docs/team-management-spec.yaml",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "/docs/team-management-spec.yaml"
+    }
+  ],
+  "https://docs.parallel.ai/llms.txt": [
+    {
+      "title": "Parallel API Overview",
+      "url": "https://docs.parallel.ai/getting-started/overview.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/getting-started/overview.md"
+    },
+    {
+      "title": "Choose an API",
+      "url": "https://docs.parallel.ai/getting-started/choose-an-api.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/getting-started/choose-an-api.md"
+    },
+    {
+      "title": "Parallel API Pricing",
+      "url": "https://docs.parallel.ai/getting-started/pricing.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/getting-started/pricing.md"
+    },
+    {
+      "title": "API Rate Limits",
+      "url": "https://docs.parallel.ai/getting-started/rate-limits.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/getting-started/rate-limits.md"
+    },
+    {
+      "title": "Search API Quickstart",
+      "url": "https://docs.parallel.ai/search/search-quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/search/search-quickstart.md"
+    },
+    {
+      "title": "Search API Best Practices",
+      "url": "https://docs.parallel.ai/search/best-practices.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/search/best-practices.md"
+    },
+    {
+      "title": "How to Eval Parallel Search",
+      "url": "https://docs.parallel.ai/search/evaluating-search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/search/evaluating-search.md"
+    },
+    {
+      "title": "Search Modes",
+      "url": "https://docs.parallel.ai/search/modes.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/search/modes.md"
+    },
+    {
+      "title": "Migrate to Parallel Search",
+      "url": "https://docs.parallel.ai/search/migrate-to-parallel.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/search/migrate-to-parallel.md"
+    },
+    {
+      "title": "Search indexed web content for coding agents",
+      "url": "https://docs.parallel.ai/search/indexed-content-for-agents.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/search/indexed-content-for-agents.md"
+    },
+    {
+      "title": "Advanced Search Settings",
+      "url": "https://docs.parallel.ai/search/advanced-search-settings.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/search/advanced-search-settings.md"
+    },
+    {
+      "title": "Source Policy",
+      "url": "https://docs.parallel.ai/search/source-policy.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/search/source-policy.md"
+    },
+    {
+      "title": "Search MCP",
+      "url": "https://docs.parallel.ai/search/search-mcp.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/search/search-mcp.md"
+    },
+    {
+      "title": "Upgrade from Beta to GA",
+      "url": "https://docs.parallel.ai/search/search-migration-guide.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/search/search-migration-guide.md"
+    },
+    {
+      "title": "Image Search API Quickstart",
+      "url": "https://docs.parallel.ai/image-search/image-search-quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/image-search/image-search-quickstart.md"
+    },
+    {
+      "title": "Image Search API Best Practices",
+      "url": "https://docs.parallel.ai/image-search/best-practices.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/image-search/best-practices.md"
+    },
+    {
+      "title": "Image Search Modes",
+      "url": "https://docs.parallel.ai/image-search/modes.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/image-search/modes.md"
+    },
+    {
+      "title": "Extract API Quickstart",
+      "url": "https://docs.parallel.ai/extract/extract-quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/extract/extract-quickstart.md"
+    },
+    {
+      "title": "Extract API Best Practices",
+      "url": "https://docs.parallel.ai/extract/best-practices.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/extract/best-practices.md"
+    },
+    {
+      "title": "Advanced Extract Settings",
+      "url": "https://docs.parallel.ai/extract/advanced-extract-settings.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/extract/advanced-extract-settings.md"
+    },
+    {
+      "title": "Extract Migration Guide: Beta to GA",
+      "url": "https://docs.parallel.ai/extract/extract-migration-guide.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/extract/extract-migration-guide.md"
+    },
+    {
+      "title": "Task API Quickstart",
+      "url": "https://docs.parallel.ai/task-api/task-quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/task-quickstart.md"
+    },
+    {
+      "title": "Task API Best Practices",
+      "url": "https://docs.parallel.ai/task-api/best-practices.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/best-practices.md"
+    },
+    {
+      "title": "Task Spec",
+      "url": "https://docs.parallel.ai/task-api/guides/specify-a-task.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/guides/specify-a-task.md"
+    },
+    {
+      "title": "Processors",
+      "url": "https://docs.parallel.ai/task-api/guides/choose-a-processor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/guides/choose-a-processor.md"
+    },
+    {
+      "title": "Task Runs Lifecycle",
+      "url": "https://docs.parallel.ai/task-api/guides/execute-task-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/guides/execute-task-run.md"
+    },
+    {
+      "title": "Research Basis",
+      "url": "https://docs.parallel.ai/task-api/guides/access-research-basis.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/guides/access-research-basis.md"
+    },
+    {
+      "title": "Interactions",
+      "url": "https://docs.parallel.ai/task-api/guides/interactions.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/guides/interactions.md"
+    },
+    {
+      "title": "Interactive Research",
+      "url": "https://docs.parallel.ai/task-api/examples/interactive-research.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/examples/interactive-research.md"
+    },
+    {
+      "title": "Task API Deep Research Quickstart",
+      "url": "https://docs.parallel.ai/task-api/examples/task-deep-research.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/examples/task-deep-research.md"
+    },
+    {
+      "title": "Task API Enrichment Quickstart",
+      "url": "https://docs.parallel.ai/task-api/examples/task-enrichment.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/examples/task-enrichment.md"
+    },
+    {
+      "title": "Task API Webhooks",
+      "url": "https://docs.parallel.ai/task-api/webhooks.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/webhooks.md"
+    },
+    {
+      "title": "Task Group",
+      "url": "https://docs.parallel.ai/task-api/group-api.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/group-api.md"
+    },
+    {
+      "title": "Ingest API",
+      "url": "https://docs.parallel.ai/task-api/ingest-api.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/ingest-api.md"
+    },
+    {
+      "title": "Task API Streaming Events",
+      "url": "https://docs.parallel.ai/task-api/task-sse.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/task-sse.md"
+    },
+    {
+      "title": "MCP Tool Calling",
+      "url": "https://docs.parallel.ai/task-api/mcp-tool-call.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/mcp-tool-call.md"
+    },
+    {
+      "title": "Data Connectors",
+      "url": "https://docs.parallel.ai/task-api/data-connectors.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/data-connectors.md"
+    },
+    {
+      "title": "Task MCP",
+      "url": "https://docs.parallel.ai/task-api/task-mcp.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/task-mcp.md"
+    },
+    {
+      "title": "Source Policy",
+      "url": "https://docs.parallel.ai/task-api/source-policy.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/task-api/source-policy.md"
+    },
+    {
+      "title": "Responses API Quickstart",
+      "url": "https://docs.parallel.ai/responses-api/responses-quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/responses-api/responses-quickstart.md"
+    },
+    {
+      "title": "Statefulness",
+      "url": "https://docs.parallel.ai/responses-api/features/statefulness.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/responses-api/features/statefulness.md"
+    },
+    {
+      "title": "Responses API Structured Outputs",
+      "url": "https://docs.parallel.ai/responses-api/features/structured-outputs.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/responses-api/features/structured-outputs.md"
+    },
+    {
+      "title": "Responses API Streaming Events",
+      "url": "https://docs.parallel.ai/responses-api/features/streaming-events.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/responses-api/features/streaming-events.md"
+    },
+    {
+      "title": "Citations",
+      "url": "https://docs.parallel.ai/responses-api/features/citations.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/responses-api/features/citations.md"
+    },
+    {
+      "title": "Web Search Tool",
+      "url": "https://docs.parallel.ai/responses-api/features/web-search-tool.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/responses-api/features/web-search-tool.md"
+    },
+    {
+      "title": "MCP Tools",
+      "url": "https://docs.parallel.ai/responses-api/features/mcp-tools.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/responses-api/features/mcp-tools.md"
+    },
+    {
+      "title": "Data Connectors",
+      "url": "https://docs.parallel.ai/responses-api/features/data-connectors.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/responses-api/features/data-connectors.md"
+    },
+    {
+      "title": "Using the Responses API Directly",
+      "url": "https://docs.parallel.ai/responses-api/examples/direct-requests.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/responses-api/examples/direct-requests.md"
+    },
+    {
+      "title": "Using It as a Research Subagent",
+      "url": "https://docs.parallel.ai/responses-api/examples/research-subagent.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/responses-api/examples/research-subagent.md"
+    },
+    {
+      "title": "OpenAI Responses Compatibility",
+      "url": "https://docs.parallel.ai/responses-api/openai-compatibility.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/responses-api/openai-compatibility.md"
+    },
+    {
+      "title": "FindAll API Quickstart",
+      "url": "https://docs.parallel.ai/findall-api/findall-quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/findall-quickstart.md"
+    },
+    {
+      "title": "Entity Search",
+      "url": "https://docs.parallel.ai/findall-api/entity-search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/entity-search.md"
+    },
+    {
+      "title": "Generators",
+      "url": "https://docs.parallel.ai/findall-api/core-concepts/findall-generator-pricing.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/core-concepts/findall-generator-pricing.md"
+    },
+    {
+      "title": "Candidates",
+      "url": "https://docs.parallel.ai/findall-api/core-concepts/findall-candidates.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/core-concepts/findall-candidates.md"
+    },
+    {
+      "title": "Run Lifecycle",
+      "url": "https://docs.parallel.ai/findall-api/core-concepts/findall-lifecycle.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/core-concepts/findall-lifecycle.md"
+    },
+    {
+      "title": "Preview",
+      "url": "https://docs.parallel.ai/findall-api/features/findall-preview.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/features/findall-preview.md"
+    },
+    {
+      "title": "Enrichments",
+      "url": "https://docs.parallel.ai/findall-api/features/findall-enrich.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/features/findall-enrich.md"
+    },
+    {
+      "title": "FindAll API Streaming Events",
+      "url": "https://docs.parallel.ai/findall-api/features/findall-sse.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/features/findall-sse.md"
+    },
+    {
+      "title": "FindAll API Webhooks",
+      "url": "https://docs.parallel.ai/findall-api/features/findall-webhook.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/features/findall-webhook.md"
+    },
+    {
+      "title": "Extend",
+      "url": "https://docs.parallel.ai/findall-api/features/findall-extend.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/features/findall-extend.md"
+    },
+    {
+      "title": "Cancel",
+      "url": "https://docs.parallel.ai/findall-api/features/findall-cancel.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/features/findall-cancel.md"
+    },
+    {
+      "title": "Refresh Runs",
+      "url": "https://docs.parallel.ai/findall-api/features/findall-refresh.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/features/findall-refresh.md"
+    },
+    {
+      "title": "Monitor API Quickstart",
+      "url": "https://docs.parallel.ai/monitor-api/monitor-quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/monitor-api/monitor-quickstart.md"
+    },
+    {
+      "title": "Events",
+      "url": "https://docs.parallel.ai/monitor-api/monitor-events.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/monitor-api/monitor-events.md"
+    },
+    {
+      "title": "Monitor API Webhooks",
+      "url": "https://docs.parallel.ai/monitor-api/monitor-webhooks.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/monitor-api/monitor-webhooks.md"
+    },
+    {
+      "title": "Create a Snapshot Monitor",
+      "url": "https://docs.parallel.ai/monitor-api/quickstart-snapshot.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/monitor-api/quickstart-snapshot.md"
+    },
+    {
+      "title": "Follow-up Tasks",
+      "url": "https://docs.parallel.ai/monitor-api/monitor-task.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/monitor-api/monitor-task.md"
+    },
+    {
+      "title": "Monitor Migration Guide: Alpha to GA",
+      "url": "https://docs.parallel.ai/monitor-api/monitor-migration-guide.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/monitor-api/monitor-migration-guide.md"
+    },
+    {
+      "title": "Developer Tools Overview",
+      "url": "https://docs.parallel.ai/integrations/developer-quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/developer-quickstart.md"
+    },
+    {
+      "title": "Account API",
+      "url": "https://docs.parallel.ai/integrations/account-api.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/account-api.md"
+    },
+    {
+      "title": "Install Parallel Agent Skills",
+      "url": "https://docs.parallel.ai/integrations/agent-skills.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/agent-skills.md"
+    },
+    {
+      "title": "Anthropic Tool Calling",
+      "url": "https://docs.parallel.ai/integrations/anthropic-tool-calling.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/anthropic-tool-calling.md"
+    },
+    {
+      "title": "Claude Code Plugin",
+      "url": "https://docs.parallel.ai/integrations/claude-code-marketplace.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/claude-code-marketplace.md"
+    },
+    {
+      "title": "OpenClaw Skills for Web Search and Research",
+      "url": "https://docs.parallel.ai/integrations/clawhub.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/clawhub.md"
+    },
+    {
+      "title": "Parallel CLI",
+      "url": "https://docs.parallel.ai/integrations/cli.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/cli.md"
+    },
+    {
+      "title": "Cursor Plugin",
+      "url": "https://docs.parallel.ai/integrations/cursor-marketplace.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/cursor-marketplace.md"
+    },
+    {
+      "title": "LangChain",
+      "url": "https://docs.parallel.ai/integrations/langchain.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/langchain.md"
+    },
+    {
+      "title": "Parallel MCP Server Quickstart",
+      "url": "https://docs.parallel.ai/integrations/mcp/quickstart.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/mcp/quickstart.md"
+    },
+    {
+      "title": "Programmatic Use",
+      "url": "https://docs.parallel.ai/integrations/mcp/programmatic-use.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/mcp/programmatic-use.md"
+    },
+    {
+      "title": "Search MCP",
+      "url": "https://docs.parallel.ai/integrations/mcp/search-mcp.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/mcp/search-mcp.md"
+    },
+    {
+      "title": "Task MCP",
+      "url": "https://docs.parallel.ai/integrations/mcp/task-mcp.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/mcp/task-mcp.md"
+    },
+    {
+      "title": "OAuth Provider",
+      "url": "https://docs.parallel.ai/integrations/oauth-provider.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/oauth-provider.md"
+    },
+    {
+      "title": "Ollama Tool Calling",
+      "url": "https://docs.parallel.ai/integrations/ollama-tool-calling.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/ollama-tool-calling.md"
+    },
+    {
+      "title": "OpenAI Tool Calling",
+      "url": "https://docs.parallel.ai/integrations/openai-tool-calling.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/openai-tool-calling.md"
+    },
+    {
+      "title": "OpenCode Plugin",
+      "url": "https://docs.parallel.ai/integrations/opencode-plugin.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/opencode-plugin.md"
+    },
+    {
+      "title": "Pi Extension",
+      "url": "https://docs.parallel.ai/integrations/pi-extension.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/pi-extension.md"
+    },
+    {
+      "title": "Agentic Payments (MPP & x402)",
+      "url": "https://docs.parallel.ai/integrations/agentic-payments.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/agentic-payments.md"
+    },
+    {
+      "title": "AWS Marketplace",
+      "url": "https://docs.parallel.ai/integrations/aws-marketplace.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/aws-marketplace.md"
+    },
+    {
+      "title": "Browser Use",
+      "url": "https://docs.parallel.ai/integrations/browseruse.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/browseruse.md"
+    },
+    {
+      "title": "Google Cloud Marketplace",
+      "url": "https://docs.parallel.ai/integrations/google-cloud-marketplace.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/google-cloud-marketplace.md"
+    },
+    {
+      "title": "Google Gemini Enterprise",
+      "url": "https://docs.parallel.ai/integrations/google-gemini-enterprise.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/google-gemini-enterprise.md"
+    },
+    {
+      "title": "Google Sheets",
+      "url": "https://docs.parallel.ai/integrations/gsuite.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/gsuite.md"
+    },
+    {
+      "title": "LiteLLM",
+      "url": "https://docs.parallel.ai/integrations/litellm.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/litellm.md"
+    },
+    {
+      "title": "n8n",
+      "url": "https://docs.parallel.ai/integrations/n8n.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/n8n.md"
+    },
+    {
+      "title": "OpenRouter",
+      "url": "https://docs.parallel.ai/integrations/openrouter.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/openrouter.md"
+    },
+    {
+      "title": "Render",
+      "url": "https://docs.parallel.ai/integrations/render.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/render.md"
+    },
+    {
+      "title": "Superhuman",
+      "url": "https://docs.parallel.ai/integrations/superhuman.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/superhuman.md"
+    },
+    {
+      "title": "Vercel",
+      "url": "https://docs.parallel.ai/integrations/vercel.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/vercel.md"
+    },
+    {
+      "title": "Zapier",
+      "url": "https://docs.parallel.ai/integrations/zapier.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/integrations/zapier.md"
+    },
+    {
+      "title": "Data Integrations",
+      "url": "https://docs.parallel.ai/data-integrations/overview.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/data-integrations/overview.md"
+    },
+    {
+      "title": "Apache Spark",
+      "url": "https://docs.parallel.ai/data-integrations/spark.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/data-integrations/spark.md"
+    },
+    {
+      "title": "DuckDB",
+      "url": "https://docs.parallel.ai/data-integrations/duckdb.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/data-integrations/duckdb.md"
+    },
+    {
+      "title": "Google BigQuery",
+      "url": "https://docs.parallel.ai/data-integrations/bigquery.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/data-integrations/bigquery.md"
+    },
+    {
+      "title": "Polars",
+      "url": "https://docs.parallel.ai/data-integrations/polars.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/data-integrations/polars.md"
+    },
+    {
+      "title": "Snowflake",
+      "url": "https://docs.parallel.ai/data-integrations/snowflake.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/data-integrations/snowflake.md"
+    },
+    {
+      "title": "Supabase",
+      "url": "https://docs.parallel.ai/data-integrations/supabase.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/data-integrations/supabase.md"
+    },
+    {
+      "title": "Parallel API Glossary",
+      "url": "https://docs.parallel.ai/getting-started/glossary.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/getting-started/glossary.md"
+    },
+    {
+      "title": "Data Connectors",
+      "url": "https://docs.parallel.ai/resources/data-connectors.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/resources/data-connectors.md"
+    },
+    {
+      "title": "Use Parallel Memory to Build on Past Research",
+      "url": "https://docs.parallel.ai/resources/memory.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/resources/memory.md"
+    },
+    {
+      "title": "Organization roles and permissions",
+      "url": "https://docs.parallel.ai/resources/organization-roles-and-permissions.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/resources/organization-roles-and-permissions.md"
+    },
+    {
+      "title": "Source Policy",
+      "url": "https://docs.parallel.ai/resources/source-policy.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/resources/source-policy.md"
+    },
+    {
+      "title": "API Error Codes and Warnings",
+      "url": "https://docs.parallel.ai/resources/warnings-and-errors.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/resources/warnings-and-errors.md"
+    },
+    {
+      "title": "Webhook Setup",
+      "url": "https://docs.parallel.ai/resources/webhook-setup.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/resources/webhook-setup.md"
+    },
+    {
+      "title": "Upgrade from Beta to GA",
+      "url": "https://docs.parallel.ai/search/search-migration-guide.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/search/search-migration-guide.md"
+    },
+    {
+      "title": "Extract Migration Guide: Beta to GA",
+      "url": "https://docs.parallel.ai/extract/extract-migration-guide.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/extract/extract-migration-guide.md"
+    },
+    {
+      "title": "FindAll Migration Guide",
+      "url": "https://docs.parallel.ai/findall-api/findall-migration-guide.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/findall-api/findall-migration-guide.md"
+    },
+    {
+      "title": "Monitor Migration Guide: Alpha to GA",
+      "url": "https://docs.parallel.ai/monitor-api/monitor-migration-guide.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/monitor-api/monitor-migration-guide.md"
+    },
+    {
+      "title": "Crawler",
+      "url": "https://docs.parallel.ai/resources/crawler.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/resources/crawler.md"
+    },
+    {
+      "title": "Status Page",
+      "url": "https://docs.parallel.ai/resources/status.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/resources/status.md"
+    },
+    {
+      "title": "Parallel API FAQs",
+      "url": "https://docs.parallel.ai/resources/faqs.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/resources/faqs.md"
+    },
+    {
+      "title": "Search",
+      "url": "https://docs.parallel.ai/api-reference/search/search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/search/search.md"
+    },
+    {
+      "title": "Image search",
+      "url": "https://docs.parallel.ai/api-reference/image-search/image-search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/image-search/image-search.md"
+    },
+    {
+      "title": "Extract",
+      "url": "https://docs.parallel.ai/api-reference/extract/extract.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/extract/extract.md"
+    },
+    {
+      "title": "Create Task Group",
+      "url": "https://docs.parallel.ai/api-reference/tasks/create-task-group.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/tasks/create-task-group.md"
+    },
+    {
+      "title": "Retrieve Task Group",
+      "url": "https://docs.parallel.ai/api-reference/tasks/retrieve-task-group.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/tasks/retrieve-task-group.md"
+    },
+    {
+      "title": "Stream Task Group Events",
+      "url": "https://docs.parallel.ai/api-reference/tasks/stream-task-group-events.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/tasks/stream-task-group-events.md"
+    },
+    {
+      "title": "Fetch Task Group Runs",
+      "url": "https://docs.parallel.ai/api-reference/tasks/fetch-task-group-runs.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/tasks/fetch-task-group-runs.md"
+    },
+    {
+      "title": "Add Runs to Task Group",
+      "url": "https://docs.parallel.ai/api-reference/tasks/add-runs-to-task-group.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/tasks/add-runs-to-task-group.md"
+    },
+    {
+      "title": "Retrieve Task Group Run",
+      "url": "https://docs.parallel.ai/api-reference/tasks/retrieve-task-group-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/tasks/retrieve-task-group-run.md"
+    },
+    {
+      "title": "Create Task Run",
+      "url": "https://docs.parallel.ai/api-reference/tasks/create-task-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/tasks/create-task-run.md"
+    },
+    {
+      "title": "Retrieve Task Run",
+      "url": "https://docs.parallel.ai/api-reference/tasks/retrieve-task-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/tasks/retrieve-task-run.md"
+    },
+    {
+      "title": "Stream Task Run Events",
+      "url": "https://docs.parallel.ai/api-reference/tasks/stream-task-run-events.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/tasks/stream-task-run-events.md"
+    },
+    {
+      "title": "Retrieve Task Run Input",
+      "url": "https://docs.parallel.ai/api-reference/tasks/retrieve-task-run-input.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/tasks/retrieve-task-run-input.md"
+    },
+    {
+      "title": "Retrieve Task Run Result",
+      "url": "https://docs.parallel.ai/api-reference/tasks/retrieve-task-run-result.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/tasks/retrieve-task-run-result.md"
+    },
+    {
+      "title": "Fast Entity Search",
+      "url": "https://docs.parallel.ai/api-reference/findall/fast-entity-search.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/findall/fast-entity-search.md"
+    },
+    {
+      "title": "Ingest FindAll Run",
+      "url": "https://docs.parallel.ai/api-reference/findall/ingest-findall-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/findall/ingest-findall-run.md"
+    },
+    {
+      "title": "Create FindAll Run",
+      "url": "https://docs.parallel.ai/api-reference/findall/create-findall-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/findall/create-findall-run.md"
+    },
+    {
+      "title": "Retrieve FindAll Run Status",
+      "url": "https://docs.parallel.ai/api-reference/findall/retrieve-findall-run-status.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/findall/retrieve-findall-run-status.md"
+    },
+    {
+      "title": "Cancel FindAll Run",
+      "url": "https://docs.parallel.ai/api-reference/findall/cancel-findall-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/findall/cancel-findall-run.md"
+    },
+    {
+      "title": "Add Enrichment to FindAll Run",
+      "url": "https://docs.parallel.ai/api-reference/findall/add-enrichment-to-findall-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/findall/add-enrichment-to-findall-run.md"
+    },
+    {
+      "title": "Stream FindAll Events",
+      "url": "https://docs.parallel.ai/api-reference/findall/stream-findall-events.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/findall/stream-findall-events.md"
+    },
+    {
+      "title": "Extend FindAll Run",
+      "url": "https://docs.parallel.ai/api-reference/findall/extend-findall-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/findall/extend-findall-run.md"
+    },
+    {
+      "title": "FindAll Run Result",
+      "url": "https://docs.parallel.ai/api-reference/findall/findall-run-result.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/findall/findall-run-result.md"
+    },
+    {
+      "title": "Get FindAll Run Schema",
+      "url": "https://docs.parallel.ai/api-reference/findall/get-findall-run-schema.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/findall/get-findall-run-schema.md"
+    },
+    {
+      "title": "List Monitors",
+      "url": "https://docs.parallel.ai/api-reference/monitor/list-monitors.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/monitor/list-monitors.md"
+    },
+    {
+      "title": "Create Monitor",
+      "url": "https://docs.parallel.ai/api-reference/monitor/create-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/monitor/create-monitor.md"
+    },
+    {
+      "title": "Monitor Stats",
+      "url": "https://docs.parallel.ai/api-reference/monitor/monitor-stats.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/monitor/monitor-stats.md"
+    },
+    {
+      "title": "Retrieve Monitor",
+      "url": "https://docs.parallel.ai/api-reference/monitor/retrieve-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/monitor/retrieve-monitor.md"
+    },
+    {
+      "title": "Cancel Monitor",
+      "url": "https://docs.parallel.ai/api-reference/monitor/cancel-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/monitor/cancel-monitor.md"
+    },
+    {
+      "title": "List Monitor Events",
+      "url": "https://docs.parallel.ai/api-reference/monitor/list-monitor-events.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/monitor/list-monitor-events.md"
+    },
+    {
+      "title": "Trigger Monitor Run",
+      "url": "https://docs.parallel.ai/api-reference/monitor/trigger-monitor-run.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/monitor/trigger-monitor-run.md"
+    },
+    {
+      "title": "Update Monitor",
+      "url": "https://docs.parallel.ai/api-reference/monitor/update-monitor.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/monitor/update-monitor.md"
+    },
+    {
+      "title": "Clear Memory",
+      "url": "https://docs.parallel.ai/api-reference/memory/clear-memory.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/memory/clear-memory.md"
+    },
+    {
+      "title": "Evict from Memory",
+      "url": "https://docs.parallel.ai/api-reference/memory/evict-from-memory.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/memory/evict-from-memory.md"
+    },
+    {
+      "title": "Retrieve Memory",
+      "url": "https://docs.parallel.ai/api-reference/memory/retrieve-memory.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/memory/retrieve-memory.md"
+    },
+    {
+      "title": "Chat Completions",
+      "url": "https://docs.parallel.ai/api-reference/chat-api-beta/chat-completions.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/chat-api-beta/chat-completions.md"
+    },
+    {
+      "title": "Create Response",
+      "url": "https://docs.parallel.ai/api-reference/responses-api/create-response.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/api-reference/responses-api/create-response.md"
+    },
+    {
+      "title": "Get Balance",
+      "url": "https://docs.parallel.ai/service-api/balance/get-balance.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/service-api/balance/get-balance.md"
+    },
+    {
+      "title": "Add to Balance",
+      "url": "https://docs.parallel.ai/service-api/balance/add-to-balance.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/service-api/balance/add-to-balance.md"
+    },
+    {
+      "title": "List Apps",
+      "url": "https://docs.parallel.ai/service-api/apps/list-apps.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/service-api/apps/list-apps.md"
+    },
+    {
+      "title": "Create App",
+      "url": "https://docs.parallel.ai/service-api/apps/create-app.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/service-api/apps/create-app.md"
+    },
+    {
+      "title": "Delete App",
+      "url": "https://docs.parallel.ai/service-api/apps/delete-app.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/service-api/apps/delete-app.md"
+    },
+    {
+      "title": "Create Key",
+      "url": "https://docs.parallel.ai/service-api/keys/create-key.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/service-api/keys/create-key.md"
+    },
+    {
+      "title": "Delete Key",
+      "url": "https://docs.parallel.ai/service-api/keys/delete-key.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/service-api/keys/delete-key.md"
+    },
+    {
+      "title": "Parallel API Changelog",
+      "url": "https://docs.parallel.ai/resources/changelog.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/resources/changelog.md"
+    },
+    {
+      "title": "docs-latest-openapi",
+      "url": "https://docs.parallel.ai/docs-latest-openapi.json",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "/docs-latest-openapi.json"
+    },
+    {
+      "title": "docs-legacy-openapi",
+      "url": "https://docs.parallel.ai/docs-legacy-openapi.json",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "/docs-legacy-openapi.json"
+    },
+    {
+      "title": "openapi",
+      "url": "https://api.parallel.ai/account/service/openapi.json",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api.parallel.ai/account/service/openapi.json"
+    },
+    {
+      "title": "public-openapi",
+      "url": "https://docs.parallel.ai/public-openapi.json",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "/public-openapi.json"
+    },
+    {
+      "title": "Get API Key",
+      "url": "https://platform.parallel.ai",
+      "covered": false,
+      "scope": "account dashboard not visited",
+      "original_url": "https://platform.parallel.ai",
+      "review_gap": "External reference, unavailable URL or account-gated surface; not a fetched public documentation page."
+    },
+    {
+      "title": "OpenAPI Spec",
+      "url": "https://docs.parallel.ai/public-openapi.json",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://docs.parallel.ai/public-openapi.json"
+    },
+    {
+      "title": "Python SDK",
+      "url": "https://pypi.org/project/parallel-web/",
+      "covered": true,
+      "scope": "package metadata/source",
+      "original_url": "https://pypi.org/project/parallel-web/",
+      "source_pin": "https://github.com/parallel-web/parallel-sdk-python/tree/5b3a1d2b3fe8a484c1be317c6363a920768071f1"
+    },
+    {
+      "title": "TypeScript SDK",
+      "url": "https://www.npmjs.com/package/parallel-web",
+      "covered": true,
+      "scope": "package metadata/source",
+      "original_url": "https://www.npmjs.com/package/parallel-web",
+      "source_pin": "https://github.com/parallel-web/parallel-sdk-typescript/tree/700e90e1d55db812926ef30bce06dfee0ce6d968"
+    }
+  ],
+  "https://api-dashboard.search.brave.com/llms.txt": [
+    {
+      "title": "Documentation home",
+      "url": "https://api-dashboard.search.brave.com/documentation/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/index.html.md"
+    },
+    {
+      "title": "Quickstart",
+      "url": "https://api-dashboard.search.brave.com/documentation/quickstart/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/quickstart/index.html.md"
+    },
+    {
+      "title": "Playground",
+      "url": "https://api-dashboard.search.brave.com/documentation/playground/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/playground/index.html.md"
+    },
+    {
+      "title": "Pricing",
+      "url": "https://api-dashboard.search.brave.com/documentation/pricing/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/pricing/index.html.md"
+    },
+    {
+      "title": "LLM Context",
+      "url": "https://api-dashboard.search.brave.com/documentation/services/llm-context/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/services/llm-context/index.html.md"
+    },
+    {
+      "title": "Answers",
+      "url": "https://api-dashboard.search.brave.com/documentation/services/answers/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/services/answers/index.html.md"
+    },
+    {
+      "title": "Web Search",
+      "url": "https://api-dashboard.search.brave.com/documentation/services/web-search/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/services/web-search/index.html.md"
+    },
+    {
+      "title": "News search",
+      "url": "https://api-dashboard.search.brave.com/documentation/services/news-search/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/services/news-search/index.html.md"
+    },
+    {
+      "title": "Video search",
+      "url": "https://api-dashboard.search.brave.com/documentation/services/video-search/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/services/video-search/index.html.md"
+    },
+    {
+      "title": "Image search",
+      "url": "https://api-dashboard.search.brave.com/documentation/services/image-search/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/services/image-search/index.html.md"
+    },
+    {
+      "title": "Place search",
+      "url": "https://api-dashboard.search.brave.com/documentation/services/place-search/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/services/place-search/index.html.md"
+    },
+    {
+      "title": "Autosuggest",
+      "url": "https://api-dashboard.search.brave.com/documentation/services/suggest/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/services/suggest/index.html.md"
+    },
+    {
+      "title": "Spellcheck",
+      "url": "https://api-dashboard.search.brave.com/documentation/services/spellcheck/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/services/spellcheck/index.html.md"
+    },
+    {
+      "title": "Authentication",
+      "url": "https://api-dashboard.search.brave.com/documentation/guides/authentication/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/guides/authentication/index.html.md"
+    },
+    {
+      "title": "Versioning",
+      "url": "https://api-dashboard.search.brave.com/documentation/guides/versioning/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/guides/versioning/index.html.md"
+    },
+    {
+      "title": "Rate limiting",
+      "url": "https://api-dashboard.search.brave.com/documentation/guides/rate-limiting/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/guides/rate-limiting/index.html.md"
+    },
+    {
+      "title": "Agent payments",
+      "url": "https://api-dashboard.search.brave.com/documentation/guides/agent-payments/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/guides/agent-payments/index.html.md"
+    },
+    {
+      "title": "Skills",
+      "url": "https://api-dashboard.search.brave.com/documentation/resources/skills/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/resources/skills/index.html.md"
+    },
+    {
+      "title": "Help & Feedback",
+      "url": "https://api-dashboard.search.brave.com/documentation/resources/help-feedback/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/resources/help-feedback/index.html.md"
+    },
+    {
+      "title": "Goggles",
+      "url": "https://api-dashboard.search.brave.com/documentation/resources/goggles/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/resources/goggles/index.html.md"
+    },
+    {
+      "title": "Search operators",
+      "url": "https://api-dashboard.search.brave.com/documentation/resources/search-operators/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/resources/search-operators/index.html.md"
+    },
+    {
+      "title": "Status updates",
+      "url": "https://api-dashboard.search.brave.com/documentation/resources/status-updates/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/resources/status-updates/index.html.md"
+    },
+    {
+      "title": "Security",
+      "url": "https://api-dashboard.search.brave.com/documentation/resources/security/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/resources/security/index.html.md"
+    },
+    {
+      "title": "Privacy notice",
+      "url": "https://api-dashboard.search.brave.com/documentation/resources/privacy-notice/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/resources/privacy-notice/index.html.md"
+    },
+    {
+      "title": "Terms of service",
+      "url": "https://api-dashboard.search.brave.com/documentation/resources/terms-of-service",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/documentation/resources/terms-of-service"
+    },
+    {
+      "title": "AI Search: LLM Context",
+      "url": "https://api-dashboard.search.brave.com/api-reference/ai/llm_context/get/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/ai/llm_context/get/index.html.md"
+    },
+    {
+      "title": "AI Search: Answers",
+      "url": "https://api-dashboard.search.brave.com/api-reference/ai/answers/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/ai/answers/index.html.md"
+    },
+    {
+      "title": "Search: Web Search",
+      "url": "https://api-dashboard.search.brave.com/api-reference/web/search/get/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/web/search/get/index.html.md"
+    },
+    {
+      "title": "Search: Local POIs",
+      "url": "https://api-dashboard.search.brave.com/api-reference/web/local_pois/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/web/local_pois/index.html.md"
+    },
+    {
+      "title": "Search: POI Descriptions",
+      "url": "https://api-dashboard.search.brave.com/api-reference/web/poi_descriptions/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/web/poi_descriptions/index.html.md"
+    },
+    {
+      "title": "Search: Rich search",
+      "url": "https://api-dashboard.search.brave.com/api-reference/web/rich_search/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/web/rich_search/index.html.md"
+    },
+    {
+      "title": "Specialized search: News",
+      "url": "https://api-dashboard.search.brave.com/api-reference/news/news_search/get/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/news/news_search/get/index.html.md"
+    },
+    {
+      "title": "Specialized search: Videos",
+      "url": "https://api-dashboard.search.brave.com/api-reference/videos/video_search/get/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/videos/video_search/get/index.html.md"
+    },
+    {
+      "title": "Specialized search: Images",
+      "url": "https://api-dashboard.search.brave.com/api-reference/images/image_search/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/images/image_search/index.html.md"
+    },
+    {
+      "title": "Specialized search: Place Search",
+      "url": "https://api-dashboard.search.brave.com/api-reference/web/place_search/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/web/place_search/index.html.md"
+    },
+    {
+      "title": "Other: Suggest",
+      "url": "https://api-dashboard.search.brave.com/api-reference/other/suggestions/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/other/suggestions/index.html.md"
+    },
+    {
+      "title": "Other: Spell check",
+      "url": "https://api-dashboard.search.brave.com/api-reference/other/spell_check/index.html.md",
+      "covered": true,
+      "scope": "documentation",
+      "original_url": "https://api-dashboard.search.brave.com/api-reference/other/spell_check/index.html.md"
+    },
+    {
+      "title": "llm-context",
+      "url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/llm-context/SKILL.md",
+      "covered": true,
+      "scope": "official source revision",
+      "original_url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/llm-context/SKILL.md",
+      "source_pin": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/llm-context/SKILL.md"
+    },
+    {
+      "title": "web-search",
+      "url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/web-search/SKILL.md",
+      "covered": true,
+      "scope": "official source revision",
+      "original_url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/web-search/SKILL.md",
+      "source_pin": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/web-search/SKILL.md"
+    },
+    {
+      "title": "answers",
+      "url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/answers/SKILL.md",
+      "covered": true,
+      "scope": "official source revision",
+      "original_url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/answers/SKILL.md",
+      "source_pin": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/answers/SKILL.md"
+    },
+    {
+      "title": "news-search",
+      "url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/news-search/SKILL.md",
+      "covered": true,
+      "scope": "official source revision",
+      "original_url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/news-search/SKILL.md",
+      "source_pin": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/news-search/SKILL.md"
+    },
+    {
+      "title": "videos-search",
+      "url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/videos-search/SKILL.md",
+      "covered": true,
+      "scope": "official source revision",
+      "original_url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/videos-search/SKILL.md",
+      "source_pin": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/videos-search/SKILL.md"
+    },
+    {
+      "title": "images-search",
+      "url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/images-search/SKILL.md",
+      "covered": true,
+      "scope": "official source revision",
+      "original_url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/images-search/SKILL.md",
+      "source_pin": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/images-search/SKILL.md"
+    },
+    {
+      "title": "local-place-search",
+      "url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/local-place-search/SKILL.md",
+      "covered": true,
+      "scope": "official source revision",
+      "original_url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/local-place-search/SKILL.md",
+      "source_pin": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/local-place-search/SKILL.md"
+    },
+    {
+      "title": "local-pois",
+      "url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/local-pois/SKILL.md",
+      "covered": true,
+      "scope": "official source revision",
+      "original_url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/local-pois/SKILL.md",
+      "source_pin": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/local-pois/SKILL.md"
+    },
+    {
+      "title": "local-descriptions",
+      "url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/local-descriptions/SKILL.md",
+      "covered": true,
+      "scope": "official source revision",
+      "original_url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/local-descriptions/SKILL.md",
+      "source_pin": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/local-descriptions/SKILL.md"
+    },
+    {
+      "title": "suggest",
+      "url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/suggest/SKILL.md",
+      "covered": true,
+      "scope": "official source revision",
+      "original_url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/suggest/SKILL.md",
+      "source_pin": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/suggest/SKILL.md"
+    },
+    {
+      "title": "spellcheck",
+      "url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/spellcheck/SKILL.md",
+      "covered": true,
+      "scope": "official source revision",
+      "original_url": "https://raw.githubusercontent.com/brave/brave-search-skills/main/skills/spellcheck/SKILL.md",
+      "source_pin": "https://github.com/brave/brave-search-skills/blob/62793e0c49ed2fc7c8f0c99a8ab8898abdf32a1d/skills/spellcheck/SKILL.md"
+    }
+  ]
+}

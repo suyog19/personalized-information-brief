@@ -1,0 +1,53 @@
+name: Atlas closure offline checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/research/search-provider-atlas/**'
+      - '.github/workflows/atlas-closure-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/research/search-provider-atlas/**'
+      - '.github/workflows/atlas-closure-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  closure:
+    name: Closure integrity and historical controls (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Stable evidence bytes on Windows
+        run: git -c core.autocrlf=false checkout HEAD -- docs/research/search-provider-atlas .github/workflows/atlas-closure-checks.yml
+      - name: Offline closure verification
+        run: python docs/research/search-provider-atlas/closure-20261010/verify_closure.py
+      - name: Exa deterministic controls and historical integrity
+        working-directory: research-poc/search-provider-atlas/exa
+        run: python -m unittest -v test_workbench test_hosted_mcp test_hosted_session
+      - name: Exa historical evidence
+        working-directory: research-poc/search-provider-atlas/exa
+        run: python verify_hosted.py
+      - name: Brave deterministic controls and historical integrity
+        working-directory: research-poc/search-provider-atlas/brave
+        run: python -m unittest discover -v
+      - name: Brave historical evidence
+        working-directory: research-poc/search-provider-atlas/brave
+        run: python verify_evidence.py
+      - name: Parallel deterministic controls and historical integrity
+        working-directory: research-poc/search-provider-atlas/parallel
+        run: python -m unittest -v test_workbench
+      - name: Parallel historical evidence
+        working-directory: research-poc/search-provider-atlas/parallel
+        run: python verify_evidence.py
