@@ -55,11 +55,11 @@
   "recovery/account-actions.md": "e106a950ea4664e25df0251c5e2f10db910f1203b880aac9011631571201a102",
   "recovery/activation-core2.json": "caa88329d3a38b22c4f32da10539ca6168565ef776fcf00a63aeae37299c576f",
   "recovery/case-disposition.json": "7031c9a0954e6b2d2540576e19cc0bfa2d1296a359fbb77244268b0fae9cd818",
-  "recovery/fixture-readiness.json": "0957f7ba9e33ed76e85e7b85796bfe7ee176313d5147ee12f90e10b9b6def264",
+  "recovery/fixture-readiness.json": "2a0aa195f5b7d75e8cc54547c4e92ac1b1aa21de5e54f9cc71d16a15ed213b49",
   "recovery/fixture-source-review.json": "8f58654fb159c79af76fb26c3c3cd16d8afb5b7c2e873325190cc0044951715b",
   "recovery/ledger-floor.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "recovery/manifest.json": "f7197c1c0612c0961b03a5cb99438b993060b6567515e41bb6a4281eadd33790",
-  "recovery/mcp-wire.json": "cffe54625abaeeb5c0a6844952500015fc7886d44b4e9e82be2eea16217a8b1c",
+  "recovery/manifest.json": "cb3122f22f9dd7077fa52188777c85ce2466dce39390f3d26ecc7e5b7907978f",
+  "recovery/mcp-wire.json": "aac25a0fed35806c46749d59d0bc0cfe92601b835fe6186c02ed8a96b04cd368",
   "recovery/offline-verification.json": "a49fa801d05649a65d20b94c1aa5184aa92f9214e880974dda85944b35ce4075",
-  "recovery/public-register.json": "0e889d0e013450f1f4989933e72460a9bc0fd0ae0bf7220dff865ab954df0ad3"
+  "recovery/public-register.json": "bca7238952589cd5d324847ff7511912a560b903a4c1a13db8afb9def21b65ac"
 }
