@@ -26,6 +26,8 @@ The [Search Addendum](https://www.perplexity.ai/en-GB/hub/legal/perplexity-api-t
 
 For Agent-generated synthesis, original expression and underlying cited material have different rights. Account agreements could change permissions, but none was evidenced. No blanket conclusion that Agent tools inherit Search's contractual exceptions, or conversely escape them, is supported. Before transmitting derived personalized queries, clarify both product coverage and the DPA's personal-data definition in writing. No real user data, CanonicalIntent, account connector data or personalization context was transmitted during this closure.
 
+General API terms also license necessary processing/legal compliance and permit lawful use of anonymized or aggregated operational Usage Data. A no-model-training commitment is not a prohibition on all secondary use. Third-party model terms apply when those models are selected; their account-specific implications and downstream retention were not resolved by this inspection.
+
 ## Computer lifecycle distinction (DOC)
 
 Computer task calls can continue with thread_id, receive progress/elicitation or ask_user_question/confirm_action/auth_required checkpoints, and resume through follow-up tools. Its timeout may leave a task running. Files use presigned upload envelopes (documented maximum 200 MB). Available models depend on plan/region/organization policy. These are autonomous account actions and credit exposure, not ordinary ranked Search responses or API Agent cancellation guarantees. Exact catalogs, charge bounds and governing account permissions remain unverified.
