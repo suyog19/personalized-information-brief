@@ -278,3 +278,20 @@ bridge use a fixed fresh ledger, exact cases, immutable pins, strict TLS and one
 provider POST per operation. The sealed ledger prevents replay. Default workbench
 remains disabled. Neither Research task was created; contract/recovery blockers
 remain in document19. Historical Search and sealed stop evidence are unchanged.
+
+## Read-only Core anomaly and Research contract follow-up
+
+Run `python analyze_core.py` and `python -m unittest test_analyze_core` to reproduce
+the historical functional classifications, exact REST/MCP input differences and
+local graph/filter/robots analysis. No network, credential read or ledger write.
+The follow-up capsule is `followup/core-research-review-20261010-v1`.
+Its manifest pins the review, original Research cases and a **zero-authority**
+three-credit diagnostic proposal with an empty ledger floor. It grants no dispatch.
+
+HTTP 200 with failed URLs is extraction failure; empty Map/Crawl is inconclusive.
+Documented batched usage explains why zero reported usage cannot establish free
+execution. The one-credit displayed delta agrees with the REST usage sum, but
+per-request debit/carry attribution remains unverified. All 29 Core holds persist.
+Research mini's published 110-credit maximum and known-ID polling are documented;
+account applicability, finite provider work, task ownership/retained state and
+streaming recovery still prevent creation. No Research evidence is simulated.

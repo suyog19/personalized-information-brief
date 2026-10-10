@@ -1,0 +1,99 @@
+{
+  "checked_date": "2026-10-10",
+  "classification": "DOC_REVIEW_NOT_PROVIDER_EXECUTION",
+  "limitations": "Readable source-backed observations; not archived HTML or a new OpenAPI snapshot. Existing pinned machine schemas remain unchanged. No account entitlement was probed.",
+  "sources": [
+    {
+      "observations": [
+        "Advanced supports tables; text and images are supported options. The 20-second extraction timeout is valid. HTTP 200 may contain only failed URLs. Zero usage can occur below the five-success threshold."
+      ],
+      "sections": [
+        "extract_depth",
+        "timeout",
+        "include_usage",
+        "Response 200"
+      ],
+      "url": "https://docs.tavily.com/documentation/api-reference/endpoint/extract"
+    },
+    {
+      "observations": [
+        "Domain filters are regexes against domains; path filters are regexes against paths. Prepared filters match that syntax. Usage can be zero below the ten-page threshold."
+      ],
+      "sections": [
+        "select_domains",
+        "select_paths",
+        "max_depth",
+        "max_breadth",
+        "limit",
+        "include_usage"
+      ],
+      "url": "https://docs.tavily.com/documentation/api-reference/endpoint/map"
+    },
+    {
+      "observations": [
+        "Crawl combines discovery and extraction; empty output alone does not locate the failing stage."
+      ],
+      "sections": [
+        "Response 200",
+        "Body"
+      ],
+      "url": "https://docs.tavily.com/documentation/api-reference/endpoint/crawl"
+    },
+    {
+      "observations": [
+        "Extract is billed per five successes; Map per ten successful pages, with instruction-dependent rate. Crawl combines both. Research mini has published request boundaries of 4 to 110 credits. This is a documented maximum, not a documented execution deadline."
+      ],
+      "sections": [
+        "Tavily Extract",
+        "Tavily Map",
+        "Tavily Crawl",
+        "Tavily Research"
+      ],
+      "url": "https://docs.tavily.com/documentation/api-credits"
+    },
+    {
+      "observations": [
+        "Non-stream creation returns a request_id. Exact mini/no-stream input is prepared. Inspected contract has no caller maximum-credit, tool-count, runtime, cancellation or idempotency field."
+      ],
+      "sections": [
+        "Body",
+        "Response 201"
+      ],
+      "url": "https://docs.tavily.com/documentation/api-reference/endpoint/research"
+    },
+    {
+      "observations": [
+        "Known request_id enables status retrieval; terminal results expose report/source structures and optional usage. That does not recover an unknown accepted creation."
+      ],
+      "sections": [
+        "Path Parameters",
+        "include_usage",
+        "Response"
+      ],
+      "url": "https://docs.tavily.com/documentation/api-reference/endpoint/research-get"
+    },
+    {
+      "observations": [
+        "The envelope id identifies a stream event; no documented mapping to a pollable research task is established."
+      ],
+      "sections": [
+        "Core Fields",
+        "Tool Call Events"
+      ],
+      "url": "https://docs.tavily.com/documentation/api-reference/endpoint/research-streaming"
+    },
+    {
+      "observations": [
+        "AI input/output may be retained and used for training by Tavily and third-party AI providers. Free-trial features may be limited; do not equate that category with every Free subscription. Output use is constrained by third-party rights. Performance disclosure restrictions persist. No task-specific TTL/deletion or key-ownership contract is supplied by these sections."
+      ],
+      "sections": [
+        "3.2(x)",
+        "5",
+        "6.2",
+        "6.5",
+        "6.6"
+      ],
+      "url": "https://www.tavily.com/terms"
+    }
+  ]
+}

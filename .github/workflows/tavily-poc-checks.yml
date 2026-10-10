@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: '22'
       - run: python -m pip install -r requirements-dev.txt
-      - run: python -m unittest -v test_workbench test_recovery test_campaign test_fixture_pages test_core_remaining
+      - run: python -m unittest -v test_workbench test_recovery test_campaign test_fixture_pages test_core_remaining test_analyze_core
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m mypy --config-file mypy.ini
