@@ -31,3 +31,23 @@ PR62 preserves `sources/fixture-publication-20261010.json`. Earlier preflight an
 proposal observations remain historical evidence. Firecrawl requests0,
 reservations0, cash$0, provider jobs0. The financial tranche has not started;
 no executed tranche is falsely sealed. Capability matrix outcomes remain unchanged.
+
+## Continuation after user verification
+
+At2026-10-10T13:01:40Z, the user had completed GoDaddy verification. The dashboard
+and authoritative nameserver confirm the exact CNAME addition, TTL3600. No other
+record was changed. Both HTML pages returned HTTP200/text/html; both sitemaps
+HTTP200/application/xml; missing.html HTTP404/text/html. All five response bodies
+exactly matched reviewed source SHA256 values and had no redirects. The identical
+HTML has no external dependencies. These HTTP observations do not establish HTTPS.
+
+Normal TLS verification fails with hostname mismatch. GitHub still reports a null
+certificate and HTTPS enforcement false. Its domain health reports InvalidDNSError
+despite authoritative resolution; propagation/cache is a possible explanation,
+not an established cause. No additional DNS changes or TLS bypass are justified.
+
+The user now confirms Free plan, no card, no cash spending, no top-ups, exclusive
+key/team use during the tranche and no team pricing add-ons. Balance is user-reported
+1,000; approved exposure remains64/$0. The HTTPS fixture prerequisite blocks plan
+binding and provider dispatch. New PR62 receipt:
+`sources/fixture-dns-and-tls-preflight-20261010.json`.
