@@ -1,0 +1,1 @@
+{"auth_mode":"authenticated","body":{"jsonrpc":"2.0","method":"notifications/initialized"},"method":"POST","url":"https://task-mcp.parallel.ai/mcp"}

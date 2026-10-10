@@ -1,0 +1,1 @@
+{"auth_mode":"authenticated","body":{"advanced_settings":{"max_results":2},"mode":"fast","search_queries":["Golden Gate Bridge daylight"]},"method":"POST","url":"https://api.parallel.ai/v1/images/search"}

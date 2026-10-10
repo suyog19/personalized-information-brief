@@ -1,0 +1,35 @@
+﻿name: Parallel POC offline checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/parallel/**'
+      - '.github/workflows/parallel-poc-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/parallel/**'
+      - '.github/workflows/parallel-poc-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Parallel deterministic tests and evidence integrity
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Offline safety tests
+        working-directory: research-poc/search-provider-atlas/parallel
+        run: python -m unittest -v test_workbench
+      - name: Read-only evidence integrity
+        working-directory: research-poc/search-provider-atlas/parallel
+        run: python verify_evidence.py

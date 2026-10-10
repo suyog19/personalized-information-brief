@@ -1,0 +1,1 @@
+{"auth_mode":"authenticated","body":{"advanced_settings":{"excerpt_settings":{"max_chars_per_result":500},"max_results":3},"max_chars_total":1500,"mode":"turbo","search_queries":["Python itertools batched official documentation"]},"method":"POST","url":"https://api.parallel.ai/v1/search"}

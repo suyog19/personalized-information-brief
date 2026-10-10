@@ -1,0 +1,2 @@
+* text eol=lf
+execution-source/*.txt -text
