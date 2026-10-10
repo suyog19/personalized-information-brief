@@ -96,3 +96,18 @@ Account Free/no-card/no-cash/no-top-ups/exclusive-use/no-add-ons conditions are
 now user-confirmed, with1,000 reported available credits. Fixture HTTPS remains
 a mandatory gate. No plan binding, provider request, reservation or resource.
 New receipt: sources/fixture-dns-and-tls-preflight-20261010.json.
+
+## Strict HTTPS readiness recheck
+
+No configuration or fixture content changed. GitHub now recognizes DNS as valid,
+served by Pages and HTTPS eligible; previous InvalidDNSError has cleared. Public
+CAA observations permit Lets Encrypt, and GitHub reports no CAA error. Certificate
+remains null; HTTPS enforcement remains false. Both HTML pages, both sitemaps and
+missing.html failed strict TLS hostname validation before an HTTP response. No
+redirect or insecure fallback was used. Source commit remains unchanged.
+
+The documented up-to24-hour enforcement window has not elapsed. Leave provisioning
+undisturbed; after a valid certificate, enable HTTPS and verify exact content. Any
+future provisioning reset must be proposed before configuration changes. Receipt:
+sources/fixture-https-recheck-20261010.json. Provider requests0, exposure0, cash$0,
+jobs0; no plan binding. Account safeguards remain user-confirmed.
