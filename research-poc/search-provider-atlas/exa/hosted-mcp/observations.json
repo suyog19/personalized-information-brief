@@ -1,0 +1,108 @@
+{
+  "classification": "DERIVED_FROM_ACTUAL_CAPTURE",
+  "cost_capture_incomplete": true,
+  "new_accounting_hold_usd": "0.15",
+  "new_provider_estimates_retained_usd": "0.007",
+  "operations": [
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 291.93,
+      "evidence_id": "EXA-HMCP-auth-advanced-initialize",
+      "http_status": 200,
+      "manifest_sha256": "1f38415a5387221ceded95cd14795b22437c3dd0f09b13e9669018e40fbc7010",
+      "protocol_version": "2025-03-26",
+      "provider_request_id": null,
+      "retained_provider_estimate_usd": null,
+      "server_version": "3.4.2"
+    },
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 326.19,
+      "evidence_id": "EXA-HMCP-auth-advanced-initialized",
+      "http_status": 202,
+      "manifest_sha256": "7f8c2ba0165addb05024496e3a439ff3d0051343e5d2658f49fd052189141a06",
+      "protocol_version": "2025-03-26",
+      "provider_request_id": null,
+      "retained_provider_estimate_usd": null,
+      "server_version": "3.4.2"
+    },
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 314.43,
+      "evidence_id": "EXA-HMCP-auth-advanced-tools-list",
+      "http_status": 200,
+      "manifest_sha256": "3fb8b0df4dc8c9279d0b2484afec298386e34bc5400048f42e7ae3a3c3e38735",
+      "protocol_version": "2025-03-26",
+      "provider_request_id": null,
+      "retained_provider_estimate_usd": null,
+      "server_version": "3.4.2"
+    },
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 323.59,
+      "evidence_id": "EXA-HMCP-auth-default-initialize",
+      "http_status": 200,
+      "manifest_sha256": "58d73ac85737d7c5527d090bdf8ca52863c0400fa58e692f5e0d46dd8a9b5bb9",
+      "protocol_version": "2025-03-26",
+      "provider_request_id": null,
+      "retained_provider_estimate_usd": null,
+      "server_version": "3.4.2"
+    },
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 316.23,
+      "evidence_id": "EXA-HMCP-auth-default-initialized",
+      "http_status": 202,
+      "manifest_sha256": "adbce3a1fad72f02287cb5d27a5c3823d167eb1abe074f65b670fdba6ed1af71",
+      "protocol_version": "2025-03-26",
+      "provider_request_id": null,
+      "retained_provider_estimate_usd": null,
+      "server_version": "3.4.2"
+    },
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 315.35,
+      "evidence_id": "EXA-HMCP-auth-default-tools-list",
+      "http_status": 200,
+      "manifest_sha256": "091c06851c222e5ec03e8ba88901b82335a19d4a642382ede3bf33610cd4b309",
+      "protocol_version": "2025-03-26",
+      "provider_request_id": null,
+      "retained_provider_estimate_usd": null,
+      "server_version": "3.4.2"
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 1513.45,
+      "evidence_id": "EXA-HMCP-test-A",
+      "http_status": 200,
+      "manifest_sha256": "fb4a22f51024a8f1511e49952325bd3759175bf694b57556a6fec558e8f0d1dd",
+      "protocol_version": "2025-03-26",
+      "provider_request_id": null,
+      "retained_provider_estimate_usd": null,
+      "server_version": "3.4.2"
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 1914.52,
+      "evidence_id": "EXA-HMCP-test-B",
+      "http_status": 200,
+      "manifest_sha256": "c81a17dd23bd231d7be38767489feeb2f7d1855fb7b16dc40e408d5c40f2c7f0",
+      "protocol_version": "2025-03-26",
+      "provider_request_id": "649edd2fbb915b3bdb271608a4f23d88",
+      "retained_provider_estimate_usd": "0.007",
+      "server_version": "3.4.2"
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 352.93,
+      "evidence_id": "EXA-HMCP-test-C",
+      "http_status": 200,
+      "manifest_sha256": "f2ffcc3630df66fb00bc703d62c4d5706569b912965bd73212ad4c1d6c3a8089",
+      "protocol_version": "2025-03-26",
+      "provider_request_id": null,
+      "retained_provider_estimate_usd": null,
+      "server_version": "3.4.2"
+    }
+  ],
+  "proven_maximum_financial_exposure_usd": null
+}

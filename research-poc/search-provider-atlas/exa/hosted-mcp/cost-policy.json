@@ -1,0 +1,14 @@
+{
+  "classification": "UNVERIFIED",
+  "endpoint": "https://mcp.exa.ai/mcp",
+  "metadata_maximum_usd": null,
+  "metadata_bound_source": null,
+  "tool_maximum_usd": {
+    "web_search_exa": null,
+    "web_search_advanced_exa": null,
+    "web_fetch_exa": null
+  },
+  "tool_bound_source": null,
+  "reason": "No explicit authenticated metadata tariff or guaranteed hosted retry/charge ceiling found. Three attempts in public source are not a hosted guarantee.",
+  "reviewed_on": "2026-10-10"
+}

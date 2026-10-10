@@ -1,0 +1,21 @@
+{
+  "auth_mode": "api-key-header",
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "initialize",
+    "params": {
+      "capabilities": {},
+      "clientInfo": {
+        "name": "pib-exa-hosted-verification",
+        "version": "0.1"
+      },
+      "protocolVersion": "2025-03-26"
+    }
+  },
+  "headers": {
+    "Accept": "application/json, text/event-stream"
+  },
+  "method": "POST",
+  "url": "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa,agent_run"
+}

@@ -1,0 +1,32 @@
+name: Exa POC offline checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/exa/**'
+      - '.github/workflows/exa-poc-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/exa/**'
+      - '.github/workflows/exa-poc-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Exa deterministic tests and evidence integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Deterministic tests (no credentials or provider calls)
+        working-directory: research-poc/search-provider-atlas/exa
+        run: python -m unittest -v test_workbench test_hosted_mcp test_hosted_session
+      - name: Read-only evidence verification
+        working-directory: research-poc/search-provider-atlas/exa
+        run: python verify_hosted.py

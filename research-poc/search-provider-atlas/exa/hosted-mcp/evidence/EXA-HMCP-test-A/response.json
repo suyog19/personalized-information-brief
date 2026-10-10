@@ -1,0 +1,80 @@
+{
+  "content": [
+    {
+      "shape": {
+        "_meta": {
+          "searchTime": {
+            "type": "float"
+          }
+        },
+        "text": {
+          "characters": 3570,
+          "sha256": "46eb22ca6059bd7e48fd36152e7007e26808a9663454c89aa7ad5c3c259fb631",
+          "type": "string"
+        },
+        "type": {
+          "characters": 4,
+          "sha256": "982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1",
+          "type": "string"
+        }
+      },
+      "source_references": [
+        {
+          "host": "docs.python.org",
+          "url_sha256": "4a9248d3444ebce99752a9cafdb0151a5541f7e703bfbcd74abd6c54e63b56d7"
+        },
+        {
+          "host": "github.com",
+          "url_sha256": "59c0a29ad89e0e93c9add85eb9ce2b691d5536db8aaf3442d17d0735b4ac47b6"
+        }
+      ],
+      "type": "text"
+    }
+  ],
+  "id": 75,
+  "isError": null,
+  "jsonrpc": "2.0",
+  "rpc_error_code": null,
+  "shape": {
+    "id": {
+      "type": "int"
+    },
+    "jsonrpc": {
+      "characters": 3,
+      "sha256": "d84bdb34d4eeef4034d77e5403f850e35bc4a51b1143e3a83510e1aaad839748",
+      "type": "string"
+    },
+    "result": {
+      "_meta": {
+        "ai.exa/usage": {
+          "costDollars": {
+            "type": "float"
+          }
+        }
+      },
+      "content": {
+        "items": [
+          {
+            "_meta": {
+              "searchTime": {
+                "type": "float"
+              }
+            },
+            "text": {
+              "characters": 3570,
+              "sha256": "46eb22ca6059bd7e48fd36152e7007e26808a9663454c89aa7ad5c3c259fb631",
+              "type": "string"
+            },
+            "type": {
+              "characters": 4,
+              "sha256": "982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1",
+              "type": "string"
+            }
+          }
+        ],
+        "length": 1,
+        "type": "array"
+      }
+    }
+  }
+}

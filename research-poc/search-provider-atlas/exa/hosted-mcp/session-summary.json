@@ -1,0 +1,14 @@
+{
+  "actual_billed_usd": null,
+  "classification": "EXECUTED_USER_ACCEPTED_UNKNOWN_MAXIMUM",
+  "financial_limit_guaranteed": false,
+  "finished_at": "2026-10-10T08:33:13.866365+00:00",
+  "initial_sealed": true,
+  "maximum_financial_exposure_usd": null,
+  "new_exposure_usd": "0.15",
+  "new_sealed": true,
+  "operations": 9,
+  "reported_estimates_usd": "0.007",
+  "total_exposure_usd": "0.382",
+  "tranche_id": "hosted-mcp-2026-10-10"
+}

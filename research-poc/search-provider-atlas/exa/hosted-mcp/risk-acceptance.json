@@ -1,0 +1,10 @@
+{
+  "classification": "USER_ACCEPTED_UNKNOWN_MAXIMUM",
+  "recorded_on": "2026-10-10",
+  "authorization": "I accept the risk of unknown max charges. Please go ahead.",
+  "scope": "Authenticated hosted discovery and one execution each of tests A, B, C; no Agent execution",
+  "accounting_hold_usd": "0.15",
+  "overall_accounting_ceiling_usd": "2.00",
+  "proven_maximum_usd": null,
+  "limitations": "The hold is not a guaranteed charge ceiling. Actual unknown charges could exceed it. No automatic retries or additional operations."
+}

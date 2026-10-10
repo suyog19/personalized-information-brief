@@ -1,0 +1,10 @@
+{
+  "classification": "OBSERVED_CAPTURE_LIMITATION",
+  "operations": ["EXA-HMCP-test-A", "EXA-HMCP-test-C"],
+  "description": "Actual replies contained result._meta.ai.exa/usage.costDollars. The execution-time projection retained its type but not its numeric value. Content-block searchTime was likewise retained only as a type. The wire hashes and response shapes are preserved. Raw replies were memory-only and cannot be recovered.",
+  "unavailable_fields": ["numeric MCP usage cost for A/C", "numeric content-block searchTime for A/C"],
+  "recovery_attempted": false,
+  "additional_provider_calls": 0,
+  "correction": "Updated parser/projection and deterministic test retain numeric usage and searchTime for future authorized sessions. Existing execution evidence remains unchanged.",
+  "financial_effect": "Only B's $0.007 estimate survived capture. It is not the full basket expenditure. Full $0.15 hold remains and true maximum exposure is unknown."
+}

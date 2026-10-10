@@ -1,0 +1,14 @@
+{
+  "auth_mode": "api-key-header",
+  "body": {
+    "jsonrpc": "2.0",
+    "method": "notifications/initialized"
+  },
+  "headers": {
+    "Accept": "application/json, text/event-stream",
+    "MCP-Protocol-Version": "2025-03-26",
+    "Mcp-Session-Id": "[REDACTED]"
+  },
+  "method": "POST",
+  "url": "https://mcp.exa.ai/mcp"
+}

@@ -1,0 +1,44 @@
+{
+  "auth_mode": "x-api-key from Windows environment; never in URL/artifact",
+  "cases": {
+    "A": {
+      "arguments": {
+        "numResults": 2,
+        "objective": "Find official Python documentation explaining itertools.batched, its signature and version availability; prefer docs.python.org.",
+        "query": "Python itertools batched official documentation"
+      },
+      "tool": "web_search_exa"
+    },
+    "B": {
+      "arguments": {
+        "enableHighlights": false,
+        "enableSummary": false,
+        "includeDomains": [
+          "docs.python.org"
+        ],
+        "numResults": 2,
+        "query": "Python itertools batched official documentation",
+        "textMaxCharacters": 500,
+        "type": "auto"
+      },
+      "tool": "web_search_advanced_exa"
+    },
+    "C": {
+      "arguments": {
+        "maxCharacters": 500,
+        "urls": [
+          "https://docs.python.org/3/library/itertools.html"
+        ]
+      },
+      "tool": "web_fetch_exa"
+    }
+  },
+  "classification": "PLANNED_NOT_EXECUTED",
+  "endpoint": "https://mcp.exa.ai/mcp",
+  "hypothetical_only": {
+    "admissible": false,
+    "calculation": "A: 3*2*(.007+2*.002)=.066; B conservatively same .066; C: 3*2*.001=.006",
+    "reason": "Three attempts is source-only, not a confirmed hosted deployment bound",
+    "three_attempt_basket_with_content_and_100_percent_contingency_usd": "0.138"
+  }
+}
