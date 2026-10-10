@@ -1255,7 +1255,8 @@
       "reserve_credits": null,
       "reserve_usd": null,
       "blockers": [
-        "Public documentation discovery permitted only after nonbillable confirmation"
+        "Public documentation discovery permitted only after nonbillable confirmation",
+        "Documentation feedback is a documented write tool; exact name/schema unverified and separate side-effect approval required"
       ],
       "retention": "Resolve family-specific output/privacy/feedback/credential rights",
       "cleanup": "No automatic mutation; owner and finite cleanup must be established",
@@ -1263,7 +1264,8 @@
         "sanitized exact request/schema/version and response facts once separately authorized"
       ],
       "stop_conditions": [
-        "Public documentation discovery permitted only after nonbillable confirmation"
+        "Public documentation discovery permitted only after nonbillable confirmation",
+        "Do not submit documentation feedback without separate explicit approval"
       ]
     },
     {

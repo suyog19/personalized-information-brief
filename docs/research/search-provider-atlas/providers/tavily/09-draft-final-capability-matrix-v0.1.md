@@ -15,7 +15,7 @@ No vendor selection, comparison winner or PII production recommendation.
 | Organization analytics | POST /org-usage | Absent | No dedicated captured methods | Owner personal key required, organizational access unconfirmed |
 | Enterprise key generation/deactivation/info | Separate origin/spec | Absent | No dedicated captured methods | Enterprise only; secrets/security mutation; no calls authorized |
 | Hosted API MCP / OAuth / connection defaults | API-backed hosted service | Local release is not hosted deployment | Clients can bridge; no installed hosted connector | DOC only; nonbillable initialize/list basis and runtime identity unknown |
-| Documentation MCP | Separate docs surface | Not the API server | Instructional agents guide | DOC only; no remote metadata exchange |
+| Documentation MCP | Search/read and documentation-feedback tool (DOC); feedback separately approval-gated | Not the API server | Instructional agents guide | DOC only; no remote metadata exchange |
 | Keyless Search/Extract | Header-based free quota | All five tools listed even keyless | Clients/CLI fallback; unsupported families guarded/denied | Catalog presence is not keyless authorization. No quota consumed |
 | x402 Advanced Search | Separate payment origin, documented price | Absent | Generic payment clients | DOC only, no probe/payment. USDC/wallet exposure separate |
 | SDK freshness extensions | Source-only arguments beyond primary schema | Not exposed | Python/JS cache age/fetch/fallback options | SRC only, no server/cache guarantee inferred |
