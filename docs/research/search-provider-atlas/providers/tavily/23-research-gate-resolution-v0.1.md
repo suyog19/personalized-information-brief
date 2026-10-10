@@ -1,7 +1,7 @@
 # Research gate resolution and vendor-ready decision request
 
-Reviewed 2026-10-10. No Research task was created. No new provider request or account
-probe was made. Original authorization covers two110-credit mini creations; another
+Reviewed 2026-10-10. No Research task was created. No provider API probe was made;
+the read-only dashboard follow-up is recorded below. Original authorization covers two110-credit mini creations; another
 budget approval is not needed to advance to ordinary Research after its gates pass.
 The exact original cases are preserved in PR64's follow-up capsule without changes.
 Its gate assessment and empty ledger floor have zero dispatch authority.
@@ -95,3 +95,11 @@ separate three-credit diagnostic proposal and required allocation amendment.
 The [current final matrix](21-final-capability-matrix-and-closure-v0.2.md) retains
 Research DOC/SRC/DISCOVERED preparation and UNVERIFIED execution/lifecycle status.
 Provider closure remains incomplete pending these guarantees and actual evidence.
+
+Validation:48 deterministic workbench tests; Ruff/format and strict typing for28
+Python files;199 workbench integrity entries with credential-pattern scan;30 dossier
+source records and local links; historical nine-Search/eight-Core sealed verifiers;
+nine network-entrypoint denials and13 offline MCP interception checks all pass.
+These checks do not establish provider Research semantics. GitHub CI outcomes are
+reported on the final PR heads; full repository/browser/durable suites follow the
+repository's draft-PR skip policy. No production semantic code changed.
