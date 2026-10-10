@@ -1,5 +1,7 @@
 # Perplexity Capability Atlas — Authorized live-verification budget
 
+> Dated investigation record. Consult the [final capability matrix](09-final-capability-matrix-v0.1.md) and [closure](12-first-pass-closure-v0.1.md) for reconciled current evidence and the sealed-tranche status.
+
 **Decision date:** 2026-10-10  
 **Decision authority:** User explicitly approved the Perplexity-specific budget proposed in the preceding architecture discussion.  
 **Status:** Approved limits recorded; **no new provider API calls performed by this documentation update**.

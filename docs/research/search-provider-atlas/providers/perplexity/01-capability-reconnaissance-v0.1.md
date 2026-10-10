@@ -1,5 +1,7 @@
 # Perplexity — initial provider-first capability reconnaissance
 
+> Dated investigation record. Consult the [final capability matrix](09-final-capability-matrix-v0.1.md) and [closure](12-first-pass-closure-v0.1.md) for reconciled current evidence and the sealed-tranche status.
+
 **Checked:** 2026-10-10. **Evidence tier:** DOC / SRC only; no authenticated Perplexity calls, hosted MCP handshake, or API usage. **Status:** Initial inventory, intentionally incomplete. No production PII architecture decision.
 
 ## Product/API families discovered

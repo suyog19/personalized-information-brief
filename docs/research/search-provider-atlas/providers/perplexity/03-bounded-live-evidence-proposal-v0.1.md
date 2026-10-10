@@ -1,5 +1,7 @@
 # Perplexity — Proposed proof matrix and budget planning (not authorized)
 
+> Dated investigation record. Consult the [final capability matrix](09-final-capability-matrix-v0.1.md) and [closure](12-first-pass-closure-v0.1.md) for reconciled current evidence and the sealed-tranche status.
+
 **Prepared:** 2026-10-10. **Approval status:** no Perplexity experimental spend approved; no key location confirmed. No API operations executed.
 
 ## Published price inputs

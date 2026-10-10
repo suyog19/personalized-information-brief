@@ -2,6 +2,8 @@
 
 **Checked:** 2026-10-10. Evidence classes: **DOC** official published docs, **EXEC** previous PR #59 REST results and local MCP catalog, **UNVERIFIED** hosted deployments/model-backed calls. No further API charges.
 
+**Reconciliation:** This dated audit is supplemented by the [final matrix](09-final-capability-matrix-v0.1.md), [Agent lifecycle/cost assessment](10-agent-lifecycle-and-cost-v0.1.md), [governance/discovery boundary](11-governance-and-discovery-boundaries-v0.1.md), and [closure](12-first-pass-closure-v0.1.md). Local catalog discovery is DISCOVERED, not executed tool evidence. Current preset names include low and xhigh; the pinned local reason tool still forwards medium. No hosted catalog or Agent operation was subsequently executed.
+
 ## API family taxonomy, with new discovery
 
 1. **Search REST:** `POST /search`, direct ranked results, web/fast/people modes documented; first two execution-verified in PR #59. Single or up-to-five queries in one request; pooled results had no per-query attribution.

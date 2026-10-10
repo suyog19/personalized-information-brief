@@ -1,5 +1,7 @@
 # Perplexity — Expanded API, MCP and economics audit
 
+> Dated investigation record. Consult the [final capability matrix](09-final-capability-matrix-v0.1.md) and [closure](12-first-pass-closure-v0.1.md) for reconciled current evidence and the sealed-tranche status.
+
 **Verification date:** 2026-10-10. **Evidence grade:** DOC (official live documentation), SRC (official public MCP source), **not live API execution**.  
 **Status:** Continued provider-first discovery on PR #58. No Perplexity key was used or paid requests executed.
 

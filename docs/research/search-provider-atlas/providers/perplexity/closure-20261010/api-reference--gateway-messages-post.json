@@ -1,0 +1,1135 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Perplexity Orchestrator API (Anthropic-compatible)",
+    "version": "0.5.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.perplexity.ai"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/router/v1/messages": {
+      "post": {
+        "operationId": "gateway_create_message",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateMessageRequest": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InputMessage"
+            }
+          },
+          "system": {
+            "oneOf": [
+              {
+                "type": "string",
+                "title": "Text"
+              },
+              {
+                "type": "array",
+                "title": "Text blocks",
+                "items": {
+                  "$ref": "#/components/schemas/TextBlock"
+                }
+              }
+            ]
+          },
+          "temperature": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "top_p": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "top_k": {
+            "type": "integer"
+          },
+          "stop_sequences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stream": {
+            "type": "boolean"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tool"
+            }
+          },
+          "tool_choice": {
+            "$ref": "#/components/schemas/ToolChoice"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RequestMetadata"
+          },
+          "thinking": {
+            "$ref": "#/components/schemas/ThinkingConfig"
+          },
+          "service_tier": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "standard_only"
+            ]
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/CacheControl"
+          },
+          "output_config": {
+            "$ref": "#/components/schemas/OutputConfig"
+          },
+          "context_management": {
+            "type": "object",
+            "additionalProperties": true,
+            "x-go-type": "json.RawMessage"
+          },
+          "container": {
+            "x-go-type": "json.RawMessage"
+          },
+          "inference_geo": {
+            "type": "string"
+          },
+          "mcp_servers": {
+            "x-go-type": "json.RawMessage"
+          },
+          "speed": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "fast"
+            ]
+          },
+          "fallbacks": {
+            "x-go-type": "json.RawMessage"
+          },
+          "fallback_credit_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "max_tokens",
+          "messages"
+        ]
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "message"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "assistant"
+            ]
+          },
+          "model": {
+            "type": "string"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentBlock"
+            }
+          },
+          "stop_reason": {
+            "type": "string",
+            "enum": [
+              "end_turn",
+              "max_tokens",
+              "stop_sequence",
+              "tool_use",
+              "pause_turn",
+              "refusal",
+              "model_context_window_exceeded"
+            ],
+            "nullable": true
+          },
+          "stop_sequence": {
+            "type": "string",
+            "nullable": true
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorObject"
+          }
+        },
+        "required": [
+          "type",
+          "error"
+        ]
+      },
+      "InputMessage": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant",
+              "system"
+            ]
+          },
+          "content": {
+            "oneOf": [
+              {
+                "type": "string",
+                "title": "Text"
+              },
+              {
+                "type": "array",
+                "title": "Content blocks",
+                "items": {
+                  "$ref": "#/components/schemas/InputContentBlock"
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ]
+      },
+      "TextBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/CacheControl"
+          }
+        },
+        "required": [
+          "type",
+          "text"
+        ]
+      },
+      "Tool": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "custom"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "x-go-type": "json.RawMessage"
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/CacheControl"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "defer_loading": {
+            "type": "boolean"
+          },
+          "input_examples": {
+            "x-go-type": "json.RawMessage"
+          },
+          "eager_input_streaming": {
+            "type": "boolean"
+          },
+          "allowed_callers": {
+            "x-go-type": "json.RawMessage"
+          }
+        },
+        "required": [
+          "name",
+          "input_schema"
+        ]
+      },
+      "ToolChoice": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ToolChoiceAuto"
+          },
+          {
+            "$ref": "#/components/schemas/ToolChoiceAny"
+          },
+          {
+            "$ref": "#/components/schemas/ToolChoiceTool"
+          },
+          {
+            "$ref": "#/components/schemas/ToolChoiceNone"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "auto": "#/components/schemas/ToolChoiceAuto",
+            "any": "#/components/schemas/ToolChoiceAny",
+            "tool": "#/components/schemas/ToolChoiceTool",
+            "none": "#/components/schemas/ToolChoiceNone"
+          }
+        }
+      },
+      "RequestMetadata": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ThinkingConfig": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ThinkingConfigEnabled"
+          },
+          {
+            "$ref": "#/components/schemas/ThinkingConfigAdaptive"
+          },
+          {
+            "$ref": "#/components/schemas/ThinkingConfigDisabled"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "enabled": "#/components/schemas/ThinkingConfigEnabled",
+            "adaptive": "#/components/schemas/ThinkingConfigAdaptive",
+            "disabled": "#/components/schemas/ThinkingConfigDisabled"
+          }
+        }
+      },
+      "CacheControl": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "ephemeral"
+            ]
+          },
+          "ttl": {
+            "type": "string",
+            "enum": [
+              "5m",
+              "1h"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "OutputConfig": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/OutputConfigFormat"
+          },
+          "effort": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
+          },
+          "task_budget": {
+            "x-go-type": "json.RawMessage"
+          }
+        }
+      },
+      "ContentBlock": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TextBlock"
+          },
+          {
+            "$ref": "#/components/schemas/ToolUseBlock"
+          },
+          {
+            "$ref": "#/components/schemas/ThinkingBlock"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "text": "#/components/schemas/TextBlock",
+            "tool_use": "#/components/schemas/ToolUseBlock",
+            "thinking": "#/components/schemas/ThinkingBlock"
+          }
+        }
+      },
+      "Usage": {
+        "type": "object",
+        "properties": {
+          "input_tokens": {
+            "type": "integer"
+          },
+          "output_tokens": {
+            "type": "integer"
+          },
+          "cache_creation_input_tokens": {
+            "type": "integer",
+            "nullable": true
+          },
+          "cache_read_input_tokens": {
+            "type": "integer",
+            "nullable": true
+          },
+          "cache_creation": {
+            "$ref": "#/components/schemas/CacheCreation"
+          },
+          "service_tier": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input_tokens",
+          "output_tokens",
+          "cache_creation_input_tokens",
+          "cache_read_input_tokens"
+        ]
+      },
+      "ErrorObject": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "invalid_request_error",
+              "authentication_error",
+              "permission_error",
+              "not_found_error",
+              "request_too_large",
+              "rate_limit_error",
+              "api_error",
+              "timeout_error",
+              "overloaded_error"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "message"
+        ]
+      },
+      "InputContentBlock": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TextBlock"
+          },
+          {
+            "$ref": "#/components/schemas/ImageBlock"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentBlock"
+          },
+          {
+            "$ref": "#/components/schemas/SearchResultBlock"
+          },
+          {
+            "$ref": "#/components/schemas/ToolUseBlock"
+          },
+          {
+            "$ref": "#/components/schemas/ToolResultBlock"
+          },
+          {
+            "$ref": "#/components/schemas/ThinkingBlock"
+          },
+          {
+            "$ref": "#/components/schemas/RedactedThinkingBlock"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "text": "#/components/schemas/TextBlock",
+            "image": "#/components/schemas/ImageBlock",
+            "document": "#/components/schemas/DocumentBlock",
+            "search_result": "#/components/schemas/SearchResultBlock",
+            "tool_use": "#/components/schemas/ToolUseBlock",
+            "tool_result": "#/components/schemas/ToolResultBlock",
+            "thinking": "#/components/schemas/ThinkingBlock",
+            "redacted_thinking": "#/components/schemas/RedactedThinkingBlock"
+          }
+        }
+      },
+      "ToolChoiceAuto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "auto"
+            ]
+          },
+          "disable_parallel_tool_use": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "ToolChoiceAny": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "any"
+            ]
+          },
+          "disable_parallel_tool_use": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "ToolChoiceTool": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "tool"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "disable_parallel_tool_use": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ]
+      },
+      "ToolChoiceNone": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "ThinkingConfigEnabled": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "enabled"
+            ]
+          },
+          "budget_tokens": {
+            "type": "integer"
+          },
+          "display": {
+            "$ref": "#/components/schemas/ThinkingDisplay"
+          }
+        },
+        "required": [
+          "type",
+          "budget_tokens"
+        ]
+      },
+      "ThinkingConfigAdaptive": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "adaptive"
+            ]
+          },
+          "display": {
+            "$ref": "#/components/schemas/ThinkingDisplay"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "ThinkingConfigDisabled": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "disabled"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "OutputConfigFormat": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "json_schema"
+            ]
+          },
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "x-go-type": "json.RawMessage"
+          }
+        },
+        "required": [
+          "type",
+          "schema"
+        ]
+      },
+      "ToolUseBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "tool_use"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "x-go-type": "json.RawMessage"
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/CacheControl"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "input"
+        ]
+      },
+      "ThinkingBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "thinking"
+            ]
+          },
+          "thinking": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "thinking",
+          "signature"
+        ]
+      },
+      "CacheCreation": {
+        "type": "object",
+        "properties": {
+          "ephemeral_5m_input_tokens": {
+            "type": "integer"
+          },
+          "ephemeral_1h_input_tokens": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ephemeral_5m_input_tokens",
+          "ephemeral_1h_input_tokens"
+        ]
+      },
+      "ImageBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "image"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/ImageSource"
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/CacheControl"
+          }
+        },
+        "required": [
+          "type",
+          "source"
+        ]
+      },
+      "DocumentBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "document"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/DocumentSource"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "context": {
+            "type": "string",
+            "nullable": true
+          },
+          "citations": {
+            "x-go-type": "json.RawMessage"
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/CacheControl"
+          }
+        },
+        "required": [
+          "type",
+          "source"
+        ]
+      },
+      "SearchResultBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "search_result"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResultTextBlock"
+            }
+          },
+          "citations": {
+            "x-go-type": "json.RawMessage"
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/CacheControl"
+          }
+        },
+        "required": [
+          "type",
+          "source",
+          "title",
+          "content"
+        ]
+      },
+      "ToolResultBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "tool_result"
+            ]
+          },
+          "tool_use_id": {
+            "type": "string"
+          },
+          "content": {
+            "oneOf": [
+              {
+                "type": "string",
+                "title": "Text"
+              },
+              {
+                "type": "array",
+                "title": "Content blocks",
+                "items": {
+                  "$ref": "#/components/schemas/ToolResultContentBlock"
+                }
+              }
+            ]
+          },
+          "is_error": {
+            "type": "boolean"
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/CacheControl"
+          }
+        },
+        "required": [
+          "type",
+          "tool_use_id"
+        ]
+      },
+      "RedactedThinkingBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "redacted_thinking"
+            ]
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "data"
+        ]
+      },
+      "ThinkingDisplay": {
+        "type": "string",
+        "enum": [
+          "summarized",
+          "omitted"
+        ]
+      },
+      "ImageSource": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Base64ImageSource"
+          },
+          {
+            "$ref": "#/components/schemas/URLImageSource"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "base64": "#/components/schemas/Base64ImageSource",
+            "url": "#/components/schemas/URLImageSource"
+          }
+        }
+      },
+      "DocumentSource": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Base64DocumentSource"
+          },
+          {
+            "$ref": "#/components/schemas/PlainTextDocumentSource"
+          },
+          {
+            "$ref": "#/components/schemas/URLDocumentSource"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "base64": "#/components/schemas/Base64DocumentSource",
+            "text": "#/components/schemas/PlainTextDocumentSource",
+            "url": "#/components/schemas/URLDocumentSource"
+          }
+        }
+      },
+      "SearchResultTextBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "text"
+        ]
+      },
+      "ToolResultContentBlock": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TextBlock"
+          },
+          {
+            "$ref": "#/components/schemas/ImageBlock"
+          },
+          {
+            "$ref": "#/components/schemas/DocumentBlock"
+          },
+          {
+            "$ref": "#/components/schemas/SearchResultBlock"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "text": "#/components/schemas/TextBlock",
+            "image": "#/components/schemas/ImageBlock",
+            "document": "#/components/schemas/DocumentBlock",
+            "search_result": "#/components/schemas/SearchResultBlock"
+          }
+        }
+      },
+      "Base64ImageSource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "base64"
+            ]
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/gif",
+              "image/webp"
+            ]
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "media_type",
+          "data"
+        ]
+      },
+      "URLImageSource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "url"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "url"
+        ]
+      },
+      "Base64DocumentSource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "base64"
+            ]
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "application/pdf"
+            ]
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "media_type",
+          "data"
+        ]
+      },
+      "PlainTextDocumentSource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "text/plain"
+            ]
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "media_type",
+          "data"
+        ]
+      },
+      "URLDocumentSource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "url"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "url"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

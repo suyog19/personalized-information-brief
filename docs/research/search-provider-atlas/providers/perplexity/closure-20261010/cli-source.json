@@ -1,0 +1,26 @@
+[
+  {
+    "id": "cli-tree",
+    "url": "https://api.github.com/repos/perplexityai/perplexity-cli/git/trees/4090a8b9700aaa74718ca0f982dcaf11cb4dee0a?recursive=1",
+    "label": "SRC",
+    "sha256": "d58c455a5caa6e607c9e472944daa5dee2c366e74d5f57ea6b741d89cac9118b",
+    "bytes": 2795,
+    "retrieved_at": "2026-10-10T10:49:54.986380+00:00"
+  },
+  {
+    "id": "cli-readme",
+    "url": "https://raw.githubusercontent.com/perplexityai/perplexity-cli/4090a8b9700aaa74718ca0f982dcaf11cb4dee0a/README.md",
+    "label": "SRC",
+    "sha256": "18ec26a108a37c61364a97fcda2ed972394dd0b2e296748b07f7b836f967781d",
+    "bytes": 6676,
+    "retrieved_at": "2026-10-10T10:49:55.295365+00:00"
+  },
+  {
+    "id": "cli-installer",
+    "url": "https://raw.githubusercontent.com/perplexityai/perplexity-cli/4090a8b9700aaa74718ca0f982dcaf11cb4dee0a/install.sh",
+    "label": "SRC",
+    "sha256": "a9d22373f2b5cf018e998c7727b1ad41ebf8583c3d2e787bc2c9aaab06d388c4",
+    "bytes": 4157,
+    "retrieved_at": "2026-10-10T10:49:55.625107+00:00"
+  }
+]

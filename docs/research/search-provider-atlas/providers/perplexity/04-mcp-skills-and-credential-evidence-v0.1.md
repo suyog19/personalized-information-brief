@@ -1,5 +1,7 @@
 # Perplexity — Source-pinned MCP, skills, and credential boundaries
 
+> Dated investigation record. Consult the [final capability matrix](09-final-capability-matrix-v0.1.md) and [closure](12-first-pass-closure-v0.1.md) for reconciled current evidence and the sealed-tranche status.
+
 **Date:** 2026-10-10  
 **Evidence:** Official repository source and documentation; no authenticated or paid Perplexity operation executed.  
 **Source pin:** `perplexityai/modelcontextprotocol` main commit `c58e4ad254608952606f09a40934ab6cca65bfad` at inspection.

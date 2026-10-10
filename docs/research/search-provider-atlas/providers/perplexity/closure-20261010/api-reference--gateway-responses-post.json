@@ -1,0 +1,3246 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Perplexity Orchestrator API (OpenAI Responses-compatible)",
+    "version": "2026-04-24"
+  },
+  "servers": [
+    {
+      "url": "https://api.perplexity.ai"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/router/v1/responses": {
+      "post": {
+        "operationId": "gateway_create_response",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateResponseBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseResource"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseStreamEvent"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateResponseBody": {
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "input": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 10485760
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ItemParam"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "include": {
+            "items": {
+              "$ref": "#/components/schemas/IncludeEnum"
+            },
+            "type": "array"
+          },
+          "tools": {
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/ResponsesToolParam"
+            },
+            "type": "array"
+          },
+          "tool_choice": {
+            "$ref": "#/components/schemas/ToolChoiceParam"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/MetadataParam"
+          },
+          "text": {
+            "$ref": "#/components/schemas/TextParam"
+          },
+          "temperature": {
+            "nullable": true,
+            "type": "number"
+          },
+          "top_p": {
+            "nullable": true,
+            "type": "number"
+          },
+          "parallel_tool_calls": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "stream": {
+            "type": "boolean"
+          },
+          "max_output_tokens": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 16
+          },
+          "reasoning": {
+            "$ref": "#/components/schemas/ReasoningParam"
+          },
+          "safety_identifier": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 64
+          },
+          "prompt_cache_key": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 64
+          },
+          "truncation": {
+            "$ref": "#/components/schemas/TruncationEnum"
+          },
+          "instructions": {
+            "nullable": true,
+            "type": "string"
+          },
+          "service_tier": {
+            "$ref": "#/components/schemas/ServiceTierEnum"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "input"
+        ]
+      },
+      "ResponseResource": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "response"
+            ],
+            "default": "response"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "completed_at": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "incomplete_details": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IncompleteDetails"
+              }
+            ]
+          },
+          "model": {
+            "type": "string"
+          },
+          "previous_response_id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "instructions": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "output": {
+            "items": {
+              "$ref": "#/components/schemas/ItemField"
+            },
+            "type": "array"
+          },
+          "error": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Error"
+              }
+            ]
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/Tool"
+            },
+            "type": "array"
+          },
+          "tool_choice": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FunctionToolChoice"
+              },
+              {
+                "$ref": "#/components/schemas/ToolChoiceValueEnum"
+              },
+              {
+                "$ref": "#/components/schemas/AllowedToolChoice"
+              }
+            ]
+          },
+          "truncation": {
+            "$ref": "#/components/schemas/TruncationEnum"
+          },
+          "parallel_tool_calls": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "top_p": {
+            "type": "number"
+          },
+          "presence_penalty": {
+            "type": "number"
+          },
+          "frequency_penalty": {
+            "type": "number"
+          },
+          "top_logprobs": {
+            "type": "integer"
+          },
+          "temperature": {
+            "type": "number"
+          },
+          "reasoning": {
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": true
+          },
+          "usage": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Usage"
+              }
+            ]
+          },
+          "max_output_tokens": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "max_tool_calls": {
+            "nullable": true,
+            "type": "integer"
+          },
+          "store": {
+            "type": "boolean"
+          },
+          "background": {
+            "type": "boolean"
+          },
+          "service_tier": {
+            "type": "string"
+          },
+          "metadata": {},
+          "safety_identifier": {
+            "nullable": true,
+            "type": "string"
+          },
+          "prompt_cache_key": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "created_at",
+          "completed_at",
+          "status",
+          "incomplete_details",
+          "model",
+          "previous_response_id",
+          "instructions",
+          "output",
+          "error",
+          "tools",
+          "tool_choice",
+          "truncation",
+          "parallel_tool_calls",
+          "text",
+          "top_p",
+          "presence_penalty",
+          "frequency_penalty",
+          "top_logprobs",
+          "temperature",
+          "reasoning",
+          "usage",
+          "max_output_tokens",
+          "max_tool_calls",
+          "store",
+          "background",
+          "service_tier",
+          "metadata",
+          "safety_identifier",
+          "prompt_cache_key"
+        ],
+        "title": "The response object"
+      },
+      "ResponseStreamEvent": {
+        "title": "Response stream event",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ResponseCreatedStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseQueuedStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseInProgressStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseCompletedStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseFailedStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseIncompleteStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseOutputItemAddedStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseOutputItemDoneStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseReasoningSummaryPartAddedStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseReasoningSummaryPartDoneStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseContentPartAddedStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseContentPartDoneStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseOutputTextDeltaStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseOutputTextDoneStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseRefusalDeltaStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseRefusalDoneStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseReasoningDeltaStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseReasoningDoneStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseReasoningSummaryDeltaStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseReasoningSummaryDoneStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseOutputTextAnnotationAddedStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseFunctionCallArgumentsDeltaStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseFunctionCallArgumentsDoneStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseCustomToolCallInputDeltaStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ResponseCustomToolCallInputDoneStreamingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorStreamingEvent"
+          }
+        ]
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorPayload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "Error response"
+      },
+      "ItemParam": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AdditionalToolsItemParam"
+          },
+          {
+            "$ref": "#/components/schemas/ReasoningItemParam"
+          },
+          {
+            "$ref": "#/components/schemas/UserMessageItemParam"
+          },
+          {
+            "$ref": "#/components/schemas/SystemMessageItemParam"
+          },
+          {
+            "$ref": "#/components/schemas/DeveloperMessageItemParam"
+          },
+          {
+            "$ref": "#/components/schemas/AssistantMessageItemParam"
+          },
+          {
+            "$ref": "#/components/schemas/FunctionCallItemParam"
+          },
+          {
+            "$ref": "#/components/schemas/FunctionCallOutputItemParam"
+          },
+          {
+            "$ref": "#/components/schemas/CustomToolCallItemParam"
+          },
+          {
+            "$ref": "#/components/schemas/CustomToolCallOutputItemParam"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        },
+        "x-unionDisplay": "section",
+        "x-unionTitle": "Input Item Types"
+      },
+      "IncludeEnum": {
+        "type": "string",
+        "enum": [
+          "reasoning.encrypted_content"
+        ],
+        "x-enumDescriptions": {
+          "reasoning.encrypted_content": "includes encrypted reasoning content so that it may be rehydrated on a subsequent request."
+        }
+      },
+      "ResponsesToolParam": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FunctionToolParam"
+          },
+          {
+            "$ref": "#/components/schemas/CustomToolParam"
+          },
+          {
+            "$ref": "#/components/schemas/NamespaceToolParam"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        },
+        "x-unionDisplay": "section",
+        "x-unionTitle": "Tool Types"
+      },
+      "ToolChoiceParam": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SpecificToolChoiceParam"
+          },
+          {
+            "$ref": "#/components/schemas/ToolChoiceValueEnum"
+          }
+        ]
+      },
+      "MetadataParam": {
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "type": "object",
+        "maxProperties": 16
+      },
+      "TextParam": {
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/TextFormatParam"
+          },
+          "verbosity": {
+            "$ref": "#/components/schemas/VerbosityEnum"
+          }
+        },
+        "type": "object"
+      },
+      "ReasoningParam": {
+        "properties": {
+          "effort": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReasoningEffortEnum"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "TruncationEnum": {
+        "type": "string",
+        "enum": [
+          "disabled"
+        ],
+        "x-enumDescriptions": {
+          "auto": "Let the service decide how to truncate.",
+          "disabled": "Disable service truncation. Context over the model's context limit will result in a 400 error."
+        }
+      },
+      "ServiceTierEnum": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "default",
+          "flex",
+          "priority"
+        ],
+        "x-enumDescriptions": {
+          "auto": "Choose a service tier automatically based on current account state.",
+          "default": "Choose the default service tier.",
+          "flex": "Choose the flex service tier.",
+          "priority": "Choose the priority service tier."
+        }
+      },
+      "IncompleteDetails": {
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "Incomplete details"
+      },
+      "ItemField": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Message"
+          },
+          {
+            "$ref": "#/components/schemas/FunctionCall"
+          },
+          {
+            "$ref": "#/components/schemas/FunctionCallOutput"
+          },
+          {
+            "$ref": "#/components/schemas/CustomToolCall"
+          },
+          {
+            "$ref": "#/components/schemas/ReasoningBody"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "Error": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Error"
+      },
+      "Tool": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FunctionTool"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "FunctionToolChoice": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ],
+            "default": "function"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ]
+      },
+      "ToolChoiceValueEnum": {
+        "type": "string",
+        "enum": [
+          "none",
+          "auto",
+          "required"
+        ],
+        "x-enumDescriptions": {
+          "auto": "Let the model choose the tools from among the provided set.",
+          "none": "Restrict the model from calling any tools.",
+          "required": "Require the model to call a tool."
+        }
+      },
+      "AllowedToolChoice": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "allowed_tools"
+            ],
+            "default": "allowed_tools"
+          },
+          "tools": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FunctionToolChoice"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ToolChoiceValueEnum"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "tools",
+          "mode"
+        ]
+      },
+      "Usage": {
+        "properties": {
+          "input_tokens": {
+            "type": "integer"
+          },
+          "output_tokens": {
+            "type": "integer"
+          },
+          "total_tokens": {
+            "type": "integer"
+          },
+          "input_tokens_details": {
+            "$ref": "#/components/schemas/InputTokensDetails"
+          },
+          "output_tokens_details": {
+            "$ref": "#/components/schemas/OutputTokensDetails"
+          }
+        },
+        "type": "object",
+        "required": [
+          "input_tokens",
+          "output_tokens",
+          "total_tokens",
+          "input_tokens_details",
+          "output_tokens_details"
+        ],
+        "title": "Usage"
+      },
+      "ResponseCreatedStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.created"
+            ],
+            "default": "response.created"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "response": {
+            "$ref": "#/components/schemas/ResponseResource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "response"
+        ],
+        "title": "Response created event"
+      },
+      "ResponseQueuedStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.queued"
+            ],
+            "default": "response.queued"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "response": {
+            "$ref": "#/components/schemas/ResponseResource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "response"
+        ],
+        "title": "Response queued event"
+      },
+      "ResponseInProgressStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.in_progress"
+            ],
+            "default": "response.in_progress"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "response": {
+            "$ref": "#/components/schemas/ResponseResource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "response"
+        ],
+        "title": "Response in progress event"
+      },
+      "ResponseCompletedStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.completed"
+            ],
+            "default": "response.completed"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "response": {
+            "$ref": "#/components/schemas/ResponseResource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "response"
+        ],
+        "title": "Response completed event"
+      },
+      "ResponseFailedStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.failed"
+            ],
+            "default": "response.failed"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "response": {
+            "$ref": "#/components/schemas/ResponseResource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "response"
+        ],
+        "title": "Response failed event"
+      },
+      "ResponseIncompleteStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.incomplete"
+            ],
+            "default": "response.incomplete"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "response": {
+            "$ref": "#/components/schemas/ResponseResource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "response"
+        ],
+        "title": "Response incomplete event"
+      },
+      "ResponseOutputItemAddedStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.output_item.added"
+            ],
+            "default": "response.output_item.added"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ItemField"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "output_index",
+          "item"
+        ],
+        "title": "Response output item added event"
+      },
+      "ResponseOutputItemDoneStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.output_item.done"
+            ],
+            "default": "response.output_item.done"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ItemField"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "output_index",
+          "item"
+        ],
+        "title": "Response output item done event"
+      },
+      "ResponseReasoningSummaryPartAddedStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.reasoning_summary_part.added"
+            ],
+            "default": "response.reasoning_summary_part.added"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "summary_index": {
+            "type": "integer"
+          },
+          "part": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InputTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/OutputTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/TextContent"
+              },
+              {
+                "$ref": "#/components/schemas/SummaryTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/ReasoningTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/RefusalContent"
+              },
+              {
+                "$ref": "#/components/schemas/InputImageContent"
+              },
+              {
+                "$ref": "#/components/schemas/InputFileContent"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "summary_index",
+          "part"
+        ],
+        "title": "Response reasoning summary part added event"
+      },
+      "ResponseReasoningSummaryPartDoneStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.reasoning_summary_part.done"
+            ],
+            "default": "response.reasoning_summary_part.done"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "summary_index": {
+            "type": "integer"
+          },
+          "part": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InputTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/OutputTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/TextContent"
+              },
+              {
+                "$ref": "#/components/schemas/SummaryTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/ReasoningTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/RefusalContent"
+              },
+              {
+                "$ref": "#/components/schemas/InputImageContent"
+              },
+              {
+                "$ref": "#/components/schemas/InputFileContent"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "summary_index",
+          "part"
+        ],
+        "title": "Response reasoning summary part done event"
+      },
+      "ResponseContentPartAddedStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.content_part.added"
+            ],
+            "default": "response.content_part.added"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "content_index": {
+            "type": "integer"
+          },
+          "part": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InputTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/OutputTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/TextContent"
+              },
+              {
+                "$ref": "#/components/schemas/SummaryTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/ReasoningTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/RefusalContent"
+              },
+              {
+                "$ref": "#/components/schemas/InputImageContent"
+              },
+              {
+                "$ref": "#/components/schemas/InputFileContent"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "content_index",
+          "part"
+        ],
+        "title": "Response content part added event"
+      },
+      "ResponseContentPartDoneStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.content_part.done"
+            ],
+            "default": "response.content_part.done"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "content_index": {
+            "type": "integer"
+          },
+          "part": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InputTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/OutputTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/TextContent"
+              },
+              {
+                "$ref": "#/components/schemas/SummaryTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/ReasoningTextContent"
+              },
+              {
+                "$ref": "#/components/schemas/RefusalContent"
+              },
+              {
+                "$ref": "#/components/schemas/InputImageContent"
+              },
+              {
+                "$ref": "#/components/schemas/InputFileContent"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "content_index",
+          "part"
+        ],
+        "title": "Response content part done event"
+      },
+      "ResponseOutputTextDeltaStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.output_text.delta"
+            ],
+            "default": "response.output_text.delta"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "content_index": {
+            "type": "integer"
+          },
+          "delta": {
+            "type": "string"
+          },
+          "logprobs": {
+            "items": {
+              "$ref": "#/components/schemas/LogProb"
+            },
+            "type": "array"
+          },
+          "obfuscation": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "content_index",
+          "delta"
+        ],
+        "title": "Response output text delta event"
+      },
+      "ResponseOutputTextDoneStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.output_text.done"
+            ],
+            "default": "response.output_text.done"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "content_index": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "logprobs": {
+            "items": {
+              "$ref": "#/components/schemas/LogProb"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "content_index",
+          "text"
+        ],
+        "title": "Response output text done event"
+      },
+      "ResponseRefusalDeltaStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.refusal.delta"
+            ],
+            "default": "response.refusal.delta"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "content_index": {
+            "type": "integer"
+          },
+          "delta": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "content_index",
+          "delta"
+        ],
+        "title": "Response refusal delta event"
+      },
+      "ResponseRefusalDoneStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.refusal.done"
+            ],
+            "default": "response.refusal.done"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "content_index": {
+            "type": "integer"
+          },
+          "refusal": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "content_index",
+          "refusal"
+        ],
+        "title": "Response refusal done event"
+      },
+      "ResponseReasoningDeltaStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.reasoning.delta"
+            ],
+            "default": "response.reasoning.delta"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "content_index": {
+            "type": "integer"
+          },
+          "delta": {
+            "type": "string"
+          },
+          "obfuscation": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "content_index",
+          "delta"
+        ],
+        "title": "Response reasoning delta event"
+      },
+      "ResponseReasoningDoneStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.reasoning.done"
+            ],
+            "default": "response.reasoning.done"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "content_index": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "content_index",
+          "text"
+        ],
+        "title": "Response reasoning done event"
+      },
+      "ResponseReasoningSummaryDeltaStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.reasoning_summary_text.delta"
+            ],
+            "default": "response.reasoning_summary_text.delta"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "summary_index": {
+            "type": "integer"
+          },
+          "delta": {
+            "type": "string"
+          },
+          "obfuscation": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "summary_index",
+          "delta"
+        ],
+        "title": "Response reasoning summary delta event"
+      },
+      "ResponseReasoningSummaryDoneStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.reasoning_summary_text.done"
+            ],
+            "default": "response.reasoning_summary_text.done"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "summary_index": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "summary_index",
+          "text"
+        ],
+        "title": "Response reasoning summary done event"
+      },
+      "ResponseOutputTextAnnotationAddedStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.output_text.annotation.added"
+            ],
+            "default": "response.output_text.annotation.added"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "content_index": {
+            "type": "integer"
+          },
+          "annotation_index": {
+            "type": "integer"
+          },
+          "annotation": {
+            "$ref": "#/components/schemas/Annotation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "content_index",
+          "annotation_index",
+          "annotation"
+        ],
+        "title": "Response output text annotation added event"
+      },
+      "ResponseFunctionCallArgumentsDeltaStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.function_call_arguments.delta"
+            ],
+            "default": "response.function_call_arguments.delta"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "delta": {
+            "type": "string"
+          },
+          "obfuscation": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "delta"
+        ],
+        "title": "Response function call arguments delta event"
+      },
+      "ResponseFunctionCallArgumentsDoneStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.function_call_arguments.done"
+            ],
+            "default": "response.function_call_arguments.done"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "arguments": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "arguments"
+        ],
+        "title": "Response function call arguments done event"
+      },
+      "ResponseCustomToolCallInputDeltaStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.custom_tool_call_input.delta"
+            ],
+            "default": "response.custom_tool_call_input.delta"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "delta": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "delta"
+        ],
+        "title": "Response custom tool call input delta event"
+      },
+      "ResponseCustomToolCallInputDoneStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "response.custom_tool_call_input.done"
+            ],
+            "default": "response.custom_tool_call_input.done"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "item_id": {
+            "type": "string"
+          },
+          "output_index": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "item_id",
+          "output_index",
+          "input"
+        ],
+        "title": "Response custom tool call input done event"
+      },
+      "ErrorStreamingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "error"
+            ],
+            "default": "error"
+          },
+          "sequence_number": {
+            "type": "integer"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrorPayload"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "sequence_number",
+          "error"
+        ],
+        "title": "Error event"
+      },
+      "ErrorPayload": {
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "code": {
+            "nullable": true,
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "param": {
+            "nullable": true,
+            "type": "string"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "code",
+          "message",
+          "param"
+        ],
+        "title": "Error payload"
+      },
+      "AdditionalToolsItemParam": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "additional_tools"
+            ],
+            "default": "additional_tools"
+          },
+          "role": {
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/ResponsesToolParam"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "tools"
+        ],
+        "title": "Additional tools item"
+      },
+      "ReasoningItemParam": {
+        "properties": {
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "reasoning"
+            ],
+            "default": "reasoning"
+          },
+          "content": {
+            "nullable": true
+          },
+          "encrypted_content": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "summary"
+        ]
+      },
+      "UserMessageItemParam": {
+        "properties": {
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "message"
+            ],
+            "default": "message"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user"
+            ],
+            "default": "user"
+          },
+          "content": {
+            "oneOf": [
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InputTextContentParam"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InputImageContentParamAutoParam"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type"
+                  }
+                },
+                "type": "array"
+              },
+              {
+                "type": "string",
+                "maxLength": 10485760
+              }
+            ]
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "role",
+          "content"
+        ]
+      },
+      "SystemMessageItemParam": {
+        "properties": {
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "message"
+            ],
+            "default": "message"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "system"
+            ],
+            "default": "system"
+          },
+          "content": {
+            "oneOf": [
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InputTextContentParam"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type"
+                  }
+                },
+                "type": "array"
+              },
+              {
+                "type": "string",
+                "maxLength": 10485760
+              }
+            ]
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "role",
+          "content"
+        ]
+      },
+      "DeveloperMessageItemParam": {
+        "properties": {
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "message"
+            ],
+            "default": "message"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "developer"
+            ],
+            "default": "developer"
+          },
+          "content": {
+            "oneOf": [
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InputTextContentParam"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type"
+                  }
+                },
+                "type": "array"
+              },
+              {
+                "type": "string",
+                "maxLength": 10485760
+              }
+            ]
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "role",
+          "content"
+        ]
+      },
+      "AssistantMessageItemParam": {
+        "properties": {
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "message"
+            ],
+            "default": "message"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "assistant"
+            ],
+            "default": "assistant"
+          },
+          "content": {
+            "oneOf": [
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OutputTextContentParam"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RefusalContentParam"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type"
+                  }
+                },
+                "type": "array"
+              },
+              {
+                "type": "string",
+                "maxLength": 10485760
+              }
+            ]
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "commentary",
+              "final_answer"
+            ],
+            "x-openresponses-added-in": "2026-04-24"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "role",
+          "content"
+        ]
+      },
+      "FunctionCallItemParam": {
+        "properties": {
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "function_call"
+            ],
+            "default": "function_call"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "arguments": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FunctionCallStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "call_id",
+          "type",
+          "name",
+          "arguments"
+        ]
+      },
+      "FunctionCallOutputItemParam": {
+        "properties": {
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "function_call_output"
+            ],
+            "default": "function_call_output"
+          },
+          "output": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 10485760
+              },
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InputTextContentParam"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InputImageContentParamAutoParam"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type"
+                  }
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FunctionCallStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "call_id",
+          "type",
+          "output"
+        ],
+        "title": "Function tool call output"
+      },
+      "CustomToolCallItemParam": {
+        "properties": {
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "custom_tool_call"
+            ],
+            "default": "custom_tool_call"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "input": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FunctionCallStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "call_id",
+          "type",
+          "name",
+          "input"
+        ],
+        "title": "Custom tool call"
+      },
+      "CustomToolCallOutputItemParam": {
+        "properties": {
+          "id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "custom_tool_call_output"
+            ],
+            "default": "custom_tool_call_output"
+          },
+          "output": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 10485760
+              },
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InputTextContentParam"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InputImageContentParamAutoParam"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type"
+                  }
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FunctionCallStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "call_id",
+          "type",
+          "output"
+        ],
+        "title": "Custom tool call output"
+      },
+      "FunctionToolParam": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ],
+            "default": "function"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "description"
+        ]
+      },
+      "CustomToolParam": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "format": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "custom"
+            ],
+            "default": "custom"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "title": "Custom tool"
+      },
+      "NamespaceToolParam": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/FunctionToolParam"
+            },
+            "type": "array"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "namespace"
+            ],
+            "default": "namespace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "tools",
+          "type"
+        ],
+        "title": "Namespace tool"
+      },
+      "SpecificToolChoiceParam": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SpecificFunctionParam"
+          }
+        ]
+      },
+      "TextFormatParam": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TextResponseFormat"
+          },
+          {
+            "$ref": "#/components/schemas/JsonSchemaResponseFormatParam"
+          }
+        ]
+      },
+      "VerbosityEnum": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "x-enumDescriptions": {
+          "high": "Instruct the model to emit more verbose final responses.",
+          "low": "Instruct the model to emit less verbose final responses.",
+          "medium": "Use the model's default verbosity setting."
+        }
+      },
+      "ReasoningEffortEnum": {
+        "type": "string",
+        "enum": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh"
+        ],
+        "x-enumDescriptions": {
+          "high": "Use a higher reasoning effort to improve answer quality.",
+          "medium": "Use a balanced reasoning effort.",
+          "low": "Use a lower reasoning effort for faster responses.",
+          "minimal": "Use the lowest non-zero reasoning effort.",
+          "none": "Restrict the model from performing any reasoning before emitting a final answer.",
+          "xhigh": "Use the maximum reasoning effort available."
+        }
+      },
+      "ReasoningSummaryEnum": {
+        "type": "string",
+        "enum": [
+          "concise",
+          "detailed",
+          "auto"
+        ],
+        "x-enumDescriptions": {
+          "auto": "Allow the model to decide when to summarize.",
+          "concise": "Emit concise summaries of reasoning content.",
+          "detailed": "Emit details summaries of reasoning content."
+        }
+      },
+      "Message": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "message"
+            ],
+            "default": "message"
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MessageStatus"
+          },
+          "role": {
+            "$ref": "#/components/schemas/MessageRole"
+          },
+          "content": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputTextContent"
+                },
+                {
+                  "$ref": "#/components/schemas/OutputTextContent"
+                },
+                {
+                  "$ref": "#/components/schemas/TextContent"
+                },
+                {
+                  "$ref": "#/components/schemas/SummaryTextContent"
+                },
+                {
+                  "$ref": "#/components/schemas/ReasoningTextContent"
+                },
+                {
+                  "$ref": "#/components/schemas/RefusalContent"
+                },
+                {
+                  "$ref": "#/components/schemas/InputImageContent"
+                },
+                {
+                  "$ref": "#/components/schemas/InputFileContent"
+                },
+                {
+                  "$ref": "#/components/schemas/InputVideoContent"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type"
+              }
+            },
+            "type": "array"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "commentary",
+              "final_answer"
+            ],
+            "x-openresponses-added-in": "2026-04-24"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "status",
+          "role",
+          "content"
+        ],
+        "title": "Message"
+      },
+      "FunctionCall": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function_call"
+            ],
+            "default": "function_call"
+          },
+          "id": {
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FunctionCallStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "name",
+          "arguments",
+          "status"
+        ],
+        "title": "Function call"
+      },
+      "FunctionCallOutput": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function_call_output"
+            ],
+            "default": "function_call_output"
+          },
+          "id": {
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "output": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InputTextContent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InputImageContent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InputFileContent"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type"
+                  }
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/FunctionCallOutputStatusEnum"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "output",
+          "status"
+        ],
+        "title": "Function call output"
+      },
+      "CustomToolCall": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "custom_tool_call"
+            ],
+            "default": "custom_tool_call"
+          },
+          "id": {
+            "type": "string"
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FunctionCallStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "name",
+          "input",
+          "status"
+        ],
+        "title": "Custom tool call"
+      },
+      "ReasoningBody": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "reasoning"
+            ],
+            "default": "reasoning"
+          },
+          "id": {
+            "type": "string"
+          },
+          "content": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InputTextContent"
+                },
+                {
+                  "$ref": "#/components/schemas/OutputTextContent"
+                },
+                {
+                  "$ref": "#/components/schemas/TextContent"
+                },
+                {
+                  "$ref": "#/components/schemas/SummaryTextContent"
+                },
+                {
+                  "$ref": "#/components/schemas/ReasoningTextContent"
+                },
+                {
+                  "$ref": "#/components/schemas/RefusalContent"
+                },
+                {
+                  "$ref": "#/components/schemas/InputImageContent"
+                },
+                {
+                  "$ref": "#/components/schemas/InputFileContent"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type"
+              }
+            },
+            "type": "array"
+          },
+          "encrypted_content": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MessageStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "summary"
+        ],
+        "title": "Reasoning item"
+      },
+      "FunctionTool": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ],
+            "default": "function"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parameters": {
+            "nullable": true,
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "strict": {
+            "nullable": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "name",
+          "description",
+          "parameters",
+          "strict"
+        ],
+        "title": "Function"
+      },
+      "InputTokensDetails": {
+        "properties": {
+          "cached_tokens": {
+            "type": "integer"
+          },
+          "cache_write_tokens": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cached_tokens"
+        ],
+        "title": "Input tokens details"
+      },
+      "OutputTokensDetails": {
+        "properties": {
+          "reasoning_tokens": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reasoning_tokens"
+        ],
+        "title": "Output tokens details"
+      },
+      "InputTextContent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "input_text"
+            ],
+            "default": "input_text"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "title": "Input text"
+      },
+      "OutputTextContent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "output_text"
+            ],
+            "default": "output_text"
+          },
+          "text": {
+            "type": "string"
+          },
+          "annotations": {
+            "items": {
+              "$ref": "#/components/schemas/Annotation"
+            },
+            "type": "array"
+          },
+          "logprobs": {
+            "items": {
+              "$ref": "#/components/schemas/LogProb"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "text",
+          "annotations"
+        ],
+        "title": "Output text"
+      },
+      "TextContent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text"
+            ],
+            "default": "text"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "title": "Text Content"
+      },
+      "SummaryTextContent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "summary_text"
+            ],
+            "default": "summary_text"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "title": "Summary text"
+      },
+      "ReasoningTextContent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "reasoning_text"
+            ],
+            "default": "reasoning_text"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "title": "Reasoning text"
+      },
+      "RefusalContent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "refusal"
+            ],
+            "default": "refusal"
+          },
+          "refusal": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "refusal"
+        ],
+        "title": "Refusal"
+      },
+      "InputImageContent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "input_image"
+            ],
+            "default": "input_image"
+          },
+          "image_url": {
+            "nullable": true,
+            "type": "string"
+          },
+          "detail": {
+            "$ref": "#/components/schemas/ImageDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "image_url",
+          "detail"
+        ],
+        "title": "Input image"
+      },
+      "InputFileContent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "input_file"
+            ],
+            "default": "input_file"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "file_url": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "Input file"
+      },
+      "LogProb": {
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "logprob": {
+            "type": "number"
+          },
+          "bytes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "top_logprobs": {
+            "items": {
+              "$ref": "#/components/schemas/TopLogProb"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "logprob",
+          "bytes",
+          "top_logprobs"
+        ],
+        "title": "Log probability"
+      },
+      "Annotation": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/UrlCitationBody"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "ReasoningSummaryContentParam": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "summary_text"
+            ],
+            "default": "summary_text"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 10485760
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ]
+      },
+      "InputTextContentParam": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "input_text"
+            ],
+            "default": "input_text"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 10485760
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "title": "Input text",
+        "x-unionDisplay": "section",
+        "x-unionTitle": "Content Type"
+      },
+      "InputImageContentParamAutoParam": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "input_image"
+            ],
+            "default": "input_image"
+          },
+          "image_url": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 20971520
+          },
+          "detail": {
+            "$ref": "#/components/schemas/ImageDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "Input image"
+      },
+      "OutputTextContentParam": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "output_text"
+            ],
+            "default": "output_text"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 10485760
+          },
+          "annotations": {
+            "oneOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/UrlCitationParam"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ]
+      },
+      "RefusalContentParam": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "refusal"
+            ],
+            "default": "refusal"
+          },
+          "refusal": {
+            "type": "string",
+            "maxLength": 10485760
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "refusal"
+        ]
+      },
+      "FunctionCallStatus": {
+        "type": "string",
+        "enum": [
+          "in_progress",
+          "completed",
+          "incomplete"
+        ],
+        "x-enumDescriptions": {
+          "completed": "Model has finished sampling this item.",
+          "in_progress": "Model is currently sampling this item.",
+          "incomplete": "Model was interrupted from sampling this item partway through. This can occur, for example, if the model encounters a stop token or exhausts its output_token budget."
+        }
+      },
+      "SpecificFunctionParam": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ],
+            "default": "function"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "name"
+        ]
+      },
+      "TextResponseFormat": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text"
+            ],
+            "default": "text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ]
+      },
+      "JsonSchemaResponseFormatParam": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "json_schema"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "object",
+            "title": "JSON schema",
+            "additionalProperties": true
+          },
+          "strict": {
+            "nullable": true,
+            "type": "boolean",
+            "default": true,
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "schema"
+        ]
+      },
+      "MessageStatus": {
+        "type": "string",
+        "enum": [
+          "in_progress",
+          "completed",
+          "incomplete"
+        ],
+        "x-enumDescriptions": {
+          "completed": "Model has finished sampling this item.",
+          "in_progress": "Model is currently sampling this item.",
+          "incomplete": "Model was interrupted from sampling this item partway through. This can occur, for example, if the model encounters a stop token or exhausts its output_token budget."
+        }
+      },
+      "MessageRole": {
+        "type": "string",
+        "enum": [
+          "user",
+          "assistant",
+          "system",
+          "developer"
+        ],
+        "x-enumDescriptions": {
+          "assistant": "Model-generated content in the conversation.",
+          "developer": "Developer-supplied guidance that shapes the assistant’s behavior.",
+          "system": "System-level instructions that set global behavior.",
+          "user": "End‑user input in the conversation."
+        }
+      },
+      "InputVideoContent": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "input_video"
+            ]
+          },
+          "video_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "video_url"
+        ]
+      },
+      "FunctionCallOutputStatusEnum": {
+        "type": "string",
+        "enum": [
+          "in_progress",
+          "completed",
+          "incomplete"
+        ]
+      },
+      "ImageDetail": {
+        "type": "string",
+        "enum": [
+          "low",
+          "high",
+          "auto"
+        ],
+        "x-enumDescriptions": {
+          "auto": "Choose the detail level automatically.",
+          "high": "Allows the model to \"see\" a higher-resolution version of the image, usually increasing input token costs.",
+          "low": "Restricts the model to a lower-resolution version of the image."
+        }
+      },
+      "TopLogProb": {
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "logprob": {
+            "type": "number"
+          },
+          "bytes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "logprob",
+          "bytes"
+        ],
+        "title": "Top log probability"
+      },
+      "UrlCitationBody": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "url_citation"
+            ],
+            "default": "url_citation"
+          },
+          "url": {
+            "type": "string"
+          },
+          "start_index": {
+            "type": "integer"
+          },
+          "end_index": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "url",
+          "start_index",
+          "end_index",
+          "title"
+        ],
+        "title": "URL citation"
+      },
+      "UrlCitationParam": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "url_citation"
+            ],
+            "default": "url_citation"
+          },
+          "start_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "start_index",
+          "end_index",
+          "url",
+          "title"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

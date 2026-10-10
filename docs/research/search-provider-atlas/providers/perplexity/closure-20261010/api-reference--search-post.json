@@ -1,0 +1,311 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Perplexity AI API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.perplexity.ai"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/search": {
+      "post": {
+        "operationId": "search_search_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSearchResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiSearchRequest": {
+        "allOf": [
+          {
+            "properties": {
+              "country": {
+                "maxLength": 2,
+                "minLength": 2,
+                "type": "string"
+              },
+              "max_results": {
+                "default": 10,
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "search_type": {
+                "default": "web",
+                "enum": [
+                  "web",
+                  "fast",
+                  "people"
+                ],
+                "type": "string"
+              },
+              "max_tokens": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "max_tokens_per_page": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                ],
+                "title": "Query"
+              },
+              "search_language_filter": {
+                "items": {
+                  "maxLength": 2,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/SearchDomainFilter"
+          },
+          {
+            "$ref": "#/components/schemas/DateFilters"
+          }
+        ],
+        "type": "object",
+        "title": "ApiSearchRequest"
+      },
+      "ApiSearchResponse": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ApiSearchPage"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "server_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "id"
+        ],
+        "title": "ApiSearchResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "SearchDomainFilter": {
+        "properties": {
+          "search_domain_filter": {
+            "items": {
+              "maxLength": 253,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "title": "SearchDomainFilter"
+      },
+      "DateFilters": {
+        "properties": {
+          "last_updated_after_filter": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "last_updated_before_filter": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "search_after_date_filter": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "search_before_date_filter": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "search_recency_filter": {
+            "$ref": "#/components/schemas/SearchRecencyFilter"
+          }
+        },
+        "type": "object",
+        "title": "DateFilters"
+      },
+      "ApiSearchPage": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "snippet": {
+            "type": "string",
+            "title": "Snippet"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "last_updated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Updated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "url",
+          "snippet"
+        ],
+        "title": "ApiSearchPage"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Date": {
+        "type": "string",
+        "title": "Date"
+      },
+      "SearchRecencyFilter": {
+        "enum": [
+          "hour",
+          "day",
+          "week",
+          "month",
+          "year"
+        ],
+        "type": "string",
+        "title": "SearchRecencyFilter"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

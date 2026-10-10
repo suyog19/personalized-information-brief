@@ -1,5 +1,7 @@
 # Perplexity — Search API terms and data-governance constraints
 
+> Dated investigation record. Consult the [final capability matrix](09-final-capability-matrix-v0.1.md) and [closure](12-first-pass-closure-v0.1.md) for reconciled current evidence and the sealed-tranche status.
+
 **Checked:** 2026-10-10. **Evidence tier:** published provider legal terms (not negotiated account-specific agreement). Not legal advice. No API execution.
 
 ## Separate Search Addendum

@@ -1,0 +1,410 @@
+{
+  "captured_at": "2026-10-10T10:48:40.421424+00:00",
+  "scope": "public unauthenticated GET only; no MCP or API operations",
+  "sources": [
+    {
+      "id": "docs--agent-api--quickstart",
+      "url": "https://docs.perplexity.ai/docs/agent-api/quickstart.md",
+      "retrieved_at": "2026-10-10T10:48:38.335459+00:00",
+      "status": 200,
+      "sha256": "d77c53dc1ba66501b863f031eaf118f3084e13854d8dfddb39547edf28f2955f",
+      "bytes": 86170,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--presets",
+      "url": "https://docs.perplexity.ai/docs/agent-api/presets.md",
+      "retrieved_at": "2026-10-10T10:48:38.182812+00:00",
+      "status": 200,
+      "sha256": "33674436ec8c214d538f1e5dea484842eeb0a5bee3ffe62c33bf46a88c61cace",
+      "bytes": 85316,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--building-agents--define-the-run",
+      "url": "https://docs.perplexity.ai/docs/agent-api/building-agents/define-the-run.md",
+      "retrieved_at": "2026-10-10T10:48:38.196951+00:00",
+      "status": 200,
+      "sha256": "75de8587a432f303c09f78877166cade7fd539048f47f321f2a2dfc4ff019fa7",
+      "bytes": 5467,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--building-agents--give-it-tools",
+      "url": "https://docs.perplexity.ai/docs/agent-api/building-agents/give-it-tools.md",
+      "retrieved_at": "2026-10-10T10:48:38.148624+00:00",
+      "status": 200,
+      "sha256": "ece3325a20035dba931cbcb9e87a5b64acd977562e39085d43ca4da7aa677050",
+      "bytes": 13571,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--background-mode",
+      "url": "https://docs.perplexity.ai/docs/agent-api/background-mode.md",
+      "retrieved_at": "2026-10-10T10:48:38.196975+00:00",
+      "status": 200,
+      "sha256": "d60924951b1940464575472b5a8b055d01799193cd38866a906c570646f7eab8",
+      "bytes": 12893,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--conversation-state",
+      "url": "https://docs.perplexity.ai/docs/agent-api/conversation-state.md",
+      "retrieved_at": "2026-10-10T10:48:38.366365+00:00",
+      "status": 200,
+      "sha256": "27360a0662178d23f3ad21654a04ee56bdcd952973d15624b0e85fce9f3b9c32",
+      "bytes": 12173,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--output-control",
+      "url": "https://docs.perplexity.ai/docs/agent-api/output-control.md",
+      "retrieved_at": "2026-10-10T10:48:38.202567+00:00",
+      "status": 200,
+      "sha256": "36327b9d5d3e0f352ec6b096ca627deefabcdde8541b81a46ed268210e64ab4c",
+      "bytes": 90910,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--models",
+      "url": "https://docs.perplexity.ai/docs/agent-api/models.md",
+      "retrieved_at": "2026-10-10T10:48:38.252146+00:00",
+      "status": 200,
+      "sha256": "783883cf36620a25ff8318163cb546e3466e76e9926d9e4d7c0e5e029aa939e6",
+      "bytes": 143980,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--model-fallback",
+      "url": "https://docs.perplexity.ai/docs/agent-api/model-fallback.md",
+      "retrieved_at": "2026-10-10T10:48:38.570786+00:00",
+      "status": 200,
+      "sha256": "57c9f12de20d15a36fe516f0da7b6cc65284acde117a744824f0e39478f448f8",
+      "bytes": 73140,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--tools--web-search",
+      "url": "https://docs.perplexity.ai/docs/agent-api/tools/web-search.md",
+      "retrieved_at": "2026-10-10T10:48:38.850408+00:00",
+      "status": 200,
+      "sha256": "76bf3dea477dd03a68f4207104d2df42000a218e0ef4201b093336eb02633889",
+      "bytes": 79320,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--tools--fetch-url-content",
+      "url": "https://docs.perplexity.ai/docs/agent-api/tools/fetch-url-content.md",
+      "retrieved_at": "2026-10-10T10:48:38.648816+00:00",
+      "status": 200,
+      "sha256": "af22a1defd7db1c00f2b997526d7a7e01df48240a4c59df4afc28ccb85c2a3af",
+      "bytes": 29068,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--tools--image-search",
+      "url": "https://docs.perplexity.ai/docs/agent-api/tools/image-search.md",
+      "retrieved_at": "2026-10-10T10:48:38.834756+00:00",
+      "status": 200,
+      "sha256": "0c4ba3f903c5717ab87f231d322c024fcb013e756750ab670941d319c2287b6e",
+      "bytes": 7753,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--tools--sandbox",
+      "url": "https://docs.perplexity.ai/docs/agent-api/tools/sandbox.md",
+      "retrieved_at": "2026-10-10T10:48:38.765695+00:00",
+      "status": 200,
+      "sha256": "9ce28c46564bef65e0df9dda3d279f3e140fbec0e5549f1fa86eea53e24e4638",
+      "bytes": 14513,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--tools--mcp",
+      "url": "https://docs.perplexity.ai/docs/agent-api/tools/mcp.md",
+      "retrieved_at": "2026-10-10T10:48:38.878181+00:00",
+      "status": 200,
+      "sha256": "c21647d95774d214aeeecb39d301bacc6e1f4ee97fb47a54fb1da223985ae2a5",
+      "bytes": 41328,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--agent-api--skills",
+      "url": "https://docs.perplexity.ai/docs/agent-api/skills.md",
+      "retrieved_at": "2026-10-10T10:48:38.799357+00:00",
+      "status": 200,
+      "sha256": "c46e4bc93876f122566023f113e77e2514174f7e14035ccf6bde6cdc4a97fe37",
+      "bytes": 26557,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--getting-started--integrations--mcp-server",
+      "url": "https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server.md",
+      "retrieved_at": "2026-10-10T10:48:38.815403+00:00",
+      "status": 200,
+      "sha256": "b9b9ce7a860c19627a8a43ac6e855d4266406e4814cf40c6cca398363391dc9e",
+      "bytes": 17998,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--getting-started--integrations--computer-mcp-server",
+      "url": "https://docs.perplexity.ai/docs/getting-started/integrations/computer-mcp-server.md",
+      "retrieved_at": "2026-10-10T10:48:39.053992+00:00",
+      "status": 200,
+      "sha256": "4fb9b3e8af7a232fcdcbb5194dd70c035178ab6b6d561853b2050e2f722a7078",
+      "bytes": 24563,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--getting-started--pricing",
+      "url": "https://docs.perplexity.ai/docs/getting-started/pricing.md",
+      "retrieved_at": "2026-10-10T10:48:39.095516+00:00",
+      "status": 200,
+      "sha256": "2e765acabee7193d1134f0f9e3cd4eafe22b9eaa59cb9c8c440d99c9605361e1",
+      "bytes": 112300,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--admin--rate-limits-usage-tiers",
+      "url": "https://docs.perplexity.ai/docs/admin/rate-limits-usage-tiers.md",
+      "retrieved_at": "2026-10-10T10:48:39.211948+00:00",
+      "status": 200,
+      "sha256": "1e7a58021ad2edea59334f71df413c3c40a78f86a88abef4e279fc344960b454",
+      "bytes": 6637,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--resources--privacy-security",
+      "url": "https://docs.perplexity.ai/docs/resources/privacy-security.md",
+      "retrieved_at": "2026-10-10T10:48:39.487165+00:00",
+      "status": 200,
+      "sha256": "5aeee2431bd327c302d995aaa21868c2a4d6f29d86e68473070cf713fae172c3",
+      "bytes": 2254,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--sdk--configuration",
+      "url": "https://docs.perplexity.ai/docs/sdk/configuration.md",
+      "retrieved_at": "2026-10-10T10:48:39.438855+00:00",
+      "status": 200,
+      "sha256": "bdba5192373297f66831ead59ced79b6fe35145fca05123d0d4b74ebbe7dfbfc",
+      "bytes": 15837,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--sdk--overview",
+      "url": "https://docs.perplexity.ai/docs/sdk/overview.md",
+      "retrieved_at": "2026-10-10T10:48:39.295484+00:00",
+      "status": 200,
+      "sha256": "919711d9dbc898d3ce9d2e304ba20726b7d92f1912a9f28207f44fc2f0f57332",
+      "bytes": 4205,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--cli--overview",
+      "url": "https://docs.perplexity.ai/docs/cli/overview.md",
+      "retrieved_at": "2026-10-10T10:48:39.267402+00:00",
+      "status": 200,
+      "sha256": "682009d409a63f4504425fade8df445664c88c60bd5c0b85996e9376065245ce",
+      "bytes": 12835,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--search-sdk--overview",
+      "url": "https://docs.perplexity.ai/docs/search-sdk/overview.md",
+      "retrieved_at": "2026-10-10T10:48:39.322302+00:00",
+      "status": 200,
+      "sha256": "4dd0aa6bd1f760301da2408d1588e8e51bd663ba166e0b5678932076f15b1a29",
+      "bytes": 2527,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "docs--router--routing-and-reliability",
+      "url": "https://docs.perplexity.ai/docs/router/routing-and-reliability.md",
+      "retrieved_at": "2026-10-10T10:48:39.492336+00:00",
+      "status": 200,
+      "sha256": "f67a68b1efd0c703db69a9672d208cc04dc6ca15d00cc2dba26bfeeeded41de8",
+      "bytes": 3134,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation; not provider search output"
+    },
+    {
+      "id": "api-reference--agent-post",
+      "url": "https://docs.perplexity.ai/api-reference/agent-post.md",
+      "label": "DOC",
+      "status": 200,
+      "sha256": "432ddbf4a03c5004d42bc471c39f8a618af08e5539ea0907c1858122acfffa6f",
+      "bytes": 76677,
+      "functional_file": "api-reference--agent-post.json",
+      "functional_sha256": "7427db75126587794bcad2756c28919ecbdb1a7eb6e2aeb8310037590f7cb777",
+      "retrieved_at": "2026-10-10T10:48:39.541947+00:00",
+      "timestamp_source": "local capture file mtime; initial YAML extraction failed, existing bytes projected after parser correction"
+    },
+    {
+      "id": "api-reference--search-post",
+      "url": "https://docs.perplexity.ai/api-reference/search-post.md",
+      "label": "DOC",
+      "status": 200,
+      "sha256": "0c88eb4277473136370e72b423d96af781d09a42c965ff1b54ae2b6d5b4dec55",
+      "bytes": 8887,
+      "functional_file": "api-reference--search-post.json",
+      "functional_sha256": "f22ac7220a35efc67d619bcac75c719f79f388fd06866d210b8db889fa58388f",
+      "retrieved_at": "2026-10-10T10:48:39.935753+00:00",
+      "timestamp_source": "local capture file mtime; initial YAML extraction failed, existing bytes projected after parser correction"
+    },
+    {
+      "id": "api-reference--agent-responses-get",
+      "url": "https://docs.perplexity.ai/api-reference/agent-responses-get.md",
+      "error": "HTTP Error 404: Not Found",
+      "label": "UNVERIFIED"
+    },
+    {
+      "id": "api-reference--agent-responses-cancel-post",
+      "url": "https://docs.perplexity.ai/api-reference/agent-responses-cancel-post.md",
+      "error": "HTTP Error 404: Not Found",
+      "label": "UNVERIFIED"
+    },
+    {
+      "id": "api-reference--agent-get",
+      "url": "https://docs.perplexity.ai/api-reference/agent-get.md",
+      "status": 200,
+      "retrieved_at": "2026-10-10T10:49:08.422489+00:00",
+      "sha256": "173732220fca218a692278fd1ec7e658ca311020c858dc3b5c860984cb4abbf2",
+      "bytes": 27503,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation",
+      "functional_file": "api-reference--agent-get.json",
+      "functional_sha256": "5d61461eaaad4e8ba1e752451d00c549280c112dd9e4fd4aeda353520a42524a"
+    },
+    {
+      "id": "api-reference--agent-cancel-post",
+      "url": "https://docs.perplexity.ai/api-reference/agent-cancel-post.md",
+      "status": 200,
+      "retrieved_at": "2026-10-10T10:49:08.847127+00:00",
+      "sha256": "3961a9a2663d5e62d7063e6cbf69e9e1cf2c0ee4de82523d9a3fffba614917cd",
+      "bytes": 3732,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation",
+      "functional_file": "api-reference--agent-cancel-post.json",
+      "functional_sha256": "d6df69ac5ff79e8f0b3af930b40be273e73a4f5e948d0bb43612a3df588e9e24"
+    },
+    {
+      "id": "api-reference--embeddings-post",
+      "url": "https://docs.perplexity.ai/api-reference/embeddings-post.md",
+      "status": 200,
+      "retrieved_at": "2026-10-10T10:49:09.273117+00:00",
+      "sha256": "68e2404ab876c44226acb8b69a14da754d0c37bf046b804d12253f879f4b4dd0",
+      "bytes": 6335,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation",
+      "functional_file": "api-reference--embeddings-post.json",
+      "functional_sha256": "b211087b7a41d274d1edeac350b21515dd76aa1a7ade23e2df58d0f5ff412b92"
+    },
+    {
+      "id": "api-reference--contextualized-embeddings-post",
+      "url": "https://docs.perplexity.ai/api-reference/contextualized-embeddings-post.md",
+      "status": 200,
+      "retrieved_at": "2026-10-10T10:49:09.756105+00:00",
+      "sha256": "45abda586483cb4dfcdb64c1e1683c03d60a886b95d39138432a2425557082d8",
+      "bytes": 7516,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation",
+      "functional_file": "api-reference--contextualized-embeddings-post.json",
+      "functional_sha256": "85abb08fc5f545a5998fad732c4f4f45206c1119e4500c45ab15fa41d8416797"
+    },
+    {
+      "id": "api-reference--decisions-post",
+      "url": "https://docs.perplexity.ai/api-reference/decisions-post.md",
+      "status": 200,
+      "retrieved_at": "2026-10-10T10:49:10.409195+00:00",
+      "sha256": "c58a01cc3bdda65ad604d35108a42d7028222c52a4e3b7f0b8da68253bce7af2",
+      "bytes": 24408,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation",
+      "functional_file": "api-reference--decisions-post.json",
+      "functional_sha256": "44172b70a482a93dee82c4832b900c71eefecce2c528d766ae57a68bc222e4c7"
+    },
+    {
+      "id": "api-reference--gateway-chat-completions-post",
+      "url": "https://docs.perplexity.ai/api-reference/gateway-chat-completions-post.md",
+      "status": 200,
+      "retrieved_at": "2026-10-10T10:49:10.841373+00:00",
+      "sha256": "904e08921ea70866f9834745b86ae0beb562052fc2daae4a25bdbb12fb55da45",
+      "bytes": 42768,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation",
+      "functional_file": "api-reference--gateway-chat-completions-post.json",
+      "functional_sha256": "8e174bb0702b6c79a48e06159c696682e2bcd5cd5023391594fd81d03e3437f5"
+    },
+    {
+      "id": "api-reference--gateway-responses-post",
+      "url": "https://docs.perplexity.ai/api-reference/gateway-responses-post.md",
+      "status": 200,
+      "retrieved_at": "2026-10-10T10:49:11.458835+00:00",
+      "sha256": "a9829762b7c637cad2cc7eb5ac180f172ff03dd0aa405601a63e7affd669f089",
+      "bytes": 94243,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation",
+      "functional_file": "api-reference--gateway-responses-post.json",
+      "functional_sha256": "470daf8c2d663a5b229edcabb6a25d5330126e5948395e154ea409527f391a62"
+    },
+    {
+      "id": "api-reference--gateway-messages-post",
+      "url": "https://docs.perplexity.ai/api-reference/gateway-messages-post.md",
+      "status": 200,
+      "retrieved_at": "2026-10-10T10:49:12.017816+00:00",
+      "sha256": "fc7e8310889b4fc32781cbc535a924e3456b1b71c8a993dee1d76ffc9aa7fdce",
+      "bytes": 25508,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation",
+      "functional_file": "api-reference--gateway-messages-post.json",
+      "functional_sha256": "49519b4feda01f0130c35473d9f3cbc84d4f4cf3263bb7ab44d032133d5f29e7"
+    },
+    {
+      "id": "api-reference--gateway-models-get",
+      "url": "https://docs.perplexity.ai/api-reference/gateway-models-get.md",
+      "status": 200,
+      "retrieved_at": "2026-10-10T10:49:12.671866+00:00",
+      "sha256": "4bf8dec66e8f54848ec0bf56ff4583e9d8130ad2ea96c2e09ed69df21662585d",
+      "bytes": 3578,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation",
+      "functional_file": "api-reference--gateway-models-get.json",
+      "functional_sha256": "20944345464053e84d094adbf681ab4ac8ae50ab584a86f987b2346e5b8a5eb4"
+    },
+    {
+      "id": "docs--agent-api--profiles",
+      "url": "https://docs.perplexity.ai/docs/agent-api/profiles.md",
+      "status": 200,
+      "retrieved_at": "2026-10-10T10:49:13.097129+00:00",
+      "sha256": "5319e304e2795cbedfa8e69a68e9769be3050926e64ddeb84ea56452382b7980",
+      "bytes": 7156,
+      "label": "DOC",
+      "raw_retention": "gitignored public documentation"
+    }
+  ]
+}

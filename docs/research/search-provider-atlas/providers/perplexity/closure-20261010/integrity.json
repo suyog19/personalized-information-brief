@@ -1,0 +1,23 @@
+{
+  "version": "0.1",
+  "scope": "closure snapshot only; prior POC remains immutable",
+  "files": {
+    ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+    "api-reference--agent-cancel-post.json": "d6df69ac5ff79e8f0b3af930b40be273e73a4f5e948d0bb43612a3df588e9e24",
+    "api-reference--agent-get.json": "5d61461eaaad4e8ba1e752451d00c549280c112dd9e4fd4aeda353520a42524a",
+    "api-reference--agent-post.json": "7427db75126587794bcad2756c28919ecbdb1a7eb6e2aeb8310037590f7cb777",
+    "api-reference--contextualized-embeddings-post.json": "85abb08fc5f545a5998fad732c4f4f45206c1119e4500c45ab15fa41d8416797",
+    "api-reference--decisions-post.json": "44172b70a482a93dee82c4832b900c71eefecce2c528d766ae57a68bc222e4c7",
+    "api-reference--embeddings-post.json": "b211087b7a41d274d1edeac350b21515dd76aa1a7ade23e2df58d0f5ff412b92",
+    "api-reference--gateway-chat-completions-post.json": "8e174bb0702b6c79a48e06159c696682e2bcd5cd5023391594fd81d03e3437f5",
+    "api-reference--gateway-messages-post.json": "49519b4feda01f0130c35473d9f3cbc84d4f4cf3263bb7ab44d032133d5f29e7",
+    "api-reference--gateway-models-get.json": "20944345464053e84d094adbf681ab4ac8ae50ab584a86f987b2346e5b8a5eb4",
+    "api-reference--gateway-responses-post.json": "470daf8c2d663a5b229edcabb6a25d5330126e5948395e154ea409527f391a62",
+    "api-reference--search-post.json": "f22ac7220a35efc67d619bcac75c719f79f388fd06866d210b8db889fa58388f",
+    "cli-source.json": "ae5a6464a8ba5998bc678ccefacadb6368e1b35442d1854240928e4040a6f5d1",
+    "README.md": "3bafa5d96d80d7ddbe203223e56a7f0b7e66660029fbb373a5e647ad6106efde",
+    "releases.json": "4d20aefe043e5d70d2e2270ee7711af7efac7659abfd592c86f15d1c79c1ed02",
+    "sources.json": "5f0179be1f85e278b30273ef6c530300d9e39126ebc05ff3b175bdb14ff60da6",
+    "verify_sources.py": "15662a0e931289444bd665cf0e779b459ef06d1aeac0fb8b058a1fd6f436e394"
+  }
+}

@@ -1,0 +1,126 @@
+[
+  {
+    "id": "mcp-release",
+    "url": "https://registry.npmjs.org/@perplexity-ai/mcp-server/latest",
+    "retrieved_at": "2026-10-10T10:49:46.018754+00:00",
+    "sha256": "0b8b09fde162253a2db404d5bb0dce96bf76aaca5f36f441eee1801e6ec7155a",
+    "bytes": 3079,
+    "label": "SRC",
+    "version": "1.3.0",
+    "npm_integrity": "sha512-rPeGlp63861F3ZyMUg6joIqBiQgji3acf6wFwMrTFrO2Zd0kKVV8Pwri5pznDjgJIgjiqOo58E1PDliilcmN8w=="
+  },
+  {
+    "id": "python-release",
+    "url": "https://pypi.org/pypi/perplexityai/json",
+    "retrieved_at": "2026-10-10T10:49:45.951953+00:00",
+    "sha256": "761e1d7a03d351a66eb72b9dd88dac6482a613439eab71d381dcec291ba813de",
+    "bytes": 118825,
+    "label": "SRC",
+    "version": "0.43.8"
+  },
+  {
+    "id": "typescript-release",
+    "url": "https://registry.npmjs.org/@perplexity-ai/perplexity_ai/latest",
+    "retrieved_at": "2026-10-10T10:49:46.059433+00:00",
+    "sha256": "d1dc99b53e1ecb84af9a1810bd08af1b0c633aede1e74343ef4566c3249badb1",
+    "bytes": 2297,
+    "label": "SRC",
+    "version": "0.38.8",
+    "npm_integrity": "sha512-DrfaP2/gZXjAI/0vs2ddUt1OHi6uN2xGI6yTtuNLyaFW/YXxDUlDzKATzEVSJWYd+w+/YCvuYKlelBty3Fl7Ag=="
+  },
+  {
+    "id": "search-sdk-release",
+    "url": "https://pypi.org/pypi/pplx-srch-sdk/json",
+    "retrieved_at": "2026-10-10T10:49:45.725865+00:00",
+    "sha256": "6492112bf6183010019e401323084e5dea9c6976df0a94b8dfa07f596bc221c0",
+    "bytes": 16527,
+    "label": "SRC",
+    "version": "0.2.0"
+  },
+  {
+    "id": "modelcontextprotocol-commit",
+    "url": "https://api.github.com/repos/perplexityai/modelcontextprotocol/commits/main",
+    "retrieved_at": "2026-10-10T10:49:46.059011+00:00",
+    "sha256": "d83acee379bac7732400cd865bfd2e6bf7e9e86169150e04c4f1e4a3568e4195",
+    "bytes": 20720,
+    "label": "SRC",
+    "commit": "c58e4ad254608952606f09a40934ab6cca65bfad",
+    "tree": "69bfb8ca34411205c3df272e00d72d67522551fe",
+    "source_url": "https://github.com/perplexityai/modelcontextprotocol/commit/c58e4ad254608952606f09a40934ab6cca65bfad"
+  },
+  {
+    "id": "api-platform-developers-commit",
+    "url": "https://api.github.com/repos/perplexityai/api-platform-developers/commits/main",
+    "retrieved_at": "2026-10-10T10:49:46.036012+00:00",
+    "sha256": "b457e2d505b30f1329c3a0719d3371e528eecf16f23b22554fb8a16cfa7f4b76",
+    "bytes": 11972,
+    "label": "SRC",
+    "commit": "1f1594c4250bb5cc97e69db78af3757cf2c8bc32",
+    "tree": "c2603839addee0219f0cfd607d82bba789dac8d7",
+    "source_url": "https://github.com/perplexityai/api-platform-developers/commit/1f1594c4250bb5cc97e69db78af3757cf2c8bc32"
+  },
+  {
+    "id": "perplexity-search-sdk-commit",
+    "url": "https://api.github.com/repos/perplexityai/perplexity-search-sdk/commits/main",
+    "retrieved_at": "2026-10-10T10:49:46.062224+00:00",
+    "sha256": "8ee5ab18ff105899ebffebff2801f100ceb6c3995bef939225e3dc251b1f0296",
+    "bytes": 22214,
+    "label": "SRC",
+    "commit": "638c83e0923ba4b95c6701239c3fc2abb7a18879",
+    "tree": "cd70ba2dcc076fd5d90b7b88165ba78b103579dd",
+    "source_url": "https://github.com/perplexityai/perplexity-search-sdk/commit/638c83e0923ba4b95c6701239c3fc2abb7a18879"
+  },
+  {
+    "id": "perplexity-cli-commit",
+    "url": "https://api.github.com/repos/perplexityai/perplexity-cli/commits/main",
+    "retrieved_at": "2026-10-10T10:49:46.145082+00:00",
+    "sha256": "c37958820e2395e830bbe35e39c827fce7d235fa2933cadd3cb98dc1993ea9a6",
+    "bytes": 9338,
+    "label": "SRC",
+    "commit": "4090a8b9700aaa74718ca0f982dcaf11cb4dee0a",
+    "tree": "8b84b6e14d56b39d9add25c6180da1befe49d9a0",
+    "source_url": "https://github.com/perplexityai/perplexity-cli/commit/4090a8b9700aaa74718ca0f982dcaf11cb4dee0a"
+  },
+  {
+    "id": "cli-release",
+    "url": "https://api.github.com/repos/perplexityai/perplexity-cli/releases/latest",
+    "retrieved_at": "2026-10-10T10:49:46.313563+00:00",
+    "sha256": "7b678c2ee4ae02041cc101366af2c0352721ff1b0ed316a968fd0034c38254d6",
+    "bytes": 12291,
+    "label": "SRC",
+    "version": "v0.2.3",
+    "source_url": "https://github.com/perplexityai/perplexity-cli/releases/tag/v0.2.3",
+    "assets": [
+      {
+        "name": "install.sh",
+        "url": "https://github.com/perplexityai/perplexity-cli/releases/download/v0.2.3/install.sh",
+        "digest": "sha256:a9d22373f2b5cf018e998c7727b1ad41ebf8583c3d2e787bc2c9aaab06d388c4"
+      },
+      {
+        "name": "manifest.json",
+        "url": "https://github.com/perplexityai/perplexity-cli/releases/download/v0.2.3/manifest.json",
+        "digest": "sha256:84d67f77d227ac207fdcd3c70bc096f94a47b7178ac9ca3c5b2944ebd06da798"
+      },
+      {
+        "name": "pplx-aarch64-apple-darwin.bin",
+        "url": "https://github.com/perplexityai/perplexity-cli/releases/download/v0.2.3/pplx-aarch64-apple-darwin.bin",
+        "digest": "sha256:9af14c21589f6782e2dae0e3f2a4c21be11112f46a7aa499adcf9f9f58d3d5d0"
+      },
+      {
+        "name": "pplx-aarch64-linux-gnu.bin",
+        "url": "https://github.com/perplexityai/perplexity-cli/releases/download/v0.2.3/pplx-aarch64-linux-gnu.bin",
+        "digest": "sha256:31e0355a31eec6e637938372f6463c92f5a5147c4231c208a567bb728d75cde3"
+      },
+      {
+        "name": "pplx-x86_64-linux-gnu.bin",
+        "url": "https://github.com/perplexityai/perplexity-cli/releases/download/v0.2.3/pplx-x86_64-linux-gnu.bin",
+        "digest": "sha256:5002275d947f9d06ed2e7cdc7a815fd1eadc1ba1eb981995c789e13721b8fffe"
+      },
+      {
+        "name": "SHA256SUMS",
+        "url": "https://github.com/perplexityai/perplexity-cli/releases/download/v0.2.3/SHA256SUMS",
+        "digest": "sha256:7da095d4bff90bc8f402906b45efb5b22f91df867d5bb0d0210daedb82cfbf68"
+      }
+    ]
+  }
+]

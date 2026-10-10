@@ -1,0 +1,1956 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Perplexity Orchestrator API (OpenAI-compatible)",
+    "version": "2.3.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.perplexity.ai"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/router/v1/chat/completions": {
+      "post": {
+        "operationId": "gateway_create_chat_completion",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChatCompletionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateChatCompletionResponse"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateChatCompletionStreamResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateChatCompletionRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CreateModelResponseProperties"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "messages": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/ChatCompletionRequestMessage"
+                }
+              },
+              "model": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ModelIdsShared"
+                  }
+                ]
+              },
+              "reasoning_effort": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ReasoningEffort"
+                  }
+                ]
+              },
+              "max_completion_tokens": {
+                "type": "integer",
+                "nullable": true
+              },
+              "response_format": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ResponseFormatText"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ResponseFormatJsonSchema"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ResponseFormatJsonObject"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type"
+                }
+              },
+              "stream": {
+                "type": "boolean",
+                "nullable": true,
+                "default": false
+              },
+              "stop": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/StopConfiguration"
+                  }
+                ]
+              },
+              "max_tokens": {
+                "type": "integer",
+                "nullable": true,
+                "deprecated": true
+              },
+              "stream_options": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ChatCompletionStreamOptions"
+                  }
+                ]
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ChatCompletionTool"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CustomToolChatCompletions"
+                    }
+                  ]
+                }
+              },
+              "tool_choice": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ChatCompletionToolChoiceOption"
+                  }
+                ]
+              },
+              "parallel_tool_calls": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ParallelToolCalls"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "model",
+              "messages"
+            ]
+          }
+        ]
+      },
+      "CreateChatCompletionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "finish_reason",
+                "index",
+                "message",
+                "logprobs"
+              ],
+              "properties": {
+                "finish_reason": {
+                  "type": "string",
+                  "enum": [
+                    "stop",
+                    "length",
+                    "tool_calls",
+                    "content_filter",
+                    "function_call"
+                  ]
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "message": {
+                  "$ref": "#/components/schemas/ChatCompletionResponseMessage"
+                },
+                "logprobs": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChatCompletionTokenLogprob"
+                      },
+                      "nullable": true
+                    },
+                    "refusal": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChatCompletionTokenLogprob"
+                      },
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "content",
+                    "refusal"
+                  ],
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "created": {
+            "type": "integer",
+            "format": "unixtime"
+          },
+          "model": {
+            "type": "string"
+          },
+          "service_tier": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceTier"
+              }
+            ]
+          },
+          "system_fingerprint": {
+            "type": "string",
+            "deprecated": true
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "chat.completion"
+            ],
+            "x-stainless-const": true
+          },
+          "usage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompletionUsage"
+              }
+            ]
+          },
+          "moderation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatCompletionModeration"
+              }
+            ]
+          }
+        },
+        "required": [
+          "choices",
+          "created",
+          "id",
+          "model",
+          "object"
+        ]
+      },
+      "CreateChatCompletionStreamResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "delta",
+                "finish_reason",
+                "index"
+              ],
+              "properties": {
+                "delta": {
+                  "$ref": "#/components/schemas/ChatCompletionStreamResponseDelta"
+                },
+                "logprobs": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChatCompletionTokenLogprob"
+                      },
+                      "nullable": true
+                    },
+                    "refusal": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChatCompletionTokenLogprob"
+                      },
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "content",
+                    "refusal"
+                  ],
+                  "nullable": true
+                },
+                "finish_reason": {
+                  "type": "string",
+                  "enum": [
+                    "stop",
+                    "length",
+                    "tool_calls",
+                    "content_filter",
+                    "function_call"
+                  ],
+                  "nullable": true
+                },
+                "index": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "created": {
+            "type": "integer",
+            "format": "unixtime"
+          },
+          "model": {
+            "type": "string"
+          },
+          "service_tier": {
+            "type": "string",
+            "x-go-type": "ServiceTier"
+          },
+          "system_fingerprint": {
+            "type": "string",
+            "deprecated": true
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "chat.completion.chunk"
+            ],
+            "x-stainless-const": true
+          },
+          "usage": {
+            "type": "object",
+            "x-go-type": "nullable.Nullable[CompletionUsage]",
+            "x-go-type-skip-optional-pointer": true,
+            "x-go-type-import": {
+              "path": "github.com/oapi-codegen/nullable"
+            }
+          },
+          "moderation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatCompletionModeration"
+              }
+            ]
+          }
+        },
+        "required": [
+          "choices",
+          "created",
+          "id",
+          "model",
+          "object"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/Error"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "CreateModelResponseProperties": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ModelResponseProperties"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "prompt_cache_options": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PromptCacheOptionsParam"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ChatCompletionRequestMessage": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestDeveloperMessage"
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestSystemMessage"
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestUserMessage"
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestAssistantMessage"
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestToolMessage"
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestFunctionMessage"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "role"
+        }
+      },
+      "ModelIdsShared": {
+        "type": "string"
+      },
+      "ReasoningEffort": {
+        "type": "string",
+        "enum": [
+          "none",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "nullable": true
+      },
+      "ResponseFormatText": {
+        "type": "object",
+        "title": "Text",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text"
+            ],
+            "x-stainless-const": true
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "ResponseFormatJsonSchema": {
+        "type": "object",
+        "title": "JSON schema",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "json_schema"
+            ],
+            "x-stainless-const": true
+          },
+          "json_schema": {
+            "type": "object",
+            "title": "JSON schema",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/ResponseFormatJsonSchemaSchema"
+              },
+              "strict": {
+                "type": "boolean",
+                "default": false,
+                "nullable": true
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "json_schema"
+        ]
+      },
+      "ResponseFormatJsonObject": {
+        "type": "object",
+        "title": "JSON object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "json_object"
+            ],
+            "x-stainless-const": true
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "StopConfiguration": {
+        "default": null,
+        "nullable": true,
+        "oneOf": [
+          {
+            "type": "string",
+            "default": "<|endoftext|>",
+            "nullable": true
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "ChatCompletionStreamOptions": {
+        "type": "object",
+        "default": null,
+        "properties": {
+          "include_usage": {
+            "type": "boolean"
+          }
+        },
+        "nullable": true
+      },
+      "ChatCompletionTool": {
+        "type": "object",
+        "title": "Function tool",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ],
+            "x-stainless-const": true
+          },
+          "function": {
+            "$ref": "#/components/schemas/FunctionObject"
+          }
+        },
+        "required": [
+          "type",
+          "function"
+        ]
+      },
+      "CustomToolChatCompletions": {
+        "type": "object",
+        "title": "Custom tool",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "custom"
+            ],
+            "x-stainless-const": true
+          },
+          "custom": {
+            "type": "object",
+            "title": "Custom tool properties",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "format": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "title": "Text format",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "text"
+                        ],
+                        "x-stainless-const": true
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "title": "Grammar format",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "grammar"
+                        ],
+                        "x-stainless-const": true
+                      },
+                      "grammar": {
+                        "type": "object",
+                        "title": "Grammar format",
+                        "properties": {
+                          "definition": {
+                            "type": "string"
+                          },
+                          "syntax": {
+                            "type": "string",
+                            "enum": [
+                              "lark",
+                              "regex"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "definition",
+                          "syntax"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "grammar"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "custom"
+        ]
+      },
+      "ChatCompletionToolChoiceOption": {
+        "oneOf": [
+          {
+            "type": "string",
+            "title": "Tool choice mode",
+            "enum": [
+              "none",
+              "auto",
+              "required"
+            ]
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionAllowedToolsChoice"
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionNamedToolChoice"
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionNamedToolChoiceCustom"
+          }
+        ]
+      },
+      "ParallelToolCalls": {
+        "type": "boolean",
+        "default": true
+      },
+      "ChatCompletionResponseMessage": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "nullable": true
+          },
+          "reasoning_content": {
+            "type": "string"
+          },
+          "refusal": {
+            "type": "string",
+            "nullable": true
+          },
+          "tool_calls": {
+            "$ref": "#/components/schemas/ChatCompletionMessageToolCalls"
+          },
+          "annotations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "url_citation"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "url_citation"
+                  ],
+                  "x-stainless-const": true
+                },
+                "url_citation": {
+                  "type": "object",
+                  "required": [
+                    "end_index",
+                    "start_index",
+                    "url",
+                    "title"
+                  ],
+                  "properties": {
+                    "end_index": {
+                      "type": "integer"
+                    },
+                    "start_index": {
+                      "type": "integer"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "assistant"
+            ],
+            "x-stainless-const": true
+          },
+          "function_call": {
+            "type": "object",
+            "deprecated": true,
+            "properties": {
+              "arguments": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "arguments"
+            ]
+          },
+          "audio": {
+            "type": "object",
+            "required": [
+              "id",
+              "expires_at",
+              "data",
+              "transcript"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "expires_at": {
+                "type": "integer",
+                "format": "unixtime"
+              },
+              "data": {
+                "type": "string"
+              },
+              "transcript": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          }
+        },
+        "required": [
+          "role",
+          "content",
+          "refusal"
+        ]
+      },
+      "ChatCompletionTokenLogprob": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "logprob": {
+            "type": "number"
+          },
+          "bytes": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "nullable": true
+          },
+          "top_logprobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "token": {
+                  "type": "string"
+                },
+                "logprob": {
+                  "type": "number"
+                },
+                "bytes": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "nullable": true
+                }
+              },
+              "required": [
+                "token",
+                "logprob",
+                "bytes"
+              ]
+            }
+          }
+        },
+        "required": [
+          "token",
+          "logprob",
+          "bytes",
+          "top_logprobs"
+        ]
+      },
+      "ServiceTier": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "default",
+          "flex",
+          "scale",
+          "priority"
+        ],
+        "default": "auto",
+        "nullable": true
+      },
+      "CompletionUsage": {
+        "type": "object",
+        "properties": {
+          "completion_tokens": {
+            "type": "integer",
+            "default": 0
+          },
+          "prompt_tokens": {
+            "type": "integer",
+            "default": 0
+          },
+          "total_tokens": {
+            "type": "integer",
+            "default": 0
+          },
+          "completion_tokens_details": {
+            "type": "object",
+            "properties": {
+              "accepted_prediction_tokens": {
+                "type": "integer",
+                "default": 0
+              },
+              "audio_tokens": {
+                "type": "integer",
+                "default": 0
+              },
+              "reasoning_tokens": {
+                "type": "integer",
+                "default": 0
+              },
+              "rejected_prediction_tokens": {
+                "type": "integer",
+                "default": 0
+              }
+            }
+          },
+          "prompt_tokens_details": {
+            "type": "object",
+            "properties": {
+              "audio_tokens": {
+                "type": "integer",
+                "default": 0
+              },
+              "cached_tokens": {
+                "type": "integer",
+                "default": 0
+              },
+              "cache_write_tokens": {
+                "type": "integer",
+                "default": 0
+              }
+            }
+          }
+        },
+        "required": [
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens"
+        ]
+      },
+      "ChatCompletionModeration": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ChatCompletionModerationResults"
+              },
+              {
+                "$ref": "#/components/schemas/ChatCompletionModerationError"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type"
+            }
+          },
+          "output": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ChatCompletionModerationResults"
+              },
+              {
+                "$ref": "#/components/schemas/ChatCompletionModerationError"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type"
+            }
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ]
+      },
+      "ChatCompletionStreamResponseDelta": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "reasoning_content": {
+            "type": "string"
+          },
+          "function_call": {
+            "deprecated": true,
+            "type": "object",
+            "properties": {
+              "arguments": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "tool_calls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatCompletionMessageToolCallChunk"
+            }
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "developer",
+              "system",
+              "user",
+              "assistant",
+              "tool"
+            ]
+          },
+          "refusal": {
+            "type": "string",
+            "x-go-type": "nullable.Nullable[string]",
+            "x-go-type-skip-optional-pointer": true,
+            "x-go-type-import": {
+              "path": "github.com/oapi-codegen/nullable"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "param": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "message",
+          "param",
+          "code"
+        ]
+      },
+      "ModelResponseProperties": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Metadata"
+              }
+            ]
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2,
+            "default": 1,
+            "nullable": true
+          },
+          "top_p": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 1,
+            "nullable": true
+          },
+          "user": {
+            "type": "string",
+            "deprecated": true
+          },
+          "safety_identifier": {
+            "type": "string",
+            "maxLength": 64,
+            "nullable": true
+          },
+          "prompt_cache_key": {
+            "type": "string",
+            "nullable": true
+          },
+          "service_tier": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceTier"
+              }
+            ]
+          },
+          "prompt_cache_retention": {
+            "deprecated": true,
+            "type": "string",
+            "enum": [
+              "in_memory",
+              "24h"
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "PromptCacheOptionsParam": {
+        "properties": {
+          "ttl": {
+            "$ref": "#/components/schemas/PromptCacheTTLEnum"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/PromptCacheModeEnum"
+          }
+        },
+        "type": "object",
+        "title": "Prompt cache options"
+      },
+      "ChatCompletionRequestDeveloperMessage": {
+        "type": "object",
+        "title": "Developer message",
+        "properties": {
+          "content": {
+            "oneOf": [
+              {
+                "type": "string",
+                "title": "Text content"
+              },
+              {
+                "type": "array",
+                "title": "Array of content parts",
+                "items": {
+                  "$ref": "#/components/schemas/ChatCompletionRequestMessageContentPartText"
+                },
+                "minItems": 1
+              }
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "developer"
+            ],
+            "x-stainless-const": true
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "role"
+        ]
+      },
+      "ChatCompletionRequestSystemMessage": {
+        "type": "object",
+        "title": "System message",
+        "properties": {
+          "content": {
+            "oneOf": [
+              {
+                "type": "string",
+                "title": "Text content"
+              },
+              {
+                "type": "array",
+                "title": "Array of content parts",
+                "items": {
+                  "$ref": "#/components/schemas/ChatCompletionRequestSystemMessageContentPart"
+                },
+                "minItems": 1
+              }
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "system"
+            ],
+            "x-stainless-const": true
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "role"
+        ]
+      },
+      "ChatCompletionRequestUserMessage": {
+        "type": "object",
+        "title": "User message",
+        "properties": {
+          "content": {
+            "oneOf": [
+              {
+                "type": "string",
+                "title": "Text content"
+              },
+              {
+                "type": "array",
+                "title": "Array of content parts",
+                "items": {
+                  "$ref": "#/components/schemas/ChatCompletionRequestUserMessageContentPart"
+                },
+                "minItems": 1
+              }
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user"
+            ],
+            "x-stainless-const": true
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "role"
+        ]
+      },
+      "ChatCompletionRequestAssistantMessage": {
+        "type": "object",
+        "title": "Assistant message",
+        "properties": {
+          "content": {
+            "oneOf": [
+              {
+                "type": "string",
+                "title": "Text content"
+              },
+              {
+                "type": "array",
+                "title": "Array of content parts",
+                "items": {
+                  "$ref": "#/components/schemas/ChatCompletionRequestAssistantMessageContentPart"
+                },
+                "minItems": 1
+              }
+            ],
+            "nullable": true
+          },
+          "reasoning_content": {
+            "type": "string"
+          },
+          "refusal": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "assistant"
+            ],
+            "x-stainless-const": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "audio": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          },
+          "tool_calls": {
+            "$ref": "#/components/schemas/ChatCompletionMessageToolCalls"
+          },
+          "function_call": {
+            "type": "object",
+            "deprecated": true,
+            "properties": {
+              "arguments": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "arguments",
+              "name"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "ChatCompletionRequestToolMessage": {
+        "type": "object",
+        "title": "Tool message",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "tool"
+            ],
+            "x-stainless-const": true
+          },
+          "content": {
+            "oneOf": [
+              {
+                "type": "string",
+                "title": "Text content"
+              },
+              {
+                "type": "array",
+                "title": "Array of content parts",
+                "items": {
+                  "$ref": "#/components/schemas/ChatCompletionRequestToolMessageContentPart"
+                },
+                "minItems": 1
+              }
+            ]
+          },
+          "tool_call_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content",
+          "tool_call_id"
+        ]
+      },
+      "ChatCompletionRequestFunctionMessage": {
+        "type": "object",
+        "title": "Function message",
+        "deprecated": true,
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "function"
+            ],
+            "x-stainless-const": true
+          },
+          "content": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content",
+          "name"
+        ]
+      },
+      "ResponseFormatJsonSchemaSchema": {
+        "type": "object",
+        "title": "JSON schema",
+        "additionalProperties": true
+      },
+      "FunctionObject": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FunctionParameters"
+          },
+          "strict": {
+            "type": "boolean",
+            "default": false,
+            "nullable": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ChatCompletionAllowedToolsChoice": {
+        "type": "object",
+        "title": "Allowed tools",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "allowed_tools"
+            ],
+            "x-stainless-const": true
+          },
+          "allowed_tools": {
+            "$ref": "#/components/schemas/ChatCompletionAllowedTools"
+          }
+        },
+        "required": [
+          "type",
+          "allowed_tools"
+        ]
+      },
+      "ChatCompletionNamedToolChoice": {
+        "type": "object",
+        "title": "Function tool choice",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ],
+            "x-stainless-const": true
+          },
+          "function": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "function"
+        ]
+      },
+      "ChatCompletionNamedToolChoiceCustom": {
+        "type": "object",
+        "title": "Custom tool choice",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "custom"
+            ],
+            "x-stainless-const": true
+          },
+          "custom": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "custom"
+        ]
+      },
+      "ChatCompletionMessageToolCalls": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "$ref": "#/components/schemas/ChatCompletionMessageToolCall"
+            },
+            {
+              "$ref": "#/components/schemas/ChatCompletionMessageCustomToolCall"
+            }
+          ],
+          "discriminator": {
+            "propertyName": "type"
+          }
+        }
+      },
+      "ChatCompletionModerationResults": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "moderation_results"
+            ],
+            "x-stainless-const": true
+          },
+          "model": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModerationResultBody"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "model",
+          "results"
+        ]
+      },
+      "ChatCompletionModerationError": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "error"
+            ],
+            "x-stainless-const": true
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "code",
+          "message"
+        ]
+      },
+      "ChatCompletionMessageToolCallChunk": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ],
+            "x-stainless-const": true
+          },
+          "function": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "index"
+        ]
+      },
+      "Metadata": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "x-oaiTypeLabel": "map",
+        "nullable": true
+      },
+      "PromptCacheTTLEnum": {
+        "type": "string",
+        "enum": [
+          "30m"
+        ]
+      },
+      "PromptCacheModeEnum": {
+        "type": "string",
+        "enum": [
+          "implicit",
+          "explicit"
+        ]
+      },
+      "ChatCompletionRequestMessageContentPartText": {
+        "type": "object",
+        "title": "Text content part",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text"
+            ],
+            "x-stainless-const": true
+          },
+          "text": {
+            "type": "string"
+          },
+          "prompt_cache_breakpoint": {
+            "$ref": "#/components/schemas/PromptCacheBreakpointParam"
+          }
+        },
+        "required": [
+          "type",
+          "text"
+        ]
+      },
+      "ChatCompletionRequestSystemMessageContentPart": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestMessageContentPartText"
+          }
+        ]
+      },
+      "ChatCompletionRequestUserMessageContentPart": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestMessageContentPartText"
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestMessageContentPartImage"
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestMessageContentPartAudio"
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestMessageContentPartFile"
+          }
+        ]
+      },
+      "ChatCompletionRequestAssistantMessageContentPart": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestMessageContentPartText"
+          },
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestMessageContentPartRefusal"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "ChatCompletionRequestToolMessageContentPart": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ChatCompletionRequestMessageContentPartText"
+          }
+        ]
+      },
+      "FunctionParameters": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "ChatCompletionAllowedTools": {
+        "type": "object",
+        "title": "Allowed tools",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "required"
+            ]
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "x-oaiExpandable": false,
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "tools"
+        ]
+      },
+      "ChatCompletionMessageToolCall": {
+        "type": "object",
+        "title": "Function tool call",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ],
+            "x-stainless-const": true
+          },
+          "function": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "arguments"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "function"
+        ]
+      },
+      "ChatCompletionMessageCustomToolCall": {
+        "type": "object",
+        "title": "Custom tool call",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "custom"
+            ],
+            "x-stainless-const": true
+          },
+          "custom": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "input": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "input"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "custom"
+        ]
+      },
+      "ModerationResultBody": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "moderation_result"
+            ],
+            "default": "moderation_result",
+            "x-stainless-const": true
+          },
+          "model": {
+            "type": "string"
+          },
+          "flagged": {
+            "type": "boolean"
+          },
+          "categories": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "x-oaiTypeLabel": "map"
+          },
+          "category_scores": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "x-oaiTypeLabel": "map"
+          },
+          "category_applied_input_types": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/ModerationInputType"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "x-oaiTypeLabel": "map"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "model",
+          "flagged",
+          "categories",
+          "category_scores",
+          "category_applied_input_types"
+        ],
+        "title": "Moderation result"
+      },
+      "PromptCacheBreakpointParam": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "explicit"
+            ],
+            "default": "explicit",
+            "x-stainless-const": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "Prompt cache breakpoint"
+      },
+      "ChatCompletionRequestMessageContentPartImage": {
+        "type": "object",
+        "title": "Image content part",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "image_url"
+            ],
+            "x-stainless-const": true
+          },
+          "image_url": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "detail": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "low",
+                  "high"
+                ],
+                "default": "auto"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          },
+          "prompt_cache_breakpoint": {
+            "$ref": "#/components/schemas/PromptCacheBreakpointParam"
+          }
+        },
+        "required": [
+          "type",
+          "image_url"
+        ]
+      },
+      "ChatCompletionRequestMessageContentPartAudio": {
+        "type": "object",
+        "title": "Audio content part",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "input_audio"
+            ],
+            "x-stainless-const": true
+          },
+          "input_audio": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "wav",
+                  "mp3"
+                ]
+              }
+            },
+            "required": [
+              "data",
+              "format"
+            ]
+          },
+          "prompt_cache_breakpoint": {
+            "$ref": "#/components/schemas/PromptCacheBreakpointParam"
+          }
+        },
+        "required": [
+          "type",
+          "input_audio"
+        ]
+      },
+      "ChatCompletionRequestMessageContentPartFile": {
+        "type": "object",
+        "title": "File content part",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "file"
+            ],
+            "x-stainless-const": true
+          },
+          "file": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "file_data": {
+                "type": "string"
+              },
+              "file_id": {
+                "type": "string"
+              }
+            }
+          },
+          "prompt_cache_breakpoint": {
+            "$ref": "#/components/schemas/PromptCacheBreakpointParam"
+          }
+        },
+        "required": [
+          "type",
+          "file"
+        ]
+      },
+      "ChatCompletionRequestMessageContentPartRefusal": {
+        "type": "object",
+        "title": "Refusal content part",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "refusal"
+            ],
+            "x-stainless-const": true
+          },
+          "refusal": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "refusal"
+        ]
+      },
+      "ModerationInputType": {
+        "type": "string",
+        "enum": [
+          "text",
+          "image"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
