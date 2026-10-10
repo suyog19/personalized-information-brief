@@ -1,0 +1,42 @@
+{
+  "auth_mode": "keyless",
+  "capability": "Live MCP catalog",
+  "classification": "DISCOVERED",
+  "elapsed_ms": 1304.94,
+  "evidence_id": "EXA-MCP-keyless-advanced-tools-list",
+  "finished_at": "2026-10-10T06:32:21.524896+00:00",
+  "http_status": 200,
+  "ledger": {
+    "outcome_seq": 28,
+    "reserve_seq": 27,
+    "reserve_usd": "0"
+  },
+  "limitations": [
+    "Single observation, not a quality benchmark.",
+    "Estimated cost is not an invoice; full reservation remains exposed.",
+    "Body representation omits page material; wire hash is not a recoverable raw artifact."
+  ],
+  "provider": "Exa",
+  "provider_estimated_usd": null,
+  "provider_request_id": null,
+  "response_headers": {
+    "content-type": "text/event-stream",
+    "date": "Sat, 10 Oct 2026 06:32:20 GMT",
+    "server": "cloudflare"
+  },
+  "rpc_status": "result",
+  "sanitization": {
+    "credentials": "recursive key/string redaction; headers allowlisted; no session IDs retained",
+    "raw_storage": "wire response processed in memory only; no raw page material persisted",
+    "third_party_content": "machine-readable capability definitions retained"
+  },
+  "sha256": {
+    "request.json": "5b18639a4b724ac2f90c5dfeebb36a0ebd78280295d5a2fcc2f7dd5d685c0d27",
+    "response.json": "9bfd672f006da5bb91a542fb7f56492dec1abe85b17860d8cd2dea07e685bd15",
+    "wire_response": "ef178755832e086ba5e1787b8084587e635ed110e4cb08c5e5b05361e7de29a1"
+  },
+  "source_url": "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa",
+  "started_at": "2026-10-10T06:32:20.219982+00:00",
+  "transport_error": null,
+  "truncated": false
+}

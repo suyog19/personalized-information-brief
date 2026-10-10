@@ -1,0 +1,24 @@
+{
+  "capture_policy": "documentation prose local only; schema subset and metadata committed",
+  "classification": "DOC",
+  "elapsed_ms": 720.87,
+  "evidence_id": "EXA-DOC-pricing",
+  "finished_at": "2026-10-10T06:32:09.072982+00:00",
+  "http_status": 200,
+  "ledger": {
+    "outcome_seq": 8,
+    "reserve_seq": 7,
+    "reserve_usd": "0"
+  },
+  "request": {
+    "auth_mode": "none",
+    "method": "GET",
+    "url": "https://exa.ai/docs/admin/pricing.md"
+  },
+  "sanitization": "credential-string redaction; documentation prose/examples excluded from public schema",
+  "source_url": "https://exa.ai/docs/admin/pricing.md",
+  "started_at": "2026-10-10T06:32:08.352121+00:00",
+  "transport_error": null,
+  "version": null,
+  "wire_sha256": "66917065ca12363ae2250735dc81f93cce6a2159fa35a1806912d823f9f776b4"
+}

@@ -1,0 +1,17 @@
+{
+  "code_sha256": {
+    "test_workbench.py": "2e1bc2bad65a347a7768c7131e06039d07ed5bf474ea62977a8f87715b211a50",
+    "verify_evidence.py": "89874f565d93d3fd7c0c9c830684b1cdf6c9a50365cabd4e1c1888c5ab7f6139",
+    "workbench.py": "6c58ae47ad984c3e3ce97fe064e9a6131939e581dfb5fcefd632f7b13ebe3607"
+  },
+  "paid_services_other_than_exa": false,
+  "production_semantics_changed": false,
+  "unit_tests": {
+    "classification": "DETERMINISTIC_PLUMBING_ONLY",
+    "errors": 0,
+    "failures": 0,
+    "passed": true,
+    "run": 30
+  },
+  "verified_at": "2026-10-10T06:38:18.371310+00:00"
+}

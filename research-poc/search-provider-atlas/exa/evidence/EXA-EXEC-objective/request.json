@@ -1,0 +1,11 @@
+{
+  "auth_mode": "api-key-header",
+  "body": {
+    "numResults": 3,
+    "objective": "Find official Python documentation explaining itertools.batched, its signature and version availability; prefer docs.python.org.",
+    "query": "Python itertools batched official documentation",
+    "type": "auto"
+  },
+  "method": "POST",
+  "url": "https://api.exa.ai/search"
+}

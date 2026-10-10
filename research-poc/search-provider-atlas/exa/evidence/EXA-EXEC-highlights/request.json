@@ -1,0 +1,15 @@
+{
+  "auth_mode": "api-key-header",
+  "body": {
+    "contents": {
+      "highlights": {
+        "query": "itertools.batched signature and version availability"
+      }
+    },
+    "numResults": 3,
+    "query": "Python itertools batched official documentation",
+    "type": "auto"
+  },
+  "method": "POST",
+  "url": "https://api.exa.ai/search"
+}

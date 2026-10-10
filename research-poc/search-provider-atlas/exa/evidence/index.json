@@ -1,0 +1,201 @@
+{
+  "artifacts": [
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 1540.31,
+      "evidence_id": "EXA-EXEC-auto",
+      "http_status": 200,
+      "manifest_sha256": "c9a58ecccf80e296d2b310b60f9cd4252852752b25956160fe50fe9881ab1363",
+      "provider_estimated_usd": "0.007",
+      "reserved_usd": "0.020",
+      "result_count": 3,
+      "rpc_status": null
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 6657.93,
+      "evidence_id": "EXA-EXEC-deep",
+      "http_status": 200,
+      "manifest_sha256": "c21cf81c83397693289cb335ce14a4f18a8e8505a75dac56f0ec4d532d01734a",
+      "provider_estimated_usd": "0.012",
+      "reserved_usd": "0.030",
+      "result_count": 3,
+      "rpc_status": null
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 3320.69,
+      "evidence_id": "EXA-EXEC-deep-lite",
+      "http_status": 200,
+      "manifest_sha256": "d3e2afbb43706e63e6ddf69d8fa9c740f0838c35134c2c5e7e16eb7e2601eb77",
+      "provider_estimated_usd": "0.012",
+      "reserved_usd": "0.030",
+      "result_count": 3,
+      "rpc_status": null
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 11371.14,
+      "evidence_id": "EXA-EXEC-deep-reasoning",
+      "http_status": 200,
+      "manifest_sha256": "b71f30c9177f2b5bb52eba6b028371484769126a348577272f19176a962a3ccc",
+      "provider_estimated_usd": "0.015",
+      "reserved_usd": "0.036",
+      "result_count": 3,
+      "rpc_status": null
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 2861.24,
+      "evidence_id": "EXA-EXEC-domain-date",
+      "http_status": 200,
+      "manifest_sha256": "cf1033f0e60294d244c0fe660107c3de7c1db7742ba52a420765fc7161815e47",
+      "provider_estimated_usd": "0.007",
+      "reserved_usd": "0.020",
+      "result_count": 3,
+      "rpc_status": null
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 986.57,
+      "evidence_id": "EXA-EXEC-exclude-domain",
+      "http_status": 200,
+      "manifest_sha256": "d7a14bc09e1e8b3420f5ef79b4f2df519a997986d1ceee0984e629539e0b0f63",
+      "provider_estimated_usd": "0.007",
+      "reserved_usd": "0.020",
+      "result_count": 3,
+      "rpc_status": null
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 594.5,
+      "evidence_id": "EXA-EXEC-fast",
+      "http_status": 200,
+      "manifest_sha256": "0ab89b5db939248876fa48f8a2eedf147264a1d33c9050496194875ca65f761a",
+      "provider_estimated_usd": "0.007",
+      "reserved_usd": "0.020",
+      "result_count": 3,
+      "rpc_status": null
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 585.27,
+      "evidence_id": "EXA-EXEC-highlights",
+      "http_status": 200,
+      "manifest_sha256": "2a11ce1411400e5d9266e8d0caee20f3251b1c7dd3c5052c2f4816f7bc5cea6f",
+      "provider_estimated_usd": "0.007",
+      "reserved_usd": "0.020",
+      "result_count": 3,
+      "rpc_status": null
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 658.32,
+      "evidence_id": "EXA-EXEC-instant",
+      "http_status": 200,
+      "manifest_sha256": "c93074a5684bef84ae6903bfdcfccb682f3f10abd2f195cdc5daa52f2527e72f",
+      "provider_estimated_usd": "0.004",
+      "reserved_usd": "0.014",
+      "result_count": 3,
+      "rpc_status": null
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 352.95,
+      "evidence_id": "EXA-EXEC-known-url",
+      "http_status": 200,
+      "manifest_sha256": "5db995d11456acf67ae4c82f8779fdbb095335a1b50e2cd9501ad6124581c41e",
+      "provider_estimated_usd": "0.001",
+      "reserved_usd": "0.002",
+      "result_count": 1,
+      "rpc_status": null
+    },
+    {
+      "classification": "EXECUTED",
+      "elapsed_ms": 292.74,
+      "evidence_id": "EXA-EXEC-objective",
+      "http_status": 200,
+      "manifest_sha256": "d75db9b51ce7d5045d4fa6d1e9fe4f9a783f9f99050630a3fd172d95136ebcaf",
+      "provider_estimated_usd": "0.007",
+      "reserved_usd": "0.020",
+      "result_count": 3,
+      "rpc_status": null
+    },
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 338.7,
+      "evidence_id": "EXA-MCP-keyless-advanced-initialize",
+      "http_status": 200,
+      "manifest_sha256": "6d8001b5bc24ad9bb42051019477f8df0893c060ae46559578c80bed8f864a64",
+      "provider_estimated_usd": null,
+      "reserved_usd": "0",
+      "result_count": 0,
+      "rpc_status": "result"
+    },
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 369.59,
+      "evidence_id": "EXA-MCP-keyless-advanced-initialized",
+      "http_status": 202,
+      "manifest_sha256": "5792402044564c0f68a820402490a9516a38017fcb3e8828a97598c72dd36a52",
+      "provider_estimated_usd": null,
+      "reserved_usd": "0",
+      "result_count": 0,
+      "rpc_status": null
+    },
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 1304.94,
+      "evidence_id": "EXA-MCP-keyless-advanced-tools-list",
+      "http_status": 200,
+      "manifest_sha256": "0bb6b98a9f64c05d919934e88fc550b7d64927428d96eb4a9ca96b7c6836ccbd",
+      "provider_estimated_usd": null,
+      "reserved_usd": "0",
+      "result_count": 0,
+      "rpc_status": "result"
+    },
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 366.04,
+      "evidence_id": "EXA-MCP-keyless-default-initialize",
+      "http_status": 200,
+      "manifest_sha256": "ed84f3e8f148223f7a7c5699c46029c83bb15e80eb2dbe1f0465676be78cb59c",
+      "provider_estimated_usd": null,
+      "reserved_usd": "0",
+      "result_count": 0,
+      "rpc_status": "result"
+    },
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 288.32,
+      "evidence_id": "EXA-MCP-keyless-default-initialized",
+      "http_status": 202,
+      "manifest_sha256": "8fd023586d1080eae6e6a7950707037d8f67b962a82cc6121c05954566418bc9",
+      "provider_estimated_usd": null,
+      "reserved_usd": "0",
+      "result_count": 0,
+      "rpc_status": null
+    },
+    {
+      "classification": "DISCOVERED",
+      "elapsed_ms": 291.72,
+      "evidence_id": "EXA-MCP-keyless-default-tools-list",
+      "http_status": 200,
+      "manifest_sha256": "ecb27b2bea5d1ad35562690e4a36742f75d1fb9695d685876269388f03a77c8f",
+      "provider_estimated_usd": null,
+      "reserved_usd": "0",
+      "result_count": 0,
+      "rpc_status": "result"
+    }
+  ],
+  "billing_reconciled": false,
+  "ledger_sha256": "7c24d3d504bb875e10291eb6dff5d7ac851d4772813b95a29337d7713227bc36",
+  "network_calls_during_verification": 0,
+  "provider_estimated_total_usd": "0.086",
+  "remaining_overall_usd": "1.768",
+  "remaining_tranche_usd": "0.068",
+  "reservation_above_estimate_usd": "0.146",
+  "retained_exposure_usd": "0.232",
+  "sealed": true,
+  "verified_at": "2026-10-10T06:38:18.473841+00:00"
+}

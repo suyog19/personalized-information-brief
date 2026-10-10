@@ -1,0 +1,10 @@
+{
+  "auth_mode": "api-key-header",
+  "body": {
+    "numResults": 3,
+    "query": "Python itertools batched official documentation",
+    "type": "fast"
+  },
+  "method": "POST",
+  "url": "https://api.exa.ai/search"
+}

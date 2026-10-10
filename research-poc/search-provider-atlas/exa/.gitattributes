@@ -1,0 +1,2 @@
+# Evidence hashes and append-only ledger prefixes must survive Windows checkouts.
+* text eol=lf

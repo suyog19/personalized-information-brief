@@ -1,0 +1,144 @@
+{
+  "basket_reservation_usd": "0.232",
+  "cases": [
+    {
+      "case": "instant",
+      "endpoint": "/search",
+      "request": {
+        "numResults": 3,
+        "query": "Python itertools batched official documentation",
+        "type": "instant"
+      },
+      "reserve_usd": "0.014"
+    },
+    {
+      "case": "fast",
+      "endpoint": "/search",
+      "request": {
+        "numResults": 3,
+        "query": "Python itertools batched official documentation",
+        "type": "fast"
+      },
+      "reserve_usd": "0.020"
+    },
+    {
+      "case": "auto",
+      "endpoint": "/search",
+      "request": {
+        "numResults": 3,
+        "query": "Python itertools batched official documentation",
+        "type": "auto"
+      },
+      "reserve_usd": "0.020"
+    },
+    {
+      "case": "domain-date",
+      "endpoint": "/search",
+      "request": {
+        "endPublishedDate": "2026-10-10T23:59:59.000Z",
+        "includeDomains": [
+          "exa.ai/blog"
+        ],
+        "numResults": 3,
+        "query": "Exa search API highlights release",
+        "startPublishedDate": "2025-01-01T00:00:00.000Z",
+        "type": "auto"
+      },
+      "reserve_usd": "0.020"
+    },
+    {
+      "case": "exclude-domain",
+      "endpoint": "/search",
+      "request": {
+        "excludeDomains": [
+          "reddit.com",
+          "stackoverflow.com"
+        ],
+        "numResults": 3,
+        "query": "Python itertools batched official documentation",
+        "type": "auto"
+      },
+      "reserve_usd": "0.020"
+    },
+    {
+      "case": "objective",
+      "endpoint": "/search",
+      "request": {
+        "numResults": 3,
+        "objective": "Find official Python documentation explaining itertools.batched, its signature and version availability; prefer docs.python.org.",
+        "query": "Python itertools batched official documentation",
+        "type": "auto"
+      },
+      "reserve_usd": "0.020"
+    },
+    {
+      "case": "highlights",
+      "endpoint": "/search",
+      "request": {
+        "contents": {
+          "highlights": {
+            "query": "itertools.batched signature and version availability"
+          }
+        },
+        "numResults": 3,
+        "query": "Python itertools batched official documentation",
+        "type": "auto"
+      },
+      "reserve_usd": "0.020"
+    },
+    {
+      "case": "known-url",
+      "endpoint": "/contents",
+      "request": {
+        "ids": [
+          "https://docs.python.org/3/library/itertools.html"
+        ],
+        "maxAgeHours": -1,
+        "text": {
+          "maxCharacters": 1500
+        }
+      },
+      "reserve_usd": "0.002"
+    },
+    {
+      "case": "deep-lite",
+      "endpoint": "/search",
+      "request": {
+        "numResults": 3,
+        "query": "Python itertools batched official documentation",
+        "type": "deep-lite"
+      },
+      "reserve_usd": "0.030"
+    },
+    {
+      "case": "deep",
+      "endpoint": "/search",
+      "request": {
+        "numResults": 3,
+        "query": "Python itertools batched official documentation",
+        "type": "deep"
+      },
+      "reserve_usd": "0.030"
+    },
+    {
+      "case": "deep-reasoning",
+      "endpoint": "/search",
+      "request": {
+        "numResults": 3,
+        "query": "Python itertools batched official documentation",
+        "type": "deep-reasoning"
+      },
+      "reserve_usd": "0.036"
+    }
+  ],
+  "overall_ceiling_usd": "2.00",
+  "pricing_review_date": "2026-10-10",
+  "pricing_source": "https://exa.ai/docs/admin/pricing",
+  "reservation_method": "2x published base plus one content-type per possible page; estimates never release reservations",
+  "skipped": {
+    "agent_connect_websets_monitors_batch_answer": "Outside initial execution scope",
+    "authenticated_mcp_discovery": "No explicit zero-billing confirmation",
+    "mcp_tool_execution": "Hosted retry amplification has no proven cost ceiling"
+  },
+  "tranche_ceiling_usd": "0.30"
+}

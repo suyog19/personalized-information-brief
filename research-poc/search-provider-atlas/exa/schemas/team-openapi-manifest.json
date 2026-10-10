@@ -1,0 +1,25 @@
+{
+  "capture_policy": "documentation prose local only; schema subset and metadata committed",
+  "classification": "DOC",
+  "elapsed_ms": 609.07,
+  "evidence_id": "EXA-DOC-team-openapi",
+  "finished_at": "2026-10-10T06:32:07.929406+00:00",
+  "http_status": 200,
+  "ledger": {
+    "outcome_seq": 4,
+    "reserve_seq": 3,
+    "reserve_usd": "0"
+  },
+  "limitation": "YAML captured locally and hashed; not parsed (no YAML dependency). No team API invocation.",
+  "request": {
+    "auth_mode": "none",
+    "method": "GET",
+    "url": "https://exa.ai/docs/team-management-spec.yaml"
+  },
+  "sanitization": "credential-string redaction; documentation prose/examples excluded from public schema",
+  "source_url": "https://exa.ai/docs/team-management-spec.yaml",
+  "started_at": "2026-10-10T06:32:07.320341+00:00",
+  "transport_error": null,
+  "version": null,
+  "wire_sha256": "3cb487d56b67a3f0ae45fe0750341a9ceedfbd6084b36bf1b14b0802bb785c8d"
+}

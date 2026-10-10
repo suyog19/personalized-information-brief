@@ -1,0 +1,18 @@
+{
+  "captured_artifact_sha256": {
+    "EXA-MCP-keyless-advanced-tools.json": "dcd44bce68ef04881bf45b9e59cf89b0d07d0944ba5f9c11c12758a9eaf0cb80",
+    "EXA-MCP-keyless-default-tools.json": "73ffd83e7923d9ef6111304830bab81de71bf431815857abd61f66c1bf2c5a14",
+    "docs-index-manifest.json": "0810fb5fbfa755c29bbf5670cc9b1bbeedcf4e20bc1d65c1be5bc84e0d53b04b",
+    "mcp-guide-manifest.json": "f002fc1e2a61243730b87588b4d742fe1a4b89860bc49dc32727aa263d485931",
+    "mcp-package-version-manifest.json": "a9a98bfd88178f214e0368d65679d5ca6999c17ba89c8aea0c1ca43e621cb2a4",
+    "pricing-manifest.json": "52f89e465083b5b114db548ffc401513fda3d73ee61e0fd0fcd0c1663065aff0",
+    "rest-openapi-manifest.json": "63fecc9da2d7a3bae7183a935ff07e3686d9ed1423be8cb998fd7f564d1a24aa",
+    "rest-openapi.json": "33cfe0fd02ded9a15b0dd28e5093602cbf6757f82acfc437b8422eeab101db9e",
+    "sdk-js-version-manifest.json": "eb75bae616d1668b027769af4e3834710490d97646de48836fe6efedb44e868f",
+    "sdk-python-release-definitions.json": "0289e865632610d094764b1924efe969d659dc324bdeada9925961d0d331c349",
+    "sdk-python-version-manifest.json": "f4ad455bf4371b3e961da74a8add17766449b9c227e6c9203b8e7c4264fbee2c",
+    "team-openapi-manifest.json": "00e743566793f037d3aab371315960ccc2a1ce68fa506c7912f7822c11fde1b2"
+  },
+  "generated_at": "2026-10-10T06:38:18.475432+00:00",
+  "note": "Individual manifests and live discovery bundles carry capture times and provenance."
+}

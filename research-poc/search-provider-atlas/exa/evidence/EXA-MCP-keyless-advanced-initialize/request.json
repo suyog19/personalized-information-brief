@@ -1,0 +1,18 @@
+{
+  "auth_mode": "keyless",
+  "body": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "initialize",
+    "params": {
+      "capabilities": {},
+      "clientInfo": {
+        "name": "pib-exa-verification-poc",
+        "version": "0.1.0"
+      },
+      "protocolVersion": "2025-03-26"
+    }
+  },
+  "method": "POST",
+  "url": "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa"
+}

@@ -1,0 +1,43 @@
+{
+  "auth_mode": "api-key-header",
+  "capability": "fast",
+  "classification": "EXECUTED",
+  "elapsed_ms": 594.5,
+  "evidence_id": "EXA-EXEC-fast",
+  "finished_at": "2026-10-10T06:32:36.437893+00:00",
+  "http_status": 200,
+  "ledger": {
+    "outcome_seq": 32,
+    "reserve_seq": 31,
+    "reserve_usd": "0.020"
+  },
+  "limitations": [
+    "Single observation, not a quality benchmark.",
+    "Estimated cost is not an invoice; full reservation remains exposed.",
+    "Body representation omits page material; wire hash is not a recoverable raw artifact."
+  ],
+  "provider": "Exa",
+  "provider_estimated_usd": "0.007",
+  "provider_request_id": "1c3d1c29f4207d70f2e648352b27a65b",
+  "response_headers": {
+    "content-type": "application/json; charset=utf-8",
+    "date": "Sat, 10 Oct 2026 06:32:35 GMT",
+    "server": "cloudflare",
+    "x-request-id": "1c3d1c29f4207d70f2e648352b27a65b"
+  },
+  "rpc_status": null,
+  "sanitization": {
+    "credentials": "recursive key/string redaction; headers allowlisted; no session IDs retained",
+    "raw_storage": "wire response processed in memory only; no raw page material persisted",
+    "third_party_content": "not retained; factual field shapes, lengths and hashes only"
+  },
+  "sha256": {
+    "request.json": "343ae45a2bc60549bd3f2006b09196b2ae2564cdff043cf51539cb8981b63476",
+    "response.json": "5bc6449c876bea366876828bea02f44eb76372d869107012029772c55d5a5e21",
+    "wire_response": "4d343d40e6d1981982cfb881f5fe99eb502db8fda3ffaab7777d7e1724dccb72"
+  },
+  "source_url": "https://api.exa.ai/search",
+  "started_at": "2026-10-10T06:32:35.843403+00:00",
+  "transport_error": null,
+  "truncated": false
+}

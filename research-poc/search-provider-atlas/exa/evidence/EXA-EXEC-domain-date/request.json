@@ -1,0 +1,15 @@
+{
+  "auth_mode": "api-key-header",
+  "body": {
+    "endPublishedDate": "2026-10-10T23:59:59.000Z",
+    "includeDomains": [
+      "exa.ai/blog"
+    ],
+    "numResults": 3,
+    "query": "Exa search API highlights release",
+    "startPublishedDate": "2025-01-01T00:00:00.000Z",
+    "type": "auto"
+  },
+  "method": "POST",
+  "url": "https://api.exa.ai/search"
+}

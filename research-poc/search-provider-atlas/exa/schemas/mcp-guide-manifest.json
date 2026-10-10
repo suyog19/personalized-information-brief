@@ -1,0 +1,24 @@
+{
+  "capture_policy": "documentation prose local only; schema subset and metadata committed",
+  "classification": "DOC",
+  "elapsed_ms": 486.62,
+  "evidence_id": "EXA-DOC-mcp-guide",
+  "finished_at": "2026-10-10T06:32:09.576883+00:00",
+  "http_status": 200,
+  "ledger": {
+    "outcome_seq": 10,
+    "reserve_seq": 9,
+    "reserve_usd": "0"
+  },
+  "request": {
+    "auth_mode": "none",
+    "method": "GET",
+    "url": "https://exa.ai/docs/get-started/exa-mcp.md"
+  },
+  "sanitization": "credential-string redaction; documentation prose/examples excluded from public schema",
+  "source_url": "https://exa.ai/docs/get-started/exa-mcp.md",
+  "started_at": "2026-10-10T06:32:09.090274+00:00",
+  "transport_error": null,
+  "version": null,
+  "wire_sha256": "a7283171537f598978feb9bc518240a6696d5b7d2f2c22b7d7233ff7905191ea"
+}
