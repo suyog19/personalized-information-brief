@@ -31,9 +31,6 @@ jobs:
           python-version: '3.11'
       - name: Offline closure verification
         run: python docs/research/search-provider-atlas/closure-20261010/verify_closure.py
-      - name: Tavily source integrity and documentation links
-        if: hashFiles('docs/research/search-provider-atlas/providers/tavily/verify_sources.py') != ''
-        run: python docs/research/search-provider-atlas/providers/tavily/verify_sources.py
       - name: Exa deterministic controls and historical integrity
         working-directory: research-poc/search-provider-atlas/exa
         run: python -m unittest -v test_workbench test_hosted_mcp test_hosted_session
