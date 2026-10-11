@@ -1,0 +1,18 @@
+# Microsoft ecosystem capability atlas
+
+**Review date: 2026-10-11. Status: public DOC/SRC investigation and offline engineering only.** No provider execution, authentication, tenant access, resource provisioning, or spending took place. No vendor ranking or PII architecture decision is implied.
+
+Read the [charter](01-ecosystem-taxonomy-and-research-charter-v0.1.md), then:
+
+1. [Capability tree and version boundaries](03-capability-tree-v0.1.md)
+2. [Operation and interface contracts](04-operation-and-interface-contracts-v0.1.md)
+3. [Access, pricing, regions, and data rights](05-access-pricing-and-rights-v0.1.md)
+4. [Agentic and grounding lifecycle study](06-lifecycle-and-source-audit-v0.1.md)
+5. [Proposed verification matrix and blockers](07-live-verification-and-blockers-v0.1.md)
+6. [Evidence register and integrity](evidence-20261011/README.md)
+
+The initial [activation matrix](02-verification-scope-and-cost-gates-v0.1.md) remains historical context; the detailed matrix above supersedes its provisional operation/version assumptions. The source bundle contains complete stable and preview Azure Search OpenAPI contracts, a machine operation index, selected official SDK models, and official MCP source. Documentation references preserve retrieval fingerprints and section headings without republishing full articles.
+
+Evidence levels: **DOC** published official documentation; **SRC** inspected version-pinned public source; **DISCOVERED** actual service/catalog discovery; **EXECUTED** actual authorized provider invocation; **INCONCLUSIVE** conflicting or insufficient evidence; **UNVERIFIED** behavior or entitlement not established. Static source is never DISCOVERED; deterministic fixtures are never EXECUTED. No Microsoft capability has DISCOVERED or EXECUTED evidence here.
+
+This is a breadth-complete inventory of the public surfaces identified in this review, with operation-depth evidence concentrated on Search, Foundry grounding, Graph, and Copilot Retrieval. It is **not execution closure** or proof that every newly released preview has a fully audited implementation. The explicit gaps in the verification matrix remain open.

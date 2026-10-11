@@ -1,0 +1,33 @@
+name: Microsoft Atlas public evidence checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/research/search-provider-atlas/providers/microsoft/**'
+      - '.github/workflows/microsoft-atlas-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/research/search-provider-atlas/providers/microsoft/**'
+      - '.github/workflows/microsoft-atlas-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  public-evidence:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'ruff>=0.12,<1' 'mypy>=1.15,<2'
+      - run: python docs/research/search-provider-atlas/providers/microsoft/verify_integrity.py
+      - run: python -m ruff check docs/research/search-provider-atlas/providers/microsoft
+      - run: python -m ruff format --check docs/research/search-provider-atlas/providers/microsoft
+      - run: python -m mypy --strict --follow-imports=skip docs/research/search-provider-atlas/providers/microsoft/verify_integrity.py
