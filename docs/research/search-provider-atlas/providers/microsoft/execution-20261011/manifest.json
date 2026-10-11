@@ -19,7 +19,7 @@
   "freeRecoveryCreationRejected": 1,
   "searchNominalMicroUsd": 0,
   "postedInvoiceCost": "UNVERIFIED; billing latency",
-  "creditBannerAfterCleanup": "$200 in credits remaining (rounded Portal display)",
   "unbilledEmptyResourceGroupsRemaining": 1,
-  "immutableOriginalFreePlanSha256": "0c8118174c338c054f4426eb14adf4357910e3328eea13ebaf35dc2a5a87be00"
+  "immutableOriginalFreePlanSha256": "0c8118174c338c054f4426eb14adf4357910e3328eea13ebaf35dc2a5a87be00",
+  "postCleanupCreditObservation": "Recorded privately; no account billing values published"
 }
