@@ -1,0 +1,9 @@
+{
+  "evidence": "PROPOSAL ONLY; new approval pending; no authenticated dispatch",
+  "files": {
+    "fresh-plan.json": "2cb06eeca7b681f47c03725c39ead11b94d04af5f0fa979a8e21805040be91ab",
+    "fresh-plan.sha256": "2895c59bca3601b5f972189dcc39040743a9bb4f06cc9d8d76a7a9b60c100e4c",
+    "fresh-attempt.json": "b02d16943a0951e6a51e1508c74f649dbfad95cedf0fbcc1ace03f5e222da150"
+  },
+  "historicalEvidence": "execution-20261011 unchanged; both earlier attempts are accepted historical results"
+}
