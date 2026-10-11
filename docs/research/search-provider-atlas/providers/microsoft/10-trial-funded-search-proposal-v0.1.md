@@ -1,5 +1,7 @@
 # Trial-funded Search proposal
 
+Historical proposal/admission snapshot. [The current execution report](11-search-execution-results-v0.1.md) supersedes its earlier no-provisioning/no-transport status; original frozen artifacts remain unchanged.
+
 **2026-10-11.** The user expressly approves Azure paid resources funded by trial credit and selects a **US$5 operational target**. This supersedes the earlier zero-cost restriction for this separate proposal. No PAYG upgrade, subscription purchase, model deployment, Bing, Microsoft 365, enrichment, Marketplace purchase or production access is authorized. No resources have been provisioned. This remains **NO-GO for dispatch** until the remaining prerequisites and live integration review are complete.
 
 ## Billing policy now established

@@ -1,5 +1,7 @@
 # Free Search final admission
 
+Historical proposal/admission snapshot. [The current execution report](11-search-execution-results-v0.1.md) supersedes its earlier no-provisioning/no-transport status; original frozen artifacts remain unchanged.
+
 The Free-only proposal remains immutable. The user subsequently authorized trial-credit-funded paid resources with a US$5 operational target; see [the separate trial-funded proposal](10-trial-funded-search-proposal-v0.1.md). This is a scope revision, not automatic fallback or a PAYG upgrade.
 
 **2026-10-11: NO-GO for cloud execution.** This supersedes the account-absent status in [08](08-execution-readiness-and-zero-cost-proposal-v0.1.md). The user completed Azure Free signup and authorized read-only Portal inspection and offline readiness engineering. The user subsequently registered Microsoft.Search; the agent verified Registered read-only. Further provider registration, resource creation, role changes, Search queries, paid APIs and upgrades remain unauthorized. PRs #65/#66 remain open drafts. No production PII change is proposed.

@@ -1,0 +1,25 @@
+{
+  "evidence": "EXECUTED management lifecycle, INCONCLUSIVE Search/retrieval capability",
+  "capturedAt": "2026-10-11",
+  "files": {
+    "initial.json": "cefa320b34f492a32452688960e3b3a84029863ea36be29d0a276f918d12ee7c",
+    "recovery.json": "ca08149600fa811a133ae3b7bed461eaf1a355c017f56006e035dcc7a1e3bdc9",
+    "owned-group-audit.json": "3bc6913295bc3c49f46316ca25666bd86f70c5c8afef8b185f90e74d9d30fc09"
+  },
+  "experimentalRestRequests": 12,
+  "postCleanupAuditRequests": 1,
+  "combinedScopedRestRequests": 13,
+  "maxRestRequests": 34,
+  "authDiscoveryRequests": "Azure CLI login/OAuth discovery not instrumented; not data-plane execution",
+  "searchQueriesExecuted": 0,
+  "retrievalCallsExecuted": 0,
+  "documentsUploaded": 0,
+  "basicServicesCreated": 0,
+  "freeServiceCreationAccepted": 1,
+  "freeRecoveryCreationRejected": 1,
+  "searchNominalMicroUsd": 0,
+  "postedInvoiceCost": "UNVERIFIED; billing latency",
+  "creditBannerAfterCleanup": "$200 in credits remaining (rounded Portal display)",
+  "unbilledEmptyResourceGroupsRemaining": 1,
+  "immutableOriginalFreePlanSha256": "0c8118174c338c054f4426eb14adf4357910e3328eea13ebaf35dc2a5a87be00"
+}
