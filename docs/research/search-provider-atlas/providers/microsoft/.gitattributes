@@ -1,0 +1,4 @@
+# Preserve captured source and tariff bytes across Windows/Linux checkouts.
+evidence-20261011/** -text
+execution-prerequisites-20261011/** -text
+trial-funded-20261011/** -text
