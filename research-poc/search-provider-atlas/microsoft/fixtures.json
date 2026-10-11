@@ -1,0 +1,189 @@
+{
+  "evidence": "SYNTHETIC_OFFLINE_FIXTURES; never sent or observed",
+  "fixtures": {
+    "lexical": {
+      "product": "search",
+      "version": "2026-04-01",
+      "body": {
+        "search": "atlasfixture",
+        "queryType": "simple",
+        "top": 5,
+        "select": "id,title,content"
+      }
+    },
+    "vector": {
+      "product": "search",
+      "version": "2026-04-01",
+      "body": {
+        "vectorQueries": [
+          {
+            "kind": "vector",
+            "vector": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "fields": "contentVector",
+            "k": 3
+          }
+        ],
+        "top": 3
+      }
+    },
+    "hybrid": {
+      "product": "search",
+      "version": "2026-04-01",
+      "body": {
+        "search": "atlasfixture",
+        "vectorQueries": [
+          {
+            "kind": "vector",
+            "vector": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "fields": "contentVector",
+            "k": 3
+          }
+        ],
+        "top": 3
+      }
+    },
+    "semantic": {
+      "product": "search",
+      "version": "2026-04-01",
+      "body": {
+        "search": "atlasfixture",
+        "queryType": "semantic",
+        "semanticConfiguration": "atlas-semantic",
+        "top": 3,
+        "captions": "extractive"
+      }
+    },
+    "stable-retrieve": {
+      "product": "retrieve",
+      "version": "2026-04-01",
+      "body": {
+        "intents": [
+          {
+            "type": "semantic",
+            "search": "atlasfixture policy"
+          }
+        ],
+        "includeActivity": true,
+        "maxOutputSizeInTokens": 1000
+      }
+    },
+    "preview-retrieve": {
+      "product": "retrieve",
+      "version": "2026-08-01-preview",
+      "body": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "atlasfixture policy"
+              }
+            ]
+          }
+        ],
+        "retrievalReasoningEffort": {
+          "kind": "low"
+        },
+        "includeActivity": true,
+        "outputMode": "extractiveData",
+        "maxRuntimeInSeconds": 30,
+        "maxOutputSizeInTokens": 1000
+      }
+    },
+    "graph": {
+      "product": "graph",
+      "version": "v1.0",
+      "body": {
+        "requests": [
+          {
+            "entityTypes": [
+              "driveItem"
+            ],
+            "query": {
+              "queryString": "atlasfixture"
+            },
+            "from": 0,
+            "size": 5
+          }
+        ]
+      }
+    },
+    "copilot": {
+      "product": "copilot",
+      "version": "v1.0",
+      "body": {
+        "queryString": "Find atlasfixture policy.",
+        "dataSource": "sharePoint",
+        "filterExpression": "Path:\"https://atlasfixture.sharepoint.com/sites/atlas/\"",
+        "maximumNumberOfResults": 5,
+        "resourceMetadata": [
+          "title"
+        ]
+      }
+    }
+  },
+  "responses": {
+    "rest_retrieve": {
+      "response": [
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"ref_id\":\"0\",\"content\":\"synthetic policy\"}]"
+            }
+          ]
+        }
+      ],
+      "activity": [
+        {
+          "type": "searchIndex",
+          "id": 0
+        }
+      ],
+      "references": [
+        {
+          "type": "searchIndex",
+          "id": "0",
+          "sourceData": {
+            "id": "atlas-001",
+            "title": "Synthetic policy"
+          }
+        }
+      ]
+    },
+    "hosted_mcp": {
+      "content": [
+        {
+          "type": "text",
+          "text": "[{\"ref_id\":\"0\",\"content\":\"synthetic policy\"}]"
+        }
+      ]
+    },
+    "copilot": {
+      "retrievalHits": [
+        {
+          "webUrl": "https://atlasfixture.sharepoint.com/sites/atlas/policy.docx",
+          "extracts": [
+            {
+              "text": "synthetic policy"
+            }
+          ],
+          "resourceType": "driveItem",
+          "resourceMetadata": {
+            "title": "Synthetic policy"
+          }
+        }
+      ]
+    }
+  }
+}

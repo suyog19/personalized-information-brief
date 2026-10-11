@@ -1,0 +1,15 @@
+{
+  "attemptId": "9ed0bb4ee2644164ac1129eb4ccb9d5d",
+  "planSha256": "98454350d6caeeb592536208b287602463de2336f782321c325eb0586d4abb2d",
+  "serviceName": "pib-atlas-ms-f0-9ed0bb4ee2644164ac1129eb4ccb9d5d",
+  "roleAssignmentName": "04cd3436-d622-4ca6-93e3-112361725830",
+  "approvalStatus": "PENDING_SCOPED_ROLE",
+  "roleDefinitionId": "8ebe5a00-799e-43f5-93ac-243d3dce84a7",
+  "principalId": null,
+  "subscriptionId": null,
+  "tenantId": null,
+  "maxRequests": 41,
+  "plannedLifetimeSeconds": 1800,
+  "rolePropagationWaitSeconds": 300,
+  "historicalEvidencePreserved": true
+}

@@ -1,0 +1,13 @@
+{
+  "attemptId": "ea2d949a4dc74394ad9a4a932d7074cf",
+  "serviceName": "pib-atlas-ms-f0-ea2d949a4dc74394ad9a4a932d7074cf",
+  "roleAssignmentName": "fa501538-d72d-4227-9ffc-deeacd01db6d",
+  "maxOutputSizeInTokens": 6000,
+  "previousMaxOutputSizeInTokens": 1000,
+  "planSha256": "b2f68018e564934d91d3a10d9e7d6a0c7e3993d727f9bc943a8d177d8144227d",
+  "approval": "PENDING_RETRIEVAL_REVISION_AND_NEW_SCOPED_ROLE",
+  "maxRequests": 41,
+  "fixedLeaseSeconds": 1800,
+  "nominalMicroUsd": 0,
+  "dispatch": false
+}
