@@ -1,0 +1,9 @@
+{
+  "url": "https://prices.azure.com/api/retail/prices?currencyCode=USD&%24filter=serviceName+eq+%27Azure+Cognitive+Search%27+and+armRegionName+eq+%27japaneast%27",
+  "captureUtc": "2026-10-11T05:45:57.701725+00:00",
+  "level": "DISCOVERED",
+  "anonymous": true,
+  "sha256": "604ced64c5a95476759d306b54aa097e8a6c1b9a57d926fb5e669c10c1a04282",
+  "items": 30,
+  "nextPageLink": null
+}

@@ -1,0 +1,11 @@
+{
+  "files": {
+    "approval-attestation.json": "7c2a59ea3f6023d2d21154101347d6087c0a8947dd8c30cf3a4f3fc3afa30749",
+    "execution.json": "503f7b62fc4fb9c6c4148550037c6d42df2bfee6b26e24073a476658f38f9cdf"
+  },
+  "scopedRestRequests": 16,
+  "maxScopedRestRequests": 34,
+  "evidence": "EXECUTED",
+  "privacy": "Account IDs and actor identities redacted; signed async URL query omitted. Original wire bytes and exact IDs retained privately.",
+  "billingObservation": "Post-cleanup Portal credit banner observed privately; posted charges unverified. Free-only nominal Search cost US$0."
+}

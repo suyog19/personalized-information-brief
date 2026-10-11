@@ -1,0 +1,7 @@
+{
+  "files": {
+    "failure.json": "e5ec4051e8507257e586fe6db9529c3b0bf52d5a17fa8961bd00dbdba33f2fb4",
+    "recovery-proposal.json": "98ffb8287404df44bdacea4fcb07eeb95c30bbd5ddbd193cc061526586dc7490"
+  },
+  "approval": "PENDING_BOUNDED_RECOVERY"
+}

@@ -1,0 +1,1002 @@
+{
+  "attemptId": "0e8c45bf79a944d0950b32c86c3e105a",
+  "records": [
+    {
+      "ticket": 1,
+      "operation": "free:preflight-create-rg",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:24:34+00:00",
+      "completedAtUtc": "2026-10-11T06:24:36+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          404
+        ],
+        "id": "preflight-create-rg",
+        "maxAttempts": 1,
+        "method": "GET",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2021-04-01",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2021-04-01"
+      },
+      "cleanup": false,
+      "response": {
+        "status": 404,
+        "body": {
+          "error": {
+            "code": "ResourceGroupNotFound",
+            "message": "Resource group 'rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a' could not be found."
+          }
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:24:35 GMT",
+          "x-ms-request-id": "8ea9c944-ec2a-479d-9100-24d06a6f5fbf"
+        },
+        "originalWireSha256": "720f3923fa735dec291dbb39f7445c72565c26c6ae960a2f508ebc67b018b919",
+        "originalWireLength": 143,
+        "error": null
+      }
+    },
+    {
+      "ticket": 2,
+      "operation": "free:preflight-create-service",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:24:36+00:00",
+      "completedAtUtc": "2026-10-11T06:24:37+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          404
+        ],
+        "id": "preflight-create-service",
+        "maxAttempts": 1,
+        "method": "GET",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview"
+      },
+      "cleanup": false,
+      "response": {
+        "status": 404,
+        "body": {
+          "error": {
+            "code": "ResourceGroupNotFound",
+            "message": "Resource group 'rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a' could not be found."
+          }
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:24:36 GMT",
+          "x-ms-request-id": "e8dd31e3-6f8d-412d-962c-4e8ee6a2d1d0"
+        },
+        "originalWireSha256": "720f3923fa735dec291dbb39f7445c72565c26c6ae960a2f508ebc67b018b919",
+        "originalWireLength": 143,
+        "error": null
+      }
+    },
+    {
+      "ticket": 3,
+      "operation": "free:create-rg",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:24:37+00:00",
+      "completedAtUtc": "2026-10-11T06:24:42+00:00",
+      "request": {
+        "body": {
+          "location": "japaneast",
+          "tags": {
+            "purpose": "atlas-offline-proposal",
+            "run": "a7f31c9b"
+          }
+        },
+        "bodySha256": "172a5b533b8695d19f009b9e1dff9b53bdde46d5ed5cb682b307e607817d64de",
+        "expectedStatuses": [
+          200,
+          201
+        ],
+        "id": "create-rg",
+        "maxAttempts": 1,
+        "method": "PUT",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2021-04-01",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2021-04-01"
+      },
+      "cleanup": false,
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a",
+          "location": "japaneast",
+          "name": "rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a",
+          "properties": {
+            "provisioningState": "Succeeded"
+          },
+          "tags": {
+            "purpose": "atlas-offline-proposal",
+            "run": "a7f31c9b"
+          },
+          "type": "Microsoft.Resources/resourceGroups"
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:24:42 GMT",
+          "x-ms-request-id": "2eda4336-b263-4048-a2a1-ad078c679dc2"
+        },
+        "originalWireSha256": "18800a9012197847594b6ae03c29576f7371c69e8983b3fe930453ba57bc9989",
+        "originalWireLength": 363,
+        "error": null
+      }
+    },
+    {
+      "ticket": 4,
+      "operation": "free:create-service",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:24:42+00:00",
+      "completedAtUtc": "2026-10-11T06:24:48+00:00",
+      "request": {
+        "body": {
+          "location": "japaneast",
+          "properties": {
+            "disableLocalAuth": true,
+            "knowledgeRetrieval": "free",
+            "semanticSearch": "free"
+          },
+          "sku": {
+            "name": "free"
+          },
+          "tags": {
+            "purpose": "atlas-research-only",
+            "run": "a7f31c9b"
+          }
+        },
+        "bodySha256": "56d4c4ef3f27f9170666c20a9ede2d043ae056b6967ae80fd94d200f327d81e6",
+        "expectedStatuses": [
+          200,
+          201
+        ],
+        "id": "create-service",
+        "maxAttempts": 1,
+        "method": "PUT",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview"
+      },
+      "cleanup": false,
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a",
+          "location": "Japan East",
+          "name": "pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a",
+          "properties": {
+            "authOptions": null,
+            "computeType": "Default",
+            "dataExfiltrationProtections": [],
+            "disableLocalAuth": true,
+            "disabledDataExfiltrationOptions": [],
+            "encryptionWithCmk": {
+              "encryptionComplianceStatus": "Compliant",
+              "enforcement": "Unspecified",
+              "serviceLevelEncryptionKey": null
+            },
+            "endpoint": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net",
+            "hostingMode": "Default",
+            "knowledgeRetrieval": "free",
+            "networkRuleSet": {
+              "bypass": "None",
+              "ipRules": []
+            },
+            "partitionCount": 1,
+            "privateEndpointConnections": [],
+            "provisioningState": "Provisioning",
+            "publicNetworkAccess": "Enabled",
+            "replicaCount": 1,
+            "semanticSearch": "free",
+            "serviceUpgradedAt": null,
+            "sharedPrivateLinkResources": [],
+            "status": "provisioning",
+            "statusDetails": "",
+            "upgradeAvailable": "notAvailable"
+          },
+          "sku": {
+            "name": "free"
+          },
+          "systemData": {
+            "createdAt": "2026-10-11T06:24:47.880Z"
+          },
+          "tags": {
+            "purpose": "atlas-research-only",
+            "run": "a7f31c9b"
+          },
+          "type": "Microsoft.Search/searchServices"
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:24:47 GMT",
+          "request-id": "ea68dde0-1eef-486b-9335-4eea042a6572",
+          "x-ms-request-id": "dc6464ef-fe0f-49e9-ac98-f7cac31a3d19"
+        },
+        "originalWireSha256": "f237e8e2cb07e8ef6dfa2e3c1eb05a2925438a63f0760af09064dbf8a3d8ba2b",
+        "originalWireLength": 1233,
+        "error": null
+      }
+    },
+    {
+      "ticket": 5,
+      "operation": "free:verify-service",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:24:48+00:00",
+      "completedAtUtc": "2026-10-11T06:24:49+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          200
+        ],
+        "id": "verify-service",
+        "maxAttempts": 5,
+        "method": "GET",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview"
+      },
+      "cleanup": false,
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a",
+          "location": "Japan East",
+          "name": "pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a",
+          "properties": {
+            "authOptions": null,
+            "computeType": "Default",
+            "dataExfiltrationProtections": [],
+            "disableLocalAuth": true,
+            "disabledDataExfiltrationOptions": [],
+            "encryptionWithCmk": {
+              "encryptionComplianceStatus": "Compliant",
+              "enforcement": "Unspecified",
+              "serviceLevelEncryptionKey": null
+            },
+            "endpoint": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net",
+            "hostingMode": "Default",
+            "knowledgeRetrieval": "free",
+            "networkRuleSet": {
+              "bypass": "None",
+              "ipRules": []
+            },
+            "partitionCount": 1,
+            "privateEndpointConnections": [],
+            "provisioningState": "Provisioning",
+            "publicNetworkAccess": "Enabled",
+            "replicaCount": 1,
+            "semanticSearch": "free",
+            "serviceUpgradedAt": null,
+            "sharedPrivateLinkResources": [],
+            "status": "provisioning",
+            "statusDetails": "",
+            "upgradeAvailable": "notAvailable"
+          },
+          "sku": {
+            "name": "free"
+          },
+          "systemData": {
+            "createdAt": "2026-10-11T06:24:47.880Z"
+          },
+          "tags": {
+            "purpose": "atlas-research-only",
+            "run": "a7f31c9b"
+          },
+          "type": "Microsoft.Search/searchServices"
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:24:48 GMT",
+          "request-id": "d6cb5f89-fb78-4d22-b62a-1962c08cb74c",
+          "x-ms-request-id": "a868b786-89f5-4bd2-9c48-52c8d0684e36"
+        },
+        "originalWireSha256": "f237e8e2cb07e8ef6dfa2e3c1eb05a2925438a63f0760af09064dbf8a3d8ba2b",
+        "originalWireLength": 1233,
+        "error": null
+      }
+    },
+    {
+      "ticket": 6,
+      "operation": "free:verify-service",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:25:19+00:00",
+      "completedAtUtc": "2026-10-11T06:25:20+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          200
+        ],
+        "id": "verify-service",
+        "maxAttempts": 5,
+        "method": "GET",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview"
+      },
+      "cleanup": false,
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a",
+          "location": "Japan East",
+          "name": "pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a",
+          "properties": {
+            "authOptions": null,
+            "computeType": "Default",
+            "dataExfiltrationProtections": [],
+            "disableLocalAuth": true,
+            "disabledDataExfiltrationOptions": [],
+            "encryptionWithCmk": {
+              "encryptionComplianceStatus": "Compliant",
+              "enforcement": "Unspecified",
+              "serviceLevelEncryptionKey": null
+            },
+            "endpoint": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net",
+            "hostingMode": "Default",
+            "knowledgeRetrieval": "free",
+            "networkRuleSet": {
+              "bypass": "None",
+              "ipRules": []
+            },
+            "partitionCount": 1,
+            "privateEndpointConnections": [],
+            "provisioningState": "Succeeded",
+            "publicNetworkAccess": "Enabled",
+            "replicaCount": 1,
+            "semanticSearch": "free",
+            "serviceUpgradedAt": null,
+            "sharedPrivateLinkResources": [],
+            "status": "running",
+            "statusDetails": "",
+            "upgradeAvailable": "notAvailable"
+          },
+          "sku": {
+            "name": "free"
+          },
+          "systemData": {
+            "createdAt": "2026-10-11T06:24:47.880Z"
+          },
+          "tags": {
+            "purpose": "atlas-research-only",
+            "run": "a7f31c9b"
+          },
+          "type": "Microsoft.Search/searchServices"
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:25:19 GMT",
+          "request-id": "ff168f58-530a-4ce7-b1fa-4d8002eff47d",
+          "x-ms-request-id": "7e44ee8a-6b24-425e-a40c-e6f2702b8222"
+        },
+        "originalWireSha256": "33a44c412e79054b288e9557ee55f07f0caa1445455b966ba978a7ec25cf99c2",
+        "originalWireLength": 1225,
+        "error": null
+      }
+    },
+    {
+      "ticket": 7,
+      "operation": "free:create-index",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:25:20+00:00",
+      "completedAtUtc": "2026-10-11T06:25:25+00:00",
+      "request": {
+        "body": {
+          "fields": [
+            {
+              "filterable": true,
+              "key": true,
+              "name": "id",
+              "type": "Edm.String"
+            },
+            {
+              "name": "title",
+              "searchable": true,
+              "type": "Edm.String"
+            },
+            {
+              "name": "content",
+              "searchable": true,
+              "type": "Edm.String"
+            },
+            {
+              "dimensions": 3,
+              "name": "contentVector",
+              "searchable": true,
+              "type": "Collection(Edm.Single)",
+              "vectorSearchProfile": "atlas-vector"
+            }
+          ],
+          "name": "atlas-index-a7f31c9b",
+          "semantic": {
+            "configurations": [
+              {
+                "name": "atlas-semantic",
+                "prioritizedFields": {
+                  "prioritizedContentFields": [
+                    {
+                      "fieldName": "content"
+                    }
+                  ],
+                  "titleField": {
+                    "fieldName": "title"
+                  }
+                }
+              }
+            ],
+            "defaultConfiguration": "atlas-semantic"
+          },
+          "vectorSearch": {
+            "algorithms": [
+              {
+                "kind": "hnsw",
+                "name": "atlas-hnsw"
+              }
+            ],
+            "profiles": [
+              {
+                "algorithm": "atlas-hnsw",
+                "name": "atlas-vector"
+              }
+            ]
+          }
+        },
+        "bodySha256": "b1e9796559efeebeb3ecfdbf0cf826a63b62381b62768942a5299f9c4394700d",
+        "expectedStatuses": [
+          201
+        ],
+        "id": "create-index",
+        "maxAttempts": 1,
+        "method": "PUT",
+        "url": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net/indexes/atlas-index-a7f31c9b?api-version=2026-04-01",
+        "urlTemplate": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net/indexes/atlas-index-a7f31c9b?api-version=2026-04-01"
+      },
+      "cleanup": false,
+      "response": {
+        "status": 201,
+        "body": {
+          "@odata.context": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net/$metadata#indexes/$entity",
+          "@odata.etag": "\"0x8DF27606FD5D63C\"",
+          "analyzers": [],
+          "charFilters": [],
+          "corsOptions": null,
+          "defaultScoringProfile": null,
+          "description": null,
+          "encryptionKey": null,
+          "fields": [
+            {
+              "analyzer": null,
+              "dimensions": null,
+              "facetable": true,
+              "filterable": true,
+              "indexAnalyzer": null,
+              "key": true,
+              "name": "id",
+              "normalizer": null,
+              "retrievable": true,
+              "searchAnalyzer": null,
+              "searchable": true,
+              "sortable": true,
+              "stored": true,
+              "synonymMaps": [],
+              "type": "Edm.String",
+              "vectorEncoding": null,
+              "vectorSearchProfile": null
+            },
+            {
+              "analyzer": null,
+              "dimensions": null,
+              "facetable": true,
+              "filterable": true,
+              "indexAnalyzer": null,
+              "key": false,
+              "name": "title",
+              "normalizer": null,
+              "retrievable": true,
+              "searchAnalyzer": null,
+              "searchable": true,
+              "sortable": true,
+              "stored": true,
+              "synonymMaps": [],
+              "type": "Edm.String",
+              "vectorEncoding": null,
+              "vectorSearchProfile": null
+            },
+            {
+              "analyzer": null,
+              "dimensions": null,
+              "facetable": true,
+              "filterable": true,
+              "indexAnalyzer": null,
+              "key": false,
+              "name": "content",
+              "normalizer": null,
+              "retrievable": true,
+              "searchAnalyzer": null,
+              "searchable": true,
+              "sortable": true,
+              "stored": true,
+              "synonymMaps": [],
+              "type": "Edm.String",
+              "vectorEncoding": null,
+              "vectorSearchProfile": null
+            },
+            {
+              "analyzer": null,
+              "dimensions": 3,
+              "facetable": false,
+              "filterable": false,
+              "indexAnalyzer": null,
+              "key": false,
+              "name": "contentVector",
+              "normalizer": null,
+              "retrievable": false,
+              "searchAnalyzer": null,
+              "searchable": true,
+              "sortable": false,
+              "stored": true,
+              "synonymMaps": [],
+              "type": "Collection(Edm.Single)",
+              "vectorEncoding": null,
+              "vectorSearchProfile": "atlas-vector"
+            }
+          ],
+          "name": "atlas-index-a7f31c9b",
+          "normalizers": [],
+          "scoringProfiles": [],
+          "semantic": {
+            "configurations": [
+              {
+                "name": "atlas-semantic",
+                "prioritizedFields": {
+                  "prioritizedContentFields": [
+                    {
+                      "fieldName": "content"
+                    }
+                  ],
+                  "prioritizedKeywordsFields": [],
+                  "titleField": {
+                    "fieldName": "title"
+                  }
+                },
+                "rankingOrder": "BoostedRerankerScore"
+              }
+            ],
+            "defaultConfiguration": "atlas-semantic"
+          },
+          "similarity": {
+            "@odata.type": "#Microsoft.Azure.Search.BM25Similarity",
+            "b": null,
+            "k1": null
+          },
+          "suggesters": [],
+          "tokenFilters": [],
+          "tokenizers": [],
+          "vectorSearch": {
+            "algorithms": [
+              {
+                "exhaustiveKnnParameters": null,
+                "hnswParameters": {
+                  "efConstruction": 400,
+                  "efSearch": 500,
+                  "m": 4,
+                  "metric": "cosine"
+                },
+                "kind": "hnsw",
+                "name": "atlas-hnsw"
+              }
+            ],
+            "compressions": [],
+            "profiles": [
+              {
+                "algorithm": "atlas-hnsw",
+                "compression": null,
+                "name": "atlas-vector",
+                "vectorizer": null
+              }
+            ],
+            "vectorizers": []
+          }
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:25:25 GMT",
+          "Location": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net:443/indexes('atlas-index-a7f31c9b')?[signed query redacted]",
+          "request-id": "0a00637c-c68e-415e-a748-ec4fc670db6d"
+        },
+        "originalWireSha256": "59572206c2be4588c94ec37fbeb9d42f69f4b147897de9ef76d9515c42275b69",
+        "originalWireLength": 2364,
+        "error": null
+      }
+    },
+    {
+      "ticket": 8,
+      "operation": "free:upload-six",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:25:25+00:00",
+      "completedAtUtc": "2026-10-11T06:25:27+00:00",
+      "request": {
+        "body": {
+          "value": [
+            {
+              "@search.action": "upload",
+              "content": "atlasfixture research approval requires owned data.",
+              "contentVector": [
+                1,
+                0,
+                0
+              ],
+              "id": "atlas-001",
+              "title": "Policy A"
+            },
+            {
+              "@search.action": "upload",
+              "content": "atlasfixture research evidence includes citations.",
+              "contentVector": [
+                0.9,
+                0.1,
+                0
+              ],
+              "id": "atlas-002",
+              "title": "Policy B"
+            },
+            {
+              "@search.action": "upload",
+              "content": "atlasfixture never use production records.",
+              "contentVector": [
+                0.8,
+                0.2,
+                0
+              ],
+              "id": "atlas-003",
+              "title": "Exclusion"
+            },
+            {
+              "@search.action": "upload",
+              "content": "gardening and soil.",
+              "contentVector": [
+                0,
+                1,
+                0
+              ],
+              "id": "atlas-004",
+              "title": "Unrelated"
+            },
+            {
+              "@search.action": "upload",
+              "content": "atlasfixture synthetic record A.",
+              "contentVector": [
+                0.7,
+                0.3,
+                0
+              ],
+              "id": "atlas-005",
+              "title": "Synthetic A"
+            },
+            {
+              "@search.action": "upload",
+              "content": "atlasfixture synthetic record B.",
+              "contentVector": [
+                0.6,
+                0.4,
+                0
+              ],
+              "id": "atlas-006",
+              "title": "Synthetic B"
+            }
+          ]
+        },
+        "bodySha256": "4364b8ff0c64b701d8a8864dd0d3258c05181984787ab86bb699d24f69fdbfdc",
+        "expectedStatuses": [
+          200
+        ],
+        "id": "upload-six",
+        "maxAttempts": 1,
+        "method": "POST",
+        "url": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net/indexes('atlas-index-a7f31c9b')/docs/index?api-version=2026-04-01",
+        "urlTemplate": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net/indexes('atlas-index-a7f31c9b')/docs/index?api-version=2026-04-01"
+      },
+      "cleanup": false,
+      "response": {
+        "status": 403,
+        "body": null,
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:25:26 GMT",
+          "request-id": "cc384bc9-64f2-4f04-aef5-62ee572cdf5e"
+        },
+        "originalWireSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalWireLength": 0,
+        "error": null
+      }
+    },
+    {
+      "ticket": 9,
+      "operation": "free:delete-indexes",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:25:27+00:00",
+      "completedAtUtc": "2026-10-11T06:25:28+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          204
+        ],
+        "id": "delete-indexes",
+        "maxAttempts": 1,
+        "method": "DELETE",
+        "url": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net/indexes/atlas-index-a7f31c9b?api-version=2026-04-01",
+        "urlTemplate": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net/indexes/atlas-index-a7f31c9b?api-version=2026-04-01"
+      },
+      "cleanup": true,
+      "response": {
+        "status": 204,
+        "body": null,
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:25:28 GMT",
+          "request-id": "86e0a4a3-c3e8-4bb7-b8b1-ffaed6dfa08c"
+        },
+        "originalWireSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalWireLength": 0,
+        "error": null
+      }
+    },
+    {
+      "ticket": 10,
+      "operation": "free:check-absent-indexes",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:25:28+00:00",
+      "completedAtUtc": "2026-10-11T06:25:30+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          404
+        ],
+        "id": "check-absent-indexes",
+        "maxAttempts": 1,
+        "method": "GET",
+        "url": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net/indexes/atlas-index-a7f31c9b?api-version=2026-04-01",
+        "urlTemplate": "https://pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a.search.windows.net/indexes/atlas-index-a7f31c9b?api-version=2026-04-01"
+      },
+      "cleanup": true,
+      "response": {
+        "status": 404,
+        "body": {
+          "error": {
+            "code": "",
+            "message": "No index with the name 'atlas-index-a7f31c9b' was found in the service 'pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a'."
+          }
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:25:30 GMT",
+          "request-id": "7f5323e9-c090-4e40-8848-7ebcaeda97e2"
+        },
+        "originalWireSha256": "6a075de8a30b0c36a29ad614a5d77875d55202e17a5fb4e7a99c6bd481e95c19",
+        "originalWireLength": 156,
+        "error": null
+      }
+    },
+    {
+      "ticket": 11,
+      "operation": "free:delete-service",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:25:30+00:00",
+      "completedAtUtc": "2026-10-11T06:25:37+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          200,
+          204
+        ],
+        "id": "delete-service",
+        "maxAttempts": 1,
+        "method": "DELETE",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview"
+      },
+      "cleanup": true,
+      "response": {
+        "status": 200,
+        "body": null,
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:25:37 GMT",
+          "request-id": "4a5dcbba-f042-4737-88dd-635abb1cf8e2",
+          "x-ms-request-id": "b258f063-61b9-4d47-8783-9978cf2d9c0e"
+        },
+        "originalWireSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalWireLength": 0,
+        "error": null
+      }
+    },
+    {
+      "ticket": 12,
+      "operation": "free:check-service-absent",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:25:37+00:00",
+      "completedAtUtc": "2026-10-11T06:25:38+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          404
+        ],
+        "id": "check-service-absent",
+        "maxAttempts": 3,
+        "method": "GET",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2026-03-01-preview"
+      },
+      "cleanup": true,
+      "response": {
+        "status": 404,
+        "body": {
+          "error": {
+            "code": "ResourceNotFound",
+            "message": "The Resource 'Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a' under resource group 'rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a' was not found. For more details please go to https://aka.ms/ARMResourceNotFoundFix"
+          }
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:25:37 GMT",
+          "x-ms-request-id": "6869f3a4-dda9-433d-b858-780b8e9b3e81"
+        },
+        "originalWireSha256": "d9768e955dcd89f17ccef5c51594fe67a3fef11ceb6e65a8026ac2324b625562",
+        "originalWireLength": 303,
+        "error": null
+      }
+    },
+    {
+      "ticket": 13,
+      "operation": "free:inventory-owned-group",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:25:38+00:00",
+      "completedAtUtc": "2026-10-11T06:25:39+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          200
+        ],
+        "id": "inventory-owned-group",
+        "maxAttempts": 1,
+        "method": "GET",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/resources?api-version=2021-04-01",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/resources?api-version=2021-04-01"
+      },
+      "cleanup": true,
+      "response": {
+        "status": 200,
+        "body": {
+          "value": []
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:25:39 GMT",
+          "x-ms-request-id": "a8a8ca49-e2c0-4c30-be88-61ba0e82741d"
+        },
+        "originalWireSha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c",
+        "originalWireLength": 12,
+        "error": null
+      }
+    },
+    {
+      "ticket": 14,
+      "operation": "free:delete-owned-group",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:25:39+00:00",
+      "completedAtUtc": "2026-10-11T06:25:40+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          200,
+          202,
+          204
+        ],
+        "id": "delete-owned-group",
+        "maxAttempts": 1,
+        "method": "DELETE",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2021-04-01",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2021-04-01"
+      },
+      "cleanup": true,
+      "response": {
+        "status": 202,
+        "body": null,
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:25:39 GMT",
+          "Location": "https://management.azure.com/subscriptions/{subscriptionId}/operationresults/eyJqb2JJZCI6IlJFU09VUkNFR1JPVVBERUxFVElPTkpPQi1SRzoyRFBJQjoyREFUTEFTOjJETVM6MkRGMDoyRDBFOEM0NUJGNzlBOTQ0RDA5NTBCMzJDODZDM0UxMDVBLUpBUEFORUFTVCIsImpvYkxvY2F0aW9uIjoiamFwYW5lYXN0Iiwiam9iU3RvcmFnZUFjY291bnQiOiIvY3NtL3N0b3JhZ2VhY2NvdW50cy9nbG9iYWwvcnBmZGxqb2IwMHByb2RrdzA3In0?[signed query redacted]",
+          "Retry-After": "15",
+          "x-ms-request-id": "fb44ebf8-c351-4f89-910b-d6f77bbc66be"
+        },
+        "originalWireSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalWireLength": 0,
+        "error": null
+      }
+    },
+    {
+      "ticket": 15,
+      "operation": "free:check-owned-group-absent",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:25:40+00:00",
+      "completedAtUtc": "2026-10-11T06:25:42+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          404
+        ],
+        "id": "check-owned-group-absent",
+        "maxAttempts": 3,
+        "method": "GET",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2021-04-01",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2021-04-01"
+      },
+      "cleanup": true,
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a",
+          "location": "japaneast",
+          "name": "rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a",
+          "properties": {
+            "provisioningState": "Deleting"
+          },
+          "tags": {
+            "purpose": "atlas-offline-proposal",
+            "run": "a7f31c9b"
+          },
+          "type": "Microsoft.Resources/resourceGroups"
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:25:41 GMT",
+          "x-ms-request-id": "854d1997-1b3b-4f3b-8f94-32f07df41164"
+        },
+        "originalWireSha256": "019792d5d12846c7fdbf97698fe148f8167ed6959dd516c5c97c31c29ec7b084",
+        "originalWireLength": 362,
+        "error": null
+      }
+    },
+    {
+      "ticket": 16,
+      "operation": "free:check-owned-group-absent",
+      "evidence": "EXECUTED",
+      "startedAtUtc": "2026-10-11T06:25:57+00:00",
+      "completedAtUtc": "2026-10-11T06:25:58+00:00",
+      "request": {
+        "body": null,
+        "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "expectedStatuses": [
+          404
+        ],
+        "id": "check-owned-group-absent",
+        "maxAttempts": 3,
+        "method": "GET",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2021-04-01",
+        "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a?api-version=2021-04-01"
+      },
+      "cleanup": true,
+      "response": {
+        "status": 404,
+        "body": {
+          "error": {
+            "code": "ResourceGroupNotFound",
+            "message": "Resource group 'rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a' could not be found."
+          }
+        },
+        "headers": {
+          "Date": "Sun, 11 Oct 2026 06:25:57 GMT",
+          "x-ms-request-id": "b360a2c5-b7cb-4851-b175-5ecce7575ba1"
+        },
+        "originalWireSha256": "720f3923fa735dec291dbb39f7445c72565c26c6ae960a2f508ebc67b018b919",
+        "originalWireLength": 143,
+        "error": null
+      }
+    }
+  ],
+  "indexCreationAccepted": true,
+  "confirmedAcceptedDocuments": 0,
+  "ingestionStatus": 403,
+  "searchCalls": 0,
+  "retrieveCalls": 0,
+  "basicCalls": 0,
+  "roleAssignments": 0,
+  "indexAbsenceConfirmed": true,
+  "serviceAbsenceConfirmed": true,
+  "groupAbsenceConfirmed": true,
+  "nominalSearchCostUsd": 0,
+  "postedInvoiceCost": "UNVERIFIED"
+}

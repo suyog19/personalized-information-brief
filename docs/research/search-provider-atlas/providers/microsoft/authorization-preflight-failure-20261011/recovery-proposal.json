@@ -1,0 +1,16 @@
+{
+  "attemptId": "9ed0bb4ee2644164ac1129eb4ccb9d5d",
+  "serviceName": "pib-atlas-ms-f0-9ed0bb4ee2644164ac1129eb4ccb9d5d",
+  "roleAssignmentName": "04cd3436-d622-4ca6-93e3-112361725830",
+  "approval": "PENDING_BOUNDED_RECOVERY",
+  "originalPlanSha256": "98454350d6caeeb592536208b287602463de2336f782321c325eb0586d4abb2d",
+  "priorScopedRequests": 1,
+  "combinedMaxScopedRequests": 41,
+  "remainingMaxScopedRequests": 40,
+  "fixedLifetimeSeconds": 1800,
+  "samePrivatePrincipalAndScope": true,
+  "privateAuthorizationSha256": "f3198427a703915c134d43ab7f590b42027d351a7883d99bcf74f9d1cd06fea5",
+  "adapterSha256": "d6fb694639048e7316a9d4ed4f62bb2493f7d7b050b608eeeb77a8cb80aa9490",
+  "noCreationRetry": true,
+  "newLifecycleDispatched": false
+}

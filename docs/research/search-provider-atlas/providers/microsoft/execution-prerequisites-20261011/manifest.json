@@ -1,0 +1,27 @@
+[
+  {
+    "path": "execution-plan.json",
+    "sha256": "b73e8282ca3266093da26b93a8f362ff0c5fa6d038e0886ded5d84e7990ad267",
+    "level": "SYNTHETIC_PROPOSAL"
+  },
+  {
+    "path": "retail-eastus2.json",
+    "sha256": "438baa181b88f4ca0bd589c5103fa4cd6c6822029dec8506ee3636742b77871f",
+    "level": "DOC_PUBLIC_RETAIL_CATALOG"
+  },
+  {
+    "path": "search-management-2026-03-01-preview.json",
+    "sha256": "5e774eedacd99d3c30344f8067fbb00cf4a80cdc011dfbeb4a2466d4274872ab",
+    "level": "SRC"
+  },
+  {
+    "path": "retail-centralindia-inr.json",
+    "sha256": "cbb241bb2dd4b190ecf6308f54e6aa52fd18f394b535e32be84a31801aaa7861",
+    "level": "DOC_PUBLIC_RETAIL_CATALOG"
+  },
+  {
+    "path": "retail-japaneast-inr.json",
+    "sha256": "18a820ce9b99cd53840564b41d81df88ef651064e760d7595142d0994133136d",
+    "level": "DOC_PUBLIC_RETAIL_CATALOG"
+  }
+]

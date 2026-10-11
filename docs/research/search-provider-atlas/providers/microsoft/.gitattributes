@@ -1,0 +1,12 @@
+# Preserve captured source and tariff bytes across Windows/Linux checkouts.
+evidence-20261011/** -text
+execution-prerequisites-20261011/** -text
+trial-funded-20261011/** -text
+execution-20261011/** -text
+fresh-lifecycle-20261011/** -text
+fresh-execution-20261011/** -text
+authorization-repair-20261011/** -text
+authorization-preflight-failure-20261011/** -text
+role-execution-20261011/** -text
+retrieval-revision-20261011/** -text
+retrieval-execution-20261011/** -text

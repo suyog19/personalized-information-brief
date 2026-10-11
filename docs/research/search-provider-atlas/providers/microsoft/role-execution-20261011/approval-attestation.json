@@ -1,0 +1,16 @@
+{
+  "attemptId": "9ed0bb4ee2644164ac1129eb4ccb9d5d",
+  "userReply": "Approve this bounded recovery",
+  "approved": true,
+  "scopedRoleApproved": true,
+  "approvalConsumed": true,
+  "approvedAtUnix": 1791701415,
+  "expiresAtUnix": 1791703215,
+  "privateApprovalSha256": "4f39bf436e9deae10e825b7c304704d095d62fdc9cd2ea0a77166db9e9273331",
+  "privateAuthorizationSha256": "f6b7d22281f358d53b7d3d49b1b6bd05e54555b2dc2a462c43c5d55dab463ed1",
+  "privateJournalSha256": "d4ff0884b2179621197472ca01e5fda1c122c0eeb2ac5290c678ea2476df6bb2",
+  "journalHeadSha256": "154287a4b85c97827113bbe5a0d47c4872d8a9ad9742c07601b6d79e36f5023e",
+  "publicRolePlanSha256": "98454350d6caeeb592536208b287602463de2336f782321c325eb0586d4abb2d",
+  "priorPreflightJournalSha256": "9725e7e129ed380602181f8ad4907e626f214e32a5504e75a7d0f999fd7fd11e",
+  "historicalEvidencePreserved": true
+}
