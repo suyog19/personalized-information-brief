@@ -1,0 +1,14 @@
+{
+  "attemptId": "0e8c45bf79a944d0950b32c86c3e105a",
+  "approved": true,
+  "userReply": "Approve this one Free-only lifecycle",
+  "approvedAtUnix": 1791699873,
+  "expiresAtUnix": 1791701673,
+  "privateApprovalFileSha256": "9fcd875cf7609d2e9c8fcbc6be98fcc53d8ce5b9c6b7d884ac4621f6a14cabbe",
+  "privateAuthorizationFileSha256": "63c786215942e651ecca8c130ba44604514119b658fec2071a1230389b0c7d6f",
+  "privateJournalFileSha256": "9a0026400d3ee6a2ac02f256f138fb6c16c1d4e35435e1288f92b256ffedd813",
+  "journalHeadSha256": "205513d0de1ea09acd945c85b3629abe126aeb597be47eec1ffd5793ce28ee25",
+  "publicFreshPlanSha256": "a066d113cfa1831df3fb6f8a26c57dac625b2237554bfb3903b4f5686e5a5017",
+  "approvalConsumed": true,
+  "historicalEvidencePreserved": true
+}
