@@ -1,5 +1,7 @@
 # Execution readiness and zero-cost proposal
 
+Historical account status below is superseded by [Free Search final admission](09-free-search-final-admission-v0.1.md). Original evidence artifacts and operation hashes remain unchanged.
+
 **2026-10-11.** This narrows the earlier $25 basket; it does not repeat the capability inventory. The user confirms that no Azure account exists and permits account/subscription setup. No account was created: signup requires the user's identity, phone and card verification. Paid upgrades, authenticated research requests, resource provisioning and provider execution remain blocked. No Microsoft 365 sandbox, identities or licenses were supplied. Account-setup permission is separate from workload-execution permission.
 
 ## Access needed, with current status
