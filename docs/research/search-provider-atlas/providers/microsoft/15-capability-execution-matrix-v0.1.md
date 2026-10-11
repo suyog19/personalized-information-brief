@@ -1,17 +1,17 @@
 # Microsoft capability execution matrix
 
-**2026-10-11; current execution disposition.** This matrix supplements the [complete ecosystem tree](03-capability-tree-v0.1.md), [operation contracts](04-operation-and-interface-contracts-v0.1.md), [pricing/rights dossier](05-access-pricing-and-rights-v0.1.md) and [proposed verification baskets](07-live-verification-and-blockers-v0.1.md). It does not promote offline fixtures to real evidence. The scoped role repair is pending user approval; update the first six rows only after the new lifecycle produces actual responses.
+**2026-10-11; current execution disposition.** This matrix supplements the [complete ecosystem tree](03-capability-tree-v0.1.md), [operation contracts](04-operation-and-interface-contracts-v0.1.md), [pricing/rights dossier](05-access-pricing-and-rights-v0.1.md) and [proposed verification baskets](07-live-verification-and-blockers-v0.1.md). It does not promote offline fixtures to real evidence. [Report 17](17-authorized-search-results-v0.1.md) supplies real indexing/query/role/cleanup evidence; [report 18](18-retrieval-output-budget-amendment-v0.1.md) scopes the remaining extraction parameter correction.
 
 | Capability | Evidence established | Remaining execution boundary |
 | --- | --- | --- |
 | Japan East Dedicated Free provisioning | **EXECUTED:** new Free creation, running readiness, Free premium/auth settings | Past allocation does not reserve future capacity; one fresh Free lifecycle proposed |
 | Index definition with supplied vectors and semantic configuration | **EXECUTED:** stable index PUT 201 | Schema acceptance is not indexing or query-quality evidence |
-| Six-document push indexing | **EXECUTED:** upload 403, empty response; no accepted documents confirmed | Current inherited data role absent; scoped grant pending; successful indexing **UNVERIFIED** |
-| Lexical, vector and hybrid Search | **DOC/SRC** contracts; offline structural cases | Three frozen real queries pending successful ingestion; outcomes **UNVERIFIED** |
-| Semantic ranking, captions/answers | **DOC/SRC**; Free setting and semantic schema **EXECUTED** | Fourth real query pending; runtime support/usage **UNVERIFIED** |
-| Existing-index source, stable extractive KB/retrieval, references/activity | **DOC/SRC**, unchanged frozen two-call basket | Source/KB acceptance and both retrieval results **UNVERIFIED**; no model/web dependency admitted |
-| Owner versus data-write role boundary | **DOC**, current token audiences/principal and inherited Owner **EXECUTED** | Original 403 cause **INCONCLUSIVE**; temporary service-scoped data grant pending |
-| Independent cleanup and deletion reconciliation | **EXECUTED:** fresh index/service/group GET 404 after deletion | New temporary role cleanup not yet executed; physical retention/name release not guaranteed |
+| Six-document push indexing | **EXECUTED:** all six keys accepted, per-document status true/201 after scoped grant | Prior upload 403 remains historical; no production corpus or ingestion-scale claim |
+| Lexical, vector and hybrid Search | **EXECUTED:** all three frozen queries 200; 5/3/3 hits | Tiny synthetic contract evidence, not retrieval-quality evaluation |
+| Semantic ranking, captions/answers | **EXECUTED:** frozen semantic query 200, reranker scores/captions, 3 hits | Answers array empty; successful answer extraction and rewrite expansion remain unverified |
+| Existing-index source, stable extractive KB/retrieval, references/activity | **EXECUTED:** source/KB 201; first retrieve 400 runtime output-budget rejection | Successful extraction/reference/activity response **UNVERIFIED**; proposed 1000→6000 token correction; no model/web dependency admitted |
+| Owner versus data-write role boundary | **EXECUTED:** token identity/audience gates, missing inherited data role, temporary service-scoped grant and successful upload | Exact historical 403 cause still retrospective **INCONCLUSIVE** |
+| Independent cleanup and deletion reconciliation | **EXECUTED:** KB/source/index/temporary-role/service/group GET 404 after exact deletes | Physical retention/global name release not guaranteed; original existing empty group untouched |
 | Dedicated Basic/Standard/storage-optimized, Serverless, confidential compute | **DOC/SRC**; anonymous regional tariff discovery | Paid allocation/meter/limits **UNVERIFIED**; excluded from this lifecycle |
 | Indexers, skillsets, enrichment, vectorizers, projections/caches/stores | **DOC/SRC** | Storage/AI/model access, charges and lifecycle execution **UNVERIFIED**; no paid dependency invoked |
 | Preview agentic planning, query expansion, multi-source reasoning/synthesis/streaming | **DOC/SRC** contracts/source | Model deployment, token/fan-out budget and preview entitlements **UNVERIFIED** |

@@ -1,0 +1,8 @@
+{
+  "files": {
+    "approval-attestation.json": "a7917555ce2fa22455759a8da076930a7a0d5cd6d3cbbfeed798fb68dd5d35f6",
+    "execution.json": "0a6fd0fa81fc7c182b70212d570e136e9cef1e739ada3229d72132ed5db50511"
+  },
+  "privacy": "Account/principal identifiers and actors redacted; signed asynchronous URL query omitted; exact raw wire bytes retained privately.",
+  "usage": "Only synthetic Free workload; actual query/retrieve usage preserved in response bodies; account credits and posted billing observations private."
+}

@@ -1,0 +1,12 @@
+{
+  "files": {
+    "retrieval-attempt.json": "3a7a63885723b64d2832787c0984f265c8be1ea3542029f72f76cdadbd884719",
+    "retrieval-plan.json": "4a3f4e949815e38df0ebfe14dfb9a2c5f4a684f8013a40f83020b1201cb3c590",
+    "retrieval-plan.sha256": "50dc19b277e7f53fc9231b279a9821b5fdad64bf76a95768716bcd4802242e62"
+  },
+  "approval": "PENDING_RETRIEVAL_REVISION_AND_NEW_SCOPED_ROLE",
+  "sourceUrls": [
+    "https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-how-to-retrieve",
+    "https://learn.microsoft.com/en-us/azure/search/search-limits-quotas-capacity"
+  ]
+}
