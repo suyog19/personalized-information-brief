@@ -98,7 +98,7 @@ class OfflineTests(unittest.TestCase):
             "jsonschema",
             "controls",
         }
-        for name in ("controls.py", "contracts.py"):
+        for name in ("controls.py", "contracts.py", "execution_plan.py"):
             tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))
             for node in ast.walk(tree):
                 modules: list[str] = []

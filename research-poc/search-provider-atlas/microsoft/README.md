@@ -4,11 +4,16 @@ Independent research POC for [draft dossier PR #65](https://github.com/suyog19/p
 
 **Authorized spend and actual provider exposure: USD 0.** The USD 25 retained ceiling is a proposed future admission envelope simulated locally, not permission to spend or a guaranteed maximum Azure bill. Unknown server fan-out, tariffs and failed cleanup remain blockers. No new M365 license, Fabric capacity, Work IQ credits or deep-research execution is included.
 
+The revised first basket is a frozen **INR 0 Free Search proposal** in `execution-plan.json`: one index, six supplied-vector synthetic documents, one indexed knowledge source and stable KB, four Search calls and two retrieve calls, then exact owned-object/service cleanup. Its 21 operation records allow at most 34 experimental requests. `python execution_plan.py` verifies the canonical digest/body hashes and reports missing account/entitlement/approval gates; it never authenticates or dispatches. Subscription/tenant IDs remain null. India signup/billing context and Japan East synthetic deployment are separate choices; no alternate region or paid tier is a fallback.
+
+The new setup schema subset and its independent canonical digest preserve all 52 transitive definitions needed for structural setup/retrieval checks. Swagger's extensible `x-ms-enum` lists scalar data types while collection spelling is required for vector fields; a validation copy explicitly admits only the reviewed `Collection(Edm.Single)` spelling. Captured source remains unchanged. This is structural evidence, not service acceptance. Prior fixtures, byte hashes, ledger and funded-lease controls are preserved. A live zero-cost ownership/lifetime binding still requires separate implementation review; readiness booleans cannot enable execution.
+
 From this directory:
 
 ```text
 python -m pip install -r requirements-dev.txt
 python contracts.py
+python execution_plan.py
 python -m unittest discover -v
 python -m ruff check .
 python -m ruff format --check .
@@ -25,4 +30,4 @@ The durable simulation ledger uses integer micro-USD, exclusive cross-process lo
 
 Resource simulations accept only `offline:` IDs, require an owned reserved lease before creation, prohibit lease reuse, fence expiry and creation/deletion ambiguity, and require deletion_pending before deleted. Cleanup remains possible after a fence and holds are retained. No local flag can promote simulation into cloud execution. A future live adapter, exact resource ownership/lease manifest, same-day rates, rights disposition, cleanup identity and separately approved account scope would require a new reviewed change.
 
-33 deterministic tests verify contracts, provenance distinction, idempotency, recovery, ambiguity, concurrent processes, tamper/rollback/partial records, stale locks, owned resource lifecycle and cleanup. Linux/Windows CI repeats the isolated checks with no provider secrets.
+38 deterministic tests verify contracts, provenance distinction, idempotency, recovery, ambiguity, concurrent processes, tamper/rollback/partial records, stale locks, owned resource lifecycle, cleanup and frozen-proposal gates. Linux/Windows CI repeats the isolated checks with no provider secrets.
