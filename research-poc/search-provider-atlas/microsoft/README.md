@@ -25,4 +25,4 @@ The durable simulation ledger uses integer micro-USD, exclusive cross-process lo
 
 Resource simulations accept only `offline:` IDs, require an owned reserved lease before creation, prohibit lease reuse, fence expiry and creation/deletion ambiguity, and require deletion_pending before deleted. Cleanup remains possible after a fence and holds are retained. No local flag can promote simulation into cloud execution. A future live adapter, exact resource ownership/lease manifest, same-day rates, rights disposition, cleanup identity and separately approved account scope would require a new reviewed change.
 
-32 deterministic tests verify contracts, provenance distinction, idempotency, recovery, ambiguity, concurrent processes, tamper/rollback/partial records, stale locks, owned resource lifecycle and cleanup. Linux/Windows CI repeats the isolated checks with no provider secrets.
+33 deterministic tests verify contracts, provenance distinction, idempotency, recovery, ambiguity, concurrent processes, tamper/rollback/partial records, stale locks, owned resource lifecycle and cleanup. Linux/Windows CI repeats the isolated checks with no provider secrets.
