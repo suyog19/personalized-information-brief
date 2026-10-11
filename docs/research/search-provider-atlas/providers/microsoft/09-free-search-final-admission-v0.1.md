@@ -1,5 +1,7 @@
 # Free Search final admission
 
+The Free-only proposal remains immutable. The user subsequently authorized trial-credit-funded paid resources with a US$5 operational target; see [the separate trial-funded proposal](10-trial-funded-search-proposal-v0.1.md). This is a scope revision, not automatic fallback or a PAYG upgrade.
+
 **2026-10-11: NO-GO for cloud execution.** This supersedes the account-absent status in [08](08-execution-readiness-and-zero-cost-proposal-v0.1.md). The user completed Azure Free signup and authorized read-only Portal inspection and offline readiness engineering. The user subsequently registered Microsoft.Search; the agent verified Registered read-only. Further provider registration, resource creation, role changes, Search queries, paid APIs and upgrades remain unauthorized. PRs #65/#66 remain open drafts. No production PII change is proposed.
 
 ## Evidence and remaining prerequisites
@@ -9,8 +11,8 @@ Account metadata was DISCOVERED through the authenticated Portal UI in the expre
 | Admission fact | Evidence | Decision |
 | --- | --- | --- |
 | Intended account exists and is active | DISCOVERED: intended subscription overview; signup is complete | Private account binding completed; this does not grant execution |
-| Exact offer | INCONCLUSIVE: Portal exposes Azure Plan / Microsoft Azure Plan, rather than a literal Free Trial offer identifier | Obtain authoritative offer/subscription policy before admission |
-| Spending protection | UNVERIFIED: documented spending-limit view says current identity is not authorized to remove the limit | Do not infer Enabled or Disabled from this error or from a credit banner |
+| Exact offer | DISCOVERED: read-only Portal Resource Explorer returns subscriptionPolicies.quotaId = FreeTrial_2014-09-01 and state = Enabled | Resolved; generic Azure Plan labels were insufficient |
+| Spending protection | DISCOVERED: same authoritative subscription policy returns spendingLimit = On | Resolved through metadata; earlier removal-control denial did not establish state |
 | Trial expiry | UNVERIFIED: no exact trial-credit expiry found in inspected views | Annual free-services expiry is a different entitlement; never substitute it |
 | Auto-upgrade | DOC: Free account requires explicit PAYG upgrade; Portal exposes that action | No upgrade was selected; account-specific policy remains unverified |
 | Existing workload exposure | DISCOVERED: no resources or resource-emitted usage in intended subscription | No production inventory inspected; not proof of final invoice settlement |
@@ -53,7 +55,7 @@ The rehearsal contains no transport. Even all-true local readiness assertions re
 
 ## Separately scoped next steps
 
-1. Establish authoritative offer, spending-limit policy and credit expiry through the correct billing administrator's read-only view or approved sandbox metadata export. Do not remove a limit or change billing.
+1. Preserve the verified FreeTrial_2014-09-01 / spendingLimit On policy. Establish exact credit expiry through the billing administrator's read-only view or approved sandbox metadata export. Do not remove a limit or change billing.
 2. Review a separate read-only preflight and role manifest. [Provider guidance](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-providers-and-types) requires registration and notes it can add a provider application. The user has completed that prerequisite; do not repeat `POST .../providers/Microsoft.Search/register`. A future separately bounded `GET https://management.azure.com/subscriptions/{subscriptionId}/providers/Microsoft.Search?api-version=2021-04-01` can confirm it remains registered. This is outside the 34-request experiment and cannot trigger automatic role grants. Registration alone creates no Search service and proves no regional capacity.
 3. Establish global-name availability, absence at the exact owned target, Free-slot entitlement, current regional catalog and scoped Search Service Contributor / Search Index Data Contributor / Search Index Data Reader plus independent cleanup authority. Name/metadata checks need their own frozen preflight allowance. No changes to existing tenant permissions are implied.
 4. Only after resolved billing gates and separately reviewed live integration, request authorization for the private bound plan, its cleanup/recovery scope and conditional Free-capacity acceptance. Allocation may remain uncertain until an expressly authorized Free-only create is accepted; failure aborts without fallback. Do not claim guaranteed capacity beforehand.
