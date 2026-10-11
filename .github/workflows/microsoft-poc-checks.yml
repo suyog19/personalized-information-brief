@@ -39,6 +39,9 @@ jobs:
       - name: Separate trial-funded proposal assessment (never dispatch)
         working-directory: research-poc/search-provider-atlas/microsoft
         run: python trial_readiness.py
+      - name: Fresh Free-only attempt integrity (pending approval, never dispatch)
+        working-directory: research-poc/search-provider-atlas/microsoft
+        run: python fresh_plan.py
       - run: python -m ruff check research-poc/search-provider-atlas/microsoft
       - run: python -m ruff format --check research-poc/search-provider-atlas/microsoft
       - run: python -m mypy --config-file research-poc/search-provider-atlas/microsoft/mypy.ini research-poc/search-provider-atlas/microsoft

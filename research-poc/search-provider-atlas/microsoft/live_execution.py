@@ -19,6 +19,7 @@ from typing import Any
 
 from controls import Ledger, digest, encode
 from free_readiness import load_private
+from fresh_plan import load_binding
 from trial_readiness import bind_trial
 
 
@@ -32,20 +33,28 @@ def private(path: Path) -> Path:
 class Run:
     def __init__(self, directory: Path) -> None:
         self.directory = private(directory)
-        self.manifest = json.loads((directory / "authorization.json").read_text("utf-8"))
-        if self.manifest["authorizedMicroUsd"] != 5_000_000:
+        self.manifest: dict[str, Any] = json.loads(
+            (directory / "authorization.json").read_text("utf-8")
+        )
+        self.fresh = self.manifest.get("freshLifecycle") is True
+        if self.manifest["authorizedMicroUsd"] != (0 if self.fresh else 5_000_000):
             raise ValueError("exact US$5 authorization required")
         if "adapterSha256" in self.manifest and self.manifest["adapterSha256"] != digest(
             Path(__file__).read_bytes()
         ):
             raise ValueError("live adapter changed after authorization binding")
-        free = load_private(Path(self.manifest["freeBinding"]))
+        free = (load_binding if self.fresh else load_private)(Path(self.manifest["freeBinding"]))
         bound = free["boundPlan"]
-        basic = bind_trial(bound["subscriptionId"], bound["tenantId"])
-        self.plans = {"free": bound, "basic": basic["boundPlan"]}
+        if self.fresh:
+            if self.directory != private(Path(self.manifest["runDirectory"])):
+                raise ValueError("fresh attempt directory changed")
+            self.plans = {"free": bound}
+        else:
+            basic = bind_trial(bound["subscriptionId"], bound["tenantId"])
+            self.plans = {"free": bound, "basic": basic["boundPlan"]}
         self.plan_hashes = {tier: digest(encode(plan)) for tier, plan in self.plans.items()}
         self.binding = digest(encode(self.manifest))
-        self.ledger = Ledger(directory / "execution.jsonl", 5_000_000)
+        self.ledger = Ledger(directory / "execution.jsonl", 0 if self.fresh else 5_000_000)
         self.request_offset = 0
         if self.manifest.get("freeOnlyRecovery"):
             prior_path = private(Path(self.manifest["priorExecution"]))
@@ -62,6 +71,32 @@ class Run:
             self.request_offset = sum(r["kind"] == "start" for r in prior_rows)
             self.prior_rows = prior_rows
 
+    def approved(self) -> dict[str, Any]:
+        if not self.fresh:
+            return self.manifest
+        path = self.directory / "approval.json"
+        if not path.exists():
+            raise RuntimeError("fresh attempt pending explicit user approval; no dispatch")
+        approval: dict[str, Any] = json.loads(path.read_text("utf-8"))
+        if (
+            approval.get("authorizationSha256") != self.binding
+            or approval.get("attemptId") != self.plans["free"]["attemptId"]
+            or approval.get("boundSha256") != self.plan_hashes["free"]
+            or approval.get("approved") is not True
+            or type(approval.get("expires")) is not int
+        ):
+            raise ValueError("fresh approval is missing or bound to another attempt")
+        rows = self.rows()
+        if rows and rows[0].get("approvalSha256") != digest(encode(approval)):
+            raise ValueError("fresh approval changed after lifecycle admission")
+        if (
+            type(approval.get("approvedAt")) is not int
+            or approval["expires"]
+            != approval["approvedAt"] + self.plans["free"]["plannedLifetimeSeconds"]
+        ):
+            raise ValueError("approval must bind the fixed 30-minute lease")
+        return approval
+
     def rows(self) -> list[dict[str, Any]]:
         rows = self.ledger.events()
         if any(r.get("binding") != self.binding for r in rows):
@@ -74,6 +109,7 @@ class Run:
             self.ledger.append(rows, {"evidence": "EXECUTED", "binding": self.binding, **fields})
 
     def token(self, audience: str) -> str:
+        self.approved()  # pending proposals cannot authenticate either
         # No shell, token logging, browser-cookie extraction, stored keys or new roles.
         command = [
             self.manifest["cliPython"],
@@ -104,15 +140,22 @@ class Run:
     def request(
         self, tier: str, operation: dict[str, Any], *, cleanup: bool = False
     ) -> dict[str, Any]:
+        approval = self.approved()
+        if tier not in self.plans:
+            raise ValueError("tier outside this attempt")
         if digest(encode(self.plans[tier])) != self.plan_hashes[tier]:
             raise ValueError("in-memory immutable plan changed")
-        allowed = self.operation(tier, operation["id"].removeprefix("preflight-"))
-        if operation["id"].startswith("preflight-"):
+        allowed = self.operation(
+            tier, operation["id"] if self.fresh else operation["id"].removeprefix("preflight-")
+        )
+        if not self.fresh and operation["id"].startswith("preflight-"):
             allowed = dict(allowed)
             allowed.update(id=operation["id"], method="GET", body=None, maxAttempts=1)
         if operation != allowed:
             raise ValueError("request differs from immutable operation")
         now = int(time.time())
+        if not cleanup and now >= approval["expires"]:
+            raise RuntimeError("lease expired; cleanup only")
         key = tier + ":" + operation["id"]
         # Refresh authentication before persisting dispatch intent: auth failures are not requests.
         arm = operation["url"].startswith("https://management.azure.com/")
@@ -125,12 +168,12 @@ class Run:
                 raise RuntimeError("global/per-operation request basket exhausted")
             finished = {r["ticket"] for r in rows if r["kind"] == "result"}
             if not cleanup:
-                if now >= self.manifest["expires"] or (self.directory / "cleanup.trigger").exists():
+                if now >= approval["expires"] or (self.directory / "cleanup.trigger").exists():
                     raise RuntimeError("lease expired or cleanup started")
                 if any(r["ticket"] not in finished for r in starts):
                     raise RuntimeError("unfinished request; cleanup only")
                 # Reserve all remaining child deletes/GETs and service DELETE/5 GETs.
-                if len(starts) + self.request_offset >= 22:
+                if len(starts) + self.request_offset >= (19 if self.fresh else 22):
                     raise RuntimeError("remaining requests reserved for cleanup")
             ticket = len(starts) + 1
             self.ledger.append(
@@ -193,6 +236,11 @@ class Run:
             payload: Any = json.loads(raw) if raw else None
         except ValueError:
             payload = raw.decode("utf-8", errors="replace")
+        if self.fresh:
+            with (self.directory / f"response-{ticket}.bin").open("xb") as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
         result = {
             "kind": "result",
             "ticket": ticket,
@@ -212,6 +260,8 @@ class Run:
         return next(o for o in self.plans[tier]["operations"] if o["id"] == name)
 
     def absence(self, tier: str, name: str) -> dict[str, Any]:
+        if self.fresh:
+            return self.request(tier, self.operation(tier, "preflight-" + name))
         op = dict(self.operation(tier, name))
         op.update(id="preflight-" + name, method="GET", body=None, maxAttempts=1)
         return self.request(tier, op)
@@ -221,13 +271,15 @@ class Run:
         (self.directory / "cleanup.ready").write_text("ready", "utf-8")
         while (
             not (self.directory / "cleanup.trigger").exists()
-            and time.time() < self.manifest["expires"]
+            and time.time() < self.approved()["expires"]
         ):
             time.sleep(1)
-        for tier in ("free", "basic"):
+        for tier in self.plans:
             rows = self.rows()
             starts = {r["operation"] for r in rows if r["kind"] == "start"}
-            if tier + ":create-service" not in starts:
+            if tier + ":create-service" not in starts and not (
+                self.fresh and tier + ":create-rg" in starts
+            ):
                 continue
             if any(r["kind"] == "capacity_absent" and r["tier"] == tier for r in rows):
                 continue
@@ -251,9 +303,12 @@ class Run:
                                     "error": type(failure).__name__,
                                 }
                             )
+                if tier + ":create-service" not in starts:
+                    self.clean_group(tier)
+                    continue
                 if tier + ":delete-service" not in starts:
                     self.request(tier, self.operation(tier, "delete-service"), cleanup=True)
-                for _ in range(5):
+                for _ in range(self.operation(tier, "check-service-absent")["maxAttempts"]):
                     result = self.request(
                         tier, self.operation(tier, "check-service-absent"), cleanup=True
                     )
@@ -261,6 +316,8 @@ class Run:
                         self.append(
                             {"kind": "service_absent", "tier": tier, "at": int(time.time())}
                         )
+                        if self.fresh:
+                            self.clean_group(tier)
                         break
                     time.sleep(15)
             except Exception as failure:
@@ -273,6 +330,41 @@ class Run:
                     }
                 )
         (self.directory / "cleanup.finished").write_text("inspect journal for absence", "utf-8")
+
+    def clean_group(self, tier: str) -> None:
+        rows = self.rows()
+        if not any(
+            r["kind"] == "start" and r.get("operation") == tier + ":create-rg" for r in rows
+        ):
+            raise RuntimeError("unowned group; cleanup denied")
+        if not any(
+            r["kind"] == "result"
+            and r.get("operation") == tier + ":preflight-create-rg"
+            and r.get("status") == 404
+            for r in rows
+        ):
+            raise RuntimeError("group was not absent before this lifecycle")
+        if any(
+            r["kind"] == "start" and r.get("operation") == tier + ":create-service" for r in rows
+        ) and not any(r["kind"] == "service_absent" for r in rows):
+            raise RuntimeError("service absence required before group cleanup")
+        inventory = self.request(tier, self.operation(tier, "inventory-owned-group"), cleanup=True)
+        if (
+            inventory["status"] != 200
+            or inventory["body"].get("value") != []
+            or inventory["body"].get("nextLink")
+        ):
+            raise RuntimeError("owned group not verified empty; recursive deletion denied")
+        self.request(tier, self.operation(tier, "delete-owned-group"), cleanup=True)
+        for _ in range(self.operation(tier, "check-owned-group-absent")["maxAttempts"]):
+            result = self.request(
+                tier, self.operation(tier, "check-owned-group-absent"), cleanup=True
+            )
+            if result["status"] == 404:
+                self.append({"kind": "group_absent", "tier": tier, "at": int(time.time())})
+                return
+            time.sleep(15)
+        raise RuntimeError("group absence not reconciled within allowance")
 
 
 def service_safe(body: dict[str, Any], plan: dict[str, Any], tier: str) -> bool:
@@ -303,14 +395,20 @@ def capacity_error(result: dict[str, Any]) -> bool:
 
 
 def execute(run: Run) -> None:
+    approval = run.approved()
+    if int(time.time()) >= approval["expires"]:
+        raise RuntimeError("approval lease expired; no new lifecycle")
     if run.rows():
         raise RuntimeError("existing journal: no resume/retry; use cleanup only")
     run.append(
         {
             "kind": "reserve",
-            "micro_usd": 0 if run.manifest.get("freeOnlyRecovery") else 5_000_000,
+            "micro_usd": 0 if run.fresh or run.manifest.get("freeOnlyRecovery") else 5_000_000,
             "at": int(time.time()),
-            "authorization": "user approved Free then capacity-only Basic",
+            "approvalSha256": digest(encode(approval)),
+            "authorization": "fresh explicit Free-only approval"
+            if run.fresh
+            else "historical user approval",
         }
     )
     cleanup = subprocess.Popen(
@@ -325,7 +423,9 @@ def execute(run: Run) -> None:
             if cleanup.poll() is not None or time.time() > deadline:
                 raise RuntimeError("independent cleanup authentication/start failed")
             time.sleep(1)
-        tiers = ("free",) if run.manifest.get("freeOnlyRecovery") else ("free", "basic")
+        tiers = (
+            ("free",) if run.fresh or run.manifest.get("freeOnlyRecovery") else ("free", "basic")
+        )
         for tier in tiers:
             group = run.absence(tier, "create-rg")
             recovery = bool(run.manifest.get("freeOnlyRecovery"))
@@ -348,6 +448,7 @@ def execute(run: Run) -> None:
                 if result["status"] not in run.operation(tier, name)["expectedStatuses"]:
                     if (
                         not recovery
+                        and not run.fresh
                         and tier == "free"
                         and name == "create-service"
                         and capacity_error(result)
@@ -360,7 +461,7 @@ def execute(run: Run) -> None:
                             break
                     raise RuntimeError("resource creation error; no retry or unapproved fallback")
             else:
-                for _ in range(10):
+                for _ in range(run.operation(tier, "verify-service")["maxAttempts"]):
                     result = run.request(tier, run.operation(tier, "verify-service"))
                     if result["status"] != 200 or not service_safe(
                         result["body"], run.plans[tier], tier
