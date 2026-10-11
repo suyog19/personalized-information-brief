@@ -1,0 +1,17 @@
+[
+  {
+    "path": "contracts/search-2026-04-01.json",
+    "sha256": "8279067bd40ed21b4278d1f06b2bbf9d89164010fd9459aa97d28fb2494c2f99",
+    "level": "SRC"
+  },
+  {
+    "path": "contracts/search-2026-08-01-preview.json",
+    "sha256": "49159fca16b409bba8d25222ed59b258433ee1c8704bebe27091f58588e4b30a",
+    "level": "SRC"
+  },
+  {
+    "path": "fixtures.json",
+    "sha256": "fb122f63f243943fb6f92ac525052966d014f3f3285fd16a57a28ad75552faba",
+    "level": "SYNTHETIC_OFFLINE_FIXTURES"
+  }
+]

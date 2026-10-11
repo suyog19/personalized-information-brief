@@ -1,0 +1,38 @@
+name: Microsoft POC offline checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/microsoft/**'
+      - '.github/workflows/microsoft-poc-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/microsoft/**'
+      - '.github/workflows/microsoft-poc-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r research-poc/search-provider-atlas/microsoft/requirements-dev.txt
+      - name: Offline integrity and contract basket
+        working-directory: research-poc/search-provider-atlas/microsoft
+        run: python contracts.py
+      - name: Network-denied deterministic tests
+        working-directory: research-poc/search-provider-atlas/microsoft
+        run: python -m unittest discover -v
+      - run: python -m ruff check research-poc/search-provider-atlas/microsoft
+      - run: python -m ruff format --check research-poc/search-provider-atlas/microsoft
+      - run: python -m mypy --config-file research-poc/search-provider-atlas/microsoft/mypy.ini research-poc/search-provider-atlas/microsoft
