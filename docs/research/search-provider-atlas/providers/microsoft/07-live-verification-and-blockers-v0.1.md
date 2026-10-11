@@ -2,6 +2,8 @@
 
 **2026-10-11. No live stage authorized.** Public docs/SRC and offline tests are authorized. USD 0 currently exposed; no credentials have been read. Future stages require a separately approved sandbox and reviewed operation/rate manifest. No Google investigation or PII changes are included.
 
+The [execution-readiness proposal](08-execution-readiness-and-zero-cost-proposal-v0.1.md) narrows the first tranche to Free Search plus stable extractive retrieval with an INR 0 target. The $25 allocation below is historical, unapproved scope. Account signup is now permitted, but no account exists and no workload execution is approved.
+
 ## Shared synthetic fixture and evidence protocol
 
 Use six owned synthetic documents: two policies with overlapping keywords, one explicit exclusion, one unrelated record, and two user-restricted documents. Stable IDs `atlas-001` through `atlas-006`, text marker `atlasfixture`, published test source locators and deterministic supplied vectors (3 dimensions) remain nonpersonal. Do not use emails or actual company policies. Enrichment adds one owned single-page PDF only if admitted separately.

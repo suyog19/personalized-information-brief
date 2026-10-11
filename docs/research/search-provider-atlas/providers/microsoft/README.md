@@ -10,6 +10,7 @@ Read the [charter](01-ecosystem-taxonomy-and-research-charter-v0.1.md), then:
 4. [Agentic and grounding lifecycle study](06-lifecycle-and-source-audit-v0.1.md)
 5. [Proposed verification matrix and blockers](07-live-verification-and-blockers-v0.1.md)
 6. [Evidence register and integrity](evidence-20261011/README.md)
+7. [Execution readiness and zero-cost proposal](08-execution-readiness-and-zero-cost-proposal-v0.1.md)
 
 The initial [activation matrix](02-verification-scope-and-cost-gates-v0.1.md) remains historical context; the detailed matrix above supersedes its provisional operation/version assumptions. The source bundle contains complete stable and preview Azure Search OpenAPI contracts, a machine operation index, selected official SDK models, and official MCP source. Documentation references preserve retrieval fingerprints and section headings without republishing full articles.
 
