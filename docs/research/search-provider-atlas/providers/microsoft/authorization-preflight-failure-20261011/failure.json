@@ -1,0 +1,29 @@
+{
+  "evidence": "EXECUTED request dispatch; response UNVERIFIED",
+  "attemptId": "9ed0bb4ee2644164ac1129eb4ccb9d5d",
+  "request": {
+    "body": null,
+    "bodySha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+    "expectedStatuses": [
+      404
+    ],
+    "id": "preflight-create-rg",
+    "maxAttempts": 1,
+    "method": "GET",
+    "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-9ed0bb4ee2644164ac1129eb4ccb9d5d?api-version=2021-04-01",
+    "urlTemplate": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-9ed0bb4ee2644164ac1129eb4ccb9d5d?api-version=2021-04-01"
+  },
+  "responseStatus": null,
+  "responseBody": null,
+  "originalWireBytesRetained": false,
+  "failure": "FileExistsError: diagnostic and lifecycle raw filename collision before result journal write",
+  "mutatingRequests": 0,
+  "roleAssignmentsCreated": 0,
+  "creationAttemptsUsed": 0,
+  "cleanupFinished": true,
+  "cleanupCloudCalls": 0,
+  "privateJournalSha256": "9725e7e129ed380602181f8ad4907e626f214e32a5504e75a7d0f999fd7fd11e",
+  "privateFloorSha256": "9725e7e129ed380602181f8ad4907e626f214e32a5504e75a7d0f999fd7fd11e",
+  "privateApprovalSha256": "261b7dd739b224ac9b482b26d986737bf941b18fe2549862bed0e531fc09ff14",
+  "historicalEvidencePreserved": true
+}
