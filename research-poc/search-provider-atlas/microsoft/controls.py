@@ -78,6 +78,7 @@ class Ledger:
                 row["seq"] != len(rows) + 1
                 or row["previous"] != previous
                 or digest(encode(row)) != checksum
+                or row.get("ceiling_micro_usd") != self.ceiling
             ):
                 raise ValueError("ledger integrity")
             row["sha256"] = checksum
@@ -90,6 +91,7 @@ class Ledger:
             "seq": len(rows) + 1,
             "previous": rows[-1]["sha256"] if rows else "0" * 64,
             "evidence": "OFFLINE_SIMULATION",
+            "ceiling_micro_usd": self.ceiling,
             **fields,
         }
         row["sha256"] = digest(encode(row))

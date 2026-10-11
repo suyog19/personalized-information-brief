@@ -40,7 +40,7 @@ def denied_network() -> Iterator[None]:
 def reserve_worker(path: str, gate: Any) -> None:
     with denied_network():
         gate.wait(10)
-        ledger = Ledger(Path(path))
+        ledger = Ledger(Path(path), 1000)
         try:
             ledger.reserve("offline:race", digest(b"race"), 100, 1)
         except FileExistsError:
@@ -59,6 +59,13 @@ class OfflineTests(unittest.TestCase):
 
     def reserve(self, operation: str = "offline:a", charge: int = 100) -> None:
         self.assertTrue(self.ledger.reserve(operation, digest(operation.encode()), charge, 1))
+
+    def test_reopening_cannot_change_durable_ceiling(self) -> None:
+        self.reserve()
+        self.ledger.outcome("offline:a", "COMPLETE")
+        for ceiling in (999, 1001, 25_000_000):
+            with self.assertRaises(ValueError):
+                Ledger(self.path, ceiling).reserve("offline:b", digest(b"b"), 100, 2)
 
     def resource(self) -> None:
         self.reserve("offline:lease", 200)

@@ -1,0 +1,3 @@
+# Hash-protected offline fixtures must survive Windows checkout byte-for-byte.
+*.json text eol=lf
+contracts/** text eol=lf
