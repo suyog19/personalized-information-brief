@@ -82,6 +82,35 @@ class Run:
         self.binding = digest(encode(self.manifest))
         self.ledger = Ledger(directory / "execution.jsonl", 0 if self.fresh else 5_000_000)
         self.request_offset = 0
+        if self.manifest.get("authorizationRepairRecovery"):
+            if not self.role_repair:
+                raise ValueError("authorization repair recovery must remain scoped Free-only")
+            prior_path = private(Path(self.manifest["priorExecution"]))
+            if digest(prior_path.read_bytes()) != self.manifest["priorExecutionSha256"]:
+                raise ValueError("prior authorization-repair journal changed")
+            prior = Ledger(prior_path, 0)
+            if digest(prior.floor.read_bytes()) != self.manifest["priorFloorSha256"]:
+                raise ValueError("prior authorization-repair floor changed")
+            rows = prior.events()
+            starts = [r for r in rows if r["kind"] == "start"]
+            expected = next(o for o in bound["operations"] if o["id"] == "preflight-create-rg")
+            if (
+                len(starts) != 1
+                or starts[0]["operation"] != "free:preflight-create-rg"
+                or starts[0]["request"] != expected
+            ):
+                raise ValueError(
+                    "recovery requires one read-only failed preflight and zero mutations"
+                )
+            previous_auth = json.loads(
+                (prior_path.parent / "authorization.json").read_text("utf-8")
+            )
+            previous_bound = json.loads(Path(previous_auth["freeBinding"]).read_text("utf-8"))
+            if previous_bound["boundPlan"] != bound:
+                raise ValueError("recovery service/role/principal scope changed")
+            if not (prior_path.parent / "cleanup.finished").exists():
+                raise ValueError("prior independent cleanup has not finished")
+            self.request_offset = 1  # consumed GET remains charged against the 41-request ceiling
         if self.manifest.get("freeOnlyRecovery"):
             prior_path = private(Path(self.manifest["priorExecution"]))
             if digest(prior_path.read_bytes()) != self.manifest["priorExecutionSha256"]:
@@ -292,7 +321,7 @@ class Run:
         except ValueError:
             payload = raw.decode("utf-8", errors="replace")
         if self.fresh:
-            with (self.directory / f"response-{ticket}.bin").open("xb") as stream:
+            with (self.directory / f"lifecycle-response-{ticket}.bin").open("xb") as stream:
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -304,6 +333,7 @@ class Run:
             "headers": headers,
             "body": payload,
             "rawSha256": digest(raw),
+            "wireFile": f"lifecycle-response-{ticket}.bin" if self.fresh else None,
             "error": error,
             "at": int(time.time()),
         }

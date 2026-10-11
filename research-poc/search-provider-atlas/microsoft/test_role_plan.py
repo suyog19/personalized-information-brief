@@ -10,9 +10,10 @@ import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import patch
 
-from controls import digest, encode
+from controls import Ledger, digest, encode
 from execution_plan import ROOT, load_plan
 from live_execution import Run
 from role_plan import bind_role, load_role, load_role_binding, role_matches
@@ -235,6 +236,79 @@ class RoleTests(unittest.TestCase):
         self.assertNotIn("delete-owned-group", calls)
         self.assertTrue(any(r["kind"] == "service_absent" for r in self.session.rows()))
         self.assertFalse(any(r["kind"] == "role_absent" for r in self.session.rows()))
+
+    def test_wire_capture_cannot_collide_with_diagnostic_files(self) -> None:
+        self.reserve()
+        existing = self.directory / "response-1.bin"
+        existing.write_bytes(b"retained diagnostic evidence")
+
+        class Response:
+            code = 404
+            headers: dict[str, str] = {}
+
+            def __enter__(self) -> Response:
+                return self
+
+            def __exit__(self, *args: Any) -> None:
+                return None
+
+            def read(self) -> bytes:
+                return b'{"error":{"code":"ResourceGroupNotFound"}}'
+
+        opener = SimpleNamespace(open=lambda *args, **kwargs: Response())
+        with (
+            patch.object(self.session, "token", return_value="not-sent"),
+            patch("live_execution.urllib.request.build_opener", return_value=opener),
+        ):
+            result = self.session.request(
+                "free", self.session.operation("free", "preflight-create-rg")
+            )
+        self.assertEqual(result["status"], 404)
+        self.assertEqual(existing.read_bytes(), b"retained diagnostic evidence")
+        self.assertTrue((self.directory / "lifecycle-response-1.bin").is_file())
+
+    def recovery_manifest(self) -> tuple[dict[str, Any], Ledger]:
+        prior = self.directory / "prior"
+        prior.mkdir()
+        (prior / "authorization.json").write_bytes(
+            encode({"freeBinding": str(self.directory / "binding.json")})
+        )
+        (prior / "cleanup.finished").write_text("no creation intent", encoding="utf-8")
+        ledger = Ledger(prior / "execution.jsonl", 0)
+        ledger.append(
+            [],
+            {
+                "kind": "start",
+                "operation": "free:preflight-create-rg",
+                "request": self.session.operation("free", "preflight-create-rg"),
+            },
+        )
+        manifest = json.loads((self.directory / "authorization.json").read_text())
+        manifest.update(
+            authorizationRepairRecovery=True,
+            priorExecution=str(ledger.path),
+            priorExecutionSha256=digest(ledger.path.read_bytes()),
+            priorFloorSha256=digest(ledger.floor.read_bytes()),
+        )
+        return manifest, ledger
+
+    def test_recovery_retains_consumed_read_only_request(self) -> None:
+        manifest, ledger = self.recovery_manifest()
+        (self.directory / "authorization.json").write_bytes(encode(manifest))
+        recovered = Run(self.directory)
+        self.assertEqual(recovered.request_offset, 1)
+        self.assertEqual(len(ledger.events()), 1)
+
+    def test_recovery_rejects_any_prior_creation_intent(self) -> None:
+        manifest, ledger = self.recovery_manifest()
+        ledger.append(ledger.events(), {"kind": "start", "operation": "free:create-service"})
+        manifest.update(
+            priorExecutionSha256=digest(ledger.path.read_bytes()),
+            priorFloorSha256=digest(ledger.floor.read_bytes()),
+        )
+        (self.directory / "authorization.json").write_bytes(encode(manifest))
+        with self.assertRaisesRegex(ValueError, "zero mutations"):
+            Run(self.directory)
 
 
 if __name__ == "__main__":
