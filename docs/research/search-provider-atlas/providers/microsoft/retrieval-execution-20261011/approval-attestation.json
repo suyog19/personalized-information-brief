@@ -1,0 +1,16 @@
+{
+  "attemptId": "ea2d949a4dc74394ad9a4a932d7074cf",
+  "userReply": "Approve the 6000-token revision and new scoped-role Free lifecycle",
+  "approved": true,
+  "scopedRoleApproved": true,
+  "retrievalRevisionApproved": true,
+  "approvalConsumed": true,
+  "approvedAtUnix": 1791702285,
+  "expiresAtUnix": 1791704085,
+  "privateApprovalSha256": "cc8426bdc357f5ba728e7eb89784f14684032d8904e4814ecf994e35964e79de",
+  "privateAuthorizationSha256": "0b9d3d64294ee52e4fec3ee1f80e431accb6c86c1cff2ccb588c25b4243ee8d0",
+  "privateJournalSha256": "daced7087a7f4a091a074bbebdcb333259c3012b28b935f8f2c2a3ece0843225",
+  "journalHeadSha256": "690dbc68c5a25779e1090acaa8d730c2276df54dbdfed07ec8eb4e776c9efa73",
+  "publicRetrievalPlanSha256": "b2f68018e564934d91d3a10d9e7d6a0c7e3993d727f9bc943a8d177d8144227d",
+  "historicalEvidencePreserved": true
+}
