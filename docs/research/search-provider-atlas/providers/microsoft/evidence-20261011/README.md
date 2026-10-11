@@ -2,7 +2,7 @@
 
 Captured **2026-10-11** using anonymous public HTTP and public Git checkouts. No Azure, Foundry, Graph, M365, or hosted MCP service invocation occurred. Public documentation fetches are DOC; Git/specification inspection is SRC, never DISCOVERED or EXECUTED.
 
-- [docs-register.json](docs-register.json): official URLs, resolved redirects, retrieval HTTP status, full fetched HTML fingerprint, section headings and limitations. Full articles remain outside Git; their fingerprints cannot be recomputed by the offline verifier. Failed locator MS-DOC-071 is retained as INCONCLUSIVE rather than replaced with invented evidence.
+- [docs-register.json](docs-register.json): 67 official references, resolved redirects, retrieval HTTP status, full fetched HTML fingerprint, section headings and limitations. Full articles remain outside Git; their fingerprints cannot be recomputed by the offline verifier. MS-DOC-071 uses the discovered working knowledge-base creation locator; MS-DOC-072 through 075 add Work IQ conversation, A2A and streaming contracts.
 - [source-manifest.json](source-manifest.json): exact source URL/revision, SHA-256, reuse/auth/redaction and limits for every captured source artifact.
 - [contracts/operations.json](contracts/operations.json): all 122 versioned methods/paths/parameters/responses derived from the two complete OpenAPI specifications. Original definitions/descriptions/constraints/security and examples are retained in those specifications.
 - MCP .cs, SDK .txt and skills files are licensed static source, not installed/executed code. Selected SDK classes retain exact source but are not a complete importable module. The four upstream licenses are preserved.
