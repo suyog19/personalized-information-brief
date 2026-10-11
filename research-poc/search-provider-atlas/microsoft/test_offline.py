@@ -100,6 +100,7 @@ class OfflineTests(unittest.TestCase):
             "execution_plan",
             "free_readiness",
             "fresh_plan",
+            "role_plan",
         }
         for name in (
             "controls.py",
@@ -107,6 +108,7 @@ class OfflineTests(unittest.TestCase):
             "execution_plan.py",
             "free_readiness.py",
             "fresh_plan.py",
+            "role_plan.py",
             "trial_readiness.py",
         ):
             tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))

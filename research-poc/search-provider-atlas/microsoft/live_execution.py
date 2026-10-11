@@ -7,6 +7,7 @@ The independent cleanup mode uses the same durable, bounded journal.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import subprocess
@@ -20,6 +21,7 @@ from typing import Any
 from controls import Ledger, digest, encode
 from free_readiness import load_private
 from fresh_plan import load_binding
+from role_plan import load_role_binding, role_matches
 from trial_readiness import bind_trial
 
 
@@ -37,13 +39,37 @@ class Run:
             (directory / "authorization.json").read_text("utf-8")
         )
         self.fresh = self.manifest.get("freshLifecycle") is True
+        self.role_repair = self.manifest.get("scopedDataRole") is True
+        if self.role_repair and not self.fresh:
+            raise ValueError("scoped role requires a fresh Free-only lifecycle")
+        if self.role_repair:
+            dependencies = self.manifest.get("dependencySha256", {})
+            required = {
+                "role_plan.py",
+                "controls.py",
+                "execution_plan.py",
+                "fresh_plan.py",
+                "free_readiness.py",
+                "trial_readiness.py",
+                "contracts.py",
+            }
+            if set(dependencies) != required or any(
+                digest(Path(__file__).with_name(name).read_bytes()) != checksum
+                for name, checksum in dependencies.items()
+            ):
+                raise ValueError("role-repair dependency bytes changed")
         if self.manifest["authorizedMicroUsd"] != (0 if self.fresh else 5_000_000):
             raise ValueError("exact US$5 authorization required")
         if "adapterSha256" in self.manifest and self.manifest["adapterSha256"] != digest(
             Path(__file__).read_bytes()
         ):
             raise ValueError("live adapter changed after authorization binding")
-        free = (load_binding if self.fresh else load_private)(Path(self.manifest["freeBinding"]))
+        loader = (
+            load_role_binding
+            if self.role_repair
+            else (load_binding if self.fresh else load_private)
+        )
+        free = loader(Path(self.manifest["freeBinding"]))
         bound = free["boundPlan"]
         if self.fresh:
             if self.directory != private(Path(self.manifest["runDirectory"])):
@@ -83,6 +109,7 @@ class Run:
             or approval.get("attemptId") != self.plans["free"]["attemptId"]
             or approval.get("boundSha256") != self.plan_hashes["free"]
             or approval.get("approved") is not True
+            or (self.role_repair and approval.get("scopedRoleApproved") is not True)
             or type(approval.get("expires")) is not int
         ):
             raise ValueError("fresh approval is missing or bound to another attempt")
@@ -135,6 +162,27 @@ class Run:
         value = json.loads(result.stdout)
         if value.get("tenant") != self.plans["free"]["tenantId"]:
             raise RuntimeError("OAuth tenant mismatch")
+        if self.role_repair:
+            token = str(value["accessToken"])
+            part = token.split(".")[1]
+            claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+            if (
+                claims.get("tid") != self.plans["free"]["tenantId"]
+                or claims.get("oid") != self.plans["free"]["principalId"]
+                or str(claims.get("aud", "")).rstrip("/") != audience.rstrip("/")
+                or type(claims.get("exp")) is not int
+                or claims["exp"] <= int(time.time())
+            ):
+                raise RuntimeError("OAuth principal/audience mismatch; no dispatch")
+            self.append(
+                {
+                    "kind": "token_claim_projection",
+                    "at": int(time.time()),
+                    "claims": {
+                        k: claims.get(k) for k in ("oid", "tid", "aud", "appid", "iat", "exp")
+                    },
+                }
+            )
         return str(value["accessToken"])
 
     def request(
@@ -164,7 +212,11 @@ class Run:
             rows = self.rows()
             starts = [r for r in rows if r["kind"] == "start"]
             prior = [r for r in starts if r["operation"] == key]
-            if len(starts) + self.request_offset >= 34 or len(prior) >= operation["maxAttempts"]:
+            maximum = 41 if self.role_repair else 34
+            if (
+                len(starts) + self.request_offset >= maximum
+                or len(prior) >= operation["maxAttempts"]
+            ):
                 raise RuntimeError("global/per-operation request basket exhausted")
             finished = {r["ticket"] for r in rows if r["kind"] == "result"}
             if not cleanup:
@@ -173,7 +225,8 @@ class Run:
                 if any(r["ticket"] not in finished for r in starts):
                     raise RuntimeError("unfinished request; cleanup only")
                 # Reserve all remaining child deletes/GETs and service DELETE/5 GETs.
-                if len(starts) + self.request_offset >= (19 if self.fresh else 22):
+                work_limit = 24 if self.role_repair else (19 if self.fresh else 22)
+                if len(starts) + self.request_offset >= work_limit:
                     raise RuntimeError("remaining requests reserved for cleanup")
             ticket = len(starts) + 1
             self.ledger.append(
@@ -227,6 +280,8 @@ class Run:
                         "azure-asyncoperation",
                         "location",
                         "x-ms-client-request-id",
+                        "www-authenticate",
+                        "x-ms-error-code",
                     }
                 }
                 raw = response.read()
@@ -306,6 +361,24 @@ class Run:
                 if tier + ":create-service" not in starts:
                     self.clean_group(tier)
                     continue
+                if self.role_repair and tier + ":role-create" in starts:
+                    try:
+                        self.request(tier, self.operation(tier, "role-delete"), cleanup=True)
+                        role_absence = self.request(
+                            tier, self.operation(tier, "role-absent"), cleanup=True
+                        )
+                        if role_absence["status"] != 404:
+                            raise RuntimeError("temporary role deletion unconfirmed")
+                        self.append({"kind": "role_absent", "tier": tier, "at": int(time.time())})
+                    except Exception as failure:
+                        self.append(
+                            {
+                                "kind": "cleanup_error",
+                                "tier": tier,
+                                "stage": "role",
+                                "error": type(failure).__name__,
+                            }
+                        )
                 if tier + ":delete-service" not in starts:
                     self.request(tier, self.operation(tier, "delete-service"), cleanup=True)
                 for _ in range(self.operation(tier, "check-service-absent")["maxAttempts"]):
@@ -348,6 +421,14 @@ class Run:
             r["kind"] == "start" and r.get("operation") == tier + ":create-service" for r in rows
         ) and not any(r["kind"] == "service_absent" for r in rows):
             raise RuntimeError("service absence required before group cleanup")
+        if (
+            self.role_repair
+            and any(
+                r["kind"] == "start" and r.get("operation") == tier + ":role-create" for r in rows
+            )
+            and not any(r["kind"] == "role_absent" for r in rows)
+        ):
+            raise RuntimeError("temporary role absence required before group cleanup")
         inventory = self.request(tier, self.operation(tier, "inventory-owned-group"), cleanup=True)
         if (
             inventory["status"] != 200
@@ -365,6 +446,55 @@ class Run:
                 return
             time.sleep(15)
         raise RuntimeError("group absence not reconciled within allowance")
+
+    def repair_role(self, tier: str) -> None:
+        """Only the pinned service role, after separate explicit approval."""
+        plan = self.plans[tier]
+        before = self.request(tier, self.operation(tier, "role-effective-before"))
+        if (
+            before["status"] != 200
+            or not isinstance(before["body"], dict)
+            or not isinstance(before["body"].get("value"), list)
+            or before["body"].get("nextLink")
+        ):
+            raise RuntimeError("effective role inspection incomplete")
+        if any(
+            r["properties"]["roleDefinitionId"].split("/")[-1] == plan["roleDefinitionId"]
+            for r in before["body"].get("value", [])
+        ):
+            raise RuntimeError("data role already present; pinned grant not needed")
+        check = self.request(tier, self.operation(tier, "role-preflight"))
+        if check["status"] != 404:
+            raise RuntimeError("temporary assignment already exists or absence unknown")
+        for name in ("role-create", "role-verify"):
+            result = self.request(tier, self.operation(tier, name))
+            if result["status"] not in self.operation(tier, name)[
+                "expectedStatuses"
+            ] or not role_matches(result["body"] or {}, plan):
+                raise RuntimeError("scoped role creation/verification failed; no retry")
+        self.append(
+            {
+                "kind": "role_propagation_wait",
+                "seconds": plan["rolePropagationWaitSeconds"],
+                "at": int(time.time()),
+            }
+        )
+        deadline = time.time() + plan["rolePropagationWaitSeconds"]
+        while time.time() < deadline:
+            if (self.directory / "cleanup.trigger").exists() or time.time() >= self.approved()[
+                "expires"
+            ]:
+                raise RuntimeError("role wait fenced; cleanup only")
+            time.sleep(1)
+        after = self.request(tier, self.operation(tier, "role-effective-after"))
+        if (
+            after["status"] != 200
+            or not isinstance(after["body"], dict)
+            or not isinstance(after["body"].get("value"), list)
+            or after["body"].get("nextLink")
+            or not any(role_matches(r, plan) for r in after["body"].get("value", []))
+        ):
+            raise RuntimeError("effective scoped data role not verified; no upload")
 
 
 def service_safe(body: dict[str, Any], plan: dict[str, Any], tier: str) -> bool:
@@ -478,6 +608,8 @@ def execute(run: Run) -> None:
                     time.sleep(30)
                 else:
                     raise RuntimeError("bounded provisioning window exhausted")
+                if run.role_repair:
+                    run.repair_role(tier)
                 for operation in run.plans[tier]["operations"][3:13]:
                     result = run.request(tier, operation)
                     if result["status"] not in operation["expectedStatuses"]:
