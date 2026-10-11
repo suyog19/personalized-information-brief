@@ -39,9 +39,7 @@ def verify() -> None:
     assert manifest["combinedScopedRestRequests"] == 13 < manifest["maxRestRequests"] == 34
     original = ROOT.parent / "execution-prerequisites-20261011" / "execution-plan.sha256"
     assert original.read_text("utf-8").strip() == manifest["immutableOriginalFreePlanSha256"]
-    print(
-        "Verified 12 ARM experiment requests + 1 scoped cleanup audit; no data-plane evidence."
-    )
+    print("Verified 12 ARM experiment requests + 1 scoped cleanup audit; no data-plane evidence.")
 
 
 if __name__ == "__main__":
