@@ -1,12 +1,14 @@
 # Microsoft Atlas offline workbench
 
-Current admission: **NO-GO**. The user-created Azure sandbox is active, but exact offer, spending-limit state, credit expiry, scoped roles and Free allocation are unresolved. The user registered Microsoft.Search and Portal now confirms Registered. The agent submitted no registration or resource creation. Private binding files must stay outside Git worktrees; the loader rejects repository paths. No real identifiers, email, credits or card data belong in public fixtures.
+Current admission: **NO-GO**. Read-only Portal Resource Explorer confirms FreeTrial_2014-09-01 and spendingLimit On. Exact credit expiry, scoped roles, allocation and live integration remain unresolved. The user registered Microsoft.Search and Portal now confirms Registered. The agent submitted no registration or resource creation. Private binding files must stay outside Git worktrees; the loader rejects repository paths. No real identifiers, email, credits or card data belong in public fixtures.
 
 The zero-cost rehearsal is separate from the original positive funded-lease simulator. It retains the lock/fsync/hash-chain/history-floor controls with a zero ceiling, never refunds failed requests, never renews ownership, and permits exact cleanup after a fence. A lost create response cannot be retried; a lost delete response requires bounded GET reconciliation. Only service GET 404 closes the lease. No HTTP client, credential loader or live adapter was added.
 
 Independent research POC for [draft dossier PR #65](https://github.com/suyog19/personalized-information-brief/pull/65), branched from main. No production PII imports or package changes. No provider transport, credentials, Azure SDK, Azure CLI, MCP server, subscription, permissions, billing activation or provisioning path exists. `dispatch_provider()` always raises.
 
-**Authorized spend and actual provider exposure: USD 0.** The USD 25 retained ceiling is a proposed future admission envelope simulated locally, not permission to spend or a guaranteed maximum Azure bill. Unknown server fan-out, tariffs and failed cleanup remain blockers. No new M365 license, Fabric capacity, Work IQ credits or deep-research execution is included.
+**Actual workload provider exposure: USD 0.** The user subsequently authorizes trial-credit-funded paid resources with a US$5 operational target. The separate immutable `trial-plan.json` proposes one Basic SU and Free premium plans; it is not a Free fallback or dispatch authorization. `trial_readiness.py` assesses the proposal and rehearses a fully reserved positive funded lease without transport. Azure has no custom US$5 spending limit and deletion delay is unbounded; the target is not a hard provider bill cap. No PAYG upgrade is allowed.
+
+**Original offline dispatch authorization: USD 0.** The USD 25 retained ceiling is a proposed future admission envelope simulated locally, not permission to spend or a guaranteed maximum Azure bill. Unknown server fan-out, tariffs and failed cleanup remain blockers. No new M365 license, Fabric capacity, Work IQ credits or deep-research execution is included.
 
 The revised first basket is a frozen **INR 0 Free Search proposal** in `execution-plan.json`: one index, six supplied-vector synthetic documents, one indexed knowledge source and stable KB, four Search calls and two retrieve calls, then exact owned-object/service cleanup. Its 21 operation records allow at most 34 experimental requests. `python execution_plan.py` verifies the canonical digest/body hashes and reports missing account/entitlement/approval gates; it never authenticates or dispatches. Public subscription/tenant IDs remain null; the intended sandbox is bound only in a private file outside Git. India signup/billing context and Japan East synthetic deployment are separate choices; no alternate region or paid tier is a fallback.
 
@@ -18,6 +20,7 @@ From this directory:
 python -m pip install -r requirements-dev.txt
 python contracts.py
 python execution_plan.py
+python trial_readiness.py
 python -m unittest discover -v
 python -m ruff check .
 python -m ruff format --check .
@@ -34,4 +37,4 @@ The durable simulation ledger uses integer micro-USD, exclusive cross-process lo
 
 Resource simulations accept only `offline:` IDs, require an owned reserved lease before creation, prohibit lease reuse, fence expiry and creation/deletion ambiguity, and require deletion_pending before deleted. Cleanup remains possible after a fence and holds are retained. No local flag can promote simulation into cloud execution. A future live adapter, exact resource ownership/lease manifest, same-day rates, rights disposition, cleanup identity and separately approved account scope would require a new reviewed change.
 
-49 deterministic tests verify contracts, provenance distinction, idempotency, recovery, ambiguity, concurrent processes, tamper/rollback/partial records, stale locks, owned resource lifecycle, cleanup and frozen-proposal gates. Linux/Windows CI repeats the isolated checks with no provider secrets.
+53 deterministic tests verify contracts, provenance distinction, idempotency, recovery, ambiguity, concurrent processes, tamper/rollback/partial records, stale locks, owned resource lifecycle, cleanup and frozen-proposal gates. Linux/Windows CI repeats the isolated checks with no provider secrets.
