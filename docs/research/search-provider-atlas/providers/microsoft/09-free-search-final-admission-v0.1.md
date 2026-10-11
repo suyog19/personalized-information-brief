@@ -18,7 +18,7 @@ Account metadata was DISCOVERED through the authenticated Portal UI in the expre
 | Existing workload exposure | DISCOVERED: no resources or resource-emitted usage in intended subscription | No production inventory inspected; not proof of final invoice settlement |
 | Search provider registration | DISCOVERED: initially NotRegistered; user then registered it and refreshed Portal now shows Registered, RegistrationRequired | Prerequisite resolved by the user; the agent submitted no registration |
 | Japan East Free support | DOC: region matrix explicitly marks Free-tier agentic retrieval and semantic ranker | Eligible candidate; not an allocation guarantee |
-| Subscription Free slot and instantaneous capacity | UNVERIFIED: no deployed service; prior quota view supplied no Search quota rows | No unavailable entitlement is asserted; an empty view is not admission |
+| Subscription Free selection | DISCOVERED: after user registration, the unsubmitted Portal form offers selectable Dedicated Free and Basic for Japan East; Search inventory is empty | Current selection eligibility observed; allocation is not reserved or accepted |
 | Search data-plane roles and independent cleanup identity | UNVERIFIED | Subscription Owner does not substitute for scoped Search data roles |
 
 The [spending-limit documentation](https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/spending-limit) says new Free accounts normally have credit-sized limits, which are not custom zero-cost limits and do not protect every external charge. Its documented direct Portal view was inspected without submitting a change. The [upgrade documentation](https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/upgrade-azure-subscription) requires an explicit upgrade; no automatic upgrade is part of this plan. Absence of an offer or expiry field is an evidence gap, not proof of a paid conversion.
@@ -26,6 +26,8 @@ The [spending-limit documentation](https://learn.microsoft.com/en-us/azure/cost-
 ## Free service and features
 
 The [current regional matrix](https://learn.microsoft.com/en-us/azure/search/search-region-support) identifies Japan East with the Free-tier agentic/semantic footnote and does not mark it as constrained. Other listed high-demand regions are constrained. Capacity can change; provider location metadata is not a SKU reservation. Do not open a creation wizard to infer capacity if it could register the provider automatically.
+
+After the user completed provider registration, the agent inspected the Portal form with resource group/name blank, selected Japan East locally, and opened only the pricing palette. Both Dedicated Free and Basic were selectable. No tier was applied, no Review + create or final Create was submitted, and both panes were closed. The service list still showed zero services. This is DISCOVERED selection availability, not successful provisioning or Free-premium acceptance.
 
 “Dedicated Free” means the Free SKU under the Dedicated pricing-model family. It does not mean physically dedicated infrastructure: [tier documentation](https://learn.microsoft.com/en-us/azure/search/search-sku-tier) describes shared tenant resources, no scaling, one Free service per subscription and possible inactivity deletion. Firewall/private endpoint and outbound managed identity are unavailable on Free. Synthetic content and Entra authentication remain mandatory.
 
