@@ -1,0 +1,16 @@
+{
+  "files": {
+    "diagnostic.json": "afe213c05f976f83a06e7c66e8d53f575fc9aea1c27378dbadd1d87af03c9628",
+    "role-attempt.json": "f2d752c17a2bd294d02a1546f58e4fb1cba7f8856b059b16d4a8ee8f091e6b78",
+    "role-plan.json": "db0be505289d3c39bb5d312e3b41772369a381c42101af897f5cb11e6c61917d",
+    "role-plan.sha256": "0e096badd46f866ff9edd2fe9ff29bbfc58d8ca4451d31ffc7efcd81290ca639"
+  },
+  "readOnlyDiagnosticRequests": 2,
+  "lifecycleRequestsDispatched": 0,
+  "approvalStatus": "PENDING_SCOPED_ROLE",
+  "sourceUrls": [
+    "https://learn.microsoft.com/en-us/azure/search/search-security-rbac",
+    "https://learn.microsoft.com/en-us/azure/search/search-security-enable-roles",
+    "https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-list-rest"
+  ]
+}

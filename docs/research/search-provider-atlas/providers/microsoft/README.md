@@ -16,6 +16,8 @@ Read the [charter](01-ecosystem-taxonomy-and-research-charter-v0.1.md), then:
 10. [Actual Search execution outcomes and cleanup](11-search-execution-results-v0.1.md)
 11. [Fresh Free-only lifecycle preparation snapshot](12-fresh-free-lifecycle-authorization-v0.1.md)
 12. [Fresh actual execution, upload blocker and verified cleanup](13-fresh-free-search-execution-results-v0.1.md)
+13. [Focused authorization diagnosis and pending service-scoped repair](14-search-authorization-diagnosis-v0.1.md)
+14. [Current capability execution matrix and licensed/paid gaps](15-capability-execution-matrix-v0.1.md)
 
 The initial [activation matrix](02-verification-scope-and-cost-gates-v0.1.md) remains historical context; the detailed matrix above supersedes its provisional operation/version assumptions. The source bundle contains complete stable and preview Azure Search OpenAPI contracts, a machine operation index, selected official SDK models, and official MCP source. Documentation references preserve retrieval fingerprints and section headings without republishing full articles.
 

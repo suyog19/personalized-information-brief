@@ -1,0 +1,81 @@
+{
+  "records": [
+    {
+      "evidence": "EXECUTED",
+      "request": {
+        "method": "GET",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/providers/Microsoft.Authorization/roleAssignments?api-version=2022-04-01&%24filter=atScope%28%29+and+assignedTo%28%27{principalId}%27%29",
+        "body": null,
+        "purpose": "subscription-inherited-roles"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-ms-request-id": "dd1acbdc-df84-4253-a254-df75e1769a55",
+          "Date": "Sun, 11 Oct 2026 06:38:20 GMT"
+        },
+        "body": {
+          "value": [
+            {
+              "properties": {
+                "roleDefinitionId": "/subscriptions/{subscriptionId}/providers/Microsoft.Authorization/roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635",
+                "principalId": "{principalId}",
+                "principalType": "User",
+                "scope": "/subscriptions/{subscriptionId}",
+                "condition": null,
+                "conditionVersion": null,
+                "createdOn": "2026-10-11T05:24:12.7311104Z",
+                "updatedOn": "2026-10-11T05:24:12.7311104Z",
+                "createdBy": "",
+                "updatedBy": "",
+                "delegatedManagedIdentityResourceId": null,
+                "description": null
+              },
+              "id": "/subscriptions/{subscriptionId}/providers/Microsoft.Authorization/roleAssignments/{privateIdentifier}",
+              "type": "Microsoft.Authorization/roleAssignments",
+              "name": "{privateIdentifier}"
+            }
+          ]
+        },
+        "wireSha256": "98b61ff7befd0241b0be424d36fecd34b78fdce0ca3d1bf115413bfe2cde2afb"
+      }
+    },
+    {
+      "evidence": "EXECUTED",
+      "request": {
+        "method": "GET",
+        "url": "https://management.azure.com/subscriptions/{subscriptionId}/resourceGroups/rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Search/searchServices/pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a/providers/Microsoft.Authorization/roleAssignments?api-version=2022-04-01&%24filter=atScope%28%29+and+assignedTo%28%27{principalId}%27%29",
+        "body": null,
+        "purpose": "historical-deleted-service-inherited-roles"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-ms-request-id": "74cb1625-ea72-4693-9cc5-a0b67b505620",
+          "Date": "Sun, 11 Oct 2026 06:38:21 GMT"
+        },
+        "body": {
+          "error": {
+            "code": "ResourceGroupNotFound",
+            "message": "Resource group 'rg-pib-atlas-ms-f0-0e8c45bf79a944d0950b32c86c3e105a' could not be found."
+          }
+        },
+        "wireSha256": "720f3923fa735dec291dbb39f7445c72565c26c6ae960a2f508ebc67b018b919"
+      }
+    }
+  ],
+  "tokenAudience": "https://search.azure.com/",
+  "armAudience": "https://management.azure.com/",
+  "sameArmSearchPrincipal": true,
+  "principalType": "User",
+  "principalId": "{principalId}",
+  "identityObservationPrivateSha256": "2c84dafcb9554bd645f56b3f47e82ce2d38a92658d507872ce1219b9d8371604",
+  "historicalAuthConfiguration": {
+    "disableLocalAuth": true,
+    "authOptions": null,
+    "serviceDeleted": true
+  },
+  "inheritedDataRoleFound": false,
+  "historicalServiceRoles": "UNVERIFIED: scope is deleted; GET returned 404",
+  "claimVerification": "Decoded claims from normal CLI acquisition, not independent JWT signature validation; no bearer token persisted."
+}
