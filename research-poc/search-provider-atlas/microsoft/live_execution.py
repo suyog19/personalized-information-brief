@@ -21,6 +21,7 @@ from typing import Any
 from controls import Ledger, digest, encode
 from free_readiness import load_private
 from fresh_plan import load_binding
+from retrieval_plan import load_retrieval_binding
 from role_plan import load_role_binding, role_matches
 from trial_readiness import bind_trial
 
@@ -40,6 +41,9 @@ class Run:
         )
         self.fresh = self.manifest.get("freshLifecycle") is True
         self.role_repair = self.manifest.get("scopedDataRole") is True
+        self.retrieval_revision = self.manifest.get("retrievalOutputRevision") is True
+        if self.retrieval_revision and not self.role_repair:
+            raise ValueError("retrieval revision requires scoped data role and Free-only lifecycle")
         if self.role_repair and not self.fresh:
             raise ValueError("scoped role requires a fresh Free-only lifecycle")
         if self.role_repair:
@@ -53,6 +57,8 @@ class Run:
                 "trial_readiness.py",
                 "contracts.py",
             }
+            if self.retrieval_revision:
+                required.add("retrieval_plan.py")
             if set(dependencies) != required or any(
                 digest(Path(__file__).with_name(name).read_bytes()) != checksum
                 for name, checksum in dependencies.items()
@@ -69,6 +75,8 @@ class Run:
             if self.role_repair
             else (load_binding if self.fresh else load_private)
         )
+        if self.retrieval_revision:
+            loader = load_retrieval_binding
         free = loader(Path(self.manifest["freeBinding"]))
         bound = free["boundPlan"]
         if self.fresh:
@@ -139,6 +147,7 @@ class Run:
             or approval.get("boundSha256") != self.plan_hashes["free"]
             or approval.get("approved") is not True
             or (self.role_repair and approval.get("scopedRoleApproved") is not True)
+            or (self.retrieval_revision and approval.get("retrievalRevisionApproved") is not True)
             or type(approval.get("expires")) is not int
         ):
             raise ValueError("fresh approval is missing or bound to another attempt")

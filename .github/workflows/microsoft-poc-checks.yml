@@ -45,6 +45,9 @@ jobs:
       - name: Scoped data-role proposal integrity (never dispatch)
         working-directory: research-poc/search-provider-atlas/microsoft
         run: python role_plan.py
+      - name: Exact retrieval output-budget revision (never dispatch)
+        working-directory: research-poc/search-provider-atlas/microsoft
+        run: python retrieval_plan.py
       - run: python -m ruff check research-poc/search-provider-atlas/microsoft
       - run: python -m ruff format --check research-poc/search-provider-atlas/microsoft
       - run: python -m mypy --config-file research-poc/search-provider-atlas/microsoft/mypy.ini research-poc/search-provider-atlas/microsoft
