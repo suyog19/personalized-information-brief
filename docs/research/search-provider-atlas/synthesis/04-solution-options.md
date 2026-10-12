@@ -2,6 +2,18 @@
 
 **Status:** Discussion options only, 2026-10-12. No proposed system diagram here is a production decision or implementation authorization. The [charter](../00-research-charter-and-decisions.md), [Research Agent design principles](../../../architecture/research-agent-prompt-first-resilience-principles-v0.1.md) and [adaptive routing ADR](../../../architecture/adr-on-demand-adaptive-research-routing-v0.1.md) require exact CanonicalIntent and permit agentic selection of tools, with independent runtime controls.
 
+## Agreed strategy — simplest credible research capability first (2026-10-12)
+
+**Start with the simplest credible research approach; retain clean extension points, and introduce multiple providers, new specialists or more elaborate orchestration only after controlled evaluation shows material benefit.** This is an evaluation and evolution principle, **not** the selection of any provider, fixed pipeline or production architecture.
+
+- Establish a minimal baseline research configuration that can investigate exact accepted intents with inspected evidence, a simple independent final sufficiency assessment and safe, bounded operational controls. The concrete search/extraction provider(s), agent/model and adapter contracts remain **unselected**.
+- Benchmark the baseline by intent class on correct supported outcomes, authoritative/contradictory source discovery, claim entailment, appropriate partial/inconclusive answers, cost per useful result, latency and failure resilience.
+- Add a second search source, specialist extractor, managed deep-research service, selective intermediate review, or recurring intelligence feature **only** when measured marginal improvement justifies incremental complexity, spend, vendor rights and operational risk.
+- Preserve replaceability and future composition as design qualities; do **not** implement general-purpose multi-provider orchestration, speculative abstractions or a large evaluator hierarchy merely because those options exist.
+- Simplicity never waives evidence fidelity, user authorization, rights, durable operation safety, budget controls, independent sufficiency review or version-fenced publication.
+
+**Benchmark before expansion, not before every basic design action.** Target the smallest end-to-end useful capability and make extra sophistication earn its place with evidence. Source/provider quality uncertainty remains unresolved pending matched tests. No new experiments or application changes are authorized by this decision.
+
 ## 1. Complementarity map: what might genuinely combine
 
 | Functional role | Observed relevant possibilities | Independent capability needed before promising an end-to-end result |
