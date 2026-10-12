@@ -1,0 +1,1 @@
+{"bound_breached":false,"case":"crawl-cancel","extraction_quality":"requires marker/source-status review; not implied by outcome","http_statuses":[200,200,200,200],"job_id":"01a12efb-1c45-72c5-92ce-3edc900f6495","outcome":"SUCCEEDED","reported_credits":"1","request_count":4,"reserved_credits":"4","terminal":"cancelled"}

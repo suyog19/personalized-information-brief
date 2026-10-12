@@ -1,0 +1,2 @@
+# Preserve evidence hashes on Windows/Linux; CRLF in frozen records is intentional.
+* -text whitespace=cr-at-eol

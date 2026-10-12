@@ -1,0 +1,14 @@
+{
+  "source": "Read-only signed-in Billing after usage refresh",
+  "plan": "Free",
+  "payment_method": "None",
+  "active_subscription": false,
+  "smart_upgrade": false,
+  "credits_remaining": 976,
+  "settings_changed": false,
+  "provider_api_requests": 0,
+  "protected_sites_modified": false,
+  "existing_pages_projects_modified": false,
+  "recorded_at_utc": "2026-10-12T07:27:13.779579+00:00",
+  "observation_date": "2026-10-12"
+}

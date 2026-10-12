@@ -1,0 +1,1 @@
+{"body":{"domainTools":false,"highlights":false,"includeDomains":["example.com"],"limit":1,"query":"IANA example domain","safe":true,"sources":["web"],"tbs":"qdr:y"},"method":"POST","origin":"https://api.firecrawl.dev/v2","path":"/search"}
