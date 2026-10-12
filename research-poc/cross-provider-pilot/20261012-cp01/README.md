@@ -18,7 +18,8 @@ From repository root in the **normal local PII Python environment**:
 
 ```powershell
 python research-poc/cross-provider-pilot/20261012-cp01/validate_cp01.py
-python -m unittest discover -s research-poc/cross-provider-pilot/20261012-cp01 -p test_cp01_context.py -v
+python -m unittest discover -s research-poc/cross-provider-pilot/20261012-cp01 -p 'test_cp01_*.py' -v
+python research-poc/cross-provider-pilot/20261012-cp01/preflight.py
 ```
 
 These are instructions for local reproduction; **no claim they ran in the local PII checkout**. They do not make model or search calls.
