@@ -1,0 +1,1343 @@
+{
+  "version": "0.1",
+  "date": "2026-10-10",
+  "authority": {
+    "credits": "0",
+    "usd": "0",
+    "dispatch": false
+  },
+  "proposed_max_credits": "249",
+  "proposed_max_usd": "0",
+  "paygo_equivalent_usd": "1.992",
+  "tranches": [
+    {
+      "id": "core",
+      "credits": "29",
+      "usd": "0"
+    },
+    {
+      "id": "research",
+      "credits": "220",
+      "usd": "0",
+      "gates": [
+        "provider max applicability",
+        "Research state retention/ZDR/deletion resolution",
+        "stream/task ID recovery resolution"
+      ]
+    }
+  ],
+  "fixture_origin": "https://tavily-fixture.invalid",
+  "fixture_status": "BLOCKED: deliberately unroutable; no Firecrawl origin reused",
+  "global_gates": [
+    "explicit Tavily-specific budget approval",
+    "reviewed live activation: current transport remains disabled",
+    "fresh account tariff and free/prepaid balance with PAYGO disabled",
+    "published terms section 3.2(x): permission before public performance disclosures",
+    "owned HTTPS fixture deployment/accessibility/robots/rights verification",
+    "single attempt, no fallback or redirects; sealed tranche and reconciliation"
+  ],
+  "cases": [
+    {
+      "id": "search-basic",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/search",
+      "body": {
+        "query": "How does the HTTP ETag response header support conditional requests?",
+        "topic": "general",
+        "max_results": 3,
+        "auto_parameters": false,
+        "include_answer": false,
+        "include_raw_content": false,
+        "include_usage": true,
+        "search_depth": "basic"
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 credit",
+      "reserve_credits": "1",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.008",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "search-advanced",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/search",
+      "body": {
+        "query": "How does the HTTP ETag response header support conditional requests?",
+        "topic": "general",
+        "max_results": 3,
+        "auto_parameters": false,
+        "include_answer": "advanced",
+        "include_raw_content": "text",
+        "include_usage": true,
+        "search_depth": "advanced",
+        "chunks_per_source": 2,
+        "include_images": true,
+        "include_image_descriptions": true,
+        "include_favicon": true
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "2 credits; optional flags have no separate published charge",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.016",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "search-fast",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/search",
+      "body": {
+        "query": "How does the HTTP ETag response header support conditional requests?",
+        "topic": "general",
+        "max_results": 3,
+        "auto_parameters": false,
+        "include_answer": false,
+        "include_raw_content": false,
+        "include_usage": true,
+        "search_depth": "fast"
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 credit; beta",
+      "reserve_credits": "1",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.008",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "search-ultra-fast",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/search",
+      "body": {
+        "query": "How does the HTTP ETag response header support conditional requests?",
+        "topic": "general",
+        "max_results": 3,
+        "auto_parameters": false,
+        "include_answer": false,
+        "include_raw_content": false,
+        "include_usage": true,
+        "search_depth": "ultra-fast"
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 credit; beta",
+      "reserve_credits": "1",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.008",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "search-filters",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/search",
+      "body": {
+        "query": "\"conditional request\" HTTP ETag",
+        "topic": "general",
+        "max_results": 3,
+        "auto_parameters": false,
+        "include_answer": false,
+        "include_raw_content": false,
+        "include_usage": true,
+        "search_depth": "basic",
+        "include_domains": [
+          "developer.mozilla.org",
+          "rfc-editor.org"
+        ],
+        "include_domains_mode": "prefer",
+        "exclude_domains": [
+          "example.com"
+        ],
+        "country": "united states",
+        "language": "en",
+        "filter_by_language": true,
+        "exact_match": true,
+        "safe_search": true
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 credit; boosts are not hard filters",
+      "reserve_credits": "1",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.008",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "search-news-date",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/search",
+      "body": {
+        "query": "public space telescope mission news",
+        "topic": "news",
+        "max_results": 3,
+        "auto_parameters": false,
+        "include_answer": false,
+        "include_raw_content": false,
+        "include_usage": true,
+        "search_depth": "basic",
+        "start_date": "2026-09-01",
+        "end_date": "2026-10-09",
+        "include_published_date": true,
+        "filter_by_published_date": true
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 credit; topic has no separate published charge",
+      "reserve_credits": "1",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.008",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "search-finance",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/search",
+      "body": {
+        "query": "public stock exchange trading hours",
+        "topic": "finance",
+        "max_results": 3,
+        "auto_parameters": false,
+        "include_answer": false,
+        "include_raw_content": false,
+        "include_usage": true,
+        "search_depth": "basic",
+        "time_range": "month"
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 credit; not financial advice",
+      "reserve_credits": "1",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.008",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "search-auto",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/search",
+      "body": {
+        "query": "Explain HTTP cache validation versus cache freshness.",
+        "topic": "general",
+        "max_results": 3,
+        "auto_parameters": true,
+        "include_answer": false,
+        "include_raw_content": false,
+        "include_usage": true
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 or 2 credits; reserve advanced ceiling",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.016",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "extract-basic",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/extract",
+      "body": {
+        "urls": [
+          "https://tavily-fixture.invalid/atlas/a.html"
+        ],
+        "extract_depth": "basic",
+        "format": "markdown",
+        "timeout": 20,
+        "include_usage": true
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 basic / 2 advanced credits per 5 successful URLs; rounded bucket reservation; failed URLs not charged",
+      "reserve_credits": "1",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.008",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "extract-advanced",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/extract",
+      "body": {
+        "urls": [
+          "https://tavily-fixture.invalid/atlas/table.html"
+        ],
+        "extract_depth": "advanced",
+        "format": "text",
+        "timeout": 20,
+        "include_usage": true,
+        "include_images": true
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 basic / 2 advanced credits per 5 successful URLs; rounded bucket reservation; failed URLs not charged",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.016",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "extract-multi-query",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/extract",
+      "body": {
+        "urls": [
+          "https://tavily-fixture.invalid/atlas/a.html",
+          "https://tavily-fixture.invalid/atlas/b.html",
+          "https://tavily-fixture.invalid/atlas/missing.html"
+        ],
+        "extract_depth": "advanced",
+        "format": "markdown",
+        "timeout": 20,
+        "include_usage": true,
+        "query": "synthetic instrument calibration",
+        "chunks_per_source": 2
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 basic / 2 advanced credits per 5 successful URLs; rounded bucket reservation; failed URLs not charged",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.016",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "map-basic",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/map",
+      "body": {
+        "url": "https://tavily-fixture.invalid/atlas/",
+        "max_depth": 2,
+        "max_breadth": 3,
+        "limit": 5,
+        "allow_external": false,
+        "select_paths": [
+          "/atlas/.*"
+        ],
+        "exclude_paths": [
+          "/atlas/private/.*"
+        ],
+        "select_domains": [
+          "^tavily-fixture\\.invalid$"
+        ],
+        "timeout": 30,
+        "include_usage": true
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 credit per 10 successful pages",
+      "reserve_credits": "1",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.008",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "map-instructions",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/map",
+      "body": {
+        "url": "https://tavily-fixture.invalid/atlas/",
+        "max_depth": 2,
+        "max_breadth": 3,
+        "limit": 5,
+        "allow_external": false,
+        "select_paths": [
+          "/atlas/.*"
+        ],
+        "exclude_paths": [
+          "/atlas/private/.*"
+        ],
+        "select_domains": [
+          "^tavily-fixture\\.invalid$"
+        ],
+        "timeout": 30,
+        "include_usage": true,
+        "instructions": "Only synthetic public calibration pages."
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "2 credits per 10 pages with instructions",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.016",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "crawl-basic",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/crawl",
+      "body": {
+        "url": "https://tavily-fixture.invalid/atlas/",
+        "max_depth": 2,
+        "max_breadth": 3,
+        "limit": 5,
+        "allow_external": false,
+        "select_paths": [
+          "/atlas/.*"
+        ],
+        "exclude_paths": [
+          "/atlas/private/.*"
+        ],
+        "select_domains": [
+          "^tavily-fixture\\.invalid$"
+        ],
+        "timeout": 30,
+        "include_usage": true,
+        "extract_depth": "basic",
+        "format": "markdown"
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "map 1 + extract 1 for <=5 pages; reserve 3 with extra mapping bucket headroom",
+      "reserve_credits": "3",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.024",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "crawl-advanced",
+      "status": "PROPOSED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/crawl",
+      "body": {
+        "url": "https://tavily-fixture.invalid/atlas/",
+        "max_depth": 2,
+        "max_breadth": 3,
+        "limit": 5,
+        "allow_external": false,
+        "select_paths": [
+          "/atlas/.*"
+        ],
+        "exclude_paths": [
+          "/atlas/private/.*"
+        ],
+        "select_domains": [
+          "^tavily-fixture\\.invalid$"
+        ],
+        "timeout": 30,
+        "include_usage": true,
+        "instructions": "Only synthetic public calibration pages.",
+        "extract_depth": "advanced",
+        "chunks_per_source": 2,
+        "format": "text"
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "instructed map 2 + extract 2 for <=5 pages; reserve 6 with extra mapping bucket headroom",
+      "reserve_credits": "6",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.048",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "mcp-search",
+      "status": "GATED",
+      "interface": "MCP",
+      "method": "POST",
+      "path": "/search",
+      "body": {
+        "query": "How does the HTTP ETag response header support conditional requests?",
+        "search_depth": "basic",
+        "topic": "general",
+        "max_results": 5,
+        "include_images": false,
+        "include_raw_content": false
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 credit; exact emitted REST payload must be intercepted before paid activation",
+      "reserve_credits": "1",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.008",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ],
+      "tool": "tavily_search"
+    },
+    {
+      "id": "mcp-extract",
+      "status": "GATED",
+      "interface": "MCP",
+      "method": "POST",
+      "path": "/extract",
+      "body": {
+        "urls": [
+          "https://tavily-fixture.invalid/atlas/a.html"
+        ],
+        "extract_depth": "basic",
+        "format": "markdown",
+        "include_images": false
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "1 credit per 5 successes; intercept exact emitted body and response",
+      "reserve_credits": "1",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.008",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ],
+      "tool": "tavily_extract"
+    },
+    {
+      "id": "research-mini-poll",
+      "status": "GATED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/research",
+      "body": {
+        "input": "Explain HTTP ETag cache validation, cite public technical sources, and distinguish weak and strong validators.",
+        "model": "mini",
+        "stream": false,
+        "citation_format": "numbered",
+        "output_length": "short",
+        "include_domains": [
+          "rfc-editor.org",
+          "developer.mozilla.org"
+        ],
+        "exclude_domains": [
+          "example.com"
+        ]
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "published mini 4-110 credits/task; no arbitrary max_credits input",
+      "reserve_credits": "110",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.880",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "research-mini-stream-structured",
+      "status": "GATED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/research",
+      "body": {
+        "input": "Explain the synthetic calibration instrument in the attached owned text, compare HTTP cache validation concepts using public technical sources, and cite both.",
+        "model": "mini",
+        "stream": true,
+        "citation_format": "apa",
+        "output_length": "short",
+        "output_schema": {
+          "properties": {
+            "summary": {
+              "type": "string",
+              "description": "Concise explanation with source citations"
+            },
+            "sources": {
+              "type": "array",
+              "description": "Cited source URLs",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "summary",
+            "sources"
+          ]
+        },
+        "files": [
+          {
+            "name": "calibration.txt",
+            "data": "T3duZWQgc3ludGhldGljIGZpeHR1cmU6IGluc3RydW1lbnQgQXRsYXMtQSBoYXMgY2FsaWJyYXRpb24gaW50ZXJ2YWwgMzAgZGF5cy4gTm8gcGVyc29uYWwgZGF0YS4=",
+            "type": "base64"
+          }
+        ]
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "published mini 4-110 credits/task; source attachment no separate charge published",
+      "reserve_credits": "110",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.880",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "usage-before",
+      "status": "GATED",
+      "interface": "REST",
+      "method": "GET",
+      "path": "/usage",
+      "body": {},
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "no paid tariff published; confirm nonbillable during authorized preflight",
+      "reserve_credits": "0",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.000",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "usage-after",
+      "status": "GATED",
+      "interface": "REST",
+      "method": "GET",
+      "path": "/usage",
+      "body": {},
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "no paid tariff published; confirm nonbillable during authorized preflight",
+      "reserve_credits": "0",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.000",
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "logs-reconcile",
+      "status": "GATED",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/logs",
+      "body": {
+        "limit": 100,
+        "start_date": "2026-10-10",
+        "end_date": "2026-10-10",
+        "endpoints": [
+          "search",
+          "extract",
+          "map",
+          "crawl",
+          "research"
+        ],
+        "filter_by_api_key": true
+      },
+      "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+      "published_tariff": "no tariff published; Paid Plan required; permission/nonbillable confirmation before execution",
+      "reserve_credits": "0",
+      "reserve_usd": "0",
+      "paygo_equivalent_usd": "0.000",
+      "account_requirements": [
+        "paid-plan entitlement unconfirmed",
+        "dedicated key prevents unrelated account logs"
+      ],
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "id": "research-pro",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "POST",
+      "path": "/research",
+      "body": {
+        "input": "Compare HTTP cache validation across two public standards.",
+        "model": "pro",
+        "stream": false
+      },
+      "published_tariff": "15-250 credits; not requested in initial basket",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "Requires separately approved 250-credit tranche and retention resolution"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "Requires separately approved 250-credit tranche and retention resolution"
+      ]
+    },
+    {
+      "id": "mcp-research",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "tools/call",
+      "path": "tavily_research",
+      "body": {
+        "input": "Explain HTTP ETag.",
+        "model": "mini"
+      },
+      "published_tariff": "110 per task; fallback may create second request",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "Control fallback POST, preserve request ID/usage; no safe released-wrapper single-job bound established"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "Control fallback POST, preserve request ID/usage; no safe released-wrapper single-job bound established"
+      ]
+    },
+    {
+      "id": "feedback",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "POST",
+      "path": "/feedback",
+      "body": {
+        "request_id": "${approved-observed-request-id}",
+        "agent_score": 1,
+        "comment": "Synthetic integration contract check; not retrieval-quality scoring."
+      },
+      "published_tariff": "0 credits",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "Explicit approval of ranking/product-improvement feedback and nonconfidential perpetual license"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "Explicit approval of ranking/product-improvement feedback and nonconfidential perpetual license"
+      ]
+    },
+    {
+      "id": "enterprise-generate",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "POST",
+      "path": "/generate-keys",
+      "body": {
+        "permission_level": "user",
+        "key_type": "development",
+        "key_limit": 10,
+        "ttl_hours": 1,
+        "count": 1,
+        "name": "atlas-synthetic-verification"
+      },
+      "published_tariff": "not published",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "Enterprise entitlement",
+        "separate credential-creation and cleanup authorization"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "Enterprise entitlement",
+        "separate credential-creation and cleanup authorization"
+      ],
+      "origin": "https://api-key-generator.tavily.com/"
+    },
+    {
+      "id": "enterprise-deactivate",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "POST",
+      "path": "/deactivate-keys",
+      "body": {
+        "request_id": "${approved-generation-request-id}"
+      },
+      "published_tariff": "not published",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "Enterprise entitlement",
+        "destructive security change not authorized"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "Enterprise entitlement",
+        "destructive security change not authorized"
+      ],
+      "origin": "https://api-key-generator.tavily.com/"
+    },
+    {
+      "id": "enterprise-key-info",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "GET",
+      "path": "/key-info",
+      "body": {},
+      "published_tariff": "not published",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "Enterprise entitlement",
+        "avoid retrieving secret values",
+        "exact caller vs target key contract"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "Enterprise entitlement",
+        "avoid retrieving secret values",
+        "exact caller vs target key contract"
+      ],
+      "origin": "https://api-key-generator.tavily.com/",
+      "auth": "Bearer target approved disposable key; never captured"
+    },
+    {
+      "id": "enterprise-org-usage",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "POST",
+      "path": "/org-usage",
+      "body": {
+        "organization_name": "${approved-organization}"
+      },
+      "published_tariff": "not published",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "Enterprise entitlement",
+        "account data scope and nonbillable confirmation"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "Enterprise entitlement",
+        "account data scope and nonbillable confirmation"
+      ]
+    },
+    {
+      "id": "hosted-mcp-catalog",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "initialize/tools/list",
+      "path": "https://mcp.tavily.com/mcp",
+      "body": {},
+      "published_tariff": "metadata billing unconfirmed",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "Official nonbillable basis required; no hosted metadata invoked"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "Official nonbillable basis required; no hosted metadata invoked"
+      ]
+    },
+    {
+      "id": "documentation-mcp",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "initialize/tools/list",
+      "path": "https://docs.tavily.com/mcp",
+      "body": {},
+      "published_tariff": "nonbillable basis unconfirmed",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "Public documentation discovery permitted only after nonbillable confirmation",
+        "Documentation feedback is a documented write tool; exact name/schema unverified and separate side-effect approval required"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "Public documentation discovery permitted only after nonbillable confirmation",
+        "Do not submit documentation feedback without separate explicit approval"
+      ]
+    },
+    {
+      "id": "keyless-execution",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "POST",
+      "path": "/search",
+      "body": {
+        "query": "HTTP ETag",
+        "search_depth": "basic"
+      },
+      "published_tariff": "free rate-limited quota",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "User explicitly prohibits keyless quota consumption"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "User explicitly prohibits keyless quota consumption"
+      ]
+    },
+    {
+      "id": "x402",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "POST",
+      "path": "https://x402.tavily.com/search",
+      "body": {
+        "query": "HTTP ETag"
+      },
+      "published_tariff": "$0.01 USDC advanced/call plus payment operational costs",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "Separate wallet/payment authorization; no payment probe or signing"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "Separate wallet/payment authorization; no payment probe or signing"
+      ]
+    },
+    {
+      "id": "sdk-cli-tools",
+      "status": "BLOCKED",
+      "interface": "separate",
+      "method": "client",
+      "path": "SDK/CLI/skills",
+      "body": {},
+      "published_tariff": "underlying operations plus external LLM/framework costs",
+      "reserve_credits": null,
+      "reserve_usd": null,
+      "blockers": [
+        "No autonomous orchestration or auth/storage side effects; separate controlled invocation proposal"
+      ],
+      "retention": "Resolve family-specific output/privacy/feedback/credential rights",
+      "cleanup": "No automatic mutation; owner and finite cleanup must be established",
+      "evidence": [
+        "sanitized exact request/schema/version and response facts once separately authorized"
+      ],
+      "stop_conditions": [
+        "No autonomous orchestration or auth/storage side effects; separate controlled invocation proposal"
+      ]
+    }
+  ]
+}

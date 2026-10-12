@@ -1,0 +1,30 @@
+{
+  "checked_date": "2026-10-10",
+  "classification": "DOC_REVIEW_NOT_EXECUTED",
+  "sources": [
+    {
+      "creation_rpm": 20,
+      "limitations": "No task concurrency, internal-tool or duration bound supplied.",
+      "polling_rpm": {
+        "development": 100,
+        "production": 1000
+      },
+      "production_requirement": "Paid Plan or PAYGO",
+      "sections": [
+        "Research Endpoint Rate Limits",
+        "Get your API key",
+        "Footnote1"
+      ],
+      "url": "https://docs.tavily.com/documentation/rate-limits"
+    },
+    {
+      "observations": "Mini is recommended for narrow questions; polling for background work. Session tracking groups calls but is not a documented idempotency or task-recovery mechanism.",
+      "sections": [
+        "Mini",
+        "Streaming vs. Polling",
+        "Use Session Tracking"
+      ],
+      "url": "https://docs.tavily.com/documentation/best-practices/best-practices-research"
+    }
+  ]
+}

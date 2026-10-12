@@ -1,0 +1,265 @@
+[
+  {
+    "id": "search-basic",
+    "case_sha256": "81f7aa87c724025ea0084130733bb55ceaab86051585134442fc2c97b2a77056",
+    "reservation_credits": "1",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "SEARCH_11",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "search-advanced",
+    "case_sha256": "18737f83a24afb6dbee263727293ea69cd876431fa101296c152f1f9edf614fe",
+    "reservation_credits": "2",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "SEARCH_11",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "search-fast",
+    "case_sha256": "57025dea646b6c7de1951837c30edf92ee7722e513143b84a9b3a720ee7e1263",
+    "reservation_credits": "1",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "SEARCH_11",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "search-ultra-fast",
+    "case_sha256": "4ecaa999324d80ddc8c3939153a0071305a9ece47dace8eb8e19e5fe6bb0eaeb",
+    "reservation_credits": "1",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "SEARCH_11",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "search-filters",
+    "case_sha256": "dccaa204d0b01d1e5260696e06ee56f6af777e8839692cffb18fb79da9259c50",
+    "reservation_credits": "1",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "SEARCH_11",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "search-news-date",
+    "case_sha256": "626113d26152ddcbc19d321ed6c713b4032727c5992304ef4804aae49ac02753",
+    "reservation_credits": "1",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "SEARCH_11",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "search-finance",
+    "case_sha256": "c69093b595994e774a2397757d9766b27dbfe46409cbd0389d332749683f7267",
+    "reservation_credits": "1",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "SEARCH_11",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "search-auto",
+    "case_sha256": "f3a5494090650503ae36b57ded5217957bee21160e64a1930602bf4c4911b550",
+    "reservation_credits": "2",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "SEARCH_11",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "extract-basic",
+    "case_sha256": "e02d785d432cabc589090dcd6abf9e8738fc3cf86a8f0f0f2fb32006aba243c0",
+    "reservation_credits": "1",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "FIXTURE_18",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "fixture TLS/permission/content/graph/robots and approved origin/path rebinding",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "extract-advanced",
+    "case_sha256": "986db821e034b1d4f5d987c13e4f1d2ef121972cd3af02d2856b217539336d62",
+    "reservation_credits": "2",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "FIXTURE_18",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "fixture TLS/permission/content/graph/robots and approved origin/path rebinding",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "extract-multi-query",
+    "case_sha256": "bc3550fb4fe99418b833356916830ef5a4dca7fb510a9d6a4d783d765d736d39",
+    "reservation_credits": "2",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "FIXTURE_18",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "fixture TLS/permission/content/graph/robots and approved origin/path rebinding",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "map-basic",
+    "case_sha256": "7380fa0e835b11a3cd66e66d0374def436b570e1eb90f1ece140323811326144",
+    "reservation_credits": "1",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "FIXTURE_18",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "fixture TLS/permission/content/graph/robots and approved origin/path rebinding",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "map-instructions",
+    "case_sha256": "cc96cdea7dc2a3b60df1131c42aac15865d04ec93e0a25c86692ed0baa25904b",
+    "reservation_credits": "2",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "FIXTURE_18",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "fixture TLS/permission/content/graph/robots and approved origin/path rebinding",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "crawl-basic",
+    "case_sha256": "09193faf2fca0c7f4f894dacb3748ca65bf378f200414861a1f182e21d25d5c2",
+    "reservation_credits": "3",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "FIXTURE_18",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "fixture TLS/permission/content/graph/robots and approved origin/path rebinding",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "crawl-advanced",
+    "case_sha256": "5fceece751230d1a02715d8ff7de0b169ef22b2b75b3be894399586fa4d67322",
+    "reservation_credits": "6",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "EXACT_REST_SERIALIZATION_AND_SINGLE_ATTEMPT_TESTED",
+    "candidate_group": "FIXTURE_18",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "fixture TLS/permission/content/graph/robots and approved origin/path rebinding",
+      "future reviewed live REST adapter"
+    ]
+  },
+  {
+    "id": "mcp-search",
+    "case_sha256": "47cb230d77085005a66b293eec066e4041c5ab3b85f00cc284339e1fbddbfb67",
+    "reservation_credits": "1",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "VERIFIED_SYNTHETIC",
+    "candidate_group": "SEARCH_11",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "future reviewed live MCP adapter; exact emitted body rewrite/redaction; sealed historical proof preserved"
+    ]
+  },
+  {
+    "id": "mcp-extract",
+    "case_sha256": "e550703969f362095ac5847c09b997378a952e329e158829a2a1e7f4043006a9",
+    "reservation_credits": "1",
+    "reservation_usd": "0",
+    "current_status": "BLOCKED_NO_NEW_AUTHORIZATION_AND_CASH_GATE",
+    "offline_wire": "VERIFIED_SYNTHETIC",
+    "candidate_group": "FIXTURE_18",
+    "remaining_gates": [
+      "explicit new finite authorization bound to this plan and reviewed code hashes",
+      "provider-enforced no incremental cash config and key/account attribution, free balance, tariffs",
+      "paid disclosure/output rights clearance",
+      "fixture TLS/permission/content/graph/robots and approved origin/path rebinding",
+      "future reviewed live MCP adapter; exact emitted body rewrite/redaction; sealed historical proof preserved"
+    ]
+  }
+]

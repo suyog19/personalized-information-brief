@@ -1,0 +1,30 @@
+{
+  "classification": "DOC public reference recheck; no provider execution",
+  "cloudflare": {
+    "direct_upload": "https://developers.cloudflare.com/pages/get-started/direct-upload/",
+    "findings": [
+      "Static assets are free without Function invocation",
+      "Direct Upload uses prebuilt static assets and default pages.dev",
+      "HTML aliases redirect to canonical paths",
+      "Top-level 404 prevents SPA fallback"
+    ],
+    "limits": "https://developers.cloudflare.com/pages/platform/limits/",
+    "pricing": "https://developers.cloudflare.com/pages/functions/pricing/",
+    "routing": "https://developers.cloudflare.com/pages/configuration/serving-pages/"
+  },
+  "date_utc": "2026-10-10",
+  "limitations": "Reference observations, not immutable copies of remote HTML. Existing pinned functional contracts remain authoritative captured source evidence.",
+  "tavily": {
+    "account_specific_research_contract": "UNVERIFIED",
+    "create": "https://docs.tavily.com/documentation/api-reference/endpoint/research",
+    "faq": "https://docs.tavily.com/faq/faq",
+    "findings": [
+      "Non-stream creation documents durable request_id",
+      "Streaming envelope id documented as stream-event identifier",
+      "Inspected material did not establish pre-ID disconnect recovery or Research-specific retention period"
+    ],
+    "help": "https://help.tavily.com/",
+    "status": "https://docs.tavily.com/documentation/api-reference/endpoint/research-get",
+    "streaming": "https://docs.tavily.com/documentation/api-reference/endpoint/research-streaming"
+  }
+}

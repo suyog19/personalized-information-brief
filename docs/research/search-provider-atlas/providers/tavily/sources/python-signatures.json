@@ -1,0 +1,282 @@
+{
+  "tavily.py": {
+    "sha256": "ae04a26f26be7ae311e2d895a3b5e8dae3f24bfe5e8554ae5ce14c622ed89907",
+    "methods": [
+      {
+        "name": "_is_keyless_envelope",
+        "line": 19,
+        "signature": "body"
+      },
+      {
+        "name": "_raise_keyless_envelope",
+        "line": 28,
+        "signature": "body"
+      },
+      {
+        "name": "__init__",
+        "line": 45,
+        "signature": "self, api_key: Optional[str]=None, proxies: Optional[dict[str, str]]=None, api_base_url: Optional[str]=None, client_source: Optional[str]=None, project_id: Optional[str]=None, org_id: Optional[str]=None, session_id: Optional[str]=None, human_id: Optional[str]=None, client_name: Optional[str]=None, session: Optional[requests.Session]=None"
+      },
+      {
+        "name": "close",
+        "line": 105,
+        "signature": "self"
+      },
+      {
+        "name": "__enter__",
+        "line": 110,
+        "signature": "self"
+      },
+      {
+        "name": "__exit__",
+        "line": 113,
+        "signature": "self, exc_type, exc_val, exc_tb"
+      },
+      {
+        "name": "_handle_error_response",
+        "line": 116,
+        "signature": "self, response"
+      },
+      {
+        "name": "_check_keyless_supported",
+        "line": 145,
+        "signature": "self, method: str"
+      },
+      {
+        "name": "_pop_request_headers",
+        "line": 151,
+        "signature": "kwargs: dict"
+      },
+      {
+        "name": "_search",
+        "line": 168,
+        "signature": "self, query: str, search_depth: Literal['basic', 'advanced', 'fast', 'ultra-fast']=None, topic: Literal['general', 'news', 'finance']=None, time_range: Literal['day', 'week', 'month', 'year']=None, start_date: str=None, end_date: str=None, days: int=None, max_age_hours: int=None, max_results: int=None, include_domains: Sequence[str]=None, exclude_domains: Sequence[str]=None, include_domains_mode: Literal['restrict', 'prefer']=None, include_answer: Union[bool, Literal['basic', 'advanced']]=None, include_raw_content: Union[bool, Literal['markdown', 'text']]=None, include_images: bool=None, timeout: float=60, country: str=None, auto_parameters: bool=None, include_favicon: bool=None, include_usage: bool=None, exact_match: bool=None, fetch_timeout: float=None, cache_fallback: bool=None, language: str=None, filter_by_language: bool=None, **kwargs"
+      },
+      {
+        "name": "search",
+        "line": 248,
+        "signature": "self, query: str, search_depth: Literal['basic', 'advanced', 'fast', 'ultra-fast']=None, topic: Literal['general', 'news', 'finance']=None, time_range: Literal['day', 'week', 'month', 'year']=None, start_date: str=None, end_date: str=None, days: int=None, max_age_hours: int=None, max_results: int=None, include_domains: Sequence[str]=None, exclude_domains: Sequence[str]=None, include_domains_mode: Literal['restrict', 'prefer']=None, include_answer: Union[bool, Literal['basic', 'advanced']]=None, include_raw_content: Union[bool, Literal['markdown', 'text']]=None, include_images: bool=None, timeout: float=60, country: str=None, auto_parameters: bool=None, include_favicon: bool=None, include_usage: bool=None, exact_match: bool=None, fetch_timeout: float=None, cache_fallback: bool=None, language: str=None, filter_by_language: bool=None, **kwargs"
+      },
+      {
+        "name": "_extract",
+        "line": 309,
+        "signature": "self, urls: Union[List[str], str], include_images: bool=None, extract_depth: Literal['basic', 'advanced']=None, format: Literal['markdown', 'text']=None, timeout: float=30, include_favicon: bool=None, include_usage: bool=None, query: str=None, chunks_per_source: int=None, **kwargs"
+      },
+      {
+        "name": "extract",
+        "line": 352,
+        "signature": "self, urls: Union[List[str], str], include_images: bool=None, extract_depth: Literal['basic', 'advanced']=None, format: Literal['markdown', 'text']=None, timeout: float=30, include_favicon: bool=None, include_usage: bool=None, query: str=None, chunks_per_source: int=None, **kwargs"
+      },
+      {
+        "name": "_crawl",
+        "line": 381,
+        "signature": "self, url: str, max_depth: int=None, max_breadth: int=None, limit: int=None, instructions: str=None, select_paths: Sequence[str]=None, select_domains: Sequence[str]=None, exclude_paths: Sequence[str]=None, exclude_domains: Sequence[str]=None, allow_external: bool=None, include_images: bool=None, extract_depth: Literal['basic', 'advanced']=None, format: Literal['markdown', 'text']=None, timeout: float=150, include_favicon: bool=None, include_usage: bool=None, chunks_per_source: int=None, **kwargs"
+      },
+      {
+        "name": "crawl",
+        "line": 441,
+        "signature": "self, url: str, max_depth: int=None, max_breadth: int=None, limit: int=None, instructions: str=None, select_paths: Sequence[str]=None, select_domains: Sequence[str]=None, exclude_paths: Sequence[str]=None, exclude_domains: Sequence[str]=None, allow_external: bool=None, include_images: bool=None, extract_depth: Literal['basic', 'advanced']=None, format: Literal['markdown', 'text']=None, timeout: float=150, include_favicon: bool=None, include_usage: bool=None, chunks_per_source: int=None, **kwargs"
+      },
+      {
+        "name": "_map",
+        "line": 485,
+        "signature": "self, url: str, max_depth: int=None, max_breadth: int=None, limit: int=None, instructions: str=None, select_paths: Sequence[str]=None, select_domains: Sequence[str]=None, exclude_paths: Sequence[str]=None, exclude_domains: Sequence[str]=None, allow_external: bool=None, include_images: bool=None, timeout: float=150, include_usage: bool=None, **kwargs"
+      },
+      {
+        "name": "map",
+        "line": 536,
+        "signature": "self, url: str, max_depth: int=None, max_breadth: int=None, limit: int=None, instructions: str=None, select_paths: Sequence[str]=None, select_domains: Sequence[str]=None, exclude_paths: Sequence[str]=None, exclude_domains: Sequence[str]=None, allow_external: bool=None, include_images: bool=None, timeout: float=150, include_usage: bool=None, **kwargs"
+      },
+      {
+        "name": "get_search_context",
+        "line": 572,
+        "signature": "self, query: str, search_depth: Literal['basic', 'advanced', 'fast', 'ultra-fast']='basic', topic: Literal['general', 'news', 'finance']='general', days: int=7, max_results: int=5, include_domains: Sequence[str]=None, exclude_domains: Sequence[str]=None, max_tokens: int=4000, timeout: float=60, country: str=None, include_favicon: bool=None, **kwargs"
+      },
+      {
+        "name": "qna_search",
+        "line": 618,
+        "signature": "self, query: str, search_depth: Literal['basic', 'advanced', 'fast', 'ultra-fast']='advanced', topic: Literal['general', 'news', 'finance']='general', days: int=7, max_results: int=5, include_domains: Sequence[str]=None, exclude_domains: Sequence[str]=None, timeout: float=60, country: str=None, include_favicon: bool=None, **kwargs"
+      },
+      {
+        "name": "_research",
+        "line": 654,
+        "signature": "self, input: str, model: Literal['mini', 'pro', 'auto']=None, output_schema: dict=None, stream: bool=False, citation_format: Literal['numbered', 'mla', 'apa', 'chicago']='numbered', timeout: Optional[float]=None, **kwargs"
+      },
+      {
+        "name": "research",
+        "line": 720,
+        "signature": "self, input: str, model: Literal['mini', 'pro', 'auto']=None, output_schema: dict=None, stream: bool=False, citation_format: Literal['numbered', 'mla', 'apa', 'chicago']='numbered', timeout: Optional[float]=None, **kwargs"
+      },
+      {
+        "name": "get_research",
+        "line": 756,
+        "signature": "self, request_id: str, include_usage: Optional[bool]=None"
+      },
+      {
+        "name": "_feedback",
+        "line": 789,
+        "signature": "self, session_id: str=None, request_id: str=None, agent_score: Union[int, float, str]=None, human_score: Union[int, float, str]=None, extra_scores: List[dict]=None, comment: str=None, response_delivered: str=None, used_urls: List[str]=None, used_ids: List[str]=None, used_citations: List[str]=None, urls_scores: List[dict]=None, timeout: float=10, **kwargs"
+      },
+      {
+        "name": "feedback",
+        "line": 837,
+        "signature": "self, session_id: str=None, request_id: str=None, agent_score: Union[int, float, str]=None, human_score: Union[int, float, str]=None, extra_scores: List[dict]=None, comment: str=None, response_delivered: str=None, used_urls: List[str]=None, used_ids: List[str]=None, used_citations: List[str]=None, urls_scores: List[dict]=None, timeout: float=10, **kwargs"
+      },
+      {
+        "name": "__init__",
+        "line": 899,
+        "signature": "self, kwargs"
+      },
+      {
+        "name": "stream_generator",
+        "line": 695,
+        "signature": ""
+      }
+    ]
+  },
+  "async_tavily.py": {
+    "sha256": "fc117e7da760142d4296bec80510d3e6c2a3ff7dcbf509b93a20174d7190b292",
+    "methods": [
+      {
+        "name": "_is_keyless_envelope",
+        "line": 21,
+        "signature": "body"
+      },
+      {
+        "name": "_raise_keyless_envelope",
+        "line": 30,
+        "signature": "body"
+      },
+      {
+        "name": "__init__",
+        "line": 47,
+        "signature": "self, api_key: Optional[str]=None, company_info_tags: Sequence[str]=('news', 'general', 'finance'), proxies: Optional[dict[str, str]]=None, api_base_url: Optional[str]=None, client_source: Optional[str]=None, project_id: Optional[str]=None, org_id: Optional[str]=None, session_id: Optional[str]=None, human_id: Optional[str]=None, client_name: Optional[str]=None, client: Optional[httpx.AsyncClient]=None"
+      },
+      {
+        "name": "close",
+        "line": 124,
+        "signature": "self"
+      },
+      {
+        "name": "__aenter__",
+        "line": 129,
+        "signature": "self"
+      },
+      {
+        "name": "__aexit__",
+        "line": 132,
+        "signature": "self, exc_type, exc_val, exc_tb"
+      },
+      {
+        "name": "_handle_error_response",
+        "line": 135,
+        "signature": "self, response, body_override=None"
+      },
+      {
+        "name": "_check_keyless_supported",
+        "line": 173,
+        "signature": "self, method: str"
+      },
+      {
+        "name": "_pop_request_headers",
+        "line": 179,
+        "signature": "kwargs: dict"
+      },
+      {
+        "name": "_search",
+        "line": 196,
+        "signature": "self, query: str, search_depth: Literal['basic', 'advanced', 'fast', 'ultra-fast']=None, topic: Literal['general', 'news', 'finance']=None, time_range: Literal['day', 'week', 'month', 'year']=None, start_date: str=None, end_date: str=None, days: int=None, max_age_hours: int=None, max_results: int=None, include_domains: Sequence[str]=None, exclude_domains: Sequence[str]=None, include_domains_mode: Literal['restrict', 'prefer']=None, include_answer: Union[bool, Literal['basic', 'advanced']]=None, include_raw_content: Union[bool, Literal['markdown', 'text']]=None, include_images: bool=None, timeout: float=60, country: str=None, auto_parameters: bool=None, include_favicon: bool=None, include_usage: bool=None, exact_match: bool=None, fetch_timeout: float=None, cache_fallback: bool=None, language: str=None, filter_by_language: bool=None, **kwargs"
+      },
+      {
+        "name": "search",
+        "line": 273,
+        "signature": "self, query: str, search_depth: Literal['basic', 'advanced', 'fast', 'ultra-fast']=None, topic: Literal['general', 'news', 'finance']=None, time_range: Literal['day', 'week', 'month', 'year']=None, start_date: str=None, end_date: str=None, days: int=None, max_age_hours: int=None, max_results: int=None, include_domains: Sequence[str]=None, exclude_domains: Sequence[str]=None, include_domains_mode: Literal['restrict', 'prefer']=None, include_answer: Union[bool, Literal['basic', 'advanced']]=None, include_raw_content: Union[bool, Literal['markdown', 'text']]=None, include_images: bool=None, timeout: float=60, country: str=None, auto_parameters: bool=None, include_favicon: bool=None, include_usage: bool=None, exact_match: bool=None, fetch_timeout: float=None, cache_fallback: bool=None, language: str=None, filter_by_language: bool=None, **kwargs"
+      },
+      {
+        "name": "_extract",
+        "line": 339,
+        "signature": "self, urls: Union[List[str], str], include_images: bool=None, extract_depth: Literal['basic', 'advanced']=None, format: Literal['markdown', 'text']=None, timeout: float=30, include_favicon: bool=None, include_usage: bool=None, query: str=None, chunks_per_source: int=None, **kwargs"
+      },
+      {
+        "name": "extract",
+        "line": 384,
+        "signature": "self, urls: Union[List[str], str], include_images: bool=None, extract_depth: Literal['basic', 'advanced']=None, format: Literal['markdown', 'text']=None, timeout: float=30, include_favicon: bool=None, include_usage: bool=None, query: str=None, chunks_per_source: int=None, **kwargs"
+      },
+      {
+        "name": "_crawl",
+        "line": 420,
+        "signature": "self, url: str, max_depth: int=None, max_breadth: int=None, limit: int=None, instructions: str=None, select_paths: Sequence[str]=None, select_domains: Sequence[str]=None, exclude_paths: Sequence[str]=None, exclude_domains: Sequence[str]=None, allow_external: bool=None, include_images: bool=None, extract_depth: Literal['basic', 'advanced']=None, format: Literal['markdown', 'text']=None, timeout: float=150, include_favicon: bool=None, include_usage: bool=None, chunks_per_source: int=None, **kwargs"
+      },
+      {
+        "name": "crawl",
+        "line": 479,
+        "signature": "self, url: str, max_depth: int=None, max_breadth: int=None, limit: int=None, instructions: str=None, select_paths: Sequence[str]=None, select_domains: Sequence[str]=None, exclude_paths: Sequence[str]=None, exclude_domains: Sequence[str]=None, allow_external: bool=None, extract_depth: Literal['basic', 'advanced']=None, include_images: bool=None, format: Literal['markdown', 'text']=None, timeout: float=150, include_favicon: bool=None, include_usage: bool=None, chunks_per_source: int=None, **kwargs"
+      },
+      {
+        "name": "_map",
+        "line": 525,
+        "signature": "self, url: str, max_depth: int=None, max_breadth: int=None, limit: int=None, instructions: str=None, select_paths: Sequence[str]=None, select_domains: Sequence[str]=None, exclude_paths: Sequence[str]=None, exclude_domains: Sequence[str]=None, allow_external: bool=None, include_images: bool=None, timeout: float=150, include_usage: bool=None, **kwargs"
+      },
+      {
+        "name": "map",
+        "line": 576,
+        "signature": "self, url: str, max_depth: int=None, max_breadth: int=None, limit: int=None, instructions: str=None, select_paths: Sequence[str]=None, select_domains: Sequence[str]=None, exclude_paths: Sequence[str]=None, exclude_domains: Sequence[str]=None, allow_external: bool=None, include_images: bool=None, timeout: float=150, include_usage: bool=None, **kwargs"
+      },
+      {
+        "name": "get_search_context",
+        "line": 614,
+        "signature": "self, query: str, search_depth: Literal['basic', 'advanced', 'fast', 'ultra-fast']='basic', topic: Literal['general', 'news', 'finance']='general', days: int=7, max_results: int=5, include_domains: Sequence[str]=None, exclude_domains: Sequence[str]=None, max_tokens: int=4000, timeout: float=60, country: str=None, include_favicon: bool=None, **kwargs"
+      },
+      {
+        "name": "qna_search",
+        "line": 657,
+        "signature": "self, query: str, search_depth: Literal['basic', 'advanced', 'fast', 'ultra-fast']='advanced', topic: Literal['general', 'news', 'finance']='general', days: int=7, max_results: int=5, include_domains: Sequence[str]=None, exclude_domains: Sequence[str]=None, timeout: float=60, country: str=None, include_favicon: bool=None, **kwargs"
+      },
+      {
+        "name": "get_company_info",
+        "line": 692,
+        "signature": "self, query: str, search_depth: Literal['basic', 'advanced', 'fast', 'ultra-fast']='advanced', max_results: int=5, timeout: float=60, country: str=None"
+      },
+      {
+        "name": "_research",
+        "line": 722,
+        "signature": "self, input: str, model: Literal['mini', 'pro', 'auto']=None, output_schema: dict=None, stream: bool=False, citation_format: Literal['numbered', 'mla', 'apa', 'chicago']='numbered', timeout: Optional[float]=None, **kwargs"
+      },
+      {
+        "name": "research",
+        "line": 796,
+        "signature": "self, input: str, model: Literal['mini', 'pro', 'auto']=None, output_schema: dict=None, stream: bool=False, citation_format: Literal['numbered', 'mla', 'apa', 'chicago']='numbered', timeout: Optional[float]=None, **kwargs"
+      },
+      {
+        "name": "get_research",
+        "line": 836,
+        "signature": "self, request_id: str, include_usage: Optional[bool]=None"
+      },
+      {
+        "name": "_feedback",
+        "line": 870,
+        "signature": "self, session_id: str=None, request_id: str=None, agent_score: Union[int, float, str]=None, human_score: Union[int, float, str]=None, extra_scores: List[dict]=None, comment: str=None, response_delivered: str=None, used_urls: List[str]=None, used_ids: List[str]=None, used_citations: List[str]=None, urls_scores: List[dict]=None, timeout: float=10, **kwargs"
+      },
+      {
+        "name": "feedback",
+        "line": 918,
+        "signature": "self, session_id: str=None, request_id: str=None, agent_score: Union[int, float, str]=None, human_score: Union[int, float, str]=None, extra_scores: List[dict]=None, comment: str=None, response_delivered: str=None, used_urls: List[str]=None, used_ids: List[str]=None, used_citations: List[str]=None, urls_scores: List[dict]=None, timeout: float=10, **kwargs"
+      },
+      {
+        "name": "_perform_search",
+        "line": 703,
+        "signature": "topic: str"
+      },
+      {
+        "name": "stream_generator",
+        "line": 749,
+        "signature": ""
+      },
+      {
+        "name": "_make_request",
+        "line": 783,
+        "signature": ""
+      }
+    ]
+  }
+}

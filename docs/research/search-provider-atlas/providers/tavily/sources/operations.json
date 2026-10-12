@@ -1,0 +1,219 @@
+[
+  {
+    "method": "POST",
+    "path": "/search",
+    "operation_id": "search",
+    "security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED",
+    "schema_pointer": "/paths/~1search/post",
+    "response_statuses": [
+      "200",
+      "400",
+      "401",
+      "432",
+      "433",
+      "429",
+      "500",
+      "422"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/extract",
+    "operation_id": "extract",
+    "security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED",
+    "schema_pointer": "/paths/~1extract/post",
+    "response_statuses": [
+      "200",
+      "429",
+      "401",
+      "400",
+      "432",
+      "433",
+      "500"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/crawl",
+    "operation_id": "crawl",
+    "security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED",
+    "schema_pointer": "/paths/~1crawl/post",
+    "response_statuses": [
+      "200",
+      "400",
+      "401",
+      "403",
+      "429",
+      "432",
+      "433",
+      "500"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/map",
+    "operation_id": "map",
+    "security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED",
+    "schema_pointer": "/paths/~1map/post",
+    "response_statuses": [
+      "200",
+      "400",
+      "401",
+      "403",
+      "429",
+      "432",
+      "433",
+      "500"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/research",
+    "operation_id": "createResearch",
+    "security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED",
+    "schema_pointer": "/paths/~1research/post",
+    "response_statuses": [
+      "201",
+      "400",
+      "401",
+      "429",
+      "432",
+      "433",
+      "500"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/research/{request_id}",
+    "operation_id": "getResearch",
+    "security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED",
+    "schema_pointer": "/paths/~1research~1{request_id}/get",
+    "response_statuses": [
+      "202",
+      "200",
+      "401",
+      "404",
+      "500"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/feedback",
+    "operation_id": null,
+    "security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED",
+    "schema_pointer": "/paths/~1feedback/post",
+    "response_statuses": [
+      "200",
+      "400",
+      "401",
+      "413",
+      "422",
+      "500"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/usage",
+    "operation_id": "getUsage",
+    "security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED",
+    "schema_pointer": "/paths/~1usage/get",
+    "response_statuses": [
+      "200",
+      "401",
+      "429"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/logs",
+    "operation_id": null,
+    "security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED",
+    "schema_pointer": "/paths/~1logs/post",
+    "response_statuses": [
+      "200",
+      "400",
+      "401",
+      "403",
+      "429",
+      "504"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/org-usage",
+    "operation_id": null,
+    "security": [
+      {
+        "ownerBearerAuth": []
+      }
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED",
+    "schema_pointer": "/paths/~1org-usage/post",
+    "response_statuses": [
+      "200",
+      "400",
+      "401",
+      "403",
+      "404",
+      "422",
+      "429",
+      "500",
+      "504"
+    ]
+  }
+]
