@@ -15,6 +15,18 @@
 
 References: [Atlas charter](../00-research-charter-and-decisions.md), [rights assessment](../privacy-rights-and-independent-evidence-v0.1.md), [evidence protocol](../evidence-preservation-protocol-v0.2.md), [current eight-provider capability matrix](02-capability-matrix.md), [alternatives](04-solution-options.md), [benchmark/evaluator methodology](05-gaps-and-validation.md), [proposed evaluator assessment contract](06-independent-evaluator-assessment-contract-v0.1.md), [Research Agent principles](../../../architecture/research-agent-prompt-first-resilience-principles-v0.1.md).
 
+## Agreed initial benchmark scope (2026-10-12)
+
+For the **first pilot only**, evaluate three representative types of accepted research needs:
+
+1. **Simple, narrow factual questions** with a discoverable authoritative source (corresponding to F1).
+2. **Broad comparisons** requiring material alternatives, supporting evidence and trade-offs (F2).
+3. **Complex or contradictory investigations** where credible sources disagree or material counterevidence may change the conclusion (F4).
+
+Use all three strategy arms (single-provider baseline, complementary-provider approach, adaptive provider selection) against the **same** cases and evaluation standards. The goal is to learn how each approach handles different levels of investigative difficulty and whether additional providers contribute genuinely useful evidence.
+
+**This is a sequencing decision, not a restriction on PII functionality.** News/recency, ongoing monitoring, specialist content acquisition and other intent families remain in the Atlas and broader evaluation backlog for later appropriate tests. Choosing the initial pilot's scope does not select a provider, fix architecture, commit a numeric sample size, grant retention rights or authorize new API calls/spend.
+
 ## 1. Research questions and falsifiable hypotheses
 
 | ID | Question | What could count as supporting evidence | What would disconfirm it |
