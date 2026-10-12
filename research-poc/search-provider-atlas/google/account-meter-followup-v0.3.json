@@ -1,0 +1,16 @@
+{
+    "level":  "OBSERVED_ACCOUNT_UI",
+    "project":  "PII Atlas Google Research",
+    "tier":  "Free",
+    "chart_api_request_max":  32,
+    "chart_errors_max":  8,
+    "chart_generation_request_max":  3,
+    "chart_direct_input_token_max":  147,
+    "chart_output_token_max":  205,
+    "response_direct_input_tokens":  146,
+    "response_tool_use_input_tokens":  898,
+    "response_output_tokens":  205,
+    "observation":  "Chart range maxima after final page reload; daily aggregate inference, not invoice. Six expected cleanup 403 and two 404 explain eight errors.",
+    "indexing_meter":  "No EmbedContent data; File Search import token meter absent",
+    "billing_activated":  false
+}

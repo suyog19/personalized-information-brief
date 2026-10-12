@@ -1,0 +1,95 @@
+[
+  {
+    "path": "contracts/generativelanguage-v1beta-public-discovery.json",
+    "source_url": "https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta",
+    "source_sha256": "1c9430b1424661de10c428de23bcf3e51b9abc952cc2edf871e627249a386516",
+    "transformation": "transitive schema subset; original descriptions retained",
+    "seeds": [
+      "GenerateContentRequest",
+      "GenerateContentResponse",
+      "FileSearchStore",
+      "ImportFileRequest",
+      "Document"
+    ],
+    "level": "SRC"
+  },
+  {
+    "path": "contracts/discovery--discoveries--discoveryengine.v1.json",
+    "source_url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/discoveryengine.v1.json",
+    "source_sha256": "e887cafdbd49a7c07254f535c817d5f98a70c00cf8a43e4656ba95cee0159242",
+    "transformation": "transitive schema subset; original descriptions retained",
+    "seeds": [
+      "GoogleCloudDiscoveryengineV1SearchRequest",
+      "GoogleCloudDiscoveryengineV1SearchResponse",
+      "GoogleCloudDiscoveryengineV1AnswerQueryRequest",
+      "GoogleCloudDiscoveryengineV1AnswerQueryResponse",
+      "GoogleCloudDiscoveryengineV1DataStore",
+      "GoogleCloudDiscoveryengineV1Document",
+      "GoogleCloudDiscoveryengineV1Engine"
+    ],
+    "level": "SRC"
+  },
+  {
+    "path": "contracts/discovery--discoveries--cloudsearch.v1.json",
+    "source_url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/cloudsearch.v1.json",
+    "source_sha256": "0d88d88a62478f8b16f6cd38c6a09998205930431f3113b21987019920e42a1b",
+    "transformation": "transitive schema subset; original descriptions retained",
+    "seeds": [
+      "SearchRequest",
+      "SearchResponse"
+    ],
+    "level": "SRC"
+  },
+  {
+    "path": "contracts/discovery--discoveries--drive.v3.json",
+    "source_url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/drive.v3.json",
+    "source_sha256": "5f668c08e96e8fb71862906791954dda8b102856c86f4708d7383d82eb59da96",
+    "transformation": "transitive schema subset; original descriptions retained",
+    "seeds": [
+      "FileList"
+    ],
+    "level": "SRC"
+  },
+  {
+    "path": "contracts/discovery--discoveries--aiplatform.v1.json",
+    "source_url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/aiplatform.v1.json",
+    "source_sha256": "bb2701570fdeafa087726d21cd1c7202611c35260e588441f34d9fd298f5b785",
+    "transformation": "transitive schema subset; original descriptions retained",
+    "seeds": [
+      "GoogleCloudAiplatformV1GenerateContentRequest",
+      "GoogleCloudAiplatformV1RetrieveContextsRequest",
+      "GoogleCloudAiplatformV1RagCorpus"
+    ],
+    "level": "SRC"
+  },
+  {
+    "path": "contracts/discovery--discoveries--places.v1.json",
+    "source_url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/places.v1.json",
+    "source_sha256": "2353064e8ee8dc35c7b8220ead1c6bde9e37898e87087ee40f20949d7d8ee1f9",
+    "transformation": "transitive schema subset; original descriptions retained",
+    "seeds": [
+      "GoogleMapsPlacesV1SearchTextRequest"
+    ],
+    "level": "SRC"
+  },
+  {
+    "path": "contracts/discovery--discoveries--documentai.v1.json",
+    "source_url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/documentai.v1.json",
+    "source_sha256": "7f8f4dd2107fa3a1a29eaf44de22e01207af56121e9d3faef5c5ba4469882373",
+    "transformation": "transitive schema subset; original descriptions retained",
+    "seeds": [
+      "GoogleCloudDocumentaiV1ProcessRequest"
+    ],
+    "level": "SRC"
+  },
+  {
+    "path": "contracts/discovery--discoveries--bigquery.v2.json",
+    "source_url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/bigquery.v2.json",
+    "source_sha256": "51e97609959fd0f63cb6111b0479f838faa5b2d90383abcc321b28069706d166",
+    "transformation": "transitive schema subset; original descriptions retained",
+    "seeds": [
+      "Job"
+    ],
+    "level": "SRC"
+  }
+]

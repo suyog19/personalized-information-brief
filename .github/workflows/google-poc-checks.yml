@@ -1,0 +1,46 @@
+name: Google Atlas offline POC
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/google/**'
+      - '.github/workflows/google-poc-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research-poc/search-provider-atlas/google/**'
+      - '.github/workflows/google-poc-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Preserve long captured source paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r research-poc/search-provider-atlas/google/requirements-dev.txt
+      - name: Frozen proposed contracts (never dispatch)
+        run: python research-poc/search-provider-atlas/google/contracts.py
+      - name: Refined first-tranche integrity (never dispatch)
+        run: python research-poc/search-provider-atlas/google/readiness.py
+      - name: Actual execution evidence integrity (no network)
+        run: python research-poc/search-provider-atlas/google/verify_execution.py
+      - name: Network-denied failure and lifecycle tests
+        working-directory: research-poc/search-provider-atlas/google
+        run: python -m unittest discover -v
+      - run: python -m ruff check research-poc/search-provider-atlas/google
+      - run: python -m ruff format --check research-poc/search-provider-atlas/google
+      - run: python -m mypy --config-file research-poc/search-provider-atlas/google/mypy.ini research-poc/search-provider-atlas/google

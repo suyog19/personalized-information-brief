@@ -1,0 +1,20 @@
+[
+  {
+    "id": "atlas-violet",
+    "title": "Violet policy",
+    "category": "policy",
+    "text": "Violet marker is VIOLET-17."
+  },
+  {
+    "id": "atlas-copper",
+    "title": "Copper policy",
+    "category": "policy",
+    "text": "Copper marker is COPPER-23."
+  },
+  {
+    "id": "atlas-noise",
+    "title": "Synthetic unrelated",
+    "category": "noise",
+    "text": "An unrelated blue record."
+  }
+]
