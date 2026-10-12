@@ -1,0 +1,18 @@
+{
+  "state": "PREPARED_NOT_ADMITTED",
+  "approval": "Owner authorized existing shared $5 exercise; no new budget approval required within cap",
+  "approved_total_budget_usd": "5.00",
+  "previous_conservative_debit_usd": "0.0667028",
+  "max_incremental_conservative_usd": "0.50",
+  "max_calls": 16,
+  "model": "gpt-4.1-mini-2025-04-14",
+  "read_only_account_preflight_passed": false,
+  "effective_tariff_verified": false,
+  "original_ledger_reconciled": false,
+  "pinned_files": {},
+  "no_search_provider_calls": true,
+  "source_rights": "Eight entirely authored fictional observations; no search provider output, no real user PII",
+  "retry_policy": "no automatic retries; ambiguous holds must remain and block further operations; do not replay original IDs",
+  "required_account_action": "Codex locally verifies own account/model tariff and original+continuation ledgers, computes exact file SHA256 pins and changes state to ADMITTED_MODEL_ONLY before first billable call, documenting account check without secrets",
+  "unverified_invoices": true
+}
