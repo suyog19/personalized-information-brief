@@ -90,6 +90,53 @@ Where service resource rental/storage/licensing matters, allocate it transparent
 
 Use the same intent and scoring rules across vendors but **do not force identical internal algorithms**. Provider-native features can be evaluated as named configurations alongside an equal-resources controlled arm. Avoid unfair truncation (different native snippet/text budgets); report both surface-level native and standardized downstream-evidence comparisons. Control whether an extractor is shared or provider-native. Blind judges. Permit independent adjudicated new relevant documents. Show variance and uncertainty. Retain a holdout and regression set. Clearly distinguish provider marketing studies and independent papers from direct Atlas runs.
 
+## 3.6 Independent Evaluator effectiveness — proposed test design, not agreed thresholds
+
+**Goal:** establish that independent evaluation increases reliable, adequately supported PII research outcomes *more than it introduces unjustified objections, delay, extra spend or unnecessary abstention*. An Evaluator's approval of a plausible report is not proof of correctness; agreement with the Research Agent is not ground truth.
+
+### Gold standard and test cases
+
+Use legally retained owned/CC0/licensed evidence with stable, versioned source passages where possible. Prepare blinded cases with exact CanonicalIntent, expressed intended use and consequence context, permitted source observations, the Research Agent's proposed claim/outcome and known material subquestions. At least two independently instructed expert adjudicators should classify expected support and sufficiency; track disagreement and resolve it using evidence, not the evaluated model's opinion. Keep a separate holdout and adversarial set to reduce prompt/rubric overfitting.
+
+Include balanced cases where the Research Agent is **actually correct**, not just seeded with errors, and cases involving:
+
+- Fabricated or mismatched citation; faithful citation to a passage that does **not** entail the claim; distorted verbatim quotation or scope.
+- Stale but formerly correct claim; publication/effective date mismatch; corrected/retracted source.
+- Missing material subquestion, primary source or disconfirming evidence; duplicated/syndicated apparent corroboration.
+- Overstated certainty or improper supported-versus-partial/inconclusive outcome.
+- Genuinely sufficient single authoritative source, justified uncertainty, and legitimately inconclusive/partial conclusions that **should not** trigger needless research.
+- Source-side prompt injection and other untrusted instructions; access-restricted or unavailable evidence.
+- Same topic with **different explicitly expressed intended uses and consequences**, so expected sufficiency legitimately varies without imagined user purpose.
+
+The reviewers need a structured, blinded `gold_case` that distinguishes **claim-level entailment** from **intent-level sufficiency** and **applicable operational/rights gates**. Do not ask an LLM to certify its own gold labels.
+
+### Primary evaluator measures (publish confusion counts, not just one accuracy score)
+
+| Measure | How to measure | Why it matters |
+| --- | --- | --- |
+| **Unsafe approval rate / false acceptance** | Among materially unsupported or insufficient proposed *fully supported* outcomes, proportion the Evaluator incorrectly accepts; slice by severity, intended use and claim type | Most consequential failure; explicit critical-error subset |
+| **Defect detection recall** | Fraction of human-adjudicated material errors/gaps correctly identified, at claim and outcome levels | Low detection means independent review adds little |
+| **False objection rate / false rejection** | Fraction of adequately supported outcomes the Evaluator incorrectly challenges, downgrades or blocks | Penalizes endless skepticism and needless re-research |
+| **Appropriate acceptance/abstention** | Correct approval of supported work; correct demand for qualification of partial/inconclusive work; rate of unnecessarily abstained cases | Prevents gaming by rejecting every report |
+| **Feedback precision and actionability** | Fraction of critiques that cite a real, material gap and point to an inspectable reason; reviewers grade whether remediation direction is useful | Critique volume is not quality |
+| **Net repair effectiveness** | Of challenged cases, fraction where bounded targeted re-investigation corrects the issue *without* introducing new unsupported claims or weakening accepted intent | Measures impact of the loop, not merely criticism |
+| **Calibration and consistency** | Expected correctness across confidence bands where scores are produced; repeat/judge-disagreement variability and sensitivity to paraphrasing | Overconfidence and unstable judgments make routing unreliable |
+| **Incremental total outcome value** | Change in independently accepted outcome rate and severity-weighted errors against baseline, together with p50/p95 latency, extra model/tool costs and feedback cycles | Establishes whether evaluation is worth its operational burden |
+
+**Confusion-matrix discipline:** classify the human-adjudicated state separately from the Evaluator's action. Reporting only “cases rejected” or “issues found” is insufficient; a critic that rejects everything has high error recall but unacceptable false objections. Report per-intent/risk cohorts with denominators and uncertainty intervals. Critically, a justified PARTIAL or INCONCLUSIVE outcome is not itself failure.
+
+### Experimental arms and confounding controls
+
+Compare at least: (A) Research Agent with deterministic reference/rights guards only; (B) same researcher plus self-review; (C) researcher plus independent final Evaluator; (D) same plus **selectively triggered** intermediate evaluation on eligible tasks. A separate-model Evaluator is a *candidate arm*, not assumed superior. Where possible, hold initial research evidence fixed to isolate the evaluator decision, then run separate end-to-end arms to measure repair effects and emergent cost. Keep source access, task mix, allotted effort and approval boundaries transparent; also report a matched-total-budget analysis to avoid giving evaluator arms unearned extra compute.
+
+Use preregistered severity tiers and scoring rubrics, model/prompt/version pins, blinded human adjudication, balanced clean/error cases, and rights-safe test artifacts. Perturb cases for robustness and test independence from researcher framing; if the Evaluator sees a claim-first narrative, separately test whether it can check original evidence rather than merely agreeing.
+
+### Proposed promotion logic
+
+Do not declare evaluator success from a high aggregate score or from subjective agreement. It must show a **material reduction in consequential unsupported approvals**, without an unacceptable rise in erroneous rejections, useful-outcome suppression, cost, latency or looping. The gate may legitimately differ for low-consequence exploratory uses versus decisions with serious harm potential.
+
+**Not yet decided:** numeric thresholds, dataset size/power, acceptable false-positive tradeoff, intermediate-trigger policy, separate model/agent packaging, maximum review cycles and human escalation policy. The user and independent pilot adjudication should determine these *before* judging live provider comparisons. No paid execution is authorized by this proposal.
+
 ## 4. Preliminary pass/fail conditions (to agree, not locked)
 
 **A research outcome should not count as acceptable** if it fabricates a source, upgrades snippets to inspected evidence, contradicts a verified controlling primary source without explanation, silently omits an essential unresolved criterion, violates authorization/rights, publishes against superseded intent or has an unbounded external action. Unlike average retrieval relevance, these are potential *critical failures*, not merely a point deduction.
