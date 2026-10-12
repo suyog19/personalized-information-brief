@@ -14,6 +14,16 @@
 
 **Benchmark before expansion, not before every basic design action.** Target the smallest end-to-end useful capability and make extra sophistication earn its place with evidence. Source/provider quality uncertainty remains unresolved pending matched tests. No new experiments or application changes are authorized by this decision.
 
+## Agreed multi-provider non-exclusivity within a single intent (2026-10-12)
+
+**The eight Atlas providers are not mutually exclusive, including when fulfilling one accepted user intent.** A single investigation may lawfully and safely combine different providers for candidate discovery, specialized retrieval, known-URL extraction, deep research or cross-checking, either sequentially or in parallel. The Research Agent should retain discretion to choose based on currently observed gaps and expected marginal value, while deterministic controls enforce provider-specific entitlements, rights, budgets, identity, retry/recovery and evidence provenance.
+
+This is compatible with the **simplicity-first** direction: the initial reference evaluation may exercise a minimal combination, but **one provider per intent is neither a principle nor a product restriction**. Multi-provider use is available as an option to validate, not a mandatory fan-out to all eight. When one authoritative source suffices, extra calls can be wasteful; when complementary retrieval is likely to reveal independent sources, disconfirming evidence or inaccessible content, using more than one provider may be warranted.
+
+**Important:** Multiple provider responses do not automatically constitute multiple *independent* sources; provenance, URL/original-document identity, syndicated evidence, source inspection and retention permission must still be examined. Added complexity should be evaluated by improvement in supported outcomes, useful counterevidence and coverage relative to cost, latency and operational risk.
+
+The eventual selection and dynamic routing mechanism remain undecided. No provider calls or product implementation are authorized by this clarification.
+
 ## 1. Complementarity map: what might genuinely combine
 
 | Functional role | Observed relevant possibilities | Independent capability needed before promising an end-to-end result |
