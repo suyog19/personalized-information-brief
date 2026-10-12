@@ -24,6 +24,20 @@ This is compatible with the **simplicity-first** direction: the initial referenc
 
 The eventual selection and dynamic routing mechanism remain undecided. No provider calls or product implementation are authorized by this clarification.
 
+## Agreed skill- and tool-oriented research approach (2026-10-12)
+
+**The Research Agent should be given a goal, context, appropriate research skills and a catalog of bounded tools; it should select useful actions adaptively rather than follow a hardcoded provider chain.** This continues the already agreed [prompt-first Research Agent principles](../../../architecture/research-agent-prompt-first-resilience-principles-v0.1.md), particularly principle 5; it is not a new product architecture or implementation decision.
+
+- **Skills = research guidance and reusable know-how.** For example, how to seek authoritative sources, look for credible contradictions, assess coverage, or investigate changing facts. A skill may describe how a specialized provider capability is useful; a written vendor “skill” by itself does not prove its functionality or entitlement.
+- **Tools = executable, bounded capabilities.** For example, `search_web`, `inspect_url`, `extract_document`, `search_specialist_source`, or an admitted `start_managed_research`. Specific adapters can use direct REST, SDK, MCP or a vendor-hosted research service as appropriate. Those interfaces need not have feature parity, and some capabilities need provider-specific parameters.
+- **Providers = possible implementations of one or more tools**, not mutually exclusive choices for an intent. The same investigation may use zero, one or multiple providers sequentially or in parallel when justified; the Agent need not invoke every available provider.
+- **Agent = semantic choices.** It decides what evidence to seek, which exposed skills/tools apply, what to inspect, whether to pursue counterevidence and when to propose completion. A skill must not silently override CanonicalIntent or impose a mandatory search sequence.
+- **Runtime/policy = deterministic controls.** It enforces authorization, legal data-use boundaries, budgets, rate/retry/idempotency policy, persistent operation records, observability and publication fences independently of skill prose or model decisions.
+
+**For the comparative A/B/C experiment:** apply a common base research methodology skill and independent final evaluator to all arms. Change the **eligible tool catalog / choice policy**, not the task meaning: A permits a designated discovery source; B a predeclared complementary set; C adaptive selection among the same eligible bounded capabilities. This isolates the value of provider composition and adaptive selection without presuming an agent-specific orchestration framework.
+
+**Simplicity rule:** do not pre-build a generic skill framework, exhaustive provider abstraction, or eight-tool integration before evidence demonstrates a need. Begin with useful tool descriptions and one lightweight methodology skill; retain room for specialist skills and additional tools later. No provider, transport or model is selected by this principle.
+
 ## 1. Complementarity map: what might genuinely combine
 
 | Functional role | Observed relevant possibilities | Independent capability needed before promising an end-to-end result |
