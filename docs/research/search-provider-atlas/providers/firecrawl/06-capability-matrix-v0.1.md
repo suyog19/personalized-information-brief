@@ -1,5 +1,19 @@
 # Firecrawl evidence-labeled capability matrix
 
+## Current execution overlay — 12 October 2026
+
+See [actual results](14-isolated-pages-live-execution-20261012.md) and immutable
+request/response bundles. Search web/news/images, basic/formats/JSON/cache Scrape,
+Map, Crawl completion/cancel, Batch completion/cancel, Developer and Government
+are EXECUTED for their exact requests. Domain-filtered Search and Search+Scrape
+executed with empty results; positive Search+Scrape extraction remains UNVERIFIED.
+Crawl lifecycle completed but failed two-HTML coverage by returning the sitemap.
+Batch returned a billed404 document. Browser was excluded; every other unexecuted
+family retains DOC/SRC/UNVERIFIED status. This overlay does not promote all options
+within an exercised family. The table below is the unchanged historical snapshot.
+
+## Historical offline matrix — 10 October 2026
+
 Snapshot 2026-10-10. DOC = published contract; SRC = pinned implementation;
 DISCOVERED = actual metadata exchange; EXECUTED = real provider operation.
 OFFLINE_FIXTURE = deterministic engineering test, never semantic-quality evidence.

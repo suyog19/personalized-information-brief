@@ -1,0 +1,20 @@
+name: Firecrawl dossier evidence integrity
+on:
+  pull_request:
+    paths:
+      - 'docs/research/search-provider-atlas/providers/firecrawl/**'
+      - '.github/workflows/firecrawl-docs-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  evidence:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python docs/research/search-provider-atlas/providers/firecrawl/verify_execution.py

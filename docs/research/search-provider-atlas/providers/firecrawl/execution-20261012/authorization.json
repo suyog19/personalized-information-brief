@@ -1,0 +1,520 @@
+{
+  "recorded_at_utc": "2026-10-12T07:17:55.414781+00:00",
+  "authorization": "User handoff 2026-10-12 resumes earlier explicitly approved 17 REST cases / 64 existing Free credits / USD0; dedicated new Cloudflare Pages project explicitly authorized. Current exclusion of Browser takes precedence. No merge.",
+  "original_plan_sha256": "2096d9e5b23d4de80e27b64802bc50fb8cf4cdf95db5673da24a09ff62258ef1",
+  "approved_credits": 64,
+  "approved_usd": 0,
+  "case_ceiling": 17,
+  "cases": [
+    {
+      "id": "search-basic",
+      "family": "Search",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search",
+          "body": {
+            "query": "IANA example domain",
+            "limit": 1,
+            "sources": [
+              "web"
+            ],
+            "highlights": false,
+            "domainTools": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "search-filter",
+      "family": "Search",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search",
+          "body": {
+            "query": "IANA example domain",
+            "limit": 1,
+            "sources": [
+              "web"
+            ],
+            "highlights": false,
+            "domainTools": false,
+            "includeDomains": [
+              "example.com"
+            ],
+            "tbs": "qdr:y",
+            "safe": true
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "search-news",
+      "family": "Search",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search",
+          "body": {
+            "query": "IANA example domain",
+            "limit": 1,
+            "sources": [
+              "news"
+            ],
+            "highlights": false,
+            "domainTools": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "search-images",
+      "family": "Search",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search",
+          "body": {
+            "query": "IANA example domain",
+            "limit": 1,
+            "sources": [
+              "images"
+            ],
+            "highlights": false,
+            "domainTools": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "search-scrape",
+      "family": "Search + Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "6",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search",
+          "body": {
+            "query": "IANA example domain",
+            "limit": 1,
+            "sources": [
+              "web"
+            ],
+            "includeDomains": [
+              "example.com"
+            ],
+            "highlights": false,
+            "domainTools": false,
+            "scrapeOptions": {
+              "formats": [
+                "markdown"
+              ],
+              "parsers": []
+            }
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "scrape-basic",
+      "family": "Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/scrape",
+          "body": {
+            "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html",
+            "formats": [
+              "markdown"
+            ],
+            "parsers": [],
+            "onlyCleanContent": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "scrape-json",
+      "family": "Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "10",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/scrape",
+          "body": {
+            "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html",
+            "formats": [
+              {
+                "type": "json",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fixture": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fixture"
+                  ]
+                }
+              }
+            ],
+            "parsers": [],
+            "onlyCleanContent": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "scrape-formats",
+      "family": "Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/scrape",
+          "body": {
+            "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html",
+            "formats": [
+              "markdown",
+              "html",
+              "links"
+            ],
+            "parsers": [],
+            "onlyCleanContent": false
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "scrape-cache",
+      "family": "Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/scrape",
+          "body": {
+            "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html",
+            "formats": [
+              "markdown"
+            ],
+            "parsers": [],
+            "onlyCleanContent": false,
+            "maxAge": 60000
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "map",
+      "family": "Map",
+      "admission": "PROPOSED",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/map",
+          "body": {
+            "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1",
+            "limit": 2,
+            "includeSubdomains": false,
+            "sitemap": "only",
+            "timeout": 30000
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "crawl-complete",
+      "family": "Crawl",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/crawl",
+          "body": {
+            "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html",
+            "limit": 2,
+            "maxDiscoveryDepth": 1,
+            "allowExternalLinks": false,
+            "allowSubdomains": false,
+            "scrapeOptions": {
+              "formats": [
+                "markdown"
+              ],
+              "parsers": []
+            }
+          },
+          "register": true
+        },
+        {
+          "method": "GET",
+          "path": "/crawl/{id}/errors"
+        },
+        {
+          "method": "GET",
+          "path": "/crawl/{id}",
+          "verify_terminal": true
+        }
+      ],
+      "live_status": "UNVERIFIED",
+      "cleanup_path": "/crawl/{id}",
+      "poll_policy": {
+        "max_reads": 12,
+        "interval_seconds": 5,
+        "timeout_is_not_cancel": true
+      }
+    },
+    {
+      "id": "crawl-cancel",
+      "family": "Crawl",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/crawl",
+          "body": {
+            "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html",
+            "limit": 2,
+            "maxDiscoveryDepth": 1,
+            "allowExternalLinks": false,
+            "allowSubdomains": false,
+            "scrapeOptions": {
+              "formats": [
+                "markdown"
+              ],
+              "parsers": []
+            }
+          },
+          "register": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/crawl/{id}",
+          "cleanup_attempt": true
+        },
+        {
+          "method": "GET",
+          "path": "/crawl/{id}/errors"
+        },
+        {
+          "method": "GET",
+          "path": "/crawl/{id}",
+          "verify_terminal": true
+        }
+      ],
+      "live_status": "UNVERIFIED",
+      "cleanup_path": "/crawl/{id}",
+      "poll_policy": {
+        "max_reads": 12,
+        "interval_seconds": 5,
+        "timeout_is_not_cancel": true
+      }
+    },
+    {
+      "id": "batch-partial",
+      "family": "Batch Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/batch/scrape",
+          "body": {
+            "urls": [
+              "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html",
+              "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/missing.html"
+            ],
+            "formats": [
+              "markdown"
+            ],
+            "parsers": []
+          },
+          "register": true
+        },
+        {
+          "method": "GET",
+          "path": "/batch/scrape/{id}/errors"
+        },
+        {
+          "method": "GET",
+          "path": "/batch/scrape/{id}",
+          "verify_terminal": true
+        }
+      ],
+      "live_status": "UNVERIFIED",
+      "cleanup_path": "/batch/scrape/{id}",
+      "poll_policy": {
+        "max_reads": 12,
+        "interval_seconds": 5,
+        "timeout_is_not_cancel": true
+      }
+    },
+    {
+      "id": "batch-cancel",
+      "family": "Batch Scrape",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/batch/scrape",
+          "body": {
+            "urls": [
+              "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html",
+              "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/missing.html"
+            ],
+            "formats": [
+              "markdown"
+            ],
+            "parsers": []
+          },
+          "register": true
+        },
+        {
+          "method": "DELETE",
+          "path": "/batch/scrape/{id}",
+          "cleanup_attempt": true
+        },
+        {
+          "method": "GET",
+          "path": "/batch/scrape/{id}/errors"
+        },
+        {
+          "method": "GET",
+          "path": "/batch/scrape/{id}",
+          "verify_terminal": true
+        }
+      ],
+      "live_status": "UNVERIFIED",
+      "cleanup_path": "/batch/scrape/{id}",
+      "poll_policy": {
+        "max_reads": 12,
+        "interval_seconds": 5,
+        "timeout_is_not_cancel": true
+      }
+    },
+    {
+      "id": "developer",
+      "family": "Developer Index",
+      "admission": "PROPOSED",
+      "reserve_credits": "4",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search/developer",
+          "body": {
+            "query": "Python asyncio TaskGroup",
+            "k": 1,
+            "passages": 1,
+            "types": [
+              "doc"
+            ]
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    },
+    {
+      "id": "gov",
+      "family": "Government Index",
+      "admission": "PROPOSED",
+      "reserve_credits": "0",
+      "reserve_usd": "0",
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/search/gov",
+          "body": {
+            "query": "United States Constitution Article I",
+            "k": 1
+          }
+        }
+      ],
+      "live_status": "UNVERIFIED"
+    }
+  ],
+  "executed_subset_reserved_credits": 60,
+  "excluded_case": "browser-code: current user instruction excludes Browser",
+  "account": {
+    "source": "Read-only signed-in Firecrawl dashboard; Usage and Billing and API Keys and Team on 2026-10-12",
+    "plan": "Free",
+    "available_credits": 1000,
+    "payment_method": "None",
+    "active_subscription": false,
+    "smart_upgrade": false,
+    "pay_as_you_go": "Unavailable on Free per current billing docs",
+    "api_keys": 1,
+    "team_members": 1,
+    "previous_usage": 0,
+    "key_source": "Windows HKCU Environment FIRECRAWL_API_KEY, no secret stored",
+    "concurrent_unrelated_spend": "No activity in dashboard; no additional team members or keys; external same-user activity cannot be guaranteed absent",
+    "threat_scan": "Not exposed/enabled in Free team settings; enterprise policy not requested; reservations and reported usage fence breaches"
+  },
+  "rights": {
+    "owned_fixture": "Original CC0 two HTML pages and404; exact byte hashes preserved",
+    "third_party": "Only factual URL/ID/status/count/usage metadata, no excerpts, images, or body retention; transient originals hashed then discarded",
+    "structured_extraction": "Scrape JSON fixed schema; token-metered Extract remains BLOCKED"
+  },
+  "cloudflare": {
+    "project": "firecrawl-atlas-fixture-20261012",
+    "deployment_id": "702b0d7a-a200-4489-b7f2-1af5a12575a3",
+    "custom_domains": [],
+    "git_connection": null,
+    "protected_sites_modified": false,
+    "existing_projects_modified": false,
+    "pages_config": "Direct Upload, seven allowlisted static assets, no Functions/Worker/zone changes"
+  },
+  "frozen_artifacts": {
+    "plan.json": "2096d9e5b23d4de80e27b64802bc50fb8cf4cdf95db5673da24a09ff62258ef1",
+    "controls.py": "66037ade4901223e7e3e37cddaf8c49c6c897f80de3bca4b78fc7dab0fd03fbc",
+    "live_tranche.py": "7c51e9de01706dad4bb9a3398c1d60a6481e858b930e260ed4753b4fadb37c3e",
+    "fixture_host.py": "a856f9064af6a41267c4b454e052b21552c715bfa27d8f606b630841a069824b",
+    "sources/cloudflare-fixture-manifest-20261012.json": "08fc4fea143ba29912b20c138fc4edc0cd9e5cdbe4e55de3530b948c8b1f7658",
+    "sources/cloudflare-fixture-https-20261012.json": "87e4c1488413b00f67e428c649d20e2929eaeb7a223c64a9cacc9bb4a6219672",
+    "sources/live-source-refresh-20261012.json": "864a8665986fdb2b01c3973fe8540e60e3314b6dbdd2af25f1bf39f65f6bd11e"
+  }
+}

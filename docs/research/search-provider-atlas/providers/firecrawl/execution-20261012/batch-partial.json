@@ -1,0 +1,1 @@
+{"bound_breached":false,"case":"batch-partial","extraction_quality":"requires marker/source-status review; not implied by outcome","http_statuses":[200,200,200,200,200],"job_id":"01a12efb-c0c1-77b2-8351-6331f0f74953","outcome":"SUCCEEDED","reported_credits":"2","request_count":5,"reserved_credits":"4","terminal":"completed"}

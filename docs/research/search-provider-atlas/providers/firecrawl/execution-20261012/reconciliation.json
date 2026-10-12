@@ -1,0 +1,294 @@
+{
+  "observed_at_utc": "2026-10-12T07:22:38.800909+00:00",
+  "request_count": 31,
+  "methods": {
+    "POST": 16,
+    "GET": 13,
+    "DELETE": 2
+  },
+  "case_count": 16,
+  "case_api_successes": 16,
+  "case_api_failures": 0,
+  "http_200": 31,
+  "balance_before": 1000,
+  "balance_after": 976,
+  "credits_consumed": 24,
+  "reserved_credits": 60,
+  "authorized_credit_ceiling": 64,
+  "incremental_cash_usd": 0,
+  "source": "Read-only dashboard Usage plus final CSV; credit delta matches24; reporting initially22 then24 after refresh",
+  "dashboard_jobs": {
+    "successful": 18,
+    "total": 19,
+    "failed": 1,
+    "note": "Provider jobs/pages are not31 REST requests or16 recipes"
+  },
+  "usage_by_endpoint": {
+    "/scrape (credits)": 8,
+    "/search (credits)": 6,
+    "/batch/scrape (credits)": 4,
+    "/crawl (credits)": 3,
+    "/search/developer (credits)": 2,
+    "/map (credits)": 1
+  },
+  "usage_export_sha256": "fdecdeef36f9dc84033d35b7b8e4c90994cbd3fcb92fbdffccb6ea72de0c5ccb",
+  "open_jobs": [],
+  "sealed": true,
+  "cases": [
+    {
+      "bound_breached": false,
+      "case": "search-basic",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": "2",
+      "request_count": 1,
+      "reserved_credits": "4",
+      "terminal": null
+    },
+    {
+      "bound_breached": false,
+      "case": "search-filter",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": "0",
+      "request_count": 1,
+      "reserved_credits": "4",
+      "terminal": null
+    },
+    {
+      "bound_breached": false,
+      "case": "search-news",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": "2",
+      "request_count": 1,
+      "reserved_credits": "4",
+      "terminal": null
+    },
+    {
+      "bound_breached": false,
+      "case": "search-images",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": "2",
+      "request_count": 1,
+      "reserved_credits": "4",
+      "terminal": null
+    },
+    {
+      "bound_breached": false,
+      "case": "search-scrape",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": "0",
+      "request_count": 1,
+      "reserved_credits": "6",
+      "terminal": null
+    },
+    {
+      "bound_breached": false,
+      "case": "scrape-basic",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": "1",
+      "request_count": 1,
+      "reserved_credits": "2",
+      "terminal": null
+    },
+    {
+      "bound_breached": false,
+      "case": "scrape-json",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": "5",
+      "request_count": 1,
+      "reserved_credits": "10",
+      "terminal": null
+    },
+    {
+      "bound_breached": false,
+      "case": "scrape-formats",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": "1",
+      "request_count": 1,
+      "reserved_credits": "2",
+      "terminal": null
+    },
+    {
+      "bound_breached": false,
+      "case": "scrape-cache",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": "1",
+      "request_count": 1,
+      "reserved_credits": "2",
+      "terminal": null
+    },
+    {
+      "bound_breached": false,
+      "case": "map",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": null,
+      "request_count": 1,
+      "reserved_credits": "2",
+      "terminal": null
+    },
+    {
+      "bound_breached": false,
+      "case": "crawl-complete",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "job_id": "01a12efa-91ab-75eb-8e12-f50b1231508c",
+      "outcome": "SUCCEEDED",
+      "reported_credits": "2",
+      "request_count": 6,
+      "reserved_credits": "4",
+      "terminal": "completed"
+    },
+    {
+      "bound_breached": false,
+      "case": "crawl-cancel",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "job_id": "01a12efb-1c45-72c5-92ce-3edc900f6495",
+      "outcome": "SUCCEEDED",
+      "reported_credits": "1",
+      "request_count": 4,
+      "reserved_credits": "4",
+      "terminal": "cancelled"
+    },
+    {
+      "bound_breached": false,
+      "case": "batch-partial",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "job_id": "01a12efb-c0c1-77b2-8351-6331f0f74953",
+      "outcome": "SUCCEEDED",
+      "reported_credits": "2",
+      "request_count": 5,
+      "reserved_credits": "4",
+      "terminal": "completed"
+    },
+    {
+      "bound_breached": false,
+      "case": "batch-cancel",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "job_id": "01a12efc-45af-734f-83cd-ec94fa20d46d",
+      "outcome": "SUCCEEDED",
+      "reported_credits": "2",
+      "request_count": 4,
+      "reserved_credits": "4",
+      "terminal": "cancelled"
+    },
+    {
+      "bound_breached": false,
+      "case": "developer",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": null,
+      "request_count": 1,
+      "reserved_credits": "4",
+      "terminal": null
+    },
+    {
+      "bound_breached": false,
+      "case": "gov",
+      "extraction_quality": "requires marker/source-status review; not implied by outcome",
+      "http_statuses": [
+        200
+      ],
+      "job_id": null,
+      "outcome": "SUCCEEDED",
+      "reported_credits": null,
+      "request_count": 1,
+      "reserved_credits": "0",
+      "terminal": null
+    }
+  ],
+  "credit_reconciliation": "API cumulative counters total21 across responses; Map and Developer omit counters. CSV supplies Map1 and Developer2, yielding24. Government0 evidenced by balance and absence of billed line. Cancelled jobs still charged Crawl1 and Batch2. No reservation released.",
+  "quality_limitations": [
+    "search-filter and search-scrape returned no results; no Search+Scrape content verified",
+    "crawl-complete returned alpha and XML sitemap, not beta despite completed2/total2",
+    "batch returns captured404 as document with metadata.statusCode404 and creditsUsed1",
+    "JSON fixture alpha is correct but only a one-field synthetic schema",
+    "third-party passages were deliberately not retained; citation accuracy and passage quality are not established",
+    "cache hit remains charged1; no stale/changed-content experiment",
+    "cloud retention/cache/history not deleted by terminal verification"
+  ],
+  "first_pass_atlas_closure": "READY with exercised scope and explicit gaps; not whole-platform verification",
+  "outstanding": [
+    "Browser excluded by current user instruction",
+    "Agent/Monitor/persistent profiles/Extract/Parse/research index/hosted MCP/routed providers and enterprise remain unexecuted",
+    "Search+Scrape positive result and two-HTML crawl coverage unverified; no extra calls authorized or made"
+  ]
+}

@@ -1,0 +1,1 @@
+{"body":{"formats":["markdown"],"parsers":[],"urls":["https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html","https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/missing.html"]},"method":"POST","origin":"https://api.firecrawl.dev/v2","path":"/batch/scrape"}

@@ -1,5 +1,12 @@
 # Firecrawl capability atlas
 
+**12 October 2026: isolated HTTPS fixture and live tranche completed.**
+Read [actual results and closure scope](14-isolated-pages-live-execution-20261012.md):
+16 cases /31 REST requests /24 credits /USD0;976 remain; four terminal jobs;
+both protected websites untouched. Browser and previously blocked families did
+not run. PR61 and PR62 remain open and unmerged. The following is the preserved
+10 October offline discovery snapshot, superseded only for exercised capabilities.
+
 Research snapshot: 2026-10-10. **Offline preparation; live verification pending.**
 No Firecrawl API/MCP service request, credit use, resource creation, subscription,
 terms acceptance or billing change occurred. Public documentation/package/source
