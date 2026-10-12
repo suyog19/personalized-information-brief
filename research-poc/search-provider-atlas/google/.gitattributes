@@ -1,5 +1,6 @@
 *.json -text
 fixtures/** -text
 fixtures-v0.2/** -text
+executed-20261012-v3/** -text -whitespace
 *.py text eol=lf
 *.md text eol=lf

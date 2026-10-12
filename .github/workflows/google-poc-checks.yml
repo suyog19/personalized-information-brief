@@ -31,6 +31,8 @@ jobs:
         run: python research-poc/search-provider-atlas/google/contracts.py
       - name: Refined first-tranche integrity (never dispatch)
         run: python research-poc/search-provider-atlas/google/readiness.py
+      - name: Actual execution evidence integrity (no network)
+        run: python research-poc/search-provider-atlas/google/verify_execution.py
       - name: Network-denied failure and lifecycle tests
         working-directory: research-poc/search-provider-atlas/google
         run: python -m unittest discover -v

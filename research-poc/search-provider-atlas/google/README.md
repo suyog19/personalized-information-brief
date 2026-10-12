@@ -33,6 +33,12 @@ This scrub is not sufficient for arbitrary personal data or licensed grounding
 outputs. Real evidence needs provider-specific rights admission and reviewed
 projections. No fixture authorizes storing live grounded results.
 
+## Current actual campaign
+
+[Execution v0.3](EXECUTION-v0.3.md) records the owner-approved coordinated $5
+campaign, real generation/URL Context/File Search, shared ledger and independent
+cleanup. The prior offline proposals below remain dated and unchanged.
+
 ## First proposal, not authorization
 
 The dated proposal below is preserved. The current proposal is
