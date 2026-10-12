@@ -1,0 +1,21 @@
+{
+  "level": "OBSERVED_ACCOUNT_UI",
+  "date": "2026-10-12",
+  "project_display_name": "PII Atlas Google Research",
+  "identifiers_published": false,
+  "tier": "Free",
+  "billing_action_label": "Set up billing",
+  "gemini_2_5_flash_limits": {
+    "rpm": 5,
+    "tpm": 250000,
+    "rpd": 20
+  },
+  "grounding_family_rpd_table": {
+    "Gemini 2.5": 1500,
+    "Gemini 3": 0
+  },
+  "chart_threshold_not_consistent_with_selector": true,
+  "actual_grounding_eligibility": "UNVERIFIED",
+  "catalog_proof": "Existing model GET 200 is preserved; no new API probe",
+  "antigravity_row": "Advertised agent category; not runtime or Search entitlement proof"
+}

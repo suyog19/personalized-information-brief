@@ -1,0 +1,7 @@
+*.md text eol=lf
+*.py text eol=lf
+evidence-20261012/** -text -whitespace
+readiness-20261012/** -text -whitespace
+execution-20261012-v3/** -text -whitespace
+account-meter-followup-v0.3.json -text
+closure-20261012/** -text -whitespace

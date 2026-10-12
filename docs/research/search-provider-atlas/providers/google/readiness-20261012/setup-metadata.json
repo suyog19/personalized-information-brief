@@ -1,0 +1,39 @@
+{
+  "level": "OBSERVED_SETUP",
+  "account_identity_published": false,
+  "project_display_name": "PII Atlas Google Research",
+  "project_identifiers_published": false,
+  "credential_variable": "PIB_GOOGLE_ATLAS_API_KEY",
+  "credential_value_published": false,
+  "key_type": "authorization",
+  "tier": "Free",
+  "billing_ui_status": "Set up billing",
+  "billing_activated": false,
+  "key_replacement_completed": true,
+  "clipboard_cleared": true,
+  "previous_gemini_variable_preserved": true,
+  "provider_workload_calls": 0,
+  "advertised_model_limits": {
+    "gemini-3.5-flash-lite": {
+      "rpm": 15,
+      "tpm": 250000,
+      "rpd": 500
+    },
+    "gemini-embedding-001": {
+      "rpm": 100,
+      "tpm": 30000,
+      "rpd": 1000
+    },
+    "gemini-2.5-flash": {
+      "rpm": 5,
+      "tpm": 250000,
+      "rpd": 20
+    }
+  },
+  "advertised_grounding_family_rpd": {
+    "Gemini 2.5": 1500,
+    "Gemini 3": 0
+  },
+  "actual_model_tool_acceptance": "UNVERIFIED",
+  "evidence_limit": "UI metadata only; no credential/API/model probe"
+}

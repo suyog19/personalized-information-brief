@@ -1,0 +1,108 @@
+[
+  {
+    "id": "model-2.5",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash",
+    "final_url": "https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash",
+    "status": 200,
+    "accessed_utc": "2026-10-12T05:58:54.455120+00:00",
+    "sha256_received_bytes": "c2771a21867f8cf94496bcd13cd7191fc898fb75e85a72fd8fc1f0fed68573df",
+    "bytes": 107567,
+    "github_links": []
+  },
+  {
+    "id": "grounding",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/google-search",
+    "final_url": "https://ai.google.dev/gemini-api/docs/google-search",
+    "status": 200,
+    "accessed_utc": "2026-10-12T05:58:54.640157+00:00",
+    "sha256_received_bytes": "533f4fd6100f3b4eebc15f6798fcd2e40814adaf591aaf5c2ebe0734b103f69e",
+    "bytes": 184422,
+    "github_links": []
+  },
+  {
+    "id": "pricing",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "final_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "status": 200,
+    "accessed_utc": "2026-10-12T05:58:55.343200+00:00",
+    "sha256_received_bytes": "a5e89c83e0041b397d867b6188837a037ce8468a16228c332d5e5f8991381058",
+    "bytes": 244997,
+    "github_links": []
+  },
+  {
+    "id": "billing",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/billing",
+    "final_url": "https://ai.google.dev/gemini-api/docs/billing",
+    "status": 200,
+    "accessed_utc": "2026-10-12T05:58:54.622993+00:00",
+    "sha256_received_bytes": "4c5e1b373a962aab2987bafe620d6aecfde39128356ce1c1458624373494febe",
+    "bytes": 136814,
+    "github_links": []
+  },
+  {
+    "id": "terms",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/terms",
+    "final_url": "https://ai.google.dev/gemini-api/terms",
+    "status": 200,
+    "accessed_utc": "2026-10-12T05:58:56.439556+00:00",
+    "sha256_received_bytes": "a0d31e1389c0d63416932dc77bcff77299599ff26a176d5a069d04ceb9653530",
+    "bytes": 113023,
+    "github_links": []
+  },
+  {
+    "id": "antigravity-agent",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/antigravity-agent",
+    "final_url": "https://ai.google.dev/gemini-api/docs/antigravity-agent",
+    "status": 200,
+    "accessed_utc": "2026-10-12T05:58:57.091306+00:00",
+    "sha256_received_bytes": "14c48c6938e2b304c247a6609c48cf6c941ded559f47bcee5666e6ec369e0dc5",
+    "bytes": 680582,
+    "github_links": []
+  },
+  {
+    "id": "antigravity-sdk",
+    "level": "DOC",
+    "url": "https://www.antigravity.google/docs/sdk/overview/",
+    "final_url": "https://www.antigravity.google/docs/sdk/overview/",
+    "status": 200,
+    "accessed_utc": "2026-10-12T05:58:55.500242+00:00",
+    "sha256_received_bytes": "88c7db036f3733cb0acd8b417002b524c6cedf4c4953745c71d4f26db2e0e6d0",
+    "bytes": 90295,
+    "github_links": [
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/agent_skills.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/custom_tools.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/hello_world.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/hooks.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/human_in_the_loop.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/local_models.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/mcp_tools.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/multimodal.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/persistence.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/persona_config.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/policies.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/streaming.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/structured_output.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/subagents.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/triggers.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/blob/main/examples/getting_started/web_tools.py",
+      "https://github.com/google-antigravity/antigravity-sdk-python/tree/main/examples/getting_started"
+    ]
+  },
+  {
+    "id": "antigravity-plans",
+    "level": "DOC",
+    "url": "https://www.antigravity.google/docs/plans/",
+    "final_url": "https://www.antigravity.google/docs/plans/",
+    "status": 200,
+    "accessed_utc": "2026-10-12T05:58:55.847774+00:00",
+    "sha256_received_bytes": "cff83f9b701bde3eadcb6c9f5b5515c21ceb3f45d614f187eada19b34a183d3b",
+    "bytes": 18258,
+    "github_links": []
+  }
+]

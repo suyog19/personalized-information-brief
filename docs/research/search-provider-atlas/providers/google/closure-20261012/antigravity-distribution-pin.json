@@ -1,0 +1,41 @@
+{
+  "level": "SRC",
+  "url": "https://pypi.org/pypi/google-antigravity/0.1.21/json",
+  "sha256_received_bytes": "2a48e88d8f66e416dd4627a152ee082154ff41b40aa749f1def3513ca6d3a59c",
+  "name": "google-antigravity",
+  "version": "0.1.21",
+  "distributions": [
+    {
+      "filename": "google_antigravity-0.1.21-py3-none-macosx_11_0_arm64.whl",
+      "sha256": "38d7c2e0faf10d8fa91decbfb084778e5940a5ef0d95be4695dbd819334fdee7",
+      "upload_time": "2026-10-07T16:52:08.204346Z"
+    },
+    {
+      "filename": "google_antigravity-0.1.21-py3-none-macosx_11_0_x86_64.whl",
+      "sha256": "da7c430efc83f1e061b196b8f505d3a7ef25837152888b6d73c4b3849b09b4c2",
+      "upload_time": "2026-10-07T16:52:11.482470Z"
+    },
+    {
+      "filename": "google_antigravity-0.1.21-py3-none-manylinux_2_17_aarch64.musllinux_1_1_aarch64.whl",
+      "sha256": "fe6cfa6671e085e933d22cc2a169c6a5f1d0b1eeeaca061f7ec64e50f786ff98",
+      "upload_time": "2026-10-07T16:52:14.418959Z"
+    },
+    {
+      "filename": "google_antigravity-0.1.21-py3-none-manylinux_2_17_x86_64.musllinux_1_1_x86_64.whl",
+      "sha256": "f6af52e8cb74d3812165ee7f65e294f9ce045a8b5064f9096c66cade7df23f9e",
+      "upload_time": "2026-10-07T16:52:17.636149Z"
+    },
+    {
+      "filename": "google_antigravity-0.1.21-py3-none-win_amd64.whl",
+      "sha256": "7bce9e1af34a724898154fc84d59c2295d60f3dd82a9bebb191f00c757a4c956",
+      "upload_time": "2026-10-07T16:52:20.956796Z"
+    },
+    {
+      "filename": "google_antigravity-0.1.21-py3-none-win_arm64.whl",
+      "sha256": "639962ff60596859d91bf8d8dd5a5dc2b7d994ff04d2efa2183d4a329aaa1b41",
+      "upload_time": "2026-10-07T16:52:26.612099Z"
+    }
+  ],
+  "installed": false,
+  "binary_inspected": false
+}
