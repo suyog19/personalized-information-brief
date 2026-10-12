@@ -1,0 +1,422 @@
+{
+  "classification": "SYNTHETIC",
+  "network": "denied",
+  "provider_dispatches": 0,
+  "results": [
+    {
+      "case": "mcp-extract",
+      "hold_retained": "1",
+      "mode": "success",
+      "synthetic_hold_sha256": "ea2038e8065ba643d95875def1ba98adc045b85ca4326cd00efe5fa09ebdeb8e",
+      "transcript": [
+        {
+          "request": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "method": "initialize",
+            "params": {
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              },
+              "protocolVersion": "2025-03-26"
+            }
+          },
+          "response": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "capabilities": {
+                "tools": {}
+              },
+              "protocolVersion": "2025-03-26",
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "id": 2,
+            "jsonrpc": "2.0",
+            "method": "tools/call",
+            "params": {
+              "arguments": {
+                "extract_depth": "basic",
+                "format": "markdown",
+                "include_images": false,
+                "urls": [
+                  "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+                ]
+              },
+              "name": "tavily_extract"
+            }
+          },
+          "response": {
+            "id": 2,
+            "jsonrpc": "2.0",
+            "result": {
+              "content": [
+                {
+                  "text": "Detailed Results:",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "wire": {
+        "adapter_invocations": 1,
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "records": [
+          {
+            "automatic_retries": 0,
+            "body": {
+              "extract_depth": "basic",
+              "format": "markdown",
+              "include_images": false,
+              "urls": [
+                "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+              ]
+            },
+            "exact_plan_match": true,
+            "fixture_auth_verified": true,
+            "human_header_present": false,
+            "legacy_body_key_removed": true,
+            "max_redirects": 0,
+            "method": "post",
+            "proxy": false,
+            "session_header_present": true,
+            "simulated_exchange": true,
+            "timeout_ms": 30000,
+            "url": "https://api.tavily.com/extract"
+          }
+        ]
+      }
+    },
+    {
+      "case": "mcp-extract",
+      "hold_retained": "1",
+      "mode": "429",
+      "synthetic_hold_sha256": "c186aa58480dd6dd4b04af61e7132c1f45958c77560cce878adf93e52f4c7768",
+      "transcript": [
+        {
+          "request": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "method": "initialize",
+            "params": {
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              },
+              "protocolVersion": "2025-03-26"
+            }
+          },
+          "response": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "capabilities": {
+                "tools": {}
+              },
+              "protocolVersion": "2025-03-26",
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "id": 2,
+            "jsonrpc": "2.0",
+            "method": "tools/call",
+            "params": {
+              "arguments": {
+                "extract_depth": "basic",
+                "format": "markdown",
+                "include_images": false,
+                "urls": [
+                  "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+                ]
+              },
+              "name": "tavily_extract"
+            }
+          },
+          "response": {
+            "id": 2,
+            "jsonrpc": "2.0",
+            "result": {
+              "content": [
+                {
+                  "text": "Tavily API error: synthetic error\nDocumentation: https://docs.tavily.com/documentation/api-reference/endpoint/extract",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          }
+        }
+      ],
+      "wire": {
+        "adapter_invocations": 1,
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "records": [
+          {
+            "automatic_retries": 0,
+            "body": {
+              "extract_depth": "basic",
+              "format": "markdown",
+              "include_images": false,
+              "urls": [
+                "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+              ]
+            },
+            "exact_plan_match": true,
+            "fixture_auth_verified": true,
+            "human_header_present": false,
+            "legacy_body_key_removed": true,
+            "max_redirects": 0,
+            "method": "post",
+            "proxy": false,
+            "session_header_present": true,
+            "simulated_exchange": true,
+            "timeout_ms": 30000,
+            "url": "https://api.tavily.com/extract"
+          }
+        ]
+      }
+    },
+    {
+      "case": "mcp-extract",
+      "hold_retained": "1",
+      "mode": "500",
+      "synthetic_hold_sha256": "d07bf16bdaa371a4b82a5ead16b908dadc0aff3eb1a0aef75667ac3cf680abd1",
+      "transcript": [
+        {
+          "request": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "method": "initialize",
+            "params": {
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              },
+              "protocolVersion": "2025-03-26"
+            }
+          },
+          "response": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "capabilities": {
+                "tools": {}
+              },
+              "protocolVersion": "2025-03-26",
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "id": 2,
+            "jsonrpc": "2.0",
+            "method": "tools/call",
+            "params": {
+              "arguments": {
+                "extract_depth": "basic",
+                "format": "markdown",
+                "include_images": false,
+                "urls": [
+                  "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+                ]
+              },
+              "name": "tavily_extract"
+            }
+          },
+          "response": {
+            "id": 2,
+            "jsonrpc": "2.0",
+            "result": {
+              "content": [
+                {
+                  "text": "Tavily API error: synthetic error\nDocumentation: https://docs.tavily.com/documentation/api-reference/endpoint/extract",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          }
+        }
+      ],
+      "wire": {
+        "adapter_invocations": 1,
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "records": [
+          {
+            "automatic_retries": 0,
+            "body": {
+              "extract_depth": "basic",
+              "format": "markdown",
+              "include_images": false,
+              "urls": [
+                "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+              ]
+            },
+            "exact_plan_match": true,
+            "fixture_auth_verified": true,
+            "human_header_present": false,
+            "legacy_body_key_removed": true,
+            "max_redirects": 0,
+            "method": "post",
+            "proxy": false,
+            "session_header_present": true,
+            "simulated_exchange": true,
+            "timeout_ms": 30000,
+            "url": "https://api.tavily.com/extract"
+          }
+        ]
+      }
+    },
+    {
+      "case": "mcp-extract",
+      "hold_retained": "1",
+      "mode": "timeout",
+      "synthetic_hold_sha256": "11113a29e0e7d1bd84a09d8fcc93fe3e25716204afbb54a9224ce0de0e2127aa",
+      "transcript": [
+        {
+          "request": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "method": "initialize",
+            "params": {
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              },
+              "protocolVersion": "2025-03-26"
+            }
+          },
+          "response": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "capabilities": {
+                "tools": {}
+              },
+              "protocolVersion": "2025-03-26",
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "id": 2,
+            "jsonrpc": "2.0",
+            "method": "tools/call",
+            "params": {
+              "arguments": {
+                "extract_depth": "basic",
+                "format": "markdown",
+                "include_images": false,
+                "urls": [
+                  "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+                ]
+              },
+              "name": "tavily_extract"
+            }
+          },
+          "response": {
+            "id": 2,
+            "jsonrpc": "2.0",
+            "result": {
+              "content": [
+                {
+                  "text": "Tavily API error: synthetic timeout\nDocumentation: https://docs.tavily.com/documentation/api-reference/endpoint/extract",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          }
+        }
+      ],
+      "wire": {
+        "adapter_invocations": 1,
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "records": [
+          {
+            "automatic_retries": 0,
+            "body": {
+              "extract_depth": "basic",
+              "format": "markdown",
+              "include_images": false,
+              "urls": [
+                "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+              ]
+            },
+            "exact_plan_match": true,
+            "fixture_auth_verified": true,
+            "human_header_present": false,
+            "legacy_body_key_removed": true,
+            "max_redirects": 0,
+            "method": "post",
+            "proxy": false,
+            "session_header_present": true,
+            "simulated_exchange": true,
+            "timeout_ms": 30000,
+            "url": "https://api.tavily.com/extract"
+          }
+        ]
+      }
+    }
+  ]
+}

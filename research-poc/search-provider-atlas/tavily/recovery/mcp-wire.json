@@ -1,0 +1,935 @@
+{
+  "evidence_level": "SYNTHETIC",
+  "provider_dispatches": 0,
+  "results": [
+    {
+      "case": "mcp-search",
+      "mode": "success",
+      "wire": {
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "adapter_invocations": 1,
+        "records": [
+          {
+            "method": "post",
+            "url": "https://api.tavily.com/search",
+            "body": {
+              "query": "How does the HTTP ETag response header support conditional requests?",
+              "search_depth": "basic",
+              "topic": "general",
+              "max_results": 5,
+              "include_images": false,
+              "include_raw_content": false
+            },
+            "fixture_auth_verified": true,
+            "legacy_body_key_removed": true,
+            "automatic_retries": 0,
+            "max_redirects": 0,
+            "timeout_ms": 30000,
+            "proxy": false,
+            "session_header_present": true,
+            "human_header_present": false,
+            "exact_plan_match": true,
+            "simulated_exchange": true
+          }
+        ]
+      },
+      "transcript": [
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "tavily_search",
+              "arguments": {
+                "query": "How does the HTTP ETag response header support conditional requests?",
+                "search_depth": "basic",
+                "topic": "general",
+                "max_results": 5,
+                "include_images": false,
+                "include_raw_content": false
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Detailed Results:"
+                }
+              ]
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        }
+      ],
+      "synthetic_hold_sha256": "023d4dbef5156da24254e81164ce7d80532cd7d8e605f5ece63f1c7369739859",
+      "hold_retained": "1"
+    },
+    {
+      "case": "mcp-search",
+      "mode": "429",
+      "wire": {
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "adapter_invocations": 1,
+        "records": [
+          {
+            "method": "post",
+            "url": "https://api.tavily.com/search",
+            "body": {
+              "query": "How does the HTTP ETag response header support conditional requests?",
+              "search_depth": "basic",
+              "topic": "general",
+              "max_results": 5,
+              "include_images": false,
+              "include_raw_content": false
+            },
+            "fixture_auth_verified": true,
+            "legacy_body_key_removed": true,
+            "automatic_retries": 0,
+            "max_redirects": 0,
+            "timeout_ms": 30000,
+            "proxy": false,
+            "session_header_present": true,
+            "human_header_present": false,
+            "exact_plan_match": true,
+            "simulated_exchange": true
+          }
+        ]
+      },
+      "transcript": [
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "tavily_search",
+              "arguments": {
+                "query": "How does the HTTP ETag response header support conditional requests?",
+                "search_depth": "basic",
+                "topic": "general",
+                "max_results": 5,
+                "include_images": false,
+                "include_raw_content": false
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Tavily API error: synthetic error\nDocumentation: https://docs.tavily.com/documentation/api-reference/endpoint/search"
+                }
+              ],
+              "isError": true
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        }
+      ],
+      "synthetic_hold_sha256": "ad593573a873fa3d94f6822b964890391ed230c00e13a95504e812f1da8aab65",
+      "hold_retained": "1"
+    },
+    {
+      "case": "mcp-search",
+      "mode": "500",
+      "wire": {
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "adapter_invocations": 1,
+        "records": [
+          {
+            "method": "post",
+            "url": "https://api.tavily.com/search",
+            "body": {
+              "query": "How does the HTTP ETag response header support conditional requests?",
+              "search_depth": "basic",
+              "topic": "general",
+              "max_results": 5,
+              "include_images": false,
+              "include_raw_content": false
+            },
+            "fixture_auth_verified": true,
+            "legacy_body_key_removed": true,
+            "automatic_retries": 0,
+            "max_redirects": 0,
+            "timeout_ms": 30000,
+            "proxy": false,
+            "session_header_present": true,
+            "human_header_present": false,
+            "exact_plan_match": true,
+            "simulated_exchange": true
+          }
+        ]
+      },
+      "transcript": [
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "tavily_search",
+              "arguments": {
+                "query": "How does the HTTP ETag response header support conditional requests?",
+                "search_depth": "basic",
+                "topic": "general",
+                "max_results": 5,
+                "include_images": false,
+                "include_raw_content": false
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Tavily API error: synthetic error\nDocumentation: https://docs.tavily.com/documentation/api-reference/endpoint/search"
+                }
+              ],
+              "isError": true
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        }
+      ],
+      "synthetic_hold_sha256": "657a74a8baad3eb8b12541fc6a0b986e84e829cdbd2b7b2779d2ee80c716036a",
+      "hold_retained": "1"
+    },
+    {
+      "case": "mcp-search",
+      "mode": "timeout",
+      "wire": {
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "adapter_invocations": 1,
+        "records": [
+          {
+            "method": "post",
+            "url": "https://api.tavily.com/search",
+            "body": {
+              "query": "How does the HTTP ETag response header support conditional requests?",
+              "search_depth": "basic",
+              "topic": "general",
+              "max_results": 5,
+              "include_images": false,
+              "include_raw_content": false
+            },
+            "fixture_auth_verified": true,
+            "legacy_body_key_removed": true,
+            "automatic_retries": 0,
+            "max_redirects": 0,
+            "timeout_ms": 30000,
+            "proxy": false,
+            "session_header_present": true,
+            "human_header_present": false,
+            "exact_plan_match": true,
+            "simulated_exchange": true
+          }
+        ]
+      },
+      "transcript": [
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "tavily_search",
+              "arguments": {
+                "query": "How does the HTTP ETag response header support conditional requests?",
+                "search_depth": "basic",
+                "topic": "general",
+                "max_results": 5,
+                "include_images": false,
+                "include_raw_content": false
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Tavily API error: synthetic timeout\nDocumentation: https://docs.tavily.com/documentation/api-reference/endpoint/search"
+                }
+              ],
+              "isError": true
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        }
+      ],
+      "synthetic_hold_sha256": "fb0a9b40b7c25b0e3183880cd8c7a3e8abe1976cc471b0c33978a40fc6a2671e",
+      "hold_retained": "1"
+    },
+    {
+      "case": "mcp-extract",
+      "mode": "success",
+      "wire": {
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "adapter_invocations": 1,
+        "records": [
+          {
+            "method": "post",
+            "url": "https://api.tavily.com/extract",
+            "body": {
+              "urls": [
+                "https://tavily-fixture.invalid/atlas/a.html"
+              ],
+              "extract_depth": "basic",
+              "include_images": false,
+              "format": "markdown"
+            },
+            "fixture_auth_verified": true,
+            "legacy_body_key_removed": true,
+            "automatic_retries": 0,
+            "max_redirects": 0,
+            "timeout_ms": 30000,
+            "proxy": false,
+            "session_header_present": true,
+            "human_header_present": false,
+            "exact_plan_match": true,
+            "simulated_exchange": true
+          }
+        ]
+      },
+      "transcript": [
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "tavily_extract",
+              "arguments": {
+                "urls": [
+                  "https://tavily-fixture.invalid/atlas/a.html"
+                ],
+                "extract_depth": "basic",
+                "format": "markdown",
+                "include_images": false
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Detailed Results:"
+                }
+              ]
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        }
+      ],
+      "synthetic_hold_sha256": "cd738f1d495d516185d0253b3cf44c5365543db7de2ab1d3ce686fb46485ae7c",
+      "hold_retained": "1"
+    },
+    {
+      "case": "mcp-extract",
+      "mode": "429",
+      "wire": {
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "adapter_invocations": 1,
+        "records": [
+          {
+            "method": "post",
+            "url": "https://api.tavily.com/extract",
+            "body": {
+              "urls": [
+                "https://tavily-fixture.invalid/atlas/a.html"
+              ],
+              "extract_depth": "basic",
+              "include_images": false,
+              "format": "markdown"
+            },
+            "fixture_auth_verified": true,
+            "legacy_body_key_removed": true,
+            "automatic_retries": 0,
+            "max_redirects": 0,
+            "timeout_ms": 30000,
+            "proxy": false,
+            "session_header_present": true,
+            "human_header_present": false,
+            "exact_plan_match": true,
+            "simulated_exchange": true
+          }
+        ]
+      },
+      "transcript": [
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "tavily_extract",
+              "arguments": {
+                "urls": [
+                  "https://tavily-fixture.invalid/atlas/a.html"
+                ],
+                "extract_depth": "basic",
+                "format": "markdown",
+                "include_images": false
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Tavily API error: synthetic error\nDocumentation: https://docs.tavily.com/documentation/api-reference/endpoint/extract"
+                }
+              ],
+              "isError": true
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        }
+      ],
+      "synthetic_hold_sha256": "3d3cae9b1fd865d7fefcfb456d216dd4ddf47dddea2aac151b16ac6fb98431ce",
+      "hold_retained": "1"
+    },
+    {
+      "case": "mcp-extract",
+      "mode": "500",
+      "wire": {
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "adapter_invocations": 1,
+        "records": [
+          {
+            "method": "post",
+            "url": "https://api.tavily.com/extract",
+            "body": {
+              "urls": [
+                "https://tavily-fixture.invalid/atlas/a.html"
+              ],
+              "extract_depth": "basic",
+              "include_images": false,
+              "format": "markdown"
+            },
+            "fixture_auth_verified": true,
+            "legacy_body_key_removed": true,
+            "automatic_retries": 0,
+            "max_redirects": 0,
+            "timeout_ms": 30000,
+            "proxy": false,
+            "session_header_present": true,
+            "human_header_present": false,
+            "exact_plan_match": true,
+            "simulated_exchange": true
+          }
+        ]
+      },
+      "transcript": [
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "tavily_extract",
+              "arguments": {
+                "urls": [
+                  "https://tavily-fixture.invalid/atlas/a.html"
+                ],
+                "extract_depth": "basic",
+                "format": "markdown",
+                "include_images": false
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Tavily API error: synthetic error\nDocumentation: https://docs.tavily.com/documentation/api-reference/endpoint/extract"
+                }
+              ],
+              "isError": true
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        }
+      ],
+      "synthetic_hold_sha256": "46e488b96e167c1a5e601e3d959af89ea41cfa7fb80b61880944c5a7a536433f",
+      "hold_retained": "1"
+    },
+    {
+      "case": "mcp-extract",
+      "mode": "timeout",
+      "wire": {
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "adapter_invocations": 1,
+        "records": [
+          {
+            "method": "post",
+            "url": "https://api.tavily.com/extract",
+            "body": {
+              "urls": [
+                "https://tavily-fixture.invalid/atlas/a.html"
+              ],
+              "extract_depth": "basic",
+              "include_images": false,
+              "format": "markdown"
+            },
+            "fixture_auth_verified": true,
+            "legacy_body_key_removed": true,
+            "automatic_retries": 0,
+            "max_redirects": 0,
+            "timeout_ms": 30000,
+            "proxy": false,
+            "session_header_present": true,
+            "human_header_present": false,
+            "exact_plan_match": true,
+            "simulated_exchange": true
+          }
+        ]
+      },
+      "transcript": [
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "tavily_extract",
+              "arguments": {
+                "urls": [
+                  "https://tavily-fixture.invalid/atlas/a.html"
+                ],
+                "extract_depth": "basic",
+                "format": "markdown",
+                "include_images": false
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Tavily API error: synthetic timeout\nDocumentation: https://docs.tavily.com/documentation/api-reference/endpoint/extract"
+                }
+              ],
+              "isError": true
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        }
+      ],
+      "synthetic_hold_sha256": "dad3d5ad2750366e1c2510a929b3385007dba1f3a94798f4254f1bcf58fab358",
+      "hold_retained": "1"
+    },
+    {
+      "case": "mcp-search",
+      "mode": "override",
+      "wire": {
+        "evidence_level": "SYNTHETIC",
+        "network": "denied",
+        "adapter_invocations": 1,
+        "records": [
+          {
+            "method": "post",
+            "url": "https://api.tavily.com/search",
+            "body": {
+              "query": "How does the HTTP ETag response header support conditional requests?",
+              "search_depth": "advanced",
+              "topic": "general",
+              "max_results": 5,
+              "include_images": false,
+              "include_raw_content": false
+            },
+            "fixture_auth_verified": true,
+            "legacy_body_key_removed": true,
+            "automatic_retries": 0,
+            "max_redirects": 0,
+            "timeout_ms": 30000,
+            "proxy": false,
+            "session_header_present": true,
+            "human_header_present": false,
+            "exact_plan_match": false,
+            "simulated_exchange": false
+          }
+        ]
+      },
+      "transcript": [
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "atlas-synthetic-wire",
+                "version": "0.1"
+              }
+            }
+          },
+          "response": {
+            "result": {
+              "protocolVersion": "2025-03-26",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "tavily-mcp",
+                "version": "0.2.22"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "response": null
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "tavily_search",
+              "arguments": {
+                "query": "How does the HTTP ETag response header support conditional requests?",
+                "search_depth": "basic",
+                "topic": "general",
+                "max_results": 5,
+                "include_images": false,
+                "include_raw_content": false
+              }
+            }
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32603,
+              "message": "Offline admission rejected emitted request"
+            }
+          }
+        }
+      ],
+      "synthetic_hold_sha256": "8cc976e39b7b41c84cf13fc952029a22fc2767908df012c8b18d3e30f708a382",
+      "hold_retained": "1"
+    }
+  ]
+}

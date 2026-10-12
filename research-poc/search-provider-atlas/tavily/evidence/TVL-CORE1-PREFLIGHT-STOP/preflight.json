@@ -1,0 +1,116 @@
+{
+  "id": "TVL-CORE1-PREFLIGHT-STOP",
+  "recorded_at_utc": "2026-10-10T14:06:18.570642+00:00",
+  "status": "STOPPED_BEFORE_DISPATCH",
+  "authorization": {
+    "maximum_existing_credits": "29",
+    "maximum_incremental_usd": "0",
+    "research_authorized": false,
+    "source": "PR63 11-approved-first-tranche-v0.1.md and user handoff",
+    "documentation_head_at_preflight": "153ceb2f5525864d5496c5e6642f48cb8592dcbd",
+    "workbench_head_at_preflight": "c19bfc670512d3505d25218e5097e187ba867b12",
+    "plan_sha256": "92d7ab0572c2f63884162db0c7be808614816236d7eb343f263f0e4ad3d0c3c4",
+    "core_reservation_ceiling": "29"
+  },
+  "credential": {
+    "source": "Windows user-level TAVILY_API_KEY",
+    "available": true,
+    "check": "PowerShell boolean-only IsNullOrWhiteSpace; value neither printed nor persisted",
+    "key_validity": "UNVERIFIED",
+    "key_account_binding": "UNVERIFIED"
+  },
+  "account": {
+    "source_url": "https://app.tavily.com/billing",
+    "method": "read-only browser accessibility observation of already signed-in user dashboard",
+    "plan_label": "Researcher / Free",
+    "displayed_usage": "10 / 1,500",
+    "displayed_paygo_usage": "0 / unlimited",
+    "displayed_paygo_usd_per_credit": "0.008",
+    "paygo_checked": true,
+    "set_limit_checked": false,
+    "auto_upgrade_checked": false,
+    "auto_upgrade_control_disabled": true,
+    "derived_remaining_displayed_credits": 1490,
+    "balance_gate": "DISPLAYED_ACCOUNT_HAS_MORE_THAN_29; credential association not verified",
+    "cash_gate": "FAILED: PAYGO enabled and uncapped; cannot establish absence of incremental charges",
+    "settings_changed": false,
+    "account_api_calls_by_workbench": 0,
+    "network_note": "Dashboard navigation may make provider-owned internal UI reads; this is not zero network and not an API basket invocation. No query/tool/research/admin dispatch was made. UI requests were not intercepted."
+  },
+  "account_tariffs_observed": {
+    "basic_search": "1 credit / query",
+    "advanced_search": "2 credits / query",
+    "basic_extract": "1 credit / 5 URLs",
+    "advanced_extract": "2 credits / 5 URLs",
+    "basic_map": "1 credit / 10 URLs",
+    "instructed_map": "1 credit / 5 URLs",
+    "crawl": "Map pricing + Extract pricing",
+    "limitations": "UI schedule not a measured debit; other flags/endpoints not entitlement-probed. Instructed-map UI unit differs from frozen 2/10 description; current 2-credit reservation for <=5 pages is conservative under either."
+  },
+  "fixture": {
+    "origin": "https://tavily-fixture.invalid",
+    "status": "FAILED: frozen plan deliberately .invalid; no approved owned deployed HTTPS origin or TLS/accessibility/graph verification",
+    "network_probe_attempted": false,
+    "firecrawl_origin_reused": false,
+    "fixture_deployed": false
+  },
+  "transport": {
+    "status": "FAILED: existing transport hard-disabled; no reviewed single-attempt live transport",
+    "paid_mcp_outbound_interception": "NOT_IMPLEMENTED_OR_VERIFIED",
+    "paid_mcp_calls": 0,
+    "workbench_regenerated": false,
+    "scope_expanded": false
+  },
+  "plan_checks": {
+    "authoritative_snapshot_matches": true,
+    "unique_core_ids": 17,
+    "core_schema_and_tariff_validation": "PASS",
+    "crawl_limits": {
+      "limit": 5,
+      "max_depth": 2,
+      "max_breadth": 3,
+      "allow_external": false
+    },
+    "exact_requests_unchanged": true
+  },
+  "execution": {
+    "provider_basket_requests": 0,
+    "successful": 0,
+    "failed_or_rejected_dispatches": 0,
+    "ambiguous": 0,
+    "skipped_core_operations": 17,
+    "estimated_executed_credits": "0",
+    "estimated_executed_usd": "0",
+    "actual_account_debit": null,
+    "actual_debit_verified": false,
+    "actual_debit_reason": "No provider basket request; no post-execution account measurement or key binding. UI baseline alone is not a debit."
+  },
+  "rights": {
+    "stored": "Nonidentifying selected billing facts and investigator-authored observations only",
+    "omitted": "Personal name/account identity, complete DOM/screenshot, key/token/session/cookies/payment details and third-party result text",
+    "provider_result_retention": "No response exists; no rights conclusion inferred",
+    "disclosure_permission": "Performance-disclosure and third-party output rights remain unresolved activation gates"
+  },
+  "stop_reasons": [
+    "PAYGO enabled without selected spending limit; required $0 cash impossibility gate not verified",
+    "Owned strictly HTTPS fixture absent from approved plan",
+    "Reviewed live transport absent; paid MCP interception unverified"
+  ],
+  "limitations": [
+    "Record timestamp is report creation immediately following UI inspection, not a captured HTTP timestamp",
+    "Browser UI observation is investigator-transcribed, not a server response or complete screenshot",
+    "No observed REST/MCP execution differences, Crawl lifecycle or provider retrieval behaviors",
+    "Account dashboard free allowance 1500 differs from generic 1000 advertised; reason unverified",
+    "No independent entitlement or billing reconciliation request made after stop"
+  ],
+  "ledger": {
+    "persistent_location": "%LOCALAPPDATA%/PII-Research-Budgets/tavily-atlas-offline-20261010/ledger.jsonl",
+    "sealed": true,
+    "seal_sha256": "9adcbd5ea3acc2a7c179e8742e6ed75a50d79839d6af6ce2eae854401b826e48",
+    "seal_sequence": 1,
+    "reserved_credits": "0",
+    "reserved_usd": "0",
+    "unresolved_jobs": 0,
+    "note": "Authorization ceiling recorded in this plan-bound preflight record; no reserve/outcome or invented dispatch events. Existing primary ledger sealed using existing Ledger.seal()."
+  }
+}

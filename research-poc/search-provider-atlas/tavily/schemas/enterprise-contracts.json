@@ -1,0 +1,271 @@
+[
+  {
+    "source_url": "https://docs.tavily.com/documentation/enterprise/generate-keys.md",
+    "source_sha256": "2b970e9c6b4adbeaa1f85c7e1f36d3ac1681916103bc1159e05dd0193366b115",
+    "specification": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Tavily Enterprise API Key Generator",
+        "version": "1.0.0"
+      },
+      "servers": [
+        {
+          "url": "https://api-key-generator.tavily.com/"
+        }
+      ],
+      "security": [],
+      "paths": {
+        "/generate-keys": {
+          "post": {
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "permission_level"
+                    ],
+                    "properties": {
+                      "permission_level": {
+                        "type": "string",
+                        "enum": [
+                          "admin",
+                          "user"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "scope": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "api:generate_keys"
+                          ]
+                        }
+                      },
+                      "key_type": {
+                        "type": "string",
+                        "default": "development",
+                        "enum": [
+                          "development",
+                          "production"
+                        ]
+                      },
+                      "key_limit": {
+                        "type": "integer",
+                        "default": 200,
+                        "minimum": 1,
+                        "maximum": 100000
+                      },
+                      "ttl_hours": {
+                        "type": "integer",
+                        "default": 10,
+                        "minimum": 1,
+                        "maximum": 8760
+                      },
+                      "count": {
+                        "type": "integer",
+                        "default": 1,
+                        "minimum": 1,
+                        "maximum": 200
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "keys": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "expires_at": {
+                          "type": "string"
+                        },
+                        "created": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "security": [
+              {
+                "bearerAuth": []
+              }
+            ]
+          }
+        }
+      },
+      "components": {
+        "securitySchemes": {
+          "bearerAuth": {
+            "type": "http",
+            "scheme": "bearer",
+            "bearerFormat": "JWT"
+          }
+        }
+      }
+    }
+  },
+  {
+    "source_url": "https://docs.tavily.com/documentation/enterprise/deactivate-keys.md",
+    "source_sha256": "2c1e824b8d2994cc98b163e0b1526cea4ca772a9e7f04a6ec3fcdc7e1c99d021",
+    "specification": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Tavily Enterprise API Key Generator",
+        "version": "1.0.0"
+      },
+      "servers": [
+        {
+          "url": "https://api-key-generator.tavily.com/"
+        }
+      ],
+      "security": [],
+      "paths": {
+        "/deactivate-keys": {
+          "post": {
+            "requestBody": {
+              "required": false,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "request_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "security": [
+              {
+                "bearerAuth": []
+              }
+            ]
+          }
+        }
+      },
+      "components": {
+        "securitySchemes": {
+          "bearerAuth": {
+            "type": "http",
+            "scheme": "bearer",
+            "bearerFormat": "JWT"
+          }
+        }
+      }
+    }
+  },
+  {
+    "source_url": "https://docs.tavily.com/documentation/enterprise/key-info.md",
+    "source_sha256": "5bad241c42344208813fe2a822bd82e55c90d7dda12ba34f1db4ac0fb29c9f6f",
+    "specification": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Tavily Enterprise API Key Generator",
+        "version": "1.0.0"
+      },
+      "servers": [
+        {
+          "url": "https://api-key-generator.tavily.com/"
+        }
+      ],
+      "security": [],
+      "paths": {
+        "/key-info": {
+          "get": {
+            "responses": {
+              "200": {
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "created": {
+                          "type": "string"
+                        },
+                        "expires_at": {
+                          "type": "string"
+                        },
+                        "key_type": {
+                          "type": "string",
+                          "enum": [
+                            "development",
+                            "production"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "deactivated"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "security": [
+              {
+                "bearerAuth": []
+              }
+            ]
+          }
+        }
+      },
+      "components": {
+        "securitySchemes": {
+          "bearerAuth": {
+            "type": "http",
+            "scheme": "bearer",
+            "bearerFormat": "JWT"
+          }
+        }
+      }
+    }
+  }
+]

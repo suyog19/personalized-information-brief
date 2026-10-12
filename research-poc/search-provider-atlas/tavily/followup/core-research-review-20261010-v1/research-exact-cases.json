@@ -1,0 +1,113 @@
+[
+  {
+    "account_requirements": [
+      "valid API key",
+      "sufficient existing free/prepaid credits",
+      "PAYGO/cash autocharge disabled without changing settings"
+    ],
+    "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+    "body": {
+      "citation_format": "numbered",
+      "exclude_domains": [
+        "example.com"
+      ],
+      "include_domains": [
+        "rfc-editor.org",
+        "developer.mozilla.org"
+      ],
+      "input": "Explain HTTP ETag cache validation, cite public technical sources, and distinguish weak and strong validators.",
+      "model": "mini",
+      "output_length": "short",
+      "stream": false
+    },
+    "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+    "evidence": [
+      "sanitized exact body and request fingerprint",
+      "HTTP status, content-type, safe response headers, request_id, timing",
+      "transient wire SHA256, factual source order, counts, credit usage",
+      "pre/post account/key usage delta; no balance release on zero/failure"
+    ],
+    "id": "research-mini-poll",
+    "interface": "REST",
+    "method": "POST",
+    "path": "/research",
+    "paygo_equivalent_usd": "0.880",
+    "published_tariff": "published mini 4-110 credits/task; no arbitrary max_credits input",
+    "reserve_credits": "110",
+    "reserve_usd": "0",
+    "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+    "status": "GATED",
+    "stop_conditions": [
+      "missing legal/account/fixture prerequisite",
+      "redirect or unexpected route",
+      "usage exceeds reservation",
+      "unknown create result or unresolved task",
+      "429/432/433/5xx: stop, no paid retry"
+    ]
+  },
+  {
+    "account_requirements": [
+      "valid API key",
+      "sufficient existing free/prepaid credits",
+      "PAYGO/cash autocharge disabled without changing settings"
+    ],
+    "auth": "Bearer Windows user-level TAVILY_API_KEY; never URL/query/body",
+    "body": {
+      "citation_format": "apa",
+      "files": [
+        {
+          "data": "T3duZWQgc3ludGhldGljIGZpeHR1cmU6IGluc3RydW1lbnQgQXRsYXMtQSBoYXMgY2FsaWJyYXRpb24gaW50ZXJ2YWwgMzAgZGF5cy4gTm8gcGVyc29uYWwgZGF0YS4=",
+          "name": "calibration.txt",
+          "type": "base64"
+        }
+      ],
+      "input": "Explain the synthetic calibration instrument in the attached owned text, compare HTTP cache validation concepts using public technical sources, and cite both.",
+      "model": "mini",
+      "output_length": "short",
+      "output_schema": {
+        "properties": {
+          "sources": {
+            "description": "Cited source URLs",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "description": "Concise explanation with source citations",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary",
+          "sources"
+        ]
+      },
+      "stream": true
+    },
+    "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+    "evidence": [
+      "sanitized exact body and request fingerprint",
+      "HTTP status, content-type, safe response headers, request_id, timing",
+      "transient wire SHA256, factual source order, counts, credit usage",
+      "pre/post account/key usage delta; no balance release on zero/failure"
+    ],
+    "id": "research-mini-stream-structured",
+    "interface": "REST",
+    "method": "POST",
+    "path": "/research",
+    "paygo_equivalent_usd": "0.880",
+    "published_tariff": "published mini 4-110 credits/task; source attachment no separate charge published",
+    "reserve_credits": "110",
+    "reserve_usd": "0",
+    "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+    "status": "GATED",
+    "stop_conditions": [
+      "missing legal/account/fixture prerequisite",
+      "redirect or unexpected route",
+      "usage exceeds reservation",
+      "unknown create result or unresolved task",
+      "429/432/433/5xx: stop, no paid retry"
+    ]
+  }
+]

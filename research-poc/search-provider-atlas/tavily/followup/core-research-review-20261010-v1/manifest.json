@@ -1,0 +1,24 @@
+{
+  "artifacts": {
+    "core-analysis.json": "ff20f6bea5be4ad387010154c827e20398d6a867a20564b8e816387393e6d2ea",
+    "ledger-floor.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "proposed-core-cases.json": "161275e4b08b9f0ed34894d5a29d9a364f6eeda9b538d5d4094aad0a51f7d045",
+    "public-contract-review.json": "2baf1df03972372671ddde994f8d8fa07a44cc077ee039dac8390b4f826837b3",
+    "research-exact-cases.json": "e6d3a2793767f91869eb60933519c80edae44ff1a784022d80ea773a0e38365f",
+    "research-gates.json": "0641f1b15503a123af6998094799679b01523204b8456b4040af97c437490eaf"
+  },
+  "authority": {
+    "credits": "0",
+    "dispatch": false,
+    "usd": "0"
+  },
+  "code": {
+    "analyze_core.py": "98eee7aeb574c00e534b888a783bd4ce7b1e5edf6bd8fa0e6060dbe770606827",
+    "test_analyze_core.py": "21f41188b33adb9a8961307dfcf5c7a284510b3a756ca1ac4bd72f9c2d89846c"
+  },
+  "evidence_level": "OFFLINE_REVIEW_AND_UNAUTHORIZED_PROPOSAL",
+  "historical_ledger_hashes": {
+    "core18": "e480bcf643b4e34d31b83bd1bb72a8b31c7bcd449ff03d2bcbf4e1857d565f17",
+    "search": "437ee41ae44b60e640d89f8f9314206ac96ef68097918ea918d91ef7079c4387"
+  }
+}

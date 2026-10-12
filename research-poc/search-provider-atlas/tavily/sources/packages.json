@@ -1,0 +1,52 @@
+[
+  {
+    "name": "tavily-mcp",
+    "version": "0.2.22",
+    "url": "https://registry.npmjs.org/tavily-mcp/-/tavily-mcp-0.2.22.tgz",
+    "sha256": "ac1aaffea2131d87d51c5229195d62d61c081f7bc762024c00af0faf48b8eacf",
+    "integrity": "sha512-w2pmmmn/JKcNavylDoiNtNPflWt6SK2G1SVUvg0VvdvFJQUaOzEdanAm1VUWBOhUCqmVoBYVPstGcOoWvh8RQQ==",
+    "metadata_url": "https://registry.npmjs.org/tavily-mcp",
+    "license": "MIT",
+    "dependencies": {
+      "@modelcontextprotocol/sdk": "1.26.0",
+      "dotenv": "^16.4.5",
+      "axios": "^1.6.7",
+      "yargs": "^17.7.2"
+    }
+  },
+  {
+    "name": "@tavily/core",
+    "version": "0.7.14",
+    "url": "https://registry.npmjs.org/@tavily/core/-/core-0.7.14.tgz",
+    "sha256": "6c50f1ce30d47cf4e60453bddc51ac72e2001eef301b4afea2cc433db55ae5e4",
+    "integrity": "sha512-QB6EHpWjSbTnmIAIA0GU6COYQS8VfGcD8wokfXA9TTvrOzBCTtZZJnKw/JFN0qYpO97SJ4gwmlVlnsSg8DUFcw==",
+    "metadata_url": "https://registry.npmjs.org/@tavily/core",
+    "license": "MIT",
+    "dependencies": {
+      "axios": "^1.7.7",
+      "js-tiktoken": "^1.0.14",
+      "https-proxy-agent": "^7.0.6"
+    }
+  },
+  {
+    "name": "tavily-python",
+    "version": "0.8.5",
+    "url": "https://files.pythonhosted.org/packages/2f/c5/fc13567e2a1d3671f51252d44f580bf3ab3c0a6ec90a6553f5c67ba87208/tavily_python-0.8.5-py3-none-any.whl",
+    "sha256": "f8d2880f5aa67cf3ee2eb1f7c9336ea50dc331eb1e406688391badb0140599a7",
+    "license": null
+  },
+  {
+    "name": "tavily-cli",
+    "version": "0.1.8",
+    "url": "https://files.pythonhosted.org/packages/f0/d3/f4c270eee0e3ab9695d228b1f31fd292afe574597fca4f82f9fa52ff63e4/tavily_cli-0.1.8-py3-none-any.whl",
+    "sha256": "75d307879a9cf37cf693785662ec842063d8c0ac3287125c142e31888afd45d5",
+    "metadata_url": "https://pypi.org/pypi/tavily-cli/json"
+  },
+  {
+    "name": "tavily-agent-toolkit",
+    "version": "0.1.0",
+    "url": "https://files.pythonhosted.org/packages/72/ff/24f235e518b97bc43690af82986ab55e9ba765262612a7be873a993f1c65/tavily_agent_toolkit-0.1.0-py3-none-any.whl",
+    "sha256": "27d8117ba69d775ab1e40b715c2113be3a978df694b280def87fe814690bb8e9",
+    "metadata_url": "https://pypi.org/pypi/tavily-agent-toolkit/json"
+  }
+]

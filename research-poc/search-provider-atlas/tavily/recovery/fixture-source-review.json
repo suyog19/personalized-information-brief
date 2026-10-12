@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/suyog19/firecrawl-atlas-fixture",
+  "commit": "0b368ca33361c5df3e2d2e94d0533666da6dec0a",
+  "source_inspected": "Public GitHub root listing + read-only local pinned owned fixture HTML",
+  "ownership_basis": "Project owner repository/publication record; not DNS ownership or Tavily reuse approval",
+  "content": "Original CC0 alpha/beta synthetic marker pages, inline button; no account data or external dependencies",
+  "html_graph": {
+    "pages": 2,
+    "edges": [
+      "index.html -> page-two.html",
+      "page-two.html -> index.html"
+    ],
+    "external_links": 0
+  },
+  "missing_status_expected": 404,
+  "missing_status_observed": null,
+  "robots_file_in_published_root_listing": false,
+  "robots_http_behavior": "UNVERIFIED_TLS_FAILURE",
+  "tavily_fixture_mismatch": "No /atlas/a.html, b.html or table.html calibration/table fixture; not a drop-in for unchanged original requests",
+  "fit": "Bounded original graph and source rights suitable in principle; TLS, public content hashes/missing/robots and Tavily-specific content/path requirements unmet",
+  "reuse_authorized": false,
+  "published_or_dns_changes": 0
+}

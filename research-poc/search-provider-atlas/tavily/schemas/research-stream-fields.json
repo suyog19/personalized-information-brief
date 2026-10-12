@@ -1,0 +1,56 @@
+{
+  "evidence_level": "DOC",
+  "validation": "prose field register, NOT a complete executable SSE response schema",
+  "source_url": "https://docs.tavily.com/documentation/api-reference/endpoint/research-streaming",
+  "source_sha256": "a35da399132e231b59ca4814712959a643450b71eb3f2288d9627fdb031b84a9",
+  "envelope": {
+    "id": "string: event ID, not proven durable task ID",
+    "object": "chat.completion.chunk; error object separately",
+    "model": "mini/pro",
+    "created": "integer Unix time",
+    "choices[].delta": "object"
+  },
+  "delta_fields": {
+    "role": "assistant",
+    "tool_calls.type": "tool_call/tool_response",
+    "tool_calls.tool_call[]": [
+      "name",
+      "id",
+      "arguments",
+      "queries (WebSearch)",
+      "parent_tool_call_id (pro)"
+    ],
+    "tool_calls.tool_response[]": [
+      "name",
+      "id",
+      "arguments",
+      "sources[]",
+      "parent_tool_call_id (pro)"
+    ],
+    "content": "string markdown or object structured",
+    "sources[]": [
+      "url",
+      "title",
+      "favicon"
+    ]
+  },
+  "stages": [
+    "Planning",
+    "WebSearch",
+    "ResearchSubtopic (pro)",
+    "Generating"
+  ],
+  "terminal": "event: done",
+  "error": [
+    "id",
+    "object=error",
+    "error"
+  ],
+  "missing_guarantees": [
+    "durable task ID mapping",
+    "usage event shape",
+    "replay/resume/cancel",
+    "every internal call exposure",
+    "server cancellation on client disconnect"
+  ]
+}

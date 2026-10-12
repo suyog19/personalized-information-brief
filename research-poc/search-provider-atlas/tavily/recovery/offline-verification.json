@@ -1,0 +1,20 @@
+{
+  "evidence_level": "SYNTHETIC",
+  "provider_dispatches": 0,
+  "rest_case_serializations": 15,
+  "rest_failure_classes": [
+    200,
+    301,
+    307,
+    401,
+    429,
+    500,
+    "timeout",
+    "oversize",
+    "malformed"
+  ],
+  "tests": "Injected deterministic HTTP connection; sockets denied; strict TLS context; prior durable hold; one attempt; no redirects/retries/proxy wrapper",
+  "mcp_checks": 9,
+  "mcp_package": "tavily-mcp@0.2.22; installed package integrity verified before each startup",
+  "remaining_live_gate": "No actual live connection/adapter wired; reviewed activation, provider output rights and real usage reconciliation still required"
+}

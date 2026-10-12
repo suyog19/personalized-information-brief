@@ -1,0 +1,27 @@
+{
+  "id": "tavily-search11-20261010-v1",
+  "provider_execution": false,
+  "evidence_class": "Actual account UI/key equality plus offline controls; proposed activation only",
+  "artifacts": {
+    "activation.json": "0bc6ea96c72e8b7706018a0618a4bfdf4aa2973eda0e69f586e235faf73dc904",
+    "ledger-floor.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "observations.md": "7e26f11ef672342ce525e83cd174c54607f4382e802c99f30da81cddc2813c6d"
+  },
+  "reviewed_code_hashes": {
+    "recovery.py": "9c58d82c8843a3a8bdc107dba4a604d560b6488db55e44780885d2355c3c4c6f",
+    "test_recovery.py": "443c0d25507a38e466fd583bc9d3e26636fec937c5244126b19aa7e76fcc48ca",
+    "mcp_interception.py": "1f8c21a305210c83f46396d1522200b7364c67a263b9ff76103b3d92af47d0a5",
+    "mcp-intercept.mjs": "ee413d1f136a230c478e44d2b8e3cd34386870f3df831be26f9b3506f9523b21",
+    "transport.py": "22ab5aa6644875f36b41e62c203a5c531d243428378c9c17f7e59098fcb95fe5",
+    "controls.py": "75f5c952f225d47f6bf071d8907f4a85793017bede2e8195cc246cace38ee14f",
+    "workbench.py": "87795d3bc96482bf98529a1338758e97d5992b3d0340857a3fefa2c8bbba5a9d",
+    "network-deny.mjs": "9c48fac79517fe7c6019466a8801f6f4f7df53fc813db6a30506383cb2e6f51f",
+    "verify_evidence.py": "444f4b0dd46db9bb97951e62c36de546ba4b1e1e778bd8afb32c60968e3e2dd2",
+    "verify_search11.py": "1635df48f4e7fbba5c9f00a1a02ec88d034d5d1d7eecd250f6191c5c7e2cece8"
+  },
+  "authority": {
+    "credits": "0",
+    "usd": "0",
+    "dispatch": false
+  }
+}

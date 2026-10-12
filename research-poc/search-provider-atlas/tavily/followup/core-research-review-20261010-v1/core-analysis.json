@@ -1,0 +1,388 @@
+{
+  "billing": {
+    "displayed_account_delta": 1,
+    "individual_debits_verified": false,
+    "mcp_usage": "not exposed",
+    "released_credits": 0,
+    "reported_rest_total": 1,
+    "reserved_credits": "29"
+  },
+  "evidence_level": "OFFLINE_ANALYSIS_OF_EXECUTED_ARTIFACTS",
+  "fixture_graph": [
+    {
+      "excluded_path": false,
+      "from": "/atlas/",
+      "robots_allowed": true,
+      "same_origin": true,
+      "selected_domain": true,
+      "selected_path": true,
+      "to": "/atlas/a.html"
+    },
+    {
+      "excluded_path": false,
+      "from": "/atlas/",
+      "robots_allowed": true,
+      "same_origin": true,
+      "selected_domain": true,
+      "selected_path": true,
+      "to": "/atlas/b.html"
+    },
+    {
+      "excluded_path": false,
+      "from": "/atlas/",
+      "robots_allowed": true,
+      "same_origin": true,
+      "selected_domain": true,
+      "selected_path": true,
+      "to": "/atlas/table.html"
+    },
+    {
+      "excluded_path": false,
+      "from": "/atlas/",
+      "robots_allowed": true,
+      "same_origin": true,
+      "selected_domain": true,
+      "selected_path": true,
+      "to": "/atlas/missing.html"
+    },
+    {
+      "excluded_path": false,
+      "from": "/atlas/a",
+      "robots_allowed": true,
+      "same_origin": true,
+      "selected_domain": true,
+      "selected_path": true,
+      "to": "/atlas/b.html"
+    },
+    {
+      "excluded_path": false,
+      "from": "/atlas/a",
+      "robots_allowed": true,
+      "same_origin": true,
+      "selected_domain": true,
+      "selected_path": true,
+      "to": "/atlas/"
+    },
+    {
+      "excluded_path": false,
+      "from": "/atlas/b",
+      "robots_allowed": true,
+      "same_origin": true,
+      "selected_domain": true,
+      "selected_path": true,
+      "to": "/atlas/table.html"
+    },
+    {
+      "excluded_path": false,
+      "from": "/atlas/b",
+      "robots_allowed": true,
+      "same_origin": true,
+      "selected_domain": true,
+      "selected_path": true,
+      "to": "/atlas/"
+    },
+    {
+      "excluded_path": false,
+      "from": "/atlas/table",
+      "robots_allowed": true,
+      "same_origin": true,
+      "selected_domain": true,
+      "selected_path": true,
+      "to": "/atlas/"
+    }
+  ],
+  "graph_limitations": "Local regex/robots checks use documented host/path semantics; not provider fetch traces. HTML aliases redirect on the same origin.",
+  "operations": [
+    {
+      "body": {
+        "extract_depth": "basic",
+        "format": "markdown",
+        "include_usage": true,
+        "timeout": 20,
+        "urls": [
+          "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+        ]
+      },
+      "classification": "RESULTS_RETURNED",
+      "id": "extract-basic",
+      "latency_seconds": 1.087210000026971,
+      "owned_observations": {
+        "failed_results": [],
+        "owned_cc0_results": [
+          {
+            "raw_content": "# Synthetic instrument Atlas A\n\nThe calibration interval is thirty days.\n\nIts invented range is zero to ten calibration units. This is CC0 test content.",
+            "title": "Atlas A calibration",
+            "url": "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+          }
+        ]
+      },
+      "provider_response_time": 0.38,
+      "request_id": "a319d74b-54be-4021-be39-48306a02b19f",
+      "request_sha256": "7e8b72e9aa083503e38d821507b7ce39640d4848414b8b1ae84fdff462058540",
+      "usage": {
+        "credits": 0
+      }
+    },
+    {
+      "body": {
+        "extract_depth": "advanced",
+        "format": "text",
+        "include_images": true,
+        "include_usage": true,
+        "timeout": 20,
+        "urls": [
+          "https://tavily-atlas-fixture-20261010.pages.dev/atlas/table"
+        ]
+      },
+      "classification": "EXTRACTION_FAILED",
+      "id": "extract-advanced",
+      "latency_seconds": 4.028448199969716,
+      "owned_observations": {
+        "failed_results": [
+          {
+            "error": "Failed to fetch url",
+            "url": "https://tavily-atlas-fixture-20261010.pages.dev/atlas/table"
+          }
+        ],
+        "owned_cc0_results": []
+      },
+      "provider_response_time": 3.33,
+      "request_id": "3a4d6839-0ef1-4ded-a5bf-365491751544",
+      "request_sha256": "1ed4fc7485e77e4bcc68010f90fef07a01565f042c23719192d5d2a7615cc255",
+      "usage": {
+        "credits": 0
+      }
+    },
+    {
+      "body": {
+        "chunks_per_source": 2,
+        "extract_depth": "advanced",
+        "format": "markdown",
+        "include_usage": true,
+        "query": "synthetic instrument calibration",
+        "timeout": 20,
+        "urls": [
+          "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a",
+          "https://tavily-atlas-fixture-20261010.pages.dev/atlas/b",
+          "https://tavily-atlas-fixture-20261010.pages.dev/atlas/missing"
+        ]
+      },
+      "classification": "PARTIAL_SUCCESS",
+      "id": "extract-multi-query",
+      "latency_seconds": 2.553122999961488,
+      "owned_observations": {
+        "failed_results": [
+          {
+            "error": "404 page not found",
+            "url": "https://tavily-atlas-fixture-20261010.pages.dev/atlas/missing"
+          }
+        ],
+        "owned_cc0_results": [
+          {
+            "raw_content": "# Synthetic instrument Atlas A\n\nThe calibration interval is thirty days.\n\nIts invented range is zero to ten calibration units. This is CC0 test content.\n\n[Atlas B](b.html)[Fixture index](./)",
+            "title": "Atlas A calibration",
+            "url": "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+          },
+          {
+            "raw_content": "# Synthetic instrument Atlas B\n\nThe calibration interval is sixty days.\n\nIts invented range is ten to twenty calibration units. This is CC0 test content.\n\n[Calibration table](https://tavily-atlas-fixture-20261010.pages.dev/atlas/table.html)[Fixture index](https://tavily-atlas-fixture-20261010.pages.dev/atlas/)",
+            "title": "Atlas B calibration",
+            "url": "https://tavily-atlas-fixture-20261010.pages.dev/atlas/b"
+          }
+        ]
+      },
+      "provider_response_time": 1.77,
+      "request_id": "55742272-5530-41fe-9cc3-9042e31a3703",
+      "request_sha256": "983a4f1216fdbfaadca608572deac142778d348ed271da436562507d428df2ca",
+      "usage": {
+        "credits": 1
+      }
+    },
+    {
+      "body": {
+        "allow_external": false,
+        "exclude_paths": [
+          "/atlas/private/.*"
+        ],
+        "include_usage": true,
+        "limit": 5,
+        "max_breadth": 3,
+        "max_depth": 2,
+        "select_domains": [
+          "^tavily\\-atlas\\-fixture\\-20261010\\.pages\\.dev$"
+        ],
+        "select_paths": [
+          "/atlas/.*"
+        ],
+        "timeout": 30,
+        "url": "https://tavily-atlas-fixture-20261010.pages.dev/atlas/"
+      },
+      "classification": "INCONCLUSIVE_EMPTY",
+      "id": "map-basic",
+      "latency_seconds": 3.895439099986106,
+      "owned_observations": {
+        "failed_results": [],
+        "owned_cc0_results": []
+      },
+      "provider_response_time": 3.19,
+      "request_id": "1f05a776-6220-4e70-ab87-2e2705498afe",
+      "request_sha256": "bf1d3a291f023aa60dea44ae23aa319ad73aa251d946c62bf7376efc0ff04549",
+      "usage": {
+        "credits": 0
+      }
+    },
+    {
+      "body": {
+        "allow_external": false,
+        "exclude_paths": [
+          "/atlas/private/.*"
+        ],
+        "include_usage": true,
+        "instructions": "Only synthetic public calibration pages.",
+        "limit": 5,
+        "max_breadth": 3,
+        "max_depth": 2,
+        "select_domains": [
+          "^tavily\\-atlas\\-fixture\\-20261010\\.pages\\.dev$"
+        ],
+        "select_paths": [
+          "/atlas/.*"
+        ],
+        "timeout": 30,
+        "url": "https://tavily-atlas-fixture-20261010.pages.dev/atlas/"
+      },
+      "classification": "INCONCLUSIVE_EMPTY",
+      "id": "map-instructions",
+      "latency_seconds": 3.6173344000126235,
+      "owned_observations": {
+        "failed_results": [],
+        "owned_cc0_results": []
+      },
+      "provider_response_time": 2.94,
+      "request_id": "b56d7df1-5ec2-4d20-b00d-462c7399ba10",
+      "request_sha256": "c69cd0d958f5e8e66aeae4c340c21e600b7af4efb20e2dd7c4b6cf5368001324",
+      "usage": {
+        "credits": 0
+      }
+    },
+    {
+      "body": {
+        "allow_external": false,
+        "exclude_paths": [
+          "/atlas/private/.*"
+        ],
+        "extract_depth": "basic",
+        "format": "markdown",
+        "include_usage": true,
+        "limit": 5,
+        "max_breadth": 3,
+        "max_depth": 2,
+        "select_domains": [
+          "^tavily\\-atlas\\-fixture\\-20261010\\.pages\\.dev$"
+        ],
+        "select_paths": [
+          "/atlas/.*"
+        ],
+        "timeout": 30,
+        "url": "https://tavily-atlas-fixture-20261010.pages.dev/atlas/"
+      },
+      "classification": "INCONCLUSIVE_EMPTY",
+      "id": "crawl-basic",
+      "latency_seconds": 4.0163841000176035,
+      "owned_observations": {
+        "failed_results": [],
+        "owned_cc0_results": []
+      },
+      "provider_response_time": 3.27,
+      "request_id": "54d84e81-7ec0-425b-97da-b0e049787227",
+      "request_sha256": "3e2479e99471f7963c35da9abbdb6999d71aa72cc441b4e92d476fb6ea8a2be5",
+      "usage": {
+        "credits": 0
+      }
+    },
+    {
+      "body": {
+        "allow_external": false,
+        "chunks_per_source": 2,
+        "exclude_paths": [
+          "/atlas/private/.*"
+        ],
+        "extract_depth": "advanced",
+        "format": "text",
+        "include_usage": true,
+        "instructions": "Only synthetic public calibration pages.",
+        "limit": 5,
+        "max_breadth": 3,
+        "max_depth": 2,
+        "select_domains": [
+          "^tavily\\-atlas\\-fixture\\-20261010\\.pages\\.dev$"
+        ],
+        "select_paths": [
+          "/atlas/.*"
+        ],
+        "timeout": 30,
+        "url": "https://tavily-atlas-fixture-20261010.pages.dev/atlas/"
+      },
+      "classification": "INCONCLUSIVE_EMPTY",
+      "id": "crawl-advanced",
+      "latency_seconds": 3.013335699972231,
+      "owned_observations": {
+        "failed_results": [],
+        "owned_cc0_results": []
+      },
+      "provider_response_time": 2.32,
+      "request_id": "bb16c694-ac54-4c26-9eec-23b082d71eba",
+      "request_sha256": "72bccbd8eb400bd36e00d15905b6cfb51f6097c0a16eed79d8b5f527a305e575",
+      "usage": {
+        "credits": 0
+      }
+    },
+    {
+      "body": {
+        "extract_depth": "basic",
+        "format": "markdown",
+        "include_images": false,
+        "urls": [
+          "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+        ]
+      },
+      "classification": "RESULTS_RETURNED",
+      "id": "mcp-extract",
+      "latency_seconds": 1.030765599978622,
+      "owned_observations": {
+        "failed_results": [],
+        "owned_cc0_results": [
+          {
+            "raw_content": "# Synthetic instrument Atlas A\n\nThe calibration interval is thirty days.\n\nIts invented range is zero to ten calibration units. This is CC0 test content.\n\n[Atlas B](b.html)[Fixture index](./)",
+            "title": "Atlas A calibration",
+            "url": "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a"
+          }
+        ]
+      },
+      "provider_response_time": 0.01,
+      "request_id": "37fa9b28-1c2f-4ab3-8666-36b29a2140f8",
+      "request_sha256": "75f4b35aea0547caf0262b675eb8c43fa38e4c66104ba2ac806145d8e1b67032",
+      "usage": null
+    }
+  ],
+  "provider_dispatches": 0,
+  "rest_mcp_body_differences": {
+    "include_images": {
+      "mcp": false,
+      "mcp_present": true,
+      "rest": null,
+      "rest_present": false
+    },
+    "include_usage": {
+      "mcp": null,
+      "mcp_present": false,
+      "rest": true,
+      "rest_present": true
+    },
+    "timeout": {
+      "mcp": null,
+      "mcp_present": false,
+      "rest": 20,
+      "rest_present": true
+    }
+  }
+}

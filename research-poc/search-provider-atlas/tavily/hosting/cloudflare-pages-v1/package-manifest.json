@@ -1,0 +1,15 @@
+{
+  "files": {
+    "404.html": "ff93f5a132f18dfa9580680afd5198c649d583dbc77941f22ee1e04276816d8f",
+    "LICENSE": "414fd0179aacb35dd4ff0d9b7d2f649c8efd7772be44a50d9383aad9b06a904b",
+    "atlas/a.html": "8dc9b40cdeaad355f34661f38fd90dbb8a542cf7484a3b1a564b01875886099d",
+    "atlas/b.html": "03ac7ba01ef5da2e9d2600a58ac182f7fc28c9899be3afb18fc0d0ccfe76a378",
+    "atlas/index.html": "b42ca6ff72577ef061c3ae9112d1a1b980924c42d8efdb342439b658590ba518",
+    "atlas/table.html": "aad352ebffe9eb7660262fa63bdd154cbdca3d6196503baa4932b4eaaac1ed6b",
+    "robots.txt": "dd6a8c2029083e886ea76490a7636dbc02982145fb422da18994f6fe3c586bc9"
+  },
+  "provider_dispatches": 0,
+  "published_configuration_files": [],
+  "zip_bytes": 2582,
+  "zip_sha256": "cfd8863288497712fe4bbf0b25d9f6e142e27da475f9bce2f959cc1cef3a8403"
+}

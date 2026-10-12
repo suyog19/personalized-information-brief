@@ -1,0 +1,112 @@
+{
+  "allocation_requirement": "Owner must explicitly amend allocation: 29 historical + 3 follow-up + 110 Research A = 142; 107 remains unallocated, insufficient to reserve Research B at 110. No release of historical holds and no increase above 249.",
+  "authority": {
+    "credits": "0",
+    "dispatch": false,
+    "usd": "0"
+  },
+  "cases": [
+    {
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "auth": "Bearer [REDACTED] user-level TAVILY_API_KEY; never URL/query/body",
+      "body": {
+        "extract_depth": "advanced",
+        "format": "text",
+        "include_images": true,
+        "include_usage": true,
+        "timeout": 20,
+        "urls": [
+          "https://tavily-atlas-fixture-20261010.pages.dev/atlas/a",
+          "https://tavily-atlas-fixture-20261010.pages.dev/atlas/table"
+        ]
+      },
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "id": "followup-advanced-paired",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/extract",
+      "paygo_equivalent_usd": "0.016",
+      "published_tariff": "1 basic / 2 advanced credits per 5 successful URLs; rounded bucket reservation; failed URLs not charged",
+      "reserve_credits": "2",
+      "reserve_usd": "0",
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "status": "PROPOSED_NOT_AUTHORIZED",
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    },
+    {
+      "account_requirements": [
+        "valid API key",
+        "sufficient existing free/prepaid credits",
+        "PAYGO/cash autocharge disabled without changing settings"
+      ],
+      "auth": "Bearer [REDACTED] user-level TAVILY_API_KEY; never URL/query/body",
+      "body": {
+        "allow_external": false,
+        "exclude_paths": [
+          "/atlas/private/.*"
+        ],
+        "include_usage": true,
+        "limit": 4,
+        "max_breadth": 3,
+        "max_depth": 1,
+        "timeout": 30,
+        "url": "https://tavily-atlas-fixture-20261010.pages.dev/atlas/"
+      },
+      "cleanup": "No deletion/cancel route established; no automatic retry; permanent reservation; unknown outcome fences tranche.",
+      "evidence": [
+        "sanitized exact body and request fingerprint",
+        "HTTP status, content-type, safe response headers, request_id, timing",
+        "transient wire SHA256, factual source order, counts, credit usage",
+        "pre/post account/key usage delta; no balance release on zero/failure"
+      ],
+      "id": "followup-map-no-selection",
+      "interface": "REST",
+      "method": "POST",
+      "path": "/map",
+      "paygo_equivalent_usd": "0.008",
+      "published_tariff": "1 credit per 10 successful pages",
+      "reserve_credits": "1",
+      "reserve_usd": "0",
+      "retention": "Factual URL/title/order/date/id/usage projection only; no article/report/image bytes; restricted wire hashes only. Public performance evidence requires provider permission.",
+      "status": "PROPOSED_NOT_AUTHORIZED",
+      "stop_conditions": [
+        "missing legal/account/fixture prerequisite",
+        "redirect or unexpected route",
+        "usage exceeds reservation",
+        "unknown create result or unresolved task",
+        "429/432/433/5xx: stop, no paid retry"
+      ]
+    }
+  ],
+  "evidence": [
+    "Owned CC0 results and per-URL errors",
+    "All safe top-level diagnostic values, request ID, UTC, latency and wire SHA",
+    "Exact outgoing payload and ledger reservation",
+    "Account usage before/after plus billed-page attribution if supplied"
+  ],
+  "proposed_credits": "3",
+  "proposed_usd": "0",
+  "purpose": "Paired advanced text/image extraction contrasts A/table under identical settings; selection-free Map probes graph discovery with bounded owned links. Neither establishes sole cause from one observation.",
+  "stop_conditions": [
+    "No new authorization or fresh account/fixture/transport gates: no dispatch",
+    "One attempt each; permanent holds 2 and 1; no retries",
+    "Ambiguous dispatch or unexpected usage stops and seals",
+    "No fixture changes or uncontrolled link traversal"
+  ]
+}
