@@ -65,6 +65,7 @@ This is a **capability decomposition for evaluation**, not a prescribed rigid ex
 7. [Comparative research strategy evaluation plan v0.1](07-comparative-research-strategies-evaluation-plan-v0.1.md): single-provider baseline, complementary sequential/parallel sources and adaptive Research Agent; controlled tasks, causal comparisons, rights gates and no provider selection.
 8. [Initial pilot questions and success criteria v0.1](08-initial-pilot-questions-and-success-criteria-v0.1.md): six exact benchmark questions across factual, comparative and contradictory research, with task-specific sufficiency and calibration notes.
 9. [Initial skills/tools and $5 budget admission v0.1](09-small-pilot-tool-skill-and-budget-admission-v0.1.md): the user's new **USD5 shared approval**, staged exposure planning, exact admission gaps, and a one-task start sequence. No billable execution has occurred.
+10. [Research Agent context inventory and controlled comparison v0.1](10-research-context-inventory-and-controlled-comparison-v0.1.md): authoritative Intent, optional plan, advisory User Understanding, prior World Knowledge, working state, skills/tools, policy and evidence; freeze non-provider context for valid experimental comparisons.
 
 ## Decisions deliberately open for discussion
 
