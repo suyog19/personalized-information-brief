@@ -180,4 +180,4 @@ Do **not** report a vendor/global strategy winner on one aggregate score. Some i
 4. What minimum measurable **marginal improvement** would justify an additional provider or routing sophistication? Define before viewing empirical results.
 5. Which particular source and provider output rights allow retention and comparison? If no lawful inspection corpus exists for a configuration, exclude it rather than silently scoring unsupported text.
 
-**No expenditure, vendor selection, production topology, Research Agent edit, Runtime edit or API work is authorized by this document.**
+**Budget addendum, 2026-10-12:** The user subsequently authorized a **shared USD5 overall ceiling** for this comparative exercise. This study design still does not itself admit or dispatch any provider operation; operation/account billing, rights, credentials, model and global exposure holds must pass the [specific pilot budget admission](09-small-pilot-tool-skill-and-budget-admission-v0.1.md). No vendor selection, production topology, Research Agent edit or Runtime edit is authorized.
