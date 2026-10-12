@@ -1,0 +1,1121 @@
+{
+  "name": "cloudsearch",
+  "revision": "20260729",
+  "schemas": {
+    "CompositeFilter": {
+      "id": "CompositeFilter",
+      "properties": {
+        "logicOperator": {
+          "description": "The logic operator of the sub filter.",
+          "enum": [
+            "AND",
+            "OR",
+            "NOT"
+          ],
+          "enumDescriptions": [
+            "Logical operators, which can only be applied to sub filters.",
+            "",
+            "NOT can only be applied on a single sub filter."
+          ],
+          "type": "string"
+        },
+        "subFilters": {
+          "description": "Sub filters.",
+          "items": {
+            "$ref": "Filter"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ContextAttribute": {
+      "description": "A named attribute associated with an item which can be used for influencing the ranking of the item based on the context in the request.",
+      "id": "ContextAttribute",
+      "properties": {
+        "name": {
+          "description": "The name of the attribute. It should not be empty. The maximum length is 32 characters. The name must start with a letter and can only contain letters (A-Z, a-z) or numbers (0-9). The name will be normalized (lower-cased) before being matched.",
+          "type": "string"
+        },
+        "values": {
+          "description": "Text values of the attribute. The maximum number of elements is 10. The maximum length of an element in the array is 32 characters. The value will be normalized (lower-cased) before being matched.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "DataSourceRestriction": {
+      "description": "Restriction on Datasource.",
+      "id": "DataSourceRestriction",
+      "properties": {
+        "filterOptions": {
+          "description": "Filter options restricting the results. If multiple filters are present, they are grouped by object type before joining. Filters with the same object type are joined conjunctively, then the resulting expressions are joined disjunctively. The maximum number of elements is 20. NOTE: Suggest API supports only few filters at the moment: \"objecttype\", \"type\" and \"mimetype\". For now, schema specific filters cannot be used to filter suggestions.",
+          "items": {
+            "$ref": "FilterOptions"
+          },
+          "type": "array"
+        },
+        "source": {
+          "$ref": "Source",
+          "description": "The source of restriction."
+        }
+      },
+      "type": "object"
+    },
+    "Date": {
+      "description": "Represents a whole calendar date, for example a date of birth. The time of day and time zone are either specified elsewhere or are not significant. The date is relative to the [Proleptic Gregorian Calendar](https://en.wikipedia.org/wiki/Proleptic_Gregorian_calendar). The date must be a valid calendar date between the year 1 and 9999.",
+      "id": "Date",
+      "properties": {
+        "day": {
+          "description": "Day of month. Must be from 1 to 31 and valid for the year and month.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "month": {
+          "description": "Month of date. Must be from 1 to 12.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year of date. Must be from 1 to 9999.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "DateValues": {
+      "description": "List of date values.",
+      "id": "DateValues",
+      "properties": {
+        "values": {
+          "items": {
+            "$ref": "Date"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "DebugOptions": {
+      "description": "Shared request debug options for all cloudsearch RPC methods.",
+      "id": "DebugOptions",
+      "properties": {
+        "enableDebugging": {
+          "description": "If you are asked by Google to help with debugging, set this field. Otherwise, ignore this field.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "DoubleValues": {
+      "description": "List of double values.",
+      "id": "DoubleValues",
+      "properties": {
+        "values": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "EmailAddress": {
+      "description": "A person's email address.",
+      "id": "EmailAddress",
+      "properties": {
+        "customType": {
+          "description": "If the value of type is custom, this property contains the custom type string.",
+          "type": "string"
+        },
+        "emailAddress": {
+          "description": "The email address.",
+          "type": "string"
+        },
+        "emailUrl": {
+          "description": "The URL to send email.",
+          "type": "string"
+        },
+        "primary": {
+          "description": "Indicates if this is the user's primary email. Only one entry can be marked as primary.",
+          "type": "boolean"
+        },
+        "type": {
+          "description": "The type of the email account. Acceptable values are: \"custom\", \"home\", \"other\", \"work\".",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "EnumValues": {
+      "description": "List of enum values.",
+      "id": "EnumValues",
+      "properties": {
+        "values": {
+          "description": "The maximum allowable length for string values is 32 characters.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ErrorInfo": {
+      "description": "Error information about the response.",
+      "id": "ErrorInfo",
+      "properties": {
+        "errorMessages": {
+          "items": {
+            "$ref": "ErrorMessage"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ErrorMessage": {
+      "description": "Error message per source response.",
+      "id": "ErrorMessage",
+      "properties": {
+        "errorMessage": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "Source"
+        }
+      },
+      "type": "object"
+    },
+    "FacetBucket": {
+      "description": "A bucket in a facet is the basic unit of operation. A bucket can comprise either a single value OR a contiguous range of values, depending on the type of the field bucketed. FacetBucket is currently used only for returning the response object.",
+      "id": "FacetBucket",
+      "properties": {
+        "count": {
+          "description": "Number of results that match the bucket value. Counts are only returned for searches when count accuracy is ensured. Cloud Search does not guarantee facet counts for any query and facet counts might be present only intermittently, even for identical queries. Do not build dependencies on facet count existence; instead use facet ount percentages which are always returned.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "filter": {
+          "$ref": "Filter",
+          "description": "Filter to be passed in the search request if the corresponding bucket is selected."
+        },
+        "percentage": {
+          "description": "Percent of results that match the bucket value. The returned value is between (0-100], and is rounded down to an integer if fractional. If the value is not explicitly returned, it represents a percentage value that rounds to 0. Percentages are returned for all searches, but are an estimate. Because percentages are always returned, you should render percentages instead of counts.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "value": {
+          "$ref": "Value"
+        }
+      },
+      "type": "object"
+    },
+    "FacetOptions": {
+      "description": "Specifies operators to return facet results for. There will be one FacetResult for every source_name/object_type/operator_name combination.",
+      "id": "FacetOptions",
+      "properties": {
+        "integerFacetingOptions": {
+          "$ref": "IntegerFacetingOptions",
+          "description": "If set, describes integer faceting options for the given integer property. The corresponding integer property in the schema should be marked isFacetable. The number of buckets returned would be minimum of this and num_facet_buckets."
+        },
+        "numFacetBuckets": {
+          "description": "Maximum number of facet buckets that should be returned for this facet. Defaults to 10. Maximum value is 100.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "objectType": {
+          "description": "If object_type is set, only those objects of that type will be used to compute facets. If empty, then all objects will be used to compute facets.",
+          "type": "string"
+        },
+        "operatorName": {
+          "description": "The name of the operator chosen for faceting. @see cloudsearch.SchemaPropertyOptions",
+          "type": "string"
+        },
+        "sourceName": {
+          "description": "Source name to facet on. Format: datasources/{source_id} If empty, all data sources will be used.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "FacetResult": {
+      "description": "Source specific facet response",
+      "id": "FacetResult",
+      "properties": {
+        "buckets": {
+          "description": "FacetBuckets for values in response containing at least a single result with the corresponding filter.",
+          "items": {
+            "$ref": "FacetBucket"
+          },
+          "type": "array"
+        },
+        "objectType": {
+          "description": "Object type for which facet results are returned. Can be empty.",
+          "type": "string"
+        },
+        "operatorName": {
+          "description": "The name of the operator chosen for faceting. @see cloudsearch.SchemaPropertyOptions",
+          "type": "string"
+        },
+        "sourceName": {
+          "description": "Source name for which facet results are returned. Will not be empty.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Filter": {
+      "description": "A generic way of expressing filters in a query, which supports two approaches: **1. Setting a ValueFilter.** The name must match an operator_name defined in the schema for your data source. **2. Setting a CompositeFilter.** The filters are evaluated using the logical operator. The top-level operators can only be either an AND or a NOT. AND can appear only at the top-most level. OR can appear only under a top-level AND.",
+      "id": "Filter",
+      "properties": {
+        "compositeFilter": {
+          "$ref": "CompositeFilter"
+        },
+        "valueFilter": {
+          "$ref": "ValueFilter"
+        }
+      },
+      "type": "object"
+    },
+    "FilterOptions": {
+      "description": "Filter options to be applied on query.",
+      "id": "FilterOptions",
+      "properties": {
+        "filter": {
+          "$ref": "Filter",
+          "description": "Generic filter to restrict the search, such as `lang:en`, `site:xyz`."
+        },
+        "objectType": {
+          "description": "If object_type is set, only objects of that type are returned. This should correspond to the name of the object that was registered within the definition of schema. The maximum length is 256 characters.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "HtmlValues": {
+      "description": "List of html values.",
+      "id": "HtmlValues",
+      "properties": {
+        "values": {
+          "description": "The maximum allowable length for html values is 2048 characters.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "IntegerFacetingOptions": {
+      "description": "Used to specify integer faceting options.",
+      "id": "IntegerFacetingOptions",
+      "properties": {
+        "integerBuckets": {
+          "description": "Buckets for given integer values should be in strictly ascending order. For example, if values supplied are (1,5,10,100), the following facet buckets will be formed {<1, [1,5), [5-10), [10-100), >=100}.",
+          "items": {
+            "format": "int64",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "IntegerValues": {
+      "description": "List of integer values.",
+      "id": "IntegerValues",
+      "properties": {
+        "values": {
+          "items": {
+            "format": "int64",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "MatchRange": {
+      "description": "Matched range of a snippet [start, end).",
+      "id": "MatchRange",
+      "properties": {
+        "end": {
+          "description": "End of the match in the snippet.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "start": {
+          "description": "Starting position of the match in the snippet.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "Metadata": {
+      "description": "Metadata of a matched search result.",
+      "id": "Metadata",
+      "properties": {
+        "createTime": {
+          "description": "The creation time for this document or object in the search result.",
+          "format": "google-datetime",
+          "type": "string"
+        },
+        "displayOptions": {
+          "$ref": "ResultDisplayMetadata",
+          "description": "Options that specify how to display a structured data search result."
+        },
+        "fields": {
+          "description": "Indexed fields in structured data, returned as a generic named property.",
+          "items": {
+            "$ref": "NamedProperty"
+          },
+          "type": "array"
+        },
+        "mimeType": {
+          "description": "Mime type of the search result.",
+          "type": "string"
+        },
+        "objectType": {
+          "description": "Object type of the search result.",
+          "type": "string"
+        },
+        "owner": {
+          "$ref": "Person",
+          "description": "Owner (usually creator) of the document or object of the search result."
+        },
+        "source": {
+          "$ref": "Source",
+          "description": "The named source for the result, such as Gmail."
+        },
+        "thumbnailUrl": {
+          "description": "The thumbnail URL of the result.",
+          "type": "string"
+        },
+        "updateTime": {
+          "description": "The last modified date for the object in the search result. If not set in the item, the value returned here is empty. When `updateTime` is used for calculating freshness and is not set, this value defaults to 2 years from the current time.",
+          "format": "google-datetime",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Name": {
+      "description": "A person's name.",
+      "id": "Name",
+      "properties": {
+        "displayName": {
+          "description": "The read-only display name formatted according to the locale specified by the viewer's account or the `Accept-Language` HTTP header.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "NamedProperty": {
+      "description": "A typed name-value pair for structured data. The type of the value should be the same as the registered type for the `name` property in the object definition of `objectType`.",
+      "id": "NamedProperty",
+      "properties": {
+        "booleanValue": {
+          "type": "boolean"
+        },
+        "dateValues": {
+          "$ref": "DateValues"
+        },
+        "doubleValues": {
+          "$ref": "DoubleValues"
+        },
+        "enumValues": {
+          "$ref": "EnumValues"
+        },
+        "htmlValues": {
+          "$ref": "HtmlValues"
+        },
+        "integerValues": {
+          "$ref": "IntegerValues"
+        },
+        "name": {
+          "description": "The name of the property. This name should correspond to the name of the property that was registered for object definition in the schema. The maximum allowable length for this property is 256 characters.",
+          "type": "string"
+        },
+        "objectValues": {
+          "$ref": "ObjectValues"
+        },
+        "textValues": {
+          "$ref": "TextValues"
+        },
+        "timestampValues": {
+          "$ref": "TimestampValues"
+        }
+      },
+      "type": "object"
+    },
+    "ObjectValues": {
+      "description": "List of object values.",
+      "id": "ObjectValues",
+      "properties": {
+        "values": {
+          "items": {
+            "$ref": "StructuredDataObject"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Person": {
+      "description": "Object to represent a person.",
+      "id": "Person",
+      "properties": {
+        "emailAddresses": {
+          "description": "The person's email addresses",
+          "items": {
+            "$ref": "EmailAddress"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "The resource name of the person to provide information about. See [`People.get`](https://developers.google.com/people/api/rest/v1/people/get) from the Google People API.",
+          "type": "string"
+        },
+        "obfuscatedId": {
+          "description": "Obfuscated ID of a person.",
+          "type": "string"
+        },
+        "personNames": {
+          "description": "The person's name",
+          "items": {
+            "$ref": "Name"
+          },
+          "type": "array"
+        },
+        "phoneNumbers": {
+          "description": "The person's phone numbers",
+          "items": {
+            "$ref": "PhoneNumber"
+          },
+          "type": "array"
+        },
+        "photos": {
+          "description": "A person's read-only photo. A picture shown next to the person's name to help others recognize the person in search results.",
+          "items": {
+            "$ref": "Photo"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "PhoneNumber": {
+      "description": "A person's Phone Number",
+      "id": "PhoneNumber",
+      "properties": {
+        "phoneNumber": {
+          "description": "The phone number of the person.",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "OTHER",
+            "MOBILE",
+            "OFFICE"
+          ],
+          "enumDescriptions": [
+            "",
+            "",
+            ""
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Photo": {
+      "description": "A person's photo.",
+      "id": "Photo",
+      "properties": {
+        "url": {
+          "description": "The URL of the photo.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "QueryInterpretation": {
+      "id": "QueryInterpretation",
+      "properties": {
+        "interpretationType": {
+          "enum": [
+            "NONE",
+            "BLEND",
+            "REPLACE"
+          ],
+          "enumDescriptions": [
+            "Neither the natural language interpretation, nor a broader version of the query is used to fetch the search results.",
+            "The results from original query are blended with other results. The reason for blending these other results with the results from original query is populated in the 'Reason' field below.",
+            "The results from original query are replaced. The reason for replacing the results from original query is populated in the 'Reason' field below."
+          ],
+          "type": "string"
+        },
+        "interpretedQuery": {
+          "description": "The interpretation of the query used in search. For example, queries with natural language intent like \"email from john\" will be interpreted as \"from:john source:mail\". This field will not be filled when the reason is NOT_ENOUGH_RESULTS_FOUND_FOR_USER_QUERY.",
+          "type": "string"
+        },
+        "interpretedQueryActualResultCount": {
+          "description": "The actual number of results returned by the interpreted query.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "interpretedQueryEstimatedResultCount": {
+          "description": "The estimated number of results returned by the interpreted query.",
+          "format": "int64",
+          "type": "string"
+        },
+        "reason": {
+          "description": "The reason for interpretation of the query. This field will not be UNSPECIFIED if the interpretation type is not NONE.",
+          "enum": [
+            "UNSPECIFIED",
+            "QUERY_HAS_NATURAL_LANGUAGE_INTENT",
+            "NOT_ENOUGH_RESULTS_FOUND_FOR_USER_QUERY"
+          ],
+          "enumDescriptions": [
+            "",
+            "Natural language interpretation of the query is used to fetch the search results.",
+            "Query and document terms similarity is used to selectively broaden the query to retrieve additional search results since enough results were not found for the user query. Interpreted query will be empty for this case."
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "QueryInterpretationOptions": {
+      "description": "Options to interpret user query.",
+      "id": "QueryInterpretationOptions",
+      "properties": {
+        "disableNlInterpretation": {
+          "description": "Flag to disable natural language (NL) interpretation of queries. Default is false, Set to true to disable natural language interpretation. NL interpretation only applies to predefined datasources.",
+          "type": "boolean"
+        },
+        "disableSupplementalResults": {
+          "description": "Use this flag to disable supplemental results for a query. Supplemental results setting chosen at SearchApplication level will take precedence if set to True.",
+          "type": "boolean"
+        },
+        "enableVerbatimMode": {
+          "description": "Enable this flag to turn off all internal optimizations like natural language (NL) interpretation of queries, supplemental result retrieval, and usage of synonyms including custom ones. Nl interpretation will be disabled if either one of the two flags is true.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "RequestOptions": {
+      "description": "Shared request options for all RPC methods.",
+      "id": "RequestOptions",
+      "properties": {
+        "clientDisplayLanguageCode": {
+          "description": "The BCP-47 language code, such as \"pt\" or \"en\". It represents the user's preferred Display Language.",
+          "type": "string"
+        },
+        "countryCode": {
+          "description": "Optional. Specifies the country/region where the query originated, as a lowercase ISO 3166-1 alpha-2 region code (using 'uk' instead of 'gb' for the United Kingdom).",
+          "type": "string"
+        },
+        "debugOptions": {
+          "$ref": "DebugOptions",
+          "description": "Debug options of the request"
+        },
+        "languageCode": {
+          "description": "The BCP-47 language code, such as \"en-US\" or \"sr-Latn\". For more information, see http://www.unicode.org/reports/tr35/#Unicode_locale_identifier. For translations. Set this field using the language set in browser or for the page. In the event that the user's language preference is known, set this field to the known user language. When specified, the documents in search results are biased towards the specified language. The Suggest API uses this field as a hint to make better third-party autocomplete predictions.",
+          "type": "string"
+        },
+        "searchApplicationId": {
+          "description": "The ID generated when you create a search application using the [admin console](https://support.google.com/a/answer/9043922).",
+          "type": "string"
+        },
+        "timeZone": {
+          "description": "Current user's time zone id, such as \"America/Los_Angeles\" or \"Australia/Sydney\". These IDs are defined by [Unicode Common Locale Data Repository (CLDR)](http://cldr.unicode.org/) project, and currently available in the file [timezone.xml](http://unicode.org/repos/cldr/trunk/common/bcp47/timezone.xml). This field is used to correctly interpret date and time queries. If this field is not specified, the default time zone (UTC) is used.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ResponseDebugInfo": {
+      "description": "Debugging information about the response.",
+      "id": "ResponseDebugInfo",
+      "properties": {
+        "formattedDebugInfo": {
+          "description": "General debug info formatted for display.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ResultCounts": {
+      "description": "Result count information",
+      "id": "ResultCounts",
+      "properties": {
+        "sourceResultCounts": {
+          "description": "Result count information for each source with results.",
+          "items": {
+            "$ref": "SourceResultCount"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ResultDebugInfo": {
+      "description": "Debugging information about the result.",
+      "id": "ResultDebugInfo",
+      "properties": {
+        "formattedDebugInfo": {
+          "description": "General debug info formatted for display.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ResultDisplayField": {
+      "description": "Display Fields for Search Results",
+      "id": "ResultDisplayField",
+      "properties": {
+        "label": {
+          "description": "The display label for the property.",
+          "type": "string"
+        },
+        "operatorName": {
+          "description": "The operator name of the property.",
+          "type": "string"
+        },
+        "property": {
+          "$ref": "NamedProperty",
+          "description": "The name value pair for the property."
+        }
+      },
+      "type": "object"
+    },
+    "ResultDisplayLine": {
+      "description": "The collection of fields that make up a displayed line",
+      "id": "ResultDisplayLine",
+      "properties": {
+        "fields": {
+          "items": {
+            "$ref": "ResultDisplayField"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ResultDisplayMetadata": {
+      "id": "ResultDisplayMetadata",
+      "properties": {
+        "metalines": {
+          "description": "The metalines content to be displayed with the result.",
+          "items": {
+            "$ref": "ResultDisplayLine"
+          },
+          "type": "array"
+        },
+        "objectTypeLabel": {
+          "description": "The display label for the object.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SafeHtmlProto": {
+      "description": "IMPORTANT: It is unsafe to accept this message from an untrusted source, since it's trivial for an attacker to forge serialized messages that don't fulfill the type's safety contract -- for example, it could contain attacker controlled script. A system which receives a SafeHtmlProto implicitly trusts the producer of the SafeHtmlProto. So, it's generally safe to return this message in RPC responses, but generally unsafe to accept it in RPC requests.",
+      "id": "SafeHtmlProto",
+      "properties": {
+        "privateDoNotAccessOrElseSafeHtmlWrappedValue": {
+          "description": "IMPORTANT: Never set or read this field, even from tests, it is private. See documentation at the top of .proto file for programming language packages with which to create or read this message.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SearchRequest": {
+      "description": "The search API request. NEXT ID: 26",
+      "id": "SearchRequest",
+      "properties": {
+        "contextAttributes": {
+          "description": "Context attributes for the request which will be used to adjust ranking of search results. The maximum number of elements is 10.",
+          "items": {
+            "$ref": "ContextAttribute"
+          },
+          "type": "array"
+        },
+        "dataSourceRestrictions": {
+          "description": "The sources to use for querying. If not specified, all data sources from the current search application are used.",
+          "items": {
+            "$ref": "DataSourceRestriction"
+          },
+          "type": "array"
+        },
+        "facetOptions": {
+          "items": {
+            "$ref": "FacetOptions"
+          },
+          "type": "array"
+        },
+        "pageSize": {
+          "description": "Maximum number of search results to return in one page. Valid values are between 1 and 100, inclusive. Default value is 10. Minimum value is 50 when results beyond 2000 are requested.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "query": {
+          "description": "The raw query string. See supported search operators in the [Narrow your search with operators](https://support.google.com/cloudsearch/answer/6172299)",
+          "type": "string"
+        },
+        "queryInterpretationOptions": {
+          "$ref": "QueryInterpretationOptions",
+          "description": "Options to interpret the user query."
+        },
+        "requestOptions": {
+          "$ref": "RequestOptions",
+          "description": "Request options, such as the search application and user timezone."
+        },
+        "sortOptions": {
+          "$ref": "SortOptions",
+          "description": "The options for sorting the search results"
+        },
+        "start": {
+          "description": "Starting index of the results.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SearchResponse": {
+      "description": "The search API response. NEXT ID: 20",
+      "id": "SearchResponse",
+      "properties": {
+        "debugInfo": {
+          "$ref": "ResponseDebugInfo",
+          "description": "Debugging information about the response."
+        },
+        "errorInfo": {
+          "$ref": "ErrorInfo",
+          "description": "Error information about the response."
+        },
+        "facetResults": {
+          "description": "Repeated facet results.",
+          "items": {
+            "$ref": "FacetResult"
+          },
+          "type": "array"
+        },
+        "hasMoreResults": {
+          "description": "Whether there are more search results matching the query.",
+          "type": "boolean"
+        },
+        "queryInterpretation": {
+          "$ref": "QueryInterpretation",
+          "description": "Query interpretation result for user query. Empty if query interpretation is disabled."
+        },
+        "resultCountEstimate": {
+          "description": "The estimated result count for this query.",
+          "format": "int64",
+          "type": "string"
+        },
+        "resultCountExact": {
+          "description": "The exact result count for this query.",
+          "format": "int64",
+          "type": "string"
+        },
+        "resultCounts": {
+          "$ref": "ResultCounts",
+          "description": "Expanded result count information."
+        },
+        "results": {
+          "description": "Results from a search query.",
+          "items": {
+            "$ref": "SearchResult"
+          },
+          "type": "array"
+        },
+        "spellResults": {
+          "description": "Suggested spelling for the query.",
+          "items": {
+            "$ref": "SpellResult"
+          },
+          "type": "array"
+        },
+        "structuredResults": {
+          "description": "Structured results for the user query. These results are not counted against the page_size.",
+          "items": {
+            "$ref": "StructuredResult"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SearchResult": {
+      "description": "Results containing indexed information for a document. Next ID: 17",
+      "id": "SearchResult",
+      "properties": {
+        "clusteredResults": {
+          "description": "If source is clustered, provide list of clustered results. There will only be one level of clustered results. If current source is not enabled for clustering, this field will be empty.",
+          "items": {
+            "$ref": "SearchResult"
+          },
+          "type": "array"
+        },
+        "debugInfo": {
+          "$ref": "ResultDebugInfo",
+          "description": "Debugging information about this search result."
+        },
+        "metadata": {
+          "$ref": "Metadata",
+          "description": "Metadata of the search result."
+        },
+        "snippet": {
+          "$ref": "Snippet",
+          "description": "The concatenation of all snippets (summaries) available for this result."
+        },
+        "title": {
+          "description": "Title of the search result.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The URL of the search result. The URL contains a Google redirect to the actual item. This URL is signed and shouldn't be changed.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Snippet": {
+      "description": "Snippet of the search result, which summarizes the content of the resulting page.",
+      "id": "Snippet",
+      "properties": {
+        "matchRanges": {
+          "description": "The matched ranges in the snippet.",
+          "items": {
+            "$ref": "MatchRange"
+          },
+          "type": "array"
+        },
+        "snippet": {
+          "description": "The snippet of the document. May contain escaped HTML character that should be unescaped prior to rendering.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SortOptions": {
+      "id": "SortOptions",
+      "properties": {
+        "operatorName": {
+          "description": "The name of the operator corresponding to the field to sort on. The corresponding property must be marked as sortable.",
+          "type": "string"
+        },
+        "sortOrder": {
+          "description": "Ascending is the default sort order",
+          "enum": [
+            "ASCENDING",
+            "DESCENDING"
+          ],
+          "enumDescriptions": [
+            "",
+            ""
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Source": {
+      "description": "Defines sources for the suggest/search APIs.",
+      "id": "Source",
+      "properties": {
+        "name": {
+          "description": "Source name for content indexed by the Indexing API.",
+          "type": "string"
+        },
+        "predefinedSource": {
+          "description": "Predefined content source for Google Apps.",
+          "enum": [
+            "NONE",
+            "QUERY_HISTORY",
+            "PERSON",
+            "GOOGLE_DRIVE",
+            "GOOGLE_GMAIL",
+            "GOOGLE_SITES",
+            "GOOGLE_GROUPS",
+            "GOOGLE_CALENDAR",
+            "GOOGLE_KEEP"
+          ],
+          "enumDescriptions": [
+            "",
+            "Suggests queries issued by the user in the past. Only valid when used with the suggest API. Ignored when used in the query API.",
+            "Suggests people in the organization. Only valid when used with the suggest API. Results in an error when used in the query API.",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SourceResultCount": {
+      "description": "Per source result count information.",
+      "id": "SourceResultCount",
+      "properties": {
+        "hasMoreResults": {
+          "description": "Whether there are more search results for this source.",
+          "type": "boolean"
+        },
+        "resultCountEstimate": {
+          "description": "The estimated result count for this source.",
+          "format": "int64",
+          "type": "string"
+        },
+        "resultCountExact": {
+          "description": "The exact result count for this source.",
+          "format": "int64",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "Source",
+          "description": "The source the result count information is associated with."
+        }
+      },
+      "type": "object"
+    },
+    "SpellResult": {
+      "id": "SpellResult",
+      "properties": {
+        "suggestedQuery": {
+          "description": "The suggested spelling of the query.",
+          "type": "string"
+        },
+        "suggestedQueryHtml": {
+          "$ref": "SafeHtmlProto",
+          "description": "The sanitized HTML representing the spell corrected query that can be used in the UI. This usually has language-specific tags to mark up parts of the query that are spell checked."
+        },
+        "suggestionType": {
+          "description": "Suggestion triggered for the current query.",
+          "enum": [
+            "SUGGESTION_TYPE_UNSPECIFIED",
+            "NON_EMPTY_RESULTS_SPELL_SUGGESTION",
+            "ZERO_RESULTS_FULL_PAGE_REPLACEMENT"
+          ],
+          "enumDescriptions": [
+            "Default spell check type",
+            "Spell suggestion without any results changed. The results are still shown for the original query (which has non zero / results) with a suggestion for spelling that would have results.",
+            "Spell suggestion triggered when original query has no results. When the original query has no results, and spell suggestion has results we trigger results for the spell corrected query."
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "StructuredDataObject": {
+      "description": "A structured data object consisting of named properties.",
+      "id": "StructuredDataObject",
+      "properties": {
+        "properties": {
+          "description": "The properties for the object. The maximum number of elements is 1000.",
+          "items": {
+            "$ref": "NamedProperty"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "StructuredResult": {
+      "description": "Structured results that are returned as part of search request.",
+      "id": "StructuredResult",
+      "properties": {
+        "person": {
+          "$ref": "Person",
+          "description": "Representation of a person"
+        }
+      },
+      "type": "object"
+    },
+    "TextValues": {
+      "description": "List of text values.",
+      "id": "TextValues",
+      "properties": {
+        "values": {
+          "description": "The maximum allowable length for text values is 2048 characters.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "TimestampValues": {
+      "description": "List of timestamp values.",
+      "id": "TimestampValues",
+      "properties": {
+        "values": {
+          "items": {
+            "format": "google-datetime",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "Value": {
+      "description": "Definition of a single value with generic type.",
+      "id": "Value",
+      "properties": {
+        "booleanValue": {
+          "type": "boolean"
+        },
+        "dateValue": {
+          "$ref": "Date"
+        },
+        "doubleValue": {
+          "format": "double",
+          "type": "number"
+        },
+        "integerValue": {
+          "format": "int64",
+          "type": "string"
+        },
+        "stringValue": {
+          "type": "string"
+        },
+        "timestampValue": {
+          "format": "google-datetime",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ValueFilter": {
+      "id": "ValueFilter",
+      "properties": {
+        "operatorName": {
+          "description": "The `operator_name` applied to the query, such as *price_greater_than*. The filter can work against both types of filters defined in the schema for your data source: 1. `operator_name`, where the query filters results by the property that matches the value. 2. `greater_than_operator_name` or `less_than_operator_name` in your schema. The query filters the results for the property values that are greater than or less than the supplied value in the query.",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "Value",
+          "description": "The value to be compared with."
+        }
+      },
+      "type": "object"
+    }
+  },
+  "version": "v1"
+}

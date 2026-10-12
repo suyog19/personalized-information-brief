@@ -1,0 +1,713 @@
+[
+  {
+    "id": "gemini-grounding",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1beta/models/gemini-2.5-flash:generateContent",
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "Find the official public definition of a leap year. Cite sources."
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "candidateCount": 1,
+        "maxOutputTokens": 1024,
+        "thinkingConfig": {
+          "thinkingBudget": 0
+        }
+      },
+      "tools": [
+        {
+          "googleSearch": {}
+        }
+      ]
+    },
+    "blocker": "approval, paid sandbox entitlement, attribution/publication rights, internal query bound",
+    "expected_observation": "finish reason, spans, support indices, suggestions, model usage and observed queries",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/generativelanguage-v1beta-public-discovery.json",
+    "schema": "GenerateContentRequest"
+  },
+  {
+    "id": "gemini-grounding-utc",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1beta/models/gemini-2.5-flash:generateContent",
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "Find the official public definition of Coordinated Universal Time. Cite sources."
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "candidateCount": 1,
+        "maxOutputTokens": 1024,
+        "thinkingConfig": {
+          "thinkingBudget": 0
+        }
+      },
+      "tools": [
+        {
+          "googleSearch": {}
+        }
+      ]
+    },
+    "blocker": "approval, account/model support, query bound and display/publication rights",
+    "expected_observation": "distinct prompt; grounding support/suggestions/queries/usage",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/generativelanguage-v1beta-public-discovery.json",
+    "schema": "GenerateContentRequest"
+  },
+  {
+    "id": "url-context",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1beta/models/gemini-2.5-flash:generateContent",
+    "body": {
+      "contents": [
+        {
+          "parts": [
+            {
+              "text": "Read https://owned-synthetic.example.invalid/atlas.html and report its fixture marker."
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "candidateCount": 1,
+        "maxOutputTokens": 1024,
+        "thinkingConfig": {
+          "thinkingBudget": 0
+        }
+      },
+      "tools": [
+        {
+          "urlContext": {}
+        }
+      ]
+    },
+    "blocker": "owned real public HTTPS URL binding + authority + input-token bound",
+    "expected_observation": "retrievedUrl/status; correct synthetic marker; usage; no unsupported nested crawl claim",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/generativelanguage-v1beta-public-discovery.json",
+    "schema": "GenerateContentRequest"
+  },
+  {
+    "id": "file-store",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1beta/fileSearchStores",
+    "body": {
+      "displayName": "atlas-owned-synthetic"
+    },
+    "blocker": "approval + exact project/store identity/cleanup plan",
+    "expected_observation": "returned immutable store name; ownership and pre-creation absence",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/generativelanguage-v1beta-public-discovery.json",
+    "schema": "FileSearchStore"
+  },
+  {
+    "id": "file-import",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1beta/{STORE}:importFile",
+    "body": {
+      "fileName": "files/offline-synthetic",
+      "customMetadata": [
+        {
+          "key": "fixture",
+          "stringValue": "atlas"
+        }
+      ]
+    },
+    "blocker": "owned 2-KiB upload, exact returned file/store names, finite LRO polls",
+    "expected_observation": "done/error + document identity and indexing accounting",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/generativelanguage-v1beta-public-discovery.json",
+    "schema": "ImportFileRequest"
+  },
+  {
+    "id": "file-retrieve",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1beta/models/gemini-2.5-flash:generateContent",
+    "body": {
+      "contents": [
+        {
+          "parts": [
+            {
+              "text": "What is the violet fixture marker?"
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "candidateCount": 1,
+        "maxOutputTokens": 1024,
+        "thinkingConfig": {
+          "thinkingBudget": 0
+        }
+      },
+      "tools": [
+        {
+          "fileSearch": {
+            "fileSearchStoreNames": [
+              "fileSearchStores/offline-synthetic"
+            ],
+            "metadataFilter": "fixture=\"atlas\"",
+            "topK": 2
+          }
+        }
+      ]
+    },
+    "blocker": "approval + complete owned store + retrieval/usage cap",
+    "expected_observation": "owned document citations; usage; content fidelity independently checked",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/generativelanguage-v1beta-public-discovery.json",
+    "schema": "GenerateContentRequest"
+  },
+  {
+    "id": "vertex-grounding",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/projects/{PROJECT}/locations/{LOCATION}/publishers/google/models/{MODEL}:generateContent",
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "Find the official public definition of a leap year. Cite sources."
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "candidateCount": 1,
+        "maxOutputTokens": 1024,
+        "thinkingConfig": {
+          "thinkingBudget": 0
+        }
+      },
+      "tools": [
+        {
+          "googleSearch": {}
+        }
+      ]
+    },
+    "blocker": "IAM sandbox + model/region/tariff/rights",
+    "expected_observation": "Cloud grounding/usage; do not equate Developer entitlement",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--aiplatform.v1.json",
+    "schema": "GoogleCloudAiplatformV1GenerateContentRequest"
+  },
+  {
+    "id": "vertex-custom-search",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/projects/{PROJECT}/locations/{LOCATION}/publishers/google/models/{MODEL}:generateContent",
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "Find the official public definition of a leap year. Cite sources."
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "candidateCount": 1,
+        "maxOutputTokens": 1024,
+        "thinkingConfig": {
+          "thinkingBudget": 0
+        }
+      },
+      "tools": [
+        {
+          "retrieval": {
+            "externalApi": {
+              "apiSpec": "SIMPLE_SEARCH",
+              "endpoint": "https://owned-synthetic.example.invalid/v0/search"
+            }
+          }
+        }
+      ]
+    },
+    "blocker": "owned secure endpoint/IAM/key binding + bounded calls",
+    "expected_observation": "exact delegated query and returned source URIs; endpoint metering distinct",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--aiplatform.v1.json",
+    "schema": "GoogleCloudAiplatformV1GenerateContentRequest"
+  },
+  {
+    "id": "rag-retrieve",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/projects/{PROJECT}/locations/{LOCATION}:retrieveContexts",
+    "body": {
+      "query": {
+        "text": "violet fixture marker",
+        "ragRetrievalConfig": {
+          "topK": 2
+        }
+      },
+      "vertexRagStore": {
+        "ragResources": [
+          {
+            "ragCorpus": "projects/offline/locations/offline/ragCorpora/offline"
+          }
+        ]
+      }
+    },
+    "blocker": "RAG backend quote + corpus/import/delete controls",
+    "expected_observation": "contexts/source URI/score and backend accounting",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--aiplatform.v1.json",
+    "schema": "GoogleCloudAiplatformV1RetrieveContextsRequest"
+  },
+  {
+    "id": "datastore-create",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/projects/{PROJECT}/locations/global/collections/default_collection/dataStores?dataStoreId={OWNED_ID}",
+    "body": {
+      "displayName": "atlas-owned-synthetic",
+      "industryVertical": "GENERIC",
+      "contentConfig": "CONTENT_REQUIRED",
+      "solutionTypes": [
+        "SOLUTION_TYPE_SEARCH"
+      ]
+    },
+    "blocker": "General pricing + 30-minute independent cleanup lease",
+    "expected_observation": "owned resource name/LRO; no subscription",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--discoveryengine.v1.json",
+    "schema": "GoogleCloudDiscoveryengineV1DataStore"
+  },
+  {
+    "id": "document-create",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/{OWNED_BRANCH}/documents?documentId=atlas-violet",
+    "body": {
+      "id": "atlas-violet",
+      "structData": {
+        "title": "Violet policy",
+        "category": "policy",
+        "marker": "VIOLET-17"
+      }
+    },
+    "blocker": "schema/import ownership and byte limits",
+    "expected_observation": "indexed synthetic document identifier",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--discoveryengine.v1.json",
+    "schema": "GoogleCloudDiscoveryengineV1Document"
+  },
+  {
+    "id": "indexed-search",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/{OWNED_SERVING_CONFIG}:search",
+    "body": {
+      "query": "violet policy",
+      "pageSize": 2,
+      "filter": "category: ANY(\"policy\")",
+      "contentSearchSpec": {
+        "snippetSpec": {
+          "returnSnippet": true
+        }
+      }
+    },
+    "blocker": "approved tiny indexed corpus + schema category indexable",
+    "expected_observation": "ordered fields, filter correctness, nextPageToken; second page separately held",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--discoveryengine.v1.json",
+    "schema": "GoogleCloudDiscoveryengineV1SearchRequest"
+  },
+  {
+    "id": "extractive-search",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/{OWNED_SERVING_CONFIG}:search",
+    "body": {
+      "query": "What is the violet marker?",
+      "pageSize": 2,
+      "contentSearchSpec": {
+        "extractiveContentSpec": {
+          "maxExtractiveAnswerCount": 1,
+          "maxExtractiveSegmentCount": 1
+        }
+      }
+    },
+    "blocker": "Enterprise edition + unstructured owned content",
+    "expected_observation": "extractive answer/segment versus generated content and document attribution",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--discoveryengine.v1.json",
+    "schema": "GoogleCloudDiscoveryengineV1SearchRequest"
+  },
+  {
+    "id": "answer",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/{OWNED_SERVING_CONFIG}:answer",
+    "body": {
+      "query": {
+        "text": "What is the violet marker?"
+      },
+      "answerGenerationSpec": {
+        "includeCitations": true
+      }
+    },
+    "blocker": "model/edition/query amplification and storage quote",
+    "expected_observation": "answer state/text/citations/references/steps",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--discoveryengine.v1.json",
+    "schema": "GoogleCloudDiscoveryengineV1AnswerQueryRequest"
+  },
+  {
+    "id": "stream-answer",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/{OWNED_SERVING_CONFIG}:streamAnswer",
+    "body": {
+      "query": {
+        "text": "What is the violet marker?"
+      },
+      "answerGenerationSpec": {
+        "includeCitations": true
+      }
+    },
+    "blocker": "finite stream/read budget; disconnect is not cancellation",
+    "expected_observation": "ordered deltas/final state and citations",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--discoveryengine.v1.json",
+    "schema": "GoogleCloudDiscoveryengineV1AnswerQueryRequest"
+  },
+  {
+    "id": "acl-document",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/{OWNED_ACL_BRANCH}/documents?documentId=atlas-restricted",
+    "body": {
+      "id": "atlas-restricted",
+      "structData": {
+        "title": "Restricted synthetic marker"
+      },
+      "aclInfo": {
+        "readers": [
+          {
+            "principals": [
+              {
+                "userId": "sandbox-user-a"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "blocker": "separate identity sandbox + aclEnabled store",
+    "expected_observation": "A allow, B deny, revoke A then deny after sync; NOT a local ACL simulation success",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--discoveryengine.v1.json",
+    "schema": "GoogleCloudDiscoveryengineV1Document"
+  },
+  {
+    "id": "cloudsearch-query",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/query/search",
+    "body": {
+      "query": "atlas marker",
+      "pageSize": 2,
+      "start": 0,
+      "requestOptions": {
+        "searchApplicationId": "searchapplications/offline"
+      }
+    },
+    "blocker": "Workspace licensed test tenant + authorized user/scopes",
+    "expected_observation": "permission-filtered results and hasMoreResults",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--cloudsearch.v1.json",
+    "schema": "SearchRequest"
+  },
+  {
+    "id": "places-text",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/places:searchText",
+    "body": {
+      "textQuery": "public library",
+      "pageSize": 1,
+      "languageCode": "en",
+      "regionCode": "US"
+    },
+    "blocker": "separate Maps tariff/rights/field-mask approval",
+    "expected_observation": "ID-only field mask first; no higher SKU expansion; attribution and nextPageToken",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--places.v1.json",
+    "schema": "GoogleMapsPlacesV1SearchTextRequest"
+  },
+  {
+    "id": "document-ai",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/projects/{PROJECT}/locations/{LOCATION}/processors/{PROCESSOR}:process",
+    "body": {
+      "rawDocument": {
+        "mimeType": "application/pdf",
+        "content": "U1lOVEhFVElDLUZJWFRVUkU="
+      }
+    },
+    "blocker": "replace sample base64 with exact owned one-page PDF + processor/version quote",
+    "expected_observation": "page count/text anchors and usage; sample body is shape-only, not valid PDF",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--documentai.v1.json",
+    "schema": "GoogleCloudDocumentaiV1ProcessRequest"
+  },
+  {
+    "id": "bigquery",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "bigquery/v2/projects/{PROJECT}/jobs",
+    "body": {
+      "jobReference": {
+        "projectId": "offline",
+        "jobId": "atlas-offline",
+        "location": "US"
+      },
+      "configuration": {
+        "query": {
+          "query": "SELECT 17 AS marker",
+          "useLegacySql": false,
+          "maximumBytesBilled": "10485760"
+        }
+      }
+    },
+    "blocker": "dedicated dataset/index/vector fixtures and all remote-model meters quoted",
+    "expected_observation": "job identity/status/statistics; constant SELECT is plumbing, not index/vector quality",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--bigquery.v2.json",
+    "schema": "Job"
+  },
+  {
+    "id": "deep-research",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1beta/interactions",
+    "body": {
+      "agent": "deep-research-preview-04-2026",
+      "input": "Research the public calendar definition of leap years.",
+      "background": true
+    },
+    "blocker": "aggregate model/tool bound, storage/publication rights + Interactions contract",
+    "expected_observation": "interaction ID/status/steps/citations, bounded polling/cancel/delete; never submit here",
+    "attempts": 1,
+    "automatic_retry": false
+  },
+  {
+    "id": "website-basic",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/{OWNED_COLLECTION}/dataStores?dataStoreId={OWNED_ID}&createAdvancedSiteSearch=false",
+    "body": {
+      "displayName": "atlas-owned-website",
+      "industryVertical": "GENERIC",
+      "contentConfig": "PUBLIC_WEBSITE",
+      "solutionTypes": [
+        "SOLUTION_TYPE_SEARCH"
+      ]
+    },
+    "blocker": "owned domain/patterns; Enterprise tariff; advanced verification/page cap",
+    "expected_observation": "basic Google-index coverage versus advanced indexing LRO",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--discoveryengine.v1.json",
+    "schema": "GoogleCloudDiscoveryengineV1DataStore"
+  },
+  {
+    "id": "website-advanced",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/{OWNED_COLLECTION}/dataStores?dataStoreId={OWNED_ID}&createAdvancedSiteSearch=true",
+    "body": {
+      "displayName": "atlas-owned-website",
+      "industryVertical": "GENERIC",
+      "contentConfig": "PUBLIC_WEBSITE",
+      "solutionTypes": [
+        "SOLUTION_TYPE_SEARCH"
+      ]
+    },
+    "blocker": "owned domain/patterns; Enterprise tariff; advanced verification/page cap",
+    "expected_observation": "basic Google-index coverage versus advanced indexing LRO",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--discoveryengine.v1.json",
+    "schema": "GoogleCloudDiscoveryengineV1DataStore"
+  },
+  {
+    "id": "maps-grounding",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1beta/models/gemini-2.5-flash:generateContent",
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "Find the official public definition of a leap year. Cite sources."
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "candidateCount": 1,
+        "maxOutputTokens": 1024,
+        "thinkingConfig": {
+          "thinkingBudget": 0
+        }
+      },
+      "tools": [
+        {
+          "googleMaps": {}
+        }
+      ]
+    },
+    "blocker": "separate Maps tariff, geographic scope and rights",
+    "expected_observation": "Maps links/IDs and usage",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/generativelanguage-v1beta-public-discovery.json",
+    "schema": "GenerateContentRequest"
+  },
+  {
+    "id": "drive-query",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "GET",
+    "endpoint_template": "drive/v3/files?q=name%3D%27atlas-owned-fixture%27&pageSize=2&fields=files(id,name),nextPageToken,incompleteSearch&spaces=drive",
+    "body": {},
+    "blocker": "authorized A/B sandbox identities; owned fixture; no personal Drive",
+    "expected_observation": "A allow/B deny/revoke A; pagination; metadata only",
+    "attempts": 1,
+    "automatic_retry": false
+  },
+  {
+    "id": "agentic-stream-answer",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "v1/{OWNED_SERVING_CONFIG}:streamAnswer",
+    "body": {
+      "query": {
+        "text": "What is the violet marker?"
+      },
+      "enableAgentInvocation": true
+    },
+    "blocker": "allowlist; incomplete schema; sessions/IAM and amplification quote",
+    "expected_observation": "multi-pass traces/source references; finite cleanup",
+    "attempts": 1,
+    "automatic_retry": false
+  },
+  {
+    "id": "mcp-catalog",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "https://developerknowledge.googleapis.com/mcp",
+    "body": {
+      "jsonrpc": "2.0",
+      "id": "offline-catalog",
+      "method": "tools/list",
+      "params": {}
+    },
+    "blocker": "hosted discovery authority; endpoint/nonbilling/auth/initialization",
+    "expected_observation": "actual names/schema/protocol; DOC is not DISCOVERED",
+    "attempts": 1,
+    "automatic_retry": false
+  },
+  {
+    "id": "bigquery-owned-search",
+    "level": "PROPOSED",
+    "admission": "BLOCKED",
+    "method": "POST",
+    "endpoint_template": "bigquery/v2/projects/{PROJECT}/jobs",
+    "body": {
+      "jobReference": {
+        "projectId": "offline",
+        "jobId": "atlas-owned-search",
+        "location": "US"
+      },
+      "configuration": {
+        "query": {
+          "query": "SELECT id FROM `offline.atlas.documents` WHERE SEARCH(text, 'VIOLET')",
+          "useLegacySql": false,
+          "maximumBytesBilled": "10485760"
+        }
+      }
+    },
+    "blocker": "owned table/index lifecycle and scan quote; vector test separately bound",
+    "expected_observation": "synthetic IDs, index usage statistics and bytes",
+    "attempts": 1,
+    "automatic_retry": false,
+    "contract": "contracts/discovery--discoveries--bigquery.v2.json",
+    "schema": "Job"
+  }
+]

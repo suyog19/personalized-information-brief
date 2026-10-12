@@ -1,0 +1,336 @@
+{
+  "name": "places",
+  "revision": "20260729",
+  "schemas": {
+    "GoogleGeoTypeViewport": {
+      "description": "A latitude-longitude viewport, represented as two diagonally opposite `low` and `high` points. A viewport is considered a closed region, i.e. it includes its boundary. The latitude bounds must range between -90 to 90 degrees inclusive, and the longitude bounds must range between -180 to 180 degrees inclusive. Various cases include: - If `low` = `high`, the viewport consists of that single point. - If `low.longitude` > `high.longitude`, the longitude range is inverted (the viewport crosses the 180 degree longitude line). - If `low.longitude` = -180 degrees and `high.longitude` = 180 degrees, the viewport includes all longitudes. - If `low.longitude` = 180 degrees and `high.longitude` = -180 degrees, the longitude range is empty. - If `low.latitude` > `high.latitude`, the latitude range is empty. Both `low` and `high` must be populated, and the represented box cannot be empty (as specified by the definitions above). An empty viewport will result in an error. For example, this viewport fully encloses New York City: { \"low\": { \"latitude\": 40.477398, \"longitude\": -74.259087 }, \"high\": { \"latitude\": 40.91618, \"longitude\": -73.70018 } }",
+      "id": "GoogleGeoTypeViewport",
+      "properties": {
+        "high": {
+          "$ref": "GoogleTypeLatLng",
+          "description": "Required. The high point of the viewport."
+        },
+        "low": {
+          "$ref": "GoogleTypeLatLng",
+          "description": "Required. The low point of the viewport."
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1Circle": {
+      "description": "Circle with a LatLng as center and radius.",
+      "id": "GoogleMapsPlacesV1Circle",
+      "properties": {
+        "center": {
+          "$ref": "GoogleTypeLatLng",
+          "description": "Required. Center latitude and longitude. The range of latitude must be within [-90.0, 90.0]. The range of the longitude must be within [-180.0, 180.0]."
+        },
+        "radius": {
+          "description": "Required. Radius measured in meters. The radius must be within [0.0, 50000.0].",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1Polyline": {
+      "description": "A route polyline. Only supports an [encoded polyline](https://developers.google.com/maps/documentation/utilities/polylinealgorithm), which can be passed as a string and includes compression with minimal lossiness. This is the Routes API default output.",
+      "id": "GoogleMapsPlacesV1Polyline",
+      "properties": {
+        "encodedPolyline": {
+          "description": "An [encoded polyline](https://developers.google.com/maps/documentation/utilities/polylinealgorithm), as returned by the [Routes API by default](https://developers.google.com/maps/documentation/routes/reference/rest/v2/TopLevel/computeRoutes#polylineencoding). See the [encoder](https://developers.google.com/maps/documentation/utilities/polylineutility) and [decoder](https://developers.google.com/maps/documentation/routes/polylinedecoder) tools.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1RouteModifiers": {
+      "description": "Encapsulates a set of optional conditions to satisfy when calculating the routes.",
+      "id": "GoogleMapsPlacesV1RouteModifiers",
+      "properties": {
+        "avoidFerries": {
+          "description": "Optional. When set to true, avoids ferries where reasonable, giving preference to routes not containing ferries. Applies only to the `DRIVE` and `TWO_WHEELER` `TravelMode`.",
+          "type": "boolean"
+        },
+        "avoidHighways": {
+          "description": "Optional. When set to true, avoids highways where reasonable, giving preference to routes not containing highways. Applies only to the `DRIVE` and `TWO_WHEELER` `TravelMode`.",
+          "type": "boolean"
+        },
+        "avoidIndoor": {
+          "description": "Optional. When set to true, avoids navigating indoors where reasonable, giving preference to routes not containing indoor navigation. Applies only to the `WALK` `TravelMode`.",
+          "type": "boolean"
+        },
+        "avoidTolls": {
+          "description": "Optional. When set to true, avoids toll roads where reasonable, giving preference to routes not containing toll roads. Applies only to the `DRIVE` and `TWO_WHEELER` `TravelMode`.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1RoutingParameters": {
+      "description": "Parameters to configure the routing calculations to the places in the response, both along a route (where result ranking will be influenced) and for calculating travel times on results.",
+      "id": "GoogleMapsPlacesV1RoutingParameters",
+      "properties": {
+        "origin": {
+          "$ref": "GoogleTypeLatLng",
+          "description": "Optional. An explicit routing origin that overrides the origin defined in the polyline. By default, the polyline origin is used."
+        },
+        "routeModifiers": {
+          "$ref": "GoogleMapsPlacesV1RouteModifiers",
+          "description": "Optional. The route modifiers."
+        },
+        "routingPreference": {
+          "description": "Optional. Specifies how to compute the routing summaries. The server attempts to use the selected routing preference to compute the route. The traffic aware routing preference is only available for the `DRIVE` or `TWO_WHEELER` `travelMode`.",
+          "enum": [
+            "ROUTING_PREFERENCE_UNSPECIFIED",
+            "TRAFFIC_UNAWARE",
+            "TRAFFIC_AWARE",
+            "TRAFFIC_AWARE_OPTIMAL"
+          ],
+          "enumDescriptions": [
+            "No routing preference specified. Default to `TRAFFIC_UNAWARE`.",
+            "Computes routes without taking live traffic conditions into consideration. Suitable when traffic conditions don't matter or are not applicable. Using this value produces the lowest latency. Note: For `TravelMode` `DRIVE` and `TWO_WHEELER`, the route and duration chosen are based on road network and average time-independent traffic conditions, not current road conditions. Consequently, routes may include roads that are temporarily closed. Results for a given request may vary over time due to changes in the road network, updated average traffic conditions, and the distributed nature of the service. Results may also vary between nearly-equivalent routes at any time or frequency.",
+            "Calculates routes taking live traffic conditions into consideration. In contrast to `TRAFFIC_AWARE_OPTIMAL`, some optimizations are applied to significantly reduce latency.",
+            "Calculates the routes taking live traffic conditions into consideration, without applying most performance optimizations. Using this value produces the highest latency."
+          ],
+          "type": "string"
+        },
+        "travelMode": {
+          "description": "Optional. The travel mode.",
+          "enum": [
+            "TRAVEL_MODE_UNSPECIFIED",
+            "DRIVE",
+            "BICYCLE",
+            "WALK",
+            "TWO_WHEELER"
+          ],
+          "enumDescriptions": [
+            "No travel mode specified. Defaults to `DRIVE`.",
+            "Travel by passenger car.",
+            "Travel by bicycle. Not supported with `search_along_route_parameters`.",
+            "Travel by walking. Not supported with `search_along_route_parameters`.",
+            "Motorized two wheeled vehicles of all kinds such as scooters and motorcycles. Note that this is distinct from the `BICYCLE` travel mode which covers human-powered transport. Not supported with `search_along_route_parameters`. Only supported in those countries listed at [Countries and regions supported for two-wheeled vehicles](https://developers.google.com/maps/documentation/routes/coverage-two-wheeled)."
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1SearchTextRequest": {
+      "description": "Request proto for SearchText. ",
+      "id": "GoogleMapsPlacesV1SearchTextRequest",
+      "properties": {
+        "evOptions": {
+          "$ref": "GoogleMapsPlacesV1SearchTextRequestEVOptions",
+          "description": "Optional. Set the searchable EV options of a place search request."
+        },
+        "includeFutureOpeningBusinesses": {
+          "description": "Optional. If true, include businesses that are not yet open but will open in the future.",
+          "type": "boolean"
+        },
+        "includePureServiceAreaBusinesses": {
+          "description": "Optional. Include pure service area businesses if the field is set to true. Pure service area business is a business that visits or delivers to customers directly but does not serve customers at their business address. For example, businesses like cleaning services or plumbers. Those businesses do not have a physical address or location on Google Maps. Places will not return fields including `location`, `plus_code`, and other location related fields for these businesses.",
+          "type": "boolean"
+        },
+        "includedType": {
+          "description": "The requested place type. Full list of types supported: https://developers.google.com/maps/documentation/places/web-service/place-types. Only support one included type.",
+          "type": "string"
+        },
+        "languageCode": {
+          "description": "Place details will be displayed with the preferred language if available. If the language code is unspecified or unrecognized, place details of any language may be returned, with a preference for English if such details exist. Current list of supported languages: https://developers.google.com/maps/faq#languagesupport.",
+          "type": "string"
+        },
+        "locationBias": {
+          "$ref": "GoogleMapsPlacesV1SearchTextRequestLocationBias",
+          "description": "The region to search. This location serves as a bias which means results around given location might be returned. Cannot be set along with location_restriction."
+        },
+        "locationRestriction": {
+          "$ref": "GoogleMapsPlacesV1SearchTextRequestLocationRestriction",
+          "description": "The region to search. This location serves as a restriction which means results outside given location will not be returned. Cannot be set along with location_bias."
+        },
+        "maxResultCount": {
+          "deprecated": true,
+          "description": "Deprecated: Use `page_size` instead. The maximum number of results per page that can be returned. If the number of available results is larger than `max_result_count`, a `next_page_token` is returned which can be passed to `page_token` to get the next page of results in subsequent requests. If 0 or no value is provided, a default of 20 is used. The maximum value is 20; values above 20 will be coerced to 20. Negative values will return an INVALID_ARGUMENT error. If both `max_result_count` and `page_size` are specified, `max_result_count` will be ignored.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "minRating": {
+          "description": "Filter out results whose average user rating is strictly less than this limit. A valid value must be a float between 0 and 5 (inclusively) at a 0.5 cadence i.e. [0, 0.5, 1.0, ... , 5.0] inclusively. The input rating will round up to the nearest 0.5(ceiling). For instance, a rating of 0.6 will eliminate all results with a less than 1.0 rating.",
+          "format": "double",
+          "type": "number"
+        },
+        "openNow": {
+          "description": "Used to restrict the search to places that are currently open. The default is false.",
+          "type": "boolean"
+        },
+        "pageSize": {
+          "description": "Optional. The maximum number of results per page that can be returned. If the number of available results is larger than `page_size`, a `next_page_token` is returned which can be passed to `page_token` to get the next page of results in subsequent requests. If 0 or no value is provided, a default of 20 is used. The maximum value is 20; values above 20 will be set to 20. Negative values will return an INVALID_ARGUMENT error. If both `max_result_count` and `page_size` are specified, `max_result_count` will be ignored.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "pageToken": {
+          "description": "Optional. A page token, received from a previous TextSearch call. Provide this to retrieve the subsequent page. When paginating, all parameters other than `page_token`, `page_size`, and `max_result_count` provided to TextSearch must match the initial call that provided the page token. Otherwise an INVALID_ARGUMENT error is returned.",
+          "type": "string"
+        },
+        "priceLevels": {
+          "description": "Used to restrict the search to places that are marked as certain price levels. Users can choose any combinations of price levels. Default to select all price levels.",
+          "items": {
+            "enum": [
+              "PRICE_LEVEL_UNSPECIFIED",
+              "PRICE_LEVEL_FREE",
+              "PRICE_LEVEL_INEXPENSIVE",
+              "PRICE_LEVEL_MODERATE",
+              "PRICE_LEVEL_EXPENSIVE",
+              "PRICE_LEVEL_VERY_EXPENSIVE"
+            ],
+            "enumDescriptions": [
+              "Place price level is unspecified or unknown.",
+              "Place provides free services.",
+              "Place provides inexpensive services.",
+              "Place provides moderately priced services.",
+              "Place provides expensive services.",
+              "Place provides very expensive services."
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rankPreference": {
+          "description": "How results will be ranked in the response.",
+          "enum": [
+            "RANK_PREFERENCE_UNSPECIFIED",
+            "DISTANCE",
+            "RELEVANCE"
+          ],
+          "enumDescriptions": [
+            "For a categorical query such as \"Restaurants in New York City\", RELEVANCE is the default. For non-categorical queries such as \"Mountain View, CA\" we recommend that you leave rankPreference unset.",
+            "Ranks results by distance.",
+            "Ranks results by relevance. Sort order determined by normal ranking stack."
+          ],
+          "type": "string"
+        },
+        "regionCode": {
+          "description": "The Unicode country/region code (CLDR) of the location where the request is coming from. This parameter is used to display the place details, like region-specific place name, if available. The parameter can affect results based on applicable law. For more information, see https://www.unicode.org/cldr/charts/latest/supplemental/territory_language_information.html. Note that 3-digit region codes are not currently supported.",
+          "type": "string"
+        },
+        "routingParameters": {
+          "$ref": "GoogleMapsPlacesV1RoutingParameters",
+          "description": "Optional. Additional parameters for routing to results."
+        },
+        "searchAlongRouteParameters": {
+          "$ref": "GoogleMapsPlacesV1SearchTextRequestSearchAlongRouteParameters",
+          "description": "Optional. Additional parameters proto for searching along a route."
+        },
+        "strictTypeFiltering": {
+          "description": "Used to set strict type filtering for included_type. If set to true, only results of the same type will be returned. Default to false.",
+          "type": "boolean"
+        },
+        "textQuery": {
+          "description": "Required. The text query for textual search.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1SearchTextRequestEVOptions": {
+      "description": "Searchable EV options of a place search request.",
+      "id": "GoogleMapsPlacesV1SearchTextRequestEVOptions",
+      "properties": {
+        "connectorTypes": {
+          "description": "Optional. The list of preferred EV connector types. A place that does not support any of the listed connector types is filtered out.",
+          "items": {
+            "enum": [
+              "EV_CONNECTOR_TYPE_UNSPECIFIED",
+              "EV_CONNECTOR_TYPE_OTHER",
+              "EV_CONNECTOR_TYPE_J1772",
+              "EV_CONNECTOR_TYPE_TYPE_2",
+              "EV_CONNECTOR_TYPE_CHADEMO",
+              "EV_CONNECTOR_TYPE_CCS_COMBO_1",
+              "EV_CONNECTOR_TYPE_CCS_COMBO_2",
+              "EV_CONNECTOR_TYPE_TESLA",
+              "EV_CONNECTOR_TYPE_UNSPECIFIED_GB_T",
+              "EV_CONNECTOR_TYPE_UNSPECIFIED_WALL_OUTLET",
+              "EV_CONNECTOR_TYPE_NACS"
+            ],
+            "enumDescriptions": [
+              "Unspecified connector.",
+              "Other connector types.",
+              "J1772 type 1 connector.",
+              "IEC 62196 type 2 connector. Often referred to as MENNEKES.",
+              "CHAdeMO type connector.",
+              "Combined Charging System (AC and DC). Based on SAE. Type-1 J-1772 connector",
+              "Combined Charging System (AC and DC). Based on Type-2 Mennekes connector",
+              "The generic TESLA connector. This is NACS in the North America but can be non-NACS in other parts of the world (e.g. CCS Combo 2 (CCS2) or GB/T). This value is less representative of an actual connector type, and more represents the ability to charge a Tesla brand vehicle at a Tesla owned charging station.",
+              "GB/T type corresponds to the GB/T standard in China. This type covers all GB_T types.",
+              "Unspecified wall outlet.",
+              "The North American Charging System (NACS), standardized as SAE J3400."
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "minimumChargingRateKw": {
+          "description": "Optional. Minimum required charging rate in kilowatts. A place with a charging rate less than the specified rate is filtered out.",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1SearchTextRequestLocationBias": {
+      "description": "The region to search. This location serves as a bias which means results around given location might be returned.",
+      "id": "GoogleMapsPlacesV1SearchTextRequestLocationBias",
+      "properties": {
+        "circle": {
+          "$ref": "GoogleMapsPlacesV1Circle",
+          "description": "A circle defined by center point and radius."
+        },
+        "rectangle": {
+          "$ref": "GoogleGeoTypeViewport",
+          "description": "A rectangle box defined by northeast and southwest corner. `rectangle.high()` must be the northeast point of the rectangle viewport. `rectangle.low()` must be the southwest point of the rectangle viewport. `rectangle.low().latitude()` cannot be greater than `rectangle.high().latitude()`. This will result in an empty latitude range. A rectangle viewport cannot be wider than 180 degrees."
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1SearchTextRequestLocationRestriction": {
+      "description": "The region to search. This location serves as a restriction which means results outside given location will not be returned.",
+      "id": "GoogleMapsPlacesV1SearchTextRequestLocationRestriction",
+      "properties": {
+        "rectangle": {
+          "$ref": "GoogleGeoTypeViewport",
+          "description": "A rectangle box defined by northeast and southwest corner. `rectangle.high()` must be the northeast point of the rectangle viewport. `rectangle.low()` must be the southwest point of the rectangle viewport. `rectangle.low().latitude()` cannot be greater than `rectangle.high().latitude()`. This will result in an empty latitude range. A rectangle viewport cannot be wider than 180 degrees."
+        }
+      },
+      "type": "object"
+    },
+    "GoogleMapsPlacesV1SearchTextRequestSearchAlongRouteParameters": {
+      "description": "Specifies a precalculated polyline from the [Routes API](https://developers.google.com/maps/documentation/routes) defining the route to search. Searching along a route is similar to using the `locationBias` or `locationRestriction` request option to bias the search results. However, while the `locationBias` and `locationRestriction` options let you specify a region to bias the search results, this option lets you bias the results along a trip route. Results are not guaranteed to be along the route provided, but rather are ranked within the search area defined by the polyline and, optionally, by the `locationBias` or `locationRestriction` based on minimal detour times from origin to destination. The results might be along an alternate route, especially if the provided polyline does not define an optimal route from origin to destination.",
+      "id": "GoogleMapsPlacesV1SearchTextRequestSearchAlongRouteParameters",
+      "properties": {
+        "polyline": {
+          "$ref": "GoogleMapsPlacesV1Polyline",
+          "description": "Required. The route polyline."
+        }
+      },
+      "type": "object"
+    },
+    "GoogleTypeLatLng": {
+      "description": "An object that represents a latitude/longitude pair. This is expressed as a pair of doubles to represent degrees latitude and degrees longitude. Unless specified otherwise, this object must conform to the WGS84 standard. Values must be within normalized ranges.",
+      "id": "GoogleTypeLatLng",
+      "properties": {
+        "latitude": {
+          "description": "The latitude in degrees. It must be in the range [-90.0, +90.0].",
+          "format": "double",
+          "type": "number"
+        },
+        "longitude": {
+          "description": "The longitude in degrees. It must be in the range [-180.0, +180.0].",
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "version": "v1"
+}

@@ -1,0 +1,64 @@
+{
+  "level": "PROPOSED",
+  "admission": "BLOCKED",
+  "authorized_micro_usd": 0,
+  "proposed_micro_usd": 5000000,
+  "credit_assumption_micro_usd": 0,
+  "holds_micro_usd": {
+    "grounded_prompt_one": 500000,
+    "grounded_prompt_two": 500000,
+    "url_context": 500000,
+    "file_retrieval": 500000,
+    "file_index": 10000,
+    "cleanup_and_contingency": 2990000
+  },
+  "model": "gemini-2.5-flash",
+  "pricing_date": "2026-10-12",
+  "price_urls": [
+    "https://ai.google.dev/gemini-api/docs/pricing",
+    "https://ai.google.dev/gemini-api/docs/google-search"
+  ],
+  "selected_cases": [
+    "gemini-grounding",
+    "gemini-grounding-utc",
+    "url-context",
+    "file-store",
+    "file-import",
+    "file-retrieve"
+  ],
+  "limits": {
+    "generation_calls": 4,
+    "max_input_tokens_each": 1048576,
+    "max_output_tokens_each": 1024,
+    "candidate_count": 1,
+    "thinking_budget": 0,
+    "file_bytes": 2048,
+    "file_count": 1,
+    "store_count": 1,
+    "url_bytes": 4096,
+    "url_count": 1,
+    "lease_seconds": 1800,
+    "lro_poll_count": 10,
+    "cleanup_and_absence_calls": 10,
+    "internal_search_queries": null
+  },
+  "blockers": [
+    "No workload authorization",
+    "Actual sandbox/model/paid tariff entitlement unknown",
+    "Internal search-query maximum not established",
+    "Publication/storage rights unresolved",
+    "Exact URL/file/project/resource binding and independent cleanup not established"
+  ],
+  "excluded": [
+    "Vertex",
+    "Agent Search stores",
+    "Workspace",
+    "Maps",
+    "RAG backend",
+    "Deep Research",
+    "managed agents",
+    "MCP execution",
+    "billing activation"
+  ],
+  "estimate_note": "0.30*1.048576+2.50*0.001024+0.035 = $0.3521328 per grounded prompt at worst input context; $0.50 hold each. Financial envelope only, not proven technical fan-out control."
+}

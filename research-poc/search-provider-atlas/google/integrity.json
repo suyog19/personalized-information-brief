@@ -1,0 +1,16 @@
+{
+  "contracts/discovery--discoveries--aiplatform.v1.json": "1dec9bc7538c6c0bb57bcb2be13b7a04a49f5560af3194791c722f11e4b35ec9",
+  "contracts/discovery--discoveries--bigquery.v2.json": "a368d63b78de4e3c505159fd48e063533942efb96bc7773e56a92e4703fab0c6",
+  "contracts/discovery--discoveries--cloudsearch.v1.json": "b34fe330ef5f385e1e15599e980e295f1396361514f6a84b32cf932dc1cdfbe5",
+  "contracts/discovery--discoveries--discoveryengine.v1.json": "260768188f1355d28d63554d53b9bc3462ea7f9a733a56a8d197a8695989e586",
+  "contracts/discovery--discoveries--documentai.v1.json": "ffee74c8a98906166a9caf7e4ff4049e951b530cf17d2cfc580e1638f111441b",
+  "contracts/discovery--discoveries--drive.v3.json": "26d9d0446a267c639322f8539fd09652303ad229e941e47a0e5d2a250543d3b5",
+  "contracts/discovery--discoveries--places.v1.json": "05c8e23367b70ab745576166a6c11f821398be50b6af637380df972b8a04faea",
+  "contracts/generativelanguage-v1beta-public-discovery.json": "dc069ef47101f28c7beb61fb99a5283bf67c1fdd933d040b9a5ee5e9276a5b5f",
+  "proposed-cases.json": "e78dbaedf54d0208d8e20d45e9f0be8f683072865dfe17a2a3292811719fdd91",
+  "first-plan.json": "8de9a1d22438bff6cac4a8343e463fb3b87e51f8ec867d8f6e7b64c86cdf482e",
+  "provenance.json": "618a12585e58d499174c5407f09f31cbd41643a7af5fb57cb95f89a940d33cc5",
+  "synthetic-corpus.json": "f614b7466078247aeef9952de3dad72e970cadf4855c38664e39c40caffb5ea2",
+  "fixtures/atlas.html": "64a1d7248fb40c601a22ce7f6876690811073ea369bafdc7ed01eed93dd255c9",
+  "fixtures/atlas.txt": "6f482f4ab58cb2789facf3eaabc36e2e5de5473de9bc736a2b72de13ff2d2a7a"
+}
