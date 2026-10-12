@@ -1,0 +1,41 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "messages": [
+    {
+      "role": "system",
+      "content_sha256": "1ecf3c1b889ddad90b6b02294a673a3ee78d17f38c9f2e6510c18d6a4a1461b6",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "user",
+      "content_sha256": "9ab2503755a46f99c5ef75df6f0212a1e102aea523d25c559bd760c27270fa83",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "assistant",
+      "content_sha256": "38581775416bb39e9374f48099be2952b72cf0171d2a8eb48e8db77fafdba362",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "user",
+      "content_sha256": "8b4dcb753d4115aaca5ad4062a438a46bc79bfde7c765cb12f14e5a747af411d",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "assistant",
+      "content_sha256": "2b0c45656a0a086e574134ca32cd59f7b3d1f1272c86236b3f173df20274b1a6",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "user",
+      "content_sha256": "26b3e86d7749a73d3501bc42dced80fd207f0848ba82b1a7aa78e4bc08213464",
+      "content_omitted": "source-content minimization"
+    }
+  ],
+  "temperature": 0,
+  "max_completion_tokens": 1536,
+  "response_format": {
+    "type": "json_object"
+  },
+  "store": false
+}

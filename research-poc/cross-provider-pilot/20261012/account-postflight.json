@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-10-12T13:04:58.427342+00:00",
+  "method": "read-only signed-in browser UI; no API/billing/account writes",
+  "perplexity": {
+    "balance_before_display": "4.97",
+    "balance_after_display": "4.95",
+    "usage_before_display": "0.03",
+    "usage_after_display": "0.05",
+    "auto_refill": "Disabled",
+    "precision": "rounded display; three requests at 0.005, not exact per-operation invoice"
+  },
+  "firecrawl": {
+    "plan": "Free",
+    "credits_before": 976,
+    "credits_after": 974,
+    "reported_operation_credits": 2,
+    "usage_before": 24,
+    "usage_after": 26,
+    "cash_usd": "0",
+    "smart_upgrade": false,
+    "payment_method": "None"
+  },
+  "openai": {
+    "balance_before_display": "3.14",
+    "balance_after_display": "3.12",
+    "auto_reload": "OFF",
+    "precision": "rounded/delayed display; returned token usage retained; posted invoice not audited"
+  },
+  "no_settings_changed": true,
+  "no_credit_purchases": true,
+  "no_secret_or_account_personal_identifiers_retained": true
+}

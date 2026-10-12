@@ -1,0 +1,19 @@
+{
+  "id": "SF-01-C-05-openai",
+  "level": "EXECUTED",
+  "provider": "openai",
+  "role": "evaluator",
+  "url": "https://api.openai.com/v1/chat/completions",
+  "method": "POST",
+  "started": "2026-10-12T12:55:53.311676+00:00",
+  "finished": "2026-10-12T12:55:55.323498+00:00",
+  "http_status": 200,
+  "elapsed_seconds": 1.875,
+  "response_mime": "application/json",
+  "request_wire_sha256": "2260b49acf5db52bca853970729195243fafab3b3b0aefecb74f6cdc6c7817d9",
+  "response_wire_sha256": "8c1ccf5801ec46469f5504572af924dbdc1dfa97840fb10734b7cb7a006f71d0",
+  "reserved_usd": "0.43",
+  "estimated_budget_debit_usd": "0.0019580",
+  "redactions": "credentials never serialized; provider snippets/descriptions/source prose omitted; model source inputs hash-only",
+  "retention": "factual metadata and original model analysis; no raw provider/source-text corpus"
+}

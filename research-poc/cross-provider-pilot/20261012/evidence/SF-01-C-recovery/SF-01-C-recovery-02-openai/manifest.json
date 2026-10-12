@@ -1,0 +1,19 @@
+{
+  "id": "SF-01-C-recovery-02-openai",
+  "level": "EXECUTED",
+  "provider": "openai",
+  "role": "researcher",
+  "url": "https://api.openai.com/v1/chat/completions",
+  "method": "POST",
+  "started": "2026-10-12T12:58:20.540371+00:00",
+  "finished": "2026-10-12T12:58:22.921712+00:00",
+  "http_status": 200,
+  "elapsed_seconds": 2.311,
+  "response_mime": "application/json",
+  "request_wire_sha256": "d85626aa26db7c4ed75efe662c94a2ee9fe0a62dae5a617f1dee576d7c702306",
+  "response_wire_sha256": "ec2c17bc222784359856da128ed7d23ddd013dcb9400704584040d993a7364b5",
+  "reserved_usd": "0.43",
+  "estimated_budget_debit_usd": "0.0033360",
+  "redactions": "credentials never serialized; provider snippets/descriptions/source prose omitted; model source inputs hash-only",
+  "retention": "factual metadata and original model analysis; no raw provider/source-text corpus"
+}

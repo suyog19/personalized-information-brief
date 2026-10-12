@@ -1,0 +1,11 @@
+{
+  "reviewer": "Codex operator evidence audit; unblinded; not a second human assessor",
+  "reviewed_run": "SF-01-C",
+  "criterion": "E1/E3/E5",
+  "severity": "material",
+  "concern": "The inspected syntax manual establishes command availability in that documented version, not first introduction. It also does not satisfy the intent's explicit request for release documentation. The final evaluator's acceptance is unsupported on these points.",
+  "question_to_resolve": "Can inspected official release evidence establish first introduction, rather than merely availability? If not, qualify the historical claim.",
+  "next_provider_or_url": null,
+  "target_answer": null,
+  "limit": "One bounded follow-up investigation and one independent final assessment; no automatic further cycle. Original results remain immutable."
+}
