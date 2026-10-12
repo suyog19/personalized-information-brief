@@ -92,6 +92,8 @@ Use the same intent and scoring rules across vendors but **do not force identica
 
 ## 3.6 Independent Evaluator effectiveness — proposed test design, not agreed thresholds
 
+The semantic criteria, issue severity and possible review verdicts are proposed in [Evaluator assessment contract v0.1](06-independent-evaluator-assessment-contract-v0.1.md). These must be validated rather than presumed effective.
+
 **Goal:** establish that independent evaluation increases reliable, adequately supported PII research outcomes *more than it introduces unjustified objections, delay, extra spend or unnecessary abstention*. An Evaluator's approval of a plausible report is not proof of correctness; agreement with the Research Agent is not ground truth.
 
 ### Gold standard and test cases
