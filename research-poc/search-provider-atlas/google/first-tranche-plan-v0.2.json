@@ -1,0 +1,84 @@
+{
+  "version": "0.2",
+  "level": "PROPOSED",
+  "admission": "BLOCKED",
+  "authorized_micro_usd": 0,
+  "proposed_micro_usd": 5000000,
+  "credit_assumption_micro_usd": 0,
+  "model": "gemini-3.5-flash-lite",
+  "legacy_2_5": {
+    "eligibility": "Public docs restrict prior active users; dedicated UI advertises 5 RPM/20 RPD. Actual legacy acceptance unexecuted; rights gate unresolved.",
+    "per_prompt_grounding_cost_is_finite": true,
+    "internal_query_count_capped": false,
+    "included": false
+  },
+  "selected_cases": [
+    "owned-url-v2",
+    "owned-store-v2",
+    "owned-retrieve-v2",
+    "import-violet",
+    "import-copper",
+    "import-noise"
+  ],
+  "holds_micro_usd": {
+    "owned_url": 500000,
+    "owned_file_retrieval": 500000,
+    "owned_indexing": 10000,
+    "cleanup_and_contingency": 3990000
+  },
+  "generation_bound_each_micro_usd": 478413,
+  "indexing_bound": {
+    "maximum_ascii_bytes": 2048,
+    "embedding_model": "gemini-embedding-001",
+    "tariff_usd_per_million_tokens": "0.15",
+    "overlap_tokens": 0,
+    "upper_embedding_tokens": 4096,
+    "upper_cost_micro_usd": 615,
+    "note": "includes 2x raw-byte allowance; no multimodal or optional enrichment"
+  },
+  "limits": {
+    "generation_calls": 2,
+    "candidate_count": 1,
+    "max_output_tokens": 1024,
+    "reservation_input_tokens_each": 1048576,
+    "reservation_output_tokens_each": 65536,
+    "file_count": 3,
+    "store_count": 1,
+    "file_ascii_bytes_total": 157,
+    "url_bytes": 386,
+    "url_count": 1,
+    "lease_seconds": 1800,
+    "lro_polls_total": 12,
+    "file_upload_requests": 3,
+    "imports": 3,
+    "cleanup_calls_reserved": 16,
+    "automatic_retries": 0,
+    "internal_search_queries": 0,
+    "provider_request_ceiling": 42
+  },
+  "excluded": [
+    "Google Search grounding on per-query models",
+    "Gemini 2.5 without verified legacy entitlement",
+    "Maps",
+    "Deep Research",
+    "Interactions/background/store",
+    "other projects",
+    "billing activation"
+  ],
+  "blockers": [
+    "No workload approval",
+    "Exact endpoint/tool acceptance unexecuted; sandbox/key/Free tier verified through UI",
+    "Owned HTTPS origin publication/binding",
+    "Independent cleanup process not activated",
+    "File Search indexing entitlement and tokenizer/embedding bound acceptance"
+  ],
+  "rights_policy": {
+    "input": "owned synthetic only",
+    "owned_output": "reviewed sanitized/private evidence",
+    "search_grounding": "excluded; no grounded text/URL/excerpt collection or analysis",
+    "private_raw_retention_days": 7,
+    "private_raw_is_optional": true
+  },
+  "financial_status": "list-price envelope; no provider hard cash cap; prefer Free tier",
+  "transport": "offline only; dispatcher remains disabled"
+}

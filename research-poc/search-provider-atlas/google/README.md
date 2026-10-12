@@ -35,6 +35,10 @@ projections. No fixture authorizes storing live grounded results.
 
 ## First proposal, not authorization
 
+The dated proposal below is preserved. The current proposal is
+[first-tranche readiness v0.2](READINESS-v0.2.md), with an isolated Free-tier key,
+owned URL/File Search basket, separate integrity manifest and zero workload authority.
+
 `first-plan.json` proposes a **$5 gross USD ceiling**, assumes **zero credits/free
 quota**, selects two Gemini 2.5 Flash grounded prompts, one owned public URL request,
 one owned 2-KiB indexed file and one file retrieval, with 30-minute cleanup lease.

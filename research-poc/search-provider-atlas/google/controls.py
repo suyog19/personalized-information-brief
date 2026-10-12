@@ -269,7 +269,10 @@ def dispatch_provider() -> None:
 
 
 SENSITIVE = re.compile(r"authorization|cookie|token|password|secret|api.?key|email|principal", re.I)
-PATTERN = re.compile(r"AIza[\w-]{20,}|Bearer\s+\S+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", re.I)
+PATTERN = re.compile(
+    r"AIza[\w-]{20,}|AQ\.[A-Za-z0-9._-]{20,}|Bearer\s+\S+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}",
+    re.I,
+)
 
 
 def redact(value: Any) -> Any:

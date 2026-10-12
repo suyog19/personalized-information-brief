@@ -1,0 +1,23 @@
+{
+  "rights": "investigator-owned synthetic; permission to publish",
+  "published": false,
+  "public_https_origin": null,
+  "files": {
+    "atlas-da0774e62a56b09c.html": {
+      "sha256": "da0774e62a56b09c21b292ecbf30327ec9bb109c4439dbce6121ac14f0a36c95",
+      "bytes": 386
+    },
+    "copper.txt": {
+      "sha256": "4a0b95659e5cb70edb3dcba7a199c3c8923296b0affd636b617ee9b81a0dde56",
+      "bytes": 49
+    },
+    "noise.txt": {
+      "sha256": "cea9b64a55b00c0c39510cfe9efa0d1e33a5baf2604835aed2220124c879fcaa",
+      "bytes": 59
+    },
+    "violet.txt": {
+      "sha256": "7222d8f36f0e2918a988d07ea46efdd9734c96a6baea51a7150bc2586b6fa862",
+      "bytes": 49
+    }
+  }
+}

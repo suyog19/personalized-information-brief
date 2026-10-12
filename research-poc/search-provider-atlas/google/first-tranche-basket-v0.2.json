@@ -1,0 +1,156 @@
+[
+  {
+    "id": "owned-url-v2",
+    "method": "POST",
+    "path": "v1beta/models/gemini-3.5-flash-lite:generateContent",
+    "schema": "GenerateContentRequest",
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "Read https://OWNED_HOST/atlas-da0774e62a56b09c.html. Report the fixture version and violet marker using only that page."
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "urlContext": {}
+        }
+      ],
+      "generationConfig": {
+        "candidateCount": 1,
+        "maxOutputTokens": 1024,
+        "thinkingConfig": {
+          "thinkingLevel": "MINIMAL",
+          "includeThoughts": false
+        }
+      }
+    },
+    "attempts": 1,
+    "hold_micro_usd": 500000,
+    "binding_required": "actual owned HTTPS origin"
+  },
+  {
+    "id": "owned-store-v2",
+    "method": "POST",
+    "path": "v1beta/fileSearchStores",
+    "schema": "FileSearchStore",
+    "body": {
+      "displayName": "atlas-owned-v2",
+      "embeddingModel": "models/gemini-embedding-001"
+    },
+    "attempts": 1
+  },
+  {
+    "id": "owned-retrieve-v2",
+    "method": "POST",
+    "path": "v1beta/models/gemini-3.5-flash-lite:generateContent",
+    "schema": "GenerateContentRequest",
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "text": "What is the marker in the Violet policy? Cite the owned document."
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "fileSearch": {
+            "fileSearchStoreNames": [
+              "fileSearchStores/RETURNED_OWNED_STORE"
+            ],
+            "metadataFilter": "category=\"policy\"",
+            "topK": 2
+          }
+        }
+      ],
+      "generationConfig": {
+        "candidateCount": 1,
+        "maxOutputTokens": 1024,
+        "thinkingConfig": {
+          "thinkingLevel": "MINIMAL",
+          "includeThoughts": false
+        }
+      }
+    },
+    "attempts": 1,
+    "hold_micro_usd": 500000,
+    "binding_required": "exact owned returned store, successful three imports"
+  },
+  {
+    "id": "import-violet",
+    "method": "POST",
+    "path": "v1beta/{RETURNED_OWNED_STORE}:importFile",
+    "schema": "ImportFileRequest",
+    "body": {
+      "fileName": "files/RETURNED_OWNED_VIOLET",
+      "customMetadata": [
+        {
+          "key": "category",
+          "stringValue": "policy"
+        }
+      ],
+      "chunkingConfig": {
+        "whiteSpaceConfig": {
+          "maxTokensPerChunk": 200,
+          "maxOverlapTokens": 0
+        }
+      }
+    },
+    "attempts": 1,
+    "fixture": "fixtures-v0.2/violet.txt"
+  },
+  {
+    "id": "import-copper",
+    "method": "POST",
+    "path": "v1beta/{RETURNED_OWNED_STORE}:importFile",
+    "schema": "ImportFileRequest",
+    "body": {
+      "fileName": "files/RETURNED_OWNED_COPPER",
+      "customMetadata": [
+        {
+          "key": "category",
+          "stringValue": "policy"
+        }
+      ],
+      "chunkingConfig": {
+        "whiteSpaceConfig": {
+          "maxTokensPerChunk": 200,
+          "maxOverlapTokens": 0
+        }
+      }
+    },
+    "attempts": 1,
+    "fixture": "fixtures-v0.2/copper.txt"
+  },
+  {
+    "id": "import-noise",
+    "method": "POST",
+    "path": "v1beta/{RETURNED_OWNED_STORE}:importFile",
+    "schema": "ImportFileRequest",
+    "body": {
+      "fileName": "files/RETURNED_OWNED_NOISE",
+      "customMetadata": [
+        {
+          "key": "category",
+          "stringValue": "noise"
+        }
+      ],
+      "chunkingConfig": {
+        "whiteSpaceConfig": {
+          "maxTokensPerChunk": 200,
+          "maxOverlapTokens": 0
+        }
+      }
+    },
+    "attempts": 1,
+    "fixture": "fixtures-v0.2/noise.txt"
+  }
+]
