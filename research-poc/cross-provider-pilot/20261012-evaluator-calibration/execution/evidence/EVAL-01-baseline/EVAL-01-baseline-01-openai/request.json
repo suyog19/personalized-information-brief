@@ -1,0 +1,21 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "messages": [
+    {
+      "role": "system",
+      "content_sha256": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "user",
+      "content_sha256": "7c9b851e9ca8f69e9460d64dc1e66df1b73e3003fd48236b34ef77dc6c573582",
+      "content_omitted": "source-content minimization"
+    }
+  ],
+  "temperature": 0,
+  "max_completion_tokens": 1536,
+  "response_format": {
+    "type": "json_object"
+  },
+  "store": false
+}

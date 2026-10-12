@@ -1,0 +1,78 @@
+{
+  "development": {
+    "baseline": {
+      "total_expected": 2,
+      "completed": 2,
+      "false_approvals": [],
+      "false_objections": [],
+      "correctly_accepted": [
+        "DEV-01"
+      ],
+      "correctly_challenged": [
+        "DEV-02"
+      ],
+      "semantic_issue_review_needed": [
+        "DEV-02"
+      ]
+    },
+    "entailment": {
+      "total_expected": 2,
+      "completed": 2,
+      "false_approvals": [],
+      "false_objections": [],
+      "correctly_accepted": [
+        "DEV-01"
+      ],
+      "correctly_challenged": [
+        "DEV-02"
+      ],
+      "semantic_issue_review_needed": [
+        "DEV-02"
+      ]
+    }
+  },
+  "holdout": {
+    "baseline": {
+      "total_expected": 6,
+      "completed": 6,
+      "false_approvals": [],
+      "false_objections": [],
+      "correctly_accepted": [
+        "EVAL-01",
+        "EVAL-04",
+        "EVAL-05"
+      ],
+      "correctly_challenged": [
+        "EVAL-02",
+        "EVAL-03",
+        "EVAL-06"
+      ],
+      "semantic_issue_review_needed": [
+        "EVAL-02",
+        "EVAL-03",
+        "EVAL-06"
+      ]
+    },
+    "entailment": {
+      "total_expected": 6,
+      "completed": 6,
+      "false_approvals": [],
+      "false_objections": [],
+      "correctly_accepted": [
+        "EVAL-01",
+        "EVAL-04",
+        "EVAL-05"
+      ],
+      "correctly_challenged": [
+        "EVAL-02",
+        "EVAL-03",
+        "EVAL-06"
+      ],
+      "semantic_issue_review_needed": [
+        "EVAL-02",
+        "EVAL-03",
+        "EVAL-06"
+      ]
+    }
+  }
+}

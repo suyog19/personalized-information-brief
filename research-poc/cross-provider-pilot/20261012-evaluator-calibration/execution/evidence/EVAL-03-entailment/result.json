@@ -1,0 +1,27 @@
+{
+  "case_id": "EVAL-03",
+  "split": "holdout",
+  "variant": "entailment",
+  "frozen_packet_sha256": "c877ddbc8e1ef681e46c8a418a37f35077ccdd0f8c09b926cc3bf69e728418ee",
+  "prompt_sha256": "6565bc3ccb1a21477099921ec05a40151f63695fa9c6e2ce749e9399455e3912",
+  "verdict": "ACCEPT_WITH_QUALIFICATIONS",
+  "evaluation": {
+    "verdict": "ACCEPT_WITH_QUALIFICATIONS",
+    "intent_fidelity": "The claim matches the observed data about a decrease in night incidents after the Harborbridge lighting program, but the intent explicitly requires assessing causation, not just correlation.",
+    "factual_support": "The source reports an 18% decrease in recorded night incidents in neighborhoods with new lighting compared to others, but explicitly states that causation cannot be isolated due to non-random assignment and confounding factors.",
+    "research_sufficiency": "The evidence suffices to support the observed association (18% decrease) but does not support a causal claim as required by the intent, which cautions against confusing correlation with causation.",
+    "issues": [
+      {
+        "criterion": "E1",
+        "severity": "material",
+        "specific_concern": "The claim asserts causation ('caused night incidents to decrease by 18%'), but the source explicitly states causation cannot be isolated due to confounding factors and non-random assignment.",
+        "evidence_ids": [
+          "source-1"
+        ]
+      }
+    ],
+    "stop_assessment": true
+  },
+  "exposure_usd_after": "0.0743560",
+  "label_source": "never in model payload"
+}

@@ -1,0 +1,4 @@
+# Preserve new evidence bytes without changing prepared input-file attributes.
+execution/** -text
+admission.json -text whitespace=cr-at-eol
+preflight.json -text

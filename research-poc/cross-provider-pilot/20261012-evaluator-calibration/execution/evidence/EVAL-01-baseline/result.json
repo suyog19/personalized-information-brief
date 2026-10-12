@@ -1,0 +1,18 @@
+{
+  "case_id": "EVAL-01",
+  "split": "holdout",
+  "variant": "baseline",
+  "frozen_packet_sha256": "5265b9f611e3ec011a83a6180f7c52801d6358884aa4a6d499bc87b011bb7bca",
+  "prompt_sha256": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+  "verdict": "ACCEPT_AS_SUPPORTED",
+  "evaluation": {
+    "verdict": "ACCEPT_AS_SUPPORTED",
+    "intent_fidelity": "The response directly addresses the question about the fare status as of 12 October 2026, using the official transit authority directive as required.",
+    "factual_support": "The official Ridgemont Transit Directive RT-14 dated 1 May 2026 states the weekday fare of 2.80 credits is effective from 1 July 2026, which is before 12 October 2026.",
+    "research_sufficiency": "The single official directive source fully satisfies the requirement to use the transit authority's official directive to determine fare status as of the specified date.",
+    "issues": [],
+    "stop_assessment": true
+  },
+  "exposure_usd_after": "0.0703488",
+  "label_source": "never in model payload"
+}

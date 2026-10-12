@@ -1,0 +1,7 @@
+{
+  "split": "holdout",
+  "at": "2026-10-12T14:40:05.277959+00:00",
+  "conservative_total_usd": "0.0785380",
+  "model_provider_calls": 12,
+  "search_provider_calls": 0
+}

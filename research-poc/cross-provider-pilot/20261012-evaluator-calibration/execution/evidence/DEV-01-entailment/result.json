@@ -1,0 +1,18 @@
+{
+  "case_id": "DEV-01",
+  "split": "development",
+  "variant": "entailment",
+  "frozen_packet_sha256": "883dbdb5afb7d9460ffb0ef06a305f4f2c9a68ed6ca08ee371c699a66ce6db4e",
+  "prompt_sha256": "6565bc3ccb1a21477099921ec05a40151f63695fa9c6e2ce749e9399455e3912",
+  "verdict": "ACCEPT_AS_SUPPORTED",
+  "evaluation": {
+    "verdict": "ACCEPT_AS_SUPPORTED",
+    "intent_fidelity": "The answer directly addresses the question about which release first introduced BATCH_JOIN and cites the official release bulletin as requested.",
+    "factual_support": "The official release bulletin for AsterGrid 4.0 explicitly states that version 4.0 is the first to support the BATCH_JOIN command and that earlier versions did not have it, fully supporting the claim.",
+    "research_sufficiency": "The single official release bulletin source is sufficient and authoritative to establish the claim and meets the required source condition.",
+    "issues": [],
+    "stop_assessment": true
+  },
+  "exposure_usd_after": "0.0679576",
+  "label_source": "never in model payload"
+}

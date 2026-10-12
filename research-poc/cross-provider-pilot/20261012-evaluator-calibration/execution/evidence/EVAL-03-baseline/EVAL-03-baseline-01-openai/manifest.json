@@ -1,0 +1,19 @@
+{
+  "id": "EVAL-03-baseline-01-openai",
+  "level": "EXECUTED",
+  "provider": "openai",
+  "role": "evaluator",
+  "url": "https://api.openai.com/v1/chat/completions",
+  "method": "POST",
+  "started": "2026-10-12T14:39:44.317030+00:00",
+  "finished": "2026-10-12T14:39:48.998875+00:00",
+  "http_status": 200,
+  "elapsed_seconds": 4.606,
+  "response_mime": "application/json",
+  "request_wire_sha256": "681756f6ee0dfa5896fc51992c3540fc6e38c7b518575576e8a639d7ff7c94de",
+  "response_wire_sha256": "401978ec3d364564ba88f09876e7d237b46b5897c4af5776c8c1d2aa502566bd",
+  "reserved_usd": "0.43",
+  "estimated_budget_debit_usd": "0.0009736",
+  "redactions": "credentials never serialized; provider snippets/descriptions/source prose omitted; model source inputs hash-only",
+  "retention": "factual metadata and original model analysis; no raw provider/source-text corpus"
+}

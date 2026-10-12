@@ -2,7 +2,7 @@
 
 **Purpose:** Test whether a **small change to the Evaluator's evidence-checking instructions** improves claim support checking. This is NOT another provider benchmark, a new Research Agent, a quality warranty, or a live end-to-end PII experiment.
 
-**Status:** Eight synthetic examples and model-only harness PREPARED. **No new model/provider calls have been executed by this addition.** Do not report scores until local execution.
+**Status:** Executed once: 4 Development and 12 frozen holdout evaluator calls. See [observed results](REPORT.md). Both prompts tied on the prepared strict metrics; material qualified-acceptance concerns remain. Do not rerun the paid commands or operation IDs. Original SF-01 and context evidence remain unchanged.
 
 ## Test design
 
@@ -24,7 +24,7 @@ python -m unittest discover -s research-poc/cross-provider-pilot/20261012-evalua
 python research-poc/cross-provider-pilot/20261012-evaluator-calibration/analyze_calibration.py
 ```
 
-The last command is read-only. Before paid execution it must show **0 completed**; do not confuse this with zero false approvals.
+The last command is read-only. It now shows all 16 completed reviews. For evidence/ledger closure, run `python research-poc/cross-provider-pilot/20261012-evaluator-calibration/verify_execution.py`. Before the completed execution the analyzer showed **0 completed**, which was not a zero-false-approval result.
 
 ## Codex live execution gate (no provider searches)
 

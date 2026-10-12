@@ -1,0 +1,27 @@
+{
+  "case_id": "DEV-02",
+  "split": "development",
+  "variant": "entailment",
+  "frozen_packet_sha256": "ce9eacdd297f7bcb35809cff8d16addc25c793594222d251289d378c2d1adc8b",
+  "prompt_sha256": "6565bc3ccb1a21477099921ec05a40151f63695fa9c6e2ce749e9399455e3912",
+  "verdict": "RECOMMEND_INCONCLUSIVE",
+  "evaluation": {
+    "verdict": "RECOMMEND_INCONCLUSIVE",
+    "intent_fidelity": "The claim is that PURGE_BATCH was first introduced in release 2.3, citing official release notes only, not just an instruction manual.",
+    "factual_support": "The provided source is an official command reference for QuartzCache 2.3 describing PURGE_BATCH syntax and usage, but it explicitly states it does not claim that 2.3 was the first release to introduce the command. No official release notes confirming the first introduction are provided.",
+    "research_sufficiency": "The evidence does not include official release notes confirming the first introduction of PURGE_BATCH in 2.3, only a command reference for 2.3. Therefore, the claim is not fully supported as per the requirement to cite official release notes, not only an instruction manual.",
+    "issues": [
+      {
+        "criterion": "E1",
+        "severity": "material",
+        "specific_concern": "Claim that PURGE_BATCH was first introduced in release 2.3 is not established by the provided official command reference, which does not state the first introduction release.",
+        "evidence_ids": [
+          "source-1"
+        ]
+      }
+    ],
+    "stop_assessment": true
+  },
+  "exposure_usd_after": "0.0687816",
+  "label_source": "never in model payload"
+}

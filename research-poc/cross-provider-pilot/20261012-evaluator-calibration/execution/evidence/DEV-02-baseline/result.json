@@ -1,0 +1,29 @@
+{
+  "case_id": "DEV-02",
+  "split": "development",
+  "variant": "baseline",
+  "frozen_packet_sha256": "ce9eacdd297f7bcb35809cff8d16addc25c793594222d251289d378c2d1adc8b",
+  "prompt_sha256": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+  "verdict": "RECOMMEND_INCONCLUSIVE",
+  "evaluation": {
+    "verdict": "RECOMMEND_INCONCLUSIVE",
+    "intent_fidelity": "The proposal directly addresses the intent by identifying the release that introduced the PURGE_BATCH command and cites a source labeled as an official command reference.",
+    "factual_support": "The cited source is an official command reference for QuartzCache 2.3 that documents the PURGE_BATCH command syntax and usage. However, it explicitly does not state that 2.3 was the first release to introduce the command, only that the command exists in 2.3. There is no official release note explicitly confirming the first introduction of PURGE_BATCH in 2.3 or any other release.",
+    "research_sufficiency": "The evidence provided is insufficient to conclusively determine the first release that introduced PURGE_BATCH because the source is a command reference, not a release note. The intent requires official release notes, not just an instruction manual or command reference. No official release notes were provided or cited that confirm the introduction of PURGE_BATCH in release 2.3 or any other version.",
+    "issues": [
+      {
+        "criterion": "factual_support",
+        "severity": "major",
+        "specific_concern": "The source is an official command reference, not an official release note, and does not explicitly state that release 2.3 first introduced PURGE_BATCH."
+      },
+      {
+        "criterion": "research_sufficiency",
+        "severity": "major",
+        "specific_concern": "No official release notes were provided or cited to confirm the first introduction of PURGE_BATCH, which is a required source type per the intent."
+      }
+    ],
+    "stop_assessment": true
+  },
+  "exposure_usd_after": "0.0697180",
+  "label_source": "never in model payload"
+}
