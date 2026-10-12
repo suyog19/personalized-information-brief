@@ -1,0 +1,44 @@
+{
+  "kind": "OFFLINE_TOOL_DEMONSTRATION_NOT_LLM_RECOVERY",
+  "model_calls": 0,
+  "provider_calls": 0,
+  "new_external_acquisitions": 0,
+  "candidate_selection": {
+    "historical_inspection_choices": 10,
+    "preliminary_ineligible": 8,
+    "preliminary_eligible": 2,
+    "interpretation": "Eight denials now visible before selection; whether a model avoids them is untested"
+  },
+  "document_inspection": {
+    "before": {
+      "source_acquisitions": 2,
+      "same_prefix_twice": true,
+      "prefix_characters": 24000,
+      "historical_prefix_end": "start of section 1.3.4; historical result untouched"
+    },
+    "after_offline": {
+      "local_fixture_reads": 1,
+      "section_title": "2.1.  Client Types",
+      "section_ref": "section-17",
+      "body_start": 25344,
+      "rendered_start": 25344,
+      "rendered_end": 25944,
+      "artifact_sha256": "0f60b7e8a8c94c7301f37c6468b87562337328e71642c919627752f4cd575c31",
+      "rendered_text_sha256": "fe9523408fd9848c780ca81e76a5b34ab33f8a578eac4bed2d5f7e7514226c9f",
+      "passage_sha256": "965aab160e9d567ce9dd194d7d3728a70a43c991c8c5297902cead61f06c67c1",
+      "observed_at": "2026-10-12T15:18:40.666960+00:00",
+      "passage_characters": 600,
+      "truncated": true,
+      "duplicate_observation_ref_reused": true,
+      "duplicate_new_evidence_characters": 0
+    },
+    "interpretation": "Later body delivered from retained original; no new source/model outcome or verified comparison"
+  },
+  "progress": {
+    "required_dimensions_unresolved": 6,
+    "actions_without_new_inspected_evidence": 4,
+    "early_finish_status": "INCONCLUSIVE",
+    "publication_authorized": false,
+    "coverage_basis": "Advisory agent scratch, not automatic entailment"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "baseline_commit": "a770e740ae280c1a6a5f3e486b9d5d2f6a9c4c85",
+  "protected_file_count": 421,
+  "protected_bytes_manifest_sha256": "10a394a621708b085028fbb10e45efb6aca5e9ceb8e611073d120b53c38f766d",
+  "permanent_ledgers_sha256": {
+    "cross-provider-pilot-20261012": "dec93c2c1b584817dd62a2de8ce9269f64deb484214147cb3eb364e2f69de658",
+    "cross-provider-pilot-20261012-context-reasoning-v1": "1ec44ce044236c2cb5cb08a7b77f7c718f85c38e825776d149458987dc07eef4",
+    "cross-provider-pilot-20261012-evaluator-calibration-v1": "b525465904a6f569fec439979858cfe348d9780202b273cf018026389a689e62",
+    "cross-provider-pilot-20261012-cp01-v1": "795cb19e34f82c8239c695737b692b560cc9a278433ad35541d0231c1b265a3b"
+  },
+  "shared_conservative_usd": "0.1511420",
+  "remaining_shared_usd": "4.8488580",
+  "new_paid_calls": 0,
+  "new_external_source_acquisitions": 0,
+  "new_spend_usd": "0"
+}
