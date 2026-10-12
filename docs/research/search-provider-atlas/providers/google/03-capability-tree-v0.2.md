@@ -96,7 +96,7 @@ remains UNVERIFIED. No connected user content or tenant permissions were accesse
 - **Google-hosted MCP**: documented Maps/BigQuery and other Cloud service endpoints
   plus Developer Knowledge. Service IAM/API enablement and underlying operations
   remain relevant. No hosted `tools/list` was performed.
-- **Developer Knowledge API/MCP**: Google developer documentation search/retrieval,
+- **Developer Knowledge API/MCP**: Google developer documentation search/retrieval/answers,
   a restricted official-document corpus; not general Google web search.
 - **Gemini CLI**, Cloud SDK/gcloud/bq, ADK CLI and Agents CLI skills: development
   interfaces with local processes, extensions, tools and account-specific authority.

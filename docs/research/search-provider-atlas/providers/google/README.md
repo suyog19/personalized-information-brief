@@ -11,6 +11,7 @@ authorized actual Google execution evidence. No production PII capability change
 - [Exact proposed verification matrix](06-exact-live-verification-matrix-v0.2.md)
 - [Draft evidence-labeled capability matrix](07-evidence-labeled-capability-matrix-v0.2.md)
 - [Versions, integrity and execution handoff](08-versions-source-audit-and-handoff-v0.2.md)
+- [Offline validation and remaining gates](09-offline-verification-and-remaining-gates-v0.2.md)
 - [Preserved source contracts and provenance](evidence-20261012/source-files.json)
 
 Authorized Google workload spend $0; first proposal $5 gross USD, no assumed

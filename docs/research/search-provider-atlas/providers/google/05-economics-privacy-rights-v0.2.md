@@ -90,6 +90,13 @@ terms. Customer-owned document processing and enterprise connector retrieval
 require customer authority, IAM, source-system permissions and third-party rights.
 Cloud DPA/security commitments do not create copyright rights in retrieved pages.
 
+The captured Cloud service terms also restrict ordinary Search-grounding collection,
+analysis and reuse, with purpose-limited storage exceptions and end-user display
+requirements. Their suggestion-display exception refers to pricing conditions;
+it is not blanket permission to suppress attribution. Enterprise web grounding
+must be assessed under its own subsection. Neither variant grants general rights
+to republish third-party content or build an Atlas corpus from grounded links.
+
 Workspace scopes, domain-wide delegation, source ACLs and licensed tenant controls
 are independent of billing IAM. Synthetic principals in offline fixtures do not
 prove the provider honors revocation, federation or cross-tenant isolation. Need

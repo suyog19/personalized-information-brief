@@ -185,5 +185,47 @@
     "level": "SRC",
     "sha256": "1c9430b1424661de10c428de23bcf3e51b9abc952cc2edf871e627249a386516",
     "note": "public discovery only; no Google workload call"
+  },
+  {
+    "path": "discovery--discoveries--developerknowledge.v1.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/developerknowledge.v1.json",
+    "sha256": "1709a6e47c8eb11d4e525dfc588d92caeb76db6f0fa0f1ef19dc0ff135f75f36",
+    "level": "SRC"
+  },
+  {
+    "path": "discovery--discoveries--kgsearch.v1.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/kgsearch.v1.json",
+    "sha256": "b3c739cff1545a6c4f62f4f45320696d2ffcd94eba5e87b63b6a6134ef5682e6",
+    "level": "SRC"
+  },
+  {
+    "path": "genkit--js--plugins--google-genai--src--googleai--gemini.ts",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/js/plugins/google-genai/src/googleai/gemini.ts",
+    "sha256": "9f6321abab4c60a13ff32b7b24344821ec3a36ddd45b4b07f02848ac394539ec",
+    "level": "SRC"
+  },
+  {
+    "path": "genkit--js--plugins--google-genai--src--googleai--index.ts",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/js/plugins/google-genai/src/googleai/index.ts",
+    "sha256": "962afc2fc3edd6237b77a850910b54ba81ab1156612371e1c513d96f0ef4660f",
+    "level": "SRC"
+  },
+  {
+    "path": "genkit--js--plugins--google-genai--src--index.ts",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/js/plugins/google-genai/src/index.ts",
+    "sha256": "9edfda8f4a34edd537ea95f2cc4650442127eef68819791bb1ca668dee9ef106",
+    "level": "SRC"
+  },
+  {
+    "path": "genkit--js--plugins--google-genai--src--vertexai--gemini.ts",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/js/plugins/google-genai/src/vertexai/gemini.ts",
+    "sha256": "e8041394eec90c0a5a1cbfc2768860d2342edd36c3963eb57fb02665bcc929b2",
+    "level": "SRC"
+  },
+  {
+    "path": "genkit--js--plugins--google-genai--src--vertexai--index.ts",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/js/plugins/google-genai/src/vertexai/index.ts",
+    "sha256": "62a0fd6b85a92fb15f9bb94b3494bc46d642b8978d7d130511cd98c01c143113",
+    "level": "SRC"
   }
 ]

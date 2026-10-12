@@ -17,11 +17,12 @@ provider evidence, ledger or production PII code changed.
 | Gen AI JS | v2.28.0 release tag + captured types | Python/JS backend parity remains unexecuted. |
 | Discovery Engine Python | google-cloud-discoveryengine 0.20.5, 2026-10-01 changelog | Monorepo latest release belongs to unrelated package; corrected to package-specific tag. |
 | ADK Python | v2.11.0 | Framework tool declaration, no independent hosted Search API. |
-| Genkit | genkit-cli@1.44.0 | CLI release in multipackage repo is not every plugin's deployed version. Guessed search source file missing. |
+| Genkit | genkit-cli@1.44.0 | CLI release in multipackage repo is not every plugin version. Corrected googleai/vertexai source captured after guessed standalone search path failed. |
 | Gemini CLI | v0.63.0 + pinned web-search source | Local CLI tool authority and subscriptions separate from REST tariff. |
 | MCP Toolbox | v1.14.0 | Self-hostable bridge; hosted Cloud MCP is separately documented. |
 | Cloud Search / Drive | v1 / v3 | Tenant/user OAuth and edition prerequisites; no data access. |
 | Places / Document AI / BigQuery | v1 / v1 / v2 | Specialized billing/persistence and product policies. |
+| Developer Knowledge / Knowledge Graph | v1 / kgsearch v1 | Restricted documentation/entity corpora, distinct search/answer/quota contracts. |
 | Custom Search JSON | v1 | Closed to new customers; existing transition deadline 2027-01-01. Historical schemas/free limits do not grant access. |
 | Maps widget context | SDK field explicitly deprecated | Do not rely on widget context token being returned; links and model/source attribution remain distinct. |
 | Answer asynchronousMode | Captured field deprecated | Use documented streaming alternative; no inferred lifecycle compatibility. |
@@ -47,8 +48,8 @@ INCONCLUSIVE; actual starting seat price uses the product page.
 [source-files.json](evidence-20261012/source-files.json) links exact preserved
 schema/protobuf/client bytes to immutable source URLs and SHA-256. Public Developer
 discovery has a received-byte hash rather than a Git commit. The operation inventory
-lists **2,088** published methods across the captured REST surfaces, including
-adjacent administrative/specialist methods; it is not 2,088 executed capabilities.
+lists **2,093** published methods across the captured REST surfaces, including
+adjacent administrative/specialist methods; it is not 2,093 executed capabilities.
 
 [navigation-coverage.json](evidence-20261012/navigation-coverage.json) classifies
 family references versus adjacent/navigation links. This investigation traverses

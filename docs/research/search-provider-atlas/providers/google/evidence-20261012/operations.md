@@ -1248,6 +1248,15 @@ SRC only; no service invocation.
 | GET | `customsearch/v1` | - | Search |
 | GET | `customsearch/v1/siterestrict` | - | Search |
 
+## developerknowledge v1
+
+| Method | Path | Request | Response |
+| --- | --- | --- | --- |
+| POST | `v1:answerQuery` | AnswerQueryRequest | AnswerQueryResponse |
+| GET | `v1/documents:batchGet` | - | BatchGetDocumentsResponse |
+| GET | `v1/{+name}` | - | Document |
+| GET | `v1/documents:searchDocumentChunks` | - | SearchDocumentChunksResponse |
+
 ## discoveryengine v1
 
 | Method | Path | Request | Response |
@@ -2038,6 +2047,12 @@ SRC only; no service invocation.
 | GET | `teamdrives/{teamDriveId}` | - | TeamDrive |
 | GET | `teamdrives` | - | TeamDriveList |
 | PATCH | `teamdrives/{teamDriveId}` | TeamDrive | TeamDrive |
+
+## kgsearch v1
+
+| Method | Path | Request | Response |
+| --- | --- | --- | --- |
+| GET | `v1/entities:search` | - | SearchResponse |
 
 ## places v1
 
