@@ -1,0 +1,2 @@
+# Keep frozen inputs and captured request bodies byte-stable across checkouts.
+* -text whitespace=cr-at-eol

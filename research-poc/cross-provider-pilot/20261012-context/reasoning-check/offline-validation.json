@@ -1,0 +1,16 @@
+{
+  "recorded_at": "2026-10-12T14:04:49.845577+00:00",
+  "actual_classes": [
+    "pib.core.canonicalization.CanonicalIntent",
+    "pib.memory.personalization.AdvisoryContext"
+  ],
+  "initial_status": "OFFLINE_VALIDATED",
+  "initial_regression_tests_passed": 5,
+  "after_isolation_fix_context_tests_passed": 6,
+  "continuation_control_tests_passed": 3,
+  "fixture_json_changed": false,
+  "model_projection_digest_unchanged": "17f9683e643d93caa16ccc5113e38d5240286d949cd3d9e29503cd30a66e8bb3",
+  "defect": "projection shared mutable containers; deep copy now isolates scratch",
+  "canonical_database_acceptance": false,
+  "provider_model_calls_during_validation": 0
+}

@@ -6,6 +6,7 @@ Run from repository checkout: python research-poc/cross-provider-pilot/20261012-
 from __future__ import annotations
 
 import hashlib
+import copy
 import json
 import sys
 from pathlib import Path
@@ -87,7 +88,7 @@ def validated_projection(data: dict[str, Any]) -> dict[str, Any]:
     # Do not include principal/tenant identity, operation ref, credential data,
     # hidden adjudicator seeds or synthetic formation bookkeeping in model input.
     # The authoritative canonical payload is identical for all experimental arms.
-    return {
+    return copy.deepcopy({
         "accepted_intent": {
             "canonical_ref": intent.canonical_ref,
             "version": intent.version,
@@ -109,7 +110,7 @@ def validated_projection(data: dict[str, Any]) -> dict[str, Any]:
             encoding="utf-8"
         ),
         "working_state": data["initial_research_working_state"],
-    }
+    })
 
 
 def main() -> None:

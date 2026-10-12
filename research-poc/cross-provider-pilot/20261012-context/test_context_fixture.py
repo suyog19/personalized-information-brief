@@ -55,6 +55,16 @@ class ResearchContextFixtureTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             validated_projection(data)
 
+    def test_projection_working_state_cannot_mutate_fixture_or_other_variant(self) -> None:
+        data = read_fixture()
+        original = copy.deepcopy(data)
+        one = validated_projection(data)
+        two = validated_projection(data)
+        one["working_state"]["findings"].append({"prose": "local scratch"})
+        one["task_context"]["world_knowledge"]["records"].append({"ref": "local"})
+        self.assertEqual(data, original)
+        self.assertEqual(two, validated_projection(original))
+
 
 if __name__ == "__main__":
     unittest.main()

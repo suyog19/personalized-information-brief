@@ -1,0 +1,44 @@
+{
+  "state": "ADMITTED_MODEL_ONLY_PAIR",
+  "recorded_at": "2026-10-12T14:01:17.562496+00:00",
+  "authority": "Owner request to continue PR72 and latest continuation comment; shared USD5 retained",
+  "prior_conservative_debit_usd": "0.0620056",
+  "ceiling_usd": "5.00",
+  "max_new_operations": 2,
+  "max_aggregate_new_exposure_usd": "0.86",
+  "reserve_usd_per_operation": "0.43",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "tariff": {
+    "input_usd_per_million": "0.40",
+    "cached_input_usd_per_million": "0.10",
+    "output_usd_per_million": "1.60",
+    "source": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+    "verified_date": "2026-10-12"
+  },
+  "account_gate": {
+    "method": "read-only signed-in Personal OpenAI billing UI",
+    "prepaid_balance_display_usd": "3.11",
+    "auto_reload": "OFF",
+    "credential": "same existing authorized local key; no value retained",
+    "settings_changed": false
+  },
+  "rights": {
+    "source": "existing PostgreSQL syntax observation only",
+    "license": "../20261012/POSTGRESQL-LICENSE.txt",
+    "retention": "licensed original source, synthetic context and own generated analysis; actual credential-free bodies may be retained",
+    "no_new_search_or_source_fetch": true
+  },
+  "retry_policy": "one attempt; ambiguous hold fences all new work; no replay of original IDs",
+  "canonical_acceptance": "Actual CanonicalIntent class validation only; no database commit or provenance repository resolution",
+  "fixed_context_projection_sha256": "9ed785b2a587e8958965c44b48d32d5c043f2e90f71f290fd7cf74aeb540f740",
+  "pins": {
+    "research-poc/cross-provider-pilot/20261012-context/context-sf01-v0.1.json": "d2bc842683cb1da45ea90a50b1769600bf013c18ea9ac6e80b757ef0c648e6de",
+    "research-poc/cross-provider-pilot/20261012-context/validate_context.py": "ca4e114dc617654529c878da7ba847bea0137bf9e90fca271413e1bceeebefdf",
+    "research-poc/cross-provider-pilot/20261012-context/reasoning_check.py": "868dbda6a712c14f6206bcbc23d277c581abcafeedcf5fef83b739f52c7dfe34",
+    "research-poc/cross-provider-pilot/20261012/pilot.py": "ce668f0bfa9e622af9028f85922de9fd9dd6500ddbb053adb39b6b6fd3002b60",
+    "research-poc/cross-provider-pilot/20261012/research-skill.md": "9ee2dfd6cb368a5be8097ce4eefee556947e2726a0f38ed93050a369a8215fab",
+    "research-poc/cross-provider-pilot/20261012/evaluator.md": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+    "research-poc/cross-provider-pilot/20261012/evidence/SF-01-C/source-1.json": "36c771caa641ab631ef9972ff553b306cf0e6acbf925f340bb54d59516b9d442",
+    "research-poc/cross-provider-pilot/20261012/ledger-snapshot.jsonl": "dec93c2c1b584817dd62a2de8ce9269f64deb484214147cb3eb364e2f69de658"
+  }
+}

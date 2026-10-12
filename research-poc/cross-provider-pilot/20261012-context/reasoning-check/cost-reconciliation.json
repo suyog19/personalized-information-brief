@@ -1,0 +1,15 @@
+{
+  "recorded_at": "2026-10-12T14:04:49.833538+00:00",
+  "new_model_calls": 2,
+  "new_provider_search_calls": 0,
+  "new_source_acquisitions": 0,
+  "new_tariff_estimate_usd": "0.0046972",
+  "new_conservative_debit_usd": "0.0046972",
+  "prior_conservative_debit_usd": "0.0620056",
+  "shared_conservative_debit_usd": "0.0667028",
+  "combined_cache_adjusted_api_usage_estimate_usd": "0.0472180",
+  "unresolved_operation_holds_usd": "0",
+  "remaining_shared_budget_usd": "4.9332972",
+  "invoice_status": "not independently settled; usage x verified prepaid tariff",
+  "all_original_files_unchanged": true
+}

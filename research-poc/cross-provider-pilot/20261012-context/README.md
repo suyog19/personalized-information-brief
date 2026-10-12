@@ -1,4 +1,4 @@
-# SF-01 fixed PII research context — offline-only experimental input
+# SF-01 fixed PII research context — validated input and model-only check
 
 **Purpose:** Make the next provider/tool-selection experiment production-*representative* while holding all **non-provider context** constant. **Not** a production integration or a claim of having executed actual Intent Formation for this synthetic user.
 
@@ -15,7 +15,7 @@ python research-poc/cross-provider-pilot/20261012-context/validate_context.py
 python -m unittest discover -s research-poc/cross-provider-pilot/20261012-context -p 'test_context_fixture.py' -v
 ```
 
-Expected: `OFFLINE_VALIDATED` summary with **0 provider/model calls**, and **5 passing** regression tests, if the local checkout includes the necessary dependencies. This is a **reproduction instruction, not a claim they were executed in this chat's container**.
+Observed on 2026-10-12 in the full PII checkout: `OFFLINE_VALIDATED` using the actual `CanonicalIntent` and `AdvisoryContext` classes, **0 provider/model calls during validation**, and all five original tests passing. A mutable-projection alias defect was then corrected with a deep copy and a sixth regression test; the model-facing projection digest remained `17f9683e643d93caa16ccc5113e38d5240286d949cd3d9e29503cd30a66e8bb3`.
 
 ## Provenance and trust limitations
 
@@ -34,4 +34,22 @@ Expected: `OFFLINE_VALIDATED` summary with **0 provider/model calls**, and **5 p
 
 Additional context inventory and controlled-test analysis: [Synthesis context plan](../../../docs/research/search-provider-atlas/synthesis/10-research-context-inventory-and-controlled-comparison-v0.1.md).
 
-**No production code changed. No test execution or PII research evaluation is claimed by this addition.**
+## Completed continuation
+
+See [actual reasoning-check report](REPORT.md). After offline validation and fresh
+financial/retention admission, one researcher/evaluator pair used the fixed context
+and the original licensed syntax-manual observation. Both repeated the unsupported
+first-introduction approval. Two model calls; no search or new source acquisition.
+This does not establish canonical database acceptance or autonomous reliability.
+
+```powershell
+python -m unittest discover -s research-poc/cross-provider-pilot/20261012-context -p 'test_*.py' -v
+python research-poc/cross-provider-pilot/20261012-context/verify_reasoning.py
+```
+
+Observed: **9 passing tests** (6 context, 3 financial controls) and the additive
+evidence/ledger audit passing. `reasoning_check.py` is the already executed live
+entry point; do not replay it. Its fixed run directory and operation IDs deny replay.
+The fresh follow-up ledger carries the original experiment's conservative debit
+as an immutable floor. Original `20261012/` files and persistent ledger remain
+byte-for-byte unchanged. No production code changed.

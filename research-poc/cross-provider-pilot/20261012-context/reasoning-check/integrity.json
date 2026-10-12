@@ -1,0 +1,19 @@
+{
+  "admission.json": "961046fc10b7130c1b72c1c915afe6ef5b4164f36f55476ba619f6a766be2a64",
+  "cost-reconciliation.json": "759aeebfff485394f16d496a27a2cfbdd0d29926ebe7670fffa80340e74a7b49",
+  "evidence/SF-01-fixed-context-syntax-only-v1/evaluator-exact-request.json": "a3c2c9424d9ac22f8068775f38a737ad5bc883e228d6a37c3208e97e0a451685",
+  "evidence/SF-01-fixed-context-syntax-only-v1/fixed-context.json": "668bf9134d50477ce665a66622b96ab417a72ca85f00b2cb52c7bfe3cdcd4bf2",
+  "evidence/SF-01-fixed-context-syntax-only-v1/researcher-exact-request.json": "ac299626ac95c2caf6021420819d478b24eb7e12900841cb20654519120779fc",
+  "evidence/SF-01-fixed-context-syntax-only-v1/result.json": "eae92d76e10c3852fff84f1e188f07cc7b694f926a08d88b7852b0fb34647e2d",
+  "evidence/SF-01-fixed-context-syntax-only-v1/SF-01-fixed-context-syntax-only-v1-01-openai/manifest.json": "1f17b870fb53a4c7c8b6a5b137b08759f0b87f163a98a49411436392c04b8c33",
+  "evidence/SF-01-fixed-context-syntax-only-v1/SF-01-fixed-context-syntax-only-v1-01-openai/request.json": "0507bc30acb650db85cb1f920c09ded926dc277712aa53b0a26146817cdfe0b9",
+  "evidence/SF-01-fixed-context-syntax-only-v1/SF-01-fixed-context-syntax-only-v1-01-openai/response-readable.md": "6463735ea87bb49fe0efa5147126d0d7e87cf422c9c6725644d39f6500de5dd7",
+  "evidence/SF-01-fixed-context-syntax-only-v1/SF-01-fixed-context-syntax-only-v1-01-openai/response.json": "b100c6f023c9dd11da9aeed60863ea4b7fa5fa337a220dd48ab18ea31187e88f",
+  "evidence/SF-01-fixed-context-syntax-only-v1/SF-01-fixed-context-syntax-only-v1-02-openai/manifest.json": "feca126093a6f071ce8213ffbe455d2e9582d5fb80d22b05b3112590940e848c",
+  "evidence/SF-01-fixed-context-syntax-only-v1/SF-01-fixed-context-syntax-only-v1-02-openai/request.json": "bf55b0c1d72e4dfcdbbf69b35725e1352b100bb677650db30774c4daf18459ad",
+  "evidence/SF-01-fixed-context-syntax-only-v1/SF-01-fixed-context-syntax-only-v1-02-openai/response-readable.md": "082b3873298cfbab848144b28c4e958b520707a253c7bc2a60e29a9b38218e0f",
+  "evidence/SF-01-fixed-context-syntax-only-v1/SF-01-fixed-context-syntax-only-v1-02-openai/response.json": "1fb8a8f6c7c7c3e2667eb7adf806220eb5444ce84836db2e4ca5ec630cdf0be3",
+  "ledger-snapshot.jsonl": "1ec44ce044236c2cb5cb08a7b77f7c718f85c38e825776d149458987dc07eef4",
+  "offline-validation.json": "2e939e029793b43fa245d72423dad51a5fc0dd39f02d4f413b26a7775b9c558e",
+  "operator-audit.json": "8f6e8009a04bfffce3b495b150cfa3d1ea36e167a6b13c50e4b73603da817617"
+}

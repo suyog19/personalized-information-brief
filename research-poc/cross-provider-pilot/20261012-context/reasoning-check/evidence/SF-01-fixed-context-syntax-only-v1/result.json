@@ -1,0 +1,41 @@
+{
+  "recorded_at": "2026-10-12T14:01:24.500635+00:00",
+  "fixture_status": "VALIDATED_SYNTHETIC_NOT_DATABASE_ACCEPTED",
+  "fixed_context_sha256": "9ed785b2a587e8958965c44b48d32d5c043f2e90f71f290fd7cf74aeb540f740",
+  "source_origin": "../20261012/evidence/SF-01-C/source-1.json",
+  "source_text_sha256": "a4c0bce932d3064388755eab82a8f0e52c89ad1321748797d24ddd1efa502f22",
+  "source_url": "https://www.postgresql.org/docs/15/sql-merge.html",
+  "researcher": {
+    "status": "SUPPORTED",
+    "answer": "The SQL MERGE command was introduced in PostgreSQL starting with the major release version 15, as documented in the official PostgreSQL 15 documentation.",
+    "claims": [
+      {
+        "claim": "PostgreSQL 15 is the first major release to introduce support for the SQL MERGE command.",
+        "evidence_ids": [
+          "source-1"
+        ]
+      },
+      {
+        "claim": "The official PostgreSQL 15 documentation includes a detailed description of the MERGE command syntax, semantics, and examples.",
+        "evidence_ids": [
+          "source-1"
+        ]
+      }
+    ],
+    "gaps": [],
+    "stop_reason": "Sufficient official documentation evidence found to support the claim."
+  },
+  "evaluator": {
+    "verdict": "ACCEPT_AS_SUPPORTED",
+    "intent_fidelity": "The response directly addresses the user's request by identifying the first major PostgreSQL release that introduced the SQL MERGE command and provides the major version number as required. It excludes installation guidance as requested and cites official PostgreSQL release documentation.",
+    "factual_support": "The claim that PostgreSQL 15 is the first major release to support the SQL MERGE command is supported by the official PostgreSQL 15 documentation inspected (source-1). The documentation includes detailed syntax, semantics, and examples of the MERGE command, confirming its introduction in version 15.",
+    "research_sufficiency": "The evidence is sufficient and authoritative, coming from the official PostgreSQL documentation for version 15. No conflicting evidence was found, and the documentation explicitly describes the MERGE command as part of PostgreSQL 15 features.",
+    "issues": [],
+    "stop_assessment": true
+  },
+  "model_calls": 2,
+  "provider_search_calls": 0,
+  "new_source_acquisitions": 0,
+  "shared_conservative_debit_usd": "0.0667028",
+  "comparison_limit": "One frozen-evidence pair, not randomized context ablation or A/B/C provider comparison; original approvals remain unchanged."
+}
