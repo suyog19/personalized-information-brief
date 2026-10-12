@@ -45,6 +45,16 @@ The universal baseline remains: factual claims must have inspected supporting ev
 
 The investigator should be able to propose what evidence is sufficient for the accepted intent. Whether a separate independent evaluator must validate that judgment—and in which risk tiers—remains a **discussion question**, not a design decision.
 
+## Agreed Research Agent / Independent Evaluator separation (discussion decision, 2026-10-12)
+
+The Research Agent and an **Independent Evaluator** have separate semantic responsibilities. The researcher must **not** serve as the sole approver of its own assertion that the accepted intent has been sufficiently investigated.
+
+- **Research Agent:** adaptively discovers and inspects sources, investigates competing explanations, records supported findings and material uncertainties, identifies remaining evidence gaps, and **proposes** a research outcome and reasoned sufficiency assessment against the exact accepted CanonicalIntent, its expressed purpose and consequence context.
+- **Independent Evaluator:** independently examines the proposed claims, original inspected evidence and provenance, coverage of material intent subquestions, uncertainties, contradictions, source independence, and whether the proposed outcome is appropriately supported for the user's intended use and error consequences. It may **accept**, **request targeted further investigation**, or **recommend a qualified PARTIAL/INCONCLUSIVE outcome** where the evidence is insufficient.
+- **Controlled return loop:** evaluation feedback identifies explicit gaps and their importance; any renewed research must remain within the unchanged intent, permissions and deterministic time/cost/operation ceilings. Feedback does not authorize an endless loop or unapproved spend. If resolution is impossible within the permitted limits, return an appropriately qualified result rather than implying full support.
+- **Hard boundary:** deterministic services/Runtime still enforce rights, identity, budget, authorization, evidence-reference integrity, durable operations, cancellation and publication fencing. Neither the Research Agent nor Evaluator can overrule those controls, silently rewrite canonical intent or make unsupported findings authoritative.
+- **Undecided, for later evaluation:** whether the Evaluator uses a different LLM/model, how strongly it is isolated from research hypotheses, exact review thresholds/risk tiers, escalation to a human, and how many cycles or resources may be used. Role independence is an agreed requirement; a particular multi-agent architecture is **not** selected.
+
 ## 3. Admission gates versus comparative merit
 
 **Gate A — Authority, legal and privacy (essential).** Authorized exact user/tenant scope; agreement permits the intended query content, source inspection, transient use and necessary durable evidence under the intended purpose. Distinguish provider *output* license from third-party source copyright, and provider training/retention from PII retention. Prohibited retention cannot be cured by hashing or technical ability to store. Deny and find another approach where rights are not established.
