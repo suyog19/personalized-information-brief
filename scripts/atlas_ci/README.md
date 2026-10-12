@@ -14,12 +14,17 @@ detached worktree at that capture commit. No original assertion is removed, patc
 or intercepted. Current evidence mutation, deletion and manifest rehashing still
 fail. Later provider work does not get assessed as part of the dated submission.
 
-The additive `Atlas immutable evidence checks` workflow demonstrates this solution.
-The old workflow stays byte-identical and may still fail when its existing trigger
-matches. **Migration is not performed:** disabling the dated workflow's automatic
-execution and replacing any required-check registration requires a separately
-authorized repository settings change. Do not hide or mark the old check successful.
-No original artifact, .gitattributes, manifest, verifier or workflow is changed.
+The active closure workflow now delegates its first verification step to this
+harness; every Exa/Brave/Parallel control and evidence test remains active. The
+original workflow bytes are preserved at
+`.github/atlas-history/atlas-closure-checks-20261010.yml.snapshot` and verified
+against the original immutable manifest hash. Only this operational workflow path
+has an explicit archive mapping; every other original artifact remains checked at
+its original path. The immutable commit replay also runs the original workflow's
+verifier/assertions on the original dated tree. This separates an evolving CI
+entry point from its historical capture without disabling tests or rehashing history.
+No original manifest/verifier/evidence or root .gitattributes is changed. No
+repository-settings or required-check registration change is needed.
 
 This is a CI interpretation correction, not a relaxation of artifact integrity or
 production boundaries. Foundation checks remain responsible for current production

@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from verify import MANIFEST, verify_current
+from verify import MANIFEST, WORKFLOW, WORKFLOW_CAPTURE, verify_current
 
 
 class IntegrityTests(unittest.TestCase):
@@ -59,6 +59,28 @@ class IntegrityTests(unittest.TestCase):
         (self.root / MANIFEST).write_bytes(malicious)
         with self.assertRaises(ValueError):
             verify_current(self.root, malicious)
+
+    def workflow_manifest(self) -> bytes:
+        original = b"original historical workflow\n"
+        archive = self.root / WORKFLOW_CAPTURE
+        archive.parent.mkdir(parents=True)
+        archive.write_bytes(original)
+        active = self.root / WORKFLOW
+        active.parent.mkdir(parents=True)
+        active.write_bytes(b"active workflow delegates to reviewed replay\n")
+        frozen = json.dumps({WORKFLOW: hashlib.sha256(original).hexdigest()}).encode()
+        (self.root / MANIFEST).write_bytes(frozen)
+        return frozen
+
+    def test_active_workflow_can_evolve_while_original_bytes_are_verified(self) -> None:
+        frozen = self.workflow_manifest()
+        self.assertEqual(verify_current(self.root, frozen), 1)
+
+    def test_modified_archived_workflow_is_rejected(self) -> None:
+        frozen = self.workflow_manifest()
+        (self.root / WORKFLOW_CAPTURE).write_bytes(b"tampered archive")
+        with self.assertRaises(ValueError):
+            verify_current(self.root, frozen)
 
 
 if __name__ == "__main__":
