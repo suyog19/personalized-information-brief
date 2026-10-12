@@ -20,6 +20,21 @@ Related source contracts: [research design principles](../../../architecture/res
 
 This document specifies **what should be assessed**, not how reasoning must be implemented, which model to use or how many model calls to make.
 
+## Simplicity-first, extensible evolution (agreed direction, 2026-10-12)
+
+**Start with the smallest approach that gives meaningful independent assurance; add complexity only when evidence reveals a concrete deficiency.** The ten assessment criteria in this document describe the coverage of evaluation, **not** ten mandatory passes, agents, tools, workflows or model calls.
+
+For an initial, bounded validation design, favor:
+
+1. **One independent final assessment** of the Research Agent's proposed outcome and inspectable supporting evidence. The evaluator focuses on three core questions: *Does it answer the accepted intent? Are material claims genuinely supported? Is the answer appropriately sufficient or qualified?* It applies contradiction, freshness, source independence and other criteria **when material to that intent**, not as obligatory phases.
+2. **A small, understandable verdict surface:** supported/acceptable; targeted concerns needing correction or further evidence; or honestly qualified partial/inconclusive. Technical inability to assess remains distinct and must be surfaced, not hidden. The more precise verdict vocabulary in section 5 is an optional refinement of these basic meanings.
+3. **Bounded handling of disagreement:** use already available evidence first. Permit a focused correction or further investigation only if allowed by existing budgets/permissions; otherwise qualify or stop. Do not introduce a self-perpetuating Researcher–Evaluator dialogue.
+4. **Minimal durable provenance:** preserve the accepted intent version, reviewed outcome version, cited evidence references, disposition, material concerns and stop reason. Reuse existing PII runtime/policy boundaries rather than inventing a second control framework.
+
+**Extension points to preserve without building them now:** richer claim-level findings, selective intermediate review, distinct evaluator model, risk-dependent policies, extra domain-specific checks, specialist reviewers or human escalation. Add these only when a benchmark demonstrates improved outcomes for their extra cost/latency/complexity.
+
+**Non-negotiable simplicity boundary:** starting small cannot waive source support, truthful uncertainty, user authorization, retention restrictions, budget safety or publication fences. The initial test scope and specific number of calls/iterations remain undecided pending controlled evaluation. This is a research direction, **not** an authorization to modify PII implementation.
+
 ## 2. Clear boundary: deterministic gates versus semantic judgments
 
 **Independent deterministic admission and publication controls** must establish identity, version/scope/ownership authorization, data-use and retention permissions, operation admissibility/finances, tool and source-reference integrity, traceability, retry safety, and version/deletion publication fences. The Evaluator cannot waive any of these controls.
