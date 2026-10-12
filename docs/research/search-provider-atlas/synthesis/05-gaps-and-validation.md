@@ -30,6 +30,8 @@ Priority is **expected architectural decision impact**, not implementation ease.
 
 A gap may stay open when the related strategy or intent class is explicitly out of scope and its absence cannot change shortlist eligibility. Examples: enterprise tenant ACL tests need not block a **public-web-only** controlled comparison, and source-only beta Agent Monitors need not block a one-time Search comparison. Do not convert deferred gaps into assumed failures/successes.
 
+**Companion study design:** [Three-arm single-provider vs complementary vs adaptive strategy comparison](07-comparative-research-strategies-evaluation-plan-v0.1.md) operationalizes hypotheses, controls and metrics without authorizing provider calls.
+
 ## 2. Decision framework (gated, scenario-specific, Pareto)
 
 **Step 1 — Define scenario:** exact intent, authorized context, content types, source/time constraints, value of correction/contradiction and expected user consequence.
