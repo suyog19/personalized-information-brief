@@ -1,0 +1,150 @@
+{
+  "observed_at_utc": "2026-10-10T13:08:34.470230+00:00",
+  "classification": "EXECUTED hosting readiness requests; no Firecrawl execution",
+  "pages": {
+    "status": "built",
+    "cname": "firecrawl-fixture.suyogjoshi.com",
+    "source": {
+      "branch": "main",
+      "path": "/"
+    },
+    "https_certificate": null,
+    "https_enforced": false
+  },
+  "github_health": {
+    "host": "firecrawl-fixture.suyogjoshi.com",
+    "uri": "http://firecrawl-fixture.suyogjoshi.com/",
+    "nameservers": "public",
+    "dns_resolves": true,
+    "is_proxied": false,
+    "is_cloudflare_ip": false,
+    "is_fastly_ip": false,
+    "is_old_ip_address": false,
+    "is_a_record": false,
+    "has_cname_record": true,
+    "has_mx_records_present": false,
+    "is_valid_domain": true,
+    "is_apex_domain": false,
+    "should_be_a_record": false,
+    "is_cname_to_github_user_domain": true,
+    "is_cname_to_pages_dot_github_dot_com": false,
+    "is_cname_to_fastly": false,
+    "is_pointed_to_github_pages_ip": false,
+    "is_non_github_pages_ip_present": false,
+    "is_pages_domain": false,
+    "is_served_by_pages": true,
+    "is_valid": true,
+    "reason": null,
+    "responds_to_https": false,
+    "enforces_https": false,
+    "https_error": "peer_failed_verification",
+    "is_https_eligible": true,
+    "caa_error": null
+  },
+  "caa_dns_google": [
+    {
+      "name": "firecrawl-fixture.suyogjoshi.com",
+      "dns_status": 0,
+      "answer": [
+        {
+          "name": "firecrawl-fixture.suyogjoshi.com.",
+          "type": 5,
+          "TTL": 3600,
+          "data": "suyog19.github.io."
+        },
+        {
+          "name": "suyog19.github.io.",
+          "type": 257,
+          "TTL": 3600,
+          "data": "0 issue \"letsencrypt.org\""
+        },
+        {
+          "name": "suyog19.github.io.",
+          "type": 257,
+          "TTL": 3600,
+          "data": "0 issuewild \"digicert.com\""
+        },
+        {
+          "name": "suyog19.github.io.",
+          "type": 257,
+          "TTL": 3600,
+          "data": "0 issuewild \"letsencrypt.org\""
+        },
+        {
+          "name": "suyog19.github.io.",
+          "type": 257,
+          "TTL": 3600,
+          "data": "0 issue \"sectigo.com\""
+        },
+        {
+          "name": "suyog19.github.io.",
+          "type": 257,
+          "TTL": 3600,
+          "data": "0 issue \"digicert.com\""
+        },
+        {
+          "name": "suyog19.github.io.",
+          "type": 257,
+          "TTL": 3600,
+          "data": "0 issuewild \"sectigo.com\""
+        }
+      ]
+    },
+    {
+      "name": "suyogjoshi.com",
+      "dns_status": 0,
+      "answer": []
+    }
+  ],
+  "https_checks": [
+    {
+      "url": "https://firecrawl-fixture.suyogjoshi.com/atlas-v1/index.html",
+      "tls_verified": false,
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>",
+      "http_status": null,
+      "content_verified": false
+    },
+    {
+      "url": "https://firecrawl-fixture.suyogjoshi.com/atlas-v1/page-two.html",
+      "tls_verified": false,
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>",
+      "http_status": null,
+      "content_verified": false
+    },
+    {
+      "url": "https://firecrawl-fixture.suyogjoshi.com/sitemap.xml",
+      "tls_verified": false,
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>",
+      "http_status": null,
+      "content_verified": false
+    },
+    {
+      "url": "https://firecrawl-fixture.suyogjoshi.com/atlas-v1/sitemap.xml",
+      "tls_verified": false,
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>",
+      "http_status": null,
+      "content_verified": false
+    },
+    {
+      "url": "https://firecrawl-fixture.suyogjoshi.com/atlas-v1/missing.html",
+      "tls_verified": false,
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>",
+      "http_status": null,
+      "content_verified": false
+    }
+  ],
+  "strict_chain_and_hostname_validation": true,
+  "redirects_followed": false,
+  "insecure_http_fallback_used": false,
+  "configuration_changes": 0,
+  "fixture_commit": "0b368ca33361c5df3e2d2e94d0533666da6dec0a",
+  "fixture_ready": false,
+  "normal_window": "GitHub documents up to24 hours for HTTPS enforcement availability; DNS confirmed2026-10-10T13:01:40Z, still within window",
+  "account_safeguards": "User-confirmed in prior receipt; no provider account API request",
+  "plan_bound": false,
+  "firecrawl_requests": 0,
+  "reserved_credits": 0,
+  "cash_usd": 0,
+  "open_jobs": 0,
+  "proposed_correction_if_persistent": "After normal window, recheck DNS/CAA and propose removing/re-adding only new repository custom domain to restart provisioning; approval required before any such configuration change"
+}

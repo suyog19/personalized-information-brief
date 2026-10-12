@@ -1,0 +1,92 @@
+[
+  {
+    "url": "https://registry.npmjs.org/firecrawl-mcp/3.29.1",
+    "sha256": "109da181952ea21f1962b5f7f15e61d7f44181af0e8106f8c6d9eee17d7be054",
+    "bytes": 3370
+  },
+  {
+    "url": "https://registry.npmjs.org/firecrawl-mcp/-/firecrawl-mcp-3.29.1.tgz",
+    "sha256": "5274e7269571a205e7a07a3823423e1422aaf99a62a7cc0d320eddf391063b1a",
+    "bytes": 159412,
+    "integrity": "sha512-Y2B8/bNq4vE+kFTLFQbOR31hgvrmc07tuP+Ie+8wa0lgJAZVBKDGjKx+l+N6yyIgSkohtv6iRwuqZxqbTreoaQ==",
+    "version": "3.29.1"
+  },
+  {
+    "url": "https://pypi.org/pypi/firecrawl-py/json",
+    "sha256": "9c21b6ba4dc687f72250cdcf2f328681f86b3cb58e2cb0a47b03f7acfa244680",
+    "bytes": 347984
+  },
+  {
+    "url": "https://registry.npmjs.org/firecrawl/4.42.0",
+    "sha256": "4b620424126e32fe799398ad058b4d4a79a6cb4a25d9fb9138bacae3eeb3409a",
+    "bytes": 3343
+  },
+  {
+    "url": "https://registry.npmjs.org/firecrawl/-/firecrawl-4.42.0.tgz",
+    "sha256": "7c2dbff37a1cb2ca5f3c1fec4bdb76a1149bc3994e4379a0b1d3ab8c87232e3b",
+    "bytes": 231463,
+    "integrity": "sha512-zM4gXXXzxsFuy51/pUqzzLveP7Pq46aNRsunmKMct739DYfocSVPRYAX/p/bFO1Tm69HcUgrnkycyyN3FDiwTQ==",
+    "version": "4.42.0"
+  },
+  {
+    "url": "https://registry.npmjs.org/firecrawl-cli/1.26.3",
+    "sha256": "40ef06233556f778105d1c61b185e11e62366b8dca2bacb4ad31609ec9f0498b",
+    "bytes": 3395
+  },
+  {
+    "url": "https://registry.npmjs.org/firecrawl-cli/-/firecrawl-cli-1.26.3.tgz",
+    "sha256": "bfcf6ed4ad6a857253a0746511a6558e04312f346722c49d7a7f6cfeb66a1814",
+    "bytes": 381445,
+    "integrity": "sha512-TC4OxNT7GRZFniFOZwoIFaGi08wmYwPC1oMOMkA3QTBEkT4TTBGzUcdYx+mXGQ6CqmdFhhS+RUfjOW0AIGOuHQ==",
+    "version": "1.26.3"
+  },
+  {
+    "url": "https://api.github.com/repos/firecrawl/firecrawl/releases?per_page=5",
+    "sha256": "2835b6b7aec8a8677a3b396d153e5ba3a545b4587dcaf8ab88da675ab8863527",
+    "bytes": 72508
+  },
+  {
+    "url": "https://api.github.com/repos/firecrawl/firecrawl-mcp-server/releases?per_page=5",
+    "sha256": "df8c3762cba269e1da82bb98604ecc39afd3f50c1ee1c1726b627901d532c5e3",
+    "bytes": 12407
+  },
+  {
+    "url": "https://api.github.com/repos/firecrawl/cli/releases?per_page=5",
+    "sha256": "0bcc8eb06c9e62394037f398d2ace3cab751cda52dbebb29406a841edb471bd3",
+    "bytes": 125802
+  },
+  {
+    "url": "https://api.github.com/repos/firecrawl/skills/releases?per_page=5",
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "bytes": 2
+  },
+  {
+    "url": "https://api.github.com/repos/firecrawl/firecrawl-docs/releases?per_page=5",
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "bytes": 2
+  },
+  {
+    "url": "https://www.firecrawl.dev/terms-of-service",
+    "sha256": "64d7c5026d4680cad65f949d95ac8ead0714787c23c62d3e44bdc483649a84de",
+    "bytes": 440352
+  },
+  {
+    "url": "https://www.firecrawl.dev/privacy-policy",
+    "sha256": "a73f22e7f57f3f9779ed2078c1aa50b090b2094b572afe8f1860ee97348ba843",
+    "bytes": 430825
+  },
+  {
+    "url": "https://www.firecrawl.dev/pricing",
+    "sha256": "e1cf9c3b25cc17f99b7c3633b6f4c2a8f3789a19e460eb2f080bcb35eed8068d",
+    "bytes": 797688
+  },
+  {
+    "url": "https://www.firecrawl.dev/changelog",
+    "sha256": "e3f698d8a3f39aa1ca6f9d8ad6f77d67af86e754c38427fbd335478b26b5f5e0",
+    "bytes": 1094846
+  },
+  {
+    "url": "https://www.firecrawl.dev/third-party-data-terms",
+    "error_type": "HTTPError"
+  }
+]

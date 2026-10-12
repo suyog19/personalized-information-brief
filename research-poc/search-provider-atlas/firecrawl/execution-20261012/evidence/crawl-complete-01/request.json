@@ -1,0 +1,1 @@
+{"body":{"allowExternalLinks":false,"allowSubdomains":false,"limit":2,"maxDiscoveryDepth":1,"scrapeOptions":{"formats":["markdown"],"parsers":[]},"url":"https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html"},"method":"POST","origin":"https://api.firecrawl.dev/v2","path":"/crawl"}

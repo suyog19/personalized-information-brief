@@ -1,0 +1,174 @@
+{
+  "observed_at_utc": "2026-10-12T07:13:22.239391+00:00",
+  "origin": "https://firecrawl-atlas-fixture-20261012.pages.dev",
+  "dns_addresses": [
+    "172.66.44.77",
+    "172.66.47.179"
+  ],
+  "strict_tls": {
+    "version": "TLSv1.3",
+    "certificate": {
+      "subject": [
+        [
+          [
+            "commonName",
+            "pages.dev"
+          ]
+        ]
+      ],
+      "issuer": [
+        [
+          [
+            "countryName",
+            "US"
+          ]
+        ],
+        [
+          [
+            "organizationName",
+            "Google Trust Services"
+          ]
+        ],
+        [
+          [
+            "commonName",
+            "WE1"
+          ]
+        ]
+      ],
+      "version": 3,
+      "serialNumber": "25BBD32E9BCFC7F613A83DFA2F5710C5",
+      "notBefore": "Sep 18 11:36:50 2026 GMT",
+      "notAfter": "Dec 17 12:36:45 2026 GMT",
+      "subjectAltName": [
+        [
+          "DNS",
+          "pages.dev"
+        ],
+        [
+          "DNS",
+          "*.pages.dev"
+        ]
+      ],
+      "caIssuers": [
+        "http://i.pki.goog/we1.crt"
+      ],
+      "crlDistributionPoints": [
+        "http://c.pki.goog/we1/OjPtlvZhFZg.crl"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html",
+      "status": 403,
+      "final_url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html",
+      "location": null,
+      "content_type": "text/plain; charset=UTF-8",
+      "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+      "bytes": 17,
+      "expected_sha256": "511b9fbd725be7cff269d08288fdc904e21758bce8ff1b63628ba9d5ad8c9581",
+      "passed": false
+    },
+    {
+      "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/page-two.html",
+      "status": 403,
+      "final_url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/page-two.html",
+      "location": null,
+      "content_type": "text/plain; charset=UTF-8",
+      "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+      "bytes": 17,
+      "expected_sha256": "758ab159789516d9738db9c09db6d5b6cae971d5e7ef389c3f85cd80d61c52df",
+      "passed": false
+    },
+    {
+      "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/",
+      "status": 403,
+      "final_url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/",
+      "location": null,
+      "content_type": "text/plain; charset=UTF-8",
+      "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+      "bytes": 17,
+      "expected_sha256": "511b9fbd725be7cff269d08288fdc904e21758bce8ff1b63628ba9d5ad8c9581",
+      "passed": false
+    },
+    {
+      "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1",
+      "status": 403,
+      "final_url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1",
+      "location": null,
+      "content_type": "text/plain; charset=UTF-8",
+      "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+      "bytes": 17,
+      "expected_sha256": "511b9fbd725be7cff269d08288fdc904e21758bce8ff1b63628ba9d5ad8c9581",
+      "passed": false
+    },
+    {
+      "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/sitemap.xml",
+      "status": 403,
+      "final_url": "https://firecrawl-atlas-fixture-20261012.pages.dev/sitemap.xml",
+      "location": null,
+      "content_type": "text/plain; charset=UTF-8",
+      "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+      "bytes": 17,
+      "expected_sha256": "10268d1025e4b73b7fb5996c5b0e2de4388144b98d2436a14985ae54bc2c0eae",
+      "passed": false
+    },
+    {
+      "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/sitemap.xml",
+      "status": 403,
+      "final_url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/sitemap.xml",
+      "location": null,
+      "content_type": "text/plain; charset=UTF-8",
+      "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+      "bytes": 17,
+      "expected_sha256": "10268d1025e4b73b7fb5996c5b0e2de4388144b98d2436a14985ae54bc2c0eae",
+      "passed": false
+    },
+    {
+      "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/missing.html",
+      "status": 403,
+      "final_url": "https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/missing.html",
+      "location": null,
+      "content_type": "text/plain; charset=UTF-8",
+      "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+      "bytes": 17,
+      "expected_sha256": "759a553fac81dde808fcbf9fa400b2778b9cd1151d691a5b5c036946e24a8ca4",
+      "passed": false
+    },
+    {
+      "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/.git/config",
+      "status": 403,
+      "final_url": "https://firecrawl-atlas-fixture-20261012.pages.dev/.git/config",
+      "location": null,
+      "content_type": "text/plain; charset=UTF-8",
+      "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+      "bytes": 17,
+      "expected_sha256": "759a553fac81dde808fcbf9fa400b2778b9cd1151d691a5b5c036946e24a8ca4",
+      "passed": false
+    },
+    {
+      "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/.env",
+      "status": 403,
+      "final_url": "https://firecrawl-atlas-fixture-20261012.pages.dev/.env",
+      "location": null,
+      "content_type": "text/plain; charset=UTF-8",
+      "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+      "bytes": 17,
+      "expected_sha256": "759a553fac81dde808fcbf9fa400b2778b9cd1151d691a5b5c036946e24a8ca4",
+      "passed": false
+    },
+    {
+      "url": "https://firecrawl-atlas-fixture-20261012.pages.dev/CNAME",
+      "status": 403,
+      "final_url": "https://firecrawl-atlas-fixture-20261012.pages.dev/CNAME",
+      "location": null,
+      "content_type": "text/plain; charset=UTF-8",
+      "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+      "bytes": 17,
+      "expected_sha256": "759a553fac81dde808fcbf9fa400b2778b9cd1151d691a5b5c036946e24a8ca4",
+      "passed": false
+    }
+  ],
+  "passed": false
+}

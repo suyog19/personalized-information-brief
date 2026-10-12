@@ -1,0 +1,38 @@
+{
+  "observed_at_utc": "2026-10-10T12:59:06Z",
+  "classification": "EXECUTED GitHub publication; not Firecrawl execution",
+  "repository": "https://github.com/suyog19/firecrawl-atlas-fixture",
+  "commit": "0b368ca33361c5df3e2d2e94d0533666da6dec0a",
+  "public": true,
+  "published_files": [".nojekyll", "CNAME", "LICENSE", "404.html", "sitemap.xml", "atlas-v1/index.html", "atlas-v1/page-two.html", "atlas-v1/sitemap.xml"],
+  "bundle_hashes_checked_before_publication": true,
+  "pages": {
+    "source": {"branch": "main", "path": "/"},
+    "cname": "firecrawl-fixture.suyogjoshi.com",
+    "build_status": "built",
+    "build_error": null,
+    "https_enforced": false,
+    "https_certificate": null
+  },
+  "dns": {
+    "inventory_before": 47,
+    "conflicting_fixture_record": false,
+    "staged_record": {"type": "CNAME", "name": "firecrawl-fixture", "value": "suyog19.github.io", "ttl_seconds": 3600},
+    "save_clicked_once": true,
+    "outcome": "PENDING_USER_IDENTITY_VERIFICATION",
+    "dialog": "Updating DNS Records: Continue & Verify; update 1 DNS records after verifying identity",
+    "authoritative_query_after_save": "NXDOMAIN",
+    "addition_confirmed": false,
+    "existing_records_edited": false
+  },
+  "existing_user_pages_after": {"cname": "suyogjoshi.com", "https_enforced": true, "source": {"branch": "main", "path": "/"}},
+  "public_fixture_verified": false,
+  "remaining_fixture_checks": ["DNS applied", "valid certificate", "HTTPS enforced", "two HTML responses and exact hashes", "both two-URL sitemaps", "404 marker and status", "redirects and final URLs", "no external dependencies"],
+  "account": {"credential_available": true, "balance_user_reported": 1000, "remaining_conditions": ["Free/no-card", "no cash/top-ups", "tariff/entitlements/add-ons", "no unrelated key/team use"]},
+  "plan_bound": false,
+  "firecrawl_requests": 0,
+  "reserved_credits": 0,
+  "incremental_cash_usd": 0,
+  "open_provider_jobs": 0,
+  "limitations": "DNS save is not evidence of a completed addition. Public HTTPS is not yet verified. No provider behavior or account entitlement is established by repository publication."
+}

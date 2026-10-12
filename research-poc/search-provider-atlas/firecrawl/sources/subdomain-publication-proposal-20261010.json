@@ -1,0 +1,53 @@
+{
+  "date": "2026-10-10",
+  "status": "PREPARED_AWAITING_EXPLICIT_DNS_REPOSITORY_AND_PUBLICATION_APPROVAL",
+  "requested_origin": "https://firecrawl-fixture.suyogjoshi.com",
+  "fixture_root": "https://firecrawl-fixture.suyogjoshi.com/atlas-v1/",
+  "public_dns_observations": {
+    "nameservers": [
+      "ns43.domaincontrol.com",
+      "ns44.domaincontrol.com"
+    ],
+    "apex_A": [
+      "185.199.108.153",
+      "185.199.109.153",
+      "185.199.110.153",
+      "185.199.111.153"
+    ],
+    "www_CNAME": "suyog19.github.io",
+    "fixture_CNAME": "NXDOMAIN (also queried ns43.domaincontrol.com)",
+    "fixture_A": "NXDOMAIN",
+    "github_verification_TXT_at_apex": "NXDOMAIN; account verification state not inferred",
+    "zone_inventory_accessed": false
+  },
+  "existing_user_pages": {
+    "cname": "suyogjoshi.com",
+    "https_enforced": true,
+    "branch": "main",
+    "path": "/",
+    "modified": false
+  },
+  "repository_exists": false,
+  "proposed_dns_addition": {
+    "type": "CNAME",
+    "name": "firecrawl-fixture",
+    "fqdn": "firecrawl-fixture.suyogjoshi.com",
+    "value": "suyog19.github.io",
+    "ttl_seconds": 3600
+  },
+  "balance_user_dashboard_report": 1000,
+  "credit_limit_still": 64,
+  "incremental_cash_limit": 0,
+  "remaining_account_checks": [
+    "Free/no-card",
+    "no cash or top-ups",
+    "tariff/entitlements/team-policy add-ons",
+    "no unrelated key/team spending"
+  ],
+  "firecrawl_requests": 0,
+  "dns_changes": 0,
+  "publications": 0,
+  "bundle_manifest_sha256": "287265bfce935984025ba9da6bb629e021866cd30568b72065886aa986dda943",
+  "plan_sha256": "2096d9e5b23d4de80e27b64802bc50fb8cf4cdf95db5673da24a09ff62258ef1",
+  "github_docs": "https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site"
+}

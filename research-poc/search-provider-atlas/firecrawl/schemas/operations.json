@@ -1,0 +1,773 @@
+[
+  {
+    "method": "POST",
+    "path": "/monitor",
+    "operation_id": "createMonitor",
+    "schema_pointer": "/paths/~1monitor/post",
+    "status_codes": [
+      "200",
+      "400"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/monitor",
+    "operation_id": "listMonitors",
+    "schema_pointer": "/paths/~1monitor/get",
+    "status_codes": [
+      "200"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/monitor/{monitorId}",
+    "operation_id": "getMonitor",
+    "schema_pointer": "/paths/~1monitor~1{monitorId}/get",
+    "status_codes": [
+      "200",
+      "404"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "PATCH",
+    "path": "/monitor/{monitorId}",
+    "operation_id": "updateMonitor",
+    "schema_pointer": "/paths/~1monitor~1{monitorId}/patch",
+    "status_codes": [
+      "200",
+      "404"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "DELETE",
+    "path": "/monitor/{monitorId}",
+    "operation_id": "deleteMonitor",
+    "schema_pointer": "/paths/~1monitor~1{monitorId}/delete",
+    "status_codes": [
+      "200",
+      "404"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/monitor/{monitorId}/run",
+    "operation_id": "runMonitor",
+    "schema_pointer": "/paths/~1monitor~1{monitorId}~1run/post",
+    "status_codes": [
+      "200",
+      "409"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/monitor/{monitorId}/checks",
+    "operation_id": "listMonitorChecks",
+    "schema_pointer": "/paths/~1monitor~1{monitorId}~1checks/get",
+    "status_codes": [
+      "200"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/monitor/{monitorId}/checks/{checkId}",
+    "operation_id": "getMonitorCheck",
+    "schema_pointer": "/paths/~1monitor~1{monitorId}~1checks~1{checkId}/get",
+    "status_codes": [
+      "200",
+      "404"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/scrape",
+    "operation_id": "scrapeAndExtractFromUrl",
+    "schema_pointer": "/paths/~1scrape/post",
+    "status_codes": [
+      "200",
+      "400",
+      "402",
+      "403",
+      "404",
+      "409",
+      "429",
+      "500",
+      "503"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/scrape/{jobId}/interact",
+    "operation_id": "interactWithScrapeBrowserSession",
+    "schema_pointer": "/paths/~1scrape~1{jobId}~1interact/post",
+    "status_codes": [
+      "200",
+      "400",
+      "402",
+      "403",
+      "404",
+      "409",
+      "410",
+      "429",
+      "502"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "DELETE",
+    "path": "/scrape/{jobId}/interact",
+    "operation_id": "stopInteractiveScrapeBrowserSession",
+    "schema_pointer": "/paths/~1scrape~1{jobId}~1interact/delete",
+    "status_codes": [
+      "200",
+      "403",
+      "404"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/parse",
+    "operation_id": "parseFile",
+    "schema_pointer": "/paths/~1parse/post",
+    "status_codes": [
+      "200",
+      "400",
+      "402",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/parse/formats",
+    "operation_id": "getParseFormats",
+    "schema_pointer": "/paths/~1parse~1formats/get",
+    "status_codes": [
+      "200",
+      "401"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/batch/scrape",
+    "operation_id": "scrapeAndExtractFromUrls",
+    "schema_pointer": "/paths/~1batch~1scrape/post",
+    "status_codes": [
+      "200",
+      "402",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/batch/scrape/{id}",
+    "operation_id": "getBatchScrapeStatus",
+    "schema_pointer": "/paths/~1batch~1scrape~1{id}/get",
+    "status_codes": [
+      "200",
+      "402",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "DELETE",
+    "path": "/batch/scrape/{id}",
+    "operation_id": "cancelBatchScrape",
+    "schema_pointer": "/paths/~1batch~1scrape~1{id}/delete",
+    "status_codes": [
+      "200",
+      "404",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/batch/scrape/{id}/errors",
+    "operation_id": "getBatchScrapeErrors",
+    "schema_pointer": "/paths/~1batch~1scrape~1{id}~1errors/get",
+    "status_codes": [
+      "200",
+      "402",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/crawl/{id}",
+    "operation_id": "getCrawlStatus",
+    "schema_pointer": "/paths/~1crawl~1{id}/get",
+    "status_codes": [
+      "200",
+      "402",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "DELETE",
+    "path": "/crawl/{id}",
+    "operation_id": "cancelCrawl",
+    "schema_pointer": "/paths/~1crawl~1{id}/delete",
+    "status_codes": [
+      "200",
+      "404",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/crawl/{id}/errors",
+    "operation_id": "getCrawlErrors",
+    "schema_pointer": "/paths/~1crawl~1{id}~1errors/get",
+    "status_codes": [
+      "200",
+      "402",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/crawl",
+    "operation_id": "crawlUrls",
+    "schema_pointer": "/paths/~1crawl/post",
+    "status_codes": [
+      "200",
+      "402",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/crawl/params-preview",
+    "operation_id": "crawlParamsPreview",
+    "schema_pointer": "/paths/~1crawl~1params-preview/post",
+    "status_codes": [
+      "200",
+      "400",
+      "401",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/map",
+    "operation_id": "mapUrls",
+    "schema_pointer": "/paths/~1map/post",
+    "status_codes": [
+      "200",
+      "402",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/extract",
+    "operation_id": "extractData",
+    "schema_pointer": "/paths/~1extract/post",
+    "status_codes": [
+      "200",
+      "400",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/extract/{id}",
+    "operation_id": "getExtractStatus",
+    "schema_pointer": "/paths/~1extract~1{id}/get",
+    "status_codes": [
+      "200"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/agent",
+    "operation_id": "listAgents",
+    "schema_pointer": "/paths/~1agent/get",
+    "status_codes": [
+      "200",
+      "400"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/agent",
+    "operation_id": "startAgent",
+    "schema_pointer": "/paths/~1agent/post",
+    "status_codes": [
+      "200",
+      "400",
+      "402",
+      "403",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/agent/{jobId}",
+    "operation_id": "getAgentStatus",
+    "schema_pointer": "/paths/~1agent~1{jobId}/get",
+    "status_codes": [
+      "200",
+      "400",
+      "404"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "DELETE",
+    "path": "/agent/{jobId}",
+    "operation_id": "cancelAgent",
+    "schema_pointer": "/paths/~1agent~1{jobId}/delete",
+    "status_codes": [
+      "200",
+      "400",
+      "404",
+      "409"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/agent/{jobId}/trace",
+    "operation_id": "getAgentTrace",
+    "schema_pointer": "/paths/~1agent~1{jobId}~1trace/get",
+    "status_codes": [
+      "200",
+      "400",
+      "404"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/agent/{jobId}/snapshots/{snapshotId}",
+    "operation_id": "getAgentSnapshot",
+    "schema_pointer": "/paths/~1agent~1{jobId}~1snapshots~1{snapshotId}/get",
+    "status_codes": [
+      "200",
+      "400",
+      "404"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/crawl/active",
+    "operation_id": "getActiveCrawls",
+    "schema_pointer": "/paths/~1crawl~1active/get",
+    "status_codes": [
+      "200",
+      "402",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/team/credit-usage",
+    "operation_id": "getCreditUsage",
+    "schema_pointer": "/paths/~1team~1credit-usage/get",
+    "status_codes": [
+      "200",
+      "404",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/team/credit-usage/historical",
+    "operation_id": "getHistoricalCreditUsage",
+    "schema_pointer": "/paths/~1team~1credit-usage~1historical/get",
+    "status_codes": [
+      "200",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/team/token-usage",
+    "operation_id": "getTokenUsage",
+    "schema_pointer": "/paths/~1team~1token-usage/get",
+    "status_codes": [
+      "200",
+      "404",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/team/token-usage/historical",
+    "operation_id": "getHistoricalTokenUsage",
+    "schema_pointer": "/paths/~1team~1token-usage~1historical/get",
+    "status_codes": [
+      "200",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/team/queue-status",
+    "operation_id": "getQueueStatus",
+    "schema_pointer": "/paths/~1team~1queue-status/get",
+    "status_codes": [
+      "200"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/team/activity",
+    "operation_id": "getActivity",
+    "schema_pointer": "/paths/~1team~1activity/get",
+    "status_codes": [
+      "200"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/search",
+    "operation_id": "searchAndScrape",
+    "schema_pointer": "/paths/~1search/post",
+    "status_codes": [
+      "200",
+      "408",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/interact",
+    "operation_id": "createBrowserSession",
+    "schema_pointer": "/paths/~1interact/post",
+    "status_codes": [
+      "200",
+      "402"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/interact",
+    "operation_id": "listBrowserSessions",
+    "schema_pointer": "/paths/~1interact/get",
+    "status_codes": [
+      "200",
+      "402"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/interact/{sessionId}/execute",
+    "operation_id": "executeBrowserCode",
+    "schema_pointer": "/paths/~1interact~1{sessionId}~1execute/post",
+    "status_codes": [
+      "200",
+      "402"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "DELETE",
+    "path": "/interact/{sessionId}",
+    "operation_id": "deleteBrowserSession",
+    "schema_pointer": "/paths/~1interact~1{sessionId}/delete",
+    "status_codes": [
+      "200",
+      "402"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/scrape/{jobId}",
+    "operation_id": "getScrapeStatus",
+    "schema_pointer": "/paths/~1scrape~1{jobId}/get",
+    "status_codes": [
+      "200",
+      "402",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/search/{jobId}/feedback",
+    "operation_id": "submitSearchFeedback",
+    "schema_pointer": "/paths/~1search~1{jobId}~1feedback/post",
+    "status_codes": [
+      "200",
+      "400",
+      "403",
+      "404",
+      "409",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/support/ask",
+    "operation_id": "askSupportAgent",
+    "schema_pointer": "/paths/~1support~1ask/post",
+    "status_codes": [
+      "200",
+      "400",
+      "401",
+      "503",
+      "504"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/support/docs-search",
+    "operation_id": "searchSupportDocs",
+    "schema_pointer": "/paths/~1support~1docs-search/post",
+    "status_codes": [
+      "200",
+      "400",
+      "401",
+      "503",
+      "504"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/search/research/papers",
+    "operation_id": "researchSearchPapers",
+    "schema_pointer": "/paths/~1search~1research~1papers/get",
+    "status_codes": [
+      "200",
+      "400",
+      "401",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/search/research/papers/{id}",
+    "operation_id": "researchGetPaper",
+    "schema_pointer": "/paths/~1search~1research~1papers~1{id}/get",
+    "status_codes": [
+      "200",
+      "400",
+      "401",
+      "404",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/search/research/papers/{id}/similar",
+    "operation_id": "researchRelatedPapers",
+    "schema_pointer": "/paths/~1search~1research~1papers~1{id}~1similar/get",
+    "status_codes": [
+      "200",
+      "400",
+      "401",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/search/developer",
+    "operation_id": "developerSearch",
+    "schema_pointer": "/paths/~1search~1developer/get",
+    "status_codes": [
+      "200",
+      "400",
+      "401",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/search/developer",
+    "operation_id": "developerSearchPost",
+    "schema_pointer": "/paths/~1search~1developer/post",
+    "status_codes": [
+      "200",
+      "400",
+      "401",
+      "429",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/search/gov",
+    "operation_id": "govSearch",
+    "schema_pointer": "/paths/~1search~1gov/get",
+    "status_codes": [
+      "200",
+      "400",
+      "401",
+      "429",
+      "502",
+      "504"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/search/gov",
+    "operation_id": "govSearchPost",
+    "schema_pointer": "/paths/~1search~1gov/post",
+    "status_codes": [
+      "200",
+      "400",
+      "401",
+      "429",
+      "502",
+      "504"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "POST",
+    "path": "/feedback",
+    "operation_id": "submitEndpointFeedback",
+    "schema_pointer": "/paths/~1feedback/post",
+    "status_codes": [
+      "200",
+      "400",
+      "403",
+      "404",
+      "409",
+      "500"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "GET",
+    "path": "/team/threat-protection",
+    "operation_id": "getThreatProtection",
+    "schema_pointer": "/paths/~1team~1threat-protection/get",
+    "status_codes": [
+      "200",
+      "403"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  },
+  {
+    "method": "PUT",
+    "path": "/team/threat-protection",
+    "operation_id": "updateThreatProtection",
+    "schema_pointer": "/paths/~1team~1threat-protection/put",
+    "status_codes": [
+      "200",
+      "400",
+      "403"
+    ],
+    "evidence_level": "DOC",
+    "live_status": "UNVERIFIED"
+  }
+]

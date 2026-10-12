@@ -1,0 +1,68 @@
+[
+  {
+    "url": "https://www.firecrawl.dev/terms/third-party-data",
+    "sha256": "926a6055e3609815e88c176244c433be2db125e07b606d49ce60b551adcefa06",
+    "bytes": 72144,
+    "classification": "DOC/legal; no acceptance; no provider execution"
+  },
+  {
+    "url": "https://www.firecrawl.dev/terms/third-party-data/general/2.0.0",
+    "sha256": "6bdbd14826f65d081ece694f87edff8cd123ec8de47b405f848287c4b147174b",
+    "bytes": 94454,
+    "classification": "DOC/legal; no acceptance; no provider execution"
+  },
+  {
+    "url": "https://www.firecrawl.dev/terms/third-party-data/apollo/F-1.0.2",
+    "sha256": "1a53d904e0c4e0ced47a4ee731feaa6596f249808f60116d1775053c4f7d8e7a",
+    "bytes": 75281,
+    "classification": "DOC/legal; no acceptance; no provider execution"
+  },
+  {
+    "url": "https://www.firecrawl.dev/terms/third-party-data/benzinga/C-1.0.0",
+    "sha256": "a084f6c407ce23c6373c476541976073ae7c39dd411bca01c85a38cf32971332",
+    "bytes": 77349,
+    "classification": "DOC/legal; no acceptance; no provider execution"
+  },
+  {
+    "url": "https://www.firecrawl.dev/terms/third-party-data/datalegion/H-1.1.0",
+    "sha256": "46896a9af7e719c43bdd17cd15bf07e80d3eb673c1a074233961bb3669e4bd94",
+    "bytes": 72327,
+    "classification": "DOC/legal; no acceptance; no provider execution"
+  },
+  {
+    "url": "https://www.firecrawl.dev/terms/third-party-data/fiscal-ai/D-1.0.0",
+    "sha256": "fcf933f98138e45791dc089c9b8611d8073c32e781f51362e624935fabd69a2e",
+    "bytes": 75910,
+    "classification": "DOC/legal; no acceptance; no provider execution"
+  },
+  {
+    "url": "https://www.firecrawl.dev/terms/third-party-data/fullenrich/A-2.0.0",
+    "sha256": "83b1bd826a7d70d26ba497cf4e979a97fe60c717c7ec957fb9b9ffec8e2c89a6",
+    "bytes": 76804,
+    "classification": "DOC/legal; no acceptance; no provider execution"
+  },
+  {
+    "url": "https://www.firecrawl.dev/terms/third-party-data/particle/B-1.0.0",
+    "sha256": "8ec98f7c6ee1836571ebeefd6a2829d491abcec00f5c9d72d159419f3725ade2",
+    "bytes": 101607,
+    "classification": "DOC/legal; no acceptance; no provider execution"
+  },
+  {
+    "url": "https://www.firecrawl.dev/terms/third-party-data/people-data-labs/I-1.0.0",
+    "sha256": "315bb3442f5be62a6ac1b3d6ce2d6a9d85fd94408190cc5cc316844493d8cccb",
+    "bytes": 79267,
+    "classification": "DOC/legal; no acceptance; no provider execution"
+  },
+  {
+    "url": "https://www.firecrawl.dev/terms/third-party-data/shopify/E-1.0.0",
+    "sha256": "0ad69868c3989cb9bee17c67da7b9bea59a57503df51abdfd04fc875d60a7703",
+    "bytes": 68308,
+    "classification": "DOC/legal; no acceptance; no provider execution"
+  },
+  {
+    "url": "https://www.firecrawl.dev/terms/third-party-data/similarweb/G-1.0.0",
+    "sha256": "d9e29815c439980e56a39876cb14c054ab5b070cb691f8bfb2cceb1dd44689f5",
+    "bytes": 71420,
+    "classification": "DOC/legal; no acceptance; no provider execution"
+  }
+]

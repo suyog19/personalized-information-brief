@@ -1,0 +1,9 @@
+{
+  "file": "fixtures/one-page.pdf",
+  "pages": 1,
+  "marker": "atlas-pdf-v1",
+  "rights": "owned-CC0",
+  "personal_data": false,
+  "render": "PyMuPDF 2x; visual inspection passed",
+  "provider_dispatch": false
+}

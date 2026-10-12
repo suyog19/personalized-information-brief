@@ -1,0 +1,24 @@
+{
+  "project": "firecrawl-atlas-fixture-20261012",
+  "origin": "https://firecrawl-atlas-fixture-20261012.pages.dev",
+  "mode": "new Direct Upload project",
+  "custom_domains": [],
+  "git_connection": null,
+  "functions": false,
+  "files": {
+    "404.html": "759a553fac81dde808fcbf9fa400b2778b9cd1151d691a5b5c036946e24a8ca4",
+    "LICENSE": "95c33c377b11ef4652702414eeaaf19866bd16518cacc2df317dd014151685f7",
+    "_redirects": "cc3b369746b640d2da393997bcea68cfe619a282319bb0d60d56a2c3901c08c4",
+    "atlas-v1/index.html": "511b9fbd725be7cff269d08288fdc904e21758bce8ff1b63628ba9d5ad8c9581",
+    "atlas-v1/page-two.html": "758ab159789516d9738db9c09db6d5b6cae971d5e7ef389c3f85cd80d61c52df",
+    "atlas-v1/sitemap.xml": "10268d1025e4b73b7fb5996c5b0e2de4388144b98d2436a14985ae54bc2c0eae",
+    "sitemap.xml": "10268d1025e4b73b7fb5996c5b0e2de4388144b98d2436a14985ae54bc2c0eae"
+  },
+  "zip_sha256": "781ab10f284373517c7b3f7d36f5278c630bcca63e04aaf5a1ba8ab46200df96",
+  "changes": [
+    "sitemap origin binding",
+    "same-project static URL proxies"
+  ],
+  "historical_content_bytes_preserved": true,
+  "protected_sites_modified": false
+}

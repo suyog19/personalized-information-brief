@@ -1,0 +1,47 @@
+[
+  {
+    "label": "billing",
+    "url": "https://docs.firecrawl.dev/billing",
+    "final_url": "https://docs.firecrawl.dev/billing",
+    "status": 200,
+    "sha256": "50ee405bcf8060b5ccca57dac05f82d4e53b75b27d1856cdd614933810f46991",
+    "observed_at_utc": "2026-10-12T07:17:52.457437+00:00",
+    "scope": "public source capture; not provider API execution"
+  },
+  {
+    "label": "developer",
+    "url": "https://docs.firecrawl.dev/features/developer",
+    "final_url": "https://docs.firecrawl.dev/features/developer",
+    "status": 200,
+    "sha256": "5389cf1593d9c2f843b1ac6ce372f3bcf0b89eacdcaa5718ea6c49dc63483a0d",
+    "observed_at_utc": "2026-10-12T07:17:52.898225+00:00",
+    "scope": "public source capture; not provider API execution"
+  },
+  {
+    "label": "gov",
+    "url": "https://docs.firecrawl.dev/features/gov",
+    "final_url": "https://docs.firecrawl.dev/features/gov",
+    "status": 200,
+    "sha256": "b249679d42cffd9bfdf2a00b32f36a1231c5d7d7321c9e34a9b241d4dd949ad5",
+    "observed_at_utc": "2026-10-12T07:17:53.421233+00:00",
+    "scope": "public source capture; not provider API execution"
+  },
+  {
+    "label": "terms",
+    "url": "https://www.firecrawl.dev/terms-of-service",
+    "final_url": "https://www.firecrawl.dev/terms-of-service",
+    "status": 200,
+    "sha256": "a5b0edef226fc732e27e2be24c92827dc0e45ae5f2b3a0f757cb1c03310efcd5",
+    "observed_at_utc": "2026-10-12T07:17:54.506812+00:00",
+    "scope": "public source capture; not provider API execution"
+  },
+  {
+    "label": "privacy",
+    "url": "https://www.firecrawl.dev/privacy-policy",
+    "final_url": "https://www.firecrawl.dev/privacy-policy",
+    "status": 200,
+    "sha256": "68da0e72ba63173d24fcc71554a4f84cc990d521215eb1497c897bf850b3c154",
+    "observed_at_utc": "2026-10-12T07:17:55.414434+00:00",
+    "scope": "public source capture; not provider API execution"
+  }
+]

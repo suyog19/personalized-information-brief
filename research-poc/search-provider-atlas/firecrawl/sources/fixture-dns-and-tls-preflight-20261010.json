@@ -1,0 +1,75 @@
+{
+  "observed_at_utc": "2026-10-10T13:01:40.519047+00:00",
+  "classification": "EXECUTED owned fixture hosting checks; no Firecrawl execution",
+  "dns_confirmed": {
+    "type": "CNAME",
+    "name": "firecrawl-fixture",
+    "target": "suyog19.github.io",
+    "ttl_seconds": 3600,
+    "dashboard_verified": true,
+    "authoritative_verified": true
+  },
+  "http_checks": [
+    {
+      "url": "http://firecrawl-fixture.suyogjoshi.com/atlas-v1/index.html",
+      "status": 200,
+      "final_url": "http://firecrawl-fixture.suyogjoshi.com/atlas-v1/index.html",
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "511b9fbd725be7cff269d08288fdc904e21758bce8ff1b63628ba9d5ad8c9581",
+      "source_exact": true
+    },
+    {
+      "url": "http://firecrawl-fixture.suyogjoshi.com/atlas-v1/page-two.html",
+      "status": 200,
+      "final_url": "http://firecrawl-fixture.suyogjoshi.com/atlas-v1/page-two.html",
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "758ab159789516d9738db9c09db6d5b6cae971d5e7ef389c3f85cd80d61c52df",
+      "source_exact": true
+    },
+    {
+      "url": "http://firecrawl-fixture.suyogjoshi.com/sitemap.xml",
+      "status": 200,
+      "final_url": "http://firecrawl-fixture.suyogjoshi.com/sitemap.xml",
+      "content_type": "application/xml",
+      "sha256": "85c8a08900d0c38438e071f581a0f9e30249682349b520783bace167bc4ed0c6",
+      "source_exact": true
+    },
+    {
+      "url": "http://firecrawl-fixture.suyogjoshi.com/atlas-v1/sitemap.xml",
+      "status": 200,
+      "final_url": "http://firecrawl-fixture.suyogjoshi.com/atlas-v1/sitemap.xml",
+      "content_type": "application/xml",
+      "sha256": "85c8a08900d0c38438e071f581a0f9e30249682349b520783bace167bc4ed0c6",
+      "source_exact": true
+    },
+    {
+      "url": "http://firecrawl-fixture.suyogjoshi.com/atlas-v1/missing.html",
+      "status": 404,
+      "final_url": "http://firecrawl-fixture.suyogjoshi.com/atlas-v1/missing.html",
+      "content_type": "text/html; charset=utf-8",
+      "sha256": "759a553fac81dde808fcbf9fa400b2778b9cd1151d691a5b5c036946e24a8ca4",
+      "source_exact": true
+    }
+  ],
+  "https": {
+    "verified": false,
+    "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'firecrawl-fixture.suyogjoshi.com'. (_ssl.c:1081)>"
+  },
+  "https_certificate": null,
+  "https_enforced": false,
+  "github_health": "InvalidDNSError despite successful authoritative DNS and HTTP checks; cache/propagation is an inference, not an established cause",
+  "user_account_confirmation": {
+    "available_credits": 1000,
+    "plan": "Free",
+    "no_card": true,
+    "no_cash": true,
+    "no_auto_topups": true,
+    "exclusive_key_team_use": true,
+    "no_team_pricing_addons": true
+  },
+  "plan_bound": false,
+  "firecrawl_requests": 0,
+  "reserved_credits": 0,
+  "cash_usd": 0,
+  "open_provider_jobs": 0
+}
