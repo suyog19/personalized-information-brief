@@ -42,7 +42,7 @@ def main() -> None:
     for bundle in (ROOT / "evidence").glob("*"):
         if bundle.is_dir():
             verify(bundle)
-    print(f"Integrity verified; {len(expected)} REST contracts; no Firecrawl execution evidence")
+    print(f"Integrity verified; {len(expected)} REST contracts; historical bundles preserved")
 
 
 if __name__ == "__main__":

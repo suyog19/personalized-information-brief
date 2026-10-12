@@ -1,5 +1,26 @@
 # Firecrawl isolated verification workbench
 
+**12 October 2026: actual isolated live tranche completed and sealed.**
+New fixture: https://firecrawl-atlas-fixture-20261012.pages.dev/atlas-v1/index.html .
+Both protected domains and all existing Pages projects were untouched. Original
+synthetic HTML/404/license bytes are preserved; only sitemap origin and project-local
+static proxy rules were added. `execution-20261012/` contains31 real request bundles,
+frozen authorization, sealed ledger and usage CSVs:16 permitted cases,24 credits,
+976 remaining,USD0; no open owned jobs. Browser excluded by current instruction.
+
+`live_tranche.py` is a separate frozen activation over the existing ledger controls;
+the legacy offline CLI/transport/credential boundaries remain disabled. The original
+plan stays byte-identical. The completed live ledger prevents replay; do not use a
+fresh ledger to repeat cases. Independent cleanup respects owned jobs and cumulative
+request ceilings. Offline verification: `python verify_live.py` and
+`python -m unittest -v test_workbench test_live_tranche`.
+
+Read documentation PR61, document14, for actual content limitations and first-pass
+closure scope. Empty Search+Scrape results and incomplete two-HTML Crawl coverage
+are explicit gaps despite HTTP/provider success. Parse/Extract/Agent/Monitor and
+other previously blocked families remain unexecuted. The following is the preserved
+offline-preparation description; its zero-authority statements apply to that phase.
+
 Offline phase, 2026-10-10. **Approved budget: 0 credits / $0. No provider dispatch.**
 `--execute` refuses before credential reads, ledger mutation or networking. No
 keyless calls, free credits, hosted metadata handshakes, account changes or

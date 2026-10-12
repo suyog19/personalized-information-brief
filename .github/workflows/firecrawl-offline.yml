@@ -28,9 +28,10 @@ jobs:
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m mypy --config-file mypy.ini
-      - run: python -m unittest -v test_workbench
+      - run: python -m unittest -v test_workbench test_live_tranche
       - run: python validate_plan.py
       - run: python verify_evidence.py
+      - run: python verify_live.py
       - run: node test-network-deny.mjs
       - name: Install pinned public package without scripts
         shell: pwsh

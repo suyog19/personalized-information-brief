@@ -187,7 +187,13 @@ class Ledger:
         with lock(self.path.with_suffix(".lock")):
             rows = self.events()
             operation = fields.get("operation")
-            if fields.get("kind") in {"outcome", "job", "cleanup_attempt", "cleanup_verified"}:
+            if fields.get("kind") in {
+                "outcome",
+                "job",
+                "cleanup_attempt",
+                "cleanup_verified",
+                "request",
+            }:
                 reserves = [
                     r for r in rows if r["kind"] == "reserve" and r["operation"] == operation
                 ]

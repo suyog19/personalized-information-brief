@@ -111,3 +111,17 @@ undisturbed; after a valid certificate, enable HTTPS and verify exact content. A
 future provisioning reset must be proposed before configuration changes. Receipt:
 sources/fixture-https-recheck-20261010.json. Provider requests0, exposure0, cash$0,
 jobs0; no plan binding. Account safeguards remain user-confirmed.
+# Current execution result — 12 October 2026
+
+The isolated Pages fixture is live with exact synthetic bytes and strict HTTPS.
+Sixteen frozen permitted cases produced31 HTTP200 responses;24 credits consumed,
+976 remaining,USD0. All four async jobs are terminal, independent cleanup found no
+open owned jobs, and the ledger is sealed. Both protected domains were untouched.
+See `execution-20261012/reconciliation.json` and documentation PR61 document14.
+API success is separate from two empty searches, missing beta in Crawl and billed
+404 Batch documents. Browser excluded; other blocked families remain unexecuted.
+First-pass Atlas closure is ready with these limits; no merge or production adoption.
+
+---
+
+The following report is the preserved historical offline snapshot.
