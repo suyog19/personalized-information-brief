@@ -131,6 +131,8 @@ Compare at least: (A) Research Agent with deterministic reference/rights guards 
 
 Use preregistered severity tiers and scoring rubrics, model/prompt/version pins, blinded human adjudication, balanced clean/error cases, and rights-safe test artifacts. Perturb cases for robustness and test independence from researcher framing; if the Evaluator sees a claim-first narrative, separately test whether it can check original evidence rather than merely agreeing.
 
+**Agreed evaluation priority (2026-10-12):** The principal criterion for evaluating the Independent Evaluator is whether it reduces approval of materially incorrect or insufficiently supported research conclusions. This includes claim-level unsupported assertions, material omissions, false certainty and missed consequential contradictions. The allowable error severity and appropriate level of caution must reflect the *expressed intended use and consequences of error*. A system must still be assessed for false objections, needless re-investigation, suppression of correct or appropriately qualified outcomes, latency and all-in cost; reducing unsafe approvals by rejecting everything is not success. The numeric thresholds and trade-offs will be determined before benchmark results are reviewed, rather than retrofitted to the observed vendors or models.
+
 ### Proposed promotion logic
 
 Do not declare evaluator success from a high aggregate score or from subjective agreement. It must show a **material reduction in consequential unsupported approvals**, without an unacceptable rise in erroneous rejections, useful-outcome suppression, cost, latency or looping. The gate may legitimately differ for low-consequence exploratory uses versus decisions with serious harm potential.
