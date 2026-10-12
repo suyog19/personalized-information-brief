@@ -17,6 +17,7 @@ REQUIRED_PINS = {
     "research-poc/cross-provider-pilot/20261012-cp01/context-cp01-v0.1.json",
     "research-poc/cross-provider-pilot/20261012-cp01/validate_cp01.py",
     "research-poc/cross-provider-pilot/20261012-cp01/README.md",
+    "research-poc/cross-provider-pilot/20261012-cp01/preflight.py",
     "research-poc/cross-provider-pilot/20261012/pilot.py",
     "research-poc/cross-provider-pilot/20261012/research-skill.md",
     "research-poc/cross-provider-pilot/20261012/evaluator.md",
