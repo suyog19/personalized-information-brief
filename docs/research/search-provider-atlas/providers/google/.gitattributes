@@ -1,3 +1,4 @@
 *.md text eol=lf
 *.py text eol=lf
 evidence-20261012/** -text -whitespace
+readiness-20261012/** -text -whitespace

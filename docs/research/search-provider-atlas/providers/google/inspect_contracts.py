@@ -75,6 +75,18 @@ def verify() -> None:
         if item["level"] == "SRC":
             if manifest[item["path"]] != item["sha256"]:
                 raise ValueError("source hash linkage")
+    readiness = ROOT.parent / "readiness-20261012"
+    if readiness.exists():
+        checksums = json.loads((readiness / "integrity.json").read_bytes())
+        names = {p.name for p in readiness.iterdir() if p.is_file() and p.name != "integrity.json"}
+        if names != set(checksums):
+            raise ValueError("readiness membership drift")
+        for name, expected in checksums.items():
+            if hashlib.sha256((readiness / name).read_bytes()).hexdigest() != expected:
+                raise ValueError(f"readiness integrity: {name}")
+        setup = json.loads((readiness / "setup-metadata.json").read_bytes())
+        if setup["credential_value_published"] or setup["provider_workload_calls"] != 0:
+            raise ValueError("credential disclosure or unauthorized workload record")
     for page in ROOT.parent.glob("*.md"):
         for target in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
             if target.startswith(("https://", "http://", "#")):

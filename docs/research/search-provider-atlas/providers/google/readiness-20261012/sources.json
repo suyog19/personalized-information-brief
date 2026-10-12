@@ -1,0 +1,112 @@
+[
+  {
+    "id": "model-2.5",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash",
+    "final_url": "https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash",
+    "accessed_at": "2026-10-12T05:11:34.293690+00:00",
+    "received_sha256": "9fcf0cd54c8f50faf7e0c51d6515e488994bb4fb31693b37e03a0ee0cb153c3d",
+    "bytes": 107571,
+    "coverage": "public capture; claim mapping and scope classification in dossier",
+    "raw_retained": false
+  },
+  {
+    "id": "model-3.5",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+    "final_url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite",
+    "accessed_at": "2026-10-12T05:11:34.908073+00:00",
+    "received_sha256": "5d6d5e7812a41964de608a6f4a3cffff56287050fe5e78f4486cbeda81543989",
+    "bytes": 107789,
+    "coverage": "public capture; claim mapping and scope classification in dossier",
+    "raw_retained": false
+  },
+  {
+    "id": "pricing",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "final_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "accessed_at": "2026-10-12T05:11:34.933754+00:00",
+    "received_sha256": "16726f5217538e336189d961ca64199c1724ca298187cf2308b244e7578d4b3c",
+    "bytes": 244997,
+    "coverage": "public capture; claim mapping and scope classification in dossier",
+    "raw_retained": false
+  },
+  {
+    "id": "grounding",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/google-search",
+    "final_url": "https://ai.google.dev/gemini-api/docs/google-search",
+    "accessed_at": "2026-10-12T05:11:34.535410+00:00",
+    "received_sha256": "702360ac9cf47ffced1fc016bc31ecd057aed4f9b89dd56e12ccd6677502a914",
+    "bytes": 184418,
+    "coverage": "public capture; claim mapping and scope classification in dossier",
+    "raw_retained": false
+  },
+  {
+    "id": "url",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/url-context",
+    "final_url": "https://ai.google.dev/gemini-api/docs/url-context",
+    "accessed_at": "2026-10-12T05:11:34.450832+00:00",
+    "received_sha256": "f0b04859ebb35d8078c666952d794d44bb1856f59b739945103f03ad8e887d0a",
+    "bytes": 155593,
+    "coverage": "public capture; claim mapping and scope classification in dossier",
+    "raw_retained": false
+  },
+  {
+    "id": "file",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/file-search",
+    "final_url": "https://ai.google.dev/gemini-api/docs/file-search",
+    "accessed_at": "2026-10-12T05:11:35.823174+00:00",
+    "received_sha256": "ac050baa678b65e924f8ee81677d7346bf083880aee525f0689d1a48495ba4f4",
+    "bytes": 632701,
+    "coverage": "public capture; claim mapping and scope classification in dossier",
+    "raw_retained": false
+  },
+  {
+    "id": "terms",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/terms",
+    "final_url": "https://ai.google.dev/gemini-api/terms",
+    "accessed_at": "2026-10-12T05:11:35.242657+00:00",
+    "received_sha256": "b8a015e9b607b67f54e657e861309a00f0b3b0d331ea24b6865ae24f79db2cb6",
+    "bytes": 113023,
+    "coverage": "public capture; claim mapping and scope classification in dossier",
+    "raw_retained": false
+  },
+  {
+    "id": "billing",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/billing",
+    "final_url": "https://ai.google.dev/gemini-api/docs/billing",
+    "accessed_at": "2026-10-12T05:11:35.452905+00:00",
+    "received_sha256": "652dbbc84416b0dc33deb993d67a7293d10976fadf44d628ded8585d1d73bba3",
+    "bytes": 136814,
+    "coverage": "public capture; claim mapping and scope classification in dossier",
+    "raw_retained": false
+  },
+  {
+    "id": "keys",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/api-key",
+    "final_url": "https://ai.google.dev/gemini-api/docs/api-key",
+    "accessed_at": "2026-10-12T05:11:35.858573+00:00",
+    "received_sha256": "a95954f70f2a78ea2275e6f73c333293e580aec397c8e4484548459c612a7f9c",
+    "bytes": 127188,
+    "coverage": "public capture; claim mapping and scope classification in dossier",
+    "raw_retained": false
+  },
+  {
+    "id": "thinking",
+    "level": "DOC",
+    "url": "https://ai.google.dev/gemini-api/docs/thinking",
+    "final_url": "https://ai.google.dev/gemini-api/docs/thinking",
+    "accessed_at": "2026-10-12T05:11:36.041239+00:00",
+    "received_sha256": "9853f1b18b5d35c58bc8efbc8662a46c63c62568697f5a2ba484a2e519a4fd26",
+    "bytes": 286249,
+    "coverage": "public capture; claim mapping and scope classification in dossier",
+    "raw_retained": false
+  }
+]
