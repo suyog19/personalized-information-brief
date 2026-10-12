@@ -37,4 +37,4 @@ jobs:
       - run: python -m unittest discover -s scripts/atlas_ci -v
       - run: python -m ruff check scripts/atlas_ci
       - run: python -m ruff format --check scripts/atlas_ci
-      - run: python -m mypy --strict scripts/atlas_ci
+      - run: python -m mypy --config-file scripts/atlas_ci/mypy.ini scripts/atlas_ci

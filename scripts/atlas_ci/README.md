@@ -30,7 +30,7 @@ python scripts/atlas_ci/verify.py
 python -m unittest discover -s scripts/atlas_ci -v
 python -m ruff check scripts/atlas_ci
 python -m ruff format --check scripts/atlas_ci
-python -m mypy --strict scripts/atlas_ci
+python -m mypy --config-file scripts/atlas_ci/mypy.ini scripts/atlas_ci
 ```
 
 Full Git history is required; no network/provider operation occurs during replay.
