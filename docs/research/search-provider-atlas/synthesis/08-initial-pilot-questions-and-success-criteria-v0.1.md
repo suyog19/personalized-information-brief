@@ -151,4 +151,4 @@ For each `SF/CP/CX` task and eligible configuration, record:
 - What range of human review time and model/API spend would be acceptable before proceeding beyond zero-cost methodology design?
 - Do we agree to keep **B-sequential** as the first composition reference, with B-parallel evaluated only where latency/complementarity indicates value?
 
-**No experiment has been run. This file is a candidate test set, not a provider-quality result or approval for expenditure.**
+**Budget addendum, 2026-10-12:** The user authorized **USD5 total** for this comparative exercise (not per case/provider); exact scope, rights, account pricing, access and per-operation admission are in [pilot tool/skill and budget record](09-small-pilot-tool-skill-and-budget-admission-v0.1.md). **No experiment has yet run.** This file remains a candidate calibration set, not a provider-quality result or instruction to dispatch unsafe calls.
