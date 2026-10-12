@@ -1,0 +1,15 @@
+{
+  "level": "LOCAL_READONLY_AUDIT",
+  "date": "2026-10-12",
+  "campaign_events": 69,
+  "provider_attempts": 32,
+  "retained_micro_usd": 1759900,
+  "aggregate_cap_micro_usd": 5000000,
+  "source_ledger_head": "85d810ac41f2c8e7a3949e1b185440152a5fce8a2b90295ab8d13d7f73b17104",
+  "private_db_and_head_bytes_unchanged": true,
+  "new_provider_requests": 0,
+  "new_reservations_micro_usd": 0,
+  "billing_activated": false,
+  "execution_projections_unchanged": true,
+  "grounding": "UNVERIFIED: no rights-compliant eligible bounded admission established"
+}

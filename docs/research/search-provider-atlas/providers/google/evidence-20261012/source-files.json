@@ -1,0 +1,231 @@
+[
+  {
+    "path": "discovery--discoveries--generativelanguage.v1beta.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/generativelanguage.v1beta.json",
+    "level": "INCONCLUSIVE",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "discovery--discoveries--discoveryengine.v1.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/discoveryengine.v1.json",
+    "level": "SRC",
+    "sha256": "e887cafdbd49a7c07254f535c817d5f98a70c00cf8a43e4656ba95cee0159242"
+  },
+  {
+    "path": "discovery--discoveries--discoveryengine.v1alpha.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/discoveryengine.v1alpha.json",
+    "level": "SRC",
+    "sha256": "f45b43ae67140518ee34546cda5034cf992d1c8a48ff0feec512333747f4e3e4"
+  },
+  {
+    "path": "discovery--discoveries--aiplatform.v1.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/aiplatform.v1.json",
+    "level": "SRC",
+    "sha256": "bb2701570fdeafa087726d21cd1c7202611c35260e588441f34d9fd298f5b785"
+  },
+  {
+    "path": "discovery--discoveries--cloudsearch.v1.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/cloudsearch.v1.json",
+    "level": "SRC",
+    "sha256": "0d88d88a62478f8b16f6cd38c6a09998205930431f3113b21987019920e42a1b"
+  },
+  {
+    "path": "discovery--discoveries--drive.v3.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/drive.v3.json",
+    "level": "SRC",
+    "sha256": "5f668c08e96e8fb71862906791954dda8b102856c86f4708d7383d82eb59da96"
+  },
+  {
+    "path": "discovery--discoveries--customsearch.v1.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/customsearch.v1.json",
+    "level": "SRC",
+    "sha256": "8befa3ddd4eca9c19273649c5194b8afe3e0286e28524650ac9af1e33045b9f5"
+  },
+  {
+    "path": "discovery--discoveries--places.v1.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/places.v1.json",
+    "level": "SRC",
+    "sha256": "2353064e8ee8dc35c7b8220ead1c6bde9e37898e87087ee40f20949d7d8ee1f9"
+  },
+  {
+    "path": "discovery--discoveries--bigquery.v2.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/bigquery.v2.json",
+    "level": "SRC",
+    "sha256": "51e97609959fd0f63cb6111b0479f838faa5b2d90383abcc321b28069706d166"
+  },
+  {
+    "path": "discovery--discoveries--documentai.v1.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/documentai.v1.json",
+    "level": "SRC",
+    "sha256": "7f8f4dd2107fa3a1a29eaf44de22e01207af56121e9d3faef5c5ba4469882373"
+  },
+  {
+    "path": "protobuf--google--cloud--discoveryengine--v1--search_service.proto",
+    "url": "https://raw.githubusercontent.com/googleapis/googleapis/525d4c82dc1dd2fa3884198a8006a7bf5b48ac9d/google/cloud/discoveryengine/v1/search_service.proto",
+    "level": "SRC",
+    "sha256": "421b84fbc5d3593394c1dc1cb1da911ae3db4d2ad8ee6622b28c7e80f6782188"
+  },
+  {
+    "path": "protobuf--google--cloud--discoveryengine--v1--answer_service.proto",
+    "url": "https://raw.githubusercontent.com/googleapis/googleapis/525d4c82dc1dd2fa3884198a8006a7bf5b48ac9d/google/cloud/discoveryengine/v1/answer_service.proto",
+    "level": "INCONCLUSIVE",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "protobuf--google--cloud--aiplatform--v1--tool.proto",
+    "url": "https://raw.githubusercontent.com/googleapis/googleapis/525d4c82dc1dd2fa3884198a8006a7bf5b48ac9d/google/cloud/aiplatform/v1/tool.proto",
+    "level": "SRC",
+    "sha256": "a6bbdb9c00a1d63287d68c63e538902ea6898bd9cf0685545b8ea60e90b21c90"
+  },
+  {
+    "path": "protobuf--google--cloud--aiplatform--v1--vertex_rag_service.proto",
+    "url": "https://raw.githubusercontent.com/googleapis/googleapis/525d4c82dc1dd2fa3884198a8006a7bf5b48ac9d/google/cloud/aiplatform/v1/vertex_rag_service.proto",
+    "level": "SRC",
+    "sha256": "0fd4784cdebf19f7ad964015fd9c9afc3e15a9284117f967a4141dda037195e0"
+  },
+  {
+    "path": "python-genai--google--genai--types.py",
+    "url": "https://raw.githubusercontent.com/googleapis/python-genai/6a6501c92392b3780b67a895cb3bdf963c1b2bf4/google/genai/types.py",
+    "level": "SRC",
+    "sha256": "09ea9bf25c5a9aa25402ee15e423a76e55bcd3c82adb73a9fc054ae40de0ad63"
+  },
+  {
+    "path": "python-genai--google--genai--_api_client.py",
+    "url": "https://raw.githubusercontent.com/googleapis/python-genai/6a6501c92392b3780b67a895cb3bdf963c1b2bf4/google/genai/_api_client.py",
+    "level": "SRC",
+    "sha256": "ebf6b0056b83b5204a9e31bb662d6d6de0f03a4e8bf21c895720a8cd4634cf68"
+  },
+  {
+    "path": "python-genai--LICENSE",
+    "url": "https://raw.githubusercontent.com/googleapis/python-genai/6a6501c92392b3780b67a895cb3bdf963c1b2bf4/LICENSE",
+    "level": "SRC",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "path": "adk--src--google--adk--tools--google_search_tool.py",
+    "url": "https://raw.githubusercontent.com/google/adk-python/bca4a425b1b0abccddf8af26735773394a808427/src/google/adk/tools/google_search_tool.py",
+    "level": "SRC",
+    "sha256": "8198d40ca045ef4879623dd75709399c731837a2da87015dc038cbf4eef4ee83"
+  },
+  {
+    "path": "adk--LICENSE",
+    "url": "https://raw.githubusercontent.com/google/adk-python/bca4a425b1b0abccddf8af26735773394a808427/LICENSE",
+    "level": "SRC",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "path": "genkit--LICENSE",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/LICENSE",
+    "level": "SRC",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "path": "protobuf--google--cloud--discoveryengine--v1--conversational_search_service.proto",
+    "url": "https://raw.githubusercontent.com/googleapis/googleapis/525d4c82dc1dd2fa3884198a8006a7bf5b48ac9d/google/cloud/discoveryengine/v1/conversational_search_service.proto",
+    "level": "SRC",
+    "sha256": "653083ea0a28c347cf88e953ba0b2af2e70a982ee7c7df593ab266eb65fefd7e"
+  },
+  {
+    "path": "js-genai--src--types.ts",
+    "url": "https://raw.githubusercontent.com/googleapis/js-genai/839ffc25de12a47a66db10d236d53d59d97d0530/src/types.ts",
+    "level": "SRC",
+    "sha256": "1cf9787667cf7a2a009c8ff084dfae768ad31f7305bdd8e307035fecfb6476c6"
+  },
+  {
+    "path": "js-genai--LICENSE",
+    "url": "https://raw.githubusercontent.com/googleapis/js-genai/839ffc25de12a47a66db10d236d53d59d97d0530/LICENSE",
+    "level": "SRC",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "path": "python-discoveryengine--packages--google-cloud-discoveryengine--google--cloud--discoveryengine_v1--types--search_service.py",
+    "url": "https://raw.githubusercontent.com/googleapis/google-cloud-python/05b37756b0c4cb43ae978c928e90b1ff40a07ccd/packages/google-cloud-discoveryengine/google/cloud/discoveryengine_v1/types/search_service.py",
+    "level": "SRC",
+    "sha256": "14fc0d3946e8a66accf5c420a98e4323388d2a342fcdeeaf18e88d9d69f1c7e1"
+  },
+  {
+    "path": "python-discoveryengine--packages--google-cloud-discoveryengine--CHANGELOG.md",
+    "url": "https://raw.githubusercontent.com/googleapis/google-cloud-python/05b37756b0c4cb43ae978c928e90b1ff40a07ccd/packages/google-cloud-discoveryengine/CHANGELOG.md",
+    "level": "SRC",
+    "sha256": "80c8854b65eb6d804cf57d4ebf11d9beb7d8c35f0b40d9bd6212dea806355103"
+  },
+  {
+    "path": "gemini-cli--packages--core--src--tools--web-search.ts",
+    "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/9b6e0265d16bbd29ca51e33c9e0c01dc4cec5e83/packages/core/src/tools/web-search.ts",
+    "level": "SRC",
+    "sha256": "94ab5ef7ee6af1a1ac3059a9329b1553eb5e4993e1171b9b10163ff00b9b9682"
+  },
+  {
+    "path": "gemini-cli--LICENSE",
+    "url": "https://raw.githubusercontent.com/google-gemini/gemini-cli/9b6e0265d16bbd29ca51e33c9e0c01dc4cec5e83/LICENSE",
+    "level": "SRC",
+    "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+  },
+  {
+    "path": "mcp-toolbox--README.md",
+    "url": "https://raw.githubusercontent.com/googleapis/genai-toolbox/0a7c1b1c110cc97ea9652d2fb1a7a7476b4be988/README.md",
+    "level": "SRC",
+    "sha256": "4650fc2513fe4d5320779902ee8a331b6a357ae1ab0462e5ce2b5e46a9728be1"
+  },
+  {
+    "path": "mcp-toolbox--LICENSE",
+    "url": "https://raw.githubusercontent.com/googleapis/genai-toolbox/0a7c1b1c110cc97ea9652d2fb1a7a7476b4be988/LICENSE",
+    "level": "SRC",
+    "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+  },
+  {
+    "path": "genkit--js--plugins--google-genai--src--google-search.ts",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/js/plugins/google-genai/src/google-search.ts",
+    "level": "INCONCLUSIVE",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "path": "generativelanguage-v1beta-public-discovery.json",
+    "url": "https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta",
+    "level": "SRC",
+    "sha256": "1c9430b1424661de10c428de23bcf3e51b9abc952cc2edf871e627249a386516",
+    "note": "public discovery only; no Google workload call"
+  },
+  {
+    "path": "discovery--discoveries--developerknowledge.v1.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/developerknowledge.v1.json",
+    "sha256": "1709a6e47c8eb11d4e525dfc588d92caeb76db6f0fa0f1ef19dc0ff135f75f36",
+    "level": "SRC"
+  },
+  {
+    "path": "discovery--discoveries--kgsearch.v1.json",
+    "url": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/bb221e1f67161c059cd3780eccce6118c37da22c/discoveries/kgsearch.v1.json",
+    "sha256": "b3c739cff1545a6c4f62f4f45320696d2ffcd94eba5e87b63b6a6134ef5682e6",
+    "level": "SRC"
+  },
+  {
+    "path": "genkit--js--plugins--google-genai--src--googleai--gemini.ts",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/js/plugins/google-genai/src/googleai/gemini.ts",
+    "sha256": "9f6321abab4c60a13ff32b7b24344821ec3a36ddd45b4b07f02848ac394539ec",
+    "level": "SRC"
+  },
+  {
+    "path": "genkit--js--plugins--google-genai--src--googleai--index.ts",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/js/plugins/google-genai/src/googleai/index.ts",
+    "sha256": "962afc2fc3edd6237b77a850910b54ba81ab1156612371e1c513d96f0ef4660f",
+    "level": "SRC"
+  },
+  {
+    "path": "genkit--js--plugins--google-genai--src--index.ts",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/js/plugins/google-genai/src/index.ts",
+    "sha256": "9edfda8f4a34edd537ea95f2cc4650442127eef68819791bb1ca668dee9ef106",
+    "level": "SRC"
+  },
+  {
+    "path": "genkit--js--plugins--google-genai--src--vertexai--gemini.ts",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/js/plugins/google-genai/src/vertexai/gemini.ts",
+    "sha256": "e8041394eec90c0a5a1cbfc2768860d2342edd36c3963eb57fb02665bcc929b2",
+    "level": "SRC"
+  },
+  {
+    "path": "genkit--js--plugins--google-genai--src--vertexai--index.ts",
+    "url": "https://raw.githubusercontent.com/firebase/genkit/72639f74f4d3307c56c05c60bb5a3e1e318e9fdd/js/plugins/google-genai/src/vertexai/index.ts",
+    "sha256": "62a0fd6b85a92fb15f9bb94b3494bc46d642b8978d7d130511cd98c01c143113",
+    "level": "SRC"
+  }
+]
