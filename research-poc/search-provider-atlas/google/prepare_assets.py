@@ -74,7 +74,9 @@ def main(source: Path) -> None:
             "schemas": selected,
         }
         path = contracts / name
-        path.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        path.write_text(
+            json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+        )
         record = next(r for r in records if r["path"] == name and r["level"] == "SRC")
         provenance.append(
             {
@@ -86,7 +88,9 @@ def main(source: Path) -> None:
                 "level": "SRC",
             }
         )
-    (ROOT / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+    (ROOT / "provenance.json").write_text(
+        json.dumps(provenance, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 if __name__ == "__main__":

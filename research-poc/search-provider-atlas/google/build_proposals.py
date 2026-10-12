@@ -438,7 +438,9 @@ def main() -> None:
         "owned table/index lifecycle and scan quote; vector test separately bound",
         "synthetic IDs, index usage statistics and bytes",
     )
-    (ROOT / "proposed-cases.json").write_text(json.dumps(cases, indent=2) + "\n", encoding="utf-8")
+    (ROOT / "proposed-cases.json").write_text(
+        json.dumps(cases, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     plan = {
         "level": "PROPOSED",
         "admission": "BLOCKED",
@@ -507,7 +509,9 @@ def main() -> None:
             "not proven technical fan-out control."
         ),
     }
-    (ROOT / "first-plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    (ROOT / "first-plan.json").write_text(
+        json.dumps(plan, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     (ROOT / "synthetic-corpus.json").write_text(
         json.dumps(
             [
