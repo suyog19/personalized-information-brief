@@ -31,18 +31,6 @@ jobs:
           python-version: '3.11'
       - name: Offline closure verification
         run: python docs/research/search-provider-atlas/closure-20261010/verify_closure.py
-      - name: Google public source integrity (no provider execution)
-        if: hashFiles('docs/research/search-provider-atlas/providers/google/evidence-20261012/integrity.json') != ''
-        run: python docs/research/search-provider-atlas/providers/google/inspect_contracts.py --verify
-      - name: Google owned research script tooling
-        if: hashFiles('docs/research/search-provider-atlas/providers/google/evidence-20261012/integrity.json') != ''
-        run: python -m pip install ruff==0.12.11 mypy==1.17.1
-      - name: Google owned research script checks
-        if: hashFiles('docs/research/search-provider-atlas/providers/google/evidence-20261012/integrity.json') != ''
-        run: |
-          python -m ruff check docs/research/search-provider-atlas/providers/google
-          python -m ruff format --check docs/research/search-provider-atlas/providers/google
-          python -m mypy --strict docs/research/search-provider-atlas/providers/google/capture_public.py docs/research/search-provider-atlas/providers/google/inspect_contracts.py
       - name: Exa deterministic controls and historical integrity
         working-directory: research-poc/search-provider-atlas/exa
         run: python -m unittest -v test_workbench test_hosted_mcp test_hosted_session

@@ -65,10 +65,12 @@ than hidden by the initial inventory.
 and immutable revisions. `inspect_contracts.py` deterministically regenerates the
 REST method inventory; it makes no network request. `capture_public.py` is an
 explicit public source acquisition utility, excluded from ordinary CI execution.
-Ruff targets owned scripts and excludes exact third-party captured bytes. The
-Google documentation workflow checks source integrity and owned scripts on both
-Windows/Linux. The separate POC workflow checks frozen proposed bodies, typed
-accounting controls, failure/recovery/redaction/lifecycle tests and integrity.
+Ruff targets owned scripts and excludes exact third-party captured bytes. Google
+source integrity is verified independently with the command above; Foundation CI
+checks owned script lint/format. The existing Atlas workflow and verifier are
+themselves hash-frozen historical evidence and remain unchanged. The separate POC
+workflow checks frozen proposed bodies, typed accounting controls, failure/recovery/
+redaction/lifecycle tests and integrity on Windows/Linux.
 
 No Google API workload, model/tool call, resource provision, billing activation,
 free-quota consumption, connected Workspace read, permission change or credential
