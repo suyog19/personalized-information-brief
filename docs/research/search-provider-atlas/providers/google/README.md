@@ -1,7 +1,12 @@
 # Google Search and Research Ecosystem Atlas
 
-Current DOC/SRC dossier and narrowly executed owned-data campaign, 2026-10-12.
-Formal closure remains open. No production PII capability changes.
+First-pass Google investigation closed with explicit execution/rights limitations,
+2026-10-12. No production PII capability changes or broad execution certification.
+
+- [Final capability matrix](14-google-final-capability-matrix-v1.md)
+- [Execution reconciliation](15-google-execution-reconciliation-v1.md)
+- [Remaining gaps and rights](16-google-remaining-gaps-and-rights-v1.md)
+- [First-pass closure report](17-google-first-pass-closure-report-v1.md)
 
 - [Initial charter](01-ecosystem-capability-map-and-charter-v0.1.md)
 - [Initial verification scope](02-verification-matrix-and-authorization-gates-v0.1.md)

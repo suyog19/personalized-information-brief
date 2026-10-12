@@ -1,0 +1,29 @@
+{
+  "level": "DOC_OUTLINE_NOT_SERVER_SCHEMA",
+  "url": "https://ai.google.dev/gemini-api/docs/antigravity-agent",
+  "agent_id": "antigravity-preview-09-2026",
+  "managed_surface": "Interactions; remote environment and trigger lifecycle",
+  "routes": [
+    "POST /v1beta/interactions",
+    "POST /v1beta/triggers",
+    "GET /v1beta/triggers",
+    "GET /v1beta/triggers/{id}",
+    "PATCH /v1beta/triggers/{id}",
+    "DELETE /v1beta/triggers/{id}",
+    "POST /v1beta/triggers/{id}/executions",
+    "GET /v1beta/triggers/{id}/executions"
+  ],
+  "agent_config": {
+    "type": "antigravity",
+    "max_total_tokens": "best-effort total input/output/thinking; cached tokens excluded; slight overage possible"
+  },
+  "trigger_fields": [
+    "schedule",
+    "time_zone",
+    "display_name",
+    "max_consecutive_failures",
+    "interaction"
+  ],
+  "execution_status": "not executed",
+  "money_bound": "not established; model/tool/recurrence charges separate"
+}

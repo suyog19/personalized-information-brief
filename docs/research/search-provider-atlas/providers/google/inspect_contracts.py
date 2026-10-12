@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -60,6 +61,20 @@ def main() -> None:
 
 
 def verify() -> None:
+    # A rehashed working-tree manifest must not conceal historical evidence edits.
+    prefix = "docs/research/search-provider-atlas/providers/google"
+    historical = "ff3006220c71c31e1c9672b3f64c55be23e5c257"
+    repo = ROOT.parents[5]
+    for relative in [
+        "evidence-20261012/integrity.json",
+        "readiness-20261012/integrity.json",
+        "execution-20261012-v3/manifest.json",
+    ]:
+        original = subprocess.check_output(
+            ["git", "show", f"{historical}:{prefix}/{relative}"], cwd=repo
+        )
+        if (ROOT.parent / relative).read_bytes() != original:
+            raise ValueError(f"historical manifest changed: {relative}")
     manifest = json.loads((ROOT / "integrity.json").read_bytes())
     actual = {p.name for p in ROOT.iterdir() if p.is_file() and p.name != "integrity.json"}
     if actual != set(manifest):
@@ -99,6 +114,34 @@ def verify() -> None:
         settled = json.loads((execution / "reconciliation.json").read_bytes())
         if settled["source_ledger_head"] != captured["source_ledger_head"]:
             raise ValueError("execution source ledger linkage")
+    closure = ROOT.parent / "closure-20261012"
+    if closure.exists():
+        frozen = json.loads((closure / "integrity.json").read_bytes())
+        final_names = {
+            "14-google-final-capability-matrix-v1.md",
+            "15-google-execution-reconciliation-v1.md",
+            "16-google-remaining-gaps-and-rights-v1.md",
+            "17-google-first-pass-closure-report-v1.md",
+        }
+        actual = final_names | {
+            str(p.relative_to(ROOT.parent)).replace("\\", "/")
+            for p in closure.iterdir()
+            if p.is_file() and p.name != "integrity.json"
+        }
+        if actual != set(frozen):
+            raise ValueError("final closure membership drift")
+        for name, expected in frozen.items():
+            path = (ROOT.parent / name).resolve()
+            if not path.is_relative_to(ROOT.parent.resolve()):
+                raise ValueError("escaping closure artifact")
+            if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                raise ValueError(f"final closure integrity: {name}")
+        sdk = json.loads((closure / "antigravity-source-audit.json").read_bytes())
+        if len(sdk["commit"]) != 40:
+            raise ValueError("unpinned Antigravity source")
+        for item in sdk["files"]:
+            if frozen["closure-20261012/" + item["artifact"]] != item["sha256"]:
+                raise ValueError("Antigravity source linkage")
     for page in ROOT.parent.glob("*.md"):
         for target in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
             if target.startswith(("https://", "http://", "#")):

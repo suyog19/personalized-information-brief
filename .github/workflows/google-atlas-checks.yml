@@ -1,0 +1,36 @@
+name: Google Atlas source and closure integrity
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/research/search-provider-atlas/providers/google/**'
+      - '.github/workflows/google-atlas-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/research/search-provider-atlas/providers/google/**'
+      - '.github/workflows/google-atlas-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  google-source:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install ruff==0.12.11 mypy==1.17.1
+      - name: Preserved source, execution and final closure evidence (no network)
+        run: python docs/research/search-provider-atlas/providers/google/inspect_contracts.py --verify
+      - run: python -m ruff check docs/research/search-provider-atlas/providers/google
+      - run: python -m ruff format --check docs/research/search-provider-atlas/providers/google
+      - run: python -m mypy --config-file docs/research/search-provider-atlas/providers/google/mypy.ini docs/research/search-provider-atlas/providers/google/inspect_contracts.py docs/research/search-provider-atlas/providers/google/capture_public.py
