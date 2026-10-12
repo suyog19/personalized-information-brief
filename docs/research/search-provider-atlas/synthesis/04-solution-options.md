@@ -97,6 +97,8 @@ Design questions:
 - Enforce deterministic provenance/rights/authorization/publication before semantic review. A semantic critic cannot waive contract or spend restrictions.
 - Include adversarial tests: cherry-picked citation, outdated page, quote altered punctuation, policy injection, irrelevant primary source, unsupported confidence.
 
+**Agreed evaluation cadence (2026-10-12):** The Research Agent proposes completion; an independent Evaluator checks proposed fully supported conclusions before publication. For complex, contradictory, uncertain or higher-consequence investigations, optional intermediate evaluation can inspect bounded evidence snapshots and return specific gaps or challenges while research is still underway. It is **not** required after every search or imposed as a fixed plan. Trigger selection, evaluator model/topology and numeric limits remain open to empirical testing. Critique does not authorize extra spend, expand accepted intent, or supersede deterministic Runtime controls.
+
 This independent review is a cross-cutting **hypothesis worth benchmarking**, not proof that the combination will outperform one well-designed researcher.
 
 ## 10. Comparative decision table
