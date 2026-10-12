@@ -20,11 +20,14 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from capture_contract import response_capture, start_capture
 from controls import encode, redact
 
 HOST = "generativelanguage.googleapis.com"
 MODEL = "gemini-3.5-flash-lite"
 ROOT = Path(__file__).parent
+SOURCE_NAMES = ["live_campaign.py", "controls.py", "capture_contract.py"]
+BOOT_SOURCE_SHA256 = {n: hashlib.sha256((ROOT / n).read_bytes()).hexdigest() for n in SOURCE_NAMES}
 CAP = 5_000_000
 BUCKETS = {"generation": 1_000_000, "indexing": 10_000, "contingency": 3_990_000}
 CAMPAIGN_DIR = (
@@ -98,6 +101,12 @@ class Campaign:
             raise ValueError("invalid reservation")
         with self.db() as db:
             rows = self.rows(db)
+            admission_path = self.directory / "future-admission.json"
+            if admission_path.exists():
+                admission = json.loads(admission_path.read_bytes())
+                retained = sum(r.get("bound", 0) for r in rows)
+                if retained + bound + admission["historical_reserved_micro_usd"] > CAP:
+                    raise ValueError("aggregate historical plus new exposure ceiling")
             attempts = [r for r in rows if r["kind"] == "attempt"]
             if any(r["id"] == identity for r in attempts):
                 raise ValueError("already dispatched; no retry")
@@ -232,6 +241,24 @@ def request(
     cleanup: bool = False,
     headers: dict[str, str] | None = None,
 ) -> tuple[int, Any, dict[str, str]]:
+    if not re.fullmatch(r"[a-z0-9-]{1,80}", identity):
+        raise ValueError("safe immutable attempt identity required")
+    if campaign.directory.resolve() == CAMPAIGN_DIR.resolve():
+        raise PermissionError("Historical campaign sealed; no transport or ledger append")
+    admission = json.loads((campaign.directory / "future-admission.json").read_bytes())
+    if admission["reviewed_source_sha256"] != BOOT_SOURCE_SHA256:
+        raise PermissionError("loaded executor source differs from reviewed admission")
+    if (
+        admission["historical_ledger_head"]
+        != "85d810ac41f2c8e7a3949e1b185440152a5fce8a2b90295ab8d13d7f73b17104"
+        or admission["historical_reserved_micro_usd"] != 1_759_900
+        or admission["aggregate_cap_micro_usd"] != CAP
+    ):
+        raise PermissionError("fresh reviewed aggregate admission required")
+    with campaign.db() as db:
+        used = sum(r.get("bound", 0) for r in campaign.rows(db))
+    if used + bound + admission["historical_reserved_micro_usd"] > CAP:
+        raise PermissionError("historical plus new campaign exposure exceeds $5")
     check_path(path)
     allowed_headers = {
         "content-type",
@@ -248,13 +275,20 @@ def request(
         raise ValueError("request bytes ceiling")
     record = {
         "method": method,
-        "path": path,
+        "path": path.split("?")[0] + "?[UPLOAD_SESSION_REDACTED]" if "upload_id=" in path else path,
         "body": (
             {"bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
             if isinstance(body, bytes)
             else body
         ),
     }
+    capture = campaign.directory / "captures" / identity
+    start_capture(
+        capture,
+        data or b"",
+        {n: ROOT / n for n in SOURCE_NAMES},
+        admission["reviewed_source_sha256"],
+    )
     # Never persist auth headers or upload session URLs carrying opaque identifiers.
     campaign.reserve(identity, record, bucket, bound, cleanup)
     key = credential()
@@ -280,6 +314,9 @@ def request(
         )
         response = connection.getresponse()
         raw = response.read(1_048_577)
+        received_hash = response_capture(
+            capture, raw, response.status, complete=len(raw) <= 1_048_576
+        )
         if len(raw) > 1_048_576:
             raise ValueError("response bytes ceiling")
         result = json.loads(raw) if raw else {}
@@ -299,7 +336,7 @@ def request(
             status,
             result,
             ambiguous=status >= 500 or 300 <= status < 400,
-            wire_sha256=hashlib.sha256(raw).hexdigest(),
+            wire_sha256=received_hash,
         )
         return status, result, returned_headers
     except Exception as error:
@@ -615,6 +652,10 @@ def main() -> None:
     )
     parser.add_argument("--campaign", type=Path, required=True)
     arguments = parser.parse_args()
+    if arguments.campaign.resolve() == CAMPAIGN_DIR.resolve():
+        raise PermissionError(
+            "Historical campaign sealed; CLI replay disabled before ledger access"
+        )
     if arguments.campaign.resolve() != CAMPAIGN_DIR.resolve():
         raise ValueError("one canonical campaign ledger required; no new provider allowance")
     campaign = Campaign(arguments.campaign)

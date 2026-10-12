@@ -35,6 +35,9 @@ projections. No fixture authorizes storing live grounded results.
 
 ## Current actual campaign
 
+[First-pass closeout](FIRST-PASS-CLOSURE-v1.md) records the sealed historical
+campaign, future capture safeguards and final documented gaps. No new phase starts.
+
 [Execution v0.3](EXECUTION-v0.3.md) records the owner-approved coordinated $5
 campaign, real generation/URL Context/File Search, shared ledger and independent
 cleanup. The prior offline proposals below remain dated and unchanged.

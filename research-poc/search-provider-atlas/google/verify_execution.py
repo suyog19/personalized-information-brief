@@ -5,12 +5,24 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 
 def verify(root: Path | None = None) -> None:
     root = root or Path(__file__).parent / "executed-20261012-v3"
     manifest = json.loads((root / "manifest.json").read_bytes())
+    original = subprocess.check_output(
+        [
+            "git",
+            "show",
+            "718e0521b72e26a21e2641d3ac095e304eae293a:"
+            "research-poc/search-provider-atlas/google/executed-20261012-v3/manifest.json",
+        ],
+        cwd=Path(__file__).parent,
+    )
+    if (root / "manifest.json").read_bytes() != original:
+        raise ValueError("sealed historical execution manifest changed")
     files = {p.name for p in root.iterdir() if p.is_file()} - {"manifest.json"}
     if files != set(manifest["files"]) or manifest["level"] != "EXECUTED":
         raise ValueError("execution evidence membership/level")

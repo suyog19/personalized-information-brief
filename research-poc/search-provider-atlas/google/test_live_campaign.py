@@ -5,11 +5,28 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from live_campaign import Campaign, check_path, generation
+from live_campaign import CAMPAIGN_DIR, Campaign, check_path, generation, request
 
 
 class LiveSafetyTests(unittest.TestCase):
+    def test_sealed_history_cannot_read_credentials_or_dispatch(self) -> None:
+        campaign = object.__new__(Campaign)
+        campaign.directory = CAMPAIGN_DIR
+        with patch("live_campaign.credential") as key:
+            with self.assertRaises(PermissionError):
+                request(campaign, "new-call", "GET", "/v1beta/models/gemini-2.5-flash")
+            key.assert_not_called()
+
+    def test_new_admission_counts_historical_reservations(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "future-admission.json").write_text('{"historical_reserved_micro_usd":1759900}')
+            ledger = Campaign(root)
+            with self.assertRaises(ValueError):
+                ledger.reserve("new", {}, "contingency", 3_300_000, False)
+
     def test_aggregate_budget_does_not_reset_for_new_instance(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
