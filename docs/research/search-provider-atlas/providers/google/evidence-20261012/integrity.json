@@ -18,9 +18,9 @@
   "js-genai--src--types.ts": "1cf9787667cf7a2a009c8ff084dfae768ad31f7305bdd8e307035fecfb6476c6",
   "mcp-toolbox--LICENSE": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
   "mcp-toolbox--README.md": "4650fc2513fe4d5320779902ee8a331b6a357ae1ab0462e5ce2b5e46a9728be1",
-  "navigation-coverage.json": "6070f2edab93c5027a1412d6a6451c2aa13a87767d53063ba92a8fb4d244b3ce",
-  "operations.json": "3f283a2f823f91a1c5501e0f1cd78bda935a578095bac647cbb03eae8fbe73ac",
-  "operations.md": "c646dc807e73e4156950bf2aba212cf3f0d933ee772b793a3de738cdded4afea",
+  "navigation-coverage.json": "d3f8cdc62859229ad1c83c06b2fe15f654c7f76d6ed3bdab624b4b625c6b9d71",
+  "operations.json": "2a13d01c3ee1e7fb7bd212828d4aaa4faaad1198491d23a579965234bb8bdc41",
+  "operations.md": "4428b005d34c5d17d32a6e019a1a6286999aa805ec44ff3c3687037dc028ab0f",
   "protobuf--google--cloud--aiplatform--v1--tool.proto": "a6bbdb9c00a1d63287d68c63e538902ea6898bd9cf0685545b8ea60e90b21c90",
   "protobuf--google--cloud--aiplatform--v1--vertex_rag_service.proto": "0fd4784cdebf19f7ad964015fd9c9afc3e15a9284117f967a4141dda037195e0",
   "protobuf--google--cloud--discoveryengine--v1--conversational_search_service.proto": "653083ea0a28c347cf88e953ba0b2af2e70a982ee7c7df593ab266eb65fefd7e",
@@ -30,7 +30,7 @@
   "python-genai--google--genai--types.py": "09ea9bf25c5a9aa25402ee15e423a76e55bcd3c82adb73a9fc054ae40de0ad63",
   "python-genai--google--genai--_api_client.py": "ebf6b0056b83b5204a9e31bb662d6d6de0f03a4e8bf21c895720a8cd4634cf68",
   "python-genai--LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-  "revisions.json": "e0de4918d866b9249f41f7ee4aeec478aeed60d98af74be1a9311c44cbc48e6e",
-  "source-files.json": "92aaf2bfc8b37c7529384c6ab5bf2370039159fc29681d0c4ebc057f21e22d85",
-  "sources.json": "8a57d3123af8a51a23e82921ee865b8eb4d169ab1a89a0b8d6defa5a35e45229"
+  "revisions.json": "f92af64502476197d3343ec9d88bfde15b07b000bbcd36cc4761ea9c26d05107",
+  "source-files.json": "2ef0d4b9049a4dc085e4d75122637ef9b9f73cacc381bb572fc899470267a41d",
+  "sources.json": "908b6c497046d7783b01f2a1d06f9829cb35b497ec8a97e1c85508347df98d13"
 }

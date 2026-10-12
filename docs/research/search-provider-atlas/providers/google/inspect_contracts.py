@@ -52,8 +52,10 @@ def main() -> None:
                 f"{op.get('response', {}).get('$ref', '-')} |"
             )
         lines.append("")
-    (ROOT / "operations.json").write_text(json.dumps(inventory, indent=2) + "\n", encoding="utf-8")
-    (ROOT / "operations.md").write_text("\n".join(lines), encoding="utf-8")
+    (ROOT / "operations.json").write_text(
+        json.dumps(inventory, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    (ROOT / "operations.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"{sum(len(item['operations']) for item in inventory)} preserved operations")
 
 

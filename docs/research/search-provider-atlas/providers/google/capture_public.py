@@ -102,7 +102,7 @@ def fetch(url: str) -> tuple[bytes, str]:
 
 
 def write(name: str, value: object) -> None:
-    (ROOT / name).write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+    (ROOT / name).write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def doc(item: tuple[str, str]) -> dict[str, object]:
