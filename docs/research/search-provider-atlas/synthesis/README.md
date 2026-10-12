@@ -61,6 +61,7 @@ This is a **capability decomposition for evaluation**, not a prescribed rigid ex
 3. [Evidence register, eight provider profiles and contradictions](03-evidence-and-provider-profiles.md): observed outcomes versus marketing/source claims; legal and financial limits.
 4. [Complementarity and strategy analysis](04-solution-options.md): single and multiple provider patterns, managed-agent and PII-led research, independent validation.
 5. [Prioritized gaps, controlled benchmark and next decision phase](05-gaps-and-validation.md): decision-changing unknowns; vendor questions; no approved spend.
+6. [Independent Evaluator assessment contract — v0.1 (discussion proposal)](06-independent-evaluator-assessment-contract-v0.1.md): ten evidence/sufficiency criteria, objection severity, evidence-based verdicts and bounded critique; no model or topology chosen.
 
 ## Decisions deliberately open for discussion
 
