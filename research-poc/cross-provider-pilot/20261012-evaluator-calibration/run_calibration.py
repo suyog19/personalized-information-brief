@@ -128,27 +128,6 @@ def packet_for(case):
     }
 
 
-def verified_previous_ledgers():
-    """Require two actual local ledgers with exact committed snapshots and no holds."""
-    with pilot.Ledger() as first, pilot.Ledger(FOLLOWUP_STATE) as second:
-        assert first.path.read_bytes() == (PILOT_DIR / "ledger-snapshot.jsonl").read_bytes(), (
-            "original shared ledger differs from snapshot"
-        )
-        assert second.path.read_bytes() == (CONTEXT_DIR / "reasoning-check/ledger-snapshot.jsonl").read_bytes(), (
-            "context continuation ledger differs from snapshot"
-        )
-        assert first.exposure() + second.exposure() == PREVIOUS_DEBIT
-        if {r["id"] for r in first.rows() if r["event"] == "reserve"} != {
-            r["id"] for r in first.rows() if r["event"] == "reconcile"
-        }:
-            raise ValueError("original pending operation")
-        if {r["id"] for r in second.rows() if r["event"] == "reserve"} != {
-            r["id"] for r in second.rows() if r["event"] == "reconcile"
-        }:
-            raise ValueError("continuation pending operation")
-        yield first, second
-
-
 def admission_check():
     adm = load(ADMISSION)
     if adm.get("state") != "ADMITTED_MODEL_ONLY" or not (
@@ -166,7 +145,18 @@ def admission_check():
     if adm["max_calls"] != 16:
         raise ValueError("max-call authorization mismatch")
     assert adm["approved_total_budget_usd"] == "5.00"
-    for relative, expected_hash in adm["pinned_files"].items():
+    required_pins = {
+        "research-poc/cross-provider-pilot/20261012-evaluator-calibration/cases.json",
+        "research-poc/cross-provider-pilot/20261012-evaluator-calibration/evaluator-entailment-v1.md",
+        "research-poc/cross-provider-pilot/20261012-evaluator-calibration/run_calibration.py",
+        "research-poc/cross-provider-pilot/20261012-context/context-sf01-v0.1.json",
+        "research-poc/cross-provider-pilot/20261012/evaluator.md",
+        "research-poc/cross-provider-pilot/20261012/pilot.py",
+    }
+    pins = adm.get("pinned_files", {})
+    if not required_pins.issubset(pins) or any(len(v) != 64 for v in pins.values()):
+        raise ValueError("mandatory frozen input pins missing or malformed")
+    for relative, expected_hash in pins.items():
         p = (REPO / relative).resolve()
         if not p.is_file() or digest(p) != expected_hash:
             raise ValueError(f"frozen input drift: {relative}")
