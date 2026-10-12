@@ -1,0 +1,5 @@
+{
+  "action": "inspect_source",
+  "rationale": "The nhimg.org source is not admitted. Next candidate is 'IAM and API Integration: key considerations for security teams' from scworld.com dated 2026-10-06, which may provide relevant insights on API keys security and operational considerations.",
+  "url": "https://www.scworld.com/tech-explainer/iam-and-api-integration-key-considerations-for-security-teams"
+}

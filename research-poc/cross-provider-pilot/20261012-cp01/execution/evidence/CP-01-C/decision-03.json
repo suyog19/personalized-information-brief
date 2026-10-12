@@ -1,0 +1,5 @@
+{
+  "action": "inspect_source",
+  "rationale": "The requestly.com source is not admitted for direct inspection. Next best candidate is the article 'API keys vs OAuth: the structural risk in credential exposure' from nhimg.org, dated 2026-10-11, which likely discusses security risks and may cover other comparison aspects.",
+  "url": "https://nhimg.org/articles/api-keys-vs-oauth-the-structural-risk-in-credential-exposure/"
+}

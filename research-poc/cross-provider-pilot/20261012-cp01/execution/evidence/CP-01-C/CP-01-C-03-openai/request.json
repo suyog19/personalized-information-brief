@@ -1,0 +1,31 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "messages": [
+    {
+      "role": "system",
+      "content_sha256": "53a1904e1fbbbaed0581786a04a44f528bb9eba085a48355129bcfe14727fc48",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "user",
+      "content_sha256": "80d529e3a3db311f5cfc756620ca388fced31121538c8f95a2987e6c97786499",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "assistant",
+      "content_sha256": "43b29fc0a55e3404ac74fcf860bb2b6e0e28bc530352a5fbf4f6dea77c369b21",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "user",
+      "content_sha256": "f4b1e7dcd29953ffc6c7ce208fcf6286e2e1ade4d5d416f4c18c14438329cb19",
+      "content_omitted": "source-content minimization"
+    }
+  ],
+  "temperature": 0,
+  "max_completion_tokens": 1536,
+  "response_format": {
+    "type": "json_object"
+  },
+  "store": false
+}

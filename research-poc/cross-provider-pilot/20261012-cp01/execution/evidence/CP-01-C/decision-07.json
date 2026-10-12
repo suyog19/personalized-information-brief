@@ -1,0 +1,5 @@
+{
+  "action": "inspect_source",
+  "rationale": "Axway blog is not admitted. Next candidate is 'API Keys vs OAuth: Which API Authentication Method Is More Secure?' from aembit.io, dated 2026-10-11, which may provide a balanced security-focused comparison.",
+  "url": "https://aembit.io/blog/api-keys-vs-oauth-authentication-security/"
+}

@@ -1,0 +1,20 @@
+{
+  "new_estimated_cash_usd": "0.0446488",
+  "new_conservative_usd": "0.0726040",
+  "prior_conservative_floor_usd": "0.0785380",
+  "shared_conservative_usd": "0.1511420",
+  "remaining_shared_usd": "4.8488580",
+  "estimated_combined_cash_usd": "0.1037020",
+  "input_tokens": 124354,
+  "cached_input_tokens": 93184,
+  "output_tokens": 1789,
+  "model_calls": 15,
+  "researcher_calls": 14,
+  "evaluator_calls": 1,
+  "perplexity_search_calls": 4,
+  "firecrawl_calls": 0,
+  "source_inspections": 2,
+  "unresolved_operation_holds_usd": "0",
+  "conservative_basis": "Cached input charged at full input rate; four Search requests at $0.005 each; every model operation reserved $0.43 worst-case before dispatch.",
+  "invoice_status": "Not independently settled; postflight UI meters may lag."
+}

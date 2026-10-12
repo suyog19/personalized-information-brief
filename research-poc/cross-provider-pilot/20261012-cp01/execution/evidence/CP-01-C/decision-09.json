@@ -1,0 +1,5 @@
+{
+  "action": "inspect_source",
+  "rationale": "RFC 6749 is the authoritative specification for OAuth 2.0. It covers OAuth roles, protocol flow, access tokens, scopes, user consent, revocation mechanisms, auditing implications, operational complexity, and security considerations. It does not cover API keys directly, but provides a detailed basis for OAuth comparison.",
+  "url": "https://datatracker.ietf.org/doc/html/rfc6749"
+}

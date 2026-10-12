@@ -39,6 +39,11 @@ def require_admission(admission: dict | None = None) -> dict:
             or a.get("predecessor_ledger_conservative_usd") != "0.0785380"
             or a.get("max_incremental_conservative_usd") != "1.00"
             or a.get("max_search_requests") != 4
+            or a.get("max_researcher_model_calls") != 14
+            or a.get("max_evaluator_model_calls") != 3
+            or a.get("max_inspected_source_documents") != 8
+            or a.get("max_research_decisions") != 20
+            or a.get("max_bound_recovery_cycles") != 1
             or a.get("no_managed_research") is not True
             or a.get("no_automatic_retry") is not True
             or a.get("no_billing_settings_change") is not True):

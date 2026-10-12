@@ -1,0 +1,27 @@
+{
+  "observed_at": "2026-10-12T15:22:41.663368+00:00",
+  "read_only": true,
+  "OpenAI": {
+    "prepaid_usd": "3.07",
+    "before_usd": "3.10",
+    "auto_reload": false
+  },
+  "Perplexity": {
+    "prepaid_usd": "4.95",
+    "before_usd": "4.95",
+    "displayed_cumulative_usage_usd": "0.05",
+    "auto_refill": false,
+    "warning": "Rounded meter did not yet reflect four completed Search requests; ledger conservatively books $0.020 regardless."
+  },
+  "Firecrawl": {
+    "credits": 974,
+    "plan": "Free",
+    "subscription": false,
+    "card": false,
+    "smart_upgrade": false,
+    "calls": 0
+  },
+  "settings_changed": false,
+  "purchases": 0,
+  "full_key_account_identity_proof": false
+}

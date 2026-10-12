@@ -1,0 +1,5 @@
+{
+  "action": "perplexity_search",
+  "rationale": "RFC 6749 covers OAuth 2.0 in detail but does not cover API keys. To compare with long-lived API keys, I will search for official or developer documentation on API keys usage, security, and operational aspects to complement the OAuth RFC.",
+  "query": "API keys security risks permission scope user consent revocation auditing operational complexity"
+}

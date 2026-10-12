@@ -1,0 +1,5 @@
+{
+  "action": "inspect_source",
+  "rationale": "All recent blog sources are not admitted for direct inspection. I will now try to inspect official OAuth 2.0 RFC documents and OAuth 2.0 framework documentation from IETF or major developer platforms to find authoritative information on permission scope, user consent, revocation, auditing, operational complexity, and security risks compared to API keys.",
+  "url": "https://datatracker.ietf.org/doc/html/rfc6749"
+}

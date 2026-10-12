@@ -1,0 +1,19 @@
+{
+  "id": "CP-01-C-06-openai",
+  "level": "EXECUTED",
+  "provider": "openai",
+  "role": "researcher",
+  "url": "https://api.openai.com/v1/chat/completions",
+  "method": "POST",
+  "started": "2026-10-12T15:18:31.790680+00:00",
+  "finished": "2026-10-12T15:18:33.328617+00:00",
+  "http_status": 200,
+  "elapsed_seconds": 1.361,
+  "response_mime": "application/json",
+  "request_wire_sha256": "db696253b14a163da48fcbecb1d50f0e4b6daf844fee2854fb50c4dcf06349c4",
+  "response_wire_sha256": "047db60920571c76dd9ade2408302c841561148dc8743c7f3d24299af72a2cdb",
+  "reserved_usd": "0.43",
+  "estimated_budget_debit_usd": "0.0012212",
+  "redactions": "credentials never serialized; provider snippets/descriptions/source prose omitted; model source inputs hash-only",
+  "retention": "factual metadata and original model analysis; no raw provider/source-text corpus"
+}

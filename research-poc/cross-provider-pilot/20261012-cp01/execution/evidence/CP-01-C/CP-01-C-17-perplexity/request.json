@@ -1,0 +1,5 @@
+{
+  "query": "API keys vs OAuth read-only access permission scope user consent revocation auditing operational complexity security risks site:docs.microsoft.com OR site:cloud.google.com OR site:developer.okta.com OR site:auth0.com",
+  "max_results": 5,
+  "search_type": "web"
+}

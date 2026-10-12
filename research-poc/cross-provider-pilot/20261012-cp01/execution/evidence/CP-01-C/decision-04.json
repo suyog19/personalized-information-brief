@@ -1,0 +1,5 @@
+{
+  "action": "inspect_source",
+  "rationale": "Both top candidate sources are not admitted for direct inspection. Next candidate is 'Why do long-lived API keys create more risk than scoped OAuth 2.0 ...' from nhimg.org, dated 2026-10-07, which may provide focused insight on security risks and possibly other comparison points.",
+  "url": "https://nhimg.org/faq/why-do-long-lived-api-keys-create-more-risk-than-scoped-oauth-20-client-credenti/"
+}

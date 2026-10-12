@@ -1,0 +1,5 @@
+{
+  "action": "inspect_source",
+  "rationale": "The article 'API Key vs OAuth: Which Should You Use?' from requestly.com is recent (2026-10-08) and likely covers a broad comparison including permission scope, user consent, revocation, auditing, operational complexity, and security risks, suitable for the personal information application context.",
+  "url": "https://requestly.com/blog/api-key-vs-oauth/"
+}
