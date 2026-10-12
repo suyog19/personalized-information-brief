@@ -55,6 +55,18 @@ The Research Agent and an **Independent Evaluator** have separate semantic respo
 - **Hard boundary:** deterministic services/Runtime still enforce rights, identity, budget, authorization, evidence-reference integrity, durable operations, cancellation and publication fencing. Neither the Research Agent nor Evaluator can overrule those controls, silently rewrite canonical intent or make unsupported findings authoritative.
 - **Undecided, for later evaluation:** whether the Evaluator uses a different LLM/model, how strongly it is isolated from research hypotheses, exact review thresholds/risk tiers, escalation to a human, and how many cycles or resources may be used. Role independence is an agreed requirement; a particular multi-agent architecture is **not** selected.
 
+## Agreed timing and scope of independent evaluation (discussion decision, 2026-10-12)
+
+**Final outcome review is required for a proposed fully supported research conclusion; intermediate review is selective and risk-/need-triggered, not a compulsory step after every search.** An independent Evaluator can inspect an investigation **before** the Research Agent concludes when this is proportionate to the intent's intended use, consequences of error, observed uncertainty or investigative complexity.
+
+Examples of reasons to seek earlier evaluation include materially contradictory sources, weak primary-source coverage, apparent premature confidence, repeated unproductive queries, consequential decision context, or the researcher's explicit request for a sufficiency check. These are *illustrative candidate triggers*, not a fixed routing algorithm or permission to assume an unexpressed high-stakes purpose.
+
+An intermediate review consumes only authorized and available evidence snapshots; it can identify specific gaps, unsupported interim claims or a questionable direction. It does **not** become a controller issuing mandatory search sequences, override the Research Agent's semantic investigation decisions, inspect private chain-of-thought or launch its own unapproved paid tools. The researcher may adapt its next investigation based on the critique within unchanged intent and limits.
+
+Feedback must be **actionable and bounded**: evidence issue, supporting citation/observation when available, why it matters for intended use, and suggested *question to resolve* rather than a hardcoded provider/tool command. Independent review cycles require explicit resource/time/cost caps and stopping behavior. Where further investigation is impossible or not worthwhile, publish an honestly qualified PARTIAL/INCONCLUSIVE outcome after review instead of indefinitely iterating.
+
+**Still undecided:** exact selection/trigger mechanism, review frequency, evaluator model or multi-agent packaging, quantitative risk thresholds, and whether low-risk partial/inconclusive results require a full separate final semantic review. Validate these choices empirically before turning this discussion principle into execution topology.
+
 ## 3. Admission gates versus comparative merit
 
 **Gate A — Authority, legal and privacy (essential).** Authorized exact user/tenant scope; agreement permits the intended query content, source inspection, transient use and necessary durable evidence under the intended purpose. Distinguish provider *output* license from third-party source copyright, and provider training/retention from PII retention. Prohibited retention cannot be cured by hashing or technical ability to store. Deny and find another approach where rights are not established.
