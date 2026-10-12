@@ -1,0 +1,14 @@
+{
+  "observed": "PASS",
+  "CP01_tests": 18,
+  "decision_safety_tests": 14,
+  "pilot_tests": 6,
+  "context_tests": 9,
+  "calibration_tests": 6,
+  "total_relevant_tests": 53,
+  "prior_evidence_verifiers": "all three PASS",
+  "decision_safety_preservation": "PASS",
+  "CP01_verifier": "PASS",
+  "hosted_CI_success_claimed": false,
+  "model_quality_from_mocked_tests_claimed": false
+}

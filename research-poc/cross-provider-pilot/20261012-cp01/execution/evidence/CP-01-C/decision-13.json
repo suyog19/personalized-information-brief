@@ -1,0 +1,5 @@
+{
+  "action": "perplexity_search",
+  "rationale": "Most recent relevant articles are not admitted for direct inspection. I will now search for official developer documentation from major cloud providers or API platforms that discuss API keys and OAuth for read-only access, covering permission scope, user consent, revocation, auditing, operational complexity, and security risks.",
+  "query": "API keys vs OAuth read-only access permission scope user consent revocation auditing operational complexity security risks site:docs.microsoft.com OR site:cloud.google.com OR site:developer.okta.com OR site:auth0.com"
+}

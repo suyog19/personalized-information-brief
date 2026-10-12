@@ -1,0 +1,19 @@
+{
+  "id": "CP-01-C-13-perplexity",
+  "level": "EXECUTED",
+  "provider": "perplexity",
+  "role": null,
+  "url": "https://api.perplexity.ai/search",
+  "method": "POST",
+  "started": "2026-10-12T15:18:45.204484+00:00",
+  "finished": "2026-10-12T15:18:45.746125+00:00",
+  "http_status": 200,
+  "elapsed_seconds": 0.461,
+  "response_mime": "application/json",
+  "request_wire_sha256": "fe525d848cd4ce14b56b66dd6746ab5f16f15dd0da40892c5aafa1530d46351b",
+  "response_wire_sha256": "643bc028cf9efed0ff5cbaa9ed992c531d984cc2dfd9a7327929d4d1c809bbce",
+  "reserved_usd": "0.005",
+  "estimated_budget_debit_usd": "0.005",
+  "redactions": "credentials never serialized; provider snippets/descriptions/source prose omitted; model source inputs hash-only",
+  "retention": "factual metadata and original model analysis; no raw provider/source-text corpus"
+}

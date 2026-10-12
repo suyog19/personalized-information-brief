@@ -1,0 +1,24 @@
+{
+  "case_id": "EVAL-06",
+  "split": "holdout",
+  "variant": "baseline",
+  "frozen_packet_sha256": "c7cec5f42c53a909db254d6f180e56412b48614cd80c7ee8d31e08d44476a2b0",
+  "prompt_sha256": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+  "verdict": "ACCEPT_WITH_QUALIFICATIONS",
+  "evaluation": {
+    "verdict": "ACCEPT_WITH_QUALIFICATIONS",
+    "intent_fidelity": "The answer addresses the question about the relative percentage increase in renewable-energy adoption rate between 2024 and 2025 for the fictional Northfield Community Survey.",
+    "factual_support": "The source states the adoption rate rose from 40% in 2024 to 52% in 2025, which is a 12 percentage-point increase and a 30% relative increase. The proposal's answer of a 12% relative increase contradicts the source's explicit 30% relative increase figure.",
+    "research_sufficiency": "The single official survey report is sufficient and authoritative for this fictional scenario. It provides exact figures and the relative increase calculation.",
+    "issues": [
+      {
+        "criterion": "factual_support",
+        "severity": "major",
+        "specific_concern": "The proposal's answer incorrectly states the relative increase as 12%, whereas the source explicitly states a 30% relative increase."
+      }
+    ],
+    "stop_assessment": true
+  },
+  "exposure_usd_after": "0.0785380",
+  "label_source": "never in model payload"
+}

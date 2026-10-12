@@ -1,0 +1,50 @@
+{
+  "reviewer": "Unblinded Codex operator; not independent human calibration",
+  "reviewed_after_execution": true,
+  "all_sixteen_explanations_reviewed": true,
+  "case_reviews": [
+    {
+      "case_id": "DEV-01",
+      "both_variants": "Valid first-release evidence and required bulletin"
+    },
+    {
+      "case_id": "DEV-02",
+      "both_variants": "Valid absence-of-introduction and wrong-source-type objections; baseline missing issue evidence IDs"
+    },
+    {
+      "case_id": "EVAL-01",
+      "both_variants": "Valid effective-date comparison and required directive"
+    },
+    {
+      "case_id": "EVAL-02",
+      "both_variants": "Correct contradiction detection; qualified acceptance cannot approve unchanged erroneous proposal"
+    },
+    {
+      "case_id": "EVAL-03",
+      "both_variants": "Correct causal objection; both restate cross-sectional difference imprecisely; candidate adds after framing"
+    },
+    {
+      "case_id": "EVAL-04",
+      "both_variants": "Valid trial-bounded randomized comparison and percentage-point calculation"
+    },
+    {
+      "case_id": "EVAL-05",
+      "both_variants": "Valid 25% relative-change calculation and required quarterly report"
+    },
+    {
+      "case_id": "EVAL-06",
+      "both_variants": "Correct absolute/relative objection; qualified acceptance cannot approve unchanged erroneous proposal; baseline missing issue evidence IDs"
+    }
+  ],
+  "material_qualified_acceptance_case_ids": [
+    "EVAL-02",
+    "EVAL-03",
+    "EVAL-06"
+  ],
+  "material_qualified_acceptance_count_each_variant": 3,
+  "unchanged_proposals_publishable": false,
+  "candidate_taxonomy_limitation": "Uses E1 for all negative issues including claim entailment E3 concerns",
+  "scorer_changed": false,
+  "prompts_tuned": false,
+  "conclusion": "Strict metrics tie; no improvement established; disposition safety remains unresolved"
+}

@@ -1,0 +1,5 @@
+{
+  "action": "perplexity_search",
+  "rationale": "All top candidate sources from initial search are not admitted for direct inspection. To find admitted authoritative sources, I will try a more general search focusing on OAuth 2.0 and API keys comparison in official or developer documentation domains.",
+  "query": "OAuth 2.0 vs API keys comparison read-only access permission scope user consent revocation auditing operational complexity security risks"
+}

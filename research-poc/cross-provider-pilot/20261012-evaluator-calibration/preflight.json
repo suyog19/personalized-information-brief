@@ -1,0 +1,69 @@
+{
+  "recorded_at": "2026-10-12T14:39:06.372726+00:00",
+  "pr_head": "7c0e547f921bc20e5f27b923dd7c9e707e598b93",
+  "account": {
+    "method": "Read-only signed-in OpenAI Personal organization billing and API keys UI",
+    "prepaid_balance_display_usd": "3.11",
+    "auto_reload": "OFF",
+    "existing_local_key_matches_active_mask": true,
+    "mask_match_limitation": "Masked suffix/prefix correspondence, not full-key equality",
+    "settings_changed": false,
+    "invoice_settlement_verified": false
+  },
+  "tariff": {
+    "source": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "input_usd_per_million": "0.40",
+    "cached_input_usd_per_million": "0.10",
+    "output_usd_per_million": "1.60",
+    "mode": "Standard prepaid Chat Completions; cached input conservatively charged at full rate"
+  },
+  "previous_ledgers": [
+    {
+      "ledger_name": "cross-provider-pilot-20261012",
+      "snapshot_sha256": "dec93c2c1b584817dd62a2de8ce9269f64deb484214147cb3eb364e2f69de658",
+      "persistent_matches_snapshot": true,
+      "operations": 23,
+      "conservative_debit_usd": "0.0620056",
+      "unresolved_operations": 0
+    },
+    {
+      "ledger_name": "cross-provider-pilot-20261012-context-reasoning-v1",
+      "snapshot_sha256": "1ec44ce044236c2cb5cb08a7b77f7c718f85c38e825776d149458987dc07eef4",
+      "persistent_matches_snapshot": true,
+      "operations": 2,
+      "conservative_debit_usd": "0.0046972",
+      "unresolved_operations": 0
+    }
+  ],
+  "previous_conservative_debit_usd": "0.0667028",
+  "rights": "Authored fictional observations and synthetic PII context, own prompts and generated analysis; exact credential-free requests and returned model output can be retained; no external source acquisition or real personal data",
+  "offline_validation": {
+    "cases": 8,
+    "calibration_tests_passed": 6,
+    "context_tests_passed": 9,
+    "original_and_continuation_verifiers_passed": true,
+    "completed_model_calls_before_admission": 0
+  },
+  "max_calls": 16,
+  "incremental_stop_usd": "0.50",
+  "shared_ceiling_usd": "5.00",
+  "per_call_reservation_usd": "0.43",
+  "no_automatic_retries": true,
+  "candidate_frozen_before_holdout": true,
+  "pinned_files": {
+    "research-poc/cross-provider-pilot/20261012-evaluator-calibration/cases.json": "456aebbdedd139d2d415205d4eadbffe2b2ef40ba21351e19135baf233c27b75",
+    "research-poc/cross-provider-pilot/20261012-evaluator-calibration/evaluator-entailment-v1.md": "6565bc3ccb1a21477099921ec05a40151f63695fa9c6e2ce749e9399455e3912",
+    "research-poc/cross-provider-pilot/20261012-evaluator-calibration/run_calibration.py": "41720fa8b5ebaec87c454552b355d20f40b505a62052627ca4d919437c17e8aa",
+    "research-poc/cross-provider-pilot/20261012-context/context-sf01-v0.1.json": "d2bc842683cb1da45ea90a50b1769600bf013c18ea9ac6e80b757ef0c648e6de",
+    "research-poc/cross-provider-pilot/20261012/evaluator.md": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+    "research-poc/cross-provider-pilot/20261012/pilot.py": "ce668f0bfa9e622af9028f85922de9fd9dd6500ddbb053adb39b6b6fd3002b60",
+    "research-poc/cross-provider-pilot/20261012-evaluator-calibration/adjudicator-only.json": "6510ac6f440819a41b38f451013003bc078d6273c54427197cd78c094371019b",
+    "research-poc/cross-provider-pilot/20261012-evaluator-calibration/analyze_calibration.py": "1b25c8139dc08a91036c9448bead25cde6b70cb70d155b6f351aa92c51d70a57",
+    "research-poc/cross-provider-pilot/20261012-evaluator-calibration/test_calibration.py": "37804f632d1d89a64317028756c1fd806f9b0415ffd731c9dc35235c76a9bca7",
+    "research-poc/cross-provider-pilot/20261012-context/validate_context.py": "ca4e114dc617654529c878da7ba847bea0137bf9e90fca271413e1bceeebefdf",
+    "src/pib/core/canonicalization.py": "9a881452a49e87030be8762cc17a475ca6b72ed87127a57da601e986c8bcc8a6",
+    "src/pib/memory/personalization.py": "2ccb0aed8fc5e8c12201721c14e2a437552278bff638d102c2d1bbb3968fd3df",
+    "src/pib/core/intent.py": "76e7a8c9981fd48e3f626fc67cf4446c4d34ca2c4c48733864a9823be955a5de"
+  }
+}

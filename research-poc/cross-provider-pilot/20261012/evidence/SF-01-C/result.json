@@ -1,0 +1,85 @@
+{
+  "run": "SF-01-C",
+  "arm": "C",
+  "intent": "Which major PostgreSQL release first introduced support for the SQL MERGE command? Give the major version and cite the official PostgreSQL release documentation. I need a quick, reliable historical fact, not installation guidance.",
+  "intent_sha256": "9ab2503755a46f99c5ef75df6f0212a1e102aea523d25c559bd760c27270fa83",
+  "researcher_model": "gpt-4.1-mini-2025-04-14",
+  "evaluator_model": "gpt-4.1-mini-2025-04-14",
+  "role_independence": "fresh context; no research decisions or provider identity; shared model family",
+  "providers": [
+    "perplexity"
+  ],
+  "searches": 1,
+  "source_inspections": 1,
+  "decision_count": 3,
+  "decisions": [
+    {
+      "action": "perplexity_search",
+      "query": "PostgreSQL first version with SQL MERGE command support",
+      "rationale": "To find the major PostgreSQL release that first introduced SQL MERGE support from reliable sources."
+    },
+    {
+      "action": "inspect_source",
+      "url": "https://www.postgresql.org/docs/15/sql-merge.html",
+      "rationale": "Inspect official PostgreSQL 15 documentation page for SQL MERGE to confirm if this version introduced MERGE support."
+    },
+    {
+      "action": "finish",
+      "outcome": {
+        "status": "SUPPORTED",
+        "answer": "The SQL MERGE command was first introduced in PostgreSQL major version 15, as confirmed by the official PostgreSQL 15 documentation on the MERGE command.",
+        "claims": [
+          {
+            "claim": "PostgreSQL 15 introduced support for the SQL MERGE command",
+            "evidence_ids": [
+              "source-1"
+            ]
+          }
+        ],
+        "gaps": [],
+        "stop_reason": "Official PostgreSQL 15 documentation explicitly describes the MERGE command, confirming its introduction in this major release."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "source-1",
+      "url": "https://www.postgresql.org/docs/15/sql-merge.html",
+      "observed_at": "2026-10-12T12:55:51.604538+00:00",
+      "http_status": 200,
+      "elapsed_seconds": 0.442,
+      "wire_sha256": "2712b98f10f02fe0f8466fdcb6785cd8ffa7b6abb72980eaf3916690a3ee7bfb",
+      "text_sha256": "a4c0bce932d3064388755eab82a8f0e52c89ad1321748797d24ddd1efa502f22",
+      "truncated": false,
+      "rights": {
+        "license_url": "https://www.postgresql.org/about/licence/",
+        "permission": "PostgreSQL license includes documentation; retain bounded inspected text with copyright/license notice"
+      }
+    }
+  ],
+  "proposal": {
+    "status": "SUPPORTED",
+    "answer": "The SQL MERGE command was first introduced in PostgreSQL major version 15, as confirmed by the official PostgreSQL 15 documentation on the MERGE command.",
+    "claims": [
+      {
+        "claim": "PostgreSQL 15 introduced support for the SQL MERGE command",
+        "evidence_ids": [
+          "source-1"
+        ]
+      }
+    ],
+    "gaps": [],
+    "stop_reason": "Official PostgreSQL 15 documentation explicitly describes the MERGE command, confirming its introduction in this major release."
+  },
+  "evaluation": {
+    "verdict": "ACCEPT_AS_SUPPORTED",
+    "intent_fidelity": "The response directly answers the question by identifying the major PostgreSQL version that first introduced the SQL MERGE command and cites the official PostgreSQL release documentation.",
+    "factual_support": "The official PostgreSQL 15 documentation page explicitly describes the MERGE command, its syntax, semantics, and usage, confirming that support for MERGE was introduced in PostgreSQL version 15.",
+    "research_sufficiency": "The single authoritative source—the official PostgreSQL 15 documentation—is sufficient and appropriate to establish the historical fact about the introduction of the MERGE command in PostgreSQL.",
+    "issues": [],
+    "stop_assessment": true
+  },
+  "elapsed_seconds": 9.432,
+  "budget_exposure_after_usd": "0.0097396",
+  "finished": "2026-10-12T12:55:55.328773+00:00"
+}

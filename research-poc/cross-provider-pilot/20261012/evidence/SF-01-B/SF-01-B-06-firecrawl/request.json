@@ -1,0 +1,10 @@
+{
+  "query": "PostgreSQL version that introduced SQL MERGE command",
+  "limit": 5,
+  "sources": [
+    "web"
+  ],
+  "highlights": false,
+  "domainTools": false,
+  "timeout": 30000
+}

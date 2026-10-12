@@ -1,0 +1,5 @@
+{
+  "action": "inspect_source",
+  "rationale": "The Google Cloud documentation page 'Choosing an Authentication Method' updated 2026-10-11 likely provides an official, balanced comparison of API keys and OAuth including permission scope, user consent, revocation, auditing, operational complexity, and security risks.",
+  "url": "https://docs.cloud.google.com/endpoints/docs/openapi/authentication-method"
+}

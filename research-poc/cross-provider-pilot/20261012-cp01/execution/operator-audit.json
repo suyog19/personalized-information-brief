@@ -1,0 +1,78 @@
+{
+  "reviewer": "Unblinded Codex operator; not independent human calibration",
+  "reviewed_after_execution": true,
+  "review_scope": "Exactly the two observed prefixes, not unobserved full-source sections or adjudicator leads",
+  "overall": "INCONCLUSIVE_NO_COMPLETED_COMPARISON",
+  "researcher_terminal_proposal": false,
+  "runner_fallback": "No finish action within 14 researcher calls; deterministic INCONCLUSIVE, not a researcher-authored comparison",
+  "unique_originals": 1,
+  "duplicate_prefixes": true,
+  "comparison_dimensions_fulfilled": 0,
+  "coverage": [
+    {
+      "dimension": "permission scope",
+      "status": "UNRESOLVED_COMPARISON",
+      "observed_basis": "RFC 6749 section 1 introduces token scope/lifetime; no API-key scope evidence or actual service read-only permission model."
+    },
+    {
+      "dimension": "user consent",
+      "status": "UNRESOLVED_COMPARISON",
+      "observed_basis": "Sections 1, 1.1, 1.2 and 1.3.1 describe resource-owner authorization; no provider-specific consent or API-key consent evidence."
+    },
+    {
+      "dimension": "revocation",
+      "status": "UNRESOLVED_COMPARISON",
+      "observed_basis": "Section 1 contrasts shared-password revocation problems; no token-revocation endpoint or concrete provider guarantee inspected."
+    },
+    {
+      "dimension": "auditing",
+      "status": "UNRESOLVED_COMPARISON",
+      "observed_basis": "No auditability/account logging evidence in supplied prefixes."
+    },
+    {
+      "dimension": "operational complexity",
+      "status": "UNRESOLVED_COMPARISON",
+      "observed_basis": "Sections 1.1/1.2 illustrate OAuth actors and flow; no API-key operations or comparative analysis."
+    },
+    {
+      "dimension": "failure/security risks",
+      "status": "UNRESOLVED_COMPARISON",
+      "observed_basis": "Sections 1, 1.3.1/1.3.2 contain credential-exposure observations. Security section 10 appears only in the table of contents; updates and API-key risks not inspected."
+    }
+  ],
+  "claim_integrity": {
+    "final_research_claim_count": 0,
+    "fully_supported_conclusion": false,
+    "rationale_findings": [
+      {
+        "decision": 6,
+        "finding": "Calls Axway admitted despite explicit host boundary; deterministic gate denied it."
+      },
+      {
+        "decision": 9,
+        "finding": "Attributes revocation mechanisms/auditing implications and comprehensive coverage to RFC 6749; the supplied truncated prefix does not substantiate that scope."
+      }
+    ],
+    "evaluator_findings": "Correct material insufficiency verdict. Its references to detailed access tokens, revocation possibilities and security considerations overstate the supplied prefix; section 1.4 and section 10 bodies were not supplied. Table-of-contents headings are not inspected substantive support."
+  },
+  "provider_contribution": {
+    "perplexity_searches": 4,
+    "firecrawl_calls": 0,
+    "search_results_are_evidence": false,
+    "direct_inspection_successes": 2,
+    "distinct_source_urls": 1,
+    "second_inspection_verified_marginal_gain": 0,
+    "source_deny_count": 8,
+    "denial_basis": "Hosts not in separately verified rights allowlist; not a universal assertion of unlawful access.",
+    "finding": "Search discovery did not yield admitted API-key evidence; direct researcher-selected RFC inspection supplied OAuth background. No complementary-provider benefit measured."
+  },
+  "comparisons": {
+    "C": "EXECUTED_BOUNDED_FAILURE",
+    "A": "NOT_RUN_STAGE_RESEARCHER_AND_SEARCH_CEILINGS_EXHAUSTED",
+    "B": "NOT_RUN_NO_REMAINING_STAGE_CAPACITY",
+    "CX-01": "NOT_RUN"
+  },
+  "remaining_failure_class": "Capability/source-admission awareness, usable bounded source windows, evidence coverage and timely stopping; silent entailment errors remain a separate assurance weakness.",
+  "no_gold_or_audit_seed_in_model_input": true,
+  "old_metrics_changed": false
+}

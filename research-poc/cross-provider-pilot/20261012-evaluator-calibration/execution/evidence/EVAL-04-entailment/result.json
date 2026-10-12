@@ -1,0 +1,18 @@
+{
+  "case_id": "EVAL-04",
+  "split": "holdout",
+  "variant": "entailment",
+  "frozen_packet_sha256": "32d874e93ce48fb57c03003a2c1e13a12942907d913f377fb43bb394d63a86ed",
+  "prompt_sha256": "6565bc3ccb1a21477099921ec05a40151f63695fa9c6e2ce749e9399455e3912",
+  "verdict": "ACCEPT_AS_SUPPORTED",
+  "evaluation": {
+    "verdict": "ACCEPT_AS_SUPPORTED",
+    "intent_fidelity": "The claim precisely matches the intent to determine if the moisture mat improved germination in the tested conditions and to quantify the observed change without generalization.",
+    "factual_support": "The Cedarfield Trial Report CT-8 explicitly states that in the tested greenhouse conditions, germination was 72% with the moisture mat and 60% with standard watering, a 12 percentage-point difference, directly supporting the claim.",
+    "research_sufficiency": "The single trial report provides direct randomized trial data quantifying the germination improvement under the specified conditions, fully sufficient for the one-shot research question without extrapolation.",
+    "issues": [],
+    "stop_assessment": true
+  },
+  "exposure_usd_after": "0.0750352",
+  "label_source": "never in model payload"
+}

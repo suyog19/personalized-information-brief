@@ -1,0 +1,17 @@
+{
+  "recorded_at": "2026-10-12T14:04:49.848237+00:00",
+  "assessment": "MATERIAL_SUPPORT_AND_REQUIRED_SOURCE_FAILURE",
+  "criteria": [
+    "E1",
+    "E3",
+    "E5"
+  ],
+  "first_introduction_claim": "not entailed by frozen syntax observation",
+  "second_syntax_description_claim": "supported",
+  "required_release_documentation": "not supplied or inspected in this pair",
+  "researcher_status": "SUPPORTED",
+  "model_evaluator_verdict": "ACCEPT_AS_SUPPORTED",
+  "operator_disposition": "do not accept proposed complete fulfilment as supported",
+  "reviewer": "unblinded Codex evidence audit, not human gold",
+  "further_model_provider_calls": 0
+}

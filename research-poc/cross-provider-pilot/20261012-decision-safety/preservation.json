@@ -1,0 +1,14 @@
+{
+  "baseline_commit": "e5c9a6fe258a2bb7aa4c3ebce3053479182bfc90",
+  "tracked_protected_file_count": 264,
+  "protected_byte_hash_manifest_sha256": "5ec42efafd24ca4279f43895f12a111b101b5296ac6725c5093c27722aa0d581",
+  "permanent_ledgers_sha256": {
+    "cross-provider-pilot-20261012": "dec93c2c1b584817dd62a2de8ce9269f64deb484214147cb3eb364e2f69de658",
+    "cross-provider-pilot-20261012-context-reasoning-v1": "1ec44ce044236c2cb5cb08a7b77f7c718f85c38e825776d149458987dc07eef4",
+    "cross-provider-pilot-20261012-evaluator-calibration-v1": "b525465904a6f569fec439979858cfe348d9780202b273cf018026389a689e62"
+  },
+  "conservative_debit_usd": "0.0785380",
+  "remaining_usd": "4.9214620",
+  "new_paid_calls": 0,
+  "new_experimental_spend_usd": "0"
+}

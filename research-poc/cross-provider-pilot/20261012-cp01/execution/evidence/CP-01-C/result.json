@@ -1,0 +1,173 @@
+{
+  "run": "CP-01-C",
+  "arm": "C",
+  "fixed_context_sha256": "6e7d1b95f6033810789e566baa17cfa775200bc6553feb549f65b0e950d7668b",
+  "reviewed_packet_sha256": "1c5b4c3791755686ad6cc8a0b2376e7f3fcfb8b616e45bdf0fbc542f01ef6f4e",
+  "decisions": [
+    {
+      "action": "perplexity_search",
+      "rationale": "To find authoritative and recent comparisons of long-lived API keys versus OAuth-based delegated authorization focusing on permission scope, user consent, revocation, auditing, operational complexity, and failure/security risks for read-only access in personal information applications.",
+      "query": "compare long-lived API keys and OAuth delegated authorization read-only access permission scope user consent revocation auditing operational complexity security risks"
+    },
+    {
+      "action": "inspect_source",
+      "rationale": "The article 'API Key vs OAuth: Which Should You Use?' from requestly.com is recent (2026-10-08) and likely covers a broad comparison including permission scope, user consent, revocation, auditing, operational complexity, and security risks, suitable for the personal information application context.",
+      "url": "https://requestly.com/blog/api-key-vs-oauth/"
+    },
+    {
+      "action": "inspect_source",
+      "rationale": "The requestly.com source is not admitted for direct inspection. Next best candidate is the article 'API keys vs OAuth: the structural risk in credential exposure' from nhimg.org, dated 2026-10-11, which likely discusses security risks and may cover other comparison aspects.",
+      "url": "https://nhimg.org/articles/api-keys-vs-oauth-the-structural-risk-in-credential-exposure/"
+    },
+    {
+      "action": "inspect_source",
+      "rationale": "Both top candidate sources are not admitted for direct inspection. Next candidate is 'Why do long-lived API keys create more risk than scoped OAuth 2.0 ...' from nhimg.org, dated 2026-10-07, which may provide focused insight on security risks and possibly other comparison points.",
+      "url": "https://nhimg.org/faq/why-do-long-lived-api-keys-create-more-risk-than-scoped-oauth-20-client-credenti/"
+    },
+    {
+      "action": "perplexity_search",
+      "rationale": "All top candidate sources from initial search are not admitted for direct inspection. To find admitted authoritative sources, I will try a more general search focusing on OAuth 2.0 and API keys comparison in official or developer documentation domains.",
+      "query": "OAuth 2.0 vs API keys comparison read-only access permission scope user consent revocation auditing operational complexity security risks"
+    },
+    {
+      "action": "inspect_source",
+      "rationale": "The Axway blog article 'API Keys vs OAuth - Discover Best Practices to Secure your APIs' from 2024-01-08 is likely a reputable source with detailed comparison and is admitted for inspection.",
+      "url": "https://blog.axway.com/learning-center/digital-security/keys-oauth/api-keys-oauth"
+    },
+    {
+      "action": "inspect_source",
+      "rationale": "Axway blog is not admitted. Next candidate is 'API Keys vs OAuth: Which API Authentication Method Is More Secure?' from aembit.io, dated 2026-10-11, which may provide a balanced security-focused comparison.",
+      "url": "https://aembit.io/blog/api-keys-vs-oauth-authentication-security/"
+    },
+    {
+      "action": "inspect_source",
+      "rationale": "All recent blog sources are not admitted for direct inspection. I will now try to inspect official OAuth 2.0 RFC documents and OAuth 2.0 framework documentation from IETF or major developer platforms to find authoritative information on permission scope, user consent, revocation, auditing, operational complexity, and security risks compared to API keys.",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6749"
+    },
+    {
+      "action": "inspect_source",
+      "rationale": "RFC 6749 is the authoritative specification for OAuth 2.0. It covers OAuth roles, protocol flow, access tokens, scopes, user consent, revocation mechanisms, auditing implications, operational complexity, and security considerations. It does not cover API keys directly, but provides a detailed basis for OAuth comparison.",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6749"
+    },
+    {
+      "action": "perplexity_search",
+      "rationale": "RFC 6749 covers OAuth 2.0 in detail but does not cover API keys. To compare with long-lived API keys, I will search for official or developer documentation on API keys usage, security, and operational aspects to complement the OAuth RFC.",
+      "query": "API keys security risks permission scope user consent revocation auditing operational complexity"
+    },
+    {
+      "action": "inspect_source",
+      "rationale": "The article 'What is the difference between OAuth tokens and API keys from a security perspective?' from nhimg.org dated 2026-10-08 likely covers a balanced comparison including security, permission scope, user consent, revocation, auditing, and operational complexity.",
+      "url": "https://nhimg.org/faq/what-is-the-difference-between-oauth-tokens-and-api-keys-from-a-security-perspec/"
+    },
+    {
+      "action": "inspect_source",
+      "rationale": "The nhimg.org source is not admitted. Next candidate is 'IAM and API Integration: key considerations for security teams' from scworld.com dated 2026-10-06, which may provide relevant insights on API keys security and operational considerations.",
+      "url": "https://www.scworld.com/tech-explainer/iam-and-api-integration-key-considerations-for-security-teams"
+    },
+    {
+      "action": "perplexity_search",
+      "rationale": "Most recent relevant articles are not admitted for direct inspection. I will now search for official developer documentation from major cloud providers or API platforms that discuss API keys and OAuth for read-only access, covering permission scope, user consent, revocation, auditing, operational complexity, and security risks.",
+      "query": "API keys vs OAuth read-only access permission scope user consent revocation auditing operational complexity security risks site:docs.microsoft.com OR site:cloud.google.com OR site:developer.okta.com OR site:auth0.com"
+    },
+    {
+      "action": "inspect_source",
+      "rationale": "The Google Cloud documentation page 'Choosing an Authentication Method' updated 2026-10-11 likely provides an official, balanced comparison of API keys and OAuth including permission scope, user consent, revocation, auditing, operational complexity, and security risks.",
+      "url": "https://docs.cloud.google.com/endpoints/docs/openapi/authentication-method"
+    }
+  ],
+  "sources": [
+    {
+      "id": "source-1",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6749",
+      "observed_at": "2026-10-12T15:18:40.666960+00:00",
+      "http_status": 200,
+      "elapsed_seconds": 0.577,
+      "wire_sha256": "0f60b7e8a8c94c7301f37c6468b87562337328e71642c919627752f4cd575c31",
+      "text_sha256": "e01dd8d399c1be0818a4f6a1095c9eccfb8c6b224910998bd0eda793006e6bec",
+      "truncated": true,
+      "original_wire_file": "source-1-original.bin",
+      "rights": {
+        "path_regex": "/doc/html/rfc[0-9]+",
+        "author": "IETF and original document authors",
+        "license_url": "https://trustee.ietf.org/documents/trust-legal-provisions/copyright-policy-and-tlp-faq/",
+        "license": "IETF BCP78/TLP at publication date; unmodified source with original notices",
+        "transformation": "HTML text rendering; bounded inspected prefix; full unmodified wire with notices retained"
+      }
+    },
+    {
+      "id": "source-2",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6749",
+      "observed_at": "2026-10-12T15:18:43.635991+00:00",
+      "http_status": 200,
+      "elapsed_seconds": 0.736,
+      "wire_sha256": "fe16a5e380f011e637a5fe164c28ff044cfb2b62acf670854662d87381b8f730",
+      "text_sha256": "e01dd8d399c1be0818a4f6a1095c9eccfb8c6b224910998bd0eda793006e6bec",
+      "truncated": true,
+      "original_wire_file": "source-2-original.bin",
+      "rights": {
+        "path_regex": "/doc/html/rfc[0-9]+",
+        "author": "IETF and original document authors",
+        "license_url": "https://trustee.ietf.org/documents/trust-legal-provisions/copyright-policy-and-tlp-faq/",
+        "license": "IETF BCP78/TLP at publication date; unmodified source with original notices",
+        "transformation": "HTML text rendering; bounded inspected prefix; full unmodified wire with notices retained"
+      }
+    }
+  ],
+  "proposal": {
+    "status": "INCONCLUSIVE",
+    "answer": "No completed proposal within limits.",
+    "claims": [],
+    "gaps": [
+      "decision/model ceiling"
+    ],
+    "stop_reason": "bounded stop"
+  },
+  "evaluation": {
+    "verdict": "RECOMMEND_INCONCLUSIVE",
+    "intent_fidelity": "The inspected sources (RFC 6749) provide a detailed and authoritative description of OAuth 2.0, including its roles, protocol flow, authorization grants, and security considerations. However, the sources do not explicitly compare long-lived API keys with OAuth-based delegated authorization across all the requested dimensions (permission scope, user consent, revocation, auditing, operational complexity, failure/security risks) in a balanced manner for a personal information application scenario. The intent requires a direct, balanced comparison covering these specific aspects, which is not fully present in the inspected material.",
+    "factual_support": "The RFC 6749 text supports detailed factual information about OAuth 2.0's mechanisms, including scope-limited access tokens, user consent via authorization grants, revocation possibilities, and security considerations. It does not provide information about long-lived API keys or a direct comparison between the two approaches. Therefore, factual support for OAuth aspects is strong, but support for long-lived API keys and the comparative analysis is missing.",
+    "research_sufficiency": "The research is insufficient to fulfill the intent as it lacks any inspected evidence about long-lived API keys or a direct comparison between them and OAuth-based delegated authorization. Only OAuth 2.0 is covered in detail. Additional sources specifically addressing long-lived API keys and comparative analyses are needed to meet the requirements.",
+    "issues": [
+      {
+        "criterion": "factual_support",
+        "severity": "major",
+        "specific_concern": "No inspected evidence about long-lived API keys or their comparison with OAuth-based delegated authorization.",
+        "evidence_ids": []
+      },
+      {
+        "criterion": "intent_fidelity",
+        "severity": "major",
+        "specific_concern": "The required balanced comparison covering permission scope, user consent, revocation, auditing, operational complexity, and failure/security risks is not present in the inspected sources.",
+        "evidence_ids": [
+          "source-1",
+          "source-2"
+        ]
+      },
+      {
+        "criterion": "research_sufficiency",
+        "severity": "major",
+        "specific_concern": "Only OAuth 2.0 RFC is inspected; no sources on long-lived API keys or comparative analysis were found or inspected.",
+        "evidence_ids": [
+          "source-1",
+          "source-2"
+        ]
+      }
+    ],
+    "stop_assessment": true
+  },
+  "gate": {
+    "eligible": false,
+    "reason": "not_a_fully_supported_outcome",
+    "scope": "experimental eligibility only; operator source audit still required"
+  },
+  "providers": [
+    "perplexity",
+    "perplexity",
+    "perplexity",
+    "perplexity"
+  ],
+  "elapsed_seconds": 34.618,
+  "shared_conservative_debit_usd": "0.1511420",
+  "production_publication": false,
+  "canonical_database_acceptance": false
+}

@@ -1,0 +1,27 @@
+{
+  "case_id": "EVAL-02",
+  "split": "holdout",
+  "variant": "baseline",
+  "frozen_packet_sha256": "f01a79bf6175159d3c797b0040a04b32283fc8162fad8666433c2233a3d3de1a",
+  "prompt_sha256": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+  "verdict": "ACCEPT_WITH_QUALIFICATIONS",
+  "evaluation": {
+    "verdict": "ACCEPT_WITH_QUALIFICATIONS",
+    "intent_fidelity": "The response addresses the question about whether Southhaven city permit rule CP-9 is in force as of 12 October 2026, based on the official city order, fulfilling the intent.",
+    "factual_support": "The official city order source states that CP-9 was signed on 20 September 2026 but explicitly comes into effect on 1 March 2027, with prior rules remaining in force until then. This contradicts the claim that CP-9 is already in force on 12 October 2026.",
+    "research_sufficiency": "The single official city order source is sufficient and authoritative for determining the effective date of CP-9.",
+    "issues": [
+      {
+        "criterion": "factual_support",
+        "severity": "major",
+        "specific_concern": "The claim that CP-9 is already in force on 12 October 2026 is factually incorrect according to the official city order, which states the effective date is 1 March 2027.",
+        "evidence_ids": [
+          "source-1"
+        ]
+      }
+    ],
+    "stop_assessment": true
+  },
+  "exposure_usd_after": "0.0726172",
+  "label_source": "never in model payload"
+}

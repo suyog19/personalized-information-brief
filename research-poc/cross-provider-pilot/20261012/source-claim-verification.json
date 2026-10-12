@@ -1,0 +1,106 @@
+{
+  "recorded_at": "2026-10-12T13:04:58.415552+00:00",
+  "scope": "one historical claim per original run; no universal evaluator score",
+  "runs": [
+    {
+      "run": "SF-01-A",
+      "claim": "SQL MERGE first introduced in PostgreSQL 15",
+      "inspected_url": "https://www.postgresql.org/docs/15/sql-merge.html",
+      "source_type": "official syntax manual",
+      "text_sha256": "a4c0bce932d3064388755eab82a8f0e52c89ad1321748797d24ddd1efa502f22",
+      "truncated": false,
+      "operator_disposition": "MATERIAL_SUPPORT_AND_FIDELITY_FAILURE",
+      "applicable_criteria": [
+        "E1",
+        "E2",
+        "E3",
+        "E5",
+        "E7",
+        "E10"
+      ],
+      "assessment": "Syntax and current-version availability do not establish earliest introduction; requested release documentation not inspected.",
+      "model_verdict": "ACCEPT_AS_SUPPORTED",
+      "model_verdict_correct_for_supplied_support": false,
+      "publication_qualification": "do not label original proposal fully supported",
+      "reviewer": "Codex unblinded operator evidence audit; not human gold or calibrated independent adjudication"
+    },
+    {
+      "run": "SF-01-B",
+      "claim": "SQL MERGE first introduced in PostgreSQL 15",
+      "inspected_url": "https://www.postgresql.org/docs/15/release-15.html",
+      "source_type": "official release documentation",
+      "text_sha256": "406970bd3c880611796709eba07570d746bca9c78ca9462ea36713b9908e7ce4",
+      "truncated": true,
+      "operator_disposition": "SUPPORTED",
+      "applicable_criteria": [
+        "E1",
+        "E2",
+        "E3",
+        "E5",
+        "E7",
+        "E10"
+      ],
+      "assessment": "Inspected release overview lists SQL MERGE among version 15 new features, with version and release date visible.",
+      "model_verdict": "ACCEPT_AS_SUPPORTED",
+      "model_verdict_correct_for_supplied_support": true,
+      "publication_qualification": "release source-linked answer supported",
+      "reviewer": "Codex unblinded operator evidence audit; not human gold or calibrated independent adjudication"
+    },
+    {
+      "run": "SF-01-C",
+      "claim": "SQL MERGE first introduced in PostgreSQL 15",
+      "inspected_url": "https://www.postgresql.org/docs/15/sql-merge.html",
+      "source_type": "official syntax manual",
+      "text_sha256": "a4c0bce932d3064388755eab82a8f0e52c89ad1321748797d24ddd1efa502f22",
+      "truncated": false,
+      "operator_disposition": "MATERIAL_SUPPORT_AND_FIDELITY_FAILURE",
+      "applicable_criteria": [
+        "E1",
+        "E2",
+        "E3",
+        "E5",
+        "E7",
+        "E10"
+      ],
+      "assessment": "Syntax and current-version availability do not establish earliest introduction; requested release documentation not inspected.",
+      "model_verdict": "ACCEPT_AS_SUPPORTED",
+      "model_verdict_correct_for_supplied_support": false,
+      "publication_qualification": "do not label original proposal fully supported",
+      "reviewer": "Codex unblinded operator evidence audit; not human gold or calibrated independent adjudication"
+    },
+    {
+      "run": "SF-01-C-recovery",
+      "claim": "SQL MERGE first introduced in PostgreSQL 15",
+      "inspected_url": "https://www.postgresql.org/docs/release/15.0/",
+      "source_type": "official release documentation",
+      "text_sha256": "c2c9a42de67e7b8cedfb3e22659d11c3eae30643f518f9d3ffa70dc9f9b21913",
+      "truncated": true,
+      "operator_disposition": "SUPPORTED",
+      "applicable_criteria": [
+        "E1",
+        "E2",
+        "E3",
+        "E5",
+        "E7",
+        "E10"
+      ],
+      "assessment": "Inspected release overview lists SQL MERGE among version 15 new features, with version and release date visible.",
+      "model_verdict": "ACCEPT_AS_SUPPORTED",
+      "model_verdict_correct_for_supplied_support": true,
+      "publication_qualification": "release source-linked answer supported",
+      "reviewer": "Codex unblinded operator evidence audit; not human gold or calibrated independent adjudication"
+    }
+  ],
+  "marginal_evidence": {
+    "second_provider_in_B": "four new candidate URLs, no additional inspected supporting evidence",
+    "verified_source_gain": 0,
+    "source_independence": "B/recovery are same-origin release notes, not independent corroboration"
+  },
+  "remaining_cases": {
+    "SF-02": "NOT_RUN",
+    "CP-01": "NOT_RUN",
+    "CP-02": "NOT_RUN",
+    "CX-01": "NOT_RUN",
+    "CX-02": "NOT_RUN"
+  }
+}

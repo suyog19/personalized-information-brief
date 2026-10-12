@@ -1,0 +1,61 @@
+{
+  "model": "gpt-4.1-mini-2025-04-14",
+  "messages": [
+    {
+      "role": "system",
+      "content_sha256": "53a1904e1fbbbaed0581786a04a44f528bb9eba085a48355129bcfe14727fc48",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "user",
+      "content_sha256": "80d529e3a3db311f5cfc756620ca388fced31121538c8f95a2987e6c97786499",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "assistant",
+      "content_sha256": "43b29fc0a55e3404ac74fcf860bb2b6e0e28bc530352a5fbf4f6dea77c369b21",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "user",
+      "content_sha256": "f4b1e7dcd29953ffc6c7ce208fcf6286e2e1ade4d5d416f4c18c14438329cb19",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "assistant",
+      "content_sha256": "05577f11e26a0a9b5645927a4eb1627c2fb98ce239a15c6955711a4d226ca280",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "user",
+      "content_sha256": "0aa1a2c15c1ab15877ecc3e387604b823dbfb748c37101cbe6fc4275fdc92067",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "assistant",
+      "content_sha256": "be6dffde208ae6d4960afa6d0e3dd463042134b69a10e00b80993aee61a7b06e",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "user",
+      "content_sha256": "a55b0b3ec49638977eb3ff01b0d3a4238b5824a5b3deeab9395ac042eb7035b8",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "assistant",
+      "content_sha256": "7cbf4485514427a73b08fe96e1259068f68b03fc34c32f20bad7f4e23e5ddf11",
+      "content_omitted": "source-content minimization"
+    },
+    {
+      "role": "user",
+      "content_sha256": "5977bef5eb09f3986a03b69ee72c6b04af6a3bfa53a14f195ec0e6374978c509",
+      "content_omitted": "source-content minimization"
+    }
+  ],
+  "temperature": 0,
+  "max_completion_tokens": 1536,
+  "response_format": {
+    "type": "json_object"
+  },
+  "store": false
+}

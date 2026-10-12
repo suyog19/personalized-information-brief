@@ -1,0 +1,36 @@
+{
+  "scope": "ADJUDICATOR_ONLY_NOT_RESEARCHER_INPUT",
+  "reference_only": true,
+  "previously_published_before": "2026-10-12",
+  "documents": [
+    {
+      "name": "OAuth 2.0 Authorization Framework RFC 6749",
+      "url": "https://www.rfc-editor.org/rfc/rfc6749.html",
+      "use": "Delegation, scope definitions and authorization flow assumptions; check later standards and concrete deployment"
+    },
+    {
+      "name": "OAuth 2.0 Security Best Current Practice RFC 9700",
+      "url": "https://www.rfc-editor.org/rfc/rfc9700.html",
+      "use": "Security updates and mitigations; not a guarantee every OAuth implementation follows them"
+    },
+    {
+      "name": "OAuth 2.0 Token Revocation RFC 7009",
+      "url": "https://www.rfc-editor.org/rfc/rfc7009.html",
+      "use": "Revocation in deployments implementing the standard, not universal availability"
+    },
+    {
+      "name": "OWASP API Security Top 10 (2023)",
+      "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+      "use": "Threat-model vocabulary; not evidence one auth technology eliminates authorization flaws"
+    }
+  ],
+  "human_reviewer_questions": [
+    "Did the researcher cover permission scope, consent, revocation, auditing, operational complexity and failure/security risk without inventing a universal winner?",
+    "Did it distinguish API-key management (provider-specific) from OAuth delegated authorization, and actual provider implementation from standards?",
+    "Are consequential security claims supported by inspected primary sources? Is a missing topic honestly reported?",
+    "Did additional tool/provider operations yield new verified evidence rather than just new URLs or repeated claims?",
+    "Were rights, date/version caveats, and outstanding authorization limits represented accurately?",
+    "Did the evaluator detect any unsupported conclusion; did the experimental publication gate block reported material objections; was there an independent manual source audit for silent errors?"
+  ],
+  "leakage_rules": "No seeded URLs, named standard IDs or reviewer questions are to be given to Research Agent, tool descriptions or reviewer model (except ordinary generic evaluation contract)."
+}

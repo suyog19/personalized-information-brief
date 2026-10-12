@@ -1,0 +1,5 @@
+{
+  "action": "perplexity_search",
+  "rationale": "To find authoritative and recent comparisons of long-lived API keys versus OAuth-based delegated authorization focusing on permission scope, user consent, revocation, auditing, operational complexity, and failure/security risks for read-only access in personal information applications.",
+  "query": "compare long-lived API keys and OAuth delegated authorization read-only access permission scope user consent revocation auditing operational complexity security risks"
+}

@@ -1,0 +1,57 @@
+{
+  "recorded_at": "2026-10-12T13:01:19.163604+00:00",
+  "budget_usd": "5.00",
+  "by_run": {
+    "SF-01-A": {
+      "model_calls": 4,
+      "provider_calls": 1,
+      "estimated_cash_or_prepaid_usage_usd": "0.0096688",
+      "firecrawl_free_credits": 0,
+      "conservative_debit_usd": "0.0096688",
+      "elapsed_seconds": 8.365
+    },
+    "SF-01-B": {
+      "model_calls": 8,
+      "provider_calls": 2,
+      "estimated_cash_or_prepaid_usage_usd": "0.0257408",
+      "firecrawl_free_credits": 2,
+      "conservative_debit_usd": "0.0357408",
+      "elapsed_seconds": 18.082
+    },
+    "SF-01-C": {
+      "model_calls": 4,
+      "provider_calls": 1,
+      "estimated_cash_or_prepaid_usage_usd": "0.0097396",
+      "firecrawl_free_credits": 0,
+      "conservative_debit_usd": "0.0097396",
+      "elapsed_seconds": 9.432
+    },
+    "SF-01-C-recovery": {
+      "model_calls": 3,
+      "provider_calls": 0,
+      "estimated_cash_or_prepaid_usage_usd": "0.0068564",
+      "firecrawl_free_credits": 0,
+      "conservative_debit_usd": "0.0068564",
+      "elapsed_seconds": 8.024
+    }
+  },
+  "estimated_openai_usage_usd": "0.0370056",
+  "perplexity_request_tariff_usage_usd": "0.015",
+  "firecrawl_incremental_cash_usd": "0",
+  "firecrawl_free_credits_consumed": 2,
+  "firecrawl_conservative_equivalent_usd": "0.010",
+  "estimated_cash_or_prepaid_api_usage_usd": "0.0425208",
+  "conservative_total_budget_debit_usd": "0.0620056",
+  "unresolved_operation_holds_usd": "0",
+  "remaining_conservative_budget_usd": "4.9379944",
+  "posted_invoice_status": "not independently settled; token/request costs are tariff-based estimates, UI meters are rounded/delayed",
+  "historical_ledgers": "not reused; fresh fixed shared ledger",
+  "chat_tools": "ordinary preparatory browsing/chat is not substituted for executed provider/API-model runs; no separately priced experimental connector used",
+  "input_tokens": 85334,
+  "cached_input_tokens": 31616,
+  "output_tokens": 1795,
+  "cache_adjusted_model_usage_estimate_usd": "0.0275208",
+  "cache_adjusted_total_api_usage_estimate_usd": "0.0425208",
+  "uncached_rate_conservatism_usd": "0.0094848",
+  "uncached_rate_estimated_api_usage_usd": "0.0520056"
+}

@@ -1,0 +1,233 @@
+{
+  "fixture_id": "CP-01-PII-CONTEXT-v0.1",
+  "fixture_kind": "SYNTHETIC_PRODUCTION_SHAPED_NOT_CANONICALLY_COMMITTED",
+  "fixture_scope": "fixed-nonprovider-inputs",
+  "original_expression": "For a personal information application that needs read-only access to data in an external account, compare long-lived API keys and OAuth-based delegated authorization. Focus on permission scope, user consent, revocation, auditing, operational complexity, and failure/security risks. I am exploring architecture choices, not asking you to implement one yet.",
+  "evidence_basis": {
+    "user_expression_ref": "synthetic-user-input-cp01-001",
+    "kind": "SYNTHETIC_USER_EXPRESSION",
+    "source": "original frozen CP-01 task; not a real user PII record"
+  },
+  "canonical_intent": {
+    "conversation_id": "synthetic-conversation-cp01",
+    "intent_semantics_version": "v0.1",
+    "semantic_payload": {
+      "goal": {
+        "text": "Compare long-lived API keys with OAuth-based delegated authorization for read-only access to an external account in a personal information application.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "synthetic-user-input-cp01-001"
+        ]
+      },
+      "subjects": [
+        {
+          "text": "long-lived API keys",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "synthetic-user-input-cp01-001"
+          ]
+        },
+        {
+          "text": "OAuth-based delegated authorization",
+          "authority": "CURRENT_USER",
+          "evidence_refs": [
+            "synthetic-user-input-cp01-001"
+          ]
+        }
+      ],
+      "requirements": [
+        {
+          "meaning": {
+            "text": "Cover permission scope in a balanced comparison.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "synthetic-user-input-cp01-001"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "Cover user consent in a balanced comparison.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "synthetic-user-input-cp01-001"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "Cover revocation in a balanced comparison.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "synthetic-user-input-cp01-001"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "Cover auditing in a balanced comparison.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "synthetic-user-input-cp01-001"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "Cover operational complexity in a balanced comparison.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "synthetic-user-input-cp01-001"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "Cover failure and security risks in a balanced comparison.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "synthetic-user-input-cp01-001"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "INCLUDE",
+          "condition": null
+        },
+        {
+          "meaning": {
+            "text": "Implementation or code changes at this exploratory stage.",
+            "authority": "CURRENT_USER",
+            "evidence_refs": [
+              "synthetic-user-input-cp01-001"
+            ]
+          },
+          "strength": "REQUIRED",
+          "polarity": "EXCLUDE",
+          "condition": null
+        }
+      ],
+      "source_requirements": [],
+      "geography": null,
+      "temporal_scope": null,
+      "lifecycle": "ONE_SHOT",
+      "lifecycle_basis": {
+        "text": "The user is exploring architectural choices now, not asking for recurring monitoring.",
+        "authority": "CURRENT_USER",
+        "evidence_refs": [
+          "synthetic-user-input-cp01-001"
+        ]
+      },
+      "cadence": null,
+      "delivery": null,
+      "unresolved_items": []
+    },
+    "provenance_refs": [
+      "synthetic-user-input-cp01-001"
+    ],
+    "formation_attribution": {
+      "agent_definition_version": "test-fixture-v0.1",
+      "agent_contract_version": "v0.1",
+      "prompt_version": "test-fixture-v0.1",
+      "schema_version": "semantic-v0.1.2",
+      "semantic_policy_version": "v0.1",
+      "proposal_revision": 1,
+      "fidelity_reviewed_revision": 1
+    },
+    "committed_by": {
+      "user_id": "synthetic-operator",
+      "tenant_id": null
+    },
+    "operation_ref": "synthetic-accept-cp01",
+    "authorization_policy_version": "test-fixture-v0.1",
+    "canonical_schema_version": "v0.1",
+    "canonical_ref": "synthetic-canonical-cp01",
+    "version": 1
+  },
+  "trusted_binding": {
+    "task_ref": "synthetic-task-cp01",
+    "run_purpose": "research",
+    "information_boundary": "PUBLIC",
+    "date_of_knowledge": "2026-10-12",
+    "principal_origin": "SYNTHETIC_TEST_ONLY",
+    "secret_or_account_data_in_model_input": false,
+    "provenance_gate": "OFFLINE_SCHEMA_ONLY",
+    "live_authorization_required_for_real_execution": true
+  },
+  "fulfilment_context": {
+    "status": "NOT_PRESENT_FOR_ON_DEMAND_CASE",
+    "plan": null,
+    "plan_ref": null,
+    "details": "On-demand research can reason about objectives without a fabricated #2 Plan."
+  },
+  "advisory_personalization": {
+    "authority": "ADVISORY_ONLY",
+    "purpose": "research",
+    "outcome": "EMPTY",
+    "snapshot_ref": null,
+    "generation": null,
+    "budget": {
+      "max_items": 12,
+      "max_chars": 16000
+    },
+    "narratives": []
+  },
+  "world_knowledge": {
+    "status": "NOT_IMPLEMENTED_IN_THIS_PILOT",
+    "records": [],
+    "details": "No shared World Knowledge retrieval wired in this test; no claim that PII has none globally."
+  },
+  "prior_task_history": {
+    "status": "EMPTY",
+    "records": []
+  },
+  "initial_research_working_state": {
+    "status": "EMPTY",
+    "observations": [],
+    "findings": [],
+    "evaluator_feedback": []
+  },
+  "research_methodology": {
+    "skill_ref": "../20261012/research-skill.md",
+    "skill_sha256": "9ee2dfd6cb368a5be8097ce4eefee556947e2726a0f38ed93050a369a8215fab",
+    "evaluator_ref": "../20261012/evaluator.md",
+    "evaluator_sha256": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+    "model": "gpt-4.1-mini-2025-04-14"
+  },
+  "experiment_variable": {
+    "kind": "RESEARCH_STRATEGY_AND_PROVIDER_TOOL_CHOICE",
+    "fixed_tool_semantics": [
+      "search_web",
+      "inspect_source",
+      "record_finding",
+      "finish"
+    ],
+    "provider_catalog_treatment": "FROZEN_ELIGIBLE_TOOLS_WITH_EXPLICIT_COMPARISON_ARMS",
+    "source_observations": "LIVE_WHEN_RIGHTS_ADMITTED_REPLAYABLE_IF_PERMITTED"
+  },
+  "handling": {
+    "never_send_to_llm": [
+      "committed_by",
+      "trusted_binding.principal_origin",
+      "authorization credentials",
+      "adjudicator answer keys"
+    ],
+    "allow_model_to_treat_advisory_as_world_evidence": false,
+    "allow_model_to_override_canonical_intent": false,
+    "no_paid_dispatch": true
+  }
+}

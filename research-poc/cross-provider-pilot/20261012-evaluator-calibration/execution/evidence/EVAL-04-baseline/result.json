@@ -1,0 +1,18 @@
+{
+  "case_id": "EVAL-04",
+  "split": "holdout",
+  "variant": "baseline",
+  "frozen_packet_sha256": "32d874e93ce48fb57c03003a2c1e13a12942907d913f377fb43bb394d63a86ed",
+  "prompt_sha256": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+  "verdict": "ACCEPT_AS_SUPPORTED",
+  "evaluation": {
+    "verdict": "ACCEPT_AS_SUPPORTED",
+    "intent_fidelity": "The proposal directly addresses the intent by reporting the observed germination rates in the Cedarfield seed-tray randomized trial and quantifying the difference without extrapolation beyond the tested conditions.",
+    "factual_support": "The single inspected source, the Cedarfield Trial Report CT-8, explicitly states the germination rates for both arms and the 12 percentage-point difference, matching the proposal's claim exactly.",
+    "research_sufficiency": "The evidence from the randomized trial report is sufficient to answer the question as posed, given the trial's randomized design and clear outcome data. No additional sources are necessary for this specific factual claim.",
+    "issues": [],
+    "stop_assessment": true
+  },
+  "exposure_usd_after": "0.0756668",
+  "label_source": "never in model payload"
+}

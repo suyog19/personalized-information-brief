@@ -1,0 +1,37 @@
+{
+  "reference_pr": 71,
+  "reference_commit": "d7dbeba03b9e0d1f4d0ce372e7bd27b2b281c3d8",
+  "recorded_at": "2026-10-12T12:55:45.776145+00:00",
+  "date_of_knowledge": "2026-10-12",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "stage_ceiling_usd": "1.00",
+  "shared_ceiling_usd": "5.00",
+  "contingency_usd": "1.00",
+  "initial_order": [
+    "SF-01-C",
+    "SF-01-A",
+    "SF-01-B"
+  ],
+  "order_limitation": "User steering prioritizes one adaptive end-to-end investigation first; no randomized crossover/repetitions; strategies, not vendors, are compared.",
+  "arms": {
+    "A": "Perplexity discovery",
+    "B": "sequential always-second diagnostic: Perplexity then Firecrawl; agent chooses queries and source inspections",
+    "C": "adaptive selection of either/both; no forced provider order"
+  },
+  "common": {
+    "skill": "research-skill.md",
+    "inspection": "direct licensed original-source HTTPS; no redirects, <=1MiB, text <=24000 chars",
+    "evaluator": "evaluator.md; fresh context, no provider/arm identity or decision transcript; same pinned model",
+    "max_decisions": 8,
+    "max_searches": 4,
+    "max_inspections": 4
+  },
+  "pins": {
+    "intents.json": "91cc58c0a3a06e1fd4802296eaf6b0113417a24741c5047a916a5e36da3b3411",
+    "research-skill.md": "9ee2dfd6cb368a5be8097ce4eefee556947e2726a0f38ed93050a369a8215fab",
+    "evaluator.md": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+    "pilot.py": "ce668f0bfa9e622af9028f85922de9fd9dd6500ddbb053adb39b6b6fd3002b60",
+    "admission.json": "e5bcd5b078d5b500610a93ae76f352c95e97eda54024c509296519c869a1485e",
+    "POSTGRESQL-LICENSE.txt": "0d4a8b60b446668813db335697d22b6e1ade8678f55d5f03d888166a108bd6e3"
+  }
+}

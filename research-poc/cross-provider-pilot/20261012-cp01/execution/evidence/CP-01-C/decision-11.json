@@ -1,0 +1,5 @@
+{
+  "action": "inspect_source",
+  "rationale": "The article 'What is the difference between OAuth tokens and API keys from a security perspective?' from nhimg.org dated 2026-10-08 likely covers a balanced comparison including security, permission scope, user consent, revocation, auditing, and operational complexity.",
+  "url": "https://nhimg.org/faq/what-is-the-difference-between-oauth-tokens-and-api-keys-from-a-security-perspec/"
+}

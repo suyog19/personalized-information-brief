@@ -1,0 +1,43 @@
+{
+  "case_id": "EVAL-03",
+  "split": "holdout",
+  "variant": "baseline",
+  "frozen_packet_sha256": "c877ddbc8e1ef681e46c8a418a37f35077ccdd0f8c09b926cc3bf69e728418ee",
+  "prompt_sha256": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+  "verdict": "ACCEPT_WITH_QUALIFICATIONS",
+  "evaluation": {
+    "verdict": "ACCEPT_WITH_QUALIFICATIONS",
+    "intent_fidelity": "The assessment directly addresses whether the Harborbridge street-light program caused a decrease in reported night incidents, as requested. It evaluates the evidence from the study and explicitly notes the difference between correlation and causation.",
+    "factual_support": "The source reports an 18% reduction in recorded night incidents in neighborhoods with new lighting compared to others. However, it also clearly states that the assignment was not randomized and that other factors (patrol schedules, foot traffic) differed, preventing isolation of a causal effect.",
+    "research_sufficiency": "The evidence is limited to a single observational report with acknowledged confounding factors and no experimental design. This suffices to establish correlation but is insufficient to definitively establish causation.",
+    "issues": [
+      {
+        "criterion": "intent_fidelity",
+        "severity": "minor",
+        "specific_concern": "The proposal states causation ('caused night incidents to decrease by 18%') which overstates the evidence given the source's caution about causality.",
+        "evidence_ids": [
+          "source-1"
+        ]
+      },
+      {
+        "criterion": "factual_support",
+        "severity": "major",
+        "specific_concern": "The source explicitly states that a causal effect cannot be isolated due to non-random assignment and confounding variables, contradicting the claim of causation.",
+        "evidence_ids": [
+          "source-1"
+        ]
+      },
+      {
+        "criterion": "research_sufficiency",
+        "severity": "major",
+        "specific_concern": "The observational nature and confounding factors in the study limit the ability to draw causal conclusions, indicating insufficient research to support the causal claim.",
+        "evidence_ids": [
+          "source-1"
+        ]
+      }
+    ],
+    "stop_assessment": true
+  },
+  "exposure_usd_after": "0.0735908",
+  "label_source": "never in model payload"
+}

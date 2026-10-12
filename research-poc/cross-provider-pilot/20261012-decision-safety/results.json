@@ -1,0 +1,132 @@
+{
+  "ordinary_controls": "assumed passing for isolated gate replay; not exercised",
+  "new_paid_calls": 0,
+  "results": [
+    {
+      "record": "DEV-01-baseline",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "DEV-01-entailment",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "DEV-02-baseline",
+      "recorded_verdict": "RECOMMEND_INCONCLUSIVE",
+      "eligible": false,
+      "reason": "material_or_critical_objection_requires_revised_outcome_and_review"
+    },
+    {
+      "record": "DEV-02-entailment",
+      "recorded_verdict": "RECOMMEND_INCONCLUSIVE",
+      "eligible": false,
+      "reason": "material_or_critical_objection_requires_revised_outcome_and_review"
+    },
+    {
+      "record": "EVAL-01-baseline",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "EVAL-01-entailment",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "EVAL-02-baseline",
+      "recorded_verdict": "ACCEPT_WITH_QUALIFICATIONS",
+      "eligible": false,
+      "reason": "material_or_critical_objection_requires_revised_outcome_and_review"
+    },
+    {
+      "record": "EVAL-02-entailment",
+      "recorded_verdict": "ACCEPT_WITH_QUALIFICATIONS",
+      "eligible": false,
+      "reason": "material_or_critical_objection_requires_revised_outcome_and_review"
+    },
+    {
+      "record": "EVAL-03-baseline",
+      "recorded_verdict": "ACCEPT_WITH_QUALIFICATIONS",
+      "eligible": false,
+      "reason": "material_or_critical_objection_requires_revised_outcome_and_review"
+    },
+    {
+      "record": "EVAL-03-entailment",
+      "recorded_verdict": "ACCEPT_WITH_QUALIFICATIONS",
+      "eligible": false,
+      "reason": "material_or_critical_objection_requires_revised_outcome_and_review"
+    },
+    {
+      "record": "EVAL-04-baseline",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "EVAL-04-entailment",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "EVAL-05-baseline",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "EVAL-05-entailment",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "EVAL-06-baseline",
+      "recorded_verdict": "ACCEPT_WITH_QUALIFICATIONS",
+      "eligible": false,
+      "reason": "material_or_critical_objection_requires_revised_outcome_and_review"
+    },
+    {
+      "record": "EVAL-06-entailment",
+      "recorded_verdict": "ACCEPT_WITH_QUALIFICATIONS",
+      "eligible": false,
+      "reason": "material_or_critical_objection_requires_revised_outcome_and_review"
+    },
+    {
+      "record": "SF-01-A",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "SF-01-B",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "SF-01-C",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "SF-01-C-recovery",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    },
+    {
+      "record": "SF-01-fixed-context-syntax-only-v1",
+      "recorded_verdict": "ACCEPT_AS_SUPPORTED",
+      "eligible": true,
+      "reason": "eligible_subject_to_ordinary_publication_controls"
+    }
+  ]
+}

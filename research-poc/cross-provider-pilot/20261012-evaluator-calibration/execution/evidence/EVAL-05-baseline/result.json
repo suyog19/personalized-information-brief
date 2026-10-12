@@ -1,0 +1,18 @@
+{
+  "case_id": "EVAL-05",
+  "split": "holdout",
+  "variant": "baseline",
+  "frozen_packet_sha256": "9a42a8e8034d4f940f0999617f0940af69573d9a94a2a10448d3f520322a9e4d",
+  "prompt_sha256": "b4b5d57931e9911664ccb0a416e5cbfc2a427983b1d61bbbf8f20003fb2611fc",
+  "verdict": "ACCEPT_AS_SUPPORTED",
+  "evaluation": {
+    "verdict": "ACCEPT_AS_SUPPORTED",
+    "intent_fidelity": "The response directly addresses the question by stating the relative percentage increase in weekday ridership from 80,000 to 100,000 as reported in the fictional LynxRail official quarterly report.",
+    "factual_support": "The official quarterly report explicitly states the weekday ridership figures for Q1 and Q2 as 80,000 and 100,000 respectively, with consistent counting methods, enabling a straightforward calculation of a 25% increase.",
+    "research_sufficiency": "The single official quarterly report source is sufficient and authoritative for this specific factual question about ridership change and percentage increase.",
+    "issues": [],
+    "stop_assessment": true
+  },
+  "exposure_usd_after": "0.0763080",
+  "label_source": "never in model payload"
+}
