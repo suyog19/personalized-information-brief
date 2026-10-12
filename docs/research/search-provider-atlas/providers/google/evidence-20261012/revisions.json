@@ -1,0 +1,73 @@
+{
+  "discovery": {
+    "repository": "googleapis/discovery-artifact-manager",
+    "commit": "bb221e1f67161c059cd3780eccce6118c37da22c",
+    "latest_release": null,
+    "level": "SRC",
+    "accessed_at": "2026-10-12T04:28:15.196659+00:00"
+  },
+  "protobuf": {
+    "repository": "googleapis/googleapis",
+    "commit": "525d4c82dc1dd2fa3884198a8006a7bf5b48ac9d",
+    "latest_release": null,
+    "level": "SRC",
+    "accessed_at": "2026-10-12T04:28:15.849677+00:00"
+  },
+  "python-genai": {
+    "repository": "googleapis/python-genai",
+    "commit": "6a6501c92392b3780b67a895cb3bdf963c1b2bf4",
+    "latest_release": "v2.29.0",
+    "level": "SRC",
+    "accessed_at": "2026-10-12T04:28:16.568364+00:00",
+    "release_commit": "e81ca4a86ba95ca3f52ea1cb3e4feb1e03d9f2fe"
+  },
+  "js-genai": {
+    "repository": "googleapis/js-genai",
+    "commit": "839ffc25de12a47a66db10d236d53d59d97d0530",
+    "latest_release": "v2.28.0",
+    "level": "SRC",
+    "accessed_at": "2026-10-12T04:28:17.200419+00:00",
+    "release_commit": "9e929ee8eec23b0d5c24cf59a03ce93e888e4dfc"
+  },
+  "python-discoveryengine": {
+    "repository": "googleapis/google-cloud-python",
+    "commit": "05b37756b0c4cb43ae978c928e90b1ff40a07ccd",
+    "latest_release": "google-cloud-discoveryengine-v0.20.5",
+    "level": "SRC",
+    "accessed_at": "2026-10-12T04:28:18.892360+00:00",
+    "release_selection": "package changelog; monorepo latest release is unrelated",
+    "release_commit": "69401247a72c0f0786741ac937c3c5aa2afc8ead"
+  },
+  "adk": {
+    "repository": "google/adk-python",
+    "commit": "bca4a425b1b0abccddf8af26735773394a808427",
+    "latest_release": "v2.11.0",
+    "level": "SRC",
+    "accessed_at": "2026-10-12T04:28:19.565169+00:00",
+    "release_commit": "9f7965e776c6bfd689e3537dba6dd07103864fc4"
+  },
+  "genkit": {
+    "repository": "firebase/genkit",
+    "commit": "72639f74f4d3307c56c05c60bb5a3e1e318e9fdd",
+    "latest_release": "genkit-cli@1.44.0",
+    "level": "SRC",
+    "accessed_at": "2026-10-12T04:28:20.982243+00:00",
+    "release_commit": "ec654e14764658271394250904d4057d76ba9ba2"
+  },
+  "gemini-cli": {
+    "repository": "google-gemini/gemini-cli",
+    "commit": "9b6e0265d16bbd29ca51e33c9e0c01dc4cec5e83",
+    "latest_release": "v0.63.0",
+    "level": "SRC",
+    "accessed_at": "2026-10-12T04:28:21.652732+00:00",
+    "release_commit": "573846625af9e93b3b968e0e0b86bb093a4c9b16"
+  },
+  "mcp-toolbox": {
+    "repository": "googleapis/genai-toolbox",
+    "commit": "0a7c1b1c110cc97ea9652d2fb1a7a7476b4be988",
+    "latest_release": "v1.14.0",
+    "level": "SRC",
+    "accessed_at": "2026-10-12T04:28:22.913248+00:00",
+    "release_commit": "6b743efff8bf0541d0ec6b204084a6a7ce492adf"
+  }
+}

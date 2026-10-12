@@ -1,0 +1,4 @@
+[tool.ruff]
+extend = "../../../../../pyproject.toml"
+extend-exclude = ["evidence-20261012"]
+force-exclude = true
