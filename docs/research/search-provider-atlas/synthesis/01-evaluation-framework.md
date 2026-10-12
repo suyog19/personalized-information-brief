@@ -43,7 +43,7 @@ The universal baseline remains: factual claims must have inspected supporting ev
 
 **Purpose ambiguity rule:** Never silently assume the user intends a high-stakes action. Where intended use is unknown, proceed with a proportionate, clearly scoped answer and disclosed limits; request clarification only if the missing purpose materially changes safe research strategy or the conclusion that can responsibly be supported. General domain risk may still require cautious qualification, but it does not justify inferring personal facts or hidden intent.
 
-The investigator should be able to propose what evidence is sufficient for the accepted intent. Whether a separate independent evaluator must validate that judgment—and in which risk tiers—remains a **discussion question**, not a design decision.
+The investigator proposes what evidence is sufficient for the accepted intent. **Independent evaluation of proposed fully supported conclusions is now an agreed responsibility**, with selective intermediate review; its exact implementation and risk-tier thresholds remain open. See [Evaluator assessment criteria v0.1](06-independent-evaluator-assessment-contract-v0.1.md), a discussion proposal rather than a selected architecture.
 
 ## Agreed Research Agent / Independent Evaluator separation (discussion decision, 2026-10-12)
 
