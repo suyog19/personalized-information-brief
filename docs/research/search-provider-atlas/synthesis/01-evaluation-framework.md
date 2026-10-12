@@ -31,6 +31,20 @@ No vendor must own all layers. PII may own some orchestration and independent ev
 
 For each scenario define acceptable unanswered areas and escalation/clarification behavior. An agent's initiative must not broaden user consent or rewrite CanonicalIntent.
 
+## Agreed sufficiency principle (discussion decisions, 2026-10-12)
+
+**Research sufficiency is intent-dependent; evidence integrity is non-negotiable.** The sufficiency threshold depends on three distinct contextual factors:
+
+1. **Nature of the need:** narrow factual lookup, exploratory comparison, recent event, deep contradiction, authorized private retrieval, monitoring, etc.
+2. **User's expressed intended use:** curiosity, learning, planning, informing others, operational choice, or consequential decision. The same topic can require different depth, corroboration and uncertainty handling for different uses.
+3. **Consequences of an incorrect or incomplete result:** likelihood and severity of harm, reversibility, time sensitivity and error tolerance, assessed without inventing an unexpressed user purpose.
+
+The universal baseline remains: factual claims must have inspected supporting evidence and traceable provenance; uncertainty/contradiction and missing coverage are reported; no unsupported content is promoted to established fact; accepted CanonicalIntent is not rewritten.
+
+**Purpose ambiguity rule:** Never silently assume the user intends a high-stakes action. Where intended use is unknown, proceed with a proportionate, clearly scoped answer and disclosed limits; request clarification only if the missing purpose materially changes safe research strategy or the conclusion that can responsibly be supported. General domain risk may still require cautious qualification, but it does not justify inferring personal facts or hidden intent.
+
+The investigator should be able to propose what evidence is sufficient for the accepted intent. Whether a separate independent evaluator must validate that judgment—and in which risk tiers—remains a **discussion question**, not a design decision.
+
 ## 3. Admission gates versus comparative merit
 
 **Gate A — Authority, legal and privacy (essential).** Authorized exact user/tenant scope; agreement permits the intended query content, source inspection, transient use and necessary durable evidence under the intended purpose. Distinguish provider *output* license from third-party source copyright, and provider training/retention from PII retention. Prohibited retention cannot be cured by hashing or technical ability to store. Deny and find another approach where rights are not established.
