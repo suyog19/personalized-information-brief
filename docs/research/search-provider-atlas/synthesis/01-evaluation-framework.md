@@ -67,6 +67,20 @@ Feedback must be **actionable and bounded**: evidence issue, supporting citation
 
 **Still undecided:** exact selection/trigger mechanism, review frequency, evaluator model or multi-agent packaging, quantitative risk thresholds, and whether low-risk partial/inconclusive results require a full separate final semantic review. Validate these choices empirically before turning this discussion principle into execution topology.
 
+## Agreed disagreement resolution and stopping (discussion decision, 2026-10-12)
+
+**Neither the Research Agent nor the Independent Evaluator automatically prevails in a substantive disagreement.** Disagreement is an evidence-gap and uncertainty-management signal, not permission for either role to suppress the other.
+
+1. The Evaluator identifies the **specific** disputed claim, missing evidence, contradiction, sufficiency concern or methodological weakness, tied to available source observations and to the accepted intent, expressed intended use and consequences of error. Unsupported generic criticism is not enough to demand more research.
+2. The Research Agent may respond with existing inspected evidence, correct/qualify a claim, or conduct **targeted further investigation** when the unresolved issue is material and the operation remains within already-authorized policy, time and cost limits. It must not modify CanonicalIntent to win approval.
+3. The Evaluator reassesses the disputed matter against the evidence and the originally agreed sufficiency standard; it should acknowledge genuine improvements and avoid circular repetition or unnecessary searches.
+4. A bounded review/investigation cycle must terminate. If disagreement persists or further investigation is not justified/possible, the research outcome is **PARTIAL** or **INCONCLUSIVE** as warranted, with material limitations disclosed. For consequential cases, an explicitly governed human escalation may be appropriate, but this is not an assumed automatic workflow.
+5. **Hard failures remain hard failures:** unsupported source references, missing authorization, prohibited retention, exceeded budgets and unsafe publication cannot be overruled by either semantic role; deterministic controls remain decisive.
+
+The final research record should retain the disputed point, relevant evidence references, feedback/resolution or unresolved status, the explicit stop reason and resulting qualification. Do not expose private chain-of-thought.
+
+**Still open for later measurement:** exact maximum feedback cycles, quantitative escalation thresholds, whether a human is required for a particular impact class, and which model/topology implements the independent review. This principle does not select production architecture or authorize new experiments.
+
 ## 3. Admission gates versus comparative merit
 
 **Gate A — Authority, legal and privacy (essential).** Authorized exact user/tenant scope; agreement permits the intended query content, source inspection, transient use and necessary durable evidence under the intended purpose. Distinguish provider *output* license from third-party source copyright, and provider training/retention from PII retention. Prohibited retention cannot be cured by hashing or technical ability to store. Deny and find another approach where rights are not established.
