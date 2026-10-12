@@ -62,6 +62,7 @@ This is a **capability decomposition for evaluation**, not a prescribed rigid ex
 4. [Complementarity and strategy analysis](04-solution-options.md): single and multiple provider patterns, managed-agent and PII-led research, independent validation.
 5. [Prioritized gaps, controlled benchmark and next decision phase](05-gaps-and-validation.md): decision-changing unknowns; vendor questions; no approved spend.
 6. [Independent Evaluator assessment contract — v0.1 (discussion proposal)](06-independent-evaluator-assessment-contract-v0.1.md): ten evidence/sufficiency criteria, objection severity, evidence-based verdicts and bounded critique; no model or topology chosen.
+7. [Comparative research strategy evaluation plan v0.1](07-comparative-research-strategies-evaluation-plan-v0.1.md): single-provider baseline, complementary sequential/parallel sources and adaptive Research Agent; controlled tasks, causal comparisons, rights gates and no provider selection.
 
 ## Decisions deliberately open for discussion
 
