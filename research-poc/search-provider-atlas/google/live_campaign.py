@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sqlite3
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -201,13 +202,15 @@ class Campaign:
 
 
 def credential() -> str:
-    import winreg
+    if sys.platform == "win32":
+        import winreg
 
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as registry:
-        value, _ = winreg.QueryValueEx(registry, "PIB_GOOGLE_ATLAS_API_KEY")
-    if not isinstance(value, str) or not value.startswith(("AIza", "AQ.")):
-        raise ValueError("dedicated user credential unavailable")
-    return value
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as registry:
+            value, _ = winreg.QueryValueEx(registry, "PIB_GOOGLE_ATLAS_API_KEY")
+        if not isinstance(value, str) or not value.startswith(("AIza", "AQ.")):
+            raise ValueError("dedicated user credential unavailable")
+        return value
+    raise RuntimeError("Live credential access requires Windows user scope")
 
 
 def check_path(path: str) -> None:
