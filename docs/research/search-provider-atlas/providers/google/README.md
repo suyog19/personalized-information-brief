@@ -15,6 +15,7 @@ Formal closure remains open. No production PII capability changes.
 - [Sandbox and first-tranche readiness](10-sandbox-and-first-tranche-readiness-v0.2.md)
 - [Approved aggregate budget](11-approved-five-dollar-execution-budget-v0.1.md)
 - [Actual execution and Search decision](12-actual-owned-data-execution-and-search-decision-v0.3.md)
+- [Final account-meter follow-up](13-final-account-meter-followup-v0.3.md)
 - [Preserved source contracts and provenance](evidence-20261012/source-files.json)
 
 Current owner authorization is $5 aggregate gross exposure. Generation, owned URL
