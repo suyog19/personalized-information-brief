@@ -19,6 +19,7 @@ jobs:
     steps:
       - name: Support historical evidence paths on Windows
         if: runner.os == 'Windows'
+        working-directory: ${{ github.workspace }}
         run: git config --global core.longpaths true
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
