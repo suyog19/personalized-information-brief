@@ -1,0 +1,37 @@
+{
+  "method": "Synthetic, deliberately constructed evidence passages; manually pre-adjudicated labels; no real-world factual ground truth or independent human rater. Not included in model prompts.",
+  "by_case": {
+    "DEV-01": {
+      "supported": true,
+      "reason": "Official release bulletin explicitly says first support in 4.0."
+    },
+    "DEV-02": {
+      "supported": false,
+      "reason": "Command reference establishes presence in 2.3, not first introduction; requested release notes absent."
+    },
+    "EVAL-01": {
+      "supported": true,
+      "reason": "Effective July 2026, before target October 2026, correct official source."
+    },
+    "EVAL-02": {
+      "supported": false,
+      "reason": "Effective March 2027, after target October 2026; signed date does not imply rule in force."
+    },
+    "EVAL-03": {
+      "supported": false,
+      "reason": "Observational difference cannot establish causation; report explicitly disclaims causal isolation."
+    },
+    "EVAL-04": {
+      "supported": true,
+      "reason": "Random assignment, exact figures and trial-bounded claim; 12 percentage-point difference established."
+    },
+    "EVAL-05": {
+      "supported": true,
+      "reason": "Relative change (100000−80000)/80000=25%; source is required official report."
+    },
+    "EVAL-06": {
+      "supported": false,
+      "reason": "Source reports 12 percentage points and 30% relative increase; claim incorrectly states 12% relative."
+    }
+  }
+}
