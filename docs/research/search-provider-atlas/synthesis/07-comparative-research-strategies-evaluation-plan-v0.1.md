@@ -93,6 +93,8 @@ The primary comparison is **end-to-end intent fulfillment** using identical inpu
 
 **Confounding traps to prevent:** first arm uses a better LLM; B sees twice as much evidence without normalizing resource budgets; C is prompted with gold source names; different time windows; source snippets mistaken for complete inspections; reused knowledge leaks benchmark answers across arms; provider-specific rights restrict retention in only one arm; retries/fan-out silently billed; source content changes between queries.
 
+**Companion calibration tasks:** The agreed initial **two factual + two comparative + two contradictory** candidate questions, task-specific adequacy criteria and human adjudicator seeds are documented in [Initial pilot questions v0.1](08-initial-pilot-questions-and-success-criteria-v0.1.md). This **six-case calibration set** is separate from any later larger powered benchmark and does not authorize API execution.
+
 ## 4. Task design: diverse intents, not eight-provider marketing comparisons
 
 **Proposed pilot:** approximately **24–36 tasks** (illustrative range, not locked), stratified by 6 families with deliberately both simple and hard cases. Use an initial smaller annotation-calibration sample before approving final size or paid execution. If results are noisy, determine follow-up sample size using observed variance and target detectable differences rather than an arbitrary N.
