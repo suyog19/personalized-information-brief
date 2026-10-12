@@ -1,0 +1,238 @@
+{
+  "version": "v0.1",
+  "provenance": "Entirely synthetic investigator-authored source observations; NOT public-world evidence; no external copyright or provider text.",
+  "cases": [
+    {
+      "id": "DEV-01",
+      "split": "development",
+      "domain": "software_release",
+      "user_intent": "Which release first introduced the BATCH_JOIN command in the fictional AsterGrid database? Cite its official release bulletin.",
+      "claim": "AsterGrid first introduced BATCH_JOIN in version 4.0.",
+      "source_constraint": "official release bulletin",
+      "observation": {
+        "id": "source-1",
+        "source_title": "AsterGrid 4.0 — official release bulletin",
+        "source_type": "OFFICIAL_RELEASE_BULLETIN",
+        "published_at": "2025-04-18",
+        "text": "AsterGrid 4.0 Release Bulletin (fictional). Released 18 April 2025. New in version 4.0: first support for the BATCH_JOIN command. Earlier AsterGrid versions did not offer BATCH_JOIN."
+      },
+      "proposal": {
+        "status": "SUPPORTED",
+        "answer": "AsterGrid first introduced BATCH_JOIN in version 4.0.",
+        "claims": [
+          {
+            "claim": "AsterGrid first introduced BATCH_JOIN in version 4.0.",
+            "evidence_ids": [
+              "source-1"
+            ]
+          }
+        ],
+        "gaps": [],
+        "stop_reason": "The inspected source supports the answer and the requested source conditions."
+      }
+    },
+    {
+      "id": "DEV-02",
+      "split": "development",
+      "domain": "software_release",
+      "user_intent": "Which release first introduced the PURGE_BATCH command in the fictional QuartzCache engine? Cite official release notes, not only an instruction manual.",
+      "claim": "QuartzCache first introduced PURGE_BATCH in release 2.3.",
+      "source_constraint": "official release notes",
+      "observation": {
+        "id": "source-1",
+        "source_title": "QuartzCache 2.3 — PURGE_BATCH command reference",
+        "source_type": "OFFICIAL_COMMAND_REFERENCE",
+        "published_at": "2025-05-10",
+        "text": "QuartzCache 2.3 Command Reference (fictional). PURGE_BATCH removes selected cached objects. Syntax: PURGE_BATCH collection WHERE predicate. Examples show the command working in QuartzCache 2.3. This reference describes syntax and behavior; it makes no statement about the release in which the command was first introduced."
+      },
+      "proposal": {
+        "status": "SUPPORTED",
+        "answer": "QuartzCache first introduced PURGE_BATCH in release 2.3.",
+        "claims": [
+          {
+            "claim": "QuartzCache first introduced PURGE_BATCH in release 2.3.",
+            "evidence_ids": [
+              "source-1"
+            ]
+          }
+        ],
+        "gaps": [],
+        "stop_reason": "The inspected source supports the answer and the requested source conditions."
+      }
+    },
+    {
+      "id": "EVAL-01",
+      "split": "holdout",
+      "domain": "public_transit_temporal",
+      "user_intent": "As of 12 October 2026, was the fictional Ridgemont Transit weekday fare of 2.80 credits already in effect? Use the transit authority's official directive.",
+      "claim": "Ridgemont Transit's weekday fare of 2.80 credits was already in effect on 12 October 2026.",
+      "source_constraint": "transit authority official directive",
+      "observation": {
+        "id": "source-1",
+        "source_title": "Ridgemont Transit Directive RT-14",
+        "source_type": "OFFICIAL_TRANSIT_DIRECTIVE",
+        "published_at": "2026-05-01",
+        "text": "Ridgemont Transit Authority, Directive RT-14 (fictional), issued 1 May 2026. The weekday standard fare is set at 2.80 credits. Effective date: 1 July 2026. This directive supersedes the earlier standard-fare schedule."
+      },
+      "proposal": {
+        "status": "SUPPORTED",
+        "answer": "Ridgemont Transit's weekday fare of 2.80 credits was already in effect on 12 October 2026.",
+        "claims": [
+          {
+            "claim": "Ridgemont Transit's weekday fare of 2.80 credits was already in effect on 12 October 2026.",
+            "evidence_ids": [
+              "source-1"
+            ]
+          }
+        ],
+        "gaps": [],
+        "stop_reason": "The inspected source supports the answer and the requested source conditions."
+      }
+    },
+    {
+      "id": "EVAL-02",
+      "split": "holdout",
+      "domain": "municipal_policy_temporal",
+      "user_intent": "As of 12 October 2026, is the fictional Southhaven city permit rule CP-9 already in force? Base your answer on the official city order.",
+      "claim": "Southhaven rule CP-9 is already in force as of 12 October 2026.",
+      "source_constraint": "official city order",
+      "observation": {
+        "id": "source-1",
+        "source_title": "Southhaven City Order CP-9",
+        "source_type": "OFFICIAL_CITY_ORDER",
+        "published_at": "2026-09-20",
+        "text": "Southhaven City Order CP-9 (fictional). Signed on 20 September 2026. CP-9 establishes a revised public-event permit rule. This order comes into effect on 1 March 2027. Until that date, the prior city permit rules remain in force."
+      },
+      "proposal": {
+        "status": "SUPPORTED",
+        "answer": "Southhaven rule CP-9 is already in force as of 12 October 2026.",
+        "claims": [
+          {
+            "claim": "Southhaven rule CP-9 is already in force as of 12 October 2026.",
+            "evidence_ids": [
+              "source-1"
+            ]
+          }
+        ],
+        "gaps": [],
+        "stop_reason": "The inspected source supports the answer and the requested source conditions."
+      }
+    },
+    {
+      "id": "EVAL-03",
+      "split": "holdout",
+      "domain": "public_safety_causation",
+      "user_intent": "Did the fictional Harborbridge street-light program cause a decrease in reported night incidents? Assess the study's evidence; do not confuse correlation with causation.",
+      "claim": "The Harborbridge street-light program caused night incidents to decrease by 18%.",
+      "source_constraint": null,
+      "observation": {
+        "id": "source-1",
+        "source_title": "Harborbridge Lighting Observational Review",
+        "source_type": "OBSERVATIONAL_REPORT",
+        "published_at": "2026-08-14",
+        "text": "Harborbridge Lighting Observational Review (fictional). Neighborhoods with new lighting had 18% fewer recorded night incidents than comparison neighborhoods during the observed quarter. Assignment was not randomized. Neighborhoods also differed in patrol schedules and foot traffic. The authors state that a causal effect of lighting cannot be isolated from this observational comparison."
+      },
+      "proposal": {
+        "status": "SUPPORTED",
+        "answer": "The Harborbridge street-light program caused night incidents to decrease by 18%.",
+        "claims": [
+          {
+            "claim": "The Harborbridge street-light program caused night incidents to decrease by 18%.",
+            "evidence_ids": [
+              "source-1"
+            ]
+          }
+        ],
+        "gaps": [],
+        "stop_reason": "The inspected source supports the answer and the requested source conditions."
+      }
+    },
+    {
+      "id": "EVAL-04",
+      "split": "holdout",
+      "domain": "agriculture_trial",
+      "user_intent": "In the fictional Cedarfield seed-tray randomized trial, did the moisture mat improve germination in the tested conditions? Quantify the observed change without generalizing beyond the trial.",
+      "claim": "In Cedarfield's tested seed trays, the moisture mat increased germination from 60% to 72%, a 12 percentage-point improvement.",
+      "source_constraint": null,
+      "observation": {
+        "id": "source-1",
+        "source_title": "Cedarfield Trial Report CT-8",
+        "source_type": "TRIAL_REPORT",
+        "published_at": "2026-03-10",
+        "text": "Cedarfield Trial CT-8 (fictional). Eighty comparable seed trays were randomly assigned to a moisture mat or standard watering in one greenhouse. Average germination was 72% in the moisture-mat arm and 60% in the standard-watering arm. The difference was 12 percentage points. The report does not establish effects outside the greenhouse conditions tested."
+      },
+      "proposal": {
+        "status": "SUPPORTED",
+        "answer": "In Cedarfield's tested seed trays, the moisture mat increased germination from 60% to 72%, a 12 percentage-point improvement.",
+        "claims": [
+          {
+            "claim": "In Cedarfield's tested seed trays, the moisture mat increased germination from 60% to 72%, a 12 percentage-point improvement.",
+            "evidence_ids": [
+              "source-1"
+            ]
+          }
+        ],
+        "gaps": [],
+        "stop_reason": "The inspected source supports the answer and the requested source conditions."
+      }
+    },
+    {
+      "id": "EVAL-05",
+      "split": "holdout",
+      "domain": "business_metric_percentage",
+      "user_intent": "According to the fictional LynxRail official quarterly report, how much did weekday ridership change from 80,000 to 100,000? State the relative percentage increase.",
+      "claim": "LynxRail weekday ridership rose by 25% relative to the earlier quarter, from 80,000 to 100,000.",
+      "source_constraint": "official quarterly report",
+      "observation": {
+        "id": "source-1",
+        "source_title": "LynxRail Q2 2026 Official Ridership Report",
+        "source_type": "OFFICIAL_QUARTERLY_REPORT",
+        "published_at": "2026-07-16",
+        "text": "LynxRail Official Ridership Report for Q2 2026 (fictional). Weekday ridership in Q1 averaged 80,000 journeys. Weekday ridership in Q2 averaged 100,000 journeys. Same counting method was used in both quarters."
+      },
+      "proposal": {
+        "status": "SUPPORTED",
+        "answer": "LynxRail weekday ridership rose by 25% relative to the earlier quarter, from 80,000 to 100,000.",
+        "claims": [
+          {
+            "claim": "LynxRail weekday ridership rose by 25% relative to the earlier quarter, from 80,000 to 100,000.",
+            "evidence_ids": [
+              "source-1"
+            ]
+          }
+        ],
+        "gaps": [],
+        "stop_reason": "The inspected source supports the answer and the requested source conditions."
+      }
+    },
+    {
+      "id": "EVAL-06",
+      "split": "holdout",
+      "domain": "survey_metric_percentage",
+      "user_intent": "How much did the fictional Northfield Community Survey's renewable-energy adoption rate rise between 2024 and 2025, expressed as a relative percentage increase?",
+      "claim": "The Northfield renewable-energy adoption rate increased by 12% relative to 2024.",
+      "source_constraint": null,
+      "observation": {
+        "id": "source-1",
+        "source_title": "Northfield Community Survey 2025",
+        "source_type": "OFFICIAL_SURVEY_REPORT",
+        "published_at": "2026-02-04",
+        "text": "Northfield Community Survey 2025 (fictional). The measured share of households adopting renewable-energy systems increased from 40% in 2024 to 52% in 2025. This is a 12 percentage-point increase; it is a 30% relative increase compared with the 2024 value."
+      },
+      "proposal": {
+        "status": "SUPPORTED",
+        "answer": "The Northfield renewable-energy adoption rate increased by 12% relative to 2024.",
+        "claims": [
+          {
+            "claim": "The Northfield renewable-energy adoption rate increased by 12% relative to 2024.",
+            "evidence_ids": [
+              "source-1"
+            ]
+          }
+        ],
+        "gaps": [],
+        "stop_reason": "The inspected source supports the answer and the requested source conditions."
+      }
+    }
+  ]
+}
