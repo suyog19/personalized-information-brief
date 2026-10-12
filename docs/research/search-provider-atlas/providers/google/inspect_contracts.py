@@ -87,13 +87,25 @@ def verify() -> None:
         setup = json.loads((readiness / "setup-metadata.json").read_bytes())
         if setup["credential_value_published"] or setup["provider_workload_calls"] != 0:
             raise ValueError("credential disclosure or unauthorized workload record")
+    execution = ROOT.parent / "execution-20261012-v3"
+    if execution.exists():
+        captured = json.loads((execution / "manifest.json").read_bytes())
+        names = {p.name for p in execution.iterdir() if p.is_file()} - {"manifest.json"}
+        if names != set(captured["files"]) or captured["level"] != "EXECUTED":
+            raise ValueError("execution membership/level drift")
+        for name, expected in captured["files"].items():
+            if hashlib.sha256((execution / name).read_bytes()).hexdigest() != expected:
+                raise ValueError(f"execution integrity: {name}")
+        settled = json.loads((execution / "reconciliation.json").read_bytes())
+        if settled["source_ledger_head"] != captured["source_ledger_head"]:
+            raise ValueError("execution source ledger linkage")
     for page in ROOT.parent.glob("*.md"):
         for target in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
             if target.startswith(("https://", "http://", "#")):
                 continue
             if not (page.parent / target.split("#")[0]).exists():
                 raise ValueError(f"broken documentation link: {page.name}: {target}")
-    print("Google documentation/source integrity verified; no execution evidence")
+    print("Google documentation/source and actual execution projection integrity verified")
 
 
 if __name__ == "__main__":

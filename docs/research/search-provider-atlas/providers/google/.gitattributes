@@ -2,3 +2,4 @@
 *.py text eol=lf
 evidence-20261012/** -text -whitespace
 readiness-20261012/** -text -whitespace
+execution-20261012-v3/** -text -whitespace

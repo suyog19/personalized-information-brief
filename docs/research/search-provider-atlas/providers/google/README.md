@@ -1,7 +1,7 @@
 # Google Search and Research Ecosystem Atlas
 
-Current public DOC/SRC dossier, 2026-10-12. Formal closure awaits separately
-authorized actual Google execution evidence. No production PII capability changes.
+Current DOC/SRC dossier and narrowly executed owned-data campaign, 2026-10-12.
+Formal closure remains open. No production PII capability changes.
 
 - [Initial charter](01-ecosystem-capability-map-and-charter-v0.1.md)
 - [Initial verification scope](02-verification-matrix-and-authorization-gates-v0.1.md)
@@ -13,8 +13,10 @@ authorized actual Google execution evidence. No production PII capability change
 - [Versions, integrity and execution handoff](08-versions-source-audit-and-handoff-v0.2.md)
 - [Offline validation and remaining gates](09-offline-verification-and-remaining-gates-v0.2.md)
 - [Sandbox and first-tranche readiness](10-sandbox-and-first-tranche-readiness-v0.2.md)
+- [Approved aggregate budget](11-approved-five-dollar-execution-budget-v0.1.md)
+- [Actual execution and Search decision](12-actual-owned-data-execution-and-search-decision-v0.3.md)
 - [Preserved source contracts and provenance](evidence-20261012/source-files.json)
 
-Authorized Google workload spend $0; first proposal $5 gross USD, no assumed
-credits. No actual account eligibility, provider output, hosted catalog, quality or
-deletion behavior has been established by the offline work.
+Current owner authorization is $5 aggregate gross exposure. Generation, owned URL
+Context and a small File Search lifecycle have actual evidence; Search and broad
+quality remain unverified. Prior zero-authority proposals are preserved as history.
