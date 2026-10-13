@@ -1,0 +1,82 @@
+"""Research record guard that distinguishes typed opaque IDs from narrative text.
+
+This does not change Agent #1's guard or claim semantic privacy classification.
+Only known reference/hash fields can mask long hexadecimal segments. A literal
+card, URL, query, excerpt, summary or credential assignment remains scanned.
+"""
+
+import math
+import re
+from typing import Any
+
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+
+_HEX_SEGMENT = re.compile(r"(?<![a-zA-Z0-9])[a-f0-9]{32,64}(?![a-zA-Z0-9])")
+_IDENTITIES = frozenset(
+    {
+        "operation_ref",
+        "tool_operation_ref",
+        "event_ref",
+        "assessment_ref",
+        "canonical_ref",
+        "observation_ref",
+        "finding_ref",
+        "outcome_ref",
+        "proposal_ref",
+        "briefing_ref",
+        "run_ref",
+        "provider_response_ref",
+        "content_sha256",
+        "input_fingerprint",
+        "dialogue_fingerprint",
+        "record_fingerprint",
+        "assessment_refs",
+        "observation_refs",
+        "finding_refs",
+        "citation_observation_refs",
+    }
+)
+
+
+def contains_research_secret_or_payment_data(value: Any, *, field: str = "") -> bool:
+    if isinstance(value, str):
+        candidate = _HEX_SEGMENT.sub("opaque-identity", value) if field in _IDENTITIES else value
+        return contains_obvious_secret_or_payment_data(candidate)
+    if isinstance(value, dict):
+        return any(
+            contains_obvious_secret_or_payment_data(str(key))
+            or contains_research_secret_or_payment_data(item, field=str(key))
+            for key, item in value.items()
+        )
+    if isinstance(value, (tuple, list)):
+        return any(contains_research_secret_or_payment_data(item, field=field) for item in value)
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        # Calculated telemetry decimals can contain a Luhn-valid fractional
+        # digit sequence. Only typed numerical metrics get this treatment;
+        # narrative strings and whole numeric card values remain scanned.
+        if (
+            isinstance(value, float)
+            and math.isfinite(value)
+            and field in {"cost_usd", "cost_reservation_usd", "latency_ms"}
+        ):
+            return contains_obvious_secret_or_payment_data(str(int(value)))
+        return contains_obvious_secret_or_payment_data(str(value))
+    return False
+
+
+def mask_research_opaque_identities(value: Any, *, field: str = "") -> Any:
+    """Keep typed ID context when rendering a bounded JSON-as-text preview.
+
+    Call the guard on the full structure first. The original fingerprint and
+    durable records retain exact identity; this preview explicitly abbreviates it.
+    """
+    if isinstance(value, str):
+        return _HEX_SEGMENT.sub("opaque-identity", value) if field in _IDENTITIES else value
+    if isinstance(value, dict):
+        return {
+            key: mask_research_opaque_identities(item, field=str(key))
+            for key, item in value.items()
+        }
+    if isinstance(value, (tuple, list)):
+        return [mask_research_opaque_identities(item, field=field) for item in value]
+    return value

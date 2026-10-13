@@ -1,0 +1,123 @@
+"""Version-bound research launch, approved programme and observable records."""
+
+from datetime import datetime
+from typing import Any, Literal, Protocol
+
+from pydantic import AwareDatetime, Field, HttpUrl, model_validator
+
+from pib.core.research_review import IndependentResearchReview, PublicationDisposition
+from pib.core.types import Contract
+from pib.identity.models import Principal
+from pib.persistence.research import ResearchAdmission, ResearchPublication, ResearchStorageRecord
+from pib.runtime.models import ResourceLimits, StartRequest
+
+
+class ResearchProgram(Contract):
+    program_ref: str = Field(min_length=1, max_length=128)
+    approval_ref: str = Field(min_length=1, max_length=512)
+    approved_budget_usd: float = Field(gt=0, allow_inf_nan=False)
+    uat_reserve_usd: float = Field(ge=0, allow_inf_nan=False)
+    expires_at: AwareDatetime
+    model_provider: str
+    model: str
+    input_token_price_usd: float = Field(gt=0, allow_inf_nan=False)
+    output_token_price_usd: float = Field(gt=0, allow_inf_nan=False)
+    tariff_ref: str
+    provider_rights_ref: str
+    source_policy_ref: str
+    limits: ResourceLimits
+    stage: Literal["DEVELOPMENT", "UAT"] = "DEVELOPMENT"
+
+    @model_validator(mode="after")
+    def coherent(self) -> "ResearchProgram":
+        if self.uat_reserve_usd >= self.approved_budget_usd:
+            raise ValueError("UAT reserve must leave a development allowance")
+        if self.limits.max_attempts != 1 or self.limits.max_tool_calls < 1:
+            raise ValueError("Research uses conservative single attempts and admitted tools")
+        return self
+
+
+class ResearchLaunch(Contract):
+    admission: ResearchAdmission
+    start: StartRequest
+    program: ResearchProgram
+
+
+class ResearchFinancialStatus(Contract):
+    """Owner-scoped financial receipts; Runtime reserved usage is a separate value."""
+
+    operation_count: int = Field(ge=0)
+    unsettled_operation_count: int = Field(ge=0)
+    unresolved_operation_count: int = Field(ge=0)
+    actual_cost_usd: float = Field(ge=0, allow_inf_nan=False)
+    unresolved_cost_usd: float = Field(ge=0, allow_inf_nan=False)
+    all_operations_succeeded: bool
+    exact_settlement_complete: bool
+
+
+class ResearchEvent(Contract):
+    event_ref: str = Field(min_length=1, max_length=256)
+    actor: str = Field(min_length=1, max_length=64)
+    kind: str = Field(min_length=1, max_length=80)
+    summary: str = Field(min_length=1, max_length=2000)
+    occurred_at: AwareDatetime
+    data: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def bounded(self) -> "ResearchEvent":
+        if len(self.model_dump_json().encode("utf-8")) > 16384:
+            raise ValueError("Research event exceeds the durable projection bound")
+        return self
+
+
+class SourcePermit(Contract):
+    observation_ref: str
+    rights_ref: str
+    expires_at: AwareDatetime
+    display_excerpt: bool
+    offset: int = Field(ge=0)
+    source_type: str
+    truncated: bool
+    attribution_notice: str | None = Field(default=None, max_length=4000)
+    license_url: HttpUrl | None = None
+    source_mapping_url: HttpUrl | None = None
+    acquisition_origin: Literal["INDEPENDENT_ORIGINAL", "CONTROLLED_FIXTURE"] | None = None
+    source_lineage: tuple[str, ...] = Field(default=(), max_length=6)
+    lineage_rights_refs: tuple[str, ...] = Field(default=(), max_length=6)
+
+
+class ResearchCompletion(Contract):
+    proposal: ResearchPublication
+    review: IndependentResearchReview
+    disposition: PublicationDisposition
+
+
+class ResearchSessionPort(Protocol):
+    async def admit(self, principal: Principal, launch: ResearchLaunch) -> ResearchLaunch: ...
+    async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None: ...
+    async def latest(self, principal: Principal, tracking_id: str) -> ResearchLaunch | None: ...
+    async def event(
+        self, principal: Principal, run_ref: str, event: ResearchEvent
+    ) -> ResearchEvent: ...
+    async def live_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord: ...
+    async def reserve(
+        self,
+        principal: Principal,
+        launch: ResearchLaunch,
+        operation_ref: str,
+        amount: float,
+        fingerprint: str,
+    ) -> None: ...
+    async def settle(
+        self,
+        principal: Principal,
+        launch: ResearchLaunch,
+        operation_ref: str,
+        amount: float,
+    ) -> None: ...
+
+
+def utc_now() -> datetime:
+    from datetime import UTC
+
+    return datetime.now(UTC)

@@ -172,6 +172,14 @@ class Briefing(Contract):
     observed_through: AwareDatetime
 
 
+class ResearchPublication(Contract):
+    """Proposed or accepted result envelope; storage authority remains separate."""
+
+    outcome: ResearchOutcome
+    briefing: Briefing
+    assessments: tuple[EvidenceAssessment, ...] = Field(max_length=600)
+
+
 def validate_briefing_references(
     briefing: Briefing,
     outcome: ResearchOutcome,

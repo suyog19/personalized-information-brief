@@ -1,0 +1,584 @@
+"""Research product commands/read authorization; no paid or semantic-quality calls."""
+
+from datetime import UTC, datetime
+from types import SimpleNamespace
+
+import pytest
+
+from pib.application.models import ProductError
+from pib.application.orchestration.service import ApplicationOrchestrator
+from pib.application.services.research import ResearchApplicationService
+from pib.bootstrap.durable_runtime import deployed_versions
+from pib.core.errors import ControlError, ErrorCategory, PortError
+from pib.identity.models import AuthorizationDecision, Principal
+from pib.persistence.research_execution import ResearchFinancialStatus
+from pib.runtime.models import ResourceUsage
+from tests.integration.test_integrated_research_storage import program
+from tests.presentation_support import OWNER, canonical, run
+from tests.unit.test_research_review import proposal_fixture, review_fixture
+
+
+class Tracking:
+    def __init__(self, record):
+        self.record = record
+
+    async def get(self, principal, identity):
+        return (
+            self.record
+            if principal == OWNER and self.record and identity == self.record.id
+            else None
+        )
+
+
+class Canonical:
+    def __init__(self):
+        self.value = canonical()
+        self.calls = []
+
+    async def get_version(self, principal, conversation, version):
+        self.calls.append((principal, conversation, version))
+        return self.value
+
+
+class Authorization:
+    def __init__(self):
+        self.denied = set()
+        self.calls = []
+
+    async def authorize(self, request):
+        self.calls.append(request)
+        return AuthorizationDecision(
+            allowed=request.action not in self.denied,
+            policy_version="fixture",
+            reason_code="fixture",
+        )
+
+
+class Rights:
+    def __init__(self):
+        self.enabled = True
+        self.denied = False
+        self.calls = 0
+
+    def ready(self):
+        return self.enabled
+
+    async def revalidate_evidence(self, principal, run_ref):
+        self.calls += 1
+        if self.denied:
+            raise PortError(
+                ControlError(
+                    category=ErrorCategory.AUTHORIZATION_DENIED, code="fixture-rights-denied"
+                )
+            )
+
+
+class Sessions:
+    def __init__(self):
+        self.approved = True
+        self.value = None
+        self.launches = {}
+        self.runtimes = {}
+        self.live = True
+        self.admits = 0
+        self.result = None
+        self.sources = ()
+        self.finance = ResearchFinancialStatus(
+            operation_count=1,
+            unsettled_operation_count=0,
+            unresolved_operation_count=0,
+            actual_cost_usd=0.01,
+            unresolved_cost_usd=0,
+            all_operations_succeeded=True,
+            exact_settlement_complete=True,
+        )
+
+    @property
+    def runtime(self):
+        return self.runtimes.get(self.value.admission.run_ref) if self.value else None
+
+    @runtime.setter
+    def runtime(self, value):
+        self.runtimes[self.value.admission.run_ref] = value
+
+    async def program_ready(self, policy):
+        return self.approved
+
+    async def admit(self, principal, value):
+        self.admits += 1
+        prior = self.launches.get(value.admission.run_ref)
+        if prior is not None:
+            assert prior == value
+        self.value = value
+        self.launches[value.admission.run_ref] = value
+        return value
+
+    async def latest(self, principal, identity):
+        return self.value
+
+    async def launch(self, principal, run_ref):
+        return self.launches.get(run_ref)
+
+    async def runtime_record(self, principal, run_ref):
+        return self.runtimes.get(run_ref)
+
+    async def financial_status(self, principal, run_ref):
+        return self.finance
+
+    async def live_record(self, principal, run_ref):
+        if not self.live:
+            raise PortError(
+                ControlError(
+                    category=ErrorCategory.AUTHORIZATION_DENIED, code="fixture-retention-revoked"
+                )
+            )
+
+    async def completion(self, principal, run_ref):
+        return self.result
+
+    async def observations(self, principal, run_ref):
+        return self.sources
+
+    async def permits(self, principal, run_ref):
+        return ()
+
+    async def events(self, principal, run_ref):
+        return ({"sequence": 1, "event_ref": "event:1", "summary": "Public decision"},)
+
+
+class Orchestrator:
+    def __init__(self, sessions):
+        self.sessions = sessions
+        self.calls = []
+        self.lose_ack = False
+        self.no_runtime_ack = False
+
+    async def start_research(self, start):
+        self.calls.append(start)
+        if not self.no_runtime_ack:
+            self.sessions.runtime = SimpleNamespace(
+                snapshot=SimpleNamespace(status="RUNNING", usage=ResourceUsage(), error=None),
+                created_at=datetime.now(UTC),
+                updated_at=datetime.now(UTC),
+            )
+        if self.lose_ack:
+            self.lose_ack = False
+            raise PortError(ControlError(category=ErrorCategory.TIMEOUT, code="lost-start-ack"))
+
+
+def service_fixture():
+    versions = deployed_versions("fixture", "fixture")
+    record = ApplicationOrchestrator(None, versions).create_record(OWNER, "Original need")
+    intent = canonical()
+    record = record.model_copy(
+        update={
+            "state": "saved",
+            "canonical_ref": intent.canonical_ref,
+            "canonical_version": intent.version,
+        }
+    )
+    tracking, reader, sessions, authorization, rights = (
+        Tracking(record),
+        Canonical(),
+        Sessions(),
+        Authorization(),
+        Rights(),
+    )
+    orchestrator = Orchestrator(sessions)
+    service = ResearchApplicationService(
+        tracking=tracking,
+        canonical=reader,
+        sessions=sessions,
+        orchestrator=orchestrator,
+        authorization=authorization,
+        rights=rights,
+        program=program(),
+        versions=versions,
+    )
+    return service, record, tracking, reader, sessions, orchestrator, authorization, rights
+
+
+def test_duplicate_start_and_reload_bind_exact_identity_no_second_dispatch():
+    async def exercise():
+        service, record, _, reader, sessions, orchestrator, _, _ = service_fixture()
+        first = await service.start(OWNER, record.id, record.edit_token)
+        second = await service.start(OWNER, record.id, record.edit_token)
+        assert first["run_id"] == second["run_id"]
+        assert len(orchestrator.calls) == 1
+        assert sessions.admits == 1
+        assert len(reader.calls) == 1
+        assert orchestrator.calls[0].input["canonical_ref"] == record.canonical_ref
+        assert orchestrator.calls[0].input["canonical_version"] == record.canonical_version
+        assert (await service.current(OWNER, record.id))["run"]["run_id"] == first["run_id"]
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("runtime_committed", [True, False])
+def test_lost_start_acknowledgement_replays_only_same_immutable_command(runtime_committed):
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        orchestrator.lose_ack = True
+        orchestrator.no_runtime_ack = not runtime_committed
+        with pytest.raises(PortError, match="lost-start-ack"):
+            await service.start(OWNER, record.id, record.edit_token)
+        original = orchestrator.calls[0]
+        await service.start(OWNER, record.id, record.edit_token)
+        assert sessions.admits == 1
+        assert len(orchestrator.calls) == (1 if runtime_committed else 2)
+        assert all(command == original for command in orchestrator.calls)
+
+    run(exercise())
+
+
+@pytest.mark.parametrize(
+    "gate", ["owner", "tenant", "etag", "context", "execute", "program", "rights"]
+)
+def test_failed_admission_never_dispatches_or_admits(gate):
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, authorization, rights = service_fixture()
+        principal, token = OWNER, record.edit_token
+        if gate == "owner":
+            principal = Principal(user_id="other")
+        elif gate == "tenant":
+            principal = OWNER.model_copy(update={"tenant_id": "other"})
+        elif gate == "etag":
+            token = "stale"
+        elif gate in {"context", "execute"}:
+            authorization.denied.add(
+                "pii.context.read" if gate == "context" else "pii.research.execute"
+            )
+        elif gate == "program":
+            sessions.approved = False
+        else:
+            rights.enabled = False
+        with pytest.raises(ProductError):
+            await service.start(principal, record.id, token)
+        assert not orchestrator.calls
+        assert sessions.admits == 0
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("gate", ["retention", "source_rights"])
+def test_revoked_lost_ack_replay_cannot_dispatch(gate):
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, rights = service_fixture()
+        orchestrator.no_runtime_ack = True
+        await service.start(OWNER, record.id, record.edit_token)
+        if gate == "retention":
+            sessions.live = False
+        else:
+            rights.denied = True
+        with pytest.raises(PortError):
+            await service.start(OWNER, record.id, record.edit_token)
+        assert len(orchestrator.calls) == 1
+
+    run(exercise())
+
+
+def test_ordinary_projection_omits_passages_evaluation_and_diagnostic_events():
+    async def exercise():
+        service, record, _, _, sessions, _, _, _ = service_fixture()
+        await service.start(OWNER, record.id, record.edit_token)
+        intent, proposal, observations = proposal_fixture()
+        review = review_fixture(intent, proposal, observations)
+        sessions.sources = observations
+        sessions.result = SimpleNamespace(proposal=proposal, review=review, disposition="SUPPORTED")
+        run_ref = sessions.value.admission.run_ref
+        ordinary = await service.read(OWNER, record.id, run_ref)
+        assert "excerpt" not in ordinary["observations"][0]
+        assert ordinary["evaluation"] is None and ordinary["events"] == []
+        assert ordinary["briefing"] and ordinary["publication"]["eligible"]
+        diagnostic = await service.read(OWNER, record.id, run_ref, diagnostics=True)
+        assert diagnostic["observations"][0]["excerpt"]
+        assert diagnostic["evaluation"]["verdict"] == "ACCEPT"
+        assert diagnostic["events"]
+
+    run(exercise())
+
+
+def test_rights_or_iam_revocation_removes_result_payload():
+    async def exercise():
+        service, record, _, _, sessions, _, authorization, rights = service_fixture()
+        view = await service.start(OWNER, record.id, record.edit_token)
+        rights.denied = True
+        denied = await service.read(OWNER, record.id, view["run_id"], diagnostics=True)
+        assert denied["status"] == "REVOKED"
+        assert denied["observations"] == [] and denied["evaluation"] is None
+        rights.denied = False
+        authorization.denied.add("pii.research.execute")
+        denied = await service.read(OWNER, record.id, view["run_id"])
+        assert denied["status"] == "REVOKED" and not denied["publication"]["eligible"]
+
+    run(exercise())
+
+
+def test_current_owned_no_run_is_truthful_not_evaluated():
+    service, record, _, _, _, _, _, _ = service_fixture()
+    assert run(service.current(OWNER, record.id)) == {"available": True, "run": None}
+
+
+def test_withheld_proposal_is_diagnostic_only_and_never_looks_published():
+    async def exercise():
+        service, record, _, _, sessions, _, _, _ = service_fixture()
+        await service.start(OWNER, record.id, record.edit_token)
+        intent, proposal, observations = proposal_fixture()
+        review = review_fixture(
+            intent,
+            proposal,
+            observations,
+            issues=[
+                {
+                    "severity": "MATERIAL",
+                    "category": "support",
+                    "summary": "Mandatory evidence absent",
+                }
+            ],
+        )
+        sessions.sources = observations
+        sessions.result = SimpleNamespace(proposal=proposal, review=review, disposition="WITHHELD")
+        run_ref = sessions.value.admission.run_ref
+        ordinary = await service.read(OWNER, record.id, run_ref)
+        assert ordinary["outcome"] is None and ordinary["briefing"] is None
+        assert ordinary["publication"]["disposition"] == "WITHHELD"
+        assert not ordinary["publication"]["eligible"]
+        diagnostic = await service.read(OWNER, record.id, run_ref, diagnostics=True)
+        assert diagnostic["outcome"] and diagnostic["briefing"]
+        assert diagnostic["evaluation"]["issues"][0]["severity"] == "MATERIAL"
+        assert not diagnostic["publication"]["eligible"]
+
+    run(exercise())
+
+
+def test_completed_linked_rerun_is_deterministic_and_default_post_reuses_successor():
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        sessions.runtime.snapshot.status = "COMPLETED"
+        successor = await service.start(
+            OWNER, record.id, record.edit_token, rerun_of=original["run_id"]
+        )
+        assert successor["run_id"] != original["run_id"]
+        assert original["rerun_of"] is None
+        assert successor["rerun_of"] == original["run_id"]
+        assert len(orchestrator.calls) == 2
+        repeated = await service.start(
+            OWNER, record.id, record.edit_token, rerun_of=original["run_id"]
+        )
+        assert repeated["run_id"] == successor["run_id"]
+        assert len(orchestrator.calls) == 2
+        current = await service.start(OWNER, record.id, record.edit_token)
+        assert current["run_id"] == successor["run_id"]
+        assert current["rerun_of"] == original["run_id"]
+        assert len(orchestrator.calls) == 2
+        assert orchestrator.calls[1].input["canonical_version"] == record.canonical_version
+        assert orchestrator.calls[0].principal == orchestrator.calls[1].principal == OWNER
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("code", ["RESEARCH_OUTPUT_INVALID", "PLATFORM_AUTHORIZATION_UNAVAILABLE"])
+def test_explicit_settled_failed_retest_starts_new_identity_after_version_change(code):
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        predecessor = sessions.value
+        old_runtime = sessions.runtime
+        old_runtime.snapshot.status = "FAILED"
+        old_runtime.snapshot.error = ControlError(
+            category=ErrorCategory.INVALID_OPERATION, code=code
+        )
+        assert not (await service.read(OWNER, record.id, original["run_id"]))["rerun_eligible"]
+        update = (
+            {
+                "capability_versions": {
+                    **service.versions.capability_versions,
+                    "platform-iam": "v0.2",
+                }
+            }
+            if code == "PLATFORM_AUTHORIZATION_UNAVAILABLE"
+            else {"prompt": "improved-research-vNext"}
+        )
+        service.versions = service.versions.model_copy(update=update)
+        assert (await service.read(OWNER, record.id, original["run_id"]))["rerun_eligible"]
+        successor = await service.start(
+            OWNER, record.id, record.edit_token, rerun_of=original["run_id"]
+        )
+        repeated = await service.start(
+            OWNER, record.id, record.edit_token, rerun_of=original["run_id"]
+        )
+        assert successor["run_id"] == repeated["run_id"] != original["run_id"]
+        assert successor["rerun_of"] == original["run_id"]
+        assert len(orchestrator.calls) == 2
+        assert sessions.launches[original["run_id"]] == predecessor
+        assert sessions.runtimes[original["run_id"]] is old_runtime
+        assert old_runtime.snapshot.status == "FAILED"
+        assert old_runtime.snapshot.error.code == code
+        assert orchestrator.calls[-1].versions == service.versions
+        assert orchestrator.calls[-1].input["canonical_ref"] == record.canonical_ref
+
+    run(exercise())
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "unchanged_version",
+        "failed_receipt",
+        "unsettled",
+        "unknown_charge",
+        "schema",
+        "provider",
+        "timeout",
+        "authorization_denied",
+    ],
+)
+def test_failed_retest_denies_unsafe_or_unimproved_predecessors_without_start(defect):
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        sessions.runtime.snapshot.status = "FAILED"
+        code = {
+            "schema": "provider_schema_rejected",
+            "provider": "provider_unavailable",
+            "timeout": "model_timeout",
+            "authorization_denied": "PLATFORM_AUTHORIZATION_DENIED",
+        }.get(defect, "RESEARCH_OUTPUT_INVALID")
+        sessions.runtime.snapshot.error = ControlError(
+            category=ErrorCategory.INVALID_OPERATION, code=code
+        )
+        if defect != "unchanged_version":
+            service.versions = service.versions.model_copy(
+                update={"schema_version": "improved-research-vNext"}
+            )
+        if defect == "failed_receipt":
+            sessions.finance = sessions.finance.model_copy(
+                update={"all_operations_succeeded": False}
+            )
+        if defect in {"unsettled", "unknown_charge"}:
+            sessions.finance = sessions.finance.model_copy(
+                update={
+                    "exact_settlement_complete": False,
+                    "unsettled_operation_count": 1,
+                    "unresolved_cost_usd": 0.105736 if defect == "unknown_charge" else 0,
+                }
+            )
+        view = await service.read(OWNER, record.id, original["run_id"])
+        assert view["rerun_eligible"] is False
+        with pytest.raises(ProductError, match="CONFLICT"):
+            await service.start(OWNER, record.id, record.edit_token, rerun_of=original["run_id"])
+        assert len(orchestrator.calls) == 1
+        assert sessions.admits == 1
+
+    run(exercise())
+
+
+def test_unknown_programme_exposure_is_visible_when_runtime_reservation_is_zero():
+    async def exercise():
+        service, record, _, _, sessions, _, _, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        sessions.runtime.snapshot.status = "FAILED"
+        sessions.runtime.snapshot.error = ControlError(
+            category=ErrorCategory.INVALID_OPERATION, code="provider_schema_rejected"
+        )
+        sessions.finance = sessions.finance.model_copy(
+            update={
+                "actual_cost_usd": 0,
+                "unsettled_operation_count": 1,
+                "unresolved_operation_count": 1,
+                "unresolved_cost_usd": 0.105736,
+                "exact_settlement_complete": False,
+            }
+        )
+        view = await service.read(OWNER, record.id, original["run_id"])
+        assert view["usage"]["reserved_cost_usd"] == 0
+        assert view["usage"]["programme_unresolved_cost_usd"] == 0.105736
+        assert view["usage"]["programme_unsettled_operation_count"] == 1
+        assert view["rerun_eligible"] is False
+
+    run(exercise())
+
+
+@pytest.mark.parametrize(
+    "status,reservation",
+    [
+        ("CREATED", 0),
+        ("RUNNING", 0),
+        ("FAILED", 0),
+        ("CANCELLED", 0),
+        ("COMPLETED", 0.1),
+    ],
+)
+def test_linked_rerun_blocks_active_failed_cancelled_and_uncertain_charged_runs(
+    status, reservation
+):
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        sessions.runtime.snapshot.status = status
+        sessions.runtime.snapshot.usage = ResourceUsage(reserved_cost_usd=reservation)
+        with pytest.raises(ProductError, match="CONFLICT"):
+            await service.start(OWNER, record.id, record.edit_token, rerun_of=original["run_id"])
+        assert len(orchestrator.calls) == 1
+        assert sessions.admits == 1
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("defect", ["unknown_run", "different_item", "canonical_version", "token"])
+def test_linked_rerun_cannot_select_arbitrary_or_stale_predecessor(defect):
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        sessions.runtime.snapshot.status = "COMPLETED"
+        predecessor_ref = original["run_id"]
+        predecessor = sessions.value
+        if defect == "unknown_run":
+            predecessor_ref = "arbitrary-browser-run"
+        elif defect == "different_item":
+            admission = predecessor.admission.model_copy(update={"tracking_ref": "other-item"})
+            sessions.launches[predecessor_ref] = predecessor.model_copy(
+                update={"admission": admission}
+            )
+        elif defect == "canonical_version":
+            admission = predecessor.admission.model_copy(
+                update={
+                    "intent": predecessor.admission.intent.model_copy(
+                        update={"canonical_version": 2}
+                    ),
+                }
+            )
+            sessions.launches[predecessor_ref] = predecessor.model_copy(
+                update={"admission": admission}
+            )
+        else:
+            admission = predecessor.admission.model_copy(update={"expected_edit_token": "stale"})
+            sessions.launches[predecessor_ref] = predecessor.model_copy(
+                update={"admission": admission}
+            )
+        with pytest.raises(ProductError):
+            await service.start(OWNER, record.id, record.edit_token, rerun_of=predecessor_ref)
+        assert len(orchestrator.calls) == 1
+        assert sessions.admits == 1
+
+    run(exercise())
+
+
+def test_linked_rerun_lost_ack_reuses_exact_successor_without_restarting_completed_predecessor():
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        sessions.runtime.snapshot.status = "COMPLETED"
+        orchestrator.lose_ack = True
+        with pytest.raises(PortError, match="lost-start-ack"):
+            await service.start(OWNER, record.id, record.edit_token, rerun_of=original["run_id"])
+        successor_command = orchestrator.calls[-1]
+        result = await service.start(
+            OWNER, record.id, record.edit_token, rerun_of=original["run_id"]
+        )
+        assert result["run_id"] == successor_command.input["run_ref"]
+        assert len(orchestrator.calls) == 2
+        assert sessions.runtimes[original["run_id"]].snapshot.status == "COMPLETED"
+
+    run(exercise())

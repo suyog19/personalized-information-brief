@@ -1,0 +1,122 @@
+"""Versioned bounded discovery and original-source passage contracts.
+
+Discovery locators are not evidence. Offsets address the extracted visible text,
+not byte positions in an HTML document. Rights are server-owned, never tool arguments.
+"""
+
+from enum import StrEnum
+from typing import Annotated, Literal
+
+from pydantic import AwareDatetime, Field, HttpUrl
+
+from pib.core.research import SourceObservation
+from pib.core.types import Contract, Reference
+
+RESEARCH_TOOL_VERSION = "v0.1"
+AcquisitionOrigin = Literal["INDEPENDENT_ORIGINAL", "CONTROLLED_FIXTURE"]
+
+
+class ToolDispatchAmbiguous(Exception):
+    """A dispatched operation cannot be safely retried without reconciliation."""
+
+
+class SourceToolStatus(StrEnum):
+    OK = "OK"
+    DENIED = "DENIED"
+    UNAVAILABLE = "UNAVAILABLE"
+    INVALID = "INVALID"
+
+
+class SearchRequest(Contract):
+    query: Annotated[str, Field(min_length=1, max_length=2000, pattern=r"\S")]
+    max_results: int = Field(default=5, ge=1, le=10, strict=True)
+
+
+class DiscoveryCandidate(Contract):
+    url: HttpUrl
+    title: str | None = Field(default=None, max_length=1000)
+    published_at: str | None = Field(default=None, max_length=100)
+    evidence_eligible: bool = False
+    source_rights_eligible: bool = False
+    admission_reason: str = Field(
+        default="Source rights, DNS and robots require operation-time admission", max_length=500
+    )
+    source_rights_ref: Reference | None = None
+    source_rights_expires_at: AwareDatetime | None = None
+
+
+class SearchResult(Contract):
+    status: SourceToolStatus
+    reason: str = Field(max_length=500)
+    candidates: tuple[DiscoveryCandidate, ...] = Field(default=(), max_length=10)
+    rights_ref: Reference | None = None
+    retention_until: AwareDatetime | None = None
+
+
+class InspectRequest(Contract):
+    url: HttpUrl
+    offset: int = Field(default=0, ge=0, le=2_000_000, strict=True)
+    max_characters: int = Field(default=6000, ge=100, le=12000, strict=True)
+    section: str | None = Field(default=None, min_length=1, max_length=200)
+
+
+class OriginalNavigationLocator(Contract):
+    """A link independently parsed from an acquired original page, never evidence."""
+
+    url: HttpUrl
+    label: str | None = Field(default=None, max_length=500)
+    discovered_from: HttpUrl
+    inspection_observation_ref: Reference
+    retrieved_at: AwareDatetime
+    target_rights_ref: Reference
+    acquisition_origin: AcquisitionOrigin
+    evidence_eligible: Literal[False] = False
+
+
+class InspectionResult(Contract):
+    status: SourceToolStatus
+    reason: str = Field(max_length=500)
+    observation: SourceObservation | None = None
+    original_url: HttpUrl | None = None
+    final_url: HttpUrl | None = None
+    source_lineage: tuple[HttpUrl, ...] = Field(default=(), max_length=6)
+    lineage_rights_refs: tuple[Reference, ...] = Field(default=(), max_length=6)
+    text_offset: int | None = Field(default=None, ge=0)
+    total_characters: int | None = Field(default=None, ge=0)
+    sections: tuple[str, ...] = Field(default=(), max_length=50)
+    source_type: str | None = None
+    truncated: bool = False
+    rights_ref: Reference | None = None
+    retention_until: AwareDatetime | None = None
+    attribution_notice: str | None = Field(default=None, max_length=4000)
+    license_url: HttpUrl | None = None
+    source_mapping_url: HttpUrl | None = None
+    acquisition_origin: AcquisitionOrigin = "INDEPENDENT_ORIGINAL"
+    nav_candidates: tuple[OriginalNavigationLocator, ...] = Field(default=(), max_length=20)
+
+
+class SourceRightsGrant(Contract):
+    """Explicit operator-approved scope; public access and robots are not licenses."""
+
+    rights_ref: Reference
+    host: str = Field(min_length=1, max_length=253)
+    path_prefix: str = Field(default="/", min_length=1, max_length=2000, pattern=r"^/")
+    path_exact: bool = False
+    expires_at: AwareDatetime
+    retention_until: AwareDatetime
+    allow_fetch: bool = False
+    allow_retain: bool = False
+    allow_display: bool = False
+    attribution_notice: str | None = Field(default=None, max_length=4000)
+    license_url: HttpUrl | None = None
+    source_mapping_url: HttpUrl | None = None
+    acquisition_origin: AcquisitionOrigin = "INDEPENDENT_ORIGINAL"
+
+
+class DiscoveryRightsGrant(Contract):
+    rights_ref: Reference
+    expires_at: AwareDatetime
+    retention_until: AwareDatetime
+    allow_query_submission: bool = False
+    allow_metadata_retention: bool = False
+    allow_metadata_display: bool = False

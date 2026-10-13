@@ -1,0 +1,210 @@
+"""Model-native adaptive choices; caller executes authorized durable tool actions."""
+
+import json
+from datetime import datetime
+from typing import Literal
+
+from pib.agents.research.models import (
+    ResearchDecision,
+    ResearchDialogueTurn,
+    ResearchHistoryItem,
+    ResearchInput,
+)
+from pib.agents.research.skills import (
+    DECISION_INSTRUCTIONS,
+    PROMPT_VERSION,
+    REVIEW_INSTRUCTIONS,
+    REVIEW_VERSION,
+    SCHEMA_VERSION,
+    SYNTHESIS_INSTRUCTIONS,
+)
+from pib.core.canonicalization import CanonicalIntent
+from pib.core.research import SourceObservation, SupportStatus
+from pib.core.research_review import (
+    IndependentResearchReview,
+    ResearchReviewResponse,
+    review_disposition,
+    review_fingerprint,
+    validate_publication_review,
+    validate_research_proposal,
+)
+from pib.model.models import ModelRequest
+from pib.model.ports import ModelPort
+from pib.persistence.research import ResearchPublication
+
+
+def project_declared_publication(
+    proposal: ResearchPublication, observations: tuple[SourceObservation, ...]
+) -> ResearchPublication:
+    """Project declared semantics without repairing claims, evidence or foreign lineage."""
+    known_observations = {item.observation_ref for item in observations}
+    assessments = {item.assessment_ref: item for item in proposal.assessments}
+    findings = {item.finding_ref: item for item in proposal.outcome.findings}
+    displayed = []
+    for item in proposal.briefing.findings:
+        if not set(item.citation_observation_refs).issubset(known_observations):
+            raise ValueError("briefing has foreign citation evidence")
+        finding = findings.get(item.finding_ref)
+        if finding is None or item.text != finding.claim:
+            raise ValueError("briefing must preserve every exact finding claim")
+        references = []
+        for ref in finding.assessment_refs:
+            assessment = assessments.get(ref)
+            if assessment is None or assessment.claim != finding.claim:
+                raise ValueError("finding assessment claims or references differ")
+            if assessment.observation_ref not in known_observations:
+                raise ValueError("evidence assessment has foreign source")
+            if assessment.support == SupportStatus.SUPPORTED:
+                references.append(assessment.observation_ref)
+        citations = tuple(dict.fromkeys(references))
+        if not citations:
+            raise ValueError("finding lacks supported assessment of exact claim")
+        displayed.append(item.model_copy(update={"citation_observation_refs": citations}))
+    limitations = tuple(
+        dict.fromkeys(
+            (
+                *proposal.briefing.limitations,
+                *proposal.outcome.limitations,
+                *proposal.outcome.unmet_requirements,
+                *(
+                    finding.uncertainty
+                    for finding in proposal.outcome.findings
+                    if finding.uncertainty
+                ),
+            )
+        )
+    )
+    if len(limitations) > 20:
+        raise ValueError("declared publication limitations exceed briefing bound")
+    briefing = proposal.briefing.model_copy(
+        update={"findings": tuple(displayed), "limitations": limitations}
+    )
+    return ResearchPublication.model_validate(
+        {**proposal.model_dump(), "briefing": briefing.model_dump()}
+    )
+
+
+class ResearchAgent:
+    def __init__(self, *, model: ModelPort, max_output_tokens: int = 7000) -> None:
+        if max_output_tokens < 1:
+            raise ValueError("positive model output limit required")
+        self._model = model
+        self._max_output_tokens = max_output_tokens
+
+    async def decide(self, input: ResearchInput, *, operation_ref: str) -> ResearchDecision:
+        input = ResearchInput.model_validate_json(input.model_dump_json())
+        response = await self._model.generate(
+            ModelRequest(
+                operation_ref=operation_ref,
+                instructions=DECISION_INSTRUCTIONS,
+                input_json=input.model_dump_json(),
+                prompt_version=PROMPT_VERSION,
+                output_schema_version=SCHEMA_VERSION,
+                max_output_tokens=self._max_output_tokens,
+            ),
+            ResearchDecision,
+        )
+        decision = ResearchDecision.model_validate(response.output)
+        if decision.action == "search" and not input.discovery_available:
+            raise ValueError("discovery is not an admitted capability")
+        if input.remaining_actions == 0 and decision.action != "finish":
+            raise ValueError("decision exceeds action limit")
+        return decision
+
+    async def propose(self, input: ResearchInput, *, operation_ref: str) -> ResearchPublication:
+        input = ResearchInput.model_validate_json(input.model_dump_json())
+        response = await self._model.generate(
+            ModelRequest(
+                operation_ref=operation_ref,
+                instructions=SYNTHESIS_INSTRUCTIONS,
+                input_json=input.model_dump_json(),
+                prompt_version=f"synthesis-{PROMPT_VERSION}",
+                output_schema_version="research-publication-v0.1",
+                max_output_tokens=self._max_output_tokens,
+            ),
+            ResearchPublication,
+        )
+        proposal = ResearchPublication.model_validate(response.output)
+        if proposal.outcome.run_ref != input.run_ref:
+            raise ValueError("proposal run mismatch")
+        if (
+            proposal.outcome.evaluated_at != input.observed_at
+            or proposal.briefing.observed_through != input.observed_at
+        ):
+            raise ValueError("proposal observation time mismatch")
+        proposal = project_declared_publication(proposal, input.observations)
+        validate_research_proposal(input.intent, proposal, input.observations)
+        return proposal
+
+
+class ResearchReviewer:
+    """Independent role. Separate call, criteria and response from researcher claims."""
+
+    def __init__(self, *, model: ModelPort, max_output_tokens: int = 5000) -> None:
+        if max_output_tokens < 1:
+            raise ValueError("positive review output limit required")
+        self._model = model
+        self._max_output_tokens = max_output_tokens
+
+    async def review(
+        self,
+        intent: CanonicalIntent,
+        proposal: ResearchPublication,
+        observations: tuple[SourceObservation, ...],
+        *,
+        operation_ref: str,
+        assessed_at: datetime,
+        history: tuple[ResearchHistoryItem, ...] = (),
+        original_dialogue: tuple[ResearchDialogueTurn, ...] = (),
+        dialogue_status: Literal["PARTIAL", "UNAVAILABLE"] = "UNAVAILABLE",
+        dialogue_limitations: tuple[str, ...] = (),
+    ) -> IndependentResearchReview:
+        validate_research_proposal(intent, proposal, observations)
+        if len(history) > 40 or len(observations) > 40 or len(original_dialogue) > 40:
+            raise ValueError("independent review context exceeds bounds")
+        original_dialogue = tuple(
+            ResearchDialogueTurn.model_validate_json(turn.model_dump_json())
+            for turn in original_dialogue
+        )
+        if dialogue_status not in {"PARTIAL", "UNAVAILABLE"} or len(dialogue_limitations) > 5:
+            raise ValueError("independent review dialogue metadata exceeds bounds")
+        if any(not item.strip() or len(item) > 8000 for item in dialogue_limitations):
+            raise ValueError("independent review dialogue limitation invalid")
+        response = await self._model.generate(
+            ModelRequest(
+                operation_ref=operation_ref,
+                instructions=REVIEW_INSTRUCTIONS,
+                input_json=json.dumps(
+                    {
+                        "intent": intent.model_dump(mode="json"),
+                        "proposal": proposal.model_dump(mode="json"),
+                        "observations": [item.model_dump(mode="json") for item in observations],
+                        "observed_history": [item.model_dump(mode="json") for item in history],
+                        "original_dialogue": [
+                            turn.model_dump(mode="json") for turn in original_dialogue
+                        ],
+                        "dialogue_status": dialogue_status,
+                        "dialogue_limitations": list(dialogue_limitations),
+                    }
+                ),
+                prompt_version=REVIEW_VERSION,
+                output_schema_version=REVIEW_VERSION,
+                max_output_tokens=self._max_output_tokens,
+            ),
+            ResearchReviewResponse,
+        )
+        output = ResearchReviewResponse.model_validate(response.output)
+        if not {item.action_ref for item in output.checkpoints}.issubset(
+            {item.action_ref for item in history}
+        ):
+            raise ValueError("review checkpoint behavior was not observed")
+        review = IndependentResearchReview(
+            **output.model_dump(),
+            assessment_ref=operation_ref,
+            assessment_version=REVIEW_VERSION,
+            input_fingerprint=review_fingerprint(intent, proposal, observations),
+            assessed_at=assessed_at,
+            publication_disposition=review_disposition(proposal, output),
+        )
+        validate_publication_review(intent, proposal, observations, review)
+        return review

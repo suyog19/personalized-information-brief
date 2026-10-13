@@ -43,6 +43,7 @@ def test_product_http_real_workflow_canonical_and_resume(worker, message):  # no
     app = application(DSN)
     authentication = Authentication()
     product = product_api(app, authentication)
+    product.workbench.dev_owners = frozenset({Principal(user_id="runtime-test:owner")})
     api = RuntimeAPI(app, authentication, product=product)
 
     async def exercise():
@@ -114,6 +115,28 @@ def test_product_http_real_workflow_canonical_and_resume(worker, message):  # no
             assert identity in {item["id"] for item in listed.json()["items"]}
             etag = (await client.get(path, headers=headers)).headers["etag"]
             change_headers = {**headers, "If-Match": etag}
+            diagnostic = await client.get(path + "/workbench", headers=change_headers)
+            assert diagnostic.status_code == 200, diagnostic.json()
+            details = diagnostic.json()
+            assert details["canonical"]["version"] == 1
+            assert details["canonical"]["canonical_ref"] == reloaded.canonical_ref
+            assert details["research_status"] == "NOT_RESEARCHED"
+            turns = details["conversation"]["turns"]
+            assert turns[0]["role"] == "user" and turns[0]["text"] == message
+            if message == "clarify":
+                assert [turn["role"] for turn in turns] == ["user", "assistant", "user"]
+                assert turns[-1]["text"] == "Pune"
+                assert turns[1]["recorded_at"] is None
+            assert (
+                await client.get(
+                    path + "/workbench",
+                    headers={
+                        "Authorization": "Bearer foreign",
+                        "If-Match": etag,
+                    },
+                )
+            ).status_code == 404
+            assert await presentation_calls() == paid_before_reads
             edit = {"message": "clarify" if message == "clarify" else "direct updated"}
             for foreign_route in ("/changes", "/responses"):
                 foreign_body = (
@@ -165,6 +188,21 @@ def test_product_http_real_workflow_canonical_and_resume(worker, message):  # no
             reloaded = await product.service.repository.get(record.start.principal, identity)
             assert reloaded.id == identity and reloaded.start.agent_run_id != original_run
             assert reloaded.canonical_version == 2
+            assert (
+                await client.get(path + "/workbench", headers=change_headers)
+            ).status_code == 409
+            new_etag = (await client.get(path, headers=headers)).headers["etag"]
+            diagnostic = await client.get(
+                path + "/workbench", headers={**headers, "If-Match": new_etag}
+            )
+            assert diagnostic.status_code == 200, diagnostic.json()
+            assert diagnostic.json()["canonical"]["version"] == 2
+            if message == "clarify":
+                assert [
+                    turn["text"]
+                    for turn in diagnostic.json()["conversation"]["turns"]
+                    if turn["role"] == "user"
+                ] == ["clarify", "Pune", "clarify", "Mumbai"]
             from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
             from pib.adapters.postgres.database import Database
 
@@ -183,6 +221,9 @@ def test_product_http_real_workflow_canonical_and_resume(worker, message):  # no
             ).status_code == 404
             assert (await client.delete(path, headers=headers)).status_code == 204
             assert (await client.get(path, headers=headers)).status_code == 404
+            assert (
+                await client.get(path + "/workbench", headers={**headers, "If-Match": new_etag})
+            ).status_code == 404
             assert (
                 await client.post(path + "/changes", headers=change_headers, json=edit)
             ).status_code == 404

@@ -1,8 +1,9 @@
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('up', 'build', 'status', 'logs', 'restart-app', 'down', 'reset', 'readiness', 'knowledge-preflight', 'initialize-knowledge', 'invalidate-knowledge', 'config')]
+    [ValidateSet('up', 'build', 'status', 'logs', 'restart-app', 'down', 'reset', 'readiness', 'knowledge-preflight', 'initialize-knowledge', 'invalidate-knowledge', 'research-preflight', 'install-research', 'release-research-uat', 'config')]
     [string]$Command = 'status',
     [string]$Service = '',
+    [string]$ApprovalReference = '',
     [Security.SecureString]$BearerSession
 )
 $ErrorActionPreference = 'Stop'
@@ -50,6 +51,7 @@ try {
     Set-ProcessValue 'PIB_LOCAL_POSTGRES_PASSWORD' (Get-LocalDatabasePassword)
     New-Item -ItemType Directory -Force -Path (Join-Path $repositoryRoot 'local-dev-private/knowledge-authority') | Out-Null
     New-Item -ItemType Directory -Force -Path (Join-Path $repositoryRoot 'local-dev-private/acceptance') | Out-Null
+    New-Item -ItemType Directory -Force -Path (Join-Path $repositoryRoot 'local-dev-private/research') | Out-Null
     if (-not $env:PIB_LOCAL_ACCEPTANCE_LEDGER -and
         (Test-Path -LiteralPath (Join-Path $repositoryRoot 'local-dev-private/acceptance/active-budget.json'))) {
         Set-ProcessValue 'PIB_LOCAL_ACCEPTANCE_LEDGER' '/acceptance/active-budget.json'
@@ -112,6 +114,25 @@ try {
         }
         'invalidate-knowledge' {
             Invoke-Compose -Arguments @('run', '--rm', '--no-deps', '-T', 'knowledge-setup', 'invalidate')
+        }
+        'install-research' {
+            Invoke-Compose -Arguments @('run', '--rm', '--no-deps', '-T', 'research-setup', '/research-configuration/program.json')
+        }
+        'release-research-uat' {
+            if (-not $ApprovalReference.Trim()) { throw 'Explicit owner UAT phase-release reference required.' }
+            Invoke-Compose -Arguments @('run', '--rm', '--no-deps', '-T', 'research-setup', '/research-configuration/program.json', '--release-uat', $ApprovalReference)
+        }
+        'research-preflight' {
+            if ($null -eq $BearerSession) { $BearerSession = Read-Host 'DEV owner bearer session (hidden; stdin only)' -AsSecureString }
+            $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($BearerSession)
+            try {
+                $token = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
+                $token | & docker @composeArgs exec -T pii-runtime python -m pib.bootstrap.research_preflight /research-configuration/program.json
+                if ($LASTEXITCODE -ne 0) { throw 'Signed research preflight failed; no live research admission.' }
+            } finally {
+                [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+                $token = $null
+            }
         }
         'readiness' {
             Invoke-Compose -Arguments @('ps', '--all')

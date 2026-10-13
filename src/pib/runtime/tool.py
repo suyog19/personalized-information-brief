@@ -2,6 +2,7 @@
 
 import asyncio
 import time
+from collections.abc import Awaitable, Callable
 
 from pib.core.errors import ErrorCategory
 from pib.core.types import VersionEnvelope
@@ -36,6 +37,7 @@ class RuntimeTool:
         versions: VersionEnvelope,
         policy: ToolPolicy,
         telemetry: TelemetryPort,
+        revalidate: Callable[[ToolRequest, ToolResponse], Awaitable[None]] | None = None,
     ) -> None:
         self.provider, self.repository = provider, repository
         self.authorization, self.gate = authorization, gate
@@ -45,6 +47,7 @@ class RuntimeTool:
             ToolPolicy.model_validate_json(policy.model_dump_json()),
         )
         self.telemetry = telemetry
+        self.revalidate = revalidate
 
     def _event(self, name: str, request: ToolRequest) -> None:
         self.telemetry.emit(
@@ -92,8 +95,11 @@ class RuntimeTool:
         self._event("requested", request)
         claimed = await self.repository.begin_operation(self.principal, operation)
         if claimed.status == OperationStatus.SUCCEEDED:
+            response = ToolResponse.model_validate(claimed.result)
+            if self.revalidate is not None:
+                await self.revalidate(request, response)
             self._event("replayed", request)
-            return ToolResponse.model_validate(claimed.result)
+            return response
         self._event("reserved", request)
         # Revalidate resource authority after reservation, immediately before dispatch.
         # A crash/denial here retains STARTED exposure: recovery cannot assume no dispatch.
@@ -103,16 +109,38 @@ class RuntimeTool:
             async with asyncio.timeout(self.policy.timeout_seconds):
                 response = await self.provider.execute(request)
             response = ToolResponse.model_validate_json(response.model_dump_json())
-            if response.cost_usd > self.policy.max_cost_usd:
-                raise ValueError("provider exceeded reserved maximum")
         except TimeoutError:
             raise fail(ErrorCategory.TIMEOUT, "TOOL_TIMEOUT", request.operation_ref) from None
         except Exception:
             raise fail(
                 ErrorCategory.INVALID_OPERATION, "TOOL_AMBIGUOUS", request.operation_ref
             ) from None
+        if response.cost_usd > self.policy.max_cost_usd:
+            error = fail(
+                ErrorCategory.RESOURCE_LIMIT_REACHED, "TOOL_TARIFF_EXCEEDED", request.operation_ref
+            )
+            # Known charges must survive a changed tariff. Do not retain content,
+            # retry the call, or pretend the old reservation was the actual spend.
+            await self.repository.finish_operation(
+                self.principal,
+                claimed.model_copy(
+                    update={
+                        "status": OperationStatus.FAILED,
+                        "error": error.error,
+                        "error_code": error.error.code,
+                    }
+                ),
+                {
+                    "cost_usd": response.cost_usd,
+                    "latency_ms": round((time.monotonic() - started) * 1000),
+                },
+            )
+            self._event("tariff_exceeded", request)
+            raise error
         # Cancellation also leaves STARTED. Never wrap settlement
         # in provider retry handling: a failed commit must not issue a second call.
+        if self.revalidate is not None:
+            await self.revalidate(request, response)
         succeeded = claimed.model_copy(
             update={"status": OperationStatus.SUCCEEDED, "result": response.model_dump(mode="json")}
         )

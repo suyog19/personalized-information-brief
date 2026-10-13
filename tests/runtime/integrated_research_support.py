@@ -1,0 +1,388 @@
+"""Synthetic semantic fixtures over actual production research/Dapr/Postgres wiring.
+
+Only runtime plumbing evidence. Never semantic-quality or live source evidence.
+"""
+
+import asyncio
+import hashlib
+import json
+import os
+import sys
+import time
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+from psycopg.types.json import Jsonb
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).parent))
+from support import TestAuthorization, TestModel  # noqa: E402
+
+from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository  # noqa: E402
+from pib.adapters.postgres.database import Database  # noqa: E402
+from pib.adapters.postgres.research_execution import PostgresResearchSessions  # noqa: E402
+from pib.adapters.postgres.runtime import PostgresRuntimeRepository  # noqa: E402
+from pib.adapters.postgres.telemetry import PostgresTelemetry  # noqa: E402
+from pib.adapters.postgres.tracking import PostgresTrackingRepository  # noqa: E402
+from pib.adapters.postgres.workbench import PostgresConversationHistory  # noqa: E402
+from pib.agents.research.models import ResearchDecision, ResearchSourceScope  # noqa: E402
+from pib.application.orchestration.service import ApplicationOrchestrator  # noqa: E402
+from pib.application.services.research import ResearchApplicationService  # noqa: E402
+from pib.bootstrap.durable_runtime import compose_durable, deployed_versions  # noqa: E402
+from pib.bootstrap.research_execution import ResearchExecution, research_versions  # noqa: E402
+from pib.core.research import SourceObservation  # noqa: E402
+from pib.core.research_review import ResearchReviewResponse  # noqa: E402
+from pib.identity.models import AuthorizationDecision  # noqa: E402
+from pib.model.models import ModelResponse, ModelUsage  # noqa: E402
+from pib.persistence.research import ResearchPublication  # noqa: E402
+from pib.persistence.research_execution import ResearchProgram  # noqa: E402
+from pib.runtime.execution import RuntimeService  # noqa: E402
+from pib.runtime.models import ResourceLimits  # noqa: E402
+from pib.runtime.policy import fingerprint  # noqa: E402
+from pib.tools.models import ToolPolicy, ToolResponse  # noqa: E402
+from pib.tools.research import InspectionResult, SearchResult  # noqa: E402
+
+
+class Authorization(TestAuthorization):
+    async def authorize(self, request):
+        if request.action == "pii.research.execute":
+            return AuthorizationDecision(
+                allowed=request.principal.user_id.startswith("runtime-test:"),
+                policy_version="synthetic-research-v0.1",
+                reason_code="SYNTHETIC_RESEARCH",
+            )
+        return await super().authorize(request)
+
+
+async def count_call(database, kind, operation_ref, run_ref):
+    async with database.transaction() as cx:
+        await cx.execute(
+            "CREATE TABLE IF NOT EXISTS pii.test_integrated_research_calls "
+            "(kind text, operation_ref text, run_ref text)"
+        )
+        await cx.execute(
+            "INSERT INTO pii.test_integrated_research_calls VALUES(%s,%s,%s)",
+            (kind, operation_ref, run_ref),
+        )
+
+
+class ResearchModel(TestModel):
+    def __init__(self, database, mode):
+        super().__init__(database)
+        self.mode = mode
+
+    async def generate(self, request, output_type):
+        if output_type not in {ResearchDecision, ResearchPublication, ResearchReviewResponse}:
+            return await super().generate(request, output_type)
+        value = json.loads(request.input_json)
+        run_ref = value.get("run_ref") or value["proposal"]["outcome"]["run_ref"]
+        await count_call(self.database, output_type.__name__, request.operation_ref, run_ref)
+        if output_type in {ResearchDecision, ResearchPublication}:
+            # Production context must carry retained evidence, not only the
+            # accepted canonical artifact. All HTTP fixtures begin with a user turn.
+            assert value["dialogue_status"] == "PARTIAL"
+            assert value["original_dialogue"][0]["role"] == "user"
+            assert value["original_dialogue"][0]["text"]
+            assert value["original_dialogue"][0]["evidence_ref"]
+        if output_type is ResearchDecision:
+            if self.mode == "source-only":
+                assert value["discovery_available"] is False
+                assert value["source_scopes"][0]["rights_ref"] == "synthetic-source"
+            if not value["history"] and self.mode == "source-only":
+                output = {
+                    "action": "inspect",
+                    "skill": "inspection",
+                    "summary": "Read independently admitted original source",
+                    "url": "https://source.example/measurement",
+                }
+            elif not value["history"]:
+                output = {
+                    "action": "search",
+                    "skill": "discovery",
+                    "summary": "Find sources",
+                    "query": "synthetic public research",
+                }
+            elif not value["observations"] and self.mode != "inconclusive":
+                output = {
+                    "action": "inspect",
+                    "skill": "inspection",
+                    "summary": "Read candidate",
+                    "url": "https://source.example/measurement",
+                }
+            else:
+                output = {"action": "finish", "skill": "synthesis", "summary": "Stop honestly"}
+        elif output_type is ResearchPublication:
+            output = self.proposal(value, request.operation_ref)
+        else:
+            issues = []
+            if self.mode == "veto":
+                issues = [
+                    {
+                        "severity": "MATERIAL",
+                        "category": "unsupported_inference",
+                        "summary": "Synthetic material source-support concern",
+                    }
+                ]
+            output = {
+                "verdict": "QUALIFY" if self.mode in {"partial", "inconclusive"} else "ACCEPT",
+                "summary": "Synthetic independent source audit",
+                "issues": issues,
+                "checkpoints": [
+                    {
+                        "action_ref": item["action_ref"],
+                        "assessment": "SATISFACTORY",
+                        "summary": "Observed action",
+                    }
+                    for item in value["observed_history"]
+                ],
+                "caveats": ["Synthetic provider is not semantic-quality evidence"],
+            }
+        return ModelResponse(
+            output=output_type.model_validate(output).model_dump(mode="json"),
+            provider="test",
+            model="test",
+            provider_response_ref="synthetic:" + request.operation_ref,
+            usage=ModelUsage(input_tokens=10, output_tokens=10, cost_usd=0.0001),
+        )
+
+    def proposal(self, value, operation_ref):
+        suffix = hashlib.sha256(operation_ref.encode()).hexdigest()[:20]
+        link = {
+            "canonical_ref": value["intent"]["canonical_ref"],
+            "canonical_version": value["intent"]["version"],
+        }
+        incomplete = self.mode in {"partial", "inconclusive"}
+        limits = ["Independent corroboration unavailable"] if incomplete else []
+        observations = value["observations"]
+        findings, assessments, brief_findings = [], [], []
+        if observations:
+            source = observations[0]
+            claim = "Measured result 42."
+            assessments = [
+                {
+                    "assessment_ref": "assessment:" + suffix,
+                    "observation_ref": source["observation_ref"],
+                    "claim": claim,
+                    "supporting_excerpt": claim,
+                    "support": "SUPPORTED",
+                }
+            ]
+            findings = [
+                {
+                    "finding_ref": "finding:" + suffix,
+                    "claim": claim,
+                    "assessment_refs": ["assessment:" + suffix],
+                }
+            ]
+            brief_findings = [
+                {
+                    "finding_ref": "finding:" + suffix,
+                    "text": claim,
+                    "citation_observation_refs": [source["observation_ref"]],
+                }
+            ]
+        assessment = "INCONCLUSIVE" if not findings else "PARTIAL" if incomplete else "SUFFICIENT"
+        return {
+            "outcome": {
+                "outcome_ref": "outcome:" + suffix,
+                "run_ref": value["run_ref"],
+                "intent": link,
+                "assessment": assessment,
+                "stop_reason": ("EVIDENCE_INSUFFICIENT" if incomplete else "EVIDENCE_SUFFICIENT"),
+                "findings": findings,
+                "unmet_requirements": limits,
+                "limitations": limits,
+                "evaluated_at": value["observed_at"],
+            },
+            "briefing": {
+                "briefing_ref": "briefing:" + suffix,
+                "outcome_ref": "outcome:" + suffix,
+                "run_ref": value["run_ref"],
+                "intent": link,
+                "title": "Synthetic research",
+                "summary": "Evidence qualified" if incomplete else "Measured result 42.",
+                "findings": brief_findings,
+                "limitations": limits,
+                "observed_through": value["observed_at"],
+            },
+            "assessments": assessments,
+        }
+
+
+class RightsTools:
+    def __init__(self, database, sessions, mode):
+        self.database, self.sessions, self.mode = database, sessions, mode
+
+    def ready(self):
+        return True
+
+    def catalog(self):
+        return self.mode != "source-only", (
+            ResearchSourceScope(
+                scope_ref="synthetic-original-source-scope",
+                url_prefix="https://source.example/measurement",
+                entrypoints=("https://source.example/measurement",),
+                rights_ref="synthetic-source",
+                license_ref="controlled-test-owner-permission",
+                description="Controlled synthetic original fixture, not live-source evidence.",
+            ),
+        )
+
+    def policy(self, tool_name):
+        return ToolPolicy(
+            max_cost_usd=0.007 if tool_name == "research.search" else 0, timeout_seconds=20
+        )
+
+    async def revalidate(self, request, response):
+        return None
+
+    async def revalidate_evidence(self, principal, run_ref):
+        await self.sessions.live_record(principal, run_ref)
+        for permit in await self.sessions.permits(principal, run_ref):
+            assert permit.display_excerpt and permit.expires_at > datetime.now(UTC)
+
+    async def execute(self, request):
+        # The call ledger is keyed by logical Runtime operation; no in-memory fixture state.
+        await count_call(self.database, request.tool_name, request.operation_ref, "tool")
+        if request.tool_name == "research.search":
+            result = SearchResult(
+                status="OK",
+                reason="Synthetic discovery locators are not evidence",
+                candidates=()
+                if self.mode == "inconclusive"
+                else (
+                    {
+                        "url": "https://source.example/measurement",
+                        "title": "Measurement",
+                        "source_rights_eligible": True,
+                    },
+                ),
+                rights_ref="synthetic-discovery",
+                retention_until=datetime.now(UTC) + timedelta(days=1),
+            )
+            return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0.007)
+        excerpt = "Measured result 42."
+        observation = SourceObservation(
+            observation_ref="source:"
+            + hashlib.sha256(request.operation_ref.encode()).hexdigest()[:20],
+            source_url="https://source.example/measurement",
+            retrieved_at=datetime.now(UTC),
+            retrieval_status="RETRIEVED",
+            tool_operation_ref=request.operation_ref,
+            content_sha256=hashlib.sha256(excerpt.encode()).hexdigest(),
+            excerpt=excerpt,
+            source_title="Synthetic original-source fixture",
+            source_origin_ref="synthetic-source",
+        )
+        result = InspectionResult(
+            status="OK",
+            reason="Synthetic authorized passage",
+            observation=observation,
+            original_url=observation.source_url,
+            final_url=observation.source_url,
+            source_lineage=(observation.source_url,),
+            lineage_rights_refs=("synthetic-source",),
+            text_offset=0,
+            total_characters=len(excerpt),
+            source_type="text/plain",
+            rights_ref="synthetic-source",
+            retention_until=datetime.now(UTC) + timedelta(days=1),
+            acquisition_origin="CONTROLLED_FIXTURE",
+            attribution_notice="Controlled synthetic fixture; explicit test-owner permission.",
+        )
+        return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
+
+
+def application(dsn, mode="supported"):
+    database = Database(dsn)
+    authorization = Authorization()
+    model = ResearchModel(database, mode)
+    app = compose_durable(
+        database=database,
+        model=model,
+        authorization=authorization,
+        versions=deployed_versions("test", "test"),
+        telemetry=PostgresTelemetry(dsn),
+    )
+    program = ResearchProgram(
+        program_ref="synthetic-integrated-" + mode,
+        approval_ref="TEST_ONLY_NOT_PAID_APPROVAL",
+        approved_budget_usd=30,
+        uat_reserve_usd=6,
+        expires_at=datetime(2030, 1, 1, tzinfo=UTC),
+        model_provider="test",
+        model="test",
+        input_token_price_usd=0.000002,
+        output_token_price_usd=0.00001,
+        tariff_ref="synthetic-tariff",
+        provider_rights_ref="synthetic-discovery",
+        source_policy_ref="synthetic-source",
+        limits=ResourceLimits(
+            max_steps=16,
+            max_model_calls=16,
+            max_tool_calls=12,
+            max_attempts=1,
+            max_total_tokens=200000,
+            max_output_tokens=7000,
+            max_cost_usd=2,
+        ),
+    )
+    versions = research_versions(program)
+    sessions = PostgresResearchSessions(database)
+    operations = PostgresRuntimeRepository(database, versions)
+    tools = RightsTools(database, sessions, mode)
+    service = RuntimeService(
+        repository=operations,
+        execution=ResearchExecution(
+            model=model,
+            operations=operations,
+            sessions=sessions,
+            artifacts=sessions.artifacts,
+            canonical=PostgresCanonicalIntentRepository(database),
+            authorization=authorization,
+            tools=tools,
+            telemetry=app.telemetry,
+            tracking=PostgresTrackingRepository(database),
+            history=PostgresConversationHistory(database),
+        ),
+        authorization=authorization,
+        telemetry=app.telemetry,
+    )
+    app.runtime.register_execution_service(versions.agent_definition, service)
+    research = ResearchApplicationService(
+        tracking=PostgresTrackingRepository(database),
+        canonical=PostgresCanonicalIntentRepository(database),
+        sessions=sessions,
+        orchestrator=ApplicationOrchestrator(app.runtime, versions),
+        authorization=authorization,
+        rights=tools,
+        program=program,
+        versions=versions,
+    )
+    return app, research, program
+
+
+async def install(app, program):
+    body = program.model_dump(mode="json")
+    async with app.database.transaction() as cx:
+        await cx.execute(
+            "INSERT INTO pii.research_programs(program_ref,fingerprint,body) VALUES(%s,%s,%s) "
+            "ON CONFLICT DO NOTHING",
+            (program.program_ref, fingerprint(body), Jsonb(body)),
+        )
+
+
+def main():
+    app, _, _ = application(
+        os.environ["PIB_TEST_POSTGRES_DSN"], os.environ.get("PIB_TEST_RESEARCH_CASE", "supported")
+    )
+    app.runtime.start_worker()
+    Path(os.environ["PIB_TEST_WORKER_READY"]).write_text("ready", encoding="utf-8")
+    while True:
+        with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+            runner.run(app.runtime.reconcile())
+        time.sleep(0.2)
+
+
+if __name__ == "__main__":
+    main()

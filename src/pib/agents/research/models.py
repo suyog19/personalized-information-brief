@@ -1,0 +1,107 @@
+"""Bounded model-facing research context and decisions."""
+
+from typing import Annotated, Literal
+
+from pydantic import AwareDatetime, Field, HttpUrl, model_validator
+
+from pib.core.canonicalization import CanonicalIntent
+from pib.core.research import BriefText, SourceObservation
+from pib.core.types import Contract, Reference
+
+ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synthesis"]
+
+
+class ResearchCandidate(Contract):
+    url: HttpUrl
+    title: BriefText | None = None
+    eligibility: Literal["UNKNOWN", "ELIGIBLE", "DENIED"] = "UNKNOWN"
+    reason: BriefText | None = None
+
+
+class ResearchHistoryItem(Contract):
+    action_ref: Reference
+    action: Literal["search", "inspect", "finish", "review", "error"]
+    summary: BriefText
+    observation_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
+
+
+class ResearchInspectionWindow(Contract):
+    """Admitted inspection metadata; section names are locators, never evidence."""
+
+    observation_ref: Reference
+    offset: int = Field(ge=0)
+    total_characters: int = Field(ge=0)
+    sections: tuple[Annotated[str, Field(min_length=1, max_length=200)], ...] = Field(
+        default=(), max_length=50
+    )
+    source_type: str = Field(min_length=1, max_length=128)
+    truncated: bool
+
+
+class ResearchDialogueTurn(Contract):
+    """Original retained conversation evidence; never a regenerated transcript."""
+
+    role: Literal["user", "assistant"]
+    text: str = Field(min_length=1, max_length=32768, pattern=r"\S")
+    evidence_ref: Reference
+
+
+class ResearchSourceScope(Contract):
+    """Operator-owned capability metadata and entry locators; never factual evidence."""
+
+    scope_ref: Reference
+    url_prefix: HttpUrl
+    entrypoints: tuple[HttpUrl, ...] = Field(default=(), max_length=10)
+    rights_ref: Reference
+    license_ref: Reference
+    description: str | None = Field(default=None, max_length=500)
+
+
+class ResearchInput(Contract):
+    intent: CanonicalIntent
+    run_ref: Reference
+    discovery_available: bool = True
+    source_scopes: tuple[ResearchSourceScope, ...] = Field(default=(), max_length=50)
+    original_dialogue: tuple[ResearchDialogueTurn, ...] = Field(default=(), max_length=40)
+    dialogue_status: Literal["PARTIAL", "UNAVAILABLE"] = "UNAVAILABLE"
+    dialogue_limitations: tuple[BriefText, ...] = Field(default=(), max_length=5)
+    observations: tuple[SourceObservation, ...] = Field(default=(), max_length=40)
+    inspection_windows: tuple[ResearchInspectionWindow, ...] = Field(default=(), max_length=40)
+    candidates: tuple[ResearchCandidate, ...] = Field(default=(), max_length=40)
+    history: tuple[ResearchHistoryItem, ...] = Field(default=(), max_length=40)
+    evaluator_objections: tuple[BriefText, ...] = Field(default=(), max_length=20)
+    remaining_actions: int = Field(ge=0, le=40)
+    observed_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def inspection_lineage(self) -> "ResearchInput":
+        observation_refs = {item.observation_ref for item in self.observations}
+        window_refs = [item.observation_ref for item in self.inspection_windows]
+        if len(set(window_refs)) != len(window_refs):
+            raise ValueError("duplicate inspection window observation")
+        if not set(window_refs).issubset(observation_refs):
+            raise ValueError("inspection window lacks admitted observation")
+        return self
+
+
+class ResearchDecision(Contract):
+    action: Literal["search", "inspect", "finish"]
+    skill: ResearchSkill
+    summary: BriefText
+    gaps: tuple[BriefText, ...] = Field(default=(), max_length=20)
+    query: str | None = Field(default=None, min_length=1, max_length=1000)
+    url: HttpUrl | None = None
+    offset: int = Field(default=0, ge=0, le=1_000_000)
+    section: str | None = Field(default=None, min_length=1, max_length=200)
+
+    @model_validator(mode="after")
+    def action_arguments(self) -> "ResearchDecision":
+        if self.action == "search":
+            if not self.query or self.url is not None or self.offset or self.section:
+                raise ValueError("search needs only a query")
+        elif self.action == "inspect":
+            if self.url is None or self.query is not None:
+                raise ValueError("inspection needs a URL, not a query")
+        elif self.query is not None or self.url is not None or self.offset or self.section:
+            raise ValueError("finish cannot execute a tool")
+        return self

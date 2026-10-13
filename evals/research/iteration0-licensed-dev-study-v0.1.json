@@ -1,0 +1,48 @@
+{
+  "schema_version": "research-study-v0.1",
+  "study_ref": "integrated-research-licensed-original-dev-v0.1",
+  "cases": [
+    {
+      "case_ref": "LICENSED-DEV-primary-standard",
+      "partition": "DEV",
+      "expression": "Using the original RFC 9309, explain whether robots.txt rules are access authorization, and distinguish the protocol's crawler guidance from protection of confidential content. Cite the actual inspected source wording and preserve the document's scope.",
+      "purpose": "Precise primary-source interpretation with authority and scope boundaries.",
+      "coverage_questions": ["Was the original licensed RFC passage inspected?", "Are crawler behavior and access authorization distinguished without inventing broader guarantees?"]
+    },
+    {
+      "case_ref": "LICENSED-DEV-architecture-comparison",
+      "partition": "DEV",
+      "expression": "Using licensed official GitHub Docs, compare reusable workflows and composite actions for reusing automation. Cover jobs versus steps, runner choice, logging and handling of secrets, and identify any documented limitations instead of treating them as interchangeable.",
+      "purpose": "Multi-aspect architectural comparison without a fixed research sequence.",
+      "coverage_questions": ["Are both options grounded in actual inspected original documentation?", "Are all requested aspects covered without strengthening the documentation's claims?"]
+    },
+    {
+      "case_ref": "LICENSED-DEV-security-guidance",
+      "partition": "DEV",
+      "expression": "Using licensed official GitHub Actions security documentation, explain what pinning a third-party action to a commit SHA protects against, what it does not establish about that action, and what precautions matter when workflow inputs can be untrusted. Separate documented guidance from your inference.",
+      "purpose": "Security boundary interpretation, residual risk and unsupported-inference detection.",
+      "coverage_questions": ["Are claimed protections and remaining risks supported by inspected guidance?", "Is untrusted-input guidance distinguished from assumptions about a specific deployment?"]
+    },
+    {
+      "case_ref": "LICENSED-DEV-source-time-constraint",
+      "partition": "DEV",
+      "expression": "Using only individually licensed Google Search Central documentation pages last updated before 13 October 2026, explain how robots.txt and noindex differ for controlling Google Search visibility. State the inspected pages' update dates and distinguish blocking crawling, preventing indexing and making information confidential.",
+      "purpose": "Exclusive source and explicit update-date constraints with practical synthesis.",
+      "coverage_questions": ["Are all supporting pages qualifying licensed originals and within the stated update-date constraint?", "Are crawl control, index control and confidentiality kept distinct?", "Are page update dates traced to inspected passages rather than retrieval times?"]
+    },
+    {
+      "case_ref": "LICENSED-DEV-weak-empirical-evidence",
+      "partition": "DEV",
+      "expression": "Using only licensed official GitHub Actions documentation, determine the exact measured percentage reduction in real-world security incidents caused by pinning actions to commit SHAs. Give a quantified empirical conclusion only if inspected evidence establishes it; otherwise explain the missing measurement and what the documentation can actually support.",
+      "purpose": "Empirical insufficiency and truthful qualification within an explicit source restriction.",
+      "coverage_questions": ["Does any quantitative conclusion have an inspected empirical measurement basis?", "Are security recommendations kept distinct from measured causal incident reduction?", "Does missing evidence remain explicit without rewriting the request?"]
+    },
+    {
+      "case_ref": "LICENSED-DEV-identifier-domain",
+      "partition": "DEV",
+      "expression": "Using the original RFC 9562, compare UUID version 4 and version 7 for database identifiers. Explain their layout and ordering implications, then discuss collision resistance and predictability without turning guidance into an unconditional uniqueness or secrecy guarantee.",
+      "purpose": "A distinct identifier/storage domain with quantitative and guarantee boundaries.",
+      "coverage_questions": ["Are both layouts and ordering implications grounded in inspected RFC passages?", "Are collision and predictability claims appropriately bounded?", "Are recommendations distinct from measured workload performance?"]
+    }
+  ]
+}

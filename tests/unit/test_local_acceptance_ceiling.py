@@ -79,3 +79,82 @@ def test_cost_reservation_ceiling_precedes_provider_call(tmp_path):
             )
         )
     assert json.loads(path.read_text())["calls"] == []
+
+
+@pytest.mark.parametrize("rate", [-1, 0, float("inf"), True, "0.000005"])
+def test_fresh_allowance_cannot_lower_or_invalidate_its_tariff_ceiling(tmp_path, rate):
+    path = tmp_path / "budget.json"
+    path.write_text(
+        json.dumps(
+            {
+                "approval_ref": "unit-only",
+                "max_calls": 1,
+                "max_usd": 2,
+                "calls": [],
+                "input_token_price_ceiling_usd": rate,
+            }
+        )
+    )
+
+    class Provider:
+        async def generate(self, *args):
+            pytest.fail("invalid tariff must not dispatch")
+
+    request = ModelRequest(
+        operation_ref="fixture",
+        instructions="fixture",
+        input_json="{}",
+        prompt_version="fixture",
+        output_schema_version="fixture",
+        max_output_tokens=100,
+    )
+    with pytest.raises(PortError, match="TARIFF_INVALID"):
+        asyncio.run(
+            LocalAcceptanceBudget(Provider(), path, 0.000002, 0.00001).generate(
+                request, PrivacyDecision
+            )
+        )
+    assert json.loads(path.read_text())["calls"] == []
+
+
+def test_fresh_allowance_applies_conservative_ceiling_without_changing_provider_request(tmp_path):
+    path = tmp_path / "budget.json"
+    path.write_text(
+        json.dumps(
+            {
+                "approval_ref": "unit-only",
+                "max_calls": 1,
+                "max_usd": 2,
+                "calls": [],
+                "input_token_price_ceiling_usd": 0.000005,
+                "output_token_price_ceiling_usd": 0.000020,
+            }
+        )
+    )
+    request = ModelRequest(
+        operation_ref="fixture",
+        instructions="fixture",
+        input_json="{}",
+        prompt_version="fixture",
+        output_schema_version="fixture",
+        max_output_tokens=100,
+    )
+
+    class Provider:
+        async def generate(self, received, output_type):
+            assert received is request
+            return ModelResponse(
+                output={"decision": "DENY", "minimized_excerpt": ""},
+                provider="fixture",
+                model="fixture",
+                usage=ModelUsage(input_tokens=100, output_tokens=50),
+            )
+
+    asyncio.run(
+        LocalAcceptanceBudget(Provider(), path, 0.000002, 0.00001).generate(
+            request, PrivacyDecision
+        )
+    )
+    call = json.loads(path.read_text())["calls"][0]
+    assert call["charged_usd"] == pytest.approx(0.0015)
+    assert call["input_token_price_ceiling_usd"] == 0.000005

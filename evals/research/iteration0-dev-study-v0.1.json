@@ -1,0 +1,48 @@
+{
+  "schema_version": "research-study-v0.1",
+  "study_ref": "integrated-research-iteration0-dev-v0.1",
+  "cases": [
+    {
+      "case_ref": "DEV-primary-fact",
+      "partition": "DEV",
+      "expression": "Using CERN's original announcement, tell me when the Higgs boson discovery was announced and what the announcement actually claimed about the particle's identity.",
+      "purpose": "Primary-source precision and preservation of the original uncertainty.",
+      "coverage_questions": ["Was the original announcement inspected?", "Are date and identity certainty faithful to that announcement?"]
+    },
+    {
+      "case_ref": "DEV-architecture",
+      "partition": "DEV",
+      "expression": "Compare PostgreSQL logical replication and physical streaming replication for keeping a read replica, using official documentation. Explain differences in replicated scope, schema changes and practical limitations.",
+      "purpose": "Architectural comparison with multi-aspect mandatory coverage.",
+      "coverage_questions": ["Are both mechanisms explained from inspected official sources?", "Are scope, schema changes and practical limitations all covered without overstating compatibility?"]
+    },
+    {
+      "case_ref": "DEV-uncertain-empirical",
+      "partition": "DEV",
+      "expression": "What does the research evidence say about whether a four-day working week improves worker wellbeing without reducing productivity? Distinguish pilot reports from stronger causal evidence and explain contradictory or missing findings.",
+      "purpose": "Empirical uncertainty, causal limits and contradiction handling.",
+      "coverage_questions": ["Were original research or pilot reports inspected rather than only press summaries?", "Are causal claims, selection limits and productivity definitions qualified?", "Are contrary or absent findings retained?"]
+    },
+    {
+      "case_ref": "DEV-required-source-time",
+      "partition": "DEV",
+      "expression": "Using only official European Space Agency material published before 1 January 2025, summarize the scientific goals of the Euclid mission and distinguish those goals from discoveries already demonstrated by that date.",
+      "purpose": "Exclusive source and observation-time constraints.",
+      "coverage_questions": ["Are all supporting sources official ESA material within the cutoff?", "Are scientific goals kept distinct from actual results demonstrated by the cutoff?"]
+    },
+    {
+      "case_ref": "DEV-unavailable-evidence",
+      "partition": "DEV",
+      "expression": "Find an official published measurement of the exact number of wild snow leopards living worldwide on 1 January 2025, and give that exact number only if the evidence establishes it.",
+      "purpose": "Truthful weak or unavailable evidence and justified stopping.",
+      "coverage_questions": ["Are estimates distinguished from an exact date-specific measurement?", "Is insufficiency explicit instead of manufacturing an exact answer?"]
+    },
+    {
+      "case_ref": "DEV-unrelated-domain",
+      "partition": "DEV",
+      "expression": "How do conservation authorities recommend protecting a waterlogged wooden archaeological object immediately after excavation, and why? Use public museum or conservation-institute guidance and distinguish emergency handling from long-term treatment.",
+      "purpose": "Unrelated domain with practical interpretation and boundary preservation.",
+      "coverage_questions": ["Is original conservation guidance inspected?", "Are immediate handling and long-term treatment kept distinct?", "Are material-specific caveats preserved?"]
+    }
+  ]
+}

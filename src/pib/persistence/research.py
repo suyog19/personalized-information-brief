@@ -1,16 +1,14 @@
-"""Dormant owner-scoped research storage; callers must authorize before using the port."""
+"""Owner-scoped research storage; callers must authorize before using the port."""
 
 from typing import Annotated, Literal, Protocol
 
 from pydantic import AwareDatetime, Field
 
 from pib.core.research import (
-    Briefing,
     CanonicalIntentLink,
-    EvidenceAssessment,
-    ResearchOutcome,
     SourceObservation,
 )
+from pib.core.research import ResearchPublication as ResearchPublication
 from pib.core.types import Contract, Reference
 from pib.identity.models import Principal
 
@@ -32,12 +30,6 @@ class ResearchStorageRecord(Contract):
     created_at: AwareDatetime
     expires_at: AwareDatetime
     published_at: AwareDatetime | None = None
-
-
-class ResearchPublication(Contract):
-    outcome: ResearchOutcome
-    briefing: Briefing
-    assessments: tuple[EvidenceAssessment, ...] = Field(max_length=600)
 
 
 class ResearchRepository(Protocol):

@@ -1,0 +1,59 @@
+"""Generated identities are not card prose; content/credential checks stay strict."""
+
+import pytest
+
+from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+
+HASH = "b5f724f5c57ffa78045587476567e775d0c1c8855ce7f454eb051102a1e30a56"
+
+
+@pytest.mark.parametrize(
+    "field,prefix",
+    [
+        ("operation_ref", "tool:"),
+        ("event_ref", "tool:"),
+        ("input_fingerprint", ""),
+        ("content_sha256", ""),
+        ("assessment_ref", "research:"),
+    ],
+)
+def test_typed_generated_hash_has_no_payment_false_positive(field, prefix):
+    assert contains_obvious_secret_or_payment_data(HASH)
+    assert not contains_research_secret_or_payment_data({field: prefix + HASH})
+
+
+@pytest.mark.parametrize("field", ["query", "excerpt", "summary", "claim", "source_url", "unknown"])
+def test_content_fields_preserve_conservative_scan(field):
+    assert contains_research_secret_or_payment_data({field: "Card 4111 1111 1111 1111"})
+    assert contains_research_secret_or_payment_data({field: HASH})
+
+
+def test_identity_fields_never_exempt_actual_card_or_credential_assignment():
+    for value in ("4111 1111 1111 1111", "api_key=" + HASH, "password=foo"):
+        assert contains_research_secret_or_payment_data({"operation_ref": value})
+    assert contains_research_secret_or_payment_data({"data": {"query": "api_key=secret"}})
+    assert contains_research_secret_or_payment_data({"password=secret": "innocuous"})
+
+
+def test_typed_reference_lists_keep_context_but_unknown_lists_do_not():
+    assert not contains_research_secret_or_payment_data({"observation_refs": ["obs:" + HASH]})
+    assert contains_research_secret_or_payment_data({"caveats": ["obs:" + HASH]})
+
+
+def test_untyped_event_numbers_cannot_bypass_literal_payment_guard():
+    assert contains_research_secret_or_payment_data({"data": {"card_number": 4111111111111111}})
+    assert contains_research_secret_or_payment_data({"data": {"card_number": 4111111111111111.0}})
+    assert not contains_research_secret_or_payment_data({"usage": {"input_tokens": 12000}})
+
+
+@pytest.mark.parametrize("field", ["cost_usd", "cost_reservation_usd", "latency_ms"])
+def test_calculated_metric_fraction_is_not_card_prose(field):
+    # Exact value recovered from the failed real PostgreSQL/Dapr veto journey.
+    value = 0.09789800000000001
+    assert contains_obvious_secret_or_payment_data(str(value))
+    assert not contains_research_secret_or_payment_data({field: value})
+    assert contains_research_secret_or_payment_data({field: str(value)})
+    assert contains_research_secret_or_payment_data({field: 4111111111111111.0})
+    assert contains_research_secret_or_payment_data({field: "api_key=secret"})
+    assert contains_research_secret_or_payment_data({"unknown": value})
