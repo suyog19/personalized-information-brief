@@ -2,10 +2,11 @@ import { request } from './api'
 
 export type ResearchView = {
   rerun_of?: string | null
+  rerun_eligible?: boolean
   run_id: string; status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED' | 'SUPERSEDED' | 'REVOKED'
   retention_until?: string | null
   canonical_ref: string; canonical_version: number
-  usage: { cost_usd: number; reserved_cost_usd: number; model_calls: number; tool_calls: number; input_tokens: number; output_tokens: number }
+  usage: { cost_usd: number; reserved_cost_usd: number; model_calls: number; tool_calls: number; input_tokens: number; output_tokens: number; programme_actual_cost_usd?: number; programme_unresolved_cost_usd?: number; programme_unsettled_operation_count?: number }
   outcome?: { assessment: 'SUFFICIENT' | 'PARTIAL' | 'INCONCLUSIVE'; stop_reason: string; findings: { finding_ref: string; claim: string; uncertainty?: string | null }[]; unmet_requirements: string[]; limitations: string[] } | null
   briefing?: { title: string; summary: string; findings: { finding_ref: string; text: string; citation_observation_refs: string[] }[]; limitations: string[]; observed_through: string } | null
   observations: { observation_ref: string; source_url: string; source_title?: string | null; retrieved_at: string; excerpt?: string | null; attribution_notice?: string | null; license_url?: string | null; source_mapping_url?: string | null; acquisition_origin?: 'INDEPENDENT_ORIGINAL' | 'CONTROLLED_FIXTURE' | null }[]

@@ -19,7 +19,7 @@ from pib.agents.research.skills import (
     SYNTHESIS_INSTRUCTIONS,
 )
 from pib.core.canonicalization import CanonicalIntent
-from pib.core.research import SourceObservation
+from pib.core.research import SourceObservation, SupportStatus
 from pib.core.research_review import (
     IndependentResearchReview,
     ResearchReviewResponse,
@@ -31,6 +31,57 @@ from pib.core.research_review import (
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 from pib.persistence.research import ResearchPublication
+
+
+def project_declared_publication(
+    proposal: ResearchPublication, observations: tuple[SourceObservation, ...]
+) -> ResearchPublication:
+    """Project declared semantics without repairing claims, evidence or foreign lineage."""
+    known_observations = {item.observation_ref for item in observations}
+    assessments = {item.assessment_ref: item for item in proposal.assessments}
+    findings = {item.finding_ref: item for item in proposal.outcome.findings}
+    displayed = []
+    for item in proposal.briefing.findings:
+        if not set(item.citation_observation_refs).issubset(known_observations):
+            raise ValueError("briefing has foreign citation evidence")
+        finding = findings.get(item.finding_ref)
+        if finding is None or item.text != finding.claim:
+            raise ValueError("briefing must preserve every exact finding claim")
+        references = []
+        for ref in finding.assessment_refs:
+            assessment = assessments.get(ref)
+            if assessment is None or assessment.claim != finding.claim:
+                raise ValueError("finding assessment claims or references differ")
+            if assessment.observation_ref not in known_observations:
+                raise ValueError("evidence assessment has foreign source")
+            if assessment.support == SupportStatus.SUPPORTED:
+                references.append(assessment.observation_ref)
+        citations = tuple(dict.fromkeys(references))
+        if not citations:
+            raise ValueError("finding lacks supported assessment of exact claim")
+        displayed.append(item.model_copy(update={"citation_observation_refs": citations}))
+    limitations = tuple(
+        dict.fromkeys(
+            (
+                *proposal.briefing.limitations,
+                *proposal.outcome.limitations,
+                *proposal.outcome.unmet_requirements,
+                *(
+                    finding.uncertainty
+                    for finding in proposal.outcome.findings
+                    if finding.uncertainty
+                ),
+            )
+        )
+    )
+    if len(limitations) > 20:
+        raise ValueError("declared publication limitations exceed briefing bound")
+    briefing = proposal.briefing.model_copy(
+        update={"findings": tuple(displayed), "limitations": limitations}
+    )
+    return ResearchPublication.model_validate(
+        {**proposal.model_dump(), "briefing": briefing.model_dump()}
+    )
 
 
 class ResearchAgent:
@@ -81,6 +132,7 @@ class ResearchAgent:
             or proposal.briefing.observed_through != input.observed_at
         ):
             raise ValueError("proposal observation time mismatch")
+        proposal = project_declared_publication(proposal, input.observations)
         validate_research_proposal(input.intent, proposal, input.observations)
         return proposal
 

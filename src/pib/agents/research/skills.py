@@ -3,8 +3,8 @@
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
-AGENT_VERSION = "research-agent-v0.1"
-PROMPT_VERSION = "research-prompt-v0.2"
+AGENT_VERSION = "research-agent-v0.3"
+PROMPT_VERSION = "research-prompt-v0.3"
 SCHEMA_VERSION = "research-decision-v0.3"
 REVIEW_VERSION = "independent-research-review-v0.1"
 
@@ -22,7 +22,11 @@ SKILLS = (
         guidance=(
             "Identify mandatory coverage, polarity, time and source constraints in the accepted "
             "need. Choose the next highest-value investigation; change tactics when evidence "
-            "is unsuitable."
+            "is unsuitable. Compare inspected windows, history and actual gap closure before "
+            "another fetch. Avoid identical or substantially overlapping windows unless a "
+            "specific new question justifies them. When repeated inspection fails to close "
+            "a gap, switch to another relevant admitted tactic or stop with that uncertainty "
+            "explicitly qualified; do not spend the remaining budget on low-value reinspection."
         ),
     ),
     SkillDefinition(
@@ -106,6 +110,11 @@ observed_at. Every finding must have an assessment of the same exact claim, and 
 SUPPORTED assessment with a verbatim substring from its inspected observation. Cite only those
 observations. Display every outcome finding without strengthening or paraphrasing its claim.
 Summary may explain the established findings and limitations, never introduce uncited facts.
+Declare exact unmet requirements, finding uncertainties and outcome limitations. Their exact
+wording is deterministically projected into briefing limitations, with stable deduplication and
+a hard twenty-entry bound; never omit or compress them to fit. Display citation refs are projected
+only from linked SUPPORTED assessments of the exact finding claim and admitted observations.
+This projection does not establish semantic support or repair claims, foreign refs or evidence.
 Carry every material unmet requirement, uncertainty and limitation into the briefing. SUFFICIENT
 requires actual mandatory coverage; PARTIAL is a qualified outcome; INCONCLUSIVE has no findings.
 All refs are stable within this proposal. The independent reviewer may withhold this proposal.

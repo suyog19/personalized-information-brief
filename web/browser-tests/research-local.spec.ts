@@ -32,7 +32,7 @@ test('unpaid real API research journey retains exact intent and independent publ
   expect(run.run_id).toMatch(/^res_[a-f0-9]{32}$/)
   await expect(page.getByText(mode === 'partial' ? 'Partial result' : 'Supported result', { exact: true })).toBeVisible({ timeout: 90000 })
   await expect(page.getByRole('heading', { name: 'Synthetic research' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Synthetic original-source fixture' })).toHaveAttribute('href', 'https://source.example/measurement')
+  await expect(page.getByRole('link', { name: 'Synthetic original-source fixture' }).first()).toHaveAttribute('href', 'https://source.example/measurement')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.screenshot({ path: testInfo.outputPath(`offline-real-api-${mode}-result.png`), fullPage: true })
   const diagnostics = page.waitForResponse(response => response.url().endsWith('/workbench') && response.request().method() === 'GET')

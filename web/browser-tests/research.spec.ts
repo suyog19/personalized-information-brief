@@ -7,9 +7,14 @@ for (const width of [360, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     const id = 'trk_' + '1'.repeat(32)
     const etag = '"' + 'a'.repeat(32) + '"'
+    const notice = 'Original author; required attribution and source permissions remain unchanged. '.repeat(22)
+    const browserFixture = { ...researchFixture,
+      briefing: { ...researchFixture.briefing!, summary: 'Evidence supports a bounded finding. Read [original source](https://example.org/source).', findings: [researchFixture.briefing!.findings[0], { finding_ref: 'finding:second', text: 'Another bounded finding', citation_observation_refs: ['observation:second-window'] }] },
+      observations: [{ ...researchFixture.observations[0], attribution_notice: notice }, { ...researchFixture.observations[0], attribution_notice: notice, observation_ref: 'observation:second-window', retrieved_at: '2026-10-13T02:00:00Z' }],
+    }
     let started = false
     let commands = 0
-    let retainedRun = researchFixture
+    let retainedRun = browserFixture
     await page.route('**/auth/**', route => route.fulfill({ json: { accessToken: 'test-only' } }))
     await page.route('**/me', route => route.fulfill({ json: { user: { status: 'ACTIVE', roles: ['USER'] } } }))
     await page.route('**/api/v1/knowledge**', route => route.fulfill({ json: { status: 'UNAVAILABLE' } }))
@@ -22,14 +27,14 @@ for (const width of [360, 1440]) {
           expect(route.request().headers()['if-match']).toBe(etag)
           if (route.request().postDataJSON().rerun_of) {
             expect(route.request().postDataJSON().rerun_of).toBe(researchFixture.run_id)
-            retainedRun = { ...researchFixture, run_id: 'res_' + '3'.repeat(32) }
+            retainedRun = { ...browserFixture, run_id: 'res_' + '3'.repeat(32) }
           }
           return route.fulfill({ status: 202, json: retainedRun })
         }
         return route.fulfill({ json: { available: true, run: started ? retainedRun : null } })
       }
       if (path.endsWith('/workbench')) return route.fulfill({ json: {
-        tracking_id: id, research_status: 'COMPLETED', research: researchFixture,
+        tracking_id: id, research_status: 'COMPLETED', research: browserFixture,
         canonical: { canonical_ref: 'intent:accepted', version: 7, provenance_refs: ['expression:original'], semantic_payload: {
           goal: { text: 'Compare energy storage options' }, subjects: [], requirements: [], source_requirements: [], lifecycle: 'ONE_SHOT', unresolved_items: [],
         } }, conversation: { status: 'PARTIAL', limitations: ['Some historical controls were not recorded.'], turns: [{ role: 'user', text: 'Original information need', evidence_ref: 'expression:original' }] },
@@ -48,7 +53,12 @@ for (const width of [360, 1440]) {
     await page.getByRole('button', { name: 'Research now' }).dblclick()
     await expect(page.getByText('Partial result')).toBeVisible()
     expect(commands).toBe(1)
-    await expect(page.getByRole('link', { name: 'Inspected source' })).toHaveAttribute('href', 'https://example.org/source')
+    await expect(page.getByRole('link', { name: 'Inspected source' }).first()).toHaveAttribute('href', 'https://example.org/source')
+    await expect(page.getByRole('link', { name: 'original source', exact: true })).toHaveAttribute('href', 'https://example.org/source')
+    await expect(page.getByText(notice.trim(), { exact: true })).toHaveCount(1)
+    await expect(page.locator('.research-findings').getByRole('link', { name: 'Inspected source' })).toHaveCount(2)
+    await page.getByText('Inspected windows and retrieval times (2)').click()
+    await expect(page.getByRole('region', { name: 'Briefing sources' }).getByText('observation:second-window', { exact: true })).toBeVisible()
     await layout()
     await page.screenshot({ path: testInfo.outputPath('synthetic-published-partial.png'), fullPage: true })
     await page.getByRole('button', { name: 'View research details' }).click()

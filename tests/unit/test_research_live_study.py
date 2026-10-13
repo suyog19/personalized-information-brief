@@ -205,3 +205,116 @@ def test_bearer_is_never_exported(boundary):
     with pytest.raises(live.StudyStop, match="bearer"):
         runner.write(boundary["output"] / "leak.json", {"token": boundary["bearer"]})
     assert not (boundary["output"] / "leak.json").exists()
+
+
+class RetestAPI(API):
+    def __init__(self):
+        super().__init__()
+        self.parent_id = "res_" + "e" * 32
+        self.eligible = True
+        self.unknown_exposure = 0
+        self.unsettled = 0
+        self.missing_versions = False
+        self.unchanged_versions = False
+        self.same_identity = False
+
+    @property
+    def parent(self):
+        return {
+            **super().view,
+            "run_id": self.parent_id,
+            "status": "FAILED",
+            "rerun_eligible": self.eligible,
+            "usage": {
+                "reserved_cost_usd": 0,
+                "programme_unresolved_cost_usd": self.unknown_exposure,
+                "programme_unsettled_operation_count": self.unsettled,
+            },
+            "versions": None
+            if self.missing_versions
+            else {
+                "prompt": "research-vOld",
+                "schema_version": "research-schema-v0.3",
+                "semantic_policy": "research-policy-v0.1",
+            },
+        }
+
+    @property
+    def view(self):
+        return {
+            **super().view,
+            "run_id": self.parent_id if self.same_identity else self.run_id,
+            "rerun_of": self.parent_id,
+            "versions": {
+                "prompt": "research-vOld" if self.unchanged_versions else "research-vNext",
+                "schema_version": "research-schema-v0.3",
+                "semantic_policy": "research-policy-v0.1",
+            },
+        }
+
+    def __call__(self, request):
+        if request.url.path.endswith("/research/" + self.parent_id):
+            self.calls.append((request.method, request.url.path, request.content))
+            return httpx.Response(200, json=self.parent)
+        if request.url.path.endswith("/research"):
+            self.calls.append((request.method, request.url.path, request.content))
+            if request.method == "POST":
+                assert json.loads(request.content) == {"rerun_of": self.parent_id}
+                self.started = True
+                return httpx.Response(200, json=self.view)
+            return httpx.Response(
+                200, json={"available": True, "run": self.view if self.started else self.parent}
+            )
+        return super().__call__(request)
+
+
+def retest(boundary, api):
+    boundary = {**boundary, "mode": "retest"}
+    baseline = {
+        "owner_hash": boundary["owner_hash"],
+        "program_ref": boundary["program"].program_ref,
+        "cases": {
+            "fixture-case": {
+                "phase": "EXPORTED",
+                "expression_sha256": live.text_fingerprint("A fixture need"),
+                "tracking_id": api.identity,
+                "run_id": api.parent_id,
+                "canonical_ref": "intent:fixture",
+                "canonical_version": 1,
+            }
+        },
+    }
+    return study(boundary, api, baseline=baseline)
+
+
+def test_secure_cli_uses_server_eligibility_and_new_linked_version_for_failed_retest(boundary):
+    api = RetestAPI()
+    retest(boundary, api).run()
+    assert mutations(api) == ["/api/v1/tracking/" + api.identity + "/research"]
+    exported = json.loads((boundary["output"] / "exports.json").read_text())
+    assert exported[0]["binding"]["run_id"] == api.run_id != api.parent_id
+
+
+@pytest.mark.parametrize(
+    "defect", ["eligible", "unknown_exposure", "unsettled", "missing_versions"]
+)
+def test_secure_cli_blocks_ineligible_failed_parent_before_paid_command(boundary, defect):
+    api = RetestAPI()
+    setattr(
+        api,
+        defect,
+        False if defect == "eligible" else 0.105736 if defect == "unknown_exposure" else 1,
+    )
+    with pytest.raises(live.StudyStop):
+        retest(boundary, api).run()
+    assert mutations(api) == []
+
+
+@pytest.mark.parametrize("defect", ["unchanged_versions", "same_identity"])
+def test_secure_cli_does_not_count_cached_or_unchanged_parent_as_retest(boundary, defect):
+    api = RetestAPI()
+    setattr(api, defect, True)
+    with pytest.raises(live.StudyStop):
+        retest(boundary, api).run()
+    assert len(mutations(api)) == 1
+    assert not (boundary["output"] / "exports.json").exists()

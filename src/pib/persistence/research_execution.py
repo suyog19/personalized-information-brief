@@ -43,6 +43,18 @@ class ResearchLaunch(Contract):
     program: ResearchProgram
 
 
+class ResearchFinancialStatus(Contract):
+    """Owner-scoped financial receipts; Runtime reserved usage is a separate value."""
+
+    operation_count: int = Field(ge=0)
+    unsettled_operation_count: int = Field(ge=0)
+    unresolved_operation_count: int = Field(ge=0)
+    actual_cost_usd: float = Field(ge=0, allow_inf_nan=False)
+    unresolved_cost_usd: float = Field(ge=0, allow_inf_nan=False)
+    all_operations_succeeded: bool
+    exact_settlement_complete: bool
+
+
 class ResearchEvent(Contract):
     event_ref: str = Field(min_length=1, max_length=256)
     actor: str = Field(min_length=1, max_length=64)

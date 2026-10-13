@@ -18,6 +18,7 @@ from pib.persistence.research import ResearchStorageRecord
 from pib.persistence.research_execution import (
     ResearchCompletion,
     ResearchEvent,
+    ResearchFinancialStatus,
     ResearchLaunch,
     ResearchProgram,
     SourcePermit,
@@ -56,6 +57,88 @@ class PostgresResearchSessions:
                 )
             ).fetchall()
         return tuple(SourcePermit.model_validate(row["body"]) for row in rows)
+
+    async def financial_status(self, principal: Principal, run_ref: str) -> ResearchFinancialStatus:
+        """Prove settled operation identities without reading model/source content."""
+        async with self.database.transaction() as cx:
+            parent = await (
+                await cx.execute(
+                    "SELECT r.runtime_run_ref,l.program_ref FROM pii.research_runs r "
+                    "JOIN pii.research_launches l USING(owner_scope,run_ref) "
+                    "JOIN pii.tracking t ON t.owner_scope=r.owner_scope AND t.id=r.tracking_ref "
+                    "WHERE r.owner_scope=%s AND r.run_ref=%s AND t.removed_at IS NULL",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+            if parent is None:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_FINANCE_UNAVAILABLE")
+            receipts = await (
+                await cx.execute(
+                    "SELECT operation_ref,fingerprint,record->>'status' AS status,"
+                    "CASE WHEN jsonb_typeof(record->'usage'->'cost_usd')='number' "
+                    "THEN (record->'usage'->>'cost_usd')::numeric END AS cost, "
+                    # Match settle's psycopg float8 -> numeric parameter conversion.
+                    # Keep raw receipt cost separately to detect every tariff breach.
+                    "CASE WHEN jsonb_typeof(record->'usage'->'cost_usd')='number' "
+                    "THEN (record->'usage'->>'cost_usd')::double precision::numeric "
+                    "END AS settlement_cost "
+                    "FROM pii.operations WHERE run_id=%s "
+                    "AND record->>'kind' IN ('MODEL','TOOL')",
+                    (parent["runtime_run_ref"],),
+                )
+            ).fetchall()
+            reservations = await (
+                await cx.execute(
+                    "SELECT program_ref,operation_ref,fingerprint,reserved_usd,actual_usd "
+                    "FROM pii.research_budget_operations WHERE owner_scope=%s AND run_ref=%s",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchall()
+        by_ref = {row["operation_ref"]: row for row in receipts}
+        settled = bool(receipts) and len(receipts) == len(reservations)
+        actual, unresolved = 0.0, 0.0
+        unsettled_count, unresolved_count = 0, 0
+        for reservation in reservations:
+            receipt = by_ref.get(reservation["operation_ref"])
+            matched = (
+                receipt is not None
+                and receipt["fingerprint"] == reservation["fingerprint"]
+                and reservation["program_ref"] == parent["program_ref"]
+            )
+            known = (
+                receipt["cost"]
+                if matched and receipt is not None and receipt["status"] in {"SUCCEEDED", "FAILED"}
+                else None
+            )
+            paid = reservation["actual_usd"]
+            if paid is None:
+                unsettled_count += 1
+                settled = False
+            if paid is not None:
+                actual += float(paid)
+            else:
+                unresolved += float(reservation["reserved_usd"])
+                unresolved_count += 1
+            if (
+                not matched
+                or receipt is None
+                or receipt["status"] != "SUCCEEDED"
+                or known is None
+                or paid != receipt["settlement_cost"]
+                or known > reservation["reserved_usd"]
+                or (paid is not None and paid > reservation["reserved_usd"])
+            ):
+                settled = False
+        return ResearchFinancialStatus(
+            operation_count=len(receipts),
+            unsettled_operation_count=unsettled_count,
+            unresolved_operation_count=unresolved_count,
+            actual_cost_usd=actual,
+            unresolved_cost_usd=unresolved,
+            all_operations_succeeded=bool(receipts)
+            and all(row["status"] == "SUCCEEDED" for row in receipts),
+            exact_settlement_complete=settled,
+        )
 
     async def program_ready(self, program: ResearchProgram) -> bool:
         if program.expires_at <= utc_now():

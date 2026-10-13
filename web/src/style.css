@@ -74,6 +74,9 @@ header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 .utterance { white-space: pre-wrap; overflow-wrap: anywhere; }
 .research-result { border-top: 1px solid #d9dfd5; padding-top: 24px; margin-block: 32px; }
 .research-summary, .research-timeline, .research-findings, .research-sources { overflow-wrap: anywhere; }
+.research-source-groups { padding-left: 1.5rem; overflow-wrap: anywhere; }
+.research-source-groups details { font-size: .85rem; }
+.research-source-groups summary { cursor: pointer; padding-block: .75rem; }
 .research-timeline, .research-findings { padding-left: 1.5rem; }
 .research-sources small { display: block; color: #5f6c5e; }
 .research-sources a { color: #244f3d; text-decoration-thickness: 2px; }

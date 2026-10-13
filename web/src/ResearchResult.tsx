@@ -1,21 +1,57 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { ApiError, request } from './api'
 import { activeResearch, readResearch, researchPath, safeSourceUrl } from './research-api'
 import type { ResearchAvailability, ResearchView } from './research-api'
 
-export function SourceReferences({ run, refs, diagnostic = false }: { run: ResearchView; refs: string[]; diagnostic?: boolean }) {
+export function SourceReferences({ run, refs, diagnostic = false, citationOnly = false }: { run: ResearchView; refs: string[]; diagnostic?: boolean; citationOnly?: boolean }) {
   return <ul className="research-sources">{refs.map(ref => {
     const source = run.observations.find(item => item.observation_ref === ref)
     const url = source && safeSourceUrl(source.source_url)
     const license = source?.license_url && safeSourceUrl(source.license_url)
     const mapping = source?.source_mapping_url && safeSourceUrl(source.source_mapping_url)
     return <li key={ref}>{source && url ? <a href={url} target="_blank" rel="noopener noreferrer">{source.source_title || new URL(url).hostname}</a> : 'Source unavailable'}
-      {source && <small> Retrieved {new Date(source.retrieved_at).toLocaleString()}</small>}
-      {source?.attribution_notice && <small className="utterance">{source.attribution_notice}</small>}
-      {(license || mapping) && <small>{license && <a href={license} target="_blank" rel="noopener noreferrer">Source licence</a>}
+      {citationOnly && source && <details><summary>Evidence window reference</summary><small>{ref}</small></details>}
+      {!citationOnly && source && <small> Retrieved {new Date(source.retrieved_at).toLocaleString()}</small>}
+      {!citationOnly && source?.attribution_notice && <small className="utterance">{source.attribution_notice}</small>}
+      {!citationOnly && (license || mapping) && <small>{license && <a href={license} target="_blank" rel="noopener noreferrer">Source licence</a>}
         {license && mapping && ' · '}{mapping && <a href={mapping} target="_blank" rel="noopener noreferrer">Original-source mapping</a>}</small>}
-      {diagnostic && source?.acquisition_origin && <small>Acquisition: {source.acquisition_origin === 'CONTROLLED_FIXTURE' ? 'Controlled fixture' : source.acquisition_origin === 'INDEPENDENT_ORIGINAL' ? 'Independently acquired original source' : 'Unavailable'}</small>}</li>
+      {!citationOnly && diagnostic && source?.acquisition_origin && <small>Acquisition: {source.acquisition_origin === 'CONTROLLED_FIXTURE' ? 'Controlled fixture' : source.acquisition_origin === 'INDEPENDENT_ORIGINAL' ? 'Independently acquired original source' : 'Unavailable'}</small>}</li>
   })}</ul>
+}
+
+export function SafeResearchSummaryText({ text, run }: { text: string; run: ResearchView }) {
+  const admitted = new Set(run.observations.map(source => source.source_url))
+  const nodes: ReactNode[] = []
+  const pattern = /\[([^\]\n]+)\]\(([^)\s]+)\)/g
+  let position = 0
+  for (const match of text.matchAll(pattern)) {
+    nodes.push(text.slice(position, match.index))
+    const url = safeSourceUrl(match[2])
+    nodes.push(url && admitted.has(match[2]) ? <a key={match.index} href={url} target="_blank" rel="noopener noreferrer">{match[1]}</a> : match[0])
+    position = match.index! + match[0].length
+  }
+  nodes.push(text.slice(position))
+  return <p className="utterance">{nodes}</p>
+}
+
+function BriefingSources({ run }: { run: ResearchView }) {
+  const groups = new Map<string, ResearchView['observations']>()
+  for (const source of run.observations) {
+    const key = JSON.stringify([source.source_url, source.license_url || null, source.source_mapping_url || null, source.attribution_notice || null])
+    const group = groups.get(key)
+    if (group) group.push(source)
+    else groups.set(key, [source])
+  }
+  return !!groups.size && <section aria-label="Briefing sources"><h3>Sources</h3>
+    <ol className="research-source-groups">{[...groups.entries()].map(([key, sources]) => <li key={key}>
+      <SourceReferences run={run} refs={[sources[0].observation_ref]} />
+      <details><summary>Inspected windows and retrieval times ({sources.length})</summary>
+        <ul>{sources.map(source => <li key={source.observation_ref}><small>{source.observation_ref}</small><br />
+          <time dateTime={source.retrieved_at}>{new Date(source.retrieved_at).toLocaleString()}</time></li>)}</ul>
+      </details>
+    </li>)}</ol>
+  </section>
 }
 
 export function ResearchSummary({ run }: { run: ResearchView }) {
@@ -34,16 +70,17 @@ export function ResearchSummary({ run }: { run: ResearchView }) {
     {run.status === 'COMPLETED' && !published && <p>Result withheld. {run.publication.reason}</p>}
     {published && !deliverable && <p>The retained briefing is unavailable. Refresh research to check the saved result.</p>}
     {deliverable && run.briefing && <>
-      <h3>{run.briefing.title}</h3><p className="utterance">{run.briefing.summary}</p>
+      <h3>{run.briefing.title}</h3><SafeResearchSummaryText text={run.briefing.summary} run={run} />
       <ol className="research-findings">{run.briefing.findings.map(finding => <li key={finding.finding_ref}>
         <p className="utterance">{finding.text}</p>
         {run.outcome?.findings.find(item => item.finding_ref === finding.finding_ref)?.uncertainty && <p className="note">{run.outcome.findings.find(item => item.finding_ref === finding.finding_ref)!.uncertainty}</p>}
-        <SourceReferences run={run} refs={finding.citation_observation_refs} />
+        <SourceReferences run={run} refs={finding.citation_observation_refs} citationOnly />
       </li>)}</ol>
       <p className="note">Evidence observed through {new Date(run.briefing.observed_through).toLocaleString()}.</p>
     </>}
     {completed && !!run.outcome?.unmet_requirements.length && <><h3>Unresolved requirements</h3><ul>{run.outcome.unmet_requirements.map(text => <li key={text}>{text}</li>)}</ul></>}
     {!!limitations.length && <><h3>Limitations</h3><ul>{limitations.map(text => <li key={text}>{text}</li>)}</ul></>}
+    {deliverable && <BriefingSources run={run} />}
   </div>
 }
 
@@ -97,7 +134,8 @@ export function ResearchResult({ token, id, etag, onExpired }: { token: string; 
     {error ? <><p role="alert">{error}</p><button className="quiet" disabled={busy} onClick={() => setRefresh(current => current + 1)}>Refresh research</button></> :
       !value ? <p role="status">Loading research…</p> : value.run ? <><ResearchSummary run={value.run} />
         {activeResearch(value.run) && <button className="quiet" disabled={busy} onClick={() => void command('cancel')}>Cancel research</button>}
-        {value.available && value.run.status === 'COMPLETED' && <div className="research-rerun">
+        {value.available && value.run.rerun_eligible === true && (value.run.status === 'COMPLETED' || value.run.status === 'FAILED') && <div className="research-rerun">
+          {value.run.status === 'FAILED' && <p className="note">The server has confirmed that this failed run is settled and eligible for a new attempt.</p>}
           <p className="note" id="research-rerun-notice">This starts a new research run within your approved budget.</p>
           <button className="quiet" disabled={busy || !etag} aria-describedby="research-rerun-notice" onClick={() => void command('rerun')}>Research again</button>
         </div>}</> :

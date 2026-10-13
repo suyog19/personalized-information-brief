@@ -4,6 +4,7 @@ import type { ResearchView } from './research-api'
 export const researchFixture: ResearchView = {
   run_id: 'res_' + '2'.repeat(32), status: 'COMPLETED', canonical_ref: 'intent:accepted', canonical_version: 7,
   retention_until: '2030-01-01T00:00:00Z',
+  rerun_eligible: true,
   usage: { cost_usd: 0.03, reserved_cost_usd: 0, model_calls: 2, tool_calls: 1, input_tokens: 100, output_tokens: 60 },
   outcome: { assessment: 'PARTIAL', stop_reason: 'LIMIT_REACHED', findings: [{ finding_ref: 'finding:one', claim: 'A bounded claim', uncertainty: 'Comparison incomplete' }], unmet_requirements: ['Missing comparative evidence'], limitations: ['Limited evidence'] },
   briefing: { title: 'Fixture briefing', summary: 'Evidence supports a bounded finding.', findings: [{ finding_ref: 'finding:one', text: 'A bounded claim', citation_observation_refs: ['observation:one'] }], limitations: ['Limited evidence'], observed_through: '2026-10-13T01:00:00Z' },

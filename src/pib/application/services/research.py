@@ -12,7 +12,11 @@ from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
 from pib.persistence.ports import CanonicalIntentRepository
 from pib.persistence.research import ResearchAdmission
-from pib.persistence.research_execution import ResearchLaunch, ResearchProgram
+from pib.persistence.research_execution import (
+    ResearchFinancialStatus,
+    ResearchLaunch,
+    ResearchProgram,
+)
 from pib.runtime.models import StartRequest
 from pib.runtime.policy import fingerprint
 
@@ -28,6 +32,9 @@ class ResearchProductRepository(Protocol):
     async def permits(self, principal: Principal, run_ref: str) -> Any: ...
     async def events(self, principal: Principal, run_ref: str) -> Any: ...
     async def runtime_record(self, principal: Principal, run_ref: str) -> Any: ...
+    async def financial_status(
+        self, principal: Principal, run_ref: str
+    ) -> ResearchFinancialStatus: ...
 
 
 class ResearchReadRights(Protocol):
@@ -51,6 +58,33 @@ class ResearchApplicationService:
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
         self.orchestrator, self.authorization, self.rights = orchestrator, authorization, rights
         self.program, self.versions = program, versions
+
+    def _rerun_eligible(
+        self, launch: ResearchLaunch, runtime: Any, financial: ResearchFinancialStatus
+    ) -> bool:
+        if (
+            runtime is None
+            or runtime.snapshot.usage.reserved_cost_usd > 0
+            or not financial.all_operations_succeeded
+            or not financial.exact_settlement_complete
+        ):
+            return False
+        if runtime.snapshot.status == "COMPLETED":
+            return True
+        if runtime.snapshot.status != "FAILED":
+            return False
+        error = runtime.snapshot.error
+        if error is None or error.code not in {
+            "RESEARCH_OUTPUT_INVALID",
+            "PLATFORM_AUTHORIZATION_UNAVAILABLE",
+        }:
+            return False
+        before, after = launch.start.versions, self.versions
+        return (before.prompt, before.schema_version, before.semantic_policy) != (
+            after.prompt,
+            after.schema_version,
+            after.semantic_policy,
+        )
 
     async def _allowed(self, principal: Principal, action: str, resource: str) -> bool:
         return (
@@ -111,11 +145,8 @@ class ResearchApplicationService:
             await self.sessions.live_record(principal, rerun_of)
             await self.rights.revalidate_evidence(principal, rerun_of)
             prior_runtime = await self.sessions.runtime_record(principal, rerun_of)
-            if (
-                prior_runtime is None
-                or prior_runtime.snapshot.status != "COMPLETED"
-                or prior_runtime.snapshot.usage.reserved_cost_usd > 0
-            ):
+            financial = await self.sessions.financial_status(principal, rerun_of)
+            if not self._rerun_eligible(predecessor, prior_runtime, financial):
                 raise ProductError("CONFLICT")
         if prior:
             await self.sessions.live_record(principal, prior.admission.run_ref)
@@ -205,10 +236,12 @@ class ResearchApplicationService:
         view: dict[str, Any] = {
             "run_id": run_ref,
             "rerun_of": launch.start.input.get("rerun_of"),
+            "versions": launch.start.versions.model_dump(mode="json"),
             "retention_until": launch.program.expires_at.isoformat(),
             "canonical_ref": launch.admission.intent.canonical_ref,
             "canonical_version": launch.admission.intent.canonical_version,
             "usage": usage,
+            "rerun_eligible": False,
             "status": "QUEUED"
             if runtime is None or runtime.snapshot.status == "CREATED"
             else runtime.snapshot.status,
@@ -253,6 +286,15 @@ class ResearchApplicationService:
             if not self.rights.ready() or not await self.sessions.program_ready(launch.program):
                 raise ProductError("UNAVAILABLE")
             await self.rights.revalidate_evidence(principal, run_ref)
+            financial = await self.sessions.financial_status(principal, run_ref)
+            usage.update(
+                programme_actual_cost_usd=financial.actual_cost_usd,
+                programme_unresolved_cost_usd=financial.unresolved_cost_usd,
+                programme_unsettled_operation_count=financial.unsettled_operation_count,
+            )
+            view["rerun_eligible"] = await self.sessions.program_ready(
+                self.program
+            ) and self._rerun_eligible(launch, runtime, financial)
             completion = await self.sessions.completion(principal, run_ref)
             sources = await self.sessions.observations(principal, run_ref)
             permits = {

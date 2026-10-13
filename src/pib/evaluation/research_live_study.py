@@ -351,10 +351,26 @@ class LiveStudy:
                         "GET", base + "/research/" + entry["rerun_of"]
                     ).json()
                     if (
-                        predecessor["status"] != "COMPLETED"
+                        predecessor.get("rerun_eligible") is not True
+                        or predecessor["status"] not in {"COMPLETED", "FAILED"}
                         or predecessor["usage"].get("reserved_cost_usd", 0) != 0
+                        or predecessor["usage"].get("programme_unresolved_cost_usd", 0) != 0
+                        or predecessor["usage"].get("programme_unsettled_operation_count", 0) != 0
                     ):
-                        raise StudyStop("Predecessor is not completed and settled; no paid rerun.")
+                        raise StudyStop(
+                            "Predecessor is not server-eligible and settled; no paid rerun."
+                        )
+                    predecessor_versions = predecessor.get("versions")
+                    if not isinstance(predecessor_versions, dict) or not all(
+                        isinstance(predecessor_versions.get(field), str)
+                        and predecessor_versions[field]
+                        for field in ("prompt", "schema_version", "semantic_policy")
+                    ):
+                        raise StudyStop(
+                            "Predecessor version attribution unavailable; no paid rerun."
+                        )
+                    entry["predecessor_versions"] = predecessor_versions
+                    entry["predecessor_status"] = predecessor["status"]
                 elif existing:
                     entry["run_id"] = existing["run_id"]
                 if entry.get("run_id") is None:
@@ -368,6 +384,20 @@ class LiveStudy:
             entry["phase"] = "RESEARCH_ADMITTED"
             self.save()
         admitted = self.request("GET", base + "/research/" + entry["run_id"]).json()
+        if self.mode == "retest" and admitted["run_id"] == entry.get("rerun_of"):
+            raise StudyStop("Retest did not create a distinct linked run; export withheld.")
+        if self.mode == "retest":
+            versions = admitted.get("versions")
+            if not isinstance(versions, dict) or not all(
+                isinstance(versions.get(field), str) and versions[field]
+                for field in ("prompt", "schema_version", "semantic_policy")
+            ):
+                raise StudyStop("Retest version attribution unavailable; export withheld.")
+            if entry.get("predecessor_status") == "FAILED" and all(
+                versions[field] == entry["predecessor_versions"][field]
+                for field in ("prompt", "schema_version", "semantic_policy")
+            ):
+                raise StudyStop("Failed retest uses unchanged semantic versions; export withheld.")
         if (
             admitted.get("rerun_of") != entry.get("rerun_of")
             or admitted.get("canonical_ref") != entry["canonical_ref"]

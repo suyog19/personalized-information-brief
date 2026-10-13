@@ -143,8 +143,16 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
         <select id="research-run" value={value.research.run_id} disabled><option value={value.research.run_id}>Current accepted version · {value.research.run_id}</option></select>
         <p role="status">{value.research.status.toLowerCase().replaceAll('_', ' ')}</p>
         <dl className="saved-details"><div><dt>Accepted intent version</dt><dd>{value.research.canonical_version}</dd></div>
-          <div><dt>Recorded usage</dt><dd>${Number(value.research.usage.cost_usd).toFixed(4)} spent · ${Number(value.research.usage.reserved_cost_usd).toFixed(4)} reserved<br />
+          <div><dt>Runtime recorded usage</dt><dd>${Number(value.research.usage.cost_usd).toFixed(4)} recorded cost · ${Number(value.research.usage.reserved_cost_usd).toFixed(4)} runtime reserved<br />
             {value.research.usage.model_calls} model calls · {value.research.usage.tool_calls} tool calls · {value.research.usage.input_tokens} input / {value.research.usage.output_tokens} output tokens</dd></div></dl>
+        {[value.research.usage.programme_actual_cost_usd, value.research.usage.programme_unresolved_cost_usd, value.research.usage.programme_unsettled_operation_count].some(amount => amount !== undefined) && <dl className="saved-details">
+          <div><dt>Programme accounting for this run</dt><dd>
+            {value.research.usage.programme_actual_cost_usd !== undefined ? `$${Number(value.research.usage.programme_actual_cost_usd).toFixed(4)} known committed cost` : 'Known committed cost unavailable'}<br />
+            {value.research.usage.programme_unresolved_cost_usd !== undefined ? `$${Number(value.research.usage.programme_unresolved_cost_usd).toFixed(4)} unresolved-charge exposure` : 'Unresolved-charge exposure unavailable'}<br />
+            {value.research.usage.programme_unsettled_operation_count !== undefined ? `${value.research.usage.programme_unsettled_operation_count} unsettled operations` : 'Operation settlement count unavailable'}
+          </dd></div>
+        </dl>}
+        {((value.research.usage.programme_unresolved_cost_usd || 0) > 0 || (value.research.usage.programme_unsettled_operation_count || 0) > 0) && <p role="status">Some charges are unresolved. This exposure is a conservative amount, not settled spend. A new paid run requires server-confirmed settlement.</p>}
         {value.research.error && <p role="alert">{value.research.error}</p>}
         {!value.research.events.length ? <p>No research actions have been recorded yet.</p> :
           <ol className="research-timeline">{[...value.research.events].sort((a, b) => a.sequence - b.sequence).map(event => <li key={event.event_ref}>

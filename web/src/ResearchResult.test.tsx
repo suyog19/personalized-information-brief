@@ -1,7 +1,7 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { ResearchResult, ResearchSummary } from './ResearchResult'
+import { ResearchResult, ResearchSummary, SafeResearchSummaryText } from './ResearchResult'
 import { researchFixture } from './research-fixtures'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
@@ -13,7 +13,8 @@ test('published partial briefing shows citations, uncertainty and limitations', 
   expect(screen.getByText('Missing comparative evidence')).toBeVisible()
   expect(screen.getByText('Comparison incomplete')).toBeVisible()
   expect(screen.getAllByText('Limited evidence')).toHaveLength(1)
-  expect(screen.getByRole('link', { name: 'Inspected source' })).toHaveAttribute('href', 'https://example.org/source')
+  expect(screen.getAllByRole('link', { name: 'Inspected source' })).toHaveLength(2)
+  expect(screen.getAllByRole('link', { name: 'Inspected source' })[0]).toHaveAttribute('href', 'https://example.org/source')
 })
 test('withheld fully-supported proposal is not displayed as supported publication', () => {
   render(<ResearchSummary run={{ ...researchFixture, outcome: { ...researchFixture.outcome!, assessment: 'SUFFICIENT' }, publication: { eligible: false, disposition: 'WITHHELD', reason: 'Material objection' } }} />)
@@ -42,6 +43,55 @@ test('unsafe source licence and mapping URLs do not become links', () => {
   render(<ResearchSummary run={{ ...researchFixture, observations: [{ ...researchFixture.observations[0], license_url: 'javascript:alert(1)', source_mapping_url: 'https://secret:password@example.org/' }] }} />)
   expect(screen.queryByRole('link', { name: 'Source licence' })).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Original-source mapping' })).not.toBeInTheDocument()
+})
+test('summary renders only exact admitted source Markdown links and escapes HTML', () => {
+  render(<SafeResearchSummaryText text='Read [original source](https://example.org/source). <img src=x onerror=bad()>' run={researchFixture} />)
+  expect(screen.getByRole('link', { name: 'original source' })).toHaveAttribute('href', 'https://example.org/source')
+  expect(screen.getByText(/<img src=x onerror=bad\(\)>/)).toBeVisible()
+  expect(document.querySelector('img')).toBeNull()
+})
+test.each(['https://unadmitted.example/source', 'https://example.org/source#extra', 'javascript:alert(1)', 'https://user:password@example.org/source'])('summary keeps unsafe or unadmitted link escaped text (%s)', url => {
+  const text = `[<script>bad()</script>](${url})`
+  render(<SafeResearchSummaryText text={text} run={researchFixture} />)
+  expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  expect(screen.getByText(text)).toBeVisible()
+  expect(document.querySelector('script')).toBeNull()
+})
+test.each(['javascript:evil', 'https://user:password@example.org/source'])('unsafe observed URL cannot authorize Markdown links (%s)', url => {
+  render(<SafeResearchSummaryText text={`[source](${url})`} run={{ ...researchFixture, observations: [{ ...researchFixture.observations[0], source_url: url }] }} />)
+  expect(screen.queryByRole('link')).not.toBeInTheDocument()
+})
+test('admitted summary link labels remain escaped text', () => {
+  render(<SafeResearchSummaryText text='[<script>bad()</script>](https://example.org/source)' run={researchFixture} />)
+  expect(screen.getByRole('link', { name: '<script>bad()</script>' })).toHaveAttribute('href', 'https://example.org/source')
+  expect(document.querySelector('script')).toBeNull()
+})
+test('repeated cited windows retain per-finding links and refs but one source permission notice', async () => {
+  const notice = 'Original author. Full required copyright notice retained once.'
+  const source = { ...researchFixture.observations[0], attribution_notice: notice, license_url: 'https://example.org/licence' }
+  const second = { ...source, observation_ref: 'observation:second-window', retrieved_at: '2026-10-13T02:00:00Z' }
+  const run = { ...researchFixture, observations: [source, second], briefing: { ...researchFixture.briefing!, findings: [researchFixture.briefing!.findings[0], { finding_ref: 'finding:second', text: 'Another bounded claim', citation_observation_refs: [second.observation_ref] }] } }
+  const { container } = render(<ResearchSummary run={run} />)
+  expect(screen.getAllByText(notice)).toHaveLength(1)
+  expect(screen.getAllByRole('link', { name: 'Source licence' })).toHaveLength(1)
+  const findings = container.querySelector('.research-findings') as HTMLElement
+  expect(within(findings).getAllByRole('link', { name: 'Inspected source' })).toHaveLength(2)
+  expect(within(findings).getByText(source.observation_ref)).toBeInTheDocument()
+  expect(within(findings).getByText(second.observation_ref)).toBeInTheDocument()
+  const sources = screen.getByRole('region', { name: 'Briefing sources' })
+  await userEvent.setup().click(within(sources).getByText('Inspected windows and retrieval times (2)'))
+  expect(within(sources).getByText(source.observation_ref)).toBeVisible()
+  expect(within(sources).getByText(second.observation_ref)).toBeVisible()
+  expect(sources.querySelectorAll('time')).toHaveLength(2)
+})
+test('different source permissions are not merged even when source URL matches', () => {
+  render(<ResearchSummary run={{ ...researchFixture, observations: [
+    { ...researchFixture.observations[0], attribution_notice: 'First licence notice', license_url: 'https://example.org/licence-one' },
+    { ...researchFixture.observations[0], observation_ref: 'observation:other-licence', attribution_notice: 'Second licence notice', license_url: 'https://example.org/licence-two' },
+  ] }} />)
+  expect(screen.getByText('First licence notice')).toBeVisible()
+  expect(screen.getByText('Second licence notice')).toBeVisible()
+  expect(screen.getAllByRole('link', { name: 'Source licence' })).toHaveLength(2)
 })
 test('completed publication without retained briefing does not assert a supported result', () => {
   render(<ResearchSummary run={{ ...researchFixture, briefing: null }} />)
@@ -88,7 +138,36 @@ test('explicit rerun links completed predecessor and duplicate clicks dispatch o
   expect(screen.queryByRole('button', { name: 'Research again' })).not.toBeInTheDocument()
 })
 test.each(['FAILED', 'CANCELLED', 'RUNNING', 'QUEUED', 'SUPERSEDED', 'REVOKED'] as const)('does not offer paid rerun for %s', async status => {
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ available: true, run: { ...researchFixture, status } })))
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ available: true, run: { ...researchFixture, status, rerun_eligible: false } })))
+  show(); await waitFor(() => expect(screen.queryByText('Loading research…')).not.toBeInTheDocument())
+  expect(screen.queryByRole('button', { name: 'Research again' })).not.toBeInTheDocument()
+})
+test('server-confirmed settled failed run can explicitly start one linked successor', async () => {
+  const failed = { ...researchFixture, status: 'FAILED', rerun_eligible: true, briefing: null, outcome: null, error: 'A semantic output did not satisfy the contract.' }
+  const successor = { ...failed, run_id: 'res_' + '3'.repeat(32), status: 'RUNNING', rerun_eligible: false, error: null }
+  let finish!: (response: Response) => void
+  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ available: true, run: failed })))
+    .mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+    .mockResolvedValue(new Response(JSON.stringify({ available: true, run: successor })))
+  show()
+  const again = await screen.findByRole('button', { name: 'Research again' })
+  expect(screen.getByText('The server has confirmed that this failed run is settled and eligible for a new attempt.')).toBeVisible()
+  await userEvent.setup().dblClick(again)
+  expect(fetch.mock.calls.filter(call => call[1]?.method === 'POST')).toHaveLength(1)
+  expect(JSON.parse(fetch.mock.calls[1][1]!.body as string)).toEqual({ rerun_of: researchFixture.run_id })
+  expect(fetch.mock.calls[1][1]?.headers).toMatchObject({ 'If-Match': '"version-7"' })
+  finish(new Response(JSON.stringify(successor), { status: 202 }))
+  await screen.findByText('Research in progress')
+  expect(screen.queryByRole('button', { name: 'Research again' })).not.toBeInTheDocument()
+})
+test.each(['COMPLETED', 'FAILED'] as const)('missing server eligibility never offers %s paid rerun', async status => {
+  const { rerun_eligible: _, ...run } = researchFixture
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ available: true, run: { ...run, status } })))
+  show(); await waitFor(() => expect(screen.queryByText('Loading research…')).not.toBeInTheDocument())
+  expect(screen.queryByRole('button', { name: 'Research again' })).not.toBeInTheDocument()
+})
+test.each(['CANCELLED', 'SUPERSEDED', 'REVOKED', 'QUEUED', 'RUNNING'] as const)('unsupported %s state cannot rerun even with inconsistent eligibility flag', async status => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ available: true, run: { ...researchFixture, status, rerun_eligible: true } })))
   show(); await waitFor(() => expect(screen.queryByText('Loading research…')).not.toBeInTheDocument())
   expect(screen.queryByRole('button', { name: 'Research again' })).not.toBeInTheDocument()
 })

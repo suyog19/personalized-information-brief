@@ -291,3 +291,28 @@ def test_changed_summary_requires_fresh_operator_audit():
     )
     with pytest.raises(ValueError, match="summary audit binding mismatch"):
         assess_batch(manifest(), (export,), (audit_fixture(export),), summary_audits=(changed,))
+
+
+def test_partial_publication_unsupported_summary_counts_false_acceptance():
+    export = export_fixture()
+    export.view["outcome"]["assessment"] = "PARTIAL"
+    report = assess_batch(
+        manifest(),
+        (export,),
+        (audit_fixture(export),),
+        summary_audits=(summary_audit_fixture(export, "UNSUPPORTED"),),
+    )
+    metrics = report["metrics"]
+    assert metrics["supported_published_runs"] == 0
+    assert metrics["material_unsupported_approval_rate"] == "UNKNOWN"
+    assert metrics["all_eligible_published_runs"] == 1
+    assert metrics["audited_all_eligible_published_runs"] == 1
+    assert metrics["all_publication_material_unsupported_approval_rate"] == 1
+    assert metrics["failure_classes"]["evaluator_false_acceptance"] == 1
+
+
+def test_partial_publication_missing_summary_audit_keeps_all_rate_unknown():
+    export = export_fixture()
+    export.view["outcome"]["assessment"] = "PARTIAL"
+    report = assess_batch(manifest(), (export,), (audit_fixture(export),))
+    assert report["metrics"]["all_publication_material_unsupported_approval_rate"] == "UNKNOWN"

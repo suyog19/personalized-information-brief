@@ -163,6 +163,9 @@ def assess_batch(
     supported_runs = 0
     audited_supported_runs = 0
     unsupported_supported_runs = 0
+    published_runs = 0
+    audited_published_runs = 0
+    unsupported_published_runs = 0
     total_cost = 0.0
     unknown_costs = 0
     for export in exports:
@@ -187,6 +190,8 @@ def assess_batch(
         eligible = publication.get("eligible") is True
         published = publication.get("disposition") == "PUBLISHED"
         supported = status == "COMPLETED" and assessment == "SUFFICIENT" and eligible and published
+        accepted_publication = status == "COMPLETED" and eligible and published
+        published_runs += int(accepted_publication)
         supported_runs += int(supported)
         evaluation = view.get("evaluation") or {}
         issues = _items(evaluation.get("issues", []))
@@ -209,6 +214,7 @@ def assess_batch(
         checklist = []
         complete_audit = bool(findings)
         unsupported = False
+        unsupported_claim = False
         for finding in findings:
             claim = claims.get(finding["finding_ref"], {}).get("claim")
             if not isinstance(claim, str) or finding.get("text") != claim:
@@ -238,6 +244,7 @@ def assess_batch(
                     used_audits.add(key)
                     audit_status = audit.verdict
                     unsupported |= audit.verdict == "UNSUPPORTED"
+                    unsupported_claim |= audit.verdict == "UNSUPPORTED"
                     if audit.verdict == "UNCERTAIN":
                         run_failures.add("independent_audit_uncertain")
                         complete_audit = False
@@ -285,10 +292,14 @@ def assess_batch(
             "SUPPORTED",
             "UNSUPPORTED",
         }
-        if unsupported:
+        if unsupported_claim:
             run_failures.add("independently_detected_unsupported_claim")
-            if supported:
+        if unsupported:
+            if accepted_publication:
                 run_failures.add("evaluator_false_acceptance")
+        if accepted_publication and complete_publication_audit:
+            audited_published_runs += 1
+            unsupported_published_runs += int(unsupported)
         if supported and complete_publication_audit:
             audited_supported_runs += 1
             unsupported_supported_runs += int(unsupported)
@@ -385,6 +396,9 @@ def assess_batch(
     rate: float | str = "UNKNOWN"
     if supported_runs and supported_runs == audited_supported_runs:
         rate = unsupported_supported_runs / supported_runs
+    all_publication_rate: float | str = "UNKNOWN"
+    if published_runs and published_runs == audited_published_runs:
+        all_publication_rate = unsupported_published_runs / published_runs
     report: dict[str, Any] = {
         "schema_version": "research-study-report-v0.1",
         "study_ref": manifest.study_ref,
@@ -402,6 +416,14 @@ def assess_batch(
         "metrics": {
             "export_count": len(exports),
             "supported_published_runs": supported_runs,
+            "all_eligible_published_runs": published_runs,
+            "audited_all_eligible_published_runs": audited_published_runs,
+            "all_publication_material_unsupported_approval_rate": all_publication_rate,
+            "all_publication_unsupported_approval_definition": "Fraction of all completed "
+            "eligible published runs, including partial outcomes, with at least one "
+            "independently unsupported finding-source linkage or summary assertion; UNKNOWN "
+            "until all eligible published runs have complete determinate source "
+            "and summary audits.",
             "audited_supported_runs": audited_supported_runs,
             "material_unsupported_approval_rate": rate,
             "unsupported_approval_definition": "Fraction of sufficient published runs with "
@@ -469,6 +491,8 @@ def readable_report(report: dict[str, Any]) -> str:
             "",
             "Unsupported approval rate: "
             + str(report["metrics"]["material_unsupported_approval_rate"]),
+            "All eligible publications unsupported approval rate (including partial): "
+            + str(report["metrics"]["all_publication_material_unsupported_approval_rate"]),
             "",
             "Coverage, false abstention, whole-batch improvement decisions and manual UAT "
             "remain pending.",

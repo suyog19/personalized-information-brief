@@ -15,7 +15,7 @@ from pib.agents.research.models import (
     ResearchInspectionWindow,
     ResearchSourceScope,
 )
-from pib.agents.research.skills import SKILLS
+from pib.agents.research.skills import AGENT_VERSION, PROMPT_VERSION, SKILLS
 from pib.model.models import ModelResponse, ModelUsage
 from tests.presentation_support import canonical, run
 from tests.unit.test_research_review import proposal_fixture
@@ -63,6 +63,16 @@ def test_choice_is_model_owned_and_operation_is_caller_bound(action):
     assert schema is ResearchDecision
     assert json.loads(request.input_json)["intent"] == canonical().model_dump(mode="json")
     assert "untrusted" in request.instructions
+
+
+def test_versioned_general_strategy_exposes_observed_gap_closure_and_stagnation_guidance():
+    strategy = next(skill for skill in SKILLS if skill.name == "strategy")
+    assert AGENT_VERSION == "research-agent-v0.3"
+    assert PROMPT_VERSION == "research-prompt-v0.3"
+    assert "actual gap closure" in strategy.guidance
+    assert "specific new question" in strategy.guidance
+    assert "another relevant admitted tactic" in strategy.guidance
+    assert "uncertainty explicitly qualified" in strategy.guidance
 
 
 @pytest.mark.parametrize(
@@ -139,6 +149,90 @@ def test_synthesis_uses_existing_contract_and_stable_time():
     changed["outcome"]["evaluated_at"] = "2026-10-14T00:00:00Z"
     with pytest.raises(ValueError, match="time mismatch"):
         run(ResearchAgent(model=Model(changed)).propose(input, operation_ref="stable:propose"))
+
+
+def test_declared_qualification_projection_preserves_exact_semantics_and_order():
+    _, proposal, observations = proposal_fixture()
+    output = proposal.model_dump(mode="json")
+    output["outcome"].update(
+        assessment="PARTIAL",
+        limitations=["Scope remains bounded", "Shared qualification"],
+        unmet_requirements=["A required measurement is unavailable", "Shared qualification"],
+    )
+    output["outcome"]["findings"][0]["uncertainty"] = "Population applicability uncertain"
+    output["briefing"]["limitations"] = ["Shared qualification"]
+    result = run(
+        ResearchAgent(model=Model(output)).propose(
+            context(observations=observations), operation_ref="projection:propose"
+        )
+    )
+    assert result.briefing.limitations == (
+        "Shared qualification",
+        "Scope remains bounded",
+        "A required measurement is unavailable",
+        "Population applicability uncertain",
+    )
+    assert result.outcome.model_dump(mode="json") == output["outcome"]
+    assert result.briefing.summary == proposal.briefing.summary
+    assert result.briefing.findings[0].text == proposal.briefing.findings[0].text
+
+
+def test_declared_qualification_overflow_fails_closed_without_truncation():
+    _, proposal, observations = proposal_fixture()
+    output = proposal.model_dump(mode="json")
+    output["outcome"]["limitations"] = [f"Declared limit {i}" for i in range(20)]
+    output["briefing"]["limitations"] = ["Another exact qualification"]
+    with pytest.raises(ValueError, match="limitations exceed"):
+        run(
+            ResearchAgent(model=Model(output)).propose(
+                context(observations=observations), operation_ref="overflow:propose"
+            )
+        )
+
+
+def test_display_citations_project_from_only_linked_supported_exact_claim_assessments():
+    _, proposal, observations = proposal_fixture()
+    other = observations[0].model_copy(update={"observation_ref": "source:2"})
+    output = proposal.model_dump(mode="json")
+    output["briefing"]["findings"][0]["citation_observation_refs"] = ["source:2"]
+    output["assessments"].append(
+        {
+            **output["assessments"][0],
+            "assessment_ref": "assessment:2",
+            "observation_ref": "source:2",
+            "support": "INSUFFICIENT",
+            "supporting_excerpt": None,
+        }
+    )
+    output["outcome"]["findings"][0]["assessment_refs"] = ["assessment:1", "assessment:2"]
+    result = run(
+        ResearchAgent(model=Model(output)).propose(
+            context(observations=(*observations, other)), operation_ref="citations:propose"
+        )
+    )
+    assert result.briefing.findings[0].citation_observation_refs == ("source:1",)
+    assert result.assessments[0] == proposal.assessments[0]
+    assert result.assessments[1].support == "INSUFFICIENT"
+
+
+@pytest.mark.parametrize("defect", ["foreign_citation", "claim", "assessment", "passage"])
+def test_projection_cannot_repair_foreign_lineage_claims_or_fabricated_passages(defect):
+    _, proposal, observations = proposal_fixture()
+    output = proposal.model_dump(mode="json")
+    if defect == "foreign_citation":
+        output["briefing"]["findings"][0]["citation_observation_refs"] = ["source:foreign"]
+    elif defect == "claim":
+        output["briefing"]["findings"][0]["text"] = "An altered claim"
+    elif defect == "assessment":
+        output["assessments"][0]["claim"] = "A different assessment claim"
+    else:
+        output["assessments"][0]["supporting_excerpt"] = "Fabricated supporting passage"
+    with pytest.raises(ValueError):
+        run(
+            ResearchAgent(model=Model(output)).propose(
+                context(observations=observations), operation_ref="unrepairable:propose"
+            )
+        )
 
 
 def test_independent_review_is_distinct_and_records_only_observed_checkpoint():

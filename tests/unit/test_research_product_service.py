@@ -11,6 +11,7 @@ from pib.application.services.research import ResearchApplicationService
 from pib.bootstrap.durable_runtime import deployed_versions
 from pib.core.errors import ControlError, ErrorCategory, PortError
 from pib.identity.models import AuthorizationDecision, Principal
+from pib.persistence.research_execution import ResearchFinancialStatus
 from pib.runtime.models import ResourceUsage
 from tests.integration.test_integrated_research_storage import program
 from tests.presentation_support import OWNER, canonical, run
@@ -82,6 +83,15 @@ class Sessions:
         self.admits = 0
         self.result = None
         self.sources = ()
+        self.finance = ResearchFinancialStatus(
+            operation_count=1,
+            unsettled_operation_count=0,
+            unresolved_operation_count=0,
+            actual_cost_usd=0.01,
+            unresolved_cost_usd=0,
+            all_operations_succeeded=True,
+            exact_settlement_complete=True,
+        )
 
     @property
     def runtime(self):
@@ -111,6 +121,9 @@ class Sessions:
 
     async def runtime_record(self, principal, run_ref):
         return self.runtimes.get(run_ref)
+
+    async def financial_status(self, principal, run_ref):
+        return self.finance
 
     async def live_record(self, principal, run_ref):
         if not self.live:
@@ -144,7 +157,7 @@ class Orchestrator:
         self.calls.append(start)
         if not self.no_runtime_ack:
             self.sessions.runtime = SimpleNamespace(
-                snapshot=SimpleNamespace(status="RUNNING", usage=ResourceUsage()),
+                snapshot=SimpleNamespace(status="RUNNING", usage=ResourceUsage(), error=None),
                 created_at=datetime.now(UTC),
                 updated_at=datetime.now(UTC),
             )
@@ -361,6 +374,118 @@ def test_completed_linked_rerun_is_deterministic_and_default_post_reuses_success
         assert len(orchestrator.calls) == 2
         assert orchestrator.calls[1].input["canonical_version"] == record.canonical_version
         assert orchestrator.calls[0].principal == orchestrator.calls[1].principal == OWNER
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("code", ["RESEARCH_OUTPUT_INVALID", "PLATFORM_AUTHORIZATION_UNAVAILABLE"])
+def test_explicit_settled_failed_retest_starts_new_identity_after_version_change(code):
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        predecessor = sessions.value
+        old_runtime = sessions.runtime
+        old_runtime.snapshot.status = "FAILED"
+        old_runtime.snapshot.error = ControlError(
+            category=ErrorCategory.INVALID_OPERATION, code=code
+        )
+        assert not (await service.read(OWNER, record.id, original["run_id"]))["rerun_eligible"]
+        service.versions = service.versions.model_copy(update={"prompt": "improved-research-vNext"})
+        assert (await service.read(OWNER, record.id, original["run_id"]))["rerun_eligible"]
+        successor = await service.start(
+            OWNER, record.id, record.edit_token, rerun_of=original["run_id"]
+        )
+        repeated = await service.start(
+            OWNER, record.id, record.edit_token, rerun_of=original["run_id"]
+        )
+        assert successor["run_id"] == repeated["run_id"] != original["run_id"]
+        assert successor["rerun_of"] == original["run_id"]
+        assert len(orchestrator.calls) == 2
+        assert sessions.launches[original["run_id"]] == predecessor
+        assert sessions.runtimes[original["run_id"]] is old_runtime
+        assert old_runtime.snapshot.status == "FAILED"
+        assert old_runtime.snapshot.error.code == code
+        assert orchestrator.calls[-1].versions == service.versions
+        assert orchestrator.calls[-1].input["canonical_ref"] == record.canonical_ref
+
+    run(exercise())
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "unchanged_version",
+        "failed_receipt",
+        "unsettled",
+        "unknown_charge",
+        "schema",
+        "provider",
+        "timeout",
+        "authorization_denied",
+    ],
+)
+def test_failed_retest_denies_unsafe_or_unimproved_predecessors_without_start(defect):
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, _, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        sessions.runtime.snapshot.status = "FAILED"
+        code = {
+            "schema": "provider_schema_rejected",
+            "provider": "provider_unavailable",
+            "timeout": "model_timeout",
+            "authorization_denied": "PLATFORM_AUTHORIZATION_DENIED",
+        }.get(defect, "RESEARCH_OUTPUT_INVALID")
+        sessions.runtime.snapshot.error = ControlError(
+            category=ErrorCategory.INVALID_OPERATION, code=code
+        )
+        if defect != "unchanged_version":
+            service.versions = service.versions.model_copy(
+                update={"schema_version": "improved-research-vNext"}
+            )
+        if defect == "failed_receipt":
+            sessions.finance = sessions.finance.model_copy(
+                update={"all_operations_succeeded": False}
+            )
+        if defect in {"unsettled", "unknown_charge"}:
+            sessions.finance = sessions.finance.model_copy(
+                update={
+                    "exact_settlement_complete": False,
+                    "unsettled_operation_count": 1,
+                    "unresolved_cost_usd": 0.105736 if defect == "unknown_charge" else 0,
+                }
+            )
+        view = await service.read(OWNER, record.id, original["run_id"])
+        assert view["rerun_eligible"] is False
+        with pytest.raises(ProductError, match="CONFLICT"):
+            await service.start(OWNER, record.id, record.edit_token, rerun_of=original["run_id"])
+        assert len(orchestrator.calls) == 1
+        assert sessions.admits == 1
+
+    run(exercise())
+
+
+def test_unknown_programme_exposure_is_visible_when_runtime_reservation_is_zero():
+    async def exercise():
+        service, record, _, _, sessions, _, _, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        sessions.runtime.snapshot.status = "FAILED"
+        sessions.runtime.snapshot.error = ControlError(
+            category=ErrorCategory.INVALID_OPERATION, code="provider_schema_rejected"
+        )
+        sessions.finance = sessions.finance.model_copy(
+            update={
+                "actual_cost_usd": 0,
+                "unsettled_operation_count": 1,
+                "unresolved_operation_count": 1,
+                "unresolved_cost_usd": 0.105736,
+                "exact_settlement_complete": False,
+            }
+        )
+        view = await service.read(OWNER, record.id, original["run_id"])
+        assert view["usage"]["reserved_cost_usd"] == 0
+        assert view["usage"]["programme_unresolved_cost_usd"] == 0.105736
+        assert view["usage"]["programme_unsettled_operation_count"] == 1
+        assert view["rerun_eligible"] is False
 
     run(exercise())
 
