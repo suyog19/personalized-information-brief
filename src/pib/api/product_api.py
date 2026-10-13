@@ -21,6 +21,7 @@ from pib.application.models import (
     TrackingList,
     TrackingView,
 )
+from pib.application.services.research import ResearchApplicationService
 from pib.application.services.tracking import TrackingService
 from pib.application.workbench import ResearchWorkbench
 from pib.core.errors import ErrorCategory, PortError
@@ -61,7 +62,9 @@ class ProductAPI:
         authentication: Authentication,
         knowledge: KnowledgeProduct | None = None,
         workbench: ResearchWorkbench | None = None,
+        research: ResearchApplicationService | None = None,
     ) -> None:
+        self.research = research
         self.workbench = workbench
         self.knowledge = knowledge
         self.service = service
@@ -117,6 +120,48 @@ class ProductAPI:
                     raise ProductError("INVALID_REQUEST")
                 details = await self.workbench.read(principal, diagnostics[1], token[1:-1])
                 await self.reply(send, 200, details.model_dump(mode="json"))
+                return
+            research_route = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/research(?:/(res_[a-f0-9]{32})(/cancel)?)?",
+                path,
+            )
+            if research_route:
+                identity, run_ref, cancel = research_route.groups()
+                if self.research is None:
+                    await self.service.owned(principal, identity)
+                    if method == "GET" and run_ref is None:
+                        await self.reply(send, 200, {"available": False, "run": None})
+                        return
+                    raise ProductError("UNAVAILABLE")
+                if method == "GET" and run_ref is None:
+                    research_result = await self.research.current(principal, identity)
+                elif method == "GET" and run_ref is not None and cancel is None:
+                    research_result = await self.research.read(principal, identity, run_ref)
+                elif method == "POST" and (run_ref is None or cancel):
+                    if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                        raise ProductError("INVALID_REQUEST")
+                    command_body = await self.body(receive)
+                    rerun_of = command_body.get("rerun_of")
+                    if command_body != {} and (
+                        run_ref is not None
+                        or set(command_body) != {"rerun_of"}
+                        or not isinstance(rerun_of, str)
+                        or not re.fullmatch(r"res_[a-f0-9]{32}", rerun_of)
+                    ):
+                        raise ProductError("INVALID_REQUEST")
+                    if run_ref is None:
+                        token = headers.get(b"if-match", b"").decode("ascii", errors="ignore")
+                        if not re.fullmatch(r'"[a-f0-9]{32}"', token):
+                            raise ProductError("INVALID_REQUEST")
+                        research_result = await self.research.start(
+                            principal, identity, token[1:-1], rerun_of
+                        )
+                    else:
+                        research_result = await self.research.cancel(principal, identity, run_ref)
+                    status = 202
+                else:
+                    raise ProductError("NOT_FOUND")
+                await self.reply(send, status, research_result)
                 return
             match = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})(/responses|/changes)?", path)
             if method == "POST":

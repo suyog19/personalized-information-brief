@@ -1,7 +1,7 @@
 """Read-only, exact-version diagnostics; never starts or resumes an Agent."""
 
 from datetime import datetime
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.ports import TrackingRepository
@@ -34,7 +34,15 @@ class WorkbenchView(Contract):
     tracking_id: str
     canonical: CanonicalIntent
     conversation: ConversationHistory
-    research_status: Literal["NOT_RESEARCHED"] = "NOT_RESEARCHED"
+    research_status: Literal["NOT_RESEARCHED", "AVAILABLE"] = "NOT_RESEARCHED"
+    research_available: bool = False
+    research: dict[str, Any] | None = None
+
+
+class ResearchDetailsPort(Protocol):
+    async def current(
+        self, principal: Principal, identity: str, *, diagnostics: bool = False
+    ) -> dict[str, Any]: ...
 
 
 class ResearchWorkbench:
@@ -46,9 +54,11 @@ class ResearchWorkbench:
         authorization: AuthorizationPort,
         *,
         dev_owners: frozenset[Principal] = frozenset(),
+        research: ResearchDetailsPort | None = None,
     ) -> None:
         self.tracking, self.canonical, self.history = tracking, canonical, history
         self.authorization, self.dev_owners = authorization, dev_owners
+        self.research = research
 
     async def permitted(self, principal: Principal) -> bool:
         if principal not in self.dev_owners:
@@ -87,6 +97,11 @@ class ResearchWorkbench:
         if contains_obvious_secret_or_payment_data(intent.semantic_payload.model_dump_json()):
             raise ProductError("UNAVAILABLE")
         history = await self.history.read(record)
+        research = (
+            await self.research.current(principal, identity, diagnostics=True)
+            if self.research
+            else {"available": False, "run": None}
+        )
         latest = await self.tracking.get(principal, identity)
         if latest is None:
             raise ProductError("NOT_FOUND")
@@ -95,4 +110,11 @@ class ResearchWorkbench:
         # Recheck a revoked capability before exposing the projection.
         if not await self.permitted(principal):
             raise ProductError("NOT_FOUND")
-        return WorkbenchView(tracking_id=identity, canonical=intent, conversation=history)
+        return WorkbenchView(
+            tracking_id=identity,
+            canonical=intent,
+            conversation=history,
+            research_status="AVAILABLE" if research["run"] else "NOT_RESEARCHED",
+            research_available=research["available"],
+            research=research["run"],
+        )

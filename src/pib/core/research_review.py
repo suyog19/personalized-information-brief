@@ -1,0 +1,143 @@
+"""Independent assessment records and a conservative, non-semantic publication gate."""
+
+import hashlib
+import json
+from typing import Literal
+
+from pydantic import AwareDatetime, Field
+
+from pib.core.canonicalization import CanonicalIntent
+from pib.core.research import (
+    BriefText,
+    ResearchAssessment,
+    ResearchPublication,
+    SourceObservation,
+    SupportStatus,
+    validate_briefing_references,
+)
+from pib.core.types import Contract, Reference
+
+PublicationDisposition = Literal["SUPPORTED", "QUALIFIED", "WITHHELD"]
+
+
+class ResearchReviewIssue(Contract):
+    severity: Literal["MINOR", "MATERIAL", "CRITICAL"]
+    category: BriefText
+    summary: BriefText
+    finding_refs: tuple[Reference, ...] = Field(default=(), max_length=30)
+    observation_refs: tuple[Reference, ...] = Field(default=(), max_length=40)
+
+
+class ResearchCheckpointReview(Contract):
+    action_ref: Reference
+    assessment: Literal["SATISFACTORY", "CONCERN", "UNASSESSABLE"]
+    summary: BriefText
+
+
+class ResearchReviewResponse(Contract):
+    verdict: Literal["ACCEPT", "QUALIFY", "REJECT"]
+    summary: BriefText
+    issues: tuple[ResearchReviewIssue, ...] = Field(default=(), max_length=30)
+    checkpoints: tuple[ResearchCheckpointReview, ...] = Field(default=(), max_length=40)
+    caveats: tuple[BriefText, ...] = Field(default=(), max_length=20)
+
+
+class IndependentResearchReview(ResearchReviewResponse):
+    assessment_ref: Reference
+    assessment_version: Literal["independent-research-review-v0.1"]
+    input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    assessed_at: AwareDatetime
+    publication_disposition: PublicationDisposition
+
+
+def review_fingerprint(
+    intent: CanonicalIntent,
+    proposal: ResearchPublication,
+    observations: tuple[SourceObservation, ...],
+) -> str:
+    payload = {
+        "intent": intent.model_dump(mode="json"),
+        "proposal": proposal.model_dump(mode="json"),
+        "observations": [item.model_dump(mode="json") for item in observations],
+    }
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def validate_research_proposal(
+    intent: CanonicalIntent,
+    proposal: ResearchPublication,
+    observations: tuple[SourceObservation, ...],
+) -> None:
+    # Revalidate values at ingress even when callers constructed a copied model.
+    proposal = ResearchPublication.model_validate_json(proposal.model_dump_json())
+    intent = CanonicalIntent.model_validate_json(intent.model_dump_json())
+    observations = tuple(
+        SourceObservation.model_validate_json(item.model_dump_json()) for item in observations
+    )
+    if (
+        proposal.outcome.intent.canonical_ref != intent.canonical_ref
+        or proposal.outcome.intent.canonical_version != intent.version
+    ):
+        raise ValueError("proposal differs from accepted intent")
+    validate_briefing_references(
+        proposal.briefing, proposal.outcome, proposal.assessments, observations
+    )
+    assessments = {item.assessment_ref: item for item in proposal.assessments}
+    displayed = {item.finding_ref: item for item in proposal.briefing.findings}
+    for finding in proposal.outcome.findings:
+        item = displayed.get(finding.finding_ref)
+        if item is None or item.text != finding.claim:
+            raise ValueError("briefing must preserve every exact finding claim")
+        if not any(
+            assessments[ref].claim == finding.claim
+            and assessments[ref].support == SupportStatus.SUPPORTED
+            for ref in finding.assessment_refs
+        ):
+            raise ValueError("finding lacks supported assessment of exact claim")
+        if any(assessments[ref].claim != finding.claim for ref in finding.assessment_refs):
+            raise ValueError("finding assessment claims differ")
+    limitations = set(proposal.outcome.limitations) | set(proposal.outcome.unmet_requirements)
+    limitations.update(
+        finding.uncertainty for finding in proposal.outcome.findings if finding.uncertainty
+    )
+    if not limitations.issubset(set(proposal.briefing.limitations)):
+        raise ValueError("briefing omits material outcome limitations")
+
+
+def review_disposition(
+    proposal: ResearchPublication, review: ResearchReviewResponse
+) -> PublicationDisposition:
+    if review.verdict == "REJECT" or any(
+        issue.severity in {"MATERIAL", "CRITICAL"} for issue in review.issues
+    ):
+        return "WITHHELD"
+    if proposal.outcome.assessment == ResearchAssessment.SUFFICIENT:
+        return "SUPPORTED" if review.verdict == "ACCEPT" else "WITHHELD"
+    return "QUALIFIED"
+
+
+def validate_publication_review(
+    intent: CanonicalIntent,
+    proposal: ResearchPublication,
+    observations: tuple[SourceObservation, ...],
+    review: IndependentResearchReview,
+) -> PublicationDisposition:
+    validate_research_proposal(intent, proposal, observations)
+    review = IndependentResearchReview.model_validate_json(review.model_dump_json())
+    if review.input_fingerprint != review_fingerprint(intent, proposal, observations):
+        raise ValueError("independent review is stale or mismatched")
+    if review.assessed_at < proposal.outcome.evaluated_at:
+        raise ValueError("independent review predates proposal")
+    known_findings = {item.finding_ref for item in proposal.outcome.findings}
+    known_observations = {item.observation_ref for item in observations}
+    for issue in review.issues:
+        if not set(issue.finding_refs).issubset(known_findings) or not set(
+            issue.observation_refs
+        ).issubset(known_observations):
+            raise ValueError("review has unknown evidence references")
+    disposition = review_disposition(proposal, review)
+    if review.publication_disposition != disposition:
+        raise ValueError("review disposition differs from deterministic gate")
+    return disposition

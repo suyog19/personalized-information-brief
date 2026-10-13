@@ -1,0 +1,358 @@
+"""Owner-authorized product commands and truthful research read projections."""
+
+from typing import Any, Protocol
+
+from pib.application.models import ProductError, TrackingRecord
+from pib.application.orchestration.service import ApplicationOrchestrator
+from pib.application.ports import TrackingRepository
+from pib.core.errors import ErrorCategory, PortError
+from pib.core.research import CanonicalIntentLink
+from pib.core.types import VersionEnvelope
+from pib.identity.models import AuthorizationRequest, Principal
+from pib.identity.ports import AuthorizationPort
+from pib.persistence.ports import CanonicalIntentRepository
+from pib.persistence.research import ResearchAdmission
+from pib.persistence.research_execution import ResearchLaunch, ResearchProgram
+from pib.runtime.models import StartRequest
+from pib.runtime.policy import fingerprint
+
+
+class ResearchProductRepository(Protocol):
+    async def program_ready(self, program: ResearchProgram) -> bool: ...
+    async def admit(self, principal: Principal, launch: ResearchLaunch) -> ResearchLaunch: ...
+    async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None: ...
+    async def latest(self, principal: Principal, tracking_id: str) -> ResearchLaunch | None: ...
+    async def live_record(self, principal: Principal, run_ref: str) -> Any: ...
+    async def completion(self, principal: Principal, run_ref: str) -> Any: ...
+    async def observations(self, principal: Principal, run_ref: str) -> Any: ...
+    async def permits(self, principal: Principal, run_ref: str) -> Any: ...
+    async def events(self, principal: Principal, run_ref: str) -> Any: ...
+    async def runtime_record(self, principal: Principal, run_ref: str) -> Any: ...
+
+
+class ResearchReadRights(Protocol):
+    def ready(self) -> bool: ...
+    async def revalidate_evidence(self, principal: Principal, run_ref: str) -> None: ...
+
+
+class ResearchApplicationService:
+    def __init__(
+        self,
+        *,
+        tracking: TrackingRepository,
+        canonical: CanonicalIntentRepository,
+        sessions: ResearchProductRepository,
+        orchestrator: ApplicationOrchestrator,
+        authorization: AuthorizationPort,
+        rights: ResearchReadRights,
+        program: ResearchProgram,
+        versions: VersionEnvelope,
+    ) -> None:
+        self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
+        self.orchestrator, self.authorization, self.rights = orchestrator, authorization, rights
+        self.program, self.versions = program, versions
+
+    async def _allowed(self, principal: Principal, action: str, resource: str) -> bool:
+        return (
+            await self.authorization.authorize(
+                AuthorizationRequest(principal=principal, action=action, resource_ref=resource)
+            )
+        ).allowed
+
+    async def _owned(self, principal: Principal, identity: str) -> TrackingRecord:
+        record = await self.tracking.get(principal, identity)
+        if record is None:
+            raise ProductError("NOT_FOUND")
+        return record
+
+    async def available(self, principal: Principal, identity: str) -> bool:
+        return (
+            self.rights.ready()
+            and await self.sessions.program_ready(self.program)
+            and await self._allowed(principal, "pii.research.execute", identity)
+        )
+
+    async def current(
+        self, principal: Principal, identity: str, *, diagnostics: bool = False
+    ) -> dict[str, Any]:
+        await self._owned(principal, identity)
+        if not await self._allowed(principal, "pii.context.read", identity):
+            raise ProductError("NOT_FOUND")
+        launch = await self.sessions.latest(principal, identity)
+        available = await self.available(principal, identity)
+        view = (
+            await self.read(principal, identity, launch.admission.run_ref, diagnostics=diagnostics)
+            if launch
+            else None
+        )
+        return {"available": available, "run": view}
+
+    async def start(
+        self, principal: Principal, identity: str, token: str, rerun_of: str | None = None
+    ) -> dict[str, Any]:
+        record = await self._owned(principal, identity)
+        if record.edit_token != token or record.state != "saved":
+            raise ProductError("CONFLICT")
+        if not await self._allowed(principal, "pii.context.read", identity):
+            raise ProductError("NOT_FOUND")
+        if not await self.available(principal, identity):
+            raise ProductError("UNAVAILABLE")
+        prior = await self.sessions.latest(principal, identity) if rerun_of is None else None
+        if rerun_of is not None:
+            predecessor = await self.sessions.launch(principal, rerun_of)
+            if predecessor is None or predecessor.admission.tracking_ref != identity:
+                raise ProductError("NOT_FOUND")
+            if (
+                predecessor.admission.expected_edit_token != token
+                or predecessor.admission.intent.canonical_ref != record.canonical_ref
+                or predecessor.admission.intent.canonical_version != record.canonical_version
+            ):
+                raise ProductError("CONFLICT")
+            await self.sessions.live_record(principal, rerun_of)
+            await self.rights.revalidate_evidence(principal, rerun_of)
+            prior_runtime = await self.sessions.runtime_record(principal, rerun_of)
+            if (
+                prior_runtime is None
+                or prior_runtime.snapshot.status != "COMPLETED"
+                or prior_runtime.snapshot.usage.reserved_cost_usd > 0
+            ):
+                raise ProductError("CONFLICT")
+        if prior:
+            await self.sessions.live_record(principal, prior.admission.run_ref)
+            await self.rights.revalidate_evidence(principal, prior.admission.run_ref)
+            # Recover an immutable lost START acknowledgement; no fresh identity.
+            existing = await self.sessions.runtime_record(principal, prior.admission.run_ref)
+            if existing is None:
+                await self.orchestrator.start_research(prior.start)
+            return await self.read(principal, identity, prior.admission.run_ref)
+        if record.canonical_ref is None or record.canonical_version is None:
+            raise ProductError("CONFLICT")
+        conversation = str(record.start.input["conversation_id"])
+        intent = await self.canonical.get_version(principal, conversation, record.canonical_version)
+        if intent is None or intent.canonical_ref != record.canonical_ref:
+            raise ProductError("NOT_FOUND")
+        stable = fingerprint(
+            [
+                principal.model_dump(mode="json"),
+                identity,
+                record.canonical_ref,
+                record.canonical_version,
+                token,
+                *(
+                    ["explicit-rerun", rerun_of, self.versions.model_dump(mode="json")]
+                    if rerun_of
+                    else []
+                ),
+            ]
+        )
+        run_ref, runtime_ref = "res_" + stable[:32], "research-runtime:" + stable
+        admission = ResearchAdmission(
+            run_ref=run_ref,
+            tracking_ref=identity,
+            intent=CanonicalIntentLink(
+                canonical_ref=record.canonical_ref, canonical_version=record.canonical_version
+            ),
+            expected_edit_token=token,
+            runtime_run_ref=runtime_ref,
+            idempotency_key="research:" + stable,
+        )
+        start = StartRequest(
+            agent_run_id=runtime_ref,
+            principal=principal,
+            agent_definition=self.versions.agent_definition,
+            idempotency_key=admission.idempotency_key,
+            input={
+                "run_ref": run_ref,
+                "tracking_ref": identity,
+                "conversation_id": conversation,
+                "canonical_ref": record.canonical_ref,
+                "canonical_version": record.canonical_version,
+            },
+            versions=self.versions,
+            limits=self.program.limits,
+        )
+        launch = await self.sessions.admit(
+            principal, ResearchLaunch(admission=admission, start=start, program=self.program)
+        )
+        existing = await self.sessions.runtime_record(principal, run_ref)
+        if existing is None:
+            await self.orchestrator.start_research(launch.start)
+        return await self.read(principal, identity, run_ref)
+
+    async def read(
+        self, principal: Principal, identity: str, run_ref: str, *, diagnostics: bool = False
+    ) -> dict[str, Any]:
+        record = await self._owned(principal, identity)
+        if not await self._allowed(principal, "pii.context.read", identity):
+            raise ProductError("NOT_FOUND")
+        launch = await self.sessions.launch(principal, run_ref)
+        if launch is None or launch.admission.tracking_ref != identity:
+            raise ProductError("NOT_FOUND")
+        runtime = await self.sessions.runtime_record(principal, run_ref)
+        usage = (
+            runtime.snapshot.usage.model_dump(mode="json")
+            if runtime
+            else {
+                "cost_usd": 0,
+                "reserved_cost_usd": 0,
+                "model_calls": 0,
+                "tool_calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+            }
+        )
+        view: dict[str, Any] = {
+            "run_id": run_ref,
+            "canonical_ref": launch.admission.intent.canonical_ref,
+            "canonical_version": launch.admission.intent.canonical_version,
+            "usage": usage,
+            "status": "QUEUED"
+            if runtime is None or runtime.snapshot.status == "CREATED"
+            else runtime.snapshot.status,
+            "observations": [],
+            "events": [],
+            "outcome": None,
+            "briefing": None,
+            "evaluation": None,
+            "publication": {
+                "eligible": False,
+                "disposition": "NOT_EVALUATED",
+                "reason": "Independent evaluation has not completed.",
+            },
+            "started_at": runtime.created_at.isoformat() if runtime else None,
+            "completed_at": runtime.updated_at.isoformat()
+            if runtime and runtime.snapshot.status in {"COMPLETED", "FAILED", "CANCELLED"}
+            else None,
+        }
+        if (
+            record.canonical_ref != launch.admission.intent.canonical_ref
+            or record.canonical_version != launch.admission.intent.canonical_version
+            or record.edit_token != launch.admission.expected_edit_token
+            or record.state != "saved"
+        ):
+            view["status"] = "SUPERSEDED"
+            view["publication"] = {
+                "eligible": False,
+                "disposition": "WITHHELD",
+                "reason": "This research belongs to an earlier intent version.",
+            }
+            return view
+        if not await self._allowed(principal, "pii.research.execute", identity):
+            view["status"] = "REVOKED"
+            view["publication"] = {
+                "eligible": False,
+                "disposition": "WITHHELD",
+                "reason": "Research authorization is no longer available.",
+            }
+            return view
+        try:
+            await self.sessions.live_record(principal, run_ref)
+            if not self.rights.ready() or not await self.sessions.program_ready(launch.program):
+                raise ProductError("UNAVAILABLE")
+            await self.rights.revalidate_evidence(principal, run_ref)
+            completion = await self.sessions.completion(principal, run_ref)
+            sources = await self.sessions.observations(principal, run_ref)
+            permits = {
+                permit.observation_ref: permit
+                for permit in await self.sessions.permits(principal, run_ref)
+            }
+            view["observations"] = [
+                {
+                    "observation_ref": source.observation_ref,
+                    "source_url": str(source.source_url),
+                    "source_title": source.source_title,
+                    "retrieved_at": source.retrieved_at.isoformat(),
+                    "attribution_notice": permits[source.observation_ref].attribution_notice
+                    if source.observation_ref in permits
+                    else None,
+                    **({"excerpt": source.excerpt} if diagnostics else {}),
+                }
+                for source in sources
+            ]
+            if completion:
+                allowed = completion.disposition != "WITHHELD"
+                view["publication"] = {
+                    "eligible": allowed,
+                    "disposition": "PUBLISHED" if allowed else "WITHHELD",
+                    "reason": completion.review.summary,
+                }
+                if allowed or diagnostics:
+                    view["outcome"] = completion.proposal.outcome.model_dump(mode="json")
+                    view["briefing"] = completion.proposal.briefing.model_dump(mode="json")
+                if diagnostics:
+                    review = completion.review
+                    view["evaluation"] = {
+                        "verdict": review.verdict,
+                        "summary": review.summary,
+                        "criteria_version": review.assessment_version,
+                        "evaluated_at": review.assessed_at.isoformat(),
+                        "assessment_ref": review.assessment_ref,
+                        "input_fingerprint": review.input_fingerprint,
+                        "publication_disposition": completion.disposition,
+                        "caveats": list(review.caveats),
+                        "issues": [
+                            {
+                                "severity": "CAVEAT"
+                                if issue.severity == "MINOR"
+                                else issue.severity,
+                                "message": issue.summary,
+                                "finding_refs": list(issue.finding_refs),
+                                "observation_refs": list(issue.observation_refs),
+                            }
+                            for issue in review.issues
+                        ],
+                        "checkpoints": [
+                            {
+                                "name": item.action_ref,
+                                "status": item.assessment,
+                                "summary": item.summary,
+                                "observation_refs": [],
+                            }
+                            for item in review.checkpoints
+                        ],
+                    }
+            if diagnostics:
+                view["events"] = list(await self.sessions.events(principal, run_ref))
+            if runtime and runtime.snapshot.status == "FAILED":
+                view["error"] = (
+                    "A technical failure stopped this run. "
+                    "An uncertain charged operation will not be automatically repeated."
+                )
+            await self.sessions.live_record(principal, run_ref)
+            await self.rights.revalidate_evidence(principal, run_ref)
+        except (PortError, ProductError) as error:
+            if (
+                isinstance(error, PortError)
+                and error.error.category == ErrorCategory.PERSISTENCE_UNAVAILABLE
+            ):
+                raise
+            view.update(
+                status="REVOKED",
+                observations=[],
+                events=[],
+                outcome=None,
+                briefing=None,
+                evaluation=None,
+            )
+            view["publication"] = {
+                "eligible": False,
+                "disposition": "WITHHELD",
+                "reason": "Research data is unavailable under current rights, "
+                "retention or lifecycle controls.",
+            }
+        latest = await self._owned(principal, identity)
+        if latest.edit_token != record.edit_token:
+            raise ProductError("CONFLICT")
+        if not await self._allowed(principal, "pii.context.read", identity):
+            raise ProductError("NOT_FOUND")
+        return view
+
+    async def cancel(self, principal: Principal, identity: str, run_ref: str) -> dict[str, Any]:
+        await self._owned(principal, identity)
+        launch = await self.sessions.launch(principal, run_ref)
+        if launch is None or launch.admission.tracking_ref != identity:
+            raise ProductError("NOT_FOUND")
+        if not await self._allowed(principal, "pii.research.execute", identity):
+            raise ProductError("NOT_FOUND")
+        await self.orchestrator.cancel_research(principal, launch.start.agent_run_id)
+        return await self.read(principal, identity, run_ref)

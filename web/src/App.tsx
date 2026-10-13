@@ -1,6 +1,7 @@
 import { Consent } from './Consent'
 import { Knowledge } from './Knowledge'
 import { ResearchWorkbench } from './ResearchWorkbench'
+import { ResearchResult } from './ResearchResult'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError, request } from './api'
@@ -253,7 +254,7 @@ export function App() {
             onChange={event => setMessage(event.target.value)} required />
           <button disabled={busy || !message.trim()}>{busy ? 'Working on it…' : 'Continue'}</button>
         </form>
-        <p className="note">We’ll capture what you want to know. Updates aren’t available yet.</p>
+        <p className="note">We’ll capture what you want to know. Research can be requested after saving when available.</p>
         <section className="following" aria-labelledby="following-heading">
           <h2 id="following-heading">Things I follow</h2>
           {!items ? <p role="status">Loading…</p> : !items.length ? <><p>Nothing here yet.</p><p>Tell me something you'd like to follow above.</p></> :
@@ -284,6 +285,8 @@ export function App() {
         {!!tracking.unresolved_information?.length && <section aria-labelledby="unspecified-heading">
           <h2 id="unspecified-heading">Still unspecified</h2><ul>{tracking.unresolved_information.map((item, index) =>
             <li key={index}>{item}</li>)}</ul></section>}
+        <ResearchResult key={`${session.accessToken}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
+          onExpired={() => handleError(new ApiError(401))} />
         <div className="saved-actions"><button disabled={busy} onClick={() => { setEditing(true); setChange(''); setError('') }}>Edit</button>
         <button className="quiet" onClick={another}>Follow something else</button></div>
         {workbenchAllowed && <button className="quiet" onClick={() => {

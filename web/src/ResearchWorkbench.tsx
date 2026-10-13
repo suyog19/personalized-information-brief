@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, request } from './api'
+import { ResearchSummary, SourceReferences } from './ResearchResult'
+import { activeResearch } from './research-api'
+import type { ResearchView } from './research-api'
 
 type Meaning = { text: string; authority: string; evidence_refs: string[] }
 type Requirement = { meaning: Meaning; strength: string; polarity: string; condition?: Meaning | null }
 export type Workbench = {
-  tracking_id: string; research_status: 'NOT_RESEARCHED'
+  tracking_id: string; research_status: string; research?: ResearchView | null; research_available?: boolean
   canonical: {
     canonical_ref: string; version: number; provenance_refs: string[]
     semantic_payload: {
@@ -27,29 +30,37 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
   const [value, setValue] = useState<Workbench | null>(null)
   const [error, setError] = useState('')
   const [view, setView] = useState<typeof views[number]>('Conversation')
+  const [reload, setReload] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const controller = new AbortController()
     setValue(null); setError('')
-    void request<Workbench>(`/api/v1/tracking/${id}/workbench`, token, undefined, controller.signal, { etag })
-      .then(result => { if (!controller.signal.aborted) setValue(result) })
+    let timer: ReturnType<typeof setTimeout>
+    function poll() { void request<Workbench>(`/api/v1/tracking/${id}/workbench`, token, undefined, controller.signal, { etag })
+      .then(result => { if (!controller.signal.aborted) {
+        setValue(result)
+        if (activeResearch(result.research)) timer = setTimeout(poll, 1500)
+      } })
       .catch(cause => {
         if (controller.signal.aborted) return
+        setValue(null)
         if (cause instanceof ApiError && cause.status === 401) onExpired()
         else setError(cause instanceof ApiError && cause.status === 409 ?
           'This item has changed. Return to the saved item and refresh.' :
           cause instanceof ApiError && cause.status === 404 ? 'Research details are unavailable.' :
           'Research details could not be loaded. Return to the saved item and try again.')
-      })
-    return () => controller.abort()
-  }, [token, id, etag]) // onExpired is an event callback, not a read dependency.
-  useEffect(() => { heading.current?.focus() }, [view, value, error])
+      }) }
+    poll()
+    return () => { controller.abort(); clearTimeout(timer) }
+  }, [token, id, etag, reload]) // onExpired is an event callback, not a read dependency.
+  const loaded = !!value
+  useEffect(() => { heading.current?.focus() }, [view, loaded, error])
   const intent = value?.canonical.semantic_payload
   return <section className="workbench" aria-labelledby="workbench-heading">
     <button className="quiet" onClick={onBack}>Back to saved item</button>
     <p className="eyebrow">Research Workbench</p>
     <h1 id="workbench-heading" ref={heading} tabIndex={-1}>{view}</h1>
-    {error ? <p role="alert">{error}</p> : !value ? <p role="status">Loading research details…</p> : <>
+    {error ? <><p role="alert">{error}</p><button className="quiet" onClick={() => setReload(current => current + 1)}>Refresh research details</button></> : !value ? <p role="status">Loading research details…</p> : <>
       <p>Accepted intent · version {value.canonical.version}</p>
       <nav aria-label="Research views" className="workbench-nav">{views.map(name =>
         <button key={name} className="quiet" aria-current={view === name ? 'page' : undefined}
@@ -79,9 +90,53 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
           <li key={item.item_ref}>{item.target}: {item.reason}</li>)}</ul></>}
         <details><summary>Accepted canonical JSON and provenance</summary><pre>{JSON.stringify(value.canonical, null, 2)}</pre></details>
       </>}
-      {views.slice(2).includes(view) && <><p role="status">Not researched yet.</p><p>{view === 'Evaluation' ?
+      {views.slice(2).includes(view) && !value.research && <><p role="status">Not researched yet.</p><p>{view === 'Evaluation' ?
         'No independent evaluation or publication decision is available.' : view === 'Final result' ?
-        'No research result is available.' : 'Research execution is not connected yet.'}</p></>}
+        'No research result is available.' : 'No research execution has been recorded.'}</p></>}
+      {value.research && view === 'Research activity' && <>
+        <label htmlFor="research-run">Research run</label>
+        <select id="research-run" value={value.research.run_id} disabled><option value={value.research.run_id}>Current accepted version · {value.research.run_id}</option></select>
+        <p role="status">{value.research.status.toLowerCase().replaceAll('_', ' ')}</p>
+        <dl className="saved-details"><div><dt>Accepted intent version</dt><dd>{value.research.canonical_version}</dd></div>
+          <div><dt>Recorded usage</dt><dd>${Number(value.research.usage.cost_usd).toFixed(4)} spent · ${Number(value.research.usage.reserved_cost_usd).toFixed(4)} reserved<br />
+            {value.research.usage.model_calls} model calls · {value.research.usage.tool_calls} tool calls · {value.research.usage.input_tokens} input / {value.research.usage.output_tokens} output tokens</dd></div></dl>
+        {value.research.error && <p role="alert">{value.research.error}</p>}
+        {!value.research.events.length ? <p>No research actions have been recorded yet.</p> :
+          <ol className="research-timeline">{[...value.research.events].sort((a, b) => a.sequence - b.sequence).map(event => <li key={event.event_ref}>
+            <p><strong>{event.actor} · {event.kind.replaceAll('_', ' ').toLowerCase()}</strong><br /><time dateTime={event.occurred_at}>{new Date(event.occurred_at).toLocaleString()}</time></p>
+            <p className="utterance">{event.summary}</p>
+            {!!Object.keys(event.data).length && <details><summary>Recorded action references and details</summary><pre>{JSON.stringify(event.data, null, 2)}</pre></details>}
+          </li>)}</ol>}
+        {!!value.research.observations.length && <><h2>Inspected evidence</h2><ul>{value.research.observations.map(source => <li key={source.observation_ref}>
+          <SourceReferences run={value.research!} refs={[source.observation_ref]} />
+          <small>{source.observation_ref}</small>{source.excerpt && <details><summary>Authorized source passage</summary><blockquote className="utterance">{source.excerpt}</blockquote></details>}
+        </li>)}</ul></>}
+      </>}
+      {value.research && view === 'Final result' && <>
+        <ResearchSummary run={value.research} />
+        {value.research.publication.disposition === 'WITHHELD' && value.research.outcome && <details><summary>Withheld research proposal — diagnostic only</summary><pre>{JSON.stringify(value.research.outcome, null, 2)}</pre></details>}
+      </>}
+      {value.research && view === 'Evaluation' && <>
+        <h2>Independent evaluation</h2>
+        {!value.research.evaluation ? <p role="status">Not evaluated. No independent assessment has been recorded.</p> : <>
+          <p role="status">Verdict: {value.research.evaluation.verdict}</p>
+          {value.research.evaluation.summary && <><h3>End-to-end assessment</h3><p className="utterance">{value.research.evaluation.summary}</p></>}
+          <p className="note">Criteria {value.research.evaluation.criteria_version} · {new Date(value.research.evaluation.evaluated_at).toLocaleString()}</p>
+          {!!value.research.evaluation.caveats?.length && <><h3>Evaluation caveats</h3><ul>{value.research.evaluation.caveats.map(text => <li key={text}>{text}</li>)}</ul></>}
+          {!!value.research.evaluation.issues.length ? <ul>{value.research.evaluation.issues.map((issue, index) => <li key={index}>
+            <strong>{issue.severity}</strong><p className="utterance">{issue.message}</p>
+            {!!issue.finding_refs.length && <p className="note">Findings: {issue.finding_refs.join(', ')}</p>}
+            <SourceReferences run={value.research!} refs={issue.observation_refs} />
+          </li>)}</ul> : <p>No objections were reported. This does not establish independent human acceptance.</p>}
+          <h3>Observed checkpoint assessments</h3>
+          {!value.research.evaluation.checkpoints.length ? <p>No checkpoint assessment is available.</p> : <ul>{value.research.evaluation.checkpoints.map((checkpoint, index) => <li key={index}>
+            <strong>{checkpoint.name} · {checkpoint.status}</strong><p className="utterance">{checkpoint.summary}</p>
+            <SourceReferences run={value.research!} refs={checkpoint.observation_refs} />
+          </li>)}</ul>}
+        </>}
+        <h2>Publication decision</h2><p>{value.research.publication.disposition.replaceAll('_', ' ').toLowerCase()} · {value.research.publication.eligible ? 'Eligible' : 'Not eligible'}</p>
+        <p>{value.research.publication.reason}</p>
+      </>}
     </>}
   </section>
 }

@@ -1,0 +1,631 @@
+"""Real HTTP capabilities with fail-closed rights and bounded acquisition.
+
+Every redirect is separately admitted. DNS addresses are checked and pinned to
+the connection while TLS verifies the original hostname. No content cache, proxy,
+cookie jar, automatic redirects or retries are used. Runtime owns charged ambiguity.
+"""
+
+import asyncio
+import hashlib
+import ipaddress
+import json
+import math
+import socket
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
+from html.parser import HTMLParser
+from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
+from urllib.robotparser import RobotFileParser
+
+import httpx
+from pydantic import ValidationError
+
+from pib.core.research import RetrievalStatus, SourceObservation
+from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.tools.models import ToolRequest, ToolResponse
+from pib.tools.research import (
+    RESEARCH_TOOL_VERSION,
+    DiscoveryCandidate,
+    DiscoveryRightsGrant,
+    InspectionResult,
+    InspectRequest,
+    SearchRequest,
+    SearchResult,
+    SourceRightsGrant,
+    SourceToolStatus,
+    ToolDispatchAmbiguous,
+)
+
+USER_AGENT = "PIBResearch/0.1"
+MAX_BYTES = 1_000_000
+Resolver = Callable[[str], Awaitable[tuple[str, ...]]]
+Clock = Callable[[], datetime]
+
+
+async def resolve_public_host(host: str) -> tuple[str, ...]:
+    addresses = await asyncio.get_running_loop().getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+    return tuple(dict.fromkeys(str(address[4][0]) for address in addresses))
+
+
+class SourceDenied(Exception):
+    pass
+
+
+class SourceUnavailable(Exception):
+    pass
+
+
+def admitted_url(url: str) -> tuple[str, str]:
+    parts = urlsplit(url)
+    if (
+        parts.scheme != "https"
+        or not parts.hostname
+        or parts.username is not None
+        or parts.password is not None
+        or parts.port not in {None, 443}
+    ):
+        raise SourceDenied("Only credential-free HTTPS on port 443 is admitted")
+    host = parts.hostname.lower().rstrip(".")
+    if host != parts.hostname.lower() or host in {"localhost", "localhost.localdomain"}:
+        raise SourceDenied("Local or noncanonical hostname denied")
+    # Decode repeatedly to prevent a grant prefix being bypassed by encoded traversal.
+    path = parts.path or "/"
+    for _ in range(4):
+        decoded = unquote(path)
+        if decoded == path:
+            break
+        path = decoded
+    if "\\" in path or any(part in {".", ".."} for part in path.split("/")):
+        raise SourceDenied("Ambiguous path denied")
+    secret_keys = {
+        "password",
+        "passwd",
+        "api_key",
+        "apikey",
+        "access_token",
+        "token",
+        "secret",
+        "authorization",
+        "auth",
+        "signature",
+        "sig",
+        "x-amz-signature",
+        "x-amz-credential",
+        "x-goog-signature",
+        "x-goog-credential",
+        "key",
+        "credential",
+        "jwt",
+        "session",
+    }
+    # Fragments are not sent over HTTP but must not enter retained provenance either.
+    query = parts.query + "&" + parts.fragment
+    for _ in range(4):
+        decoded = unquote(query)
+        if decoded == query:
+            break
+        query = decoded
+    if (
+        any(
+            key.lower().replace("-", "_") in {k.replace("-", "_") for k in secret_keys}
+            for key, _ in parse_qsl(query, keep_blank_values=True)
+        )
+        or contains_obvious_secret_or_payment_data(query)
+        or contains_obvious_secret_or_payment_data(path)
+    ):
+        raise SourceDenied("Credential-bearing source locator denied")
+    return host, path
+
+
+class _VisibleText(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.sections: list[tuple[str, int]] = []
+        self.ignored = 0
+        self.heading: list[str] | None = None
+        self.title: list[str] = []
+        self.in_title = False
+        self.length = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in {"script", "style", "noscript", "template"}:
+            self.ignored += 1
+        if not self.ignored:
+            if tag in {"p", "div", "br", "li", "tr", "h1", "h2", "h3", "h4"}:
+                self.parts.append("\n")
+                self.length += 1
+            if tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+                self.heading = []
+            if tag == "title":
+                self.in_title = True
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in {"script", "style", "noscript", "template"}:
+            self.ignored = max(0, self.ignored - 1)
+        if tag == "title":
+            self.in_title = False
+        if tag in {"h1", "h2", "h3", "h4", "h5", "h6"} and self.heading is not None:
+            heading = "".join(self.heading).strip()[:200]
+            if heading and len(self.sections) < 50:
+                self.sections.append((heading, self.length - len("".join(self.heading))))
+            self.heading = None
+
+    def handle_data(self, data: str) -> None:
+        if self.ignored:
+            return
+        text = " ".join(data.split())
+        if not text:
+            return
+        if self.in_title:
+            self.title.append(text)
+            return
+        self.parts.append(text + " ")
+        self.length += len(text) + 1
+        if self.heading is not None:
+            self.heading.append(text + " ")
+
+
+class PublicSourceInspector:
+    def __init__(
+        self,
+        grants: Callable[[], tuple[SourceRightsGrant, ...]],
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        resolver: Resolver = resolve_public_host,
+        clock: Clock = lambda: datetime.now(UTC),
+        timeout_seconds: float = 20,
+    ) -> None:
+        self.grants = grants
+        self.transport = transport
+        self.resolver = resolver
+        self.clock = clock
+        self.timeout_seconds = min(max(timeout_seconds, 1), 60)
+
+    def grant_for(self, url: str) -> SourceRightsGrant:
+        host, path = admitted_url(url)
+        now = self.clock()
+        for grant in self.grants():
+            prefix = grant.path_prefix.rstrip("/")
+            if (
+                host == grant.host.lower()
+                and (not prefix or path == prefix or path.startswith(prefix + "/"))
+                and grant.expires_at > now
+                and grant.retention_until > now
+                and grant.allow_fetch
+                and grant.allow_retain
+                and grant.allow_display
+            ):
+                return grant
+        raise SourceDenied("No current fetch, retention and display grant for this source path")
+
+    async def _get(
+        self, client: httpx.AsyncClient, url: str, *, robots: bool = False
+    ) -> tuple[int, httpx.Headers, bytes]:
+        host, _ = admitted_url(url)
+        if not robots:
+            self.grant_for(url)
+        addresses = await self.resolver(host)
+        if not addresses or any(not ipaddress.ip_address(ip).is_global for ip in addresses):
+            raise SourceDenied("DNS includes a non-public address")
+        pinned = httpx.URL(url).copy_with(host=addresses[0], fragment=None)
+        client.cookies.clear()
+        async with client.stream(
+            "GET",
+            pinned,
+            headers={"Host": host, "User-Agent": USER_AGENT},
+            extensions={"sni_hostname": host},
+        ) as response:
+            if "set-cookie" in response.headers:
+                client.cookies.clear()
+            if response.headers.get("content-encoding", "identity") not in {"identity", ""}:
+                raise SourceUnavailable("Compressed content is not admitted")
+            if int(response.headers.get("content-length", "0")) > MAX_BYTES:
+                raise SourceUnavailable("Source exceeds acquisition size limit")
+            chunks = bytearray()
+            async for chunk in response.aiter_bytes():
+                chunks.extend(chunk)
+                if len(chunks) > MAX_BYTES:
+                    raise SourceUnavailable("Source exceeds acquisition size limit")
+            return response.status_code, response.headers, bytes(chunks)
+
+    async def _robots(self, client: httpx.AsyncClient, url: str) -> None:
+        parts = urlsplit(url)
+        robots_url = f"https://{parts.netloc}/robots.txt"
+        status, _, body = await self._get(client, robots_url, robots=True)
+        if status == 404:
+            return
+        if status != 200:
+            raise SourceDenied("Robots policy unavailable or redirected; fail closed")
+        parser = RobotFileParser()
+        parser.parse(body.decode("utf-8", errors="replace").splitlines())
+        if not parser.can_fetch(USER_AGENT, url):
+            raise SourceDenied("Robots policy denies acquisition")
+        # Without a persisted host scheduler, fail closed on explicit pacing policy.
+        if parser.crawl_delay(USER_AGENT) or parser.request_rate(USER_AGENT):
+            raise SourceDenied("Robots pacing requires an admitted host scheduler")
+
+    async def inspect(self, request: InspectRequest, operation_ref: str) -> InspectionResult:
+        try:
+            async with asyncio.timeout(self.timeout_seconds):
+                return await self._inspect(request, operation_ref)
+        except (SourceDenied, ValueError) as exc:
+            return InspectionResult(status=SourceToolStatus.DENIED, reason=str(exc)[:500])
+        except (SourceUnavailable, httpx.HTTPError, OSError, TimeoutError):
+            return InspectionResult(
+                status=SourceToolStatus.UNAVAILABLE,
+                reason="Original-source acquisition unavailable; no evidence admitted",
+            )
+
+    async def _inspect(self, request: InspectRequest, operation_ref: str) -> InspectionResult:
+        original = str(request.url)
+        url = original
+        lineage_grants: list[SourceRightsGrant] = []
+        lineage_urls: list[str] = []
+        async with httpx.AsyncClient(
+            transport=self.transport,
+            verify=True,
+            trust_env=False,
+            follow_redirects=False,
+            timeout=self.timeout_seconds,
+            headers={"Accept-Encoding": "identity"},
+        ) as client:
+            for _ in range(6):
+                lineage_grants.append(self.grant_for(url))
+                lineage_urls.append(url)
+                await self._robots(client, url)
+                status, headers, body = await self._get(client, url)
+                if status in {301, 302, 303, 307, 308}:
+                    location = headers.get("location")
+                    if not location:
+                        raise SourceUnavailable("Redirect has no location")
+                    url = urljoin(url, location)
+                    continue
+                if status != 200:
+                    raise SourceUnavailable("Source returned a non-success status")
+                break
+            else:
+                raise SourceDenied("Redirect limit exceeded")
+        # Recheck live rights after network access, before releasing any passage.
+        self.grant_for(original)
+        grant = self.grant_for(url)
+        for prior_url, prior in zip(lineage_urls, lineage_grants, strict=True):
+            if self.grant_for(prior_url) != prior:
+                raise SourceDenied("Source lineage grant revoked during acquisition")
+        source_type = headers.get("content-type", "").split(";")[0].strip().lower()
+        sections: list[tuple[str, int]] = []
+        title: str | None = None
+        if source_type in {"text/html", "application/xhtml+xml"}:
+            parser = _VisibleText()
+            parser.feed(body.decode("utf-8", errors="replace"))
+            text = "".join(parser.parts)
+            sections = parser.sections
+            title = " ".join(parser.title)[:1000] or None
+        elif source_type in {"text/plain", "text/markdown"}:
+            text = body.decode("utf-8", errors="replace")
+        else:
+            raise SourceUnavailable("Unsupported source type; no passage admitted")
+        offset = request.offset
+        if request.section:
+            match = next((pos for name, pos in sections if name == request.section), None)
+            if match is None:
+                return InspectionResult(
+                    status=SourceToolStatus.UNAVAILABLE,
+                    reason="Requested section unavailable",
+                    sections=tuple(name for name, _ in sections),
+                )
+            offset += match
+        excerpt = text[offset : offset + request.max_characters]
+        if not excerpt.strip():
+            raise SourceUnavailable("Selected passage is empty or beyond source end")
+        if contains_obvious_secret_or_payment_data(excerpt + " " + (title or "")):
+            raise SourceDenied("Original-source passage privacy gate denied")
+        digest = hashlib.sha256(excerpt.encode("utf-8")).hexdigest()
+        observation = SourceObservation(
+            observation_ref="obs_"
+            + hashlib.sha256((operation_ref + url + str(offset) + digest).encode()).hexdigest()[
+                :32
+            ],
+            source_url=url,
+            retrieved_at=self.clock(),
+            retrieval_status=RetrievalStatus.RETRIEVED,
+            tool_operation_ref=operation_ref,
+            content_sha256=digest,
+            excerpt=excerpt,
+            source_title=title,
+            source_origin_ref=grant.rights_ref,
+        )
+        return InspectionResult(
+            status=SourceToolStatus.OK,
+            reason="Authorized original-source passage inspected",
+            observation=observation,
+            original_url=original,
+            final_url=url,
+            source_lineage=tuple(lineage_urls),
+            lineage_rights_refs=tuple(item.rights_ref for item in lineage_grants),
+            text_offset=offset,
+            total_characters=len(text),
+            sections=tuple(name for name, _ in sections),
+            source_type=source_type,
+            truncated=offset > 0 or offset + len(excerpt) < len(text),
+            rights_ref=grant.rights_ref,
+            retention_until=min(
+                min(item.retention_until, item.expires_at) for item in lineage_grants
+            ),
+            attribution_notice=grant.attribution_notice,
+        )
+
+
+class ExaSearchAdapter:
+    """Discovery only: no snippets, highlights, text, summaries or provider agents."""
+
+    def __init__(
+        self,
+        api_key: str | None,
+        grant: Callable[[], DiscoveryRightsGrant | None],
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        clock: Clock = lambda: datetime.now(UTC),
+        max_cost_usd: float = 0.007,
+    ) -> None:
+        self.api_key = api_key
+        self.grant = grant
+        self.transport = transport
+        self.clock = clock
+        self.max_cost_usd = max_cost_usd
+
+    def _grant(self) -> DiscoveryRightsGrant | None:
+        grant = self.grant()
+        now = self.clock()
+        if grant and (
+            grant.expires_at > now
+            and grant.retention_until > now
+            and grant.allow_query_submission
+            and grant.allow_metadata_retention
+            and grant.allow_metadata_display
+        ):
+            return grant
+        return None
+
+    async def search(self, request: SearchRequest) -> ToolResponse:
+        if contains_obvious_secret_or_payment_data(request.query):
+            return self._result(SourceToolStatus.DENIED, "Discovery query privacy gate denied")
+        grant = self._grant()
+        if not grant:
+            return self._result(SourceToolStatus.DENIED, "Discovery rights not approved")
+        if not self.api_key:
+            return self._result(SourceToolStatus.UNAVAILABLE, "Discovery credential unavailable")
+        # Dispatch exceptions intentionally escape: Runtime must fence uncertain charge.
+        async with httpx.AsyncClient(
+            transport=self.transport,
+            trust_env=False,
+            follow_redirects=False,
+            timeout=20,
+        ) as client:
+            try:
+                async with client.stream(
+                    "POST",
+                    "https://api.exa.ai/search",
+                    headers={"x-api-key": self.api_key},
+                    json={
+                        "query": request.query,
+                        "type": "auto",
+                        "numResults": request.max_results,
+                    },
+                ) as response:
+                    data = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        data.extend(chunk)
+                        if len(data) > MAX_BYTES:
+                            raise ToolDispatchAmbiguous("Discovery response exceeds bound")
+                    if response.status_code != 200:
+                        raise ToolDispatchAmbiguous(
+                            "Discovery dispatch failed; charge requires reconciliation"
+                        )
+            except httpx.HTTPError as exc:
+                raise ToolDispatchAmbiguous("Discovery dispatch ambiguous; do not retry") from exc
+        try:
+            payload = json.loads(data)
+            cost = payload["costDollars"]["total"]
+            if isinstance(cost, bool) or not isinstance(cost, (float, int)) or cost < 0:
+                raise ValueError("invalid cost")
+            if not math.isfinite(cost):
+                raise ValueError("invalid cost")
+            if cost > self.max_cost_usd:
+                # The reported charge is known even though publication/continuation
+                # must stop. Runtime records this actual exposure and freezes the
+                # programme; an ambiguous exception would lose the tariff breach.
+                return self._result(
+                    SourceToolStatus.UNAVAILABLE,
+                    "Provider reported tariff overrun; no discovery metadata released",
+                    cost=cost,
+                )
+            raw_candidates = payload["results"]
+            if not isinstance(raw_candidates, list) or len(raw_candidates) > request.max_results:
+                raise ValueError("invalid candidate count")
+            candidates = []
+            for item in raw_candidates:
+                try:
+                    admitted_url(item["url"])
+                    if contains_obvious_secret_or_payment_data(
+                        json.dumps(
+                            {"title": item.get("title"), "publishedDate": item.get("publishedDate")}
+                        )
+                    ):
+                        continue
+                    candidates.append(
+                        DiscoveryCandidate(
+                            url=item["url"],
+                            title=item.get("title"),
+                            published_at=item.get("publishedDate"),
+                        )
+                    )
+                except (SourceDenied, ValidationError, ValueError):
+                    continue
+            if self._grant() != grant:
+                return self._result(
+                    SourceToolStatus.DENIED, "Discovery rights revoked during dispatch", cost=cost
+                )
+            result = SearchResult(
+                status=SourceToolStatus.OK,
+                reason="Discovery candidates are not evidence",
+                candidates=tuple(candidates),
+                rights_ref=grant.rights_ref,
+                retention_until=min(grant.retention_until, grant.expires_at),
+            )
+            response_ref = payload.get("requestId")
+            if contains_research_secret_or_payment_data({"provider_response_ref": response_ref}):
+                raise ValueError("provider identifier privacy denied")
+            return ToolResponse(
+                content=result.model_dump(mode="json"),
+                cost_usd=cost,
+                provider_response_ref=response_ref,
+            )
+        except (KeyError, TypeError, ValueError, ValidationError) as exc:
+            raise ToolDispatchAmbiguous(
+                "Malformed discovery response; charge requires reconciliation"
+            ) from exc
+
+    @staticmethod
+    def _result(status: SourceToolStatus, reason: str, cost: float = 0) -> ToolResponse:
+        return ToolResponse(
+            content=SearchResult(status=status, reason=reason).model_dump(mode="json"),
+            cost_usd=cost,
+        )
+
+
+class ResearchToolProvider:
+    def __init__(self, search: ExaSearchAdapter, inspection: PublicSourceInspector) -> None:
+        self.search = search
+        self.inspection = inspection
+
+    async def execute(self, request: ToolRequest) -> ToolResponse:
+        if request.tool_version != RESEARCH_TOOL_VERSION:
+            return ExaSearchAdapter._result(SourceToolStatus.INVALID, "Unsupported tool version")
+        try:
+            if request.tool_name == "research.search":
+                response = await self.search.search(SearchRequest.model_validate(request.arguments))
+                result_search = SearchResult.model_validate(response.content)
+                admitted = []
+                for candidate in result_search.candidates:
+                    try:
+                        grant = self.inspection.grant_for(str(candidate.url))
+                        admitted.append(
+                            candidate.model_copy(
+                                update={
+                                    "source_rights_eligible": True,
+                                    "admission_reason": (
+                                        "Rights granted; DNS and robots remain unchecked"
+                                    ),
+                                    "source_rights_ref": grant.rights_ref,
+                                    "source_rights_expires_at": grant.expires_at,
+                                }
+                            )
+                        )
+                    except (SourceDenied, ValueError):
+                        admitted.append(candidate)
+                result_search = result_search.model_copy(update={"candidates": tuple(admitted)})
+                return ToolResponse(
+                    content=result_search.model_dump(mode="json"),
+                    cost_usd=response.cost_usd,
+                    provider_response_ref=response.provider_response_ref,
+                )
+            if request.tool_name == "research.inspect":
+                result = await self.inspection.inspect(
+                    InspectRequest.model_validate(request.arguments), request.operation_ref
+                )
+                return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
+        except ValidationError:
+            return ExaSearchAdapter._result(
+                SourceToolStatus.INVALID, "Invalid bounded tool arguments"
+            )
+        return ExaSearchAdapter._result(SourceToolStatus.INVALID, "Unknown research capability")
+
+    async def revalidate(self, request: ToolRequest, response: ToolResponse) -> None:
+        """Recheck rights on every Runtime replay; expired content must never be released."""
+        if request.tool_name == "research.search":
+            result = SearchResult.model_validate(response.content)
+            if result.status == SourceToolStatus.OK:
+                grant = self.search._grant()
+                if (
+                    not grant
+                    or grant.rights_ref != result.rights_ref
+                    or result.retention_until is None
+                    or result.retention_until <= self.search.clock()
+                ):
+                    raise SourceDenied("Cached discovery rights expired or revoked")
+                for candidate in result.candidates:
+                    if candidate.source_rights_eligible:
+                        current = self.inspection.grant_for(str(candidate.url))
+                        if current.rights_ref != candidate.source_rights_ref:
+                            raise SourceDenied("Cached candidate source rights revoked")
+        elif request.tool_name == "research.inspect":
+            result_inspect = InspectionResult.model_validate(response.content)
+            if result_inspect.status == SourceToolStatus.OK:
+                if (
+                    not result_inspect.source_lineage
+                    or len(result_inspect.source_lineage) != len(result_inspect.lineage_rights_refs)
+                    or result_inspect.retention_until is None
+                    or result_inspect.retention_until <= self.inspection.clock()
+                ):
+                    raise SourceDenied("Cached source lineage or retention invalid")
+                async with asyncio.timeout(self.inspection.timeout_seconds):
+                    async with httpx.AsyncClient(
+                        transport=self.inspection.transport,
+                        verify=True,
+                        trust_env=False,
+                        follow_redirects=False,
+                        timeout=self.inspection.timeout_seconds,
+                        headers={"Accept-Encoding": "identity"},
+                    ) as client:
+                        for url, rights_ref in zip(
+                            result_inspect.source_lineage,
+                            result_inspect.lineage_rights_refs,
+                            strict=True,
+                        ):
+                            grant_source = self.inspection.grant_for(str(url))
+                            if grant_source.rights_ref != rights_ref:
+                                raise SourceDenied("Cached source grant replaced or revoked")
+                            await self.inspection._robots(client, str(url))
+                            if self.inspection.grant_for(str(url)) != grant_source:
+                                raise SourceDenied("Cached source rights revoked during recheck")
+                # The last awaited host check may outlive an earlier lineage grant.
+                for url, rights_ref in zip(
+                    result_inspect.source_lineage,
+                    result_inspect.lineage_rights_refs,
+                    strict=True,
+                ):
+                    if self.inspection.grant_for(str(url)).rights_ref != rights_ref:
+                        raise SourceDenied("Cached lineage rights no longer current")
+
+    async def revalidate_observation(self, observation: SourceObservation) -> None:
+        """Rights recheck for retained evidence before model or owner-view release.
+
+        Full redirect lineage/retention is held by InspectionResult and must also
+        remain fenced by the caller's persisted source permit. This method checks
+        the observed final URL and its exact source-origin rights reference.
+        """
+        grant = self.inspection.grant_for(str(observation.source_url))
+        if grant.rights_ref != observation.source_origin_ref:
+            raise SourceDenied("Retained observation rights replaced or revoked")
+
+    def check_source_lineage(self, urls: tuple[str, ...], refs: tuple[str, ...]) -> None:
+        """Pure grant check for retained content release; no source refetch on UI polls."""
+        if not urls or len(urls) != len(refs) or len(urls) > 6:
+            raise SourceDenied("Retained source lineage invalid")
+        for url, rights_ref in zip(urls, refs, strict=True):
+            if self.inspection.grant_for(url).rights_ref != rights_ref:
+                raise SourceDenied("Retained redirect lineage rights replaced or revoked")
+
+
+def create_research_tool_provider(
+    *,
+    api_key: str | None = None,
+    discovery_grant: Callable[[], DiscoveryRightsGrant | None] = lambda: None,
+    source_grants: Callable[[], tuple[SourceRightsGrant, ...]] = lambda: (),
+) -> ResearchToolProvider:
+    """Composition-root factory. Grants must remain live/revocable server configuration."""
+    return ResearchToolProvider(
+        ExaSearchAdapter(api_key, discovery_grant), PublicSourceInspector(source_grants)
+    )

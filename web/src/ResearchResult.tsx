@@ -1,0 +1,102 @@
+import { useEffect, useRef, useState } from 'react'
+import { ApiError, request } from './api'
+import { activeResearch, readResearch, researchPath, safeSourceUrl } from './research-api'
+import type { ResearchAvailability, ResearchView } from './research-api'
+
+export function SourceReferences({ run, refs }: { run: ResearchView; refs: string[] }) {
+  return <ul className="research-sources">{refs.map(ref => {
+    const source = run.observations.find(item => item.observation_ref === ref)
+    const url = source && safeSourceUrl(source.source_url)
+    return <li key={ref}>{source && url ? <a href={url} target="_blank" rel="noopener noreferrer">{source.source_title || new URL(url).hostname}</a> : 'Source unavailable'}
+      {source && <small> Retrieved {new Date(source.retrieved_at).toLocaleString()}</small>}
+      {source?.attribution_notice && <small className="utterance">{source.attribution_notice}</small>}</li>
+  })}</ul>
+}
+
+export function ResearchSummary({ run }: { run: ResearchView }) {
+  const completed = run.status === 'COMPLETED'
+  const published = completed && run.publication.eligible && run.publication.disposition === 'PUBLISHED'
+  const deliverable = published && !!run.outcome && !!run.briefing
+  const limitations = completed ? [...new Set([...(run.outcome?.limitations || []), ...(run.briefing?.limitations || [])])] : []
+  return <div className="research-summary">
+    <p role="status">{run.status === 'FAILED' ? 'Technical failure' : completed && !published ? 'Research completed · publication withheld' : completed && !deliverable ? 'Research completed · briefing unavailable' : completed ?
+      run.outcome?.assessment === 'SUFFICIENT' ? 'Supported result' : run.outcome?.assessment === 'PARTIAL' ? 'Partial result' : 'Inconclusive result' :
+      run.status === 'QUEUED' ? 'Research queued' : run.status === 'RUNNING' ? 'Research in progress' : run.status.toLowerCase().replaceAll('_', ' ')}</p>
+    {activeResearch(run) && <p>You can leave and return. This run will be retained for the accepted intent.</p>}
+    {run.error && <p>{run.error}</p>}
+    {run.status === 'SUPERSEDED' && <p>This research belongs to an earlier intent and is no longer current.</p>}
+    {run.status === 'REVOKED' && <p>Access to this research has been revoked.</p>}
+    {run.status === 'COMPLETED' && !published && <p>Result withheld. {run.publication.reason}</p>}
+    {published && !deliverable && <p>The retained briefing is unavailable. Refresh research to check the saved result.</p>}
+    {deliverable && run.briefing && <>
+      <h3>{run.briefing.title}</h3><p className="utterance">{run.briefing.summary}</p>
+      <ol className="research-findings">{run.briefing.findings.map(finding => <li key={finding.finding_ref}>
+        <p className="utterance">{finding.text}</p>
+        {run.outcome?.findings.find(item => item.finding_ref === finding.finding_ref)?.uncertainty && <p className="note">{run.outcome.findings.find(item => item.finding_ref === finding.finding_ref)!.uncertainty}</p>}
+        <SourceReferences run={run} refs={finding.citation_observation_refs} />
+      </li>)}</ol>
+      <p className="note">Evidence observed through {new Date(run.briefing.observed_through).toLocaleString()}.</p>
+    </>}
+    {completed && !!run.outcome?.unmet_requirements.length && <><h3>Unresolved requirements</h3><ul>{run.outcome.unmet_requirements.map(text => <li key={text}>{text}</li>)}</ul></>}
+    {!!limitations.length && <><h3>Limitations</h3><ul>{limitations.map(text => <li key={text}>{text}</li>)}</ul></>}
+  </div>
+}
+
+export function ResearchResult({ token, id, etag, onExpired }: { token: string; id: string; etag?: string; onExpired: () => void }) {
+  const [value, setValue] = useState<ResearchAvailability | null>(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [refresh, setRefresh] = useState(0)
+  const inFlight = useRef(false)
+  const commandController = useRef<AbortController | null>(null)
+  const expired = useRef(onExpired)
+  expired.current = onExpired
+  useEffect(() => () => { commandController.current?.abort() }, [])
+  function failure(cause: unknown) {
+    if (cause instanceof ApiError && cause.status === 401) expired.current()
+    else setError(cause instanceof ApiError && cause.status === 409 ? 'This item has changed. Refresh the saved item before researching.' :
+      cause instanceof ApiError && cause.status === 403 ? 'Research is not currently authorized.' :
+      cause instanceof ApiError && cause.status === 404 ? 'This research is no longer available.' : 'Research could not be loaded. Refresh to check the retained run before trying again.')
+  }
+  useEffect(() => {
+    const controller = new AbortController()
+    let timer: ReturnType<typeof setTimeout>
+    setError(''); setValue(null)
+    async function poll() {
+      try {
+        const next = await readResearch(id, token, controller.signal)
+        if (controller.signal.aborted) return
+        setValue(next)
+        if (activeResearch(next.run)) timer = setTimeout(poll, 1500)
+      } catch (cause) { if (!controller.signal.aborted) { setValue(null); failure(cause) } }
+    }
+    void poll()
+    return () => { controller.abort(); clearTimeout(timer) }
+  }, [token, id, etag, refresh])
+  async function command(action: 'start' | 'cancel' | 'rerun' = 'start') {
+    if (inFlight.current) return
+    inFlight.current = true; setBusy(true); setError('')
+    const controller = new AbortController()
+    commandController.current = controller
+    try {
+      const path = action === 'cancel' ? `${researchPath(id)}/${encodeURIComponent(value!.run!.run_id)}/cancel` : researchPath(id)
+      const body = action === 'rerun' ? { rerun_of: value!.run!.run_id } : {}
+      const run = await request<ResearchView>(path, token, body, controller.signal, action === 'cancel' ? undefined : { etag })
+      if (controller.signal.aborted) return
+      setValue(previous => ({ available: previous?.available || false, run })); setRefresh(current => current + 1)
+    } catch (cause) { if (!controller.signal.aborted) { setValue(null); failure(cause) } }
+    finally { inFlight.current = false; if (!controller.signal.aborted) setBusy(false) }
+  }
+  return <section className="research-result" aria-labelledby="research-heading" aria-busy={busy}>
+    <h2 id="research-heading">Research</h2>
+    {error ? <><p role="alert">{error}</p><button className="quiet" disabled={busy} onClick={() => setRefresh(current => current + 1)}>Refresh research</button></> :
+      !value ? <p role="status">Loading research…</p> : value.run ? <><ResearchSummary run={value.run} />
+        {activeResearch(value.run) && <button className="quiet" disabled={busy} onClick={() => void command('cancel')}>Cancel research</button>}
+        {value.available && value.run.status === 'COMPLETED' && <div className="research-rerun">
+          <p className="note" id="research-rerun-notice">This starts a new research run within your approved budget.</p>
+          <button className="quiet" disabled={busy || !etag} aria-describedby="research-rerun-notice" onClick={() => void command('rerun')}>Research again</button>
+        </div>}</> :
+      <><p>Not researched yet.</p>{value.available ? <button disabled={busy || !etag} onClick={() => void command()}>Research now</button> :
+        <p className="note">Research is currently unavailable. Execution permissions, source access and an approved budget are required.</p>}</>}
+  </section>
+}

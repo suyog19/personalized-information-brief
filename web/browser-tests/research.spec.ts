@@ -1,0 +1,76 @@
+import { test, expect } from '@playwright/test'
+import { researchFixture } from '../src/research-fixtures'
+
+// Browser/API plumbing fixtures only. Live source/model acceptance is separate.
+for (const width of [360, 1440]) {
+  test(`research command, five views and retained result after relogin at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 })
+    const id = 'trk_' + '1'.repeat(32)
+    const etag = '"' + 'a'.repeat(32) + '"'
+    let started = false
+    let commands = 0
+    let retainedRun = researchFixture
+    await page.route('**/auth/**', route => route.fulfill({ json: { accessToken: 'test-only' } }))
+    await page.route('**/me', route => route.fulfill({ json: { user: { status: 'ACTIVE', roles: ['USER'] } } }))
+    await page.route('**/api/v1/knowledge**', route => route.fulfill({ json: { status: 'UNAVAILABLE' } }))
+    await page.route('**/api/v1/capabilities', route => route.fulfill({ json: { research_workbench: true } }))
+    await page.route('**/api/v1/tracking/**', route => {
+      const path = new URL(route.request().url()).pathname
+      if (path.endsWith('/research')) {
+        if (route.request().method() === 'POST') {
+          commands++; started = true
+          expect(route.request().headers()['if-match']).toBe(etag)
+          if (route.request().postDataJSON().rerun_of) {
+            expect(route.request().postDataJSON().rerun_of).toBe(researchFixture.run_id)
+            retainedRun = { ...researchFixture, run_id: 'res_' + '3'.repeat(32) }
+          }
+          return route.fulfill({ status: 202, json: retainedRun })
+        }
+        return route.fulfill({ json: { available: true, run: started ? retainedRun : null } })
+      }
+      if (path.endsWith('/workbench')) return route.fulfill({ json: {
+        tracking_id: id, research_status: 'COMPLETED', research: researchFixture,
+        canonical: { canonical_ref: 'intent:accepted', version: 7, provenance_refs: ['expression:original'], semantic_payload: {
+          goal: { text: 'Compare energy storage options' }, subjects: [], requirements: [], source_requirements: [], lifecycle: 'ONE_SHOT', unresolved_items: [],
+        } }, conversation: { status: 'PARTIAL', limitations: ['Some historical controls were not recorded.'], turns: [{ role: 'user', text: 'Original information need', evidence_ref: 'expression:original' }] },
+      } })
+      return route.fulfill({ headers: { ETag: etag }, json: { id, state: 'saved', title: 'Fixture intent', description: 'Compare storage options.' } })
+    })
+    async function signIn() {
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+      await page.getByLabel('Email', { exact: true }).fill('test@example.com')
+      await page.getByRole('button', { name: 'Send code' }).click()
+      await page.getByLabel('Email code').fill('123456')
+      await page.getByRole('button', { name: 'Verify code' }).click()
+    }
+    async function layout() { expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true) }
+    await page.goto(`/following/${id}`); await signIn()
+    await page.getByRole('button', { name: 'Research now' }).dblclick()
+    await expect(page.getByText('Partial result')).toBeVisible()
+    expect(commands).toBe(1)
+    await expect(page.getByRole('link', { name: 'Inspected source' })).toHaveAttribute('href', 'https://example.org/source')
+    await layout()
+    await page.screenshot({ path: testInfo.outputPath('synthetic-published-partial.png'), fullPage: true })
+    await page.getByRole('button', { name: 'View research details' }).click()
+    await expect(page.getByText('Original information need')).toBeVisible()
+    for (const name of ['Finalized intent', 'Research activity', 'Final result', 'Evaluation']) {
+      await page.getByRole('button', { name, exact: true }).focus(); await page.keyboard.press('Enter')
+      await expect(page.getByRole('heading', { name, exact: true })).toBeFocused()
+      await layout()
+    }
+    await expect(page.getByText('Coverage incomplete')).toBeVisible()
+    await expect(page.getByText('published · Eligible')).toBeVisible()
+    await page.screenshot({ path: testInfo.outputPath('synthetic-evaluation.png'), fullPage: true })
+    await page.reload(); await signIn()
+    await page.getByRole('button', { name: 'Back to saved item' }).click()
+    await expect(page.getByText('Fixture briefing')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Research now' })).toHaveCount(0)
+    expect(commands).toBe(1)
+    await expect(page.getByText('This starts a new research run within your approved budget.')).toBeVisible()
+    await page.getByRole('button', { name: 'Research again' }).dblclick()
+    await expect.poll(() => commands).toBe(2)
+    await page.reload(); await signIn()
+    await expect(page.getByText('Fixture briefing')).toBeVisible()
+    expect(commands).toBe(2)
+  })
+}

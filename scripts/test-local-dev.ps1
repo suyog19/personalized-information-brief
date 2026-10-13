@@ -1,22 +1,26 @@
 # Isolated real PostgreSQL/Dapr boundary tests; no model/API credentials supplied.
-param([switch]$FullRuntime, [switch]$Workbench)
+param(
+    [switch]$FullRuntime, [switch]$Workbench, [switch]$IntegratedResearch,
+    [ValidatePattern('^pii_[a-z0-9_]+_tests(?:_[a-z0-9]+)?$')]
+    [string]$TestDatabase = 'pii_local_tests'
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $sidecar = 'pii-local-dev-test-sidecar'
 if (& docker ps -aq --filter "name=^/$sidecar$") { throw 'Test sidecar already exists; inspect it before retrying.' }
 $password = & docker run --rm --mount 'type=volume,source=pii-local-dev-config,target=/config,readonly' busybox:1.37.0-musl cat /config/postgres-password
 if ($LASTEXITCODE -ne 0 -or $password -notmatch '^[0-9a-f]{64}$') { throw 'Cannot read local database configuration.' }
-$databaseExists = & docker exec pii-local-dev-postgres-1 psql -U pii_migrator -d pii_dev -tAc "SELECT count(*) FROM pg_database WHERE datname='pii_local_tests'"
+$databaseExists = & docker exec pii-local-dev-postgres-1 psql -U pii_migrator -d pii_dev -tAc "SELECT count(*) FROM pg_database WHERE datname='$TestDatabase'"
 if ($LASTEXITCODE -ne 0) { throw 'Cannot check disposable test database.' }
 if ($databaseExists.Trim() -eq '0') {
-    & docker exec pii-local-dev-postgres-1 createdb -U pii_migrator -O pii_migrator pii_local_tests
+    & docker exec pii-local-dev-postgres-1 createdb -U pii_migrator -O pii_migrator $TestDatabase
     if ($LASTEXITCODE -ne 0) { throw 'Cannot create isolated test database.' }
 }
 $previousDsn = $env:PIB_TEST_POSTGRES_DSN
 $previousDaprDsn = $env:PIB_DAPR_POSTGRES_DSN
 try {
-    $env:PIB_TEST_POSTGRES_DSN = "postgresql://pii_migrator:$password@postgres:5432/pii_local_tests"
-    $env:PIB_DAPR_POSTGRES_DSN = "host=postgres port=5432 user=pii_migrator password=$password dbname=pii_local_tests sslmode=disable"
+    $env:PIB_TEST_POSTGRES_DSN = "postgresql://pii_migrator:$password@postgres:5432/$TestDatabase"
+    $env:PIB_DAPR_POSTGRES_DSN = "host=postgres port=5432 user=pii_migrator password=$password dbname=$TestDatabase sslmode=disable"
     & docker run --rm -d --name $sidecar --label 'com.docker.compose.project=pii-local-dev' `
         --network pii-local-dev --env 'NAMESPACE=pii-local-tests' --env PIB_DAPR_POSTGRES_DSN `
         --mount "type=bind,source=$root/infra/dapr/components,target=/components,readonly" `
@@ -38,7 +42,9 @@ try {
         Start-Sleep -Seconds 1
     }
     if (-not $ready) { throw 'Test sidecar did not become ready.' }
-    $testCommand = if ($Workbench) {
+    $testCommand = if ($IntegratedResearch) {
+        'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration/test_integrated_research_storage.py tests/integration/test_research_budget_freeze.py tests/runtime/test_integrated_research_workflow.py -q -p no:cacheprovider'
+    } elseif ($Workbench) {
         'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration/test_workbench_history.py tests/integration/test_postgres_tracking.py tests/runtime/test_product_workflow.py -q -p no:cacheprovider'
     } elseif ($FullRuntime) {
         'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration tests/runtime -q -p no:cacheprovider'

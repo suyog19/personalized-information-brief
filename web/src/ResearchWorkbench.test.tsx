@@ -2,6 +2,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ResearchWorkbench, type Workbench } from './ResearchWorkbench'
+import { researchFixture } from './research-fixtures'
 
 export const fixture: Workbench = {
   tracking_id: 'trk_' + '1'.repeat(32), research_status: 'NOT_RESEARCHED',
@@ -64,4 +65,30 @@ test('history unavailable is explicit and source text renders as text', async ()
   await screen.findByText('Historical conversation unavailable.')
   expect(screen.getByText('No retained history. <script>private()</script>')).toBeVisible()
   expect(document.querySelector('script')).toBeNull()
+})
+test('real research projection fills activity, result and independent evaluation views', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ ...fixture, research: researchFixture, research_status: 'COMPLETED' })))
+  show(); await screen.findByText('Accepted intent · version 7')
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Research activity' }))
+  expect(screen.getByText('Inspected authorized passage')).toBeVisible()
+  expect(screen.getByText(/0.0300 spent/)).toBeVisible()
+  await user.click(screen.getByText('Authorized source passage'))
+  expect(screen.getByText('Authorized fixture passage')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Final result' }))
+  expect(screen.getByText('Fixture briefing')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Evaluation' }))
+  expect(screen.getByText('Verdict: PARTIAL')).toBeVisible()
+  expect(screen.getByText('Coverage incomplete')).toBeVisible()
+  expect(screen.getByText('Actual inspected passage')).toBeVisible()
+  expect(screen.getByText('published · Eligible')).toBeVisible()
+})
+test('missing evaluator record never looks approved', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ ...fixture,
+    research: { ...researchFixture, evaluation: null, publication: { eligible: false, disposition: 'NOT_EVALUATED', reason: 'Waiting for independent review' } },
+  })))
+  show(); await screen.findByText('Accepted intent · version 7')
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Evaluation' }))
+  expect(screen.getByText('Not evaluated. No independent assessment has been recorded.')).toBeVisible()
+  expect(screen.getByText('not evaluated · Not eligible')).toBeVisible()
 })

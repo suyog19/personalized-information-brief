@@ -1,0 +1,228 @@
+"""Real Dapr/PostgreSQL/HTTP research journeys; synthetic semantic fixtures only."""
+
+import asyncio
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+from uuid import uuid4
+
+import httpx
+import pytest
+
+from pib.bootstrap.runtime_server import RuntimeAPI, product_api
+from pib.identity.models import Principal
+
+sys.path.insert(0, str(Path(__file__).parent))
+from integrated_research_support import application, install  # noqa: E402
+
+DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
+pytestmark = pytest.mark.skipif(
+    not DSN or os.environ.get("PIB_TEST_DAPR") != "1", reason="real PostgreSQL/Dapr required"
+)
+
+
+class Authentication:
+    async def authenticate(self, token):
+        return Principal(user_id="runtime-test:" + token)
+
+
+def run(coroutine):
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+        return runner.run(coroutine)
+
+
+def stop_process(process):
+    if process.poll() is None:
+        if sys.platform == "win32":
+            subprocess.run(
+                ["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True, check=False
+            )
+        else:
+            process.kill()
+        process.wait(timeout=10)
+
+
+@pytest.fixture
+def research_worker(tmp_path):
+    """Existing worker-fixture mechanics with an isolated test-only composition."""
+    processes = []
+
+    def start(mode):
+        ready = tmp_path / (uuid4().hex + ".ready")
+        log = (tmp_path / (uuid4().hex + ".log")).open("w", encoding="utf-8")
+        process = subprocess.Popen(
+            [sys.executable, "tests/runtime/integrated_research_support.py"],
+            env={**os.environ, "PIB_TEST_WORKER_READY": str(ready), "PIB_TEST_RESEARCH_CASE": mode},
+            stdout=log,
+            stderr=subprocess.STDOUT,
+        )
+        processes.append((process, log))
+        deadline = time.monotonic() + 30
+        while not ready.exists() and process.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.1)
+        if not ready.exists():
+            log.flush()
+            pytest.fail("Integrated Dapr worker failed: " + Path(log.name).read_text())
+        return process
+
+    yield start
+    for process, log in processes:
+        stop_process(process)
+        log.close()
+
+
+def test_api_research_supported_replay_restart_owner_version_delete_fences(research_worker):
+    mode = "supported"
+    worker = research_worker(mode)
+    run(exercise(mode, worker=worker, restart=lambda: research_worker(mode), lifecycle=True))
+
+
+@pytest.mark.parametrize("mode", ["partial", "inconclusive", "veto"])
+def test_api_research_qualified_and_material_review_veto(research_worker, mode):
+    research_worker(mode)
+    run(exercise(mode))
+
+
+async def exercise(mode, *, worker=None, restart=None, lifecycle=False):
+    app, research, program = application(DSN, mode)
+    await install(app, program)
+    authentication = Authentication()
+    product = product_api(app, authentication)
+    product.research = research
+    product.workbench.research = research
+    identity_token = "integrated-" + uuid4().hex
+    principal = Principal(user_id="runtime-test:" + identity_token)
+    product.workbench.dev_owners = frozenset({principal})
+    api = RuntimeAPI(app, authentication, product=product)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=api), base_url="http://test"
+    ) as client:
+        headers = {"Authorization": "Bearer " + identity_token}
+        created = await client.post("/api/v1/tracking", headers=headers, json={"message": "direct"})
+        assert created.status_code == 202, created.json()
+        path = "/api/v1/tracking/" + created.json()["id"]
+
+        async def saved():
+            async with asyncio.timeout(60):
+                while True:
+                    await product.service.reconcile_presentations()
+                    response = await client.get(path, headers=headers)
+                    assert response.status_code == 200, response.json()
+                    if response.json()["state"] in {"saved", "error"}:
+                        assert response.json()["state"] == "saved", response.json()
+                        return response
+                    await asyncio.sleep(0.2)
+
+        initial = await saved()
+        etag = initial.headers["etag"]
+        edit_headers = {**headers, "If-Match": etag}
+        before = await client.get(path + "/workbench", headers=edit_headers)
+        assert before.status_code == 200, before.json()
+        assert before.json()["conversation"]["turns"][0]["text"] == "direct"
+        assert before.json()["research_status"] == "NOT_RESEARCHED"
+        canonical = before.json()["canonical"]
+        assert (await client.post(path + "/research", headers=headers, json={})).status_code == 400
+        launched = await client.post(path + "/research", headers=edit_headers, json={})
+        assert launched.status_code == 202, launched.json()
+        run_id = launched.json()["run_id"]
+        route = path + "/research/" + run_id
+        duplicate = await client.post(path + "/research", headers=edit_headers, json={})
+        assert duplicate.status_code == 202 and duplicate.json()["run_id"] == run_id
+
+        async def completed():
+            async with asyncio.timeout(75):
+                while True:
+                    response = await client.get(route, headers=headers)
+                    assert response.status_code == 200, response.json()
+                    if response.json()["status"] in {"COMPLETED", "FAILED", "CANCELLED", "REVOKED"}:
+                        assert response.json()["status"] == "COMPLETED", response.json()
+                        return response.json()
+                    await asyncio.sleep(0.2)
+
+        ordinary = await completed()
+        diagnostic = await client.get(path + "/workbench", headers=edit_headers)
+        assert diagnostic.status_code == 200, diagnostic.json()
+        details = diagnostic.json()
+        assert details["canonical"] == canonical
+        assert details["conversation"] == before.json()["conversation"]
+        assert details["research_status"] == "AVAILABLE"
+        research_view = details["research"]
+        assert research_view["canonical_ref"] == canonical["canonical_ref"]
+        assert research_view["canonical_version"] == canonical["version"]
+        assert research_view["evaluation"]["input_fingerprint"]
+        assert research_view["events"]
+        assert [event["sequence"] for event in research_view["events"]] == sorted(
+            event["sequence"] for event in research_view["events"]
+        )
+        assert ordinary["evaluation"] is None and ordinary["events"] == []
+        assert all("excerpt" not in source for source in ordinary["observations"])
+        if mode == "veto":
+            assert ordinary["briefing"] is None and ordinary["outcome"] is None
+            assert ordinary["publication"]["disposition"] == "WITHHELD"
+            assert research_view["evaluation"]["issues"][0]["severity"] == "MATERIAL"
+            assert (
+                sum(event["kind"] == "evaluation.completed" for event in research_view["events"])
+                == 2
+            )
+        else:
+            expected = {
+                "supported": "SUFFICIENT",
+                "partial": "PARTIAL",
+                "inconclusive": "INCONCLUSIVE",
+            }[mode]
+            assert ordinary["outcome"]["assessment"] == expected
+            assert ordinary["publication"]["eligible"]
+            if mode != "inconclusive":
+                assert ordinary["briefing"]["findings"][0]["citation_observation_refs"] == [
+                    ordinary["observations"][0]["observation_ref"]
+                ]
+                assert research_view["observations"][0]["excerpt"] == "Measured result 42."
+            else:
+                assert ordinary["outcome"]["findings"] == []
+                assert ordinary["outcome"]["unmet_requirements"]
+        assert (
+            await client.get(route, headers={"Authorization": "Bearer foreign"})
+        ).status_code == 404
+        assert (
+            await client.get(
+                path + "/workbench", headers={"Authorization": "Bearer foreign", "If-Match": etag}
+            )
+        ).status_code == 404
+
+        async def calls():
+            async with app.database.transaction() as cx:
+                return await (
+                    await cx.execute(
+                        "SELECT count(*) AS n FROM pii.test_integrated_research_calls c "
+                        "WHERE c.run_ref=%s OR EXISTS(SELECT 1 FROM pii.operations o "
+                        "JOIN pii.research_runs r ON r.runtime_run_ref=o.run_id "
+                        "WHERE r.run_ref=%s AND o.operation_ref=c.operation_ref)",
+                        (run_id, run_id),
+                    )
+                ).fetchone()
+
+        count_before = await calls()
+        for _ in range(3):
+            replay = await client.post(path + "/research", headers=edit_headers, json={})
+            assert replay.status_code == 202 and replay.json()["run_id"] == run_id
+            assert (await client.get(route, headers=headers)).json() == ordinary
+        assert await calls() == count_before
+        if lifecycle:
+            stop_process(worker)
+            restart()
+            assert (await client.get(route, headers=headers)).json() == ordinary
+            assert await calls() == count_before
+            changed = await client.post(
+                path + "/changes", headers=edit_headers, json={"message": "direct updated"}
+            )
+            assert changed.status_code == 202, changed.json()
+            assert (await client.get(route, headers=headers)).json()["status"] == "SUPERSEDED"
+            revised = await saved()
+            assert (await client.get(path + "/workbench", headers=edit_headers)).status_code == 409
+            deleted = await client.delete(
+                path, headers={**headers, "If-Match": revised.headers["etag"]}
+            )
+            assert deleted.status_code == 204, deleted.text
+            assert (await client.get(route, headers=headers)).status_code == 404

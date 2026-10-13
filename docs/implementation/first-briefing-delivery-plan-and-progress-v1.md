@@ -2,14 +2,17 @@
 
 ## Latest implementation checkpoint — 2026-10-13
 
-Draft PR #73 now implements the read-only Research Workbench checkpoint in the
-existing Product API and React app: retained real Agent #1 dialogue and exact
-accepted CanonicalIntent, owner/version/DEV diagnostic gates, explicit historical
-gaps, and Not researched yet views for execution/result/evaluation. See the
-[implemented/missing/blocked inventory and verification](research-workbench-checkpoint1.md).
-Agent #1 semantic prompts/flow remain unchanged. Research execution, independent
-source-claim evaluation, integrated live-call budget and user manual acceptance
-remain open; this is not a working Research Agent milestone.
+Draft PR #73 now implements the integrated adaptive Research Agent and all five
+Research Workbench views in the existing Product API and React app. The previous
+[read-only checkpoint](research-workbench-checkpoint1.md) remains historical evidence.
+The current implementation and exit matrix below supersede its missing-code inventory.
+Agent #1 semantic prompts/flow remain unchanged. Actual offline PostgreSQL/Dapr/API
+and browser journeys are verified with explicitly synthetic semantic/source/IAM
+adapters. Live semantic quality, signed deployed IAM, source/provider permissions,
+new paid budget and owner manual acceptance remain unverified.
+
+**Current overall status: `LIVE_TESTING_AWAITING_BUDGET_APPROVAL`; not complete and
+not `READY_FOR_USER_UAT`.** No paid research calls or new spending approval.
 
 Platform PR #757 is now merged; current DEV policy source includes
 `pii.research.execute`. Historical entries below describing it as open are
@@ -329,3 +332,165 @@ Platform head `134b2a6` independently passed [Product CI 37892955240](https://gi
 Recommended next increment: close the supported DEV policy gate, then build the bounded application/provider seams with unpaid contract tests before separately implementing the prompt-first adaptive reasoning loop. Preserve narrative-first findings, tool/skill choice and future retrieval interfaces; do not substitute deterministic research stages.
 
 **Phases 01–03 and 07 are IN PROGRESS. Phases 04–06 and 08 are NOT STARTED.** The overall milestone remains incomplete until the user manually tests and explicitly accepts the full normal-browser experience. Zero paid model/search calls; no production changes deployed; both PRs remain open and unmerged.
+
+## Integrated Iteration 0 implementation — 2026-10-13
+
+This entry supersedes historical missing-implementation statements above. It follows
+the [complete execution charter](iteration0-complete-build-codex-handoff-v1.md),
+continues draft #73 on its existing branch, and preserves #72 and predecessor evidence.
+The pre-existing local modification to `research-poc/search-provider-atlas/microsoft/integrity.json`
+is excluded from implementation commits.
+
+### Working implementation
+
+- The authenticated Product API exposes `POST/GET /api/v1/tracking/{id}/research`,
+  `GET /api/v1/tracking/{id}/research/{run_id}`, and
+  `POST /api/v1/tracking/{id}/research/{run_id}/cancel`. Starts require the quoted
+  current saved-item ETag. Owner, canonical version, immutable programme and stable
+  operation identity are derived on the server. Explicit `rerun_of` only admits a
+  completed, settled, current predecessor; duplicate successor requests are idempotent.
+- Application Service → existing Orchestrator → shared AgentRuntimePort → registered
+  ResearchExecution uses the existing Dapr Workflow, PostgreSQL operation ledger and
+  durable model/tool boundaries. Registered START routing is now correct as well as
+  worker dispatch. Agent #1 prompts, clarification and fidelity semantics are unchanged.
+- The Research Agent receives exact accepted intent, retained original dialogue with
+  historical gaps, admitted passages, inspected section/window menus, discovery
+  locators, public action history and bounded reviewer feedback. It chooses search,
+  inspection or stopping using five versioned skills; no compulsory phase sequence
+  or seeded domain/source winners. Context changes/expiry and rights revocation fence
+  subsequent calls and publication. Original dialogue is not regenerated or persisted
+  again in research scratch state.
+- Real Exa metadata-only discovery and original HTTPS inspection are implemented behind
+  PII-owned ports. Discovery titles/URLs are not evidence. Exact host/path rights,
+  public DNS pinning, redirects, robots, crawl limits, response/type/size/timeout bounds,
+  passage hashes, offset/section/truncation and complete redirect lineage are retained.
+  Technical secrets are rejected; grants default to denied. Optional copyright/permission
+  notices follow the grant into persisted observations and source displays.
+- A separate reviewer ModelPort invocation assesses exact proposal/intent/passages and
+  observed checkpoints. Material/critical issues veto publication regardless of the
+  label. One bounded feedback opportunity requires a new matching independent review.
+  Honest PARTIAL/INCONCLUSIVE is qualified output; persistent objections are WITHHELD.
+  Deterministic closure and veto cannot detect every silent false approval.
+- Migration **0016** adds immutable launches, ordered bounded events, permit/review and
+  programme-budget records. Reservations precede dispatch across all programme owners;
+  ambiguity retains exposure, tariff overruns retain actual costs and freeze admission,
+  and the UAT reserve requires an explicit operator phase release. Ordinary application
+  roles cannot install/replenish/release a programme. Expiry/revocation cleanup includes
+  source-bearing Runtime copies while preserving revocation and budget identities.
+- Saved items now provide Research now, active polling, bounded cancel, linked Research
+  again, citations and honest outcome/publication states. All five Workbench views use
+  the API's exact-version persisted projections. Detailed timeline/passages/reviewer
+  data remain behind the existing server DEV owner/context gate. Operation events record
+  actual token/cost/latency, reservation and provider/schema versions and recover after
+  an event-write interruption. Ordinary briefing reads omit diagnostic internals.
+
+### Verification and acceptance matrix
+
+These are deterministic engineering results, not live semantic-quality evidence.
+Latest verification counts and hosted CI are recorded in the PR description.
+
+| Local check | Observed result |
+| --- | --- |
+| Ruff lint / format; mypy; Python package build | PASS; 168 source files type checked; sdist and wheel built |
+| All Python unit tests | 792 PASS before the final added preview-context regression; final full pytest includes all 793 unit cases |
+| Full default host pytest | 905 PASS, 193 external-service/paid/environment skips; this does not substitute for DB/Dapr |
+| Full isolated DB/Dapr regression | 279 PASS, 2 explicitly owned destructive-process skips; followed by focused integrated reruns after accounting/privacy repairs |
+| Final integrated PostgreSQL/Dapr/HTTP tests | 26 PASS on fresh migration-0016 database, including immutable counters, known fees, settlement-crash accounting, retention fee transfer and four real durable journeys |
+| Frontend unit / production build | 72 PASS; build PASS |
+| Full Playwright | 16 PASS, 2 opt-in real-local-server skips |
+| Separate unmocked HTTP API browser | Supported PASS; partial PASS, including final 360px evaluation layout, source passage, version, refresh/relogin |
+| Actual isolated application-role permission smoke | Row lock PASS; programme body mutation, installation and UAT release DENIED as required; transaction rolled back |
+
+Commands: `.venv/Scripts/python.exe -m ruff check .`, `ruff format --check .`,
+`mypy`, `pytest -q -rN`, `pib.evaluation inspect-corpus --partition development`
+(34 DEV scenarios; no HOLDOUT inspection), and `python -m build`;
+`scripts/test-local-dev.ps1 -FullRuntime` / `-IntegratedResearch` with new isolated
+test databases; `npm --prefix web test`, `npm --prefix web run build`,
+`npm --prefix web run test:browser`; and
+`scripts/test-research-browser.ps1 -Case supported` / `-Case partial`.
+
+Privacy-safe **offline synthetic** screenshots from the actual API/DB/Dapr browser
+fixture (not live provider results or owner acceptance):
+[normal partial result](assets/iteration0-offline-partial-result.png),
+[independent evaluation and wrapped actual action refs](assets/iteration0-offline-partial-evaluation.png).
+The fixture deliberately has no configured personalization; its explicit unavailable
+banner is unrelated to research completion and is not evidence of live knowledge readiness.
+
+| Charter row | Actual state and evidence | External remainder |
+| --- | --- | --- |
+| 1: unchanged original Agent #1 / exact canonical | IMPLEMENTED; existing regression suites and actual API browser original-dialogue/version assertions | Real owner acceptance pending |
+| 2: saved-item authenticated start through shared Runtime | IMPLEMENTED; actual HTTP, PostgreSQL and Dapr browser supported/partial journeys with synthetic IAM/provider/model | Signed live IAM and approved providers |
+| 3: adaptive live skill/tool choice | IMPLEMENTED; real ModelPort/Exa/inspection adapters, generic decision contracts | LIVE UNVERIFIED; no paid dispatch |
+| 4: admitted original passages/provenance/gaps | IMPLEMENTED; actual PostgreSQL atomic permits/lineage/TTL and deterministic original-source adapter tests | Current provider/source permission; live acquisition/audit |
+| 5: independent assessment and honest publication | IMPLEMENTED; supported/partial/inconclusive/material-veto actual Runtime tests | Semantic calibration, independent original-source audit |
+| 6: five real persisted views | IMPLEMENTED; unmocked HTTP browser supported/partial reads, refresh/relogin and mobile diagnostics | Real owner/model/source browser journeys |
+| 7: recovery/lifecycle/cost | IMPLEMENTED; actual DB/Dapr restart, duplicate/edit/delete/owner/expiry tests and aggregate budget/retention tests | Live provider charge reconciliation and operational production policy |
+| 8: tests/CI/browser | Local full regression plus isolated DB/Dapr and browser verification; hosted final-head CI checked separately | See final-head run in PR; no earlier-head substitution |
+| 9: diverse live study / independent audit | Harness and separate 6 DEV / 3 fresh VALIDATION manifests implemented | NOT RUN: budget, rights, credentials and signed IAM |
+| 10: batch synthesis / generic correction / retest | Bound export/audit/checkpoint/baseline harness implemented; summary audit mandatory | NOT RUN: no live batch to synthesize or justify semantic tuning |
+| 11: manual owner acceptance | [Concrete browser checklist](research-owner-browser-uat-v1.md) implemented | NOT REQUESTED AS READY / NOT CONFIRMED |
+
+Offline browser fixtures supply synthetic semantic responses through actual production
+ResearchExecution, HTTP API, Dapr and PostgreSQL. They do not route-mock the research
+API and do not prove live source fidelity, signed IAM, intelligence or user acceptance.
+The full local DB/Dapr regression has two explicit skips for disposable PostgreSQL
+container and owned-sidecar destruction controls; those controls are supplied in CI.
+Default host pytest/browser runs additionally skip their external-service opt-ins.
+
+### Live admission and one integrated budget proposal
+
+**Requested envelope, not approved:** USD **30 total**, including **6 protected for UAT**.
+To include formation rather than borrowing its old allowance, allocate at most **2**
+to a fresh explicitly approved existing local acceptance ledger for unchanged Agent #1
+and **28** to the immutable Research programme (of which 6 is protected UAT). Thus
+development/validation ceilings sum to 24 and total exposure cannot silently borrow
+or replenish old PR #72/local allowances. Research per-run ceiling **1.40**, single
+technical attempt, bounded 20 model/12 tool calls and 8,000 output tokens per call.
+Six DEV baselines + six generic retests + three fresh VALIDATION runs have a maximum
+research exposure of **21**; formation must stop at its separate 2 ceiling. If budgets
+prevent completion, report the actual stopping point; no automatic increase.
+
+Verified primary tariff references: [GPT-6 Sol](https://developers.openai.com/api/docs/models/gpt-6-sol)
+and [OpenAI pricing](https://developers.openai.com/api/docs/pricing): standard input
+USD2/M and output USD10/M under the short-context threshold; cached-input discounts
+are not assumed in reservations. Research selects standard pricing and bounds input
+bytes below the long-context threshold. [Exa pricing](https://exa.ai/pricing): Auto
+search up to ten results USD7/1,000 requests (**0.007** each), without optional content
+or summaries. A plausible run with ten model calls averaging 12,000 input/1,000 output
+tokens and four searches costs approximately **0.368**; this is an estimate, not measured
+spend or guaranteed quality. Byte-based conservative admission may stop earlier.
+
+**Actual new integrated spend: USD0. Approved new envelope: none. Real run IDs: none.**
+No live outcome, latency, independent source audit, calibration rate or improvement is
+invented. New Agent #1 study formation also requires the same envelope's approval.
+
+Additional gates are explicit and independent of budget:
+
+1. Reviewed Exa query submission and locator/title/date metadata retention/display
+   permission under [current terms](https://exa.ai/terms); account/key availability is
+   not permission to copy provider content. The study sends only authorized public
+   information needs; no personal account integrations or unapproved private memories.
+2. Documented original-source fetch/retention/owner-display permission for exact scope,
+   retention expiry (at most existing non-production 30-day run limit), notices and
+   redirects. Robots/public availability is not a license. Provider permission expiry
+   must cover programme metadata retention. License documentation such as
+   [Python docs](https://docs.python.org/3/license.html) and
+   [PostgreSQL](https://www.postgresql.org/about/licence/) must be reviewed with notices,
+   not treated as seeded mandatory source strategies. Rights-denied cases stay denied.
+3. Provider credentials supplied locally through existing configuration boundaries,
+   current PII DEV workload session, owner bearer session and actual signed execute/context
+   allow **and** deny. The unpaid stdin-based preflight records policy versions/reasons;
+   Platform #757 merge alone is not proof. No token or credential enters committed data.
+
+Once admitted, run the supported and honest-insufficiency browser cases, the whole
+fixed DEV cohort, independent exact passage **and summary** audits, checkpoint/E2E
+whole-batch synthesis, generic fixes where justified, previous-case regression and
+fresh VALIDATION. Do not inspect HOLDOUT. Study commands and schema live in
+`pib.evaluation.research_study`; `--audits` and `--summary-audits` are required for
+source-audited acceptance rates. Missing audit/need utility/false-abstention evidence
+remains PENDING/UNKNOWN. Keep source-bearing exports under their approved retention
+in ignored private storage; do not commit unapproved extracts.
+
+Use [the startup, secure preflight, phase-release and manual UAT checklist](research-owner-browser-uat-v1.md).
+**PR #73 remains draft and unmerged. The milestone remains incomplete until live
+evidence and the owner's explicit manual acceptance.**

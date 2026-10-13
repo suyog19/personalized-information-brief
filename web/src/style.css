@@ -63,6 +63,7 @@ header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 
 .consent { margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid #d9dfd5; }
 /* Owner diagnostics uses the existing layout and wraps at narrow widths. */
+.workbench { overflow-wrap: anywhere; }
 .workbench-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
 .workbench-nav [aria-current="page"] { text-decoration: underline; font-weight: 700; }
 .workbench pre { max-width: 100%; overflow: auto; font-size: .8rem; }
@@ -71,3 +72,12 @@ header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 .conversation-history li { margin-block: 1.5rem; }
 .workbench li::before { content: none; }
 .utterance { white-space: pre-wrap; overflow-wrap: anywhere; }
+.research-result { border-top: 1px solid #d9dfd5; padding-top: 24px; margin-block: 32px; }
+.research-summary, .research-timeline, .research-findings, .research-sources { overflow-wrap: anywhere; }
+.research-timeline, .research-findings { padding-left: 1.5rem; }
+.research-sources small { display: block; color: #5f6c5e; }
+.research-sources a { color: #244f3d; text-decoration-thickness: 2px; }
+.research-summary li::before { content: none; }
+.research-timeline p, .research-findings p { margin-bottom: 12px; }
+.workbench select { width: 100%; min-height: 48px; font: inherit; background: #fffefa; color: #203c33; border: 1px solid #879887; border-radius: 8px; padding: 8px; }
+.workbench blockquote { margin-inline: 0; border-left: 3px solid #879887; padding-left: 16px; }

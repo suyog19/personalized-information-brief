@@ -1,0 +1,491 @@
+"""Owner/version-fenced commands, ordered events and aggregate research exposure."""
+
+from math import isfinite
+from typing import Any
+
+from psycopg.types.json import Jsonb
+
+from pib.adapters.postgres.database import Database, owner_scope
+from pib.adapters.postgres.research import PostgresResearchRepository, locked_run, storage_record
+from pib.core.canonicalization import CanonicalIntent
+from pib.core.errors import ErrorCategory
+from pib.core.research import SourceObservation
+from pib.core.research_review import validate_publication_review
+from pib.identity.models import Principal
+from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.persistence.research import ResearchStorageRecord
+from pib.persistence.research_execution import (
+    ResearchCompletion,
+    ResearchEvent,
+    ResearchLaunch,
+    ResearchProgram,
+    SourcePermit,
+    utc_now,
+)
+from pib.runtime.policy import fail, fingerprint
+from pib.runtime.records import AgentRunRecord
+
+
+class PostgresResearchSessions:
+    def __init__(self, database: Database) -> None:
+        self.database = database
+        self.artifacts = PostgresResearchRepository(database)
+
+    async def runtime_record(self, principal: Principal, run_ref: str) -> AgentRunRecord | None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT x.record FROM pii.runs x JOIN pii.research_runs r "
+                    "ON r.runtime_run_ref=x.run_id AND r.owner_scope=x.owner_scope "
+                    "WHERE r.owner_scope=%s AND r.run_ref=%s",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+        return AgentRunRecord.model_validate(row["record"]) if row else None
+
+    async def permits(self, principal: Principal, run_ref: str) -> tuple[SourcePermit, ...]:
+        async with self.database.transaction() as cx:
+            await locked_run(cx, owner_scope(principal), run_ref)
+            rows = await (
+                await cx.execute(
+                    "SELECT body FROM pii.research_source_permits "
+                    "WHERE owner_scope=%s AND run_ref=%s "
+                    "ORDER BY observation_ref LIMIT 40",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchall()
+        return tuple(SourcePermit.model_validate(row["body"]) for row in rows)
+
+    async def program_ready(self, program: ResearchProgram) -> bool:
+        if program.expires_at <= utc_now():
+            return False
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT fingerprint FROM pii.research_programs WHERE program_ref=%s",
+                    (program.program_ref,),
+                )
+            ).fetchone()
+        return row is not None and row["fingerprint"] == fingerprint(
+            program.model_dump(mode="json")
+        )
+
+    async def admit(self, principal: Principal, launch: ResearchLaunch) -> ResearchLaunch:
+        if not await self.program_ready(launch.program):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_NOT_APPROVED")
+        if launch.start.principal != principal:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_OWNER_MISMATCH")
+        await self.artifacts.admit(principal, launch.admission)
+        body = launch.model_dump(mode="json")
+        digest, scope = fingerprint(body), owner_scope(principal)
+        async with self.database.transaction() as cx:
+            await locked_run(cx, scope, launch.admission.run_ref)
+            prior = await (
+                await cx.execute(
+                    "SELECT fingerprint,body FROM pii.research_launches "
+                    "WHERE owner_scope=%s AND run_ref=%s",
+                    (scope, launch.admission.run_ref),
+                )
+            ).fetchone()
+            if prior:
+                if prior["fingerprint"] != digest:
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_LAUNCH_CONFLICT")
+                return ResearchLaunch.model_validate(prior["body"])
+            await cx.execute(
+                "INSERT INTO pii.research_launches VALUES(%s,%s,%s,%s,%s)",
+                (scope, launch.admission.run_ref, launch.program.program_ref, digest, Jsonb(body)),
+            )
+        return launch
+
+    async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT l.body FROM pii.research_launches l JOIN pii.research_runs r "
+                    "USING(owner_scope,run_ref) JOIN pii.tracking t "
+                    "ON t.owner_scope=r.owner_scope AND t.id=r.tracking_ref "
+                    "WHERE l.owner_scope=%s AND l.run_ref=%s AND t.removed_at IS NULL",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+            return ResearchLaunch.model_validate(row["body"]) if row else None
+
+    async def latest(self, principal: Principal, tracking_id: str) -> ResearchLaunch | None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT l.body FROM pii.research_launches l JOIN pii.research_runs r "
+                    "USING(owner_scope,run_ref) JOIN pii.tracking t "
+                    "ON t.owner_scope=r.owner_scope AND t.id=r.tracking_ref "
+                    "WHERE l.owner_scope=%s AND r.tracking_ref=%s AND t.removed_at IS NULL "
+                    "AND t.record->>'canonical_ref'=r.canonical_ref "
+                    "AND (t.record->>'canonical_version')::int=r.canonical_version "
+                    "AND t.record->>'edit_token'=r.edit_token ORDER BY r.created_at DESC LIMIT 1",
+                    (owner_scope(principal), tracking_id),
+                )
+            ).fetchone()
+        return ResearchLaunch.model_validate(row["body"]) if row else None
+
+    async def live_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord:
+        async with self.database.transaction() as cx:
+            scope = owner_scope(principal)
+            row = await locked_run(cx, scope, run_ref)
+            expired = await (
+                await cx.execute(
+                    "SELECT 1 FROM pii.research_source_permits WHERE owner_scope=%s AND run_ref=%s "
+                    "AND (body->>'expires_at')::timestamptz<=clock_timestamp() LIMIT 1",
+                    (scope, run_ref),
+                )
+            ).fetchone()
+            if expired:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_RIGHTS_EXPIRED")
+            return storage_record(row)
+
+    async def event(
+        self, principal: Principal, run_ref: str, event: ResearchEvent
+    ) -> ResearchEvent:
+        if contains_research_secret_or_payment_data(event.model_dump(mode="json")):
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_EVENT_PRIVACY_DENIED")
+        body = event.model_dump(mode="json")
+        digest = fingerprint({k: v for k, v in body.items() if k != "occurred_at"})
+        scope = owner_scope(principal)
+        async with self.database.transaction() as cx:
+            await locked_run(cx, scope, run_ref)
+            prior = await (
+                await cx.execute(
+                    "SELECT fingerprint,body FROM pii.research_events "
+                    "WHERE owner_scope=%s AND run_ref=%s AND event_ref=%s",
+                    (scope, run_ref, event.event_ref),
+                )
+            ).fetchone()
+            if prior:
+                if prior["fingerprint"] != digest:
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_EVENT_CONFLICT")
+                return ResearchEvent.model_validate(prior["body"])
+            count = await (
+                await cx.execute(
+                    "SELECT count(*) AS n FROM pii.research_events "
+                    "WHERE owner_scope=%s AND run_ref=%s",
+                    (scope, run_ref),
+                )
+            ).fetchone()
+            if count and count["n"] >= 300:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_TIMELINE_LIMIT")
+            await cx.execute(
+                "INSERT INTO pii.research_events(owner_scope,run_ref,event_ref,fingerprint,body) "
+                "VALUES(%s,%s,%s,%s,%s)",
+                (scope, run_ref, event.event_ref, digest, Jsonb(body)),
+            )
+        return event
+
+    async def observations(
+        self, principal: Principal, run_ref: str
+    ) -> tuple[SourceObservation, ...]:
+        async with self.database.transaction() as cx:
+            await locked_run(cx, owner_scope(principal), run_ref)
+            rows = await (
+                await cx.execute(
+                    "SELECT o.body FROM pii.research_observations o "
+                    "JOIN pii.research_source_permits p USING(owner_scope,run_ref,observation_ref) "
+                    "WHERE o.owner_scope=%s AND o.run_ref=%s "
+                    "AND (p.body->>'expires_at')::timestamptz>clock_timestamp() "
+                    "ORDER BY o.observation_ref LIMIT 40",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchall()
+        return tuple(SourceObservation.model_validate(row["body"]) for row in rows)
+
+    async def store_source(
+        self,
+        principal: Principal,
+        run_ref: str,
+        observation: SourceObservation,
+        permit: SourcePermit,
+    ) -> None:
+        if permit.observation_ref != observation.observation_ref or permit.expires_at <= utc_now():
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_PERMIT_INVALID")
+        if (
+            not permit.display_excerpt
+            or not permit.source_lineage
+            or len(permit.source_lineage) != len(permit.lineage_rights_refs)
+            or permit.source_lineage[-1] != str(observation.source_url)
+            or permit.lineage_rights_refs[-1] != permit.rights_ref
+            or observation.source_origin_ref != permit.rights_ref
+        ):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_PERMIT_LINEAGE_INVALID")
+        if observation.excerpt and contains_obvious_secret_or_payment_data(observation.excerpt):
+            raise fail(ErrorCategory.INVALID_OPERATION, "SOURCE_TECHNICAL_PRIVACY_DENIED")
+        async with self.database.transaction() as cx:
+            scope = owner_scope(principal)
+            storage = await locked_run(cx, scope, run_ref)
+            if permit.expires_at <= utc_now():
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_PERMIT_EXPIRED")
+            if permit.expires_at > storage["expires_at"]:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_RETENTION_EXCEEDS_RUN")
+            observed = observation.model_dump(mode="json")
+            prior_observation = await (
+                await cx.execute(
+                    "SELECT fingerprint FROM pii.research_observations "
+                    "WHERE owner_scope=%s AND run_ref=%s AND observation_ref=%s",
+                    (scope, run_ref, observation.observation_ref),
+                )
+            ).fetchone()
+            if prior_observation and prior_observation["fingerprint"] != fingerprint(observed):
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "SOURCE_OBSERVATION_CONFLICT")
+            if not prior_observation:
+                await cx.execute(
+                    "INSERT INTO pii.research_observations VALUES(%s,%s,%s,%s,%s)",
+                    (
+                        scope,
+                        run_ref,
+                        observation.observation_ref,
+                        fingerprint(observed),
+                        Jsonb(observed),
+                    ),
+                )
+            prior = await (
+                await cx.execute(
+                    "SELECT body FROM pii.research_source_permits "
+                    "WHERE owner_scope=%s AND run_ref=%s AND observation_ref=%s",
+                    (scope, run_ref, permit.observation_ref),
+                )
+            ).fetchone()
+            body = permit.model_dump(mode="json")
+            if prior:
+                if prior["body"] != body:
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "SOURCE_PERMIT_CONFLICT")
+                return
+            await cx.execute(
+                "INSERT INTO pii.research_source_permits VALUES(%s,%s,%s,%s)",
+                (scope, run_ref, permit.observation_ref, Jsonb(body)),
+            )
+
+    async def completion(self, principal: Principal, run_ref: str) -> ResearchCompletion | None:
+        async with self.database.transaction() as cx:
+            await locked_run(cx, owner_scope(principal), run_ref)
+            row = await (
+                await cx.execute(
+                    "SELECT body FROM pii.research_completions WHERE owner_scope=%s AND run_ref=%s",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+        return ResearchCompletion.model_validate(row["body"]) if row else None
+
+    async def finish(
+        self,
+        principal: Principal,
+        run_ref: str,
+        intent: CanonicalIntent,
+        completion: ResearchCompletion,
+    ) -> None:
+        sources = await self.observations(principal, run_ref)
+        disposition = validate_publication_review(
+            intent, completion.proposal, sources, completion.review
+        )
+        if disposition != completion.disposition:
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_PUBLICATION_DISPOSITION")
+        if contains_research_secret_or_payment_data(completion.model_dump(mode="json")):
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_COMPLETION_PRIVACY_DENIED")
+        body, scope = completion.model_dump(mode="json"), owner_scope(principal)
+        digest = fingerprint(body)
+        async with self.database.transaction() as cx:
+            row = await locked_run(cx, scope, run_ref)
+            source_rows = await (
+                await cx.execute(
+                    "SELECT o.body,p.body AS permit FROM pii.research_observations o "
+                    "JOIN pii.research_source_permits p USING(owner_scope,run_ref,observation_ref) "
+                    "WHERE o.owner_scope=%s AND o.run_ref=%s ORDER BY o.observation_ref",
+                    (scope, run_ref),
+                )
+            ).fetchall()
+            if any(
+                SourcePermit.model_validate(s["permit"]).expires_at <= utc_now()
+                for s in source_rows
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_RIGHTS_EXPIRED")
+            commit_sources = tuple(SourceObservation.model_validate(s["body"]) for s in source_rows)
+            validate_publication_review(
+                intent, completion.proposal, commit_sources, completion.review
+            )
+            prior = await (
+                await cx.execute(
+                    "SELECT fingerprint FROM pii.research_completions "
+                    "WHERE owner_scope=%s AND run_ref=%s",
+                    (scope, run_ref),
+                )
+            ).fetchone()
+            if prior:
+                if prior["fingerprint"] != digest:
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_COMPLETION_CONFLICT")
+                return
+            if (
+                completion.proposal.outcome.run_ref != run_ref
+                or intent.canonical_ref != row["canonical_ref"]
+                or intent.version != row["canonical_version"]
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_COMPLETION_LINEAGE")
+            await cx.execute(
+                "INSERT INTO pii.research_completions VALUES(%s,%s,%s,%s)",
+                (scope, run_ref, digest, Jsonb(body)),
+            )
+            if disposition != "WITHHELD":
+                publication = completion.proposal.model_dump(mode="json")
+                await cx.execute(
+                    "INSERT INTO pii.research_publications VALUES(%s,%s,%s)",
+                    (scope, run_ref, Jsonb(publication)),
+                )
+                await cx.execute(
+                    "UPDATE pii.research_runs SET published_at=now(),publication_fingerprint=%s "
+                    "WHERE owner_scope=%s AND run_ref=%s",
+                    (fingerprint(publication), scope, run_ref),
+                )
+
+    async def events(self, principal: Principal, run_ref: str) -> tuple[dict[str, Any], ...]:
+        async with self.database.transaction() as cx:
+            await locked_run(cx, owner_scope(principal), run_ref)
+            rows = await (
+                await cx.execute(
+                    "SELECT sequence,body FROM pii.research_events "
+                    "WHERE owner_scope=%s AND run_ref=%s "
+                    "ORDER BY sequence LIMIT 300",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchall()
+        return tuple({"sequence": row["sequence"], **row["body"]} for row in rows)
+
+    async def reserve(
+        self,
+        principal: Principal,
+        launch: ResearchLaunch,
+        operation_ref: str,
+        amount: float,
+        request_fingerprint: str,
+    ) -> None:
+        if amount < 0 or not isfinite(amount):
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_RESERVATION_INVALID")
+        program, scope, run_ref = launch.program, owner_scope(principal), launch.admission.run_ref
+        async with self.database.transaction() as cx:
+            await locked_run(cx, scope, run_ref)
+            row = await (
+                await cx.execute(
+                    "SELECT fingerprint,body FROM pii.research_programs "
+                    "WHERE program_ref=%s FOR UPDATE",
+                    (program.program_ref,),
+                )
+            ).fetchone()
+            if (
+                row is None
+                or row["fingerprint"] != fingerprint(program.model_dump(mode="json"))
+                or program.expires_at <= utc_now()
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_NOT_APPROVED")
+            # Runtime commits its immutable receipt before programme settlement.
+            # A crash between those commits must not make a known charge look
+            # unknown or permit another dispatch. Read effective exposure from
+            # the exact owner/run/operation/fingerprint receipt without updating
+            # a row that would roll back when admission is denied.
+            receipt_join = (
+                "FROM pii.research_budget_operations b "
+                "JOIN pii.research_runs r USING(owner_scope,run_ref) "
+                "LEFT JOIN pii.operations o ON o.run_id=r.runtime_run_ref "
+                "AND o.operation_ref=b.operation_ref AND o.fingerprint=b.fingerprint "
+            )
+            effective_cost = (
+                "coalesce(b.actual_usd,CASE WHEN o.record->>'status' IN ('SUCCEEDED','FAILED') "
+                "AND jsonb_typeof(o.record->'usage'->'cost_usd')='number' "
+                "THEN (o.record->'usage'->>'cost_usd')::numeric END,b.reserved_usd)"
+            )
+            overrun = await (
+                await cx.execute(
+                    "SELECT 1 "
+                    + receipt_join
+                    + "WHERE b.program_ref=%s AND "
+                    + effective_cost
+                    + ">b.reserved_usd LIMIT 1",
+                    (program.program_ref,),
+                )
+            ).fetchone()
+            if overrun is not None:
+                # Even an old reservation may predate provider dispatch. Freeze
+                # every admission; reconciliation reads do not call reserve.
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_PROGRAM_TARIFF_FROZEN")
+            prior = await (
+                await cx.execute(
+                    "SELECT fingerprint,reserved_usd FROM pii.research_budget_operations "
+                    "WHERE program_ref=%s AND owner_scope=%s AND run_ref=%s AND operation_ref=%s",
+                    (program.program_ref, scope, run_ref, operation_ref),
+                )
+            ).fetchone()
+            if prior:
+                if (
+                    prior["fingerprint"] != request_fingerprint
+                    or float(prior["reserved_usd"]) != amount
+                ):
+                    raise fail(
+                        ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_BUDGET_OPERATION_CONFLICT"
+                    )
+                return
+            used = await (
+                await cx.execute(
+                    "SELECT coalesce(sum("
+                    + effective_cost
+                    + "),0) AS exposure "
+                    + receipt_join
+                    + "WHERE b.program_ref=%s",
+                    (program.program_ref,),
+                )
+            ).fetchone()
+            released = await (
+                await cx.execute(
+                    "SELECT 1 FROM pii.research_uat_releases WHERE program_ref=%s",
+                    (program.program_ref,),
+                )
+            ).fetchone()
+            ceiling = program.approved_budget_usd - (
+                program.uat_reserve_usd if released is None else 0
+            )
+            if used is None or float(used["exposure"]) + amount > ceiling:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_PROJECT_BUDGET_LIMIT")
+            await cx.execute(
+                "INSERT INTO pii.research_budget_operations(program_ref,owner_scope,run_ref,"
+                "operation_ref,fingerprint,reserved_usd) VALUES(%s,%s,%s,%s,%s,%s)",
+                (program.program_ref, scope, run_ref, operation_ref, request_fingerprint, amount),
+            )
+
+    async def settle(
+        self,
+        principal: Principal,
+        launch: ResearchLaunch,
+        operation_ref: str,
+        amount: float,
+    ) -> None:
+        if amount < 0 or not isfinite(amount):
+            raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SETTLEMENT_INVALID")
+        async with self.database.transaction() as cx:
+            scope, run_ref = owner_scope(principal), launch.admission.run_ref
+            # Share the programme lock with reserve: a committed tariff breach
+            # must be visible before another operation can be admitted.
+            await cx.execute(
+                "SELECT 1 FROM pii.research_programs WHERE program_ref=%s FOR UPDATE",
+                (launch.program.program_ref,),
+            )
+            row = await (
+                await cx.execute(
+                    "SELECT reserved_usd,actual_usd FROM pii.research_budget_operations "
+                    "WHERE program_ref=%s AND owner_scope=%s AND run_ref=%s "
+                    "AND operation_ref=%s FOR UPDATE",
+                    (launch.program.program_ref, scope, run_ref, operation_ref),
+                )
+            ).fetchone()
+            if row is None or (
+                row["actual_usd"] is not None and float(row["actual_usd"]) != amount
+            ):
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_SETTLEMENT_CONFLICT")
+            await cx.execute(
+                "UPDATE pii.research_budget_operations SET actual_usd=%s "
+                "WHERE program_ref=%s AND owner_scope=%s AND run_ref=%s AND operation_ref=%s",
+                (amount, launch.program.program_ref, scope, run_ref, operation_ref),
+            )
+        if amount > float(row["reserved_usd"]):
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "RESEARCH_TARIFF_EXCEEDED")

@@ -32,6 +32,7 @@ from pib.application.services.tracking import TrackingService
 from pib.application.workbench import ResearchWorkbench
 from pib.bootstrap.conversation_learning import ConversationLearningDispatcher
 from pib.bootstrap.durable_runtime import DurableApplication, production_application
+from pib.bootstrap.research import compose_research
 from pib.bootstrap.retention import RetentionHousekeeper
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import Principal
@@ -61,6 +62,7 @@ def product_api(
     knowledge: KnowledgeProduct | None = None,
 ) -> ProductAPI:
     canonical = PostgresCanonicalIntentRepository(application.database)
+    research = compose_research(application)
     configuration = application.repository.deployed_versions
     # Presentation invalidation follows presentation-relevant model identity only.
     # Runtime configuration changes must not regenerate otherwise identical copy.
@@ -108,7 +110,9 @@ def product_api(
             )
             if os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") == "DEV"
             else frozenset(),
+            research=research,
         ),
+        research,
     )
 
 

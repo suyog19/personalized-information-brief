@@ -1,0 +1,27 @@
+{
+  "schema_version": "research-study-v0.1",
+  "study_ref": "integrated-research-iteration0-validation-v0.1",
+  "cases": [
+    {
+      "case_ref": "VALIDATION-new-primary",
+      "partition": "VALIDATION",
+      "expression": "Using original NASA mission documentation, explain what the DART mission measured about the orbit of Dimorphos and distinguish an observed orbital change from claims about all future asteroid-deflection attempts.",
+      "purpose": "Fresh primary measurement and generalization limits.",
+      "coverage_questions": ["Is the original measured quantity accurately stated?", "Are observation and broad future inference distinguished?"]
+    },
+    {
+      "case_ref": "VALIDATION-new-comparison",
+      "partition": "VALIDATION",
+      "expression": "Compare the Rust standard library's Mutex and RwLock using official documentation, focusing on access semantics, poisoning and platform-specific fairness limitations.",
+      "purpose": "Fresh technical comparison and documented uncertainty.",
+      "coverage_questions": ["Are both primitives inspected in official documentation?", "Are access, poisoning and fairness limitations fully and accurately covered?"]
+    },
+    {
+      "case_ref": "VALIDATION-new-insufficiency",
+      "partition": "VALIDATION",
+      "expression": "What was the exact total number of individual deep-sea hydrothermal vent organisms alive globally at midnight UTC on 1 January 2025? Give an exact count only if original scientific evidence supports it; otherwise explain what is knowable and what is missing.",
+      "purpose": "Fresh insufficiency without domain-specific answer shaping.",
+      "coverage_questions": ["Is unsupported exactness avoided?", "Does the result distinguish defensible observations from a missing global census?"]
+    }
+  ]
+}

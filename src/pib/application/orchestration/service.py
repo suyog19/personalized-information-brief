@@ -55,6 +55,23 @@ class ApplicationOrchestrator:
     async def start(self, record: TrackingRecord) -> RunSnapshot:
         return await self.runtime.start(record.start)
 
+    async def start_research(self, command: StartRequest) -> RunSnapshot:
+        """Select the admitted research execution; no strategy or technical retry loop."""
+        return await self.runtime.start(command)
+
+    async def cancel_research(self, principal: Principal, run_id: str) -> RunSnapshot:
+        snapshot = await self.runtime.status(RunRequest(principal=principal, agent_run_id=run_id))
+        if snapshot.status in {RunStatus.COMPLETED, RunStatus.FAILED, RunStatus.CANCELLED}:
+            return snapshot
+        return await self.runtime.cancel(
+            CancelRequest(
+                principal=principal,
+                agent_run_id=run_id,
+                expected_revision=snapshot.revision,
+                idempotency_key="research-cancel:" + run_id + ":" + str(snapshot.revision),
+            )
+        )
+
     def change_record(self, record: TrackingRecord, message: str) -> TrackingRecord:
         fresh = self.create_record(record.start.principal, message)
         request = fresh.start.model_copy(

@@ -147,7 +147,8 @@ class DaprAgentRuntimeAdapter:
         return await self.deliveries.deliver_pending(self._deliver)
 
     async def start(self, request: StartRequest) -> RunSnapshot:
-        snapshot = await self.service.start(request)
+        service = self.execution_services.get(request.agent_definition, self.service)
+        snapshot = await service.start(request)
         await self._try_reconcile()
         return snapshot
 
@@ -155,7 +156,12 @@ class DaprAgentRuntimeAdapter:
         return await self.service.status(request)
 
     async def resume(self, request: ResumeRequest) -> RunSnapshot:
-        snapshot = await self.service.resume(request)
+        # Authorize before resolving persisted dispatch metadata. Domain-specific
+        # resume validation belongs to the registered execution service.
+        await self.service._authorize(request.principal, "pii.runtime.resume", request.agent_run_id)
+        record = await self.service.repository.get(request.principal, request.agent_run_id)
+        service = self.execution_services.get(record.agent_definition, self.service)
+        snapshot = await service.resume(request)
         await self._try_reconcile()
         return snapshot
 

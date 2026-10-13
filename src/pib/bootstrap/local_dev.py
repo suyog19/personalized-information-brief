@@ -39,7 +39,7 @@ async def infrastructure_health(database: Database) -> dict[str, bool]:
         cursor = await connection.execute(
             "SELECT version FROM pii.schema_migrations ORDER BY version"
         )
-        migrated = [row["version"] for row in await cursor.fetchall()] == list(range(1, 16))
+        migrated = [row["version"] for row in await cursor.fetchall()] == list(range(1, 17))
     async with httpx.AsyncClient(timeout=3) as client:
         response = await client.get(
             os.environ.get("PIB_DAPR_HTTP_URL", "http://127.0.0.1:3500") + "/v1.0/healthz/outbound"
@@ -137,6 +137,16 @@ def main() -> None:
                     await connection.execute(
                         "REVOKE INSERT, UPDATE, DELETE ON pii.knowledge_restore_gate FROM pii_app"
                     )
+                    # Programme ceilings and protected UAT release are operator authority.
+                    await connection.execute(
+                        "REVOKE INSERT, UPDATE, DELETE ON pii.research_programs FROM pii_app"
+                    )
+                    await connection.execute(
+                        "GRANT UPDATE(lock_revision) ON pii.research_programs TO pii_app"
+                    )
+                    await connection.execute(
+                        "REVOKE INSERT, UPDATE, DELETE ON pii.research_uat_releases FROM pii_app"
+                    )
                     # Local app hosts the authenticated retention worker. Grant
                     # only the narrow purge entrypoints, never role membership.
                     await connection.execute(
@@ -149,7 +159,7 @@ def main() -> None:
                     await connection.execute(
                         "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA pii TO pii_app"
                     )
-                print("PII migrations 0001–0005 applied; application DML grants ready.")
+                print("PII migrations 0001–0016 applied; application DML grants ready.")
 
             asyncio.run(migrate())
         elif args.command == "runtime":
