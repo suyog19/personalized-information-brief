@@ -97,6 +97,44 @@ def test_exact_accepted_version_no_semantic_dispatch_or_latest_lookup():
     assert all(call.action == "pii.context.read" for call in authorization.calls)
 
 
+@pytest.mark.parametrize("defect", [None, "version", "reference", "superseded", "revoked"])
+def test_selected_saved_run_keeps_exact_current_canonical_and_read_only_authority(defect):
+    workbench, tracking, _, _, _ = setup()
+    calls = []
+    ref = "res_" + "7" * 32
+
+    class Research:
+        async def current(self, *args, **kwargs):
+            raise AssertionError("Selected run must not be replaced by latest attempt")
+
+        async def read(self, principal, identity, run_ref, *, diagnostics=False):
+            calls.append((principal, identity, run_ref, diagnostics))
+            return {
+                "run_id": ref,
+                "canonical_ref": "other"
+                if defect == "reference"
+                else tracking.record.canonical_ref,
+                "canonical_version": 4 if defect == "version" else 3,
+                "status": "SUPERSEDED"
+                if defect == "superseded"
+                else "REVOKED"
+                if defect == "revoked"
+                else "COMPLETED",
+            }
+
+    workbench.research = Research()
+    if defect:
+        with pytest.raises(ProductError, match="CONFLICT"):
+            run(workbench.read(OWNER, tracking.record.id, tracking.record.edit_token, run_ref=ref))
+    else:
+        result = run(
+            workbench.read(OWNER, tracking.record.id, tracking.record.edit_token, run_ref=ref)
+        )
+        assert result.research["run_id"] == ref
+        assert result.research_available is False
+    assert calls == [(OWNER, tracking.record.id, ref, True)]
+
+
 @pytest.mark.parametrize(
     "case",
     [
@@ -200,3 +238,46 @@ def test_real_asgi_route_authentication_scope_and_no_store():
     assert start["status"] == 200 and value == {"research_workbench": False}
     start, _ = run(request(path, headers))
     assert start["status"] == 404
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        b"run_id=invalid",
+        b"other=res_" + b"7" * 32,
+        b"\xff",
+        b"run_id=res_" + b"7" * 32 + b"&run_id=res_" + b"8" * 32,
+    ],
+)
+def test_selected_run_query_rejects_malformed_or_ambiguous_ids(query):
+    workbench, tracking, _, _, _ = setup()
+
+    class Authentication:
+        async def authenticate(self, bearer):
+            return OWNER
+
+    async def exercise():
+        responses = []
+
+        async def receive():
+            raise AssertionError("Read only")
+
+        async def send(response):
+            responses.append(response)
+
+        await ProductAPI(None, Authentication(), workbench=workbench)(
+            {
+                "method": "GET",
+                "path": f"/api/v1/tracking/{tracking.record.id}/workbench",
+                "query_string": query,
+                "headers": [
+                    (b"authorization", b"Bearer test"),
+                    (b"if-match", f'"{tracking.record.edit_token}"'.encode()),
+                ],
+            },
+            receive,
+            send,
+        )
+        assert responses[0]["status"] == 400
+
+    run(exercise())

@@ -40,6 +40,10 @@ class WorkbenchView(Contract):
 
 
 class ResearchDetailsPort(Protocol):
+    async def read(
+        self, principal: Principal, identity: str, run_ref: str, *, diagnostics: bool = False
+    ) -> dict[str, Any]: ...
+
     async def current(
         self, principal: Principal, identity: str, *, diagnostics: bool = False
     ) -> dict[str, Any]: ...
@@ -72,7 +76,9 @@ class ResearchWorkbench:
         )
         return decision.allowed
 
-    async def read(self, principal: Principal, identity: str, token: str) -> WorkbenchView:
+    async def read(
+        self, principal: Principal, identity: str, token: str, *, run_ref: str | None = None
+    ) -> WorkbenchView:
         if not await self.permitted(principal):
             raise ProductError("NOT_FOUND")
         record = await self.tracking.get(principal, identity)
@@ -97,11 +103,24 @@ class ResearchWorkbench:
         if contains_obvious_secret_or_payment_data(intent.semantic_payload.model_dump_json()):
             raise ProductError("UNAVAILABLE")
         history = await self.history.read(record)
-        research = (
-            await self.research.current(principal, identity, diagnostics=True)
-            if self.research
-            else {"available": False, "run": None}
-        )
+        if run_ref is not None:
+            if self.research is None:
+                raise ProductError("NOT_FOUND")
+            selected = await self.research.read(principal, identity, run_ref, diagnostics=True)
+            if (
+                selected.get("canonical_ref") != intent.canonical_ref
+                or selected.get("canonical_version") != intent.version
+                or selected.get("run_id") != run_ref
+                or selected.get("status") in {"SUPERSEDED", "REVOKED"}
+            ):
+                raise ProductError("CONFLICT")
+            research = {"available": False, "run": selected}
+        else:
+            research = (
+                await self.research.current(principal, identity, diagnostics=True)
+                if self.research
+                else {"available": False, "run": None}
+            )
         latest = await self.tracking.get(principal, identity)
         if latest is None:
             raise ProductError("NOT_FOUND")

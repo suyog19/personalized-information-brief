@@ -88,7 +88,12 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
         model=program.model,
         runtime="pii-runtime-v0.1",
         runtime_configuration=fingerprint(program.model_dump(mode="json")),
-        capability_versions={"search": "v0.1", "inspection": "v0.1", "research-storage": "v0.1", "platform-iam": "v0.2"},
+        capability_versions={
+            "search": "v0.1",
+            "inspection": "v0.1",
+            "research-storage": "v0.1",
+            "platform-iam": "v0.2",
+        },
     )
 
 

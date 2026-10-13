@@ -1,5 +1,6 @@
 import asyncio
 import json
+import math
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from typing import Any
@@ -41,7 +42,13 @@ class PlatformIAM:
                     requested = (when - datetime.now(UTC)).total_seconds()
                 except (ValueError, TypeError):
                     requested = 0
-            delay = min(5.0, max(delay, requested))
+            if not math.isfinite(requested):
+                requested = 0
+            if requested > 30:
+                # Do not send another request before the server's minimum wait.
+                # A wait beyond our total deadline is an unavailable outcome.
+                raise _IAMUnavailable
+            delay = max(delay, requested)
         return delay
 
     async def _request(
@@ -70,7 +77,7 @@ class PlatformIAM:
                     if attempt == 2:
                         raise _IAMUnavailable from None
                 else:
-                    if response.status_code != 429 and not 500 <= response.status_code <= 599:
+                    if response.status_code not in {429, 500, 502, 503, 504}:
                         return response
                     if request is not None:
                         try:
@@ -80,7 +87,10 @@ class PlatformIAM:
                         else:
                             # Explicit denials and unknown policy responses are
                             # terminal; retry cannot turn either into permission.
-                            if not decision.allowed or decision.policy_version != "pii-authorization-v0.1":
+                            if (
+                                not decision.allowed
+                                or decision.policy_version != "pii-authorization-v0.1"
+                            ):
                                 return response
                     if attempt == 2:
                         raise _IAMUnavailable
@@ -98,10 +108,16 @@ class PlatformIAM:
             if user["status"] != "ACTIVE" or "USER" not in user["roles"]:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PLATFORM_AUTHENTICATION_DENIED")
             return Principal(user_id=user["userId"], tenant_id=None)
-        except (_IAMUnavailable, TimeoutError, httpx.HTTPError, ValueError, KeyError, TypeError, BotoCoreError):
-            raise fail(
-                ErrorCategory.TIMEOUT, "PLATFORM_AUTHENTICATION_UNAVAILABLE"
-            ) from None
+        except (
+            _IAMUnavailable,
+            TimeoutError,
+            httpx.HTTPError,
+            ValueError,
+            KeyError,
+            TypeError,
+            BotoCoreError,
+        ):
+            raise fail(ErrorCategory.TIMEOUT, "PLATFORM_AUTHENTICATION_UNAVAILABLE") from None
 
     def _signed(self, request: AuthorizationRequest) -> tuple[bytes, dict[str, str]]:
         # Refreshable workload credentials; no permanent/session secret in run records.
@@ -140,7 +156,9 @@ class PlatformIAM:
                     if denied.allowed or denied.policy_version != "pii-authorization-v0.1":
                         raise ValueError("invalid denial")
                 except (ValueError, KeyError, TypeError):
-                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PLATFORM_AUTHORIZATION_DENIED") from None
+                    raise fail(
+                        ErrorCategory.AUTHORIZATION_DENIED, "PLATFORM_AUTHORIZATION_DENIED"
+                    ) from None
                 return denied
             decision = AuthorizationDecision.model_validate(response.json())
             if decision.policy_version != "pii-authorization-v0.1":
@@ -148,7 +166,15 @@ class PlatformIAM:
             if response.status_code != 200 and decision.allowed:
                 raise ValueError("invalid authorization response")
             return decision
-        except (_IAMUnavailable, TimeoutError, httpx.HTTPError, ValueError, KeyError, TypeError, BotoCoreError):
+        except (
+            _IAMUnavailable,
+            TimeoutError,
+            httpx.HTTPError,
+            ValueError,
+            KeyError,
+            TypeError,
+            BotoCoreError,
+        ):
             raise fail(
                 ErrorCategory.AUTHORIZATION_DENIED, "PLATFORM_AUTHORIZATION_UNAVAILABLE"
             ) from None

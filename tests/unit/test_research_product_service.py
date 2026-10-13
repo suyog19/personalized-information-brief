@@ -390,7 +390,17 @@ def test_explicit_settled_failed_retest_starts_new_identity_after_version_change
             category=ErrorCategory.INVALID_OPERATION, code=code
         )
         assert not (await service.read(OWNER, record.id, original["run_id"]))["rerun_eligible"]
-        service.versions = service.versions.model_copy(update={"prompt": "improved-research-vNext"})
+        update = (
+            {
+                "capability_versions": {
+                    **service.versions.capability_versions,
+                    "platform-iam": "v0.2",
+                }
+            }
+            if code == "PLATFORM_AUTHORIZATION_UNAVAILABLE"
+            else {"prompt": "improved-research-vNext"}
+        )
+        service.versions = service.versions.model_copy(update=update)
         assert (await service.read(OWNER, record.id, original["run_id"]))["rerun_eligible"]
         successor = await service.start(
             OWNER, record.id, record.edit_token, rerun_of=original["run_id"]

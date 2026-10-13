@@ -14,6 +14,7 @@ for (const width of [360, 1440]) {
     }
     let started = false
     let commands = 0
+    let readUnavailable = false
     let retainedRun = browserFixture
     await page.route('**/auth/**', route => route.fulfill({ json: { accessToken: 'test-only' } }))
     await page.route('**/me', route => route.fulfill({ json: { user: { status: 'ACTIVE', roles: ['USER'] } } }))
@@ -33,6 +34,7 @@ for (const width of [360, 1440]) {
         }
         return route.fulfill({ json: { available: true, run: started ? retainedRun : null } })
       }
+      if (path.endsWith('/workbench') && readUnavailable) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE' } } })
       if (path.endsWith('/workbench')) return route.fulfill({ json: {
         tracking_id: id, research_status: 'COMPLETED', research: browserFixture,
         canonical: { canonical_ref: 'intent:accepted', version: 7, provenance_refs: ['expression:original'], semantic_payload: {
@@ -63,6 +65,18 @@ for (const width of [360, 1440]) {
     await page.screenshot({ path: testInfo.outputPath('synthetic-published-partial.png'), fullPage: true })
     await page.getByRole('button', { name: 'View research details' }).click()
     await expect(page.getByText('Original information need')).toBeVisible()
+    await page.getByLabel('Saved research run ID').fill(researchFixture.run_id)
+    await page.getByRole('button', { name: 'Open saved run', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`run_id=${researchFixture.run_id}$`))
+    await expect(page.getByText('Viewing a selected saved run. The latest attempt and its status are unchanged.')).toBeVisible()
+    readUnavailable = true
+    await page.getByRole('button', { name: 'Open saved run', exact: true }).click()
+    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toHaveCount(0)
+    readUnavailable = false
+    await page.getByRole('button', { name: 'Refresh research details' }).click()
+    await expect(page.getByText('Original information need')).toBeVisible()
+    expect(commands).toBe(1)
     for (const name of ['Finalized intent', 'Research activity', 'Final result', 'Evaluation']) {
       await page.getByRole('button', { name, exact: true }).focus(); await page.keyboard.press('Enter')
       await expect(page.getByRole('heading', { name, exact: true })).toBeFocused()

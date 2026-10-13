@@ -1,5 +1,30 @@
 # First evidence-backed briefing — delivery plan and progress register
 
+## Team-demo stabilization — 13 October 2026
+
+The owner's latest instruction resumes only stabilization and meeting preparation.
+The broader Development/Validation programme remains paused. No paid model/search
+calls, semantic prompt/skill improvements, data resets or budget changes occur in
+this scope. Formal acceptance remains unconfirmed; PR #73 stays draft/unmerged.
+
+Formatting blockers and bounded unpaid IAM recovery are verified. The material-veto
+regression was a false payment-data match in a calculated cost reservation's
+fractional digits, not an evaluator approval: the actual isolated failure was
+`RESEARCH_EVENT_PRIVACY_DENIED`. Typed numerical telemetry now avoids that false
+match; whole numeric card values, credentials and narrative text remain checked.
+The full actual PostgreSQL/Dapr suite passes 298 tests with two explicit ownership
+skips. The focused integrated suite passes 38, including supported, partial,
+inconclusive, material withholding and the selected-run read route.
+
+The owner additionally approved narrowly scoped read-only navigation to an existing
+run. The audited RFC 9309 supported result is authorized and demonstrable through
+all five Workbench views without changing its failed successor or starting research.
+Refresh intentionally requires relogin; the selected opaque URL is preserved.
+Final-head hosted CI and browser relogin evidence are recorded in the PR/handoff.
+See the [meeting guide](pib-team-demo-2026-10-13.md) for links, startup, limitations,
+verified costs and team talking points. The historical baseline below remains
+evidence, not the current authorization to continue live testing.
+
 ## Latest implementation checkpoint — 2026-10-13
 
 Draft PR #73 implements the integrated adaptive Research Agent and all five

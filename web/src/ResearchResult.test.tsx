@@ -203,5 +203,6 @@ test.each([401, 403, 404, 409, 503])('protected read error %s clears content', a
   const expired = vi.fn(); show(expired)
   if (status === 401) await waitFor(() => expect(expired).toHaveBeenCalledOnce())
   else await screen.findByRole('alert')
+  if (status !== 401) expect(expired).not.toHaveBeenCalled()
   expect(screen.queryByText('Fixture briefing')).not.toBeInTheDocument()
 })

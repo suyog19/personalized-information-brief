@@ -149,6 +149,11 @@ async def exercise(mode, *, worker=None, restart=None, lifecycle=False):
         assert details["conversation"] == before.json()["conversation"]
         assert details["research_status"] == "AVAILABLE"
         research_view = details["research"]
+        selected = await client.get(path + "/workbench?run_id=" + run_id, headers=edit_headers)
+        assert selected.status_code == 200, selected.json()
+        assert selected.json()["research"] == research_view
+        assert selected.json()["canonical"] == canonical
+        assert selected.json()["research_available"] is False
         assert research_view["canonical_ref"] == canonical["canonical_ref"]
         assert research_view["canonical_version"] == canonical["version"]
         assert research_view["evaluation"]["input_fingerprint"]

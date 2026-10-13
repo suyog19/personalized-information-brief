@@ -120,7 +120,16 @@ class ProductAPI:
                 token = headers.get(b"if-match", b"").decode("ascii", errors="ignore")
                 if not re.fullmatch(r'"[a-f0-9]{32}"', token):
                     raise ProductError("INVALID_REQUEST")
-                details = await self.workbench.read(principal, diagnostics[1], token[1:-1])
+                query = scope.get("query_string", b"")
+                selected = None
+                if query:
+                    selection_match = re.fullmatch(rb"run_id=(res_[a-f0-9]{32})", query)
+                    if selection_match is None:
+                        raise ProductError("INVALID_REQUEST")
+                    selected = selection_match[1].decode("ascii")
+                details = await self.workbench.read(
+                    principal, diagnostics[1], token[1:-1], run_ref=selected
+                )
                 await self.reply(send, 200, details.model_dump(mode="json"))
                 return
             research_route = re.fullmatch(

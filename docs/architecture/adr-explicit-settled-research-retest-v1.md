@@ -18,9 +18,18 @@ have its exact actual fee settled. Extra or unresolved reservations block admiss
 The separately identified `PLATFORM_AUTHORIZATION_UNAVAILABLE` infrastructure
 outage may also qualify after current signed workload authorization succeeds.
 This exact outage code does not represent an authorization denial or permission
-bypass. It uses the same settled-receipt and changed-version gates. Provider,
-schema, timeout and authorization-denied failures, active runs and unchanged
-semantic versions do not qualify. Known fee overruns also block retesting.
+bypass. It uses the same settled-receipt gates and requires a changed deployed
+`platform-iam` capability version, rather than a changed research prompt. Semantic
+publication failures still require changed prompt/schema/semantic-policy versions.
+Provider, schema, timeout and authorization-denied failures and active runs do not
+qualify. Unchanged relevant versions and known fee overruns also block retesting.
+
+The v0.2 IAM adapter retries only unpaid authority requests for transport failures,
+429 and eligible 500/502/503/504 responses: at most three attempts within thirty
+seconds, with fresh signatures and Retry-After respected. Explicit denials, invalid
+success responses and unknown policy are terminal. Temporary authentication
+unavailability returns 503; true authentication denial remains 401. No paid model
+or discovery operation is retried. The team-demo stabilization performs no reruns.
 
 This is a new application command through the existing orchestrator and Runtime
 `START`, with new immutable run, operation and reservation identities. Runtime

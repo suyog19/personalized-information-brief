@@ -57,6 +57,31 @@ test('expired session invokes reauthentication', async () => {
   show(expired)
   await waitFor(() => expect(expired).toHaveBeenCalledOnce())
 })
+
+test('selected saved run uses a protected read without any research command', async () => {
+  const selected = researchFixture.run_id
+  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ ...fixture, research: researchFixture })))
+  show()
+  await screen.findByText('Accepted intent · version 7')
+  const user = userEvent.setup()
+  await user.type(screen.getByLabelText('Saved research run ID'), selected)
+  await user.click(screen.getByRole('button', { name: 'Open saved run' }))
+  await screen.findByText('Viewing a selected saved run. The latest attempt and its status are unchanged.')
+  await waitFor(() => expect(fetch.mock.calls.some(([path]) => path === `/api/v1/tracking/${fixture.tracking_id}/workbench?run_id=${selected}`)).toBe(true))
+  expect(fetch.mock.calls.every(([, options]) => options?.method === 'GET')).toBe(true)
+  await user.click(screen.getByRole('button', { name: 'Show latest attempt' }))
+  await waitFor(() => expect(location.search).toBe(''))
+})
+
+test('a latest-attempt response cannot masquerade as the requested saved run', async () => {
+  history.replaceState(null, '', '/?run_id=res_' + '9'.repeat(32))
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ ...fixture, research: researchFixture })))
+  show()
+  await screen.findByRole('alert')
+  expect(screen.queryByText('Fixture briefing')).not.toBeInTheDocument()
+  expect(screen.getByText('The requested saved run is unavailable. No other attempt was substituted.')).toBeVisible()
+  history.replaceState(null, '', '/')
+})
 test('history unavailable is explicit and source text renders as text', async () => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ ...fixture,
     conversation: { status: 'UNAVAILABLE', turns: [], limitations: ['No retained history. <script>private()</script>'] },

@@ -33,16 +33,22 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
   const [reload, setReload] = useState(0)
   const [exportBusy, setExportBusy] = useState(false)
   const [exportStatus, setExportStatus] = useState('')
+  const [selectedRun, setSelectedRun] = useState(() => new URLSearchParams(location.search).get('run_id') || '')
+  const [runInput, setRunInput] = useState(selectedRun)
+  const readPath = `/api/v1/tracking/${id}/workbench${selectedRun ? `?run_id=${encodeURIComponent(selectedRun)}` : ''}`
   const exportController = useRef<AbortController | null>(null)
   const exportInFlight = useRef(false)
   const heading = useRef<HTMLHeadingElement>(null)
-  useEffect(() => () => { exportController.current?.abort() }, [token, id, etag])
+  useEffect(() => () => { exportController.current?.abort() }, [token, id, etag, selectedRun])
   useEffect(() => {
     const controller = new AbortController()
     setValue(null); setError('')
     let timer: ReturnType<typeof setTimeout>
-    function poll() { void request<Workbench>(`/api/v1/tracking/${id}/workbench`, token, undefined, controller.signal, { etag })
+    function poll() { void request<Workbench>(readPath, token, undefined, controller.signal, { etag })
       .then(result => { if (!controller.signal.aborted) {
+        if (selectedRun && result.research?.run_id !== selectedRun) {
+          setValue(null); setError('The requested saved run is unavailable. No other attempt was substituted.'); return
+        }
         setValue(result)
         if (activeResearch(result.research)) timer = setTimeout(poll, 1500)
       } })
@@ -57,7 +63,7 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
       }) }
     poll()
     return () => { controller.abort(); clearTimeout(timer) }
-  }, [token, id, etag, reload]) // onExpired is an event callback, not a read dependency.
+  }, [token, id, etag, reload, readPath]) // onExpired is an event callback, not a read dependency.
   const loaded = !!value
   useEffect(() => { heading.current?.focus() }, [view, loaded, error])
   async function exportRecord() {
@@ -66,9 +72,9 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
     const controller = new AbortController()
     exportController.current = controller
     try {
-      const current = await request<Workbench>(`/api/v1/tracking/${id}/workbench`, token, undefined, controller.signal, { etag })
+      const current = await request<Workbench>(readPath, token, undefined, controller.signal, { etag })
       if (controller.signal.aborted) return
-      if (!current.research || !/^res_[a-f0-9]{32}$/.test(current.research.run_id) || current.tracking_id !== id) {
+      if (!current.research || !/^res_[a-f0-9]{32}$/.test(current.research.run_id) || current.tracking_id !== id || (selectedRun && current.research.run_id !== selectedRun)) {
         setValue(null); setError('Research details are unavailable. No record was exported.'); return
       }
       const deadline = current.research.retention_until ? Date.parse(current.research.retention_until) : NaN
@@ -100,6 +106,22 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
     <button className="quiet" onClick={onBack}>Back to saved item</button>
     <p className="eyebrow">Research Workbench</p>
     <h1 id="workbench-heading" ref={heading} tabIndex={-1}>{view}</h1>
+    <form className="research-history" onSubmit={event => {
+      event.preventDefault()
+      const ref = runInput.trim()
+      if (!/^res_[a-f0-9]{32}$/.test(ref)) return
+      history.replaceState(null, '', `${location.pathname}?run_id=${encodeURIComponent(ref)}`)
+      setSelectedRun(ref); setExportStatus(''); setReload(current => current + 1)
+    }}>
+      <label htmlFor="saved-run-id">Saved research run ID</label>
+      <input id="saved-run-id" value={runInput} onChange={event => setRunInput(event.target.value)} pattern="res_[a-f0-9]{32}" required />
+      <button className="quiet">Open saved run</button>
+      {selectedRun && <button className="quiet" type="button" onClick={() => {
+        history.replaceState(null, '', location.pathname)
+        setSelectedRun(''); setRunInput(''); setExportStatus(''); setReload(current => current + 1)
+      }}>Show latest attempt</button>}
+    </form>
+    {selectedRun && <p className="note">Viewing a selected saved run. The latest attempt and its status are unchanged.</p>}
     {error ? <><p role="alert">{error}</p><button className="quiet" onClick={() => setReload(current => current + 1)}>Refresh research details</button></> : !value ? <p role="status">Loading research details…</p> : <>
       <p>Accepted intent · version {value.canonical.version}</p>
       {value.research && <div className="research-export">
@@ -140,7 +162,7 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
         'No research result is available.' : 'No research execution has been recorded.'}</p></>}
       {value.research && view === 'Research activity' && <>
         <label htmlFor="research-run">Research run</label>
-        <select id="research-run" value={value.research.run_id} disabled><option value={value.research.run_id}>Current accepted version · {value.research.run_id}</option></select>
+        <select id="research-run" value={value.research.run_id} disabled><option value={value.research.run_id}>{selectedRun ? 'Selected saved run' : 'Latest attempt'} · {value.research.run_id}</option></select>
         <p role="status">{value.research.status.toLowerCase().replaceAll('_', ' ')}</p>
         <dl className="saved-details"><div><dt>Accepted intent version</dt><dd>{value.research.canonical_version}</dd></div>
           <div><dt>Runtime recorded usage</dt><dd>${Number(value.research.usage.cost_usd).toFixed(4)} recorded cost · ${Number(value.research.usage.reserved_cost_usd).toFixed(4)} runtime reserved<br />
