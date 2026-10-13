@@ -104,7 +104,9 @@ class ProductAPI:
                 raise ProductError("NOT_AUTHENTICATED")
             try:
                 principal = await self.authentication.authenticate(authorization[7:])
-            except PortError:
+            except PortError as error:
+                if error.error.code == "PLATFORM_AUTHENTICATION_UNAVAILABLE":
+                    raise ProductError("UNAVAILABLE") from None
                 raise ProductError("NOT_AUTHENTICATED") from None
             method, path = scope["method"], scope["path"]
             if method == "GET" and path == "/api/v1/capabilities":

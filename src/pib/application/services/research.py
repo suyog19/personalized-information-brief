@@ -80,6 +80,11 @@ class ResearchApplicationService:
         }:
             return False
         before, after = launch.start.versions, self.versions
+        if error.code == "PLATFORM_AUTHORIZATION_UNAVAILABLE":
+            return bool(after.capability_versions.get("platform-iam")) and (
+                before.capability_versions.get("platform-iam")
+                != after.capability_versions.get("platform-iam")
+            )
         return (before.prompt, before.schema_version, before.semantic_policy) != (
             after.prompt,
             after.schema_version,
