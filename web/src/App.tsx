@@ -2,7 +2,7 @@ import { Consent } from './Consent'
 import { Knowledge } from './Knowledge'
 import { ResearchWorkbench } from './ResearchWorkbench'
 import { ResearchResult } from './ResearchResult'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError, request } from './api'
 import type { Answer, Question, Session, Tracking, User } from './api'
@@ -49,6 +49,8 @@ export function App() {
   // Local-only: credentials live only in memory, never browser storage or URLs.
   // Refresh asks for sign-in again and then restores the opaque resource URL.
   const [session, setSession] = useState<Session | null>(null)
+  // Remount protected views per session without exposing credentials in React keys.
+  const sessionViewKey = useMemo(() => crypto.randomUUID(), [session])
   const [workbenchOpen, setWorkbenchOpen] = useState(location.pathname.endsWith('/research'))
   const [workbenchAllowed, setWorkbenchAllowed] = useState(false)
   const [knowledgeOpen, setKnowledgeOpen] = useState(location.pathname === '/knowledge')
@@ -239,10 +241,10 @@ export function App() {
         {requested && <button className="quiet" disabled={busy} onClick={() => { verifiedSession.current = null; setRequested(false); setOtp(''); setError('') }}>Use another email or request a new code</button>}
         <button className="quiet" disabled={busy} onClick={() => { setLogin(false); setError('') }}>Back</button>
       </section>}
-      {session && <Consent key={session.accessToken} token={session.accessToken} reload={consentReload}
+      {session && <Consent key={`consent-${sessionViewKey}`} token={session.accessToken} reload={consentReload}
         onChanged={() => setConsentReload(value => value + 1)}
         onExpired={() => handleError(new ApiError(401))} />}
-      {session && knowledgeOpen && <Knowledge key={session.accessToken} token={session.accessToken}
+      {session && knowledgeOpen && <Knowledge key={`knowledge-${sessionViewKey}`} token={session.accessToken}
         onExpired={() => handleError(new ApiError(401))} controlsRevision={consentReload} onControlsChanged={() => setConsentReload(value => value + 1)} />}
       {session && !knowledgeOpen && !resource && <section>
         <p className="eyebrow">Make room for what matters</p>
@@ -273,7 +275,7 @@ export function App() {
       {session && !knowledgeOpen && !missing && !removing && tracking?.state === 'needs_input' && tracking.question && <Clarification key={tracking.question.id}
         question={tracking.question} busy={busy} onAnswer={value => void answer(value)} />}
       {session && !knowledgeOpen && !missing && tracking?.state === 'saved' && !editing && !removing && workbenchOpen && <ResearchWorkbench
-        key={`${session.accessToken}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
+        key={`${sessionViewKey}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
         onExpired={() => handleError(new ApiError(401))} onBack={() => navigate(tracking.id)} />}
       {session && !knowledgeOpen && !missing && tracking?.state === 'saved' && !editing && !removing && !workbenchOpen && <section>
         <p className="eyebrow">Captured for you</p><h1 tabIndex={-1}>Saved.</h1><p>I’ve captured what you’d like to follow.</p>
@@ -285,7 +287,7 @@ export function App() {
         {!!tracking.unresolved_information?.length && <section aria-labelledby="unspecified-heading">
           <h2 id="unspecified-heading">Still unspecified</h2><ul>{tracking.unresolved_information.map((item, index) =>
             <li key={index}>{item}</li>)}</ul></section>}
-        <ResearchResult key={`${session.accessToken}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
+        <ResearchResult key={`${sessionViewKey}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
           onExpired={() => handleError(new ApiError(401))} />
         <div className="saved-actions"><button disabled={busy} onClick={() => { setEditing(true); setChange(''); setError('') }}>Edit</button>
         <button className="quiet" onClick={another}>Follow something else</button></div>

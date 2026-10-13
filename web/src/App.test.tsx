@@ -6,6 +6,7 @@ import { App } from './App'
 const identity = 'trk_' + '1'.repeat(32)
 const question = { id: 'q_' + '2'.repeat(64), text: 'Which city?', options: [{ id: 'pune', label: 'Pune' }, { id: 'mumbai', label: 'Mumbai' }], allow_text: true, allow_skip: false, multiple: false }
 let responseState: unknown
+let failKnowledge = false
 let failLogin = false
 let failCreate = false
 let failMeOnce = false
@@ -19,6 +20,7 @@ let calls: { path: string; body?: Record<string, unknown>; headers: Record<strin
 beforeEach(() => {
   history.replaceState(null, '', '/')
   responseState = { id: identity, state: 'needs_input', question }
+  failKnowledge = false
   failLogin = false; failCreate = false; failMeOnce = false; failPollAuth = false; calls = []
   listed = false; removed = false; editClarifies = false
   failEdit = false
@@ -32,6 +34,7 @@ beforeEach(() => {
       status = failLogin ? 401 : 200
       value = { accessToken: 'test-only-token', user: { emailId: 'test@example.com' } }
     }
+    if (path === '/api/v1/knowledge' && failKnowledge) status = 503
     if (path === '/api/v1/knowledge') value = { status: 'EMPTY', generation: 1, controls: { learning_enabled: false, personalization_enabled: false, revision: 1 } }
     if (path === '/me') {
       value = { user: { emailId: 'test@example.com', status: 'ACTIVE', roles: ['USER'] } }
@@ -79,6 +82,24 @@ async function submit() {
 }
 
 describe('local product journey', () => {
+  it('recovers personalization after an outage without duplicate panels or credential keys', async () => {
+    const errors = vi.spyOn(console, 'error')
+    try {
+      failKnowledge = true
+      render(<App />); const user = await login()
+      await screen.findByRole('heading', { name: 'Personalization unavailable' })
+      await user.click(screen.getByRole('button', { name: 'What I know about you' }))
+      await screen.findByRole('heading', { name: 'What I know about you' })
+      expect(screen.getAllByRole('heading', { name: 'Personalization unavailable' })).toHaveLength(1)
+      failKnowledge = false
+      await user.click(screen.getByRole('button', { name: 'Retry personalization' }))
+      await waitFor(() => expect(screen.queryByRole('heading', { name: 'Personalization unavailable' })).toBeNull())
+      await user.click(screen.getByRole('button', { name: 'Refresh knowledge' }))
+      await screen.findByRole('checkbox', { name: 'Use knowledge to personalize conversations' })
+      expect(errors.mock.calls.flat().join(' ')).not.toContain('test-only-token')
+      expect(errors.mock.calls).toHaveLength(0)
+    } finally { errors.mockRestore() }
+  })
   it('renders presentation details and uncertainties without synthesizing saved copy', async () => {
     listed = true
     responseState = {
