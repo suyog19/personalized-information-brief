@@ -1,0 +1,98 @@
+"""Read-only, exact-version diagnostics; never starts or resumes an Agent."""
+
+from datetime import datetime
+from typing import Literal, Protocol
+
+from pib.application.models import ProductError, TrackingRecord
+from pib.application.ports import TrackingRepository
+from pib.core.canonicalization import CanonicalIntent
+from pib.core.types import Contract
+from pib.identity.models import AuthorizationRequest, Principal
+from pib.identity.ports import AuthorizationPort
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.persistence.ports import CanonicalIntentRepository
+
+
+class ConversationTurn(Contract):
+    role: Literal["user", "assistant"]
+    text: str
+    evidence_ref: str
+    recorded_at: datetime | None = None
+
+
+class ConversationHistory(Contract):
+    status: Literal["PARTIAL", "UNAVAILABLE"]
+    turns: tuple[ConversationTurn, ...] = ()
+    limitations: tuple[str, ...]
+
+
+class ConversationHistoryPort(Protocol):
+    async def read(self, record: TrackingRecord) -> ConversationHistory: ...
+
+
+class WorkbenchView(Contract):
+    tracking_id: str
+    canonical: CanonicalIntent
+    conversation: ConversationHistory
+    research_status: Literal["NOT_RESEARCHED"] = "NOT_RESEARCHED"
+
+
+class ResearchWorkbench:
+    def __init__(
+        self,
+        tracking: TrackingRepository,
+        canonical: CanonicalIntentRepository,
+        history: ConversationHistoryPort,
+        authorization: AuthorizationPort,
+        *,
+        dev_owners: frozenset[Principal] = frozenset(),
+    ) -> None:
+        self.tracking, self.canonical, self.history = tracking, canonical, history
+        self.authorization, self.dev_owners = authorization, dev_owners
+
+    async def permitted(self, principal: Principal) -> bool:
+        if principal not in self.dev_owners:
+            return False
+        decision = await self.authorization.authorize(
+            AuthorizationRequest(
+                principal=principal,
+                action="pii.context.read",
+                resource_ref="research-workbench:owner",
+            )
+        )
+        return decision.allowed
+
+    async def read(self, principal: Principal, identity: str, token: str) -> WorkbenchView:
+        if not await self.permitted(principal):
+            raise ProductError("NOT_FOUND")
+        record = await self.tracking.get(principal, identity)
+        if record is None:
+            raise ProductError("NOT_FOUND")
+        if record.edit_token != token or record.state != "saved":
+            raise ProductError("CONFLICT")
+        if record.canonical_ref is None or record.canonical_version is None:
+            raise ProductError("UNAVAILABLE")
+        conversation = str(record.start.input["conversation_id"])
+        intent = await self.canonical.get_version(principal, conversation, record.canonical_version)
+        if intent is None:
+            raise ProductError("NOT_FOUND")
+        if (
+            intent.canonical_ref != record.canonical_ref
+            or intent.version != record.canonical_version
+            or intent.conversation_id != conversation
+            or intent.committed_by.user_id != principal.user_id
+            or intent.committed_by.tenant_id != principal.tenant_id
+        ):
+            raise ProductError("CONFLICT")
+        if contains_obvious_secret_or_payment_data(intent.semantic_payload.model_dump_json()):
+            raise ProductError("UNAVAILABLE")
+        history = await self.history.read(record)
+        latest = await self.tracking.get(principal, identity)
+        if latest is None:
+            raise ProductError("NOT_FOUND")
+        if latest != record:
+            raise ProductError("CONFLICT")
+        # Recheck a revoked capability before exposing the projection.
+        if not await self.permitted(principal):
+            raise ProductError("NOT_FOUND")
+        return WorkbenchView(tracking_id=identity, canonical=intent, conversation=history)

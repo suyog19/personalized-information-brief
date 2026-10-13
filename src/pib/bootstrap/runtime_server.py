@@ -22,12 +22,14 @@ from pib.adapters.postgres.evidence_lifecycle import PostgresEvidenceLifecycle
 from pib.adapters.postgres.memory import PostgresMemory
 from pib.adapters.postgres.presentations import PostgresIntentPresentationRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
+from pib.adapters.postgres.workbench import PostgresConversationHistory
 from pib.api.product_api import ProductAPI
 from pib.application.knowledge_product import KnowledgeProduct
 from pib.application.orchestration.projection import FormationProjection
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.presentation.service import IntentPresentationService
 from pib.application.services.tracking import TrackingService
+from pib.application.workbench import ResearchWorkbench
 from pib.bootstrap.conversation_learning import ConversationLearningDispatcher
 from pib.bootstrap.durable_runtime import DurableApplication, production_application
 from pib.bootstrap.retention import RetentionHousekeeper
@@ -94,6 +96,19 @@ def product_api(
         ),
         authentication,
         knowledge,
+        ResearchWorkbench(
+            PostgresTrackingRepository(application.database),
+            canonical,
+            PostgresConversationHistory(application.database),
+            application.service.authorization,
+            dev_owners=frozenset(
+                Principal(user_id=identity.strip())
+                for identity in os.environ.get("PIB_RESEARCH_WORKBENCH_DEV_OWNERS", "").split(",")
+                if identity.strip()
+            )
+            if os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") == "DEV"
+            else frozenset(),
+        ),
     )
 
 

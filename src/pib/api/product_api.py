@@ -22,6 +22,7 @@ from pib.application.models import (
     TrackingView,
 )
 from pib.application.services.tracking import TrackingService
+from pib.application.workbench import ResearchWorkbench
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
@@ -59,7 +60,9 @@ class ProductAPI:
         service: TrackingService,
         authentication: Authentication,
         knowledge: KnowledgeProduct | None = None,
+        workbench: ResearchWorkbench | None = None,
     ) -> None:
+        self.workbench = workbench
         self.knowledge = knowledge
         self.service = service
         self.authentication = authentication
@@ -101,6 +104,20 @@ class ProductAPI:
             except PortError:
                 raise ProductError("NOT_AUTHENTICATED") from None
             method, path = scope["method"], scope["path"]
+            if method == "GET" and path == "/api/v1/capabilities":
+                allowed = self.workbench is not None and await self.workbench.permitted(principal)
+                await self.reply(send, 200, {"research_workbench": allowed})
+                return
+            diagnostics = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})/workbench", path)
+            if method == "GET" and diagnostics:
+                if self.workbench is None:
+                    raise ProductError("NOT_FOUND")
+                token = headers.get(b"if-match", b"").decode("ascii", errors="ignore")
+                if not re.fullmatch(r'"[a-f0-9]{32}"', token):
+                    raise ProductError("INVALID_REQUEST")
+                details = await self.workbench.read(principal, diagnostics[1], token[1:-1])
+                await self.reply(send, 200, details.model_dump(mode="json"))
+                return
             match = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})(/responses|/changes)?", path)
             if method == "POST":
                 content_type = headers.get(b"content-type", b"").split(b";", 1)[0]

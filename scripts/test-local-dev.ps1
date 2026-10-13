@@ -1,5 +1,5 @@
 # Isolated real PostgreSQL/Dapr boundary tests; no model/API credentials supplied.
-param([switch]$FullRuntime)
+param([switch]$FullRuntime, [switch]$Workbench)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $sidecar = 'pii-local-dev-test-sidecar'
@@ -26,12 +26,21 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Test sidecar did not start.' }
     $ready = $false
     for ($attempt = 0; $attempt -lt 60; $attempt++) {
-        & docker exec $sidecar /busybox wget -q -O /dev/null http://127.0.0.1:3500/v1.0/healthz/outbound 2>$null
-        if ($LASTEXITCODE -eq 0) { $ready = $true; break }
+        # Windows PowerShell treats native stderr as an error under Stop, even
+        # during an expected startup probe. Only a successful exit means ready.
+        $previousErrorAction = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            & docker exec $sidecar /busybox wget -q -O /dev/null http://127.0.0.1:3500/v1.0/healthz/outbound 2>$null
+            $probeSucceeded = $LASTEXITCODE -eq 0
+        } finally { $ErrorActionPreference = $previousErrorAction }
+        if ($probeSucceeded) { $ready = $true; break }
         Start-Sleep -Seconds 1
     }
     if (-not $ready) { throw 'Test sidecar did not become ready.' }
-    $testCommand = if ($FullRuntime) {
+    $testCommand = if ($Workbench) {
+        'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration/test_workbench_history.py tests/integration/test_postgres_tracking.py tests/runtime/test_product_workflow.py -q -p no:cacheprovider'
+    } elseif ($FullRuntime) {
         'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration tests/runtime -q -p no:cacheprovider'
     } else {
         'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration tests/runtime/test_product_workflow.py tests/runtime/test_dapr_runtime.py::test_dapr_one_shot_reaches_postgres_canonical tests/runtime/test_dapr_runtime.py::test_authenticated_http_to_real_workflow_canonical_completion -q -p no:cacheprovider'

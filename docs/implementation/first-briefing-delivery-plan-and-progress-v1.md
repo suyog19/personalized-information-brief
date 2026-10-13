@@ -1,5 +1,23 @@
 # First evidence-backed briefing — delivery plan and progress register
 
+## Latest implementation checkpoint — 2026-10-13
+
+Draft PR #73 now implements the read-only Research Workbench checkpoint in the
+existing Product API and React app: retained real Agent #1 dialogue and exact
+accepted CanonicalIntent, owner/version/DEV diagnostic gates, explicit historical
+gaps, and Not researched yet views for execution/result/evaluation. See the
+[implemented/missing/blocked inventory and verification](research-workbench-checkpoint1.md).
+Agent #1 semantic prompts/flow remain unchanged. Research execution, independent
+source-claim evaluation, integrated live-call budget and user manual acceptance
+remain open; this is not a working Research Agent milestone.
+
+Platform PR #757 is now merged; current DEV policy source includes
+`pii.research.execute`. Historical entries below describing it as open are
+superseded at source/merge level only. Signed real PII workload allow/deny and
+deployment verification are not inferred from that merge. Read-only conversation
+diagnostics uses existing `pii.context.read` plus a separate server DEV owner gate;
+it does not substitute a generic Runtime grant for research admission.
+
 **Baseline approved in conversation:** 2026-10-09  
 **Status:** Active delivery milestone; not completed  
 **Owner acceptance:** User's explicit sign-off after manual testing on the normal local browser setup  
