@@ -1,8 +1,8 @@
 # Repository onboarding verification (interim)
 
-**Date:** 13 October 2026  
-**Branch:** `chore/repository-team-onboarding`  
-**Initial reviewed head:** `02e2817193c5715280dee5eef17bd55b85bb57f3`  
+**Date:** 13 October 2026
+**Branch:** `chore/repository-team-onboarding`
+**Initial reviewed head:** `02e2817193c5715280dee5eef17bd55b85bb57f3`
 **Baseline:** merged PR #73, `fb6997d05934fbc5e693792931da6e60ecf40a44`
 
 ## Verified
@@ -28,3 +28,7 @@ No application code change was made in this onboarding PR. Fast CI success must 
 ## Required closure
 
 Before inviting contributors: complete a full-tree secrets/privacy and links check, confirm independent IAM provisioning, establish CODEOWNERS/branch review policy, and document the clean-clone results. Preserve historical evaluation artifacts and financial ledgers during these checks.
+
+## Follow-up verification
+
+See [local verification results](verification-results-2026-10-13.md) for subsequent checks and remaining external acceptance requirements. The initial evidence above remains historical.

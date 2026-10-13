@@ -8,6 +8,7 @@ on:
       - 'AGENTS.md'
       - 'CONTRIBUTING.md'
       - 'scripts/check_onboarding_readiness.py'
+      - 'scripts/onboarding-scan-review.json'
       - '.github/workflows/onboarding-checks.yml'
   workflow_dispatch:
 jobs:
@@ -25,4 +26,6 @@ jobs:
       - name: Check tracked content and relative documentation links
         run: python scripts/check_onboarding_readiness.py
       - name: Verify diff formatting
-        run: git diff --check origin/${{ github.base_ref }}...HEAD
+        # Archived Markdown retains its original hard-break whitespace.
+        # The preceding check verifies its body against the merged baseline.
+        run: git diff --check origin/${{ github.base_ref || 'main' }}...HEAD -- . ':!archive/implementation-handoffs/**'

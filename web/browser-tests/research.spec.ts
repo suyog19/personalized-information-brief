@@ -71,7 +71,7 @@ for (const width of [360, 1440]) {
     await expect(page.getByText('Viewing a selected saved run. The latest attempt and its status are unchanged.')).toBeVisible()
     readUnavailable = true
     await page.getByRole('button', { name: 'Open saved run', exact: true }).click()
-    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(page.getByRole('alert').filter({ hasText: 'Research details could not be loaded.' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toHaveCount(0)
     readUnavailable = false
     await page.getByRole('button', { name: 'Refresh research details' }).click()

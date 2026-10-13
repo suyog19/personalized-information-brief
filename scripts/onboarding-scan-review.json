@@ -1,0 +1,36 @@
+{
+  "copied_document_links": {
+    "docs/research/search-provider-atlas/providers/google/closure-20261012/antigravity-sdk--README.md": {
+      "sha256": "d714441343f6e1404ac6f8aaf35e5ddd30b5af5fbccf91891ab5937e16000b27",
+      "reason": "Immutable upstream document excerpt; relative targets refer to the upstream repository, not this checkout."
+    },
+    "docs/research/search-provider-atlas/providers/google/evidence-20261012/mcp-toolbox--README.md": {
+      "sha256": "4650fc2513fe4d5320779902ee8a331b6a357ae1ab0462e5ce2b5e46a9728be1",
+      "reason": "Immutable upstream document excerpt; relative targets refer to the upstream repository, not this checkout."
+    },
+    "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/skills/SKILL.md": {
+      "sha256": "cef96f106d3a38f519e2fdcc4d6aba00f597e78075af4541fef6b80260fa4fc5",
+      "reason": "Immutable upstream document excerpt; relative targets refer to the upstream repository, not this checkout."
+    },
+    "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/skills/skill-toolbox-attach.md": {
+      "sha256": "45177496c2fa0f485ec392d651c96dfce3f117de95a02291b748213b4c293158",
+      "reason": "Immutable upstream document excerpt; relative targets refer to the upstream repository, not this checkout."
+    }
+  },
+  "non_secret_patterns": [
+    {
+      "path": "tests/unit/test_user_knowledge_technical_privacy.py",
+      "label": "private key material",
+      "match_sha256": "3021d90eb9437b2d8f30e8363695c4418b5e5f1870801b5c317e9398ee0f572d",
+      "line_sha256": "c30c2da8b083424e3686c467adc5d3089a930e67c1830b97bc646d588e869556",
+      "reason": "Header-only rejection fixture; contains no private key."
+    },
+    {
+      "path": "docs/research/search-provider-atlas/providers/google/evidence-20261012/discovery--discoveries--aiplatform.v1.json",
+      "label": "OpenAI key",
+      "match_sha256": "1c73b03b2bafbc357af58b86782d77ad3e04d4b96a51d684f420b048da2ff003",
+      "line_sha256": "9bf5cd19b6f4970428480dd655a53d463572dd9d582b7cfd7b171fe6fd29689e",
+      "reason": "Public Google disk-tier vocabulary suffix, not a key."
+    }
+  ]
+}

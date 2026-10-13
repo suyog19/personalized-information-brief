@@ -1,10 +1,13 @@
 # Isolated unpaid browser/API/Dapr/PostgreSQL plumbing. No provider credentials.
-param([ValidateSet('supported', 'partial', 'source-only')][string]$Case = 'supported')
+param(
+    [ValidateSet('supported', 'partial', 'source-only')][string]$Case = 'supported',
+    [ValidatePattern('^pii_[a-z0-9_]+_tests(?:_[a-z0-9]+)?$')]
+    [string]$TestDatabase = 'pii_research_browser_tests_20261013'
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $sidecar = 'pii-research-browser-sidecar'
 $server = 'pii-research-browser-server'
-$testDatabase = 'pii_research_browser_tests_20261013'
 foreach ($name in @($sidecar, $server)) {
     if (& docker ps -aq --filter "name=^/$name$") { throw 'Browser fixture container already exists; inspect it before retrying.' }
 }
@@ -48,8 +51,13 @@ try {
     if (-not $ready) { throw 'Unpaid browser boundary did not become ready. Inspect fixture container logs.' }
     Push-Location (Join-Path $root 'web')
     try {
-        & npm run test:browser -- research-local.spec.ts
-        if ($LASTEXITCODE -ne 0) { throw 'Unpaid real API browser checks failed.' }
+        $priorErrorAction = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            & npm run test:browser -- research-local.spec.ts
+            $testExitCode = $LASTEXITCODE
+        } finally { $ErrorActionPreference = $priorErrorAction }
+        if ($testExitCode -ne 0) { throw 'Unpaid real API browser checks failed.' }
     } finally { Pop-Location }
 } finally {
     foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name, $previous[$name], 'Process') }

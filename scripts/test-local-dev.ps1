@@ -7,7 +7,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $sidecar = 'pii-local-dev-test-sidecar'
-if (& docker ps -aq --filter "name=^/$sidecar$") { throw 'Test sidecar already exists; inspect it before retrying.' }
+$runner = 'pii-local-dev-test-runner'
+foreach ($name in @($sidecar, $runner)) {
+    if (& docker ps -aq --filter "name=^/$name$") { throw 'Test container already exists; inspect it before retrying.' }
+}
 $password = & docker run --rm --mount 'type=volume,source=pii-local-dev-config,target=/config,readonly' busybox:1.37.0-musl cat /config/postgres-password
 if ($LASTEXITCODE -ne 0 -or $password -notmatch '^[0-9a-f]{64}$') { throw 'Cannot read local database configuration.' }
 $databaseExists = & docker exec pii-local-dev-postgres-1 psql -U pii_migrator -d pii_dev -tAc "SELECT count(*) FROM pg_database WHERE datname='$TestDatabase'"
@@ -51,16 +54,28 @@ try {
     } else {
         'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration tests/runtime/test_product_workflow.py tests/runtime/test_dapr_runtime.py::test_dapr_one_shot_reaches_postgres_canonical tests/runtime/test_dapr_runtime.py::test_authenticated_http_to_real_workflow_canonical_completion -q -p no:cacheprovider'
     }
-    & docker run --rm --user 0 --network "container:$sidecar" --env PIB_TEST_POSTGRES_DSN `
-        --env 'PIB_TEST_DAPR=1' --env 'AWS_EC2_METADATA_DISABLED=true' `
-        --env 'PYTHONPATH=/workspace/src' `
-        --mount "type=bind,source=$root,target=/workspace,readonly" --workdir /workspace `
-        --entrypoint /bin/sh pii-runtime:local-dev -c `
-        $testCommand
-    if ($LASTEXITCODE -ne 0) { throw 'Real PostgreSQL/Dapr integration tests failed.' }
+    # Native stderr can contain successful pip warnings on Windows PowerShell 5.1.
+    # The process exit code, rather than the output stream, determines success.
+    $previousErrorAction = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & docker run --rm --name $runner --user 0 --network "container:$sidecar" --env PIB_TEST_POSTGRES_DSN `
+            --env 'PIB_TEST_DAPR=1' --env 'AWS_EC2_METADATA_DISABLED=true' `
+            --env 'PYTHONPATH=/workspace/src' `
+            --mount "type=bind,source=$root,target=/workspace,readonly" --workdir /workspace `
+            --entrypoint /bin/sh pii-runtime:local-dev -c `
+            $testCommand
+        $testExitCode = $LASTEXITCODE
+    } finally { $ErrorActionPreference = $previousErrorAction }
+    if ($testExitCode -ne 0) { throw 'Real PostgreSQL/Dapr integration tests failed.' }
 } finally {
     $env:PIB_TEST_POSTGRES_DSN = $previousDsn
     $env:PIB_DAPR_POSTGRES_DSN = $previousDaprDsn
     $password = $null
-    & docker stop $sidecar 2>$null | Out-Null
+    $previousErrorAction = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & docker stop $runner 2>$null | Out-Null
+        & docker stop $sidecar 2>$null | Out-Null
+    } finally { $ErrorActionPreference = $previousErrorAction }
 }

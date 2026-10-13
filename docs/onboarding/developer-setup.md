@@ -1,10 +1,10 @@
 # PIB full-stack local developer setup (Windows DEV)
 
-**Engineering baseline:** merged PR #73. **Status:** commands inspected against current scripts; *not yet verified from an isolated fresh clone*. This guide is the new entrypoint; technical details remain in [existing local Docker guide](../development/local-docker-dev.md) and [AWS DEV access](../development/aws-dev-access.md).
+**Engineering baseline:** merged PR #73. **Status:** source installation, builds and unpaid fixtures verified in a same-machine fresh clone; independent IAM/fresh-machine startup remains unverified. This guide is the new entrypoint; technical details remain in [existing local Docker guide](../development/local-docker-dev.md) and [AWS DEV access](../development/aws-dev-access.md).
 
 ## Prerequisites and personal access
 
-Windows PowerShell 5.1+, Docker Desktop with Linux containers and Compose v2, AWS CLI v2, Git, Python >=3.11 and Node.js/npm. Each person needs independently approved IAM Identity Center access and a personal model/provider credential source. Platform DEV IAM grants, provider spend and research rights must be provisioned by an authorized administrator. Never copy the original developer's `.aws`, `local-dev-private`, browser sessions, user data, evidence exports or budget ledgers.
+Windows PowerShell 5.1+, Docker Desktop with Linux containers and Compose v2, AWS CLI v2, Git, Python >=3.11 and Node.js 24 LTS/npm (matching CI). Each person needs independently approved IAM Identity Center access and a personal model/provider credential source. Platform DEV IAM grants, provider spend and research rights must be provisioned by an authorized administrator. Never copy the original developer's `.aws`, `local-dev-private`, browser sessions, user data, evidence exports or budget ledgers.
 
 ## Clone and install (no provider calls)
 
@@ -13,13 +13,14 @@ git clone https://github.com/suyog19/personalized-information-brief.git
 cd personalized-information-brief
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip setuptools
 python -m pip install -e '.[dev,openai,runtime,iam,evaluation]'
 cd web
 npm ci
 cd ..
 ```
 
-`npm ci` expects the committed lockfile. Keep Python dependencies in the venv. Build uses the repository Dockerfile and pinned base dependencies.
+`npm ci` expects the committed lockfile. Keep Python dependencies in the venv. Build uses the repository Dockerfile and pinned base dependencies. `requirements-runtime.lock` pins Linux amd64/Python 3.14 wheel hashes for Docker; do not install that lock into a Windows venv.
 
 ## Unpaid source verification
 

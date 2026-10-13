@@ -4,7 +4,7 @@
 
 ## Scope and method
 
-Explore the full currently published developer-facing platform, rather than filtering for current PII needs. These facts are **documented capabilities**, not entitlement, execution or proof of performance. The revised [Atlas human-readable evidence standard](../evidence-preservation-protocol-v0.2.md) governs any future POC: preserve understandable source metadata and short permitted excerpts alongside integrity hashes.
+Explore the full currently published developer-facing platform, rather than filtering for current PII needs. These facts are **documented capabilities**, not entitlement, execution or proof of performance. The revised [Atlas human-readable evidence standard](../../evidence-preservation-protocol-v0.2.md) governs any future POC: preserve understandable source metadata and short permitted excerpts alongside integrity hashes.
 
 ## Officially documented service catalog
 
