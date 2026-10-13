@@ -1,0 +1,1351 @@
+{
+  "scanner": "gitleaks 8.30.1, default rules, redacted; offline local review, no provider validation",
+  "initial_head": "c2be8850418e6662fb286e4d8c41073e5f9aad5f",
+  "history_commits": 482,
+  "history_candidates": 140,
+  "tracked_tree_candidates": 60,
+  "history": [
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 170,
+      "commit": "b21ebbfb68195913216e761314815323c765b102",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 171,
+      "commit": "b21ebbfb68195913216e761314815323c765b102",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/test_workbench.py",
+      "line": 207,
+      "commit": "b21ebbfb68195913216e761314815323c765b102",
+      "classification": "synthetic rejection fixture"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/tavily/sources/integrity.json",
+      "line": 14,
+      "commit": "916cf3b0abcd3dd4c525ebed101ec868f354db89",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/tavily/sources/integrity.json",
+      "line": 15,
+      "commit": "916cf3b0abcd3dd4c525ebed101ec868f354db89",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/artifact-index.json",
+      "line": 10,
+      "commit": "40ff1339ca805478a5155012f4651c9a1605e841",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/artifact-index.json",
+      "line": 196,
+      "commit": "40ff1339ca805478a5155012f4651c9a1605e841",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/artifact-index.json",
+      "line": 197,
+      "commit": "40ff1339ca805478a5155012f4651c9a1605e841",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/sources/artifact-index-offline-20261010.json",
+      "line": 8,
+      "commit": "40ff1339ca805478a5155012f4651c9a1605e841",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/sources/artifact-index-offline-20261010.json",
+      "line": 40,
+      "commit": "40ff1339ca805478a5155012f4651c9a1605e841",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/sources/artifact-index-offline-20261010.json",
+      "line": 41,
+      "commit": "40ff1339ca805478a5155012f4651c9a1605e841",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/sources/artifact-index-offline-20261010.json",
+      "line": 8,
+      "commit": "c47fc87e72ab40796cf9c259ef9451c5e99721be",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/sources/artifact-index-offline-20261010.json",
+      "line": 40,
+      "commit": "c47fc87e72ab40796cf9c259ef9451c5e99721be",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/sources/artifact-index-offline-20261010.json",
+      "line": 41,
+      "commit": "c47fc87e72ab40796cf9c259ef9451c5e99721be",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/google/evidence-20261012/integrity.json",
+      "line": 31,
+      "commit": "b9fcc846aa7c975ceaace062ced68a41e7bb3dac",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/google/evidence-20261012/integrity.json",
+      "line": 31,
+      "commit": "ebd7dd7f861cf204e9cbb4166c84dff0c375a9d3",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceGetIndexStatsSummary.json",
+      "line": 24,
+      "commit": "05d60e52411f40298d8d08559b83eb472f4ef3d9",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListDataSources.json",
+      "line": 46,
+      "commit": "05d60e52411f40298d8d08559b83eb472f4ef3d9",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListKnowledgeBases.json",
+      "line": 71,
+      "commit": "05d60e52411f40298d8d08559b83eb472f4ef3d9",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListSynonymMaps.json",
+      "line": 35,
+      "commit": "05d60e52411f40298d8d08559b83eb472f4ef3d9",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListIndexers.json",
+      "line": 56,
+      "commit": "05d60e52411f40298d8d08559b83eb472f4ef3d9",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListKnowledgeSources.json",
+      "line": 80,
+      "commit": "05d60e52411f40298d8d08559b83eb472f4ef3d9",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListIndexes.json",
+      "line": 524,
+      "commit": "05d60e52411f40298d8d08559b83eb472f4ef3d9",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListSkillsets.json",
+      "line": 302,
+      "commit": "05d60e52411f40298d8d08559b83eb472f4ef3d9",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceGetIndexStatsSummary.json",
+      "line": 24,
+      "commit": "fbf623bc39e681761793cc7706cf9cfcf6f036b4",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListDataSources.json",
+      "line": 46,
+      "commit": "fbf623bc39e681761793cc7706cf9cfcf6f036b4",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListIndexers.json",
+      "line": 56,
+      "commit": "fbf623bc39e681761793cc7706cf9cfcf6f036b4",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListKnowledgeBases.json",
+      "line": 71,
+      "commit": "fbf623bc39e681761793cc7706cf9cfcf6f036b4",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListSynonymMaps.json",
+      "line": 35,
+      "commit": "fbf623bc39e681761793cc7706cf9cfcf6f036b4",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListKnowledgeSources.json",
+      "line": 80,
+      "commit": "fbf623bc39e681761793cc7706cf9cfcf6f036b4",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListIndexes.json",
+      "line": 524,
+      "commit": "fbf623bc39e681761793cc7706cf9cfcf6f036b4",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListSkillsets.json",
+      "line": 302,
+      "commit": "fbf623bc39e681761793cc7706cf9cfcf6f036b4",
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 1,
+      "commit": "ff5709d85aa9ec03901152fd952803181a19aa66",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 1,
+      "commit": "ff5709d85aa9ec03901152fd952803181a19aa66",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 170,
+      "commit": "acaa1430fc81287a4d7febe508b90265c538bd01",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 171,
+      "commit": "acaa1430fc81287a4d7febe508b90265c538bd01",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 1,
+      "commit": "2a93bcf129c5a4b1b5ad6842fe749b25fb988dd3",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 1,
+      "commit": "2a93bcf129c5a4b1b5ad6842fe749b25fb988dd3",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 1,
+      "commit": "f0eb4f0bc3f1389b05406d75e02c0ecb9ae54a4c",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 1,
+      "commit": "f0eb4f0bc3f1389b05406d75e02c0ecb9ae54a4c",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 1,
+      "commit": "252af142b81059e1c2a1807fb0eb16f5141b4201",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 1,
+      "commit": "252af142b81059e1c2a1807fb0eb16f5141b4201",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 1,
+      "commit": "54a858dec7247a85e4727a44abcd884450876649",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 1,
+      "commit": "54a858dec7247a85e4727a44abcd884450876649",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/tavily/sources/integrity.json",
+      "line": 5,
+      "commit": "a2772a1be43a2423cbd636fc1eefe1ad9265505e",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/tavily/sources/integrity.json",
+      "line": 6,
+      "commit": "a2772a1be43a2423cbd636fc1eefe1ad9265505e",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 24,
+      "commit": "815b06adf34c01e77a34c46a10ca5dbd5838c203",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 25,
+      "commit": "815b06adf34c01e77a34c46a10ca5dbd5838c203",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/test_workbench.py",
+      "line": 207,
+      "commit": "815b06adf34c01e77a34c46a10ca5dbd5838c203",
+      "classification": "synthetic rejection fixture"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/artifact-index.json",
+      "line": 7,
+      "commit": "4a38c385c1c70a34bb5fb80dbcfb4eb912337563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/artifact-index.json",
+      "line": 37,
+      "commit": "4a38c385c1c70a34bb5fb80dbcfb4eb912337563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/artifact-index.json",
+      "line": 38,
+      "commit": "4a38c385c1c70a34bb5fb80dbcfb4eb912337563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 14,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 23,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 25,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 28,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 30,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 31,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 25,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 40,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 174,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 357,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 475,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 490,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 656,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 799,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 804,
+      "commit": "6a440cbcfb013819e1ab09aae9bcac97c3afcaef",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 12,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 21,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 23,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 26,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 28,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 29,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 25,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 40,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 174,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 357,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 475,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 490,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 656,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 799,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 804,
+      "commit": "7879089d5c34fd5a366537fbae73982a0ec66171",
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "dfb6e019a968b07f6a6209ecc607d5bd99f24bcf",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "dfb6e019a968b07f6a6209ecc607d5bd99f24bcf",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "dfb6e019a968b07f6a6209ecc607d5bd99f24bcf",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "dfb6e019a968b07f6a6209ecc607d5bd99f24bcf",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "dfb6e019a968b07f6a6209ecc607d5bd99f24bcf",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "dfb6e019a968b07f6a6209ecc607d5bd99f24bcf",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "dfb6e019a968b07f6a6209ecc607d5bd99f24bcf",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "dfb6e019a968b07f6a6209ecc607d5bd99f24bcf",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "dfb6e019a968b07f6a6209ecc607d5bd99f24bcf",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "dfb6e019a968b07f6a6209ecc607d5bd99f24bcf",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "16e2b67ec4d0b66d435e35b9b5f188f3edf02563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "16e2b67ec4d0b66d435e35b9b5f188f3edf02563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "16e2b67ec4d0b66d435e35b9b5f188f3edf02563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "16e2b67ec4d0b66d435e35b9b5f188f3edf02563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "16e2b67ec4d0b66d435e35b9b5f188f3edf02563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "16e2b67ec4d0b66d435e35b9b5f188f3edf02563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "16e2b67ec4d0b66d435e35b9b5f188f3edf02563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "16e2b67ec4d0b66d435e35b9b5f188f3edf02563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "16e2b67ec4d0b66d435e35b9b5f188f3edf02563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "commit": "16e2b67ec4d0b66d435e35b9b5f188f3edf02563",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "b2abf6a8d064c2ff90d6bd90003f9f966916ee1e",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "b2abf6a8d064c2ff90d6bd90003f9f966916ee1e",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "b2abf6a8d064c2ff90d6bd90003f9f966916ee1e",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "b2abf6a8d064c2ff90d6bd90003f9f966916ee1e",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "b2abf6a8d064c2ff90d6bd90003f9f966916ee1e",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "b2abf6a8d064c2ff90d6bd90003f9f966916ee1e",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "b2abf6a8d064c2ff90d6bd90003f9f966916ee1e",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "b2abf6a8d064c2ff90d6bd90003f9f966916ee1e",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "63deead594e07a84a0d1e7671a1ec996ce919bc8",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "63deead594e07a84a0d1e7671a1ec996ce919bc8",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "63deead594e07a84a0d1e7671a1ec996ce919bc8",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "63deead594e07a84a0d1e7671a1ec996ce919bc8",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "63deead594e07a84a0d1e7671a1ec996ce919bc8",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "63deead594e07a84a0d1e7671a1ec996ce919bc8",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "63deead594e07a84a0d1e7671a1ec996ce919bc8",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "63deead594e07a84a0d1e7671a1ec996ce919bc8",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "ffe16bc0be52422d9f8d46c636a74cd3ef0a21c7",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "ffe16bc0be52422d9f8d46c636a74cd3ef0a21c7",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "ffe16bc0be52422d9f8d46c636a74cd3ef0a21c7",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "ffe16bc0be52422d9f8d46c636a74cd3ef0a21c7",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "ffe16bc0be52422d9f8d46c636a74cd3ef0a21c7",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "ffe16bc0be52422d9f8d46c636a74cd3ef0a21c7",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "ffe16bc0be52422d9f8d46c636a74cd3ef0a21c7",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "commit": "ffe16bc0be52422d9f8d46c636a74cd3ef0a21c7",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/hosted-mcp/validation.json",
+      "line": 93,
+      "commit": "0152dcb338b71aa236d4b1c86a796dfa34b6ca37",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/hosted-mcp/validation.json",
+      "line": 94,
+      "commit": "0152dcb338b71aa236d4b1c86a796dfa34b6ca37",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/hosted-mcp/validation.json",
+      "line": 98,
+      "commit": "0152dcb338b71aa236d4b1c86a796dfa34b6ca37",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/hosted-mcp/validation.json",
+      "line": 93,
+      "commit": "bc87bf683764109f9c049bf4f97a69f8ecba66a9",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/hosted-mcp/validation.json",
+      "line": 94,
+      "commit": "bc87bf683764109f9c049bf4f97a69f8ecba66a9",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/hosted-mcp/validation.json",
+      "line": 98,
+      "commit": "bc87bf683764109f9c049bf4f97a69f8ecba66a9",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/schemas/index.json",
+      "line": 9,
+      "commit": "00537cb27f4e76db39568e93b6be9bbc2711cc13",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/schemas/index.json",
+      "line": 10,
+      "commit": "00537cb27f4e76db39568e93b6be9bbc2711cc13",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/schemas/index.json",
+      "line": 14,
+      "commit": "00537cb27f4e76db39568e93b6be9bbc2711cc13",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/schemas/index.json",
+      "line": 9,
+      "commit": "1497f4d410da4dfc599275dabedd657871517c3b",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/schemas/index.json",
+      "line": 10,
+      "commit": "1497f4d410da4dfc599275dabedd657871517c3b",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/schemas/index.json",
+      "line": 14,
+      "commit": "1497f4d410da4dfc599275dabedd657871517c3b",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "evals/user-understanding/evidence/phase8-v0.1/ledger.json",
+      "line": 1668,
+      "commit": "e2555fbde28501b64064da5e7a5b748540d8f27a",
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "evals/user-understanding/evidence/phase8-v0.1/ledger.json",
+      "line": 1668,
+      "commit": "7be5fb7b62fa5f0f8f0e8e8c11099272994066be",
+      "classification": "SHA-256 artifact digest"
+    }
+  ],
+  "tracked_tree": [
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 25,
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 40,
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 174,
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 357,
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 475,
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 490,
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 656,
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 799,
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "curl-auth-header",
+      "path": "docs/research/search-provider-atlas/closure-20261010/exa-team-openapi.json",
+      "line": 804,
+      "classification": "upstream curl placeholder"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 14,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 23,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 25,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 28,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 30,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/closure-20261010/integrity.json",
+      "line": 31,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/google/evidence-20261012/integrity.json",
+      "line": 38,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceGetIndexStatsSummary.json",
+      "line": 24,
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListDataSources.json",
+      "line": 46,
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListKnowledgeBases.json",
+      "line": 71,
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListIndexers.json",
+      "line": 56,
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListKnowledgeSources.json",
+      "line": 80,
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListSynonymMaps.json",
+      "line": 35,
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListIndexes.json",
+      "line": 524,
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/microsoft/evidence-20261011/contracts/2026-08-01-preview/examples/SearchServiceListSkillsets.json",
+      "line": 302,
+      "classification": "upstream example pagination token"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/tavily/sources/integrity.json",
+      "line": 14,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "docs/research/search-provider-atlas/providers/tavily/sources/integrity.json",
+      "line": 15,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "evals/user-understanding/evidence/phase8-v0.1/ledger.json",
+      "line": 1668,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/schemas/index.json",
+      "line": 9,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/schemas/index.json",
+      "line": 10,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/schemas/index.json",
+      "line": 14,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/hosted-mcp/validation.json",
+      "line": 93,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/hosted-mcp/validation.json",
+      "line": 94,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/exa/hosted-mcp/validation.json",
+      "line": 98,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/artifact-index.json",
+      "line": 10,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/artifact-index.json",
+      "line": 196,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/artifact-index.json",
+      "line": 197,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/sources/artifact-index-offline-20261010.json",
+      "line": 8,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/sources/artifact-index-offline-20261010.json",
+      "line": 40,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/firecrawl/sources/artifact-index-offline-20261010.json",
+      "line": 41,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/parallel/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/perplexity/artifact-index.json",
+      "line": 1,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 170,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/artifact-index.json",
+      "line": 171,
+      "classification": "SHA-256 artifact digest"
+    },
+    {
+      "rule": "generic-api-key",
+      "path": "research-poc/search-provider-atlas/tavily/test_workbench.py",
+      "line": 207,
+      "classification": "synthetic rejection fixture"
+    }
+  ]
+}

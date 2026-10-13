@@ -1,0 +1,30 @@
+# PIB development status
+
+**As of 13 October 2026.** Engineering baseline: merged [PR #73](https://github.com/suyog19/personalized-information-brief/pull/73), merge commit `fb6997d05934fbc5e693792931da6e60ecf40a44`.
+
+| Capability | Implemented? | Confidence / qualification |
+| --- | --- | --- |
+| Authenticated saved information needs, editing/deletion | Yes | Integrated product |
+| Intent Formation Agent and versioned CanonicalIntent | Yes | Existing semantics preserved; historical formal promotion tests are separate |
+| PostgreSQL, Dapr, recovery and operation accounting | Yes | Development deployment; new-developer fresh clone not yet proven |
+| Consent, User Understanding and personalization controls | Yes | DEV integration with separate settings |
+| On-demand adaptive Research Agent, inspected sources and provenance | Yes | Research quality experimental |
+| Independent research evaluator and publication gate | Yes | Deterministic safety checks; independent semantic judgment requires further Validation |
+| Five-view Research Workbench | Yes | Existing owner-authorized historical run demonstrated |
+| Recurrence and ongoing fulfilment | No full PIB integration | Planned |
+| World-change intelligence and proactive delivery | No full PIB integration | Planned |
+| Personalized relevance and downstream learning | Partial foundations | Not complete end-to-end PII fulfilment |
+
+## Evidence and limitations
+
+PR #73 recorded one independently audited supported research publication, four publication failures and one IAM outage in the first six-intent Development baseline; further retesting/Validation and formal owner quality acceptance remain pending. The successful historical result used an earlier research prompt revision. No HOLDOUT quality claim.
+
+Historical Agent #1 promotion gate: [Responsibility #1 status](responsibility-one-promotion-status-v1.md). Distinguish frozen historical candidates from current engineering integration.
+
+## Immediate priorities
+
+1. Team onboarding: stable docs and credentials, independent local setup, contributor workflow and CI checks.
+2. After separate authorization: improve generic Research Agent failure classes with DEV/Validation discipline.
+3. Develop the remaining PII responsibilities incrementally, reusing shared contracts/runtime/identity/persistence.
+
+**Do not mistake a merged engineering baseline for a production deployment or semantic-quality promotion.**

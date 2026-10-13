@@ -14,8 +14,15 @@ $composeArgs = @('compose', '--project-name', 'pii-local-dev', '--project-direct
 
 function Invoke-Compose {
     param([string[]]$Arguments)
-    & docker @composeArgs @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "Docker Compose $($Arguments[0]) failed." }
+    # Compose writes ordinary build/start progress to stderr. PowerShell 5.1
+    # must use the native exit code to distinguish progress from failure.
+    $priorErrorAction = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & docker @composeArgs @Arguments
+        $composeExitCode = $LASTEXITCODE
+    } finally { $ErrorActionPreference = $priorErrorAction }
+    if ($composeExitCode -ne 0) { throw "Docker Compose $($Arguments[0]) failed." }
 }
 
 function Get-LocalDatabasePassword {

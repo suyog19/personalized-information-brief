@@ -15,7 +15,7 @@ Relevant existing references:
 
 - [Core invariants](../architecture/core-invariants.md)
 - [PII Agent Runtime capability contract](../architecture/pii-agent-runtime-capability-contract-v0.1.md)
-- [Existing User Understanding architecture](../architecture/user-understanding-personalization-v0.1.md) (verify exact path when incorporating)
+- [Existing User Understanding architecture](user-understanding-and-personalization-v0.1.md) (verify exact path when incorporating)
 - Predecessor: [Responsibility #2 plan fulfilment](https://github.com/suyog19/personalized-information-intelligence/blob/main/docs/architecture/plan-fulfilment.md)
 - Predecessor: [Fulfilment execution handoff](https://github.com/suyog19/personalized-information-intelligence/blob/main/docs/contracts/fulfilment-execution-handoff-v1.md)
 - Predecessor: [Intent fulfilment orchestrator](https://github.com/suyog19/personalized-information-intelligence/blob/main/src/core/intent_fulfilment_orchestrator.py)

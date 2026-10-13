@@ -1,0 +1,66 @@
+# Current working PIB system (development baseline)
+
+**Baseline:** merged PR #73, `fb6997d05934fbc5e693792931da6e60ecf40a44`. **Status:** implemented engineering integration; research semantic reliability is experimental.
+
+## System at a glance
+
+```mermaid
+flowchart TD
+    U[User] --> UI[React / Vite UI]
+    UI --> API[Authenticated Product API]
+    IAM[Platform DEV IAM] -. identity and authorization .-> API
+    API --> APP[Application services / orchestration]
+    APP --> RUNTIME[Shared Dapr Agent Runtime]
+    APP <--> PG[(PostgreSQL: domain, canonical, evidence, runs)]
+    RUNTIME <--> PG
+    RUNTIME --> A1[Intent Formation Agent #1]
+    A1 --> CI[Accepted versioned CanonicalIntent]
+    CI --> APP
+    RUNTIME --> RA[Adaptive Research Agent]
+    RA <--> TOOLS[Reusable skills, discovery and original-source inspection]
+    TOOLS --> EVID[Inspected observations and cited evidence]
+    EVID --> RA
+    RA --> REVIEW[Independent Research Evaluator]
+    REVIEW --> GATE[Publication eligibility and authority controls]
+    GATE --> RESULT[Persisted result / truthful failure]
+    RESULT --> API
+    API --> UI
+    OBS[Tracing, usage, budgets, retention] -. cross-cutting .-> RUNTIME
+    OBS -.-> PG
+```
+
+Arrows show responsibilities and information relationships, **not a mandatory stepwise research algorithm**. The Research Agent chooses investigation actions dynamically; search candidates are not evidence. A result may be withheld, partial, inconclusive or failed.
+
+## Workbench views
+
+```mermaid
+flowchart LR
+    W[Owner-authorized Research Workbench] --> V1[1. Original conversation]
+    W --> V2[2. Accepted CanonicalIntent]
+    W --> V3[3. Research decisions and execution]
+    W --> V4[4. Research result and citations]
+    W --> V5[5. Independent evaluation and publication status]
+```
+
+All views must reflect persisted, owner- and version-authorized records, not reconstructed fictional messages. Historical selected runs remain read-only and do not replace the latest attempt.
+
+## Boundaries
+
+- **Agent #1:** understands intent and evaluates fidelity. Application layer commits canonical versions; preserve the current accepted semantic behavior.
+- **Application:** tracks intent, controls admission, ownership and result projection; does not infer new canonical meaning from research.
+- **Runtime:** durable execution, idempotency, retries, tool/model operation accounting and recovery; domain-neutral.
+- **Researcher:** selects skills/tools, inspects original sources and proposes evidence-backed results.
+- **Independent evaluator + deterministic publication gates:** separate a research proposal from permission to publish it.
+- **Platform IAM:** real DEV authentication/authorization, with separate bearer ingress and signed worker authorization. No local bypass.
+- **PostgreSQL:** persists domain/run/evidence state; Dapr workflow state is separate from canonical product state.
+- **Cross-cutting:** telemetry, costs, source permissions, privacy/retention, consent, model/prompt/tool versions.
+
+## Implemented versus next
+
+Implemented: user login and saved needs; Agent #1 with versioned canonical intent; User Understanding and consent controls; on-demand adaptive research; original-source inspection; durable evidence and runs; independent evaluation; gated publication; five-view Workbench.
+
+Experimental: general research reliability, evaluator sufficiency on unseen cases and broader DEV/Validation confidence. One audited supported live run does not establish population-wide quality.
+
+Not yet integrated as full PIB product capabilities: recurring fulfilment, world-change tracking, personalized relevance ranking/proactive updates, broad feedback-driven adaptation.
+
+See [project status](../status/current-project-status.md), [developer setup](../onboarding/developer-setup.md), [core invariants](core-invariants.md) and [architecture/contract precedence](../../AGENTS.md).

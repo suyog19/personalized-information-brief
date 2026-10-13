@@ -1,110 +1,59 @@
-# Personalized Information Brief
+# Personalized Information Brief (PIB)
 
-A clean implementation repository for the next PII architecture, starting with Responsibility #1 — the Intent Formation Agent.
+**Development-stage application** for capturing what a user wants to know and producing evidence-backed research with inspectable execution and independent review. PIB is the working product for the broader **Personalized Information Intelligence (PII)** vision; PII's six responsibilities are semantic capabilities, not a mandatory linear six-agent pipeline.
 
-This repository intentionally begins with a minimal architecture baseline rather than copying the existing implementation tree.
+**Engineering baseline:** [Integrated Research Agent + Workbench PR #73](https://github.com/suyog19/personalized-information-brief/pull/73), merged as `fb6997d05934fbc5e693792931da6e60ecf40a44`.
 
-## Initial architecture baseline
+## What works today
 
-- Core PII invariants
-- PII Agent Runtime capability contract
-- Agent Runtime framework ADR
-- Intent Formation Agent Charter
-- Intent Formation Agent Contract
-- Intent Formation Agent Flow
+- Authenticated React/Vite UI, saved information needs, clarification, edits and deletion.
+- Intent Formation Agent #1, fidelity review and persisted versioned CanonicalIntent.
+- Consent-managed User Understanding, learning and personalization foundations.
+- Shared Dapr Agent Runtime, PostgreSQL, operation tracing, idempotency and recovery.
+- Adaptive one-shot Research Agent with reusable skills/tools, original-source inspection and evidence provenance.
+- Independent Research Evaluator and gated, qualified publication.
+- Owner-authorized five-view Research Workbench: conversation, canonical intent, research execution, final result and evaluation.
 
-Source architecture: `suyog19/personalized-information-intelligence`.
+**Quality note:** Research reliability remains experimental. The initial six-intent DEV baseline yielded one separately audited supported publication, four publication failures and an IAM outage. Broader Development/Validation and owner semantic acceptance are pending. This is **not a production release**.
 
-Additional historical contracts, implementation code, and evaluation assets should be brought over only when a concrete implementation need justifies them.
+**Not yet integrated as full PIB capabilities:** recurring fulfilment, meaningful-change intelligence, proactive updates, end-to-end personalized relevance and downstream feedback adaptation.
 
+## Start here
 
-## Documents
+1. [Full-stack developer setup](docs/onboarding/developer-setup.md) — Windows / Docker / Python / Node / IAM / Vite.
+2. [Current working architecture](docs/architecture/current-working-system.md) — diagrams and boundaries.
+3. [Current project status](docs/status/current-project-status.md) — implemented vs experimental vs planned.
+4. [Contributing](CONTRIBUTING.md) and [AI-assisted engineering rules](AGENTS.md).
+5. [Onboarding verification](docs/onboarding/verification.md) — reproducible acceptance checklist.
 
-- [Run the local web experience](docs/implementation/local-web-experience-v0.1.md)
-- [Local DEV AWS access with temporary credentials](docs/development/aws-dev-access.md)
-- [Local Docker DEV environment](docs/architecture/local-docker-dev-environment-v0.1.md)
-- [Windows Docker DEV commands and troubleshooting](docs/development/local-docker-dev.md)
+Local defaults (check your configuration): UI http://127.0.0.1:5173 and backend http://127.0.0.1:8123. `scripts/local-dev.ps1` is the authoritative Docker launcher; `up` requires independently authorized DEV IAM and model credentials. Do **not** copy another developer's credential cache or local data.
 
-- [Core invariants](docs/architecture/core-invariants.md)
-- [PII Agent Runtime capability contract](docs/architecture/pii-agent-runtime-capability-contract-v0.1.md)
-- [Agent Runtime framework ADR](docs/architecture/adr-pii-agent-runtime-framework-selection-v1.md)
-- [Intent Formation Agent Charter](docs/architecture/intent-formation-agent-charter-v0.1.md)
-- [Intent Formation Agent Contract](docs/contracts/intent-formation-agent-v0.1.md)
-- [Intent Formation Agent Flow](docs/architecture/intent-formation-agent-flow-v0.1.md)
+## Testing without paid provider calls
 
-These six documents are the initial architecture authority for implementation work in this repository.
-
-
-## Product experience
-
-- [User Experience Contract v0.1](docs/product/user-experience-v0.1.md)
-- [Product API Contract v0.1](docs/contracts/product-api-v0.1.md)
-- [Application Orchestration and Product Boundary v0.1](docs/architecture/application-orchestration-product-boundary-v0.1.md)
-- [User-Facing Intent Representation v0.1](docs/architecture/user-facing-intent-representation-v0.1.md)
-- [User-Facing Intent Representation Contract v0.1](docs/contracts/user-facing-intent-representation-v0.1.md)
-
-## Development strategy
-
-- [Intent Formation Agent Development & Evaluation Strategy v0.1](docs/strategy/intent-formation-agent-development-evaluation-strategy-v0.1.md)
-
-
-## Evaluation
-
-- [Responsibility #1 promotion status and fresh Validation evidence](docs/status/responsibility-one-promotion-status-v1.md)
-- [Responsibility #1 general semantic corrections and pre-Validation status](docs/status/responsibility-one-semantic-regression-v0.5.md)
-
-- [Intent Formation Agent Evaluation Corpus v0.1](evals/intent-formation/corpus-v0.1/README.md)
-
-
-- [Intent Formation Evaluation Rubric v0.1](evals/intent-formation/evaluation-v0.1/rubric-v0.1.md)
-
-
-## Implementation readiness
-
-- [Repository Structure and Dependency Policy v0.1](docs/architecture/repository-structure-v0.1.md)
-- [First Implementation Build Plan v0.1](docs/implementation/first-build-plan-v0.1.md)
-
-Codex should follow the repository-level instructions in [AGENTS.md](AGENTS.md).
-
-## Python foundation
-
-Requires Python 3.11 or later. Create and activate a virtual environment, then:
-
-```text
-python -m pip install -e ".[dev,openai]"
-python -m pytest
+```powershell
+python -m pip install -e '.[dev,openai,runtime,iam,evaluation]'
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy
-python -m pib.evaluation inspect-corpus --partition development
-python -m build
+python -m pytest tests/unit -q
+cd web
+npm ci
+npm test
+npm run build
 ```
 
-This foundation provides PII-owned Agent/Runtime/model/memory/persistence/identity/
-telemetry contracts, explicit composition and a validated corpus-inspection command.
-The first semantic Agent now executes real structured model calls and explicit
-Fidelity Review. Durable Runtime execution and semantic graders remain subsequent work.
+Real PostgreSQL/Dapr test helpers and browser-test prerequisites are covered in the setup and verification guides. Real model/source runs require approval, budget and evidence retention.
 
-Set `PIB_MODEL` explicitly for the model adapter; settings have no assumed
-production model. Optional bootstrap settings are `PIB_MODEL_PROVIDER` and
-`PIB_CORPUS_PATH`. Secrets remain outside printable settings.
+## Reference map
 
-See [foundation decisions and limits](docs/implementation/foundation-v0.1.md).
+- [Core invariants](docs/architecture/core-invariants.md)
+- [Runtime capability contract](docs/architecture/pii-agent-runtime-capability-contract-v0.1.md)
+- [Runtime framework ADR](docs/architecture/adr-pii-agent-runtime-framework-selection-v1.md)
+- [Intent Formation contract](docs/contracts/intent-formation-agent-v0.1.md)
+- [Canonical semantics](docs/contracts/canonical-intent-semantics-v0.1.md)
+- [Application orchestration boundary](docs/architecture/application-orchestration-product-boundary-v0.1.md)
+- [Research implementation progress and historical evidence](docs/implementation/first-briefing-delivery-plan-and-progress-v1.md)
+- [Archived execution handoffs](archive/README.md)
+- [Historical Agent #1 promotion evidence](docs/status/responsibility-one-promotion-status-v1.md)
 
-## Real Development observations
-
-Supply `OPENAI_API_KEY` through the environment and set `PIB_MODEL` to an available
-OpenAI model. On PowerShell, for the model used in the recorded first observations:
-
-```powershell
-$env:PIB_MODEL = 'gpt-6-sol'
-python -m pib.evaluation check-schemas --output evals/intent-formation/results/schema-check
-python -m pib.evaluation run-agent --scenario IF-DEV-001 --scenario IF-DEV-004 --output evals/intent-formation/results/smoke.jsonl
-```
-
-Output paths must be new. `run-agent` accepts 1–10 distinct Development IDs only.
-These commands incur real API usage and preserve bounded structured observations;
-they do not grade or score semantic quality. Keys are never part of printable settings.
-
-See [semantic implementation and limits](docs/implementation/real-semantic-agent-v0.1.md)
-and [first real-model evidence](evals/intent-formation/evidence/semantic-v0.1/README.md).
+Maintain frozen evaluations and original evidence at their established paths. Do not equate technical CI success with research publication eligibility or semantic acceptance.

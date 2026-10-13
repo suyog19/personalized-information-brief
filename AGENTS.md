@@ -1,186 +1,57 @@
-# AGENTS.md
+# AGENTS.md — PIB collaborative engineering policy
 
-## Repository mission
+## Mission and scope
 
-Build the new Personalized Information Brief architecture, beginning with three logically separate components:
+Maintain the existing **integrated development application** described in [current system architecture](docs/architecture/current-working-system.md). PII's six conceptual responsibilities are semantic goals, not a mandated six-step deterministic workflow or six independent services. PIB is not a production deployment.
 
-1. PII Agent Runtime;
-2. Intent Formation Agent;
-3. Evaluator Harness.
+## Authority and precedence
 
-The repository intentionally does not inherit predecessor implementation topology.
+Preserve established contracts. When guidance conflicts, resolve in this order:
+1. Security, authorization, privacy, retention and immutable-evidence constraints.
+2. [Core invariants](docs/architecture/core-invariants.md), [canonical intent semantics](docs/contracts/canonical-intent-semantics-v0.1.md) and applicable accepted domain contracts.
+3. [Intent Formation Agent contract](docs/contracts/intent-formation-agent-v0.1.md), charter and flow; [Runtime capability contract](docs/architecture/pii-agent-runtime-capability-contract-v0.1.md).
+4. Accepted architecture ADRs, including [Runtime selection](docs/architecture/adr-pii-agent-runtime-framework-selection-v1.md) and [Application orchestration boundary](docs/architecture/application-orchestration-product-boundary-v0.1.md).
+5. Evaluation partition rules, frozen rubric/corpus and publication gates.
+6. Versioned implementation and tests; this document guides development but does not silently amend a higher contract.
 
-## Read before implementation
+Escalate ambiguities; do not pick a lower-precedence rule because it is easier to implement.
 
-Use this precedence when decisions conflict:
+## Architecture boundaries
 
-1. `docs/architecture/core-invariants.md`
-2. `docs/contracts/intent-formation-agent-v0.1.md`
-3. `docs/architecture/intent-formation-agent-charter-v0.1.md`
-4. `docs/architecture/intent-formation-agent-flow-v0.1.md`
-5. `docs/architecture/pii-agent-runtime-capability-contract-v0.1.md`
-6. `docs/architecture/adr-pii-agent-runtime-framework-selection-v1.md`
-7. `docs/strategy/intent-formation-agent-development-evaluation-strategy-v0.1.md`
-8. `docs/architecture/repository-structure-v0.1.md`
-9. evaluation rubric/corpus
-10. implementation
+- **Agentic-first:** models interpret meaning and choose semantic investigation actions; reusable skills/tools are capabilities, not obligatory procedural stages. Prefer evidence over fashionable decomposition. Do not force six separate agents.
+- **Intent Formation Agent #1:** owns understanding, WorkingIntent, clarification decisions, Fidelity Review and IntentProposal. Preserve established semantic behavior unless separately approved.
+- **Application services/orchestration:** admission, owner/version checks, canonical commitment, product projection and sequencing. Agent output alone has no authority to mutate canonical truth.
+- **Shared Runtime:** domain-neutral execution, Dapr workflow, durable operation identities, idempotency, bounded retry/recovery, tracing and accounting.
+- **Research Agent:** bounded adaptive action selection, licensed source discovery/inspection, supported findings and proposal. Search candidates are not evidence.
+- **Independent Evaluator:** separate semantic judgment, cited objections and review version. Deterministic code enforces schema, authority, provenance, eligibility, budget and publication veto.
+- **Adapters:** OpenAI, Dapr, PostgreSQL, platform IAM and OpenTelemetry must remain behind PII-owned contracts; no vendor SDK types in production domain contracts.
+- **State:** canonical intent, working conversation, user knowledge, research observations, evidence, Dapr workflow state and financial ledgers are separate.
 
-Do not weaken higher-precedence contracts because implementation is inconvenient.
+## Quality discipline
 
-## Development philosophy
+- Fix generic failure classes; never special-case identifiers, frozen scenarios, provider errors or evaluator answers to earn a pass.
+- Development, Validation and sealed Holdout are strictly separated. Do not inspect or tune against Holdout during ordinary development.
+- Tests with fixtures establish control-path behavior, **not real-model semantic quality**. Evaluate end-to-end outcomes and important intermediate checkpoints; record failures and unknown charged operations.
+- Researcher, evaluator, prompts, skills, models, contracts, JSON schemas, rights and evaluation criteria must retain explicit versions and reproducible attribution.
+- Preserve original user expression, supported quotes/observations, study scope, uncertainty, provenance, license/rights limitations and retained execution history. Do not fabricate an acceptance.
+- Preserve Agent #1 behavior; don't retune it to make research easier.
 
-- Build for general Intent Formation, not one example/domain.
-- Use real LLM calls from the first meaningful semantic implementation.
-- Mocks are for deterministic/unit plumbing, not semantic-quality evidence.
-- Semantic behavior is prompt-native but not prompt-only.
-- Improve general failure classes, never scenario-specific benchmark cases.
-- Rerun broad evaluation after meaningful semantic changes.
-- Preserve DEV / VALIDATION / HOLDOUT discipline.
+## Security, data and cost
 
-## Package policy
+- Real platform DEV IAM is mandatory for real execution; no local allow-all bypass, fake principals, copied sessions, SSO cache or shared credentials.
+- Each developer uses own authorized accounts, credential sources, local Docker volumes, research configuration and governed usage.
+- Never commit credentials, bearer/OTP material, private user records, exports, local ledgers or model responses containing secrets. Keep tracked historic evidence intact until a privacy-safe remediation is approved; deleting a file does not remove Git history.
+- Model/provider calls, live semantic evaluation, provider reconnaissance and budget reserve release require explicit approval and cost ceiling. Record spend, unresolved exposure, run IDs, prices and errors. Never discard ledgers to retry an uncertain charge.
+- Destructive migrations, changes to owner/retention/consent boundaries, IAM permissions, or production deployment require explicit owner and relevant security review.
 
-Keep Runtime, Agent and Evaluator logically separate.
+## Tests and working practices
 
-Production semantic code must not import vendor SDKs.
+- Focused feature branches and reviewable PRs; report exact revisions, test commands/results, unrun suites and known risks.
+- Run relevant Ruff/format/mypy/pytest/Vitest/TypeScript checks; isolated PostgreSQL/Dapr integration and browser tests when relevant. Fresh-clone readiness is its own evidence requirement.
+- Maintain migrations append-only and backward compatible; do not rewrite historic SQL or frozen evaluation corpora. Preserve source/evidence digests.
+- Update README, [current status](docs/status/current-project-status.md), [architecture](docs/architecture/current-working-system.md), onboarding and relevant contracts when behavior changes.
+- Follow [CONTRIBUTING.md](CONTRIBUTING.md), preserve the five review lanes and require cross-boundary review for shared contracts. No silent merge.
 
-Concrete technologies belong behind adapters:
+## Stop / escalation
 
-- OpenAI -> ModelPort adapter
-- Dapr -> AgentRuntimePort adapter
-- PostgreSQL -> persistence/memory adapters
-- OpenTelemetry -> telemetry adapter
-
-Do not leak Dapr/OpenAI/PostgreSQL/OpenTelemetry types into PII contracts.
-
-Production packages must not depend on evaluator code.
-
-## Initial source structure
-
-Follow `docs/architecture/repository-structure-v0.1.md`.
-
-Use a Python `src/pib` layout and create packages only when real code belongs there.
-
-Major areas:
-
-- `pib.core`
-- `pib.agents.intent_formation`
-- `pib.runtime`
-- `pib.model`
-- `pib.memory`
-- `pib.persistence`
-- `pib.tools`
-- `pib.identity`
-- `pib.observability`
-- `pib.adapters`
-- `pib.evaluation`
-- `pib.bootstrap`
-
-## Agent semantics
-
-The Intent Formation Agent owns:
-
-- understanding user meaning;
-- WorkingIntent;
-- ambiguity/gap assessment;
-- semantic context use;
-- clarification decisions;
-- clarification formulation;
-- Fidelity Review;
-- IntentProposal.
-
-It does not own:
-
-- authentication/authorization enforcement;
-- durable execution;
-- technical retries;
-- persistence mechanics;
-- runtime idempotency/concurrency;
-- canonical database commit.
-
-## Runtime semantics
-
-The Runtime owns dependable execution and must remain Intent-domain-neutral.
-
-Dapr is the initial implementation, not the PII contract.
-
-Prefer a PII-owned semantic Agent loop with Dapr Workflow durable control rather than leaking Dapr primitives into the Agent.
-
-## Persistence and memory
-
-PostgreSQL is the initial persistence direction.
-
-Keep PII domain state logically separate from Dapr Runtime state.
-
-Do not introduce Redis, vector storage or generic RAG without a demonstrated requirement.
-
-WorkingIntent, conversation evidence, Personal State and canonical Intent are different concepts; do not collapse them into a generic memory blob.
-
-## Evaluation
-
-Canonical corpus:
-
-`evals/intent-formation/corpus-v0.1/scenarios-v0.1.jsonl`
-
-Canonical rubric:
-
-`evals/intent-formation/evaluation-v0.1/rubric-v0.1.md`
-
-Canonical result schema:
-
-`evals/intent-formation/evaluation-v0.1/evaluation-result.schema.json`
-
-Hard semantic violations cannot be averaged away.
-
-Do not inspect/tune against HOLDOUT during normal development.
-
-## Testing
-
-- unit tests: deterministic behavior, mocks allowed;
-- integration tests: adapters/boundaries;
-- runtime tests: failure/recovery/idempotency/concurrency;
-- semantic evals: real model calls.
-
-A large mocked suite is not semantic-quality evidence.
-
-## Workflow
-
-For non-trivial work:
-
-1. create a focused branch;
-2. make one coherent change;
-3. run relevant unit/integration tests;
-4. run relevant real-model Development evaluation when semantic behavior changes;
-5. run Validation for meaningful semantic changes;
-6. describe the general failure class addressed;
-7. open a PR with evidence;
-8. do not merge automatically unless explicitly asked.
-
-Keep PRs understandable and reversible.
-
-## Dependency discipline
-
-Do not add major libraries/services casually.
-
-Any new major dependency must state:
-
-- capability need;
-- why current design is insufficient;
-- operational cost;
-- replaceability impact;
-- evidence justifying adoption.
-
-Avoid architecture-by-fashion.
-
-## Stop conditions
-
-Do not silently make architectural decisions when they would materially change:
-
-- Agent/Runtime responsibility boundary;
-- canonical state semantics;
-- authorization/security boundary;
-- evaluation expectations;
-- major infrastructure/cost.
-
-Document the decision or raise it explicitly.
-
-Otherwise proceed autonomously and prefer larger coherent implementation steps over tiny PR churn.
+Pause and seek a decision for changes to canonical semantics, Agent/Runtime boundaries, IAM/consent/retention, independent publication authority, frozen evaluation policy, major dependencies, paid budget, deployment or destructive data operations. Otherwise proceed with bounded unpaid development and honestly documented verification.

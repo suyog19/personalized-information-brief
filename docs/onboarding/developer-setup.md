@@ -1,0 +1,96 @@
+# PIB full-stack local developer setup (Windows DEV)
+
+**Engineering baseline:** merged PR #73. **Status:** source installation, builds and unpaid fixtures verified in a same-machine fresh clone; independent IAM/fresh-machine startup remains unverified. This guide is the new entrypoint; technical details remain in [existing local Docker guide](../development/local-docker-dev.md) and [AWS DEV access](../development/aws-dev-access.md).
+
+## Prerequisites and personal access
+
+Windows PowerShell 5.1+, Docker Desktop with Linux containers and Compose v2, AWS CLI v2, Git, Python >=3.11 and Node.js 24 LTS/npm (matching CI). Each person needs independently approved IAM Identity Center access and a personal model/provider credential source. Platform DEV IAM grants, provider spend and research rights must be provisioned by an authorized administrator. Never copy the original developer's `.aws`, `local-dev-private`, browser sessions, user data, evidence exports or budget ledgers.
+
+## Clone and install (no provider calls)
+
+```powershell
+git clone https://github.com/suyog19/personalized-information-brief.git
+cd personalized-information-brief
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip setuptools
+python -m pip install -e '.[dev,openai,runtime,iam,evaluation]'
+cd web
+npm ci
+cd ..
+```
+
+`npm ci` expects the committed lockfile. Keep Python dependencies in the venv. Build uses the repository Dockerfile and pinned base dependencies. `requirements-runtime.lock` pins Linux amd64/Python 3.14 wheel hashes for Docker; do not install that lock into a Windows venv.
+
+## Unpaid source verification
+
+```powershell
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy
+python -m pytest tests/unit -q
+cd web
+npm test
+npm run build
+cd ..
+```
+
+These commands do not intentionally request paid model/source work. Integration/browser suites have additional environment and test-fixture prerequisites; see [verification checklist](verification.md).
+
+## Authorized DEV startup
+
+Configure your **own** `platform-dev-sso` and `pii-dev-workload` AWS CLI profiles per the [DEV guide](../development/aws-dev-access.md). Ask the access administrator for assignments rather than copying a pre-existing user's profile/cache. Use the approved secret source to inject your own `OPENAI_API_KEY` in the calling process without echoing or saving it to shell history. The launcher currently checks for this key and a verified temporary workload role before `up`; **`up` is not an offline-only command**.
+
+```powershell
+aws sso login --profile platform-dev-sso
+aws sts get-caller-identity --profile pii-dev-workload
+.\scripts\local-dev.ps1 build
+.\scripts\local-dev.ps1 up
+.\scripts\local-dev.ps1 status
+Invoke-RestMethod http://127.0.0.1:8123/healthz
+```
+
+The launcher builds images, starts PostgreSQL and applies pending SQL migrations through the `migrate` service before Dapr/Runtime readiness. Docker uses named volumes; do not manually reinitialize an existing database. The app API binds to 127.0.0.1:8123 by default.
+
+Start the UI in a second terminal:
+
+```powershell
+cd web
+npm run dev
+```
+
+Open http://127.0.0.1:5173. Sign in through the normal platform DEV OTP flow; login and resource access require permitted DEV identity and ownership. Saved needs, accepted intent, research and owner Workbench access have **different** rights and may require explicit enablement.
+
+## Unpaid versus live research
+
+- **Unpaid:** local Python/Vitest, synthetic fixture tests, health, Compose validation and isolated runtime tests using test data.
+- **Authorized live development:** normal login and model/source operations may incur charges and store evidence. Require approved IAM and provider credentials.
+- **Controlled semantic evaluation:** Development/Validation/Holdout policy and explicit budget approval; do not run `scripts/research-live-study.ps1 -Dispatch` casually.
+
+Research setup and usage require each developer's own approved `PIB_RESEARCH_CONFIGURATION`, private local ledger and source rights. `install-research`, `release-research-uat` and `research-preflight` are operator actions, not routine fresh-clone instructions.
+
+## Debug, restart, shutdown
+
+```powershell
+.\scripts\local-dev.ps1 logs -Service pii-runtime
+.\scripts\local-dev.ps1 logs -Service pii-runtime-dapr
+.\scripts\local-dev.ps1 logs -Service migrate
+.\scripts\local-dev.ps1 knowledge-preflight
+.\scripts\local-dev.ps1 down
+```
+
+`down` preserves named Docker volumes and research state. Refresh expired SSO then `restart-app` to inject fresh temporary workload credentials; check active runs/uncertain provider charges before any attempted replay. **Do not use `reset`** unless explicit disposal of *all local project data* is approved; the script removes named data/config volumes. Never publish full Compose configuration, container environment, bearer tokens or trace dumps.
+
+## Troubleshooting
+
+- Docker unavailable: start Docker Desktop / Linux containers.
+- IAM identity rejected: check your approved assignment and correct `pii-dev-workload` role, refresh SSO; do not bypass authorization.
+- HTTP 503: inspect IAM and Runtime logs; temporary availability errors are not session invalidation.
+- Migrations: inspect `migrate` logs; no manual schema surgery.
+- Dapr readiness: inspect sidecar, placement and scheduler; retain persistent volumes.
+- UI blank/port conflict: check Vite startup and frontend API configuration; backend port uses `PIB_HTTP_PORT` override.
+- Paid operation uncertainty: preserve run IDs/ledger and escalate; no blind retry.
+
+## What has been verified
+
+The merged PR reports local integration and browser coverage and hosted checks. **This document has not been verified on five clean machines.** See [verification](verification.md) for the remaining independent onboarding acceptance checks.
