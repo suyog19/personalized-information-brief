@@ -17,7 +17,7 @@ export const fixture: Workbench = {
     { role: 'user', text: 'India; Europe', evidence_ref: 'response:region' },
   ] },
 }
-afterEach(() => { cleanup(); vi.restoreAllMocks() })
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 function show(onExpired = vi.fn()) {
   return render(<ResearchWorkbench token="test-only" id={fixture.tracking_id} etag="revision-token" onExpired={onExpired} onBack={vi.fn()} />)
 }
@@ -91,4 +91,60 @@ test('missing evaluator record never looks approved', async () => {
   await userEvent.setup().click(screen.getByRole('button', { name: 'Evaluation' }))
   expect(screen.getByText('Not evaluated. No independent assessment has been recorded.')).toBeVisible()
   expect(screen.getByText('not evaluated · Not eligible')).toBeVisible()
+})
+test('diagnostics identify independently acquired original source and operator-recorded attribution', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ ...fixture, research: { ...researchFixture, observations: [{ ...researchFixture.observations[0], acquisition_origin: 'INDEPENDENT_ORIGINAL', attribution_notice: 'Original author; licensed excerpt, unchanged', license_url: 'https://creativecommons.org/licenses/by/4.0/' }] } })))
+  show(); await screen.findByText('Accepted intent · version 7')
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Research activity' }))
+  expect(screen.getByText('Acquisition: Independently acquired original source')).toBeVisible()
+  expect(screen.getByText('Original author; licensed excerpt, unchanged')).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Source licence' })).toBeVisible()
+})
+function downloads() {
+  const create = vi.fn().mockReturnValue('blob:private-owner-record')
+  class DownloadURL extends URL {}
+  Object.assign(DownloadURL, { createObjectURL: create, revokeObjectURL: vi.fn() })
+  vi.stubGlobal('URL', DownloadURL)
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  return { create, click }
+}
+test('export revalidates exact owner/version and downloads authorized fresh record without credentials', async () => {
+  const initial = { ...fixture, research: researchFixture }
+  const fresh = { ...initial, research: { ...researchFixture, events: [{ ...researchFixture.events[0], summary: 'Fresh authorized inspection event' }] } }
+  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify(initial)))
+    .mockResolvedValueOnce(new Response(JSON.stringify(fresh)))
+  const download = downloads()
+  show()
+  await userEvent.setup().click(await screen.findByRole('button', { name: 'Export research record' }))
+  expect(fetch.mock.calls).toHaveLength(2)
+  expect(fetch.mock.calls[1][1]?.headers).toMatchObject({ Authorization: 'Bearer test-only', 'If-Match': 'revision-token' })
+  expect(download.create).toHaveBeenCalledOnce()
+  expect(download.click).toHaveBeenCalledOnce()
+  expect(download.click.mock.instances[0]).toHaveAttribute('download', `research-${researchFixture.run_id}.json`)
+  const blob = download.create.mock.calls[0][0] as Blob
+  const body = await new Promise<string>(resolve => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.readAsText(blob) })
+  expect(JSON.parse(body)).toEqual(fresh)
+  expect(body).not.toContain('Bearer')
+  expect(body).not.toContain('test-only')
+  expect(screen.getByText(/Authorized research record downloaded/)).toBeVisible()
+})
+test.each([401, 403, 404, 409, 503])('denied export %s never downloads cached data', async status => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ ...fixture, research: researchFixture })))
+    .mockResolvedValueOnce(new Response('{}', { status }))
+  const download = downloads(); const expired = vi.fn()
+  show(expired)
+  await userEvent.setup().click(await screen.findByRole('button', { name: 'Export research record' }))
+  if (status === 401) expect(expired).toHaveBeenCalledOnce()
+  else await screen.findByRole('alert')
+  expect(download.create).not.toHaveBeenCalled()
+  expect(download.click).not.toHaveBeenCalled()
+  expect(screen.queryByText('Compare energy storage options')).not.toBeInTheDocument()
+})
+test.each([null, '2000-01-01T00:00:00Z', 'invalid'])('source-bearing export requires current authoritative future retention (%s)', async retention_until => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ ...fixture, research: researchFixture })))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ ...fixture, research: { ...researchFixture, retention_until } })))
+  const download = downloads(); show()
+  await userEvent.setup().click(await screen.findByRole('button', { name: 'Export research record' }))
+  expect(screen.getByRole('alert')).toHaveTextContent('Source retention is unavailable or expired')
+  expect(download.create).not.toHaveBeenCalled()
 })

@@ -347,6 +347,8 @@ def test_completed_linked_rerun_is_deterministic_and_default_post_reuses_success
             OWNER, record.id, record.edit_token, rerun_of=original["run_id"]
         )
         assert successor["run_id"] != original["run_id"]
+        assert original["rerun_of"] is None
+        assert successor["rerun_of"] == original["run_id"]
         assert len(orchestrator.calls) == 2
         repeated = await service.start(
             OWNER, record.id, record.edit_token, rerun_of=original["run_id"]
@@ -355,6 +357,7 @@ def test_completed_linked_rerun_is_deterministic_and_default_post_reuses_success
         assert len(orchestrator.calls) == 2
         current = await service.start(OWNER, record.id, record.edit_token)
         assert current["run_id"] == successor["run_id"]
+        assert current["rerun_of"] == original["run_id"]
         assert len(orchestrator.calls) == 2
         assert orchestrator.calls[1].input["canonical_version"] == record.canonical_version
         assert orchestrator.calls[0].principal == orchestrator.calls[1].principal == OWNER

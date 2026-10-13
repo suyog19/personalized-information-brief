@@ -3,13 +3,18 @@ import { ApiError, request } from './api'
 import { activeResearch, readResearch, researchPath, safeSourceUrl } from './research-api'
 import type { ResearchAvailability, ResearchView } from './research-api'
 
-export function SourceReferences({ run, refs }: { run: ResearchView; refs: string[] }) {
+export function SourceReferences({ run, refs, diagnostic = false }: { run: ResearchView; refs: string[]; diagnostic?: boolean }) {
   return <ul className="research-sources">{refs.map(ref => {
     const source = run.observations.find(item => item.observation_ref === ref)
     const url = source && safeSourceUrl(source.source_url)
+    const license = source?.license_url && safeSourceUrl(source.license_url)
+    const mapping = source?.source_mapping_url && safeSourceUrl(source.source_mapping_url)
     return <li key={ref}>{source && url ? <a href={url} target="_blank" rel="noopener noreferrer">{source.source_title || new URL(url).hostname}</a> : 'Source unavailable'}
       {source && <small> Retrieved {new Date(source.retrieved_at).toLocaleString()}</small>}
-      {source?.attribution_notice && <small className="utterance">{source.attribution_notice}</small>}</li>
+      {source?.attribution_notice && <small className="utterance">{source.attribution_notice}</small>}
+      {(license || mapping) && <small>{license && <a href={license} target="_blank" rel="noopener noreferrer">Source licence</a>}
+        {license && mapping && ' · '}{mapping && <a href={mapping} target="_blank" rel="noopener noreferrer">Original-source mapping</a>}</small>}
+      {diagnostic && source?.acquisition_origin && <small>Acquisition: {source.acquisition_origin === 'CONTROLLED_FIXTURE' ? 'Controlled fixture' : source.acquisition_origin === 'INDEPENDENT_ORIGINAL' ? 'Independently acquired original source' : 'Unavailable'}</small>}</li>
   })}</ul>
 }
 
@@ -97,6 +102,6 @@ export function ResearchResult({ token, id, etag, onExpired }: { token: string; 
           <button className="quiet" disabled={busy || !etag} aria-describedby="research-rerun-notice" onClick={() => void command('rerun')}>Research again</button>
         </div>}</> :
       <><p>Not researched yet.</p>{value.available ? <button disabled={busy || !etag} onClick={() => void command()}>Research now</button> :
-        <p className="note">Research is currently unavailable. Execution permissions, source access and an approved budget are required.</p>}</>}
+        <p className="note">Research is currently unavailable under the current execution, source access or budget controls.</p>}</>}
   </section>
 }

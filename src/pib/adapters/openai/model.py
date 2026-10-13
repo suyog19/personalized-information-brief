@@ -28,6 +28,7 @@ class OpenAIModelAdapter:
         model: str,
         timeout_seconds: int = 120,
         standard_pricing: bool = False,
+        disable_cache_writes: bool = False,
     ) -> None:
         if not model.strip():
             raise ValueError("PIB_MODEL must be configured")
@@ -35,6 +36,7 @@ class OpenAIModelAdapter:
             raise ValueError("OPENAI_API_KEY must be configured")
         self._model = model
         self._standard_pricing = standard_pricing
+        self._disable_cache_writes = disable_cache_writes
         self.last_response_metadata: dict[str, object] = {}
         self._client = AsyncOpenAI(api_key=api_key, max_retries=0, timeout=timeout_seconds)
 
@@ -68,6 +70,11 @@ class OpenAIModelAdapter:
                 max_output_tokens=request.max_output_tokens,
                 store=False,
                 service_tier="default" if self._standard_pricing else "auto",
+                # Explicit mode with no breakpoints creates no cache writes.
+                # Use extra_body for compatibility with older supported SDKs.
+                extra_body={"prompt_cache_options": {"mode": "explicit"}}
+                if self._disable_cache_writes
+                else None,
             )
         except APITimeoutError:
             raise fail(ErrorCategory.TIMEOUT, "provider_timeout") from None

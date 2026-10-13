@@ -30,6 +30,7 @@ from pib.tools.research import (
     DiscoveryRightsGrant,
     InspectionResult,
     InspectRequest,
+    OriginalNavigationLocator,
     SearchRequest,
     SearchResult,
     SourceRightsGrant,
@@ -128,6 +129,9 @@ class _VisibleText(HTMLParser):
         self.title: list[str] = []
         self.in_title = False
         self.length = 0
+        self.links: list[tuple[str, str | None]] = []
+        self.anchor_href: str | None = None
+        self.anchor_text: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag in {"script", "style", "noscript", "template"}:
@@ -140,12 +144,22 @@ class _VisibleText(HTMLParser):
                 self.heading = []
             if tag == "title":
                 self.in_title = True
+            if tag == "a":
+                self.anchor_href = dict(attrs).get("href")
+                self.anchor_text = []
 
     def handle_endtag(self, tag: str) -> None:
         if tag in {"script", "style", "noscript", "template"}:
             self.ignored = max(0, self.ignored - 1)
         if tag == "title":
             self.in_title = False
+        if tag == "a" and self.anchor_href is not None:
+            if len(self.links) < 300:
+                self.links.append(
+                    (self.anchor_href, "".join(self.anchor_text).strip()[:500] or None)
+                )
+            self.anchor_href = None
+            self.anchor_text = []
         if tag in {"h1", "h2", "h3", "h4", "h5", "h6"} and self.heading is not None:
             heading = "".join(self.heading).strip()[:200]
             if heading and len(self.sections) < 50:
@@ -165,6 +179,8 @@ class _VisibleText(HTMLParser):
         self.length += len(text) + 1
         if self.heading is not None:
             self.heading.append(text + " ")
+        if self.anchor_href is not None:
+            self.anchor_text.append(text + " ")
 
 
 class PublicSourceInspector:
@@ -188,14 +204,27 @@ class PublicSourceInspector:
         now = self.clock()
         for grant in self.grants():
             prefix = grant.path_prefix.rstrip("/")
+            path_matches = (
+                path == grant.path_prefix
+                if grant.path_exact
+                else not prefix or path == prefix or path.startswith(prefix + "/")
+            )
+            if host != grant.host.lower() or not path_matches:
+                continue
+            documented = bool(grant.attribution_notice and grant.attribution_notice.strip())
+            if grant.acquisition_origin == "INDEPENDENT_ORIGINAL":
+                documented = documented and grant.license_url is not None
+                if grant.license_url is not None:
+                    admitted_url(str(grant.license_url))
             if (
                 host == grant.host.lower()
-                and (not prefix or path == prefix or path.startswith(prefix + "/"))
+                and path_matches
                 and grant.expires_at > now
                 and grant.retention_until > now
                 and grant.allow_fetch
                 and grant.allow_retain
                 and grant.allow_display
+                and documented
             ):
                 return grant
         raise SourceDenied("No current fetch, retention and display grant for this source path")
@@ -295,12 +324,14 @@ class PublicSourceInspector:
                 raise SourceDenied("Source lineage grant revoked during acquisition")
         source_type = headers.get("content-type", "").split(";")[0].strip().lower()
         sections: list[tuple[str, int]] = []
+        links: list[tuple[str, str | None]] = []
         title: str | None = None
         if source_type in {"text/html", "application/xhtml+xml"}:
             parser = _VisibleText()
             parser.feed(body.decode("utf-8", errors="replace"))
             text = "".join(parser.parts)
             sections = parser.sections
+            links = parser.links
             title = " ".join(parser.title)[:1000] or None
         elif source_type in {"text/plain", "text/markdown"}:
             text = body.decode("utf-8", errors="replace")
@@ -336,7 +367,33 @@ class PublicSourceInspector:
             source_title=title,
             source_origin_ref=grant.rights_ref,
         )
-        return InspectionResult(
+        navigation: list[OriginalNavigationLocator] = []
+        seen = {str(httpx.URL(url).copy_with(fragment=None))}
+        for href, label in links:
+            if len(navigation) >= 20:
+                break
+            try:
+                resolved = urljoin(url, href)
+                admitted_url(resolved)
+                target = str(httpx.URL(resolved).copy_with(fragment=None))
+                if target in seen or contains_obvious_secret_or_payment_data(label or ""):
+                    continue
+                target_grant = self.grant_for(target)
+                seen.add(target)
+                navigation.append(
+                    OriginalNavigationLocator(
+                        url=target,
+                        label=label,
+                        discovered_from=url,
+                        inspection_observation_ref=observation.observation_ref,
+                        retrieved_at=observation.retrieved_at,
+                        target_rights_ref=target_grant.rights_ref,
+                        acquisition_origin=grant.acquisition_origin,
+                    )
+                )
+            except (SourceDenied, ValueError):
+                continue
+        result = InspectionResult(
             status=SourceToolStatus.OK,
             reason="Authorized original-source passage inspected",
             observation=observation,
@@ -354,7 +411,16 @@ class PublicSourceInspector:
                 min(item.retention_until, item.expires_at) for item in lineage_grants
             ),
             attribution_notice=grant.attribution_notice,
+            license_url=grant.license_url,
+            source_mapping_url=grant.source_mapping_url,
+            acquisition_origin=grant.acquisition_origin,
+            nav_candidates=tuple(navigation),
         )
+        # Navigation is optional locator metadata; it cannot crowd out the
+        # authorized passage or licence notice in the bounded tool envelope.
+        while result.nav_candidates and len(result.model_dump_json().encode("utf-8")) > 60000:
+            result = result.model_copy(update={"nav_candidates": result.nav_candidates[:-1]})
+        return result
 
 
 class ExaSearchAdapter:
@@ -393,7 +459,9 @@ class ExaSearchAdapter:
             return self._result(SourceToolStatus.DENIED, "Discovery query privacy gate denied")
         grant = self._grant()
         if not grant:
-            return self._result(SourceToolStatus.DENIED, "Discovery rights not approved")
+            return self._result(
+                SourceToolStatus.DENIED, "No current query, retention and display grant"
+            )
         if not self.api_key:
             return self._result(SourceToolStatus.UNAVAILABLE, "Discovery credential unavailable")
         # Dispatch exceptions intentionally escape: Runtime must fence uncertain charge.
@@ -598,6 +666,19 @@ class ResearchToolProvider:
                 ):
                     if self.inspection.grant_for(str(url)).rights_ref != rights_ref:
                         raise SourceDenied("Cached lineage rights no longer current")
+                for locator in result_inspect.nav_candidates:
+                    if (
+                        result_inspect.observation is None
+                        or locator.inspection_observation_ref
+                        != result_inspect.observation.observation_ref
+                        or locator.discovered_from != result_inspect.final_url
+                        or locator.retrieved_at != result_inspect.observation.retrieved_at
+                        or self.inspection.grant_for(str(locator.url)).rights_ref
+                        != locator.target_rights_ref
+                    ):
+                        raise SourceDenied(
+                            "Cached original navigation provenance or rights invalid"
+                        )
 
     async def revalidate_observation(self, observation: SourceObservation) -> None:
         """Rights recheck for retained evidence before model or owner-view release.

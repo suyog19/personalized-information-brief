@@ -46,9 +46,22 @@ class ResearchDialogueTurn(Contract):
     evidence_ref: Reference
 
 
+class ResearchSourceScope(Contract):
+    """Operator-owned capability metadata and entry locators; never factual evidence."""
+
+    scope_ref: Reference
+    url_prefix: HttpUrl
+    entrypoints: tuple[HttpUrl, ...] = Field(default=(), max_length=10)
+    rights_ref: Reference
+    license_ref: Reference
+    description: str | None = Field(default=None, max_length=500)
+
+
 class ResearchInput(Contract):
     intent: CanonicalIntent
     run_ref: Reference
+    discovery_available: bool = True
+    source_scopes: tuple[ResearchSourceScope, ...] = Field(default=(), max_length=50)
     original_dialogue: tuple[ResearchDialogueTurn, ...] = Field(default=(), max_length=40)
     dialogue_status: Literal["PARTIAL", "UNAVAILABLE"] = "UNAVAILABLE"
     dialogue_limitations: tuple[BriefText, ...] = Field(default=(), max_length=5)

@@ -13,6 +13,7 @@ from pib.agents.research.models import (
     ResearchHistoryItem,
     ResearchInput,
     ResearchInspectionWindow,
+    ResearchSourceScope,
 )
 from pib.agents.research.skills import SKILLS
 from pib.model.models import ModelResponse, ModelUsage
@@ -90,6 +91,41 @@ def test_action_limit_is_enforced_without_paid_retry():
     with pytest.raises(ValueError, match="action limit"):
         run(ResearchAgent(model=model).decide(input, operation_ref="limit:decide"))
     assert len(model.calls) == 1
+
+
+def test_disabled_discovery_exposes_original_entrypoints_as_locators():
+    scope = ResearchSourceScope(
+        scope_ref="fixture-scope",
+        url_prefix="https://example.org/original/",
+        entrypoints=("https://example.org/original/index",),
+        rights_ref="fixture-rights",
+        license_ref="fixture-license",
+        description="Reviewed original-source text",
+    )
+    model = Model(
+        {
+            "action": "inspect",
+            "skill": "inspection",
+            "summary": "Read original source",
+            "url": "https://example.org/original/index",
+        }
+    )
+    input = context(discovery_available=False, source_scopes=(scope,))
+    assert (
+        run(ResearchAgent(model=model).decide(input, operation_ref="source-only")).action
+        == "inspect"
+    )
+    payload = json.loads(model.calls[0][0].input_json)
+    assert payload["discovery_available"] is False
+    assert payload["source_scopes"] == [scope.model_dump(mode="json")]
+    assert payload["observations"] == []
+    assert "not factual evidence" in model.calls[0][0].instructions
+    assert "model prior knowledge" in model.calls[0][0].instructions
+    unavailable = Model(
+        {"action": "search", "skill": "discovery", "summary": "Search", "query": "x"}
+    )
+    with pytest.raises(ValueError, match="not an admitted capability"):
+        run(ResearchAgent(model=unavailable).decide(input, operation_ref="disabled-search"))
 
 
 def test_synthesis_uses_existing_contract_and_stable_time():

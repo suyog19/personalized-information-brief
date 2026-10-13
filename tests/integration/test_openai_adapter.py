@@ -58,7 +58,7 @@ def response_body(text='{"value":"fixture"}', status="completed", refusal=False)
     }
 
 
-def make_adapter(monkeypatch, handler, *, standard_pricing=False):
+def make_adapter(monkeypatch, handler, *, standard_pricing=False, disable_cache_writes=False):
     calls = []
 
     def tracked(req):
@@ -73,7 +73,10 @@ def make_adapter(monkeypatch, handler, *, standard_pricing=False):
 
     monkeypatch.setattr(adapter_module, "AsyncOpenAI", factory)
     return adapter_module.OpenAIModelAdapter(
-        api_key="test-secret", model="configured-model", standard_pricing=standard_pricing
+        api_key="test-secret",
+        model="configured-model",
+        standard_pricing=standard_pricing,
+        disable_cache_writes=disable_cache_writes,
     ), calls
 
 
@@ -99,6 +102,7 @@ def test_exact_schema_request_and_pii_only_response(monkeypatch):
     assert body["text"]["format"]["strict"] is True
     assert body["store"] is False
     assert body["model"] == "configured-model"
+    assert "prompt_cache_options" not in body
     assert len(calls) == 1
 
 
@@ -140,6 +144,21 @@ def test_standard_pricing_and_usage_metadata_for_bounded_evaluation(monkeypatch)
     assert adapter.last_response_metadata["usage"]["input_tokens"] == 2
     assert adapter.last_response_metadata["usage"]["input_tokens_details"]["cached_tokens"] == 0
     assert len(calls) == 1
+
+
+def test_research_can_disable_cache_writes_without_changing_default_requests(monkeypatch):
+    adapter, calls = make_adapter(
+        monkeypatch,
+        lambda _: httpx.Response(200, json=response_body()),
+        standard_pricing=True,
+        disable_cache_writes=True,
+    )
+    generate(adapter)
+    body = json.loads(calls[0].content)
+    assert body["prompt_cache_options"] == {"mode": "explicit"}
+    assert body["service_tier"] == "default"
+    assert isinstance(body["input"], str)  # no developer-selected cache breakpoints
+    assert body["store"] is False
 
 
 @pytest.mark.parametrize(

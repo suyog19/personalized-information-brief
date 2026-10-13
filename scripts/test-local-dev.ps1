@@ -43,7 +43,7 @@ try {
     }
     if (-not $ready) { throw 'Test sidecar did not become ready.' }
     $testCommand = if ($IntegratedResearch) {
-        'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration/test_integrated_research_storage.py tests/integration/test_research_budget_freeze.py tests/runtime/test_integrated_research_workflow.py -q -p no:cacheprovider'
+        'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration/test_integrated_research_storage.py tests/integration/test_research_budget_freeze.py tests/integration/test_research_migration_compatibility.py tests/runtime/test_integrated_research_workflow.py -q -p no:cacheprovider'
     } elseif ($Workbench) {
         'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration/test_workbench_history.py tests/integration/test_postgres_tracking.py tests/runtime/test_product_workflow.py -q -p no:cacheprovider'
     } elseif ($FullRuntime) {

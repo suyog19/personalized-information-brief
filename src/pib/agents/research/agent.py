@@ -54,6 +54,8 @@ class ResearchAgent:
             ResearchDecision,
         )
         decision = ResearchDecision.model_validate(response.output)
+        if decision.action == "search" and not input.discovery_available:
+            raise ValueError("discovery is not an admitted capability")
         if input.remaining_actions == 0 and decision.action != "finish":
             raise ValueError("decision exceeds action limit")
         return decision

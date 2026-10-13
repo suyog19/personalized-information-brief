@@ -25,7 +25,7 @@ from pib.adapters.postgres.runtime import PostgresRuntimeRepository  # noqa: E40
 from pib.adapters.postgres.telemetry import PostgresTelemetry  # noqa: E402
 from pib.adapters.postgres.tracking import PostgresTrackingRepository  # noqa: E402
 from pib.adapters.postgres.workbench import PostgresConversationHistory  # noqa: E402
-from pib.agents.research.models import ResearchDecision  # noqa: E402
+from pib.agents.research.models import ResearchDecision, ResearchSourceScope  # noqa: E402
 from pib.application.orchestration.service import ApplicationOrchestrator  # noqa: E402
 from pib.application.services.research import ResearchApplicationService  # noqa: E402
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions  # noqa: E402
@@ -85,7 +85,17 @@ class ResearchModel(TestModel):
             assert value["original_dialogue"][0]["text"]
             assert value["original_dialogue"][0]["evidence_ref"]
         if output_type is ResearchDecision:
-            if not value["history"]:
+            if self.mode == "source-only":
+                assert value["discovery_available"] is False
+                assert value["source_scopes"][0]["rights_ref"] == "synthetic-source"
+            if not value["history"] and self.mode == "source-only":
+                output = {
+                    "action": "inspect",
+                    "skill": "inspection",
+                    "summary": "Read independently admitted original source",
+                    "url": "https://source.example/measurement",
+                }
+            elif not value["history"]:
                 output = {
                     "action": "search",
                     "skill": "discovery",
@@ -206,6 +216,18 @@ class RightsTools:
     def ready(self):
         return True
 
+    def catalog(self):
+        return self.mode != "source-only", (
+            ResearchSourceScope(
+                scope_ref="synthetic-original-source-scope",
+                url_prefix="https://source.example/measurement",
+                entrypoints=("https://source.example/measurement",),
+                rights_ref="synthetic-source",
+                license_ref="controlled-test-owner-permission",
+                description="Controlled synthetic original fixture, not live-source evidence.",
+            ),
+        )
+
     def policy(self, tool_name):
         return ToolPolicy(
             max_cost_usd=0.007 if tool_name == "research.search" else 0, timeout_seconds=20
@@ -265,6 +287,8 @@ class RightsTools:
             source_type="text/plain",
             rights_ref="synthetic-source",
             retention_until=datetime.now(UTC) + timedelta(days=1),
+            acquisition_origin="CONTROLLED_FIXTURE",
+            attribution_notice="Controlled synthetic fixture; explicit test-owner permission.",
         )
         return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
 

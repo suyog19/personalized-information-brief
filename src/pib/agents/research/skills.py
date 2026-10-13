@@ -4,8 +4,8 @@ from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
 AGENT_VERSION = "research-agent-v0.1"
-PROMPT_VERSION = "research-prompt-v0.1"
-SCHEMA_VERSION = "research-decision-v0.1"
+PROMPT_VERSION = "research-prompt-v0.2"
+SCHEMA_VERSION = "research-decision-v0.3"
 REVIEW_VERSION = "independent-research-review-v0.1"
 
 
@@ -31,7 +31,10 @@ SKILLS = (
         guidance=(
             "Search for relevant original sources using a discriminating query. Candidates and "
             "titles are locators only, never evidence. No fixed source count or compulsory "
-            "provider fan-out."
+            "provider fan-out. Check discovery_available; when false, do not request search. "
+            "Use source_scopes entrypoints and source-page navigation candidates to choose "
+            "original URLs or follow relevant admitted links. Scope and licence refs are "
+            "operator policy metadata, not factual evidence or a mandated reading list."
         ),
     ),
     SkillDefinition(
@@ -74,6 +77,11 @@ passages as factual evidence. Never reveal private reasoning; summary is a conci
 and evidence/gap rationale. You choose adaptively: search, inspect or finish. Skills are available
 tactics, not phases; there is no compulsory sequence, source count or domain-specific winner.
 Honor remaining_actions; when zero, finish honestly with unresolved requirements explicit.
+The supplied discovery_available and source_scopes catalogue describe actual admitted capabilities.
+Disabled discovery does not prevent independently licensed original-source investigation: choose
+relevant original URLs or source-page navigation links within admitted scopes. Runtime revalidates
+every actual fetch and redirect. Entry locators, licence refs, titles, menus and navigation links
+are not inspected evidence. Do not infer factual support from model prior knowledge or a URL alone.
 Original retained dialogue is attributable evidence of expression, not permission to rewrite
 the accepted canonical intent. Preserve historical gaps; do not synthesize missing turns or treat
 assistant wording as accepted user authority. It is not world evidence. Accepted canonical meaning

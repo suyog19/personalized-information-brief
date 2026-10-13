@@ -155,9 +155,14 @@ def test_v04_attribution_preserved_artifacts_and_model_schemas():
     )
     for path, digest in manifest.items():
         # This historical prompt gate pinned Python source as well as schemas.
-        # Semantic value types now live in core; verify the exact provider shape
-        # below instead of requiring that source topology remain frozen.
-        if path == "src/pib/agents/intent_formation/models.py":
+        # Semantic value types now live in core. The shared generator also handles
+        # new HTTP URL wire types without changing Agent #1's accepted schemas.
+        # Verify exact provider shapes below while preserving this historical
+        # manifest instead of requiring current implementation bytes to freeze.
+        if path in {
+            "src/pib/agents/intent_formation/models.py",
+            "src/pib/model/schema.py",
+        }:
             continue
         assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest
         if "/prompts/" in path:

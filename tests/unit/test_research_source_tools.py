@@ -37,6 +37,8 @@ def source_grant(host: str = "source.example") -> SourceRightsGrant:
         allow_fetch=True,
         allow_retain=True,
         allow_display=True,
+        acquisition_origin="CONTROLLED_FIXTURE",
+        attribution_notice="Controlled synthetic fixture; explicit test-owner permission.",
     )
 
 
@@ -511,3 +513,96 @@ def test_reported_tariff_overrun_preserves_actual_charge_but_releases_no_candida
     assert response.content["status"] == "UNAVAILABLE"
     assert response.content["candidates"] == []
     assert "Withheld" not in response.model_dump_json()
+
+
+def test_independent_source_requires_license_and_notice_and_exact_path() -> None:
+    base = source_grant().model_copy(update={"acquisition_origin": "INDEPENDENT_ORIGINAL"})
+    adapter = inspector(page, lambda: (base,))
+    with pytest.raises(SourceDenied):
+        adapter.grant_for("https://source.example/doc")
+    admitted = base.model_copy(
+        update={
+            "license_url": "https://creativecommons.org/licenses/by/4.0/",
+            "source_mapping_url": "https://source.example/license-map",
+            "path_prefix": "/doc",
+            "path_exact": True,
+        }
+    )
+    adapter = inspector(page, lambda: (admitted,))
+    result = asyncio.run(adapter.inspect(InspectRequest(url="https://source.example/doc"), "op1"))
+    assert result.status == "OK"
+    assert str(result.license_url) == "https://creativecommons.org/licenses/by/4.0/"
+    assert str(result.source_mapping_url) == "https://source.example/license-map"
+    assert result.acquisition_origin == "INDEPENDENT_ORIGINAL"
+    with pytest.raises(SourceDenied):
+        adapter.grant_for("https://source.example/doc/child")
+    denied = admitted.model_copy(update={"attribution_notice": None})
+    with pytest.raises(SourceDenied):
+        inspector(page, lambda: (denied,)).grant_for("https://source.example/doc")
+
+
+def test_original_navigation_is_bounded_admitted_provenance_not_evidence() -> None:
+    def anchors(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        links = "".join(f'<a href="/next/{number}">Next {number}</a>' for number in range(30))
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html"},
+            text=(
+                "<h1>Source</h1><p>Original factual passage.</p>"
+                '<a href="https://unadmitted.example/doc">Denied host</a>'
+                '<a href="/private?api_key=private">Private query</a>'
+                '<a href="/private#access_token=private">Private fragment</a>'
+                '<a href="http://source.example/doc">Unsafe scheme</a>' + links
+            ),
+        )
+
+    result = asyncio.run(
+        inspector(anchors).inspect(InspectRequest(url="https://source.example/doc"), "op1")
+    )
+    assert result.status == "OK"
+    assert len(result.nav_candidates) == 20
+    assert result.observation is not None
+    for number, link in enumerate(result.nav_candidates):
+        assert str(link.url) == f"https://source.example/next/{number}"
+        assert str(link.discovered_from) == "https://source.example/doc"
+        assert link.inspection_observation_ref == result.observation.observation_ref
+        assert link.retrieved_at == result.observation.retrieved_at
+        assert link.target_rights_ref == "rights_1"
+        assert link.acquisition_origin == "CONTROLLED_FIXTURE"
+        assert link.evidence_eligible is False
+    assert "api_key" not in json.dumps(
+        [item.model_dump(mode="json") for item in result.nav_candidates]
+    )
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [("target_rights_ref", "revoked"), ("inspection_observation_ref", "wrong-observation")],
+)
+def test_cached_original_navigation_requires_current_rights_and_exact_provenance(
+    field, value
+) -> None:
+    def anchors(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text="User-agent: *\nAllow: /\n")
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/html"},
+            text='<p>Passage.</p><a href="/next">Next</a>',
+        )
+
+    provider = ResearchToolProvider(ExaSearchAdapter(None, lambda: None), inspector(anchors))
+    request = ToolRequest(
+        operation_ref="op1",
+        tool_name="research.inspect",
+        tool_version="v0.1",
+        arguments={"url": "https://source.example/doc"},
+    )
+    cached = asyncio.run(provider.execute(request))
+    assert len(cached.content["nav_candidates"]) == 1
+    asyncio.run(provider.revalidate(request, cached))
+    cached.content["nav_candidates"][0][field] = value
+    with pytest.raises(SourceDenied):
+        asyncio.run(provider.revalidate(request, cached))

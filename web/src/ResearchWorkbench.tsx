@@ -31,7 +31,12 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
   const [error, setError] = useState('')
   const [view, setView] = useState<typeof views[number]>('Conversation')
   const [reload, setReload] = useState(0)
+  const [exportBusy, setExportBusy] = useState(false)
+  const [exportStatus, setExportStatus] = useState('')
+  const exportController = useRef<AbortController | null>(null)
+  const exportInFlight = useRef(false)
   const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => () => { exportController.current?.abort() }, [token, id, etag])
   useEffect(() => {
     const controller = new AbortController()
     setValue(null); setError('')
@@ -55,6 +60,41 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
   }, [token, id, etag, reload]) // onExpired is an event callback, not a read dependency.
   const loaded = !!value
   useEffect(() => { heading.current?.focus() }, [view, loaded, error])
+  async function exportRecord() {
+    if (exportInFlight.current || !value?.research || !etag) return
+    exportInFlight.current = true; setExportBusy(true); setExportStatus('')
+    const controller = new AbortController()
+    exportController.current = controller
+    try {
+      const current = await request<Workbench>(`/api/v1/tracking/${id}/workbench`, token, undefined, controller.signal, { etag })
+      if (controller.signal.aborted) return
+      if (!current.research || !/^res_[a-f0-9]{32}$/.test(current.research.run_id) || current.tracking_id !== id) {
+        setValue(null); setError('Research details are unavailable. No record was exported.'); return
+      }
+      const deadline = current.research.retention_until ? Date.parse(current.research.retention_until) : NaN
+      if (current.research.observations.length && (!Number.isFinite(deadline) || deadline <= Date.now())) {
+        setValue(null); setError('Source retention is unavailable or expired. No record was exported.'); return
+      }
+      setValue(current)
+      const objectUrl = URL.createObjectURL(new Blob([JSON.stringify(current, null, 2)], { type: 'application/json' }))
+      const link = document.createElement('a')
+      link.href = objectUrl; link.download = `research-${current.research.run_id}.json`
+      document.body.appendChild(link)
+      try { link.click() } finally {
+        link.remove()
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+      }
+      setExportStatus('Authorized research record downloaded. Keep this owner record private and follow its retention deadline.')
+    } catch (cause) {
+      if (controller.signal.aborted) return
+      setValue(null)
+      if (cause instanceof ApiError && cause.status === 401) onExpired()
+      else setError(cause instanceof ApiError && cause.status === 409 ?
+        'This item has changed. Return to the saved item and refresh. No record was exported.' :
+        cause instanceof ApiError && cause.status === 404 ? 'Research details are unavailable. No record was exported.' :
+        'Research record could not be exported. Refresh the saved item and try again.')
+    } finally { exportInFlight.current = false; if (!controller.signal.aborted) setExportBusy(false) }
+  }
   const intent = value?.canonical.semantic_payload
   return <section className="workbench" aria-labelledby="workbench-heading">
     <button className="quiet" onClick={onBack}>Back to saved item</button>
@@ -62,6 +102,11 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
     <h1 id="workbench-heading" ref={heading} tabIndex={-1}>{view}</h1>
     {error ? <><p role="alert">{error}</p><button className="quiet" onClick={() => setReload(current => current + 1)}>Refresh research details</button></> : !value ? <p role="status">Loading research details…</p> : <>
       <p>Accepted intent · version {value.canonical.version}</p>
+      {value.research && <div className="research-export">
+        <button className="quiet" disabled={exportBusy || !etag} onClick={() => void exportRecord()}>{exportBusy ? 'Checking record access…' : 'Export research record'}</button>
+        <p className="note">Private owner review only. Access is checked again before download.{value.research.retention_until && <> Delete the exported record by {new Date(value.research.retention_until).toLocaleString()}.</>}</p>
+        {exportStatus && <p role="status">{exportStatus}</p>}
+      </div>}
       <nav aria-label="Research views" className="workbench-nav">{views.map(name =>
         <button key={name} className="quiet" aria-current={view === name ? 'page' : undefined}
           onClick={() => setView(name)}>{name}</button>)}</nav>
@@ -108,7 +153,7 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
             {!!Object.keys(event.data).length && <details><summary>Recorded action references and details</summary><pre>{JSON.stringify(event.data, null, 2)}</pre></details>}
           </li>)}</ol>}
         {!!value.research.observations.length && <><h2>Inspected evidence</h2><ul>{value.research.observations.map(source => <li key={source.observation_ref}>
-          <SourceReferences run={value.research!} refs={[source.observation_ref]} />
+          <SourceReferences run={value.research!} refs={[source.observation_ref]} diagnostic />
           <small>{source.observation_ref}</small>{source.excerpt && <details><summary>Authorized source passage</summary><blockquote className="utterance">{source.excerpt}</blockquote></details>}
         </li>)}</ul></>}
       </>}

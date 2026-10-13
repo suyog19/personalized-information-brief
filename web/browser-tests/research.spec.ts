@@ -60,6 +60,16 @@ for (const width of [360, 1440]) {
     }
     await expect(page.getByText('Coverage incomplete')).toBeVisible()
     await expect(page.getByText('published · Eligible')).toBeVisible()
+    const downloadEvent = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Export research record' }).click()
+    const download = await downloadEvent
+    expect(download.suggestedFilename()).toBe(`research-${researchFixture.run_id}.json`)
+    const stream = await download.createReadStream()
+    let exported = ''
+    for await (const chunk of stream!) exported += chunk.toString()
+    expect(JSON.parse(exported).research.run_id).toBe(researchFixture.run_id)
+    expect(exported).not.toContain('test-only')
+    expect(exported).not.toContain('Bearer')
     await page.screenshot({ path: testInfo.outputPath('synthetic-evaluation.png'), fullPage: true })
     await page.reload(); await signIn()
     await page.getByRole('button', { name: 'Back to saved item' }).click()

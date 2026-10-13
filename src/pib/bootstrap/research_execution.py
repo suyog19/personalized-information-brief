@@ -13,6 +13,7 @@ from pib.agents.research.models import (
     ResearchHistoryItem,
     ResearchInput,
     ResearchInspectionWindow,
+    ResearchSourceScope,
 )
 from pib.agents.research.skills import AGENT_VERSION, PROMPT_VERSION, REVIEW_VERSION, SCHEMA_VERSION
 from pib.application.ports import TrackingRepository
@@ -95,6 +96,7 @@ class ResearchToolsPort(ToolProvider, Protocol):
     async def revalidate(self, request: ToolRequest, response: ToolResponse) -> None: ...
     async def revalidate_evidence(self, principal: Principal, run_ref: str) -> None: ...
     def policy(self, tool_name: str) -> ToolPolicy: ...
+    def catalog(self) -> tuple[bool, tuple[ResearchSourceScope, ...]]: ...
 
 
 class ResearchSessionRepository(Protocol):
@@ -424,10 +426,13 @@ class ResearchExecution:
                 record.limits.max_model_calls - record.snapshot.usage.model_calls - 3,
             ),
         )
+        discovery_available, source_scopes = self.tools.catalog()
         context = ResearchInput(
             intent=intent,
             run_ref=run_ref,
             observations=sources,
+            discovery_available=discovery_available,
+            source_scopes=source_scopes,
             original_dialogue=dialogue,
             dialogue_status=working.get("dialogue_status", "UNAVAILABLE"),
             dialogue_limitations=tuple(working.get("dialogue_limitations", [])),
@@ -576,6 +581,9 @@ class ResearchExecution:
                         source_type=result_inspection.source_type or "text",
                         truncated=result_inspection.truncated,
                         attribution_notice=result_inspection.attribution_notice,
+                        license_url=result_inspection.license_url,
+                        source_mapping_url=result_inspection.source_mapping_url,
+                        acquisition_origin=result_inspection.acquisition_origin,
                         source_lineage=tuple(str(url) for url in result_inspection.source_lineage),
                         lineage_rights_refs=result_inspection.lineage_rights_refs,
                     )
@@ -606,8 +614,25 @@ class ResearchExecution:
                             "rights_ref": permit.rights_ref,
                             "truncated": permit.truncated,
                             "sections": list(result_inspection.sections),
+                            "license_url": str(permit.license_url) if permit.license_url else None,
+                            "acquisition_origin": permit.acquisition_origin,
                         }
                     )
+                    candidates = {str(item.url): item for item in context.candidates}
+                    for locator in result_inspection.nav_candidates:
+                        candidates[str(locator.url)] = ResearchCandidate(
+                            url=locator.url,
+                            title=locator.label,
+                            eligibility="ELIGIBLE",
+                            reason="Independent original-page navigation locator; not evidence.",
+                        )
+                    state["candidates"] = [
+                        item.model_dump(mode="json") for item in list(candidates.values())[-40:]
+                    ]
+                    data["nav_candidates"] = [
+                        locator.model_dump(mode="json")
+                        for locator in result_inspection.nav_candidates
+                    ]
                 data["status"] = result.status
             data["reason"] = result.reason
             await self.sessions.event(
@@ -691,6 +716,11 @@ class ResearchExecution:
                 for issue in review.issues
                 if issue.severity in {"MATERIAL", "CRITICAL"}
             ] or [review.summary]
+            if len(state["objections"]) > 20:
+                state["objections"] = state["objections"][:19] + [
+                    "Additional material objections remain in the full independent review; "
+                    "this follow-up context is bounded, not an approval."
+                ]
             next_history.append(
                 ResearchHistoryItem(
                     action_ref=action_ref + ":review", action="review", summary=review.summary

@@ -1,0 +1,27 @@
+{
+  "schema_version": "research-study-v0.1",
+  "study_ref": "integrated-research-licensed-original-validation-v0.1",
+  "cases": [
+    {
+      "case_ref": "LICENSED-VALIDATION-protocol-maintenance",
+      "partition": "VALIDATION",
+      "expression": "Using the original RFC 9413, explain the relationship between accepting unexpected protocol inputs and maintaining interoperability over time. Cover the applicability limits of active maintenance and distinguish this document's publication status from a mandatory Internet Standard.",
+      "purpose": "Fresh protocol-design interpretation with contrary tradeoffs and authority calibration.",
+      "coverage_questions": ["Are tradeoffs and applicability limits supported by inspected original passages?", "Is publication status accurately distinguished from mandatory normative requirements?"]
+    },
+    {
+      "case_ref": "LICENSED-VALIDATION-deployment-controls",
+      "partition": "VALIDATION",
+      "expression": "Using licensed official GitHub Docs, explain the roles of environments, deployment protection rules and environment secrets in a deployment workflow. Identify relevant availability or plan restrictions and avoid presenting a documentation example as proof of a particular repository's configuration.",
+      "purpose": "Fresh practical architecture with conditional availability and configuration uncertainty.",
+      "coverage_questions": ["Are roles and restrictions supported by inspected official documentation?", "Are platform capability and actual repository configuration kept distinct?"]
+    },
+    {
+      "case_ref": "LICENSED-VALIDATION-crawler-implementation",
+      "partition": "VALIDATION",
+      "expression": "Using individually licensed Google crawling documentation and the original RFC 9309, compare how conflicting robots.txt rules and multiple matching user-agent groups are handled. Distinguish Google's documented implementation from the general protocol and state any unresolved difference rather than inventing equivalence.",
+      "purpose": "Fresh cross-source comparison with implementation-versus-standard boundaries.",
+      "coverage_questions": ["Are both sources actually inspected within current rights?", "Are user-agent selection and rule conflicts covered accurately?", "Are implementation-specific statements kept distinct from general protocol requirements?"]
+    }
+  ]
+}

@@ -1,12 +1,14 @@
 import { request } from './api'
 
 export type ResearchView = {
+  rerun_of?: string | null
   run_id: string; status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED' | 'SUPERSEDED' | 'REVOKED'
+  retention_until?: string | null
   canonical_ref: string; canonical_version: number
   usage: { cost_usd: number; reserved_cost_usd: number; model_calls: number; tool_calls: number; input_tokens: number; output_tokens: number }
   outcome?: { assessment: 'SUFFICIENT' | 'PARTIAL' | 'INCONCLUSIVE'; stop_reason: string; findings: { finding_ref: string; claim: string; uncertainty?: string | null }[]; unmet_requirements: string[]; limitations: string[] } | null
   briefing?: { title: string; summary: string; findings: { finding_ref: string; text: string; citation_observation_refs: string[] }[]; limitations: string[]; observed_through: string } | null
-  observations: { observation_ref: string; source_url: string; source_title?: string | null; retrieved_at: string; excerpt?: string | null; attribution_notice?: string | null }[]
+  observations: { observation_ref: string; source_url: string; source_title?: string | null; retrieved_at: string; excerpt?: string | null; attribution_notice?: string | null; license_url?: string | null; source_mapping_url?: string | null; acquisition_origin?: 'INDEPENDENT_ORIGINAL' | 'CONTROLLED_FIXTURE' | null }[]
   evaluation?: { verdict: string; summary?: string; caveats?: string[]; criteria_version: string; evaluated_at: string; issues: { severity: 'CRITICAL' | 'MATERIAL' | 'CAVEAT'; message: string; finding_refs: string[]; observation_refs: string[] }[]; checkpoints: { name: string; status: string; summary: string; observation_refs: string[] }[] } | null
   publication: { eligible: boolean; disposition: 'NOT_EVALUATED' | 'PUBLISHED' | 'WITHHELD'; reason: string }
   events: { sequence: number; event_ref: string; occurred_at: string; actor: string; kind: string; summary: string; data: Record<string, unknown> }[]

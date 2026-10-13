@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Any, Literal, Protocol
 
-from pydantic import AwareDatetime, Field, model_validator
+from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.research_review import IndependentResearchReview, PublicationDisposition
 from pib.core.types import Contract
@@ -67,6 +67,9 @@ class SourcePermit(Contract):
     source_type: str
     truncated: bool
     attribution_notice: str | None = Field(default=None, max_length=4000)
+    license_url: HttpUrl | None = None
+    source_mapping_url: HttpUrl | None = None
+    acquisition_origin: Literal["INDEPENDENT_ORIGINAL", "CONTROLLED_FIXTURE"] | None = None
     source_lineage: tuple[str, ...] = Field(default=(), max_length=6)
     lineage_rights_refs: tuple[str, ...] = Field(default=(), max_length=6)
 

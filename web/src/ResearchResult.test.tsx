@@ -32,6 +32,17 @@ test('required source attribution renders as escaped plain text', () => {
   expect(screen.getByText('Source copyright <script>bad()</script>; attribution required')).toBeVisible()
   expect(document.querySelector('script')).toBeNull()
 })
+test('independent source licence and mapping links are safe while acquisition internals stay diagnostic', () => {
+  render(<ResearchSummary run={{ ...researchFixture, observations: [{ ...researchFixture.observations[0], license_url: 'https://creativecommons.org/licenses/by/4.0/', source_mapping_url: 'https://github.com/example/docs/blob/main/content.md', acquisition_origin: 'INDEPENDENT_ORIGINAL' }] }} />)
+  expect(screen.getByRole('link', { name: 'Source licence' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/')
+  expect(screen.getByRole('link', { name: 'Original-source mapping' })).toHaveAttribute('href', 'https://github.com/example/docs/blob/main/content.md')
+  expect(screen.queryByText(/Acquisition:/)).not.toBeInTheDocument()
+})
+test('unsafe source licence and mapping URLs do not become links', () => {
+  render(<ResearchSummary run={{ ...researchFixture, observations: [{ ...researchFixture.observations[0], license_url: 'javascript:alert(1)', source_mapping_url: 'https://secret:password@example.org/' }] }} />)
+  expect(screen.queryByRole('link', { name: 'Source licence' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Original-source mapping' })).not.toBeInTheDocument()
+})
 test('completed publication without retained briefing does not assert a supported result', () => {
   render(<ResearchSummary run={{ ...researchFixture, briefing: null }} />)
   expect(screen.getByText('Research completed · briefing unavailable')).toBeVisible()

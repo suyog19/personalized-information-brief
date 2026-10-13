@@ -1,6 +1,7 @@
 """Optional persistent, content-free ceiling for an explicitly funded local run."""
 
 import json
+import math
 import os
 from pathlib import Path
 from typing import Any
@@ -31,12 +32,28 @@ class LocalAcceptanceBudget:
         # persist before provider dispatch; restart retains used/ambiguous slots.
         async with self._lock:
             ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            # A fresh approved allowance may cover an unchanged provider path
+            # with conservative tariff ceilings (e.g. cache writes / auto tier).
+            # Legacy allowances keep their configured rates and call behavior.
+            input_price = ledger.get("input_token_price_ceiling_usd", self.input_price)
+            output_price = ledger.get("output_token_price_ceiling_usd", self.output_price)
+            if any(
+                not isinstance(rate, (int, float))
+                or isinstance(rate, bool)
+                or not math.isfinite(rate)
+                or rate < baseline
+                for rate, baseline in (
+                    (input_price, self.input_price),
+                    (output_price, self.output_price),
+                )
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_TARIFF_INVALID")
             reservation = (
                 len(request.instructions.encode())
                 + len(request.input_json.encode())
                 + len(json.dumps(structured_schema(output_type)).encode())
                 + 1024
-            ) * self.input_price + request.max_output_tokens * self.output_price
+            ) * input_price + request.max_output_tokens * output_price
             used = sum(call["charged_usd"] for call in ledger["calls"])
             if (
                 not ledger.get("approval_ref")
@@ -49,6 +66,8 @@ class LocalAcceptanceBudget:
                 "prompt_version": request.prompt_version,
                 "status": "STARTED",
                 "charged_usd": reservation,
+                "input_token_price_ceiling_usd": input_price,
+                "output_token_price_ceiling_usd": output_price,
             }
             ledger["calls"].append(call)
             self._save(ledger)
@@ -67,8 +86,8 @@ class LocalAcceptanceBudget:
                     response.usage.cost_usd
                     if response.usage.cost_usd is not None
                     else (
-                        response.usage.input_tokens * self.input_price
-                        + response.usage.output_tokens * self.output_price
+                        response.usage.input_tokens * input_price
+                        + response.usage.output_tokens * output_price
                     )
                 )
             call["status"] = "COMPLETED"

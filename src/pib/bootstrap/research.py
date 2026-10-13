@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import os
 from pathlib import Path
+from typing import Literal
 
 from psycopg.types.json import Jsonb
 from pydantic import Field
@@ -20,6 +21,7 @@ from pib.adapters.research_tools.http import (
     SourceDenied,
     create_research_tool_provider,
 )
+from pib.agents.research.models import ResearchSourceScope
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.services.research import ResearchApplicationService
 from pib.bootstrap.durable_runtime import DurableApplication
@@ -37,14 +39,16 @@ from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
 
 class ResearchConfiguration(Contract):
     program: ResearchProgram
-    discovery_rights: DiscoveryRightsGrant
+    discovery_mode: Literal["EXA_METADATA", "DISABLED"] = "EXA_METADATA"
+    discovery_rights: DiscoveryRightsGrant | None = None
     source_rights: tuple[SourceRightsGrant, ...] = Field(min_length=1, max_length=100)
 
-    def valid(self) -> bool:
+    def discovery_admitted(self) -> bool:
         now = utc_now()
         grant = self.discovery_rights
         return (
-            self.program.expires_at > now
+            self.discovery_mode == "EXA_METADATA"
+            and grant is not None
             and self.program.expires_at <= grant.expires_at
             and self.program.expires_at <= grant.retention_until
             and grant.expires_at > now
@@ -53,8 +57,25 @@ class ResearchConfiguration(Contract):
             and grant.allow_metadata_retention
             and grant.allow_metadata_display
             and grant.rights_ref == self.program.provider_rights_ref
+        )
+
+    def valid(self) -> bool:
+        now = utc_now()
+        return (
+            self.program.expires_at > now
+            and (self.discovery_mode == "DISABLED" or self.discovery_admitted())
             and self.program.source_policy_ref
             == fingerprint([source.model_dump(mode="json") for source in self.source_rights])
+            and any(
+                source.expires_at > now
+                and source.retention_until > now
+                and source.allow_fetch
+                and source.allow_retain
+                and source.allow_display
+                and source.attribution_notice
+                and (source.license_url or source.acquisition_origin == "CONTROLLED_FIXTURE")
+                for source in self.source_rights
+            )
         )
 
 
@@ -84,9 +105,37 @@ class AuthorizedResearchTools:
 
     def policy(self, tool_name: str) -> ToolPolicy:
         return ToolPolicy(
-            max_cost_usd=0.007 if tool_name == "research.search" else 0,
+            max_cost_usd=0.007
+            if tool_name == "research.search" and self.configuration.discovery_admitted()
+            else 0,
             timeout_seconds=min(60, self.configuration.program.limits.operation_timeout_seconds),
         )
+
+    def catalog(self) -> tuple[bool, tuple[ResearchSourceScope, ...]]:
+        if not self.ready():
+            return False, ()
+        now = utc_now()
+        scopes = tuple(
+            ResearchSourceScope(
+                scope_ref=source.rights_ref,
+                url_prefix="https://" + source.host + source.path_prefix,
+                entrypoints=("https://" + source.host + source.path_prefix,),
+                rights_ref=source.rights_ref,
+                license_ref=str(source.license_url or source.rights_ref),
+                description="Exact original URL only."
+                if source.path_exact
+                else "Approved original-source path scope.",
+            )
+            for source in self.configuration.source_rights
+            if source.expires_at > now
+            and source.retention_until > now
+            and source.allow_fetch
+            and source.allow_retain
+            and source.allow_display
+            and source.attribution_notice
+            and (source.license_url or source.acquisition_origin == "CONTROLLED_FIXTURE")
+        )[:50]
+        return self.configuration.discovery_admitted(), scopes
 
     async def execute(self, request: ToolRequest) -> ToolResponse:
         if not self.ready():
@@ -136,7 +185,9 @@ def compose_research(application: DurableApplication) -> ResearchApplicationServ
         configuration = load_research_configuration(path)
     except (OSError, ValueError):
         return None
-    if not configuration.valid() or not os.environ.get("EXA_API_KEY"):
+    if not configuration.valid() or (
+        configuration.discovery_admitted() and not os.environ.get("EXA_API_KEY")
+    ):
         return None
     if (
         application.repository.deployed_versions.model_provider
@@ -150,7 +201,9 @@ def compose_research(application: DurableApplication) -> ResearchApplicationServ
         try:
             current = load_research_configuration(path)
             return (
-                current.discovery_rights if current == configuration and current.valid() else None
+                current.discovery_rights
+                if current == configuration and current.valid() and current.discovery_admitted()
+                else None
             )
         except (OSError, ValueError):
             return None
@@ -163,7 +216,9 @@ def compose_research(application: DurableApplication) -> ResearchApplicationServ
             return ()
 
     provider = create_research_tool_provider(
-        api_key=os.environ["EXA_API_KEY"], discovery_grant=discovery, source_grants=sources
+        api_key=os.environ.get("EXA_API_KEY") if configuration.discovery_admitted() else None,
+        discovery_grant=discovery,
+        source_grants=sources,
     )
     tools = AuthorizedResearchTools(provider, sessions, path, configuration)
     versions = research_versions(configuration.program)
@@ -177,6 +232,7 @@ def compose_research(application: DurableApplication) -> ResearchApplicationServ
                 api_key=os.environ["OPENAI_API_KEY"],
                 model=configuration.program.model,
                 standard_pricing=True,
+                disable_cache_writes=True,
             ),
             operations=operations,
             sessions=sessions,

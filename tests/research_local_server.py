@@ -29,7 +29,7 @@ class Authentication:
 
 async def main() -> None:
     mode = os.environ.get("PIB_TEST_RESEARCH_CASE", "supported")
-    if mode not in {"supported", "partial", "inconclusive", "veto"}:
+    if mode not in {"supported", "partial", "inconclusive", "veto", "source-only"}:
         raise ValueError("Unknown unpaid research fixture")
     app, research, program = application(os.environ["PIB_TEST_POSTGRES_DSN"], mode)
     await app.database.migrate_all(Path("migrations"))

@@ -1,5 +1,5 @@
 # Isolated unpaid browser/API/Dapr/PostgreSQL plumbing. No provider credentials.
-param([ValidateSet('supported', 'partial')][string]$Case = 'supported')
+param([ValidateSet('supported', 'partial', 'source-only')][string]$Case = 'supported')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $sidecar = 'pii-research-browser-sidecar'

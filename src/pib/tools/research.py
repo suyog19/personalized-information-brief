@@ -5,7 +5,7 @@ not byte positions in an HTML document. Rights are server-owned, never tool argu
 """
 
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field, HttpUrl
 
@@ -13,6 +13,7 @@ from pib.core.research import SourceObservation
 from pib.core.types import Contract, Reference
 
 RESEARCH_TOOL_VERSION = "v0.1"
+AcquisitionOrigin = Literal["INDEPENDENT_ORIGINAL", "CONTROLLED_FIXTURE"]
 
 
 class ToolDispatchAmbiguous(Exception):
@@ -59,6 +60,19 @@ class InspectRequest(Contract):
     section: str | None = Field(default=None, min_length=1, max_length=200)
 
 
+class OriginalNavigationLocator(Contract):
+    """A link independently parsed from an acquired original page, never evidence."""
+
+    url: HttpUrl
+    label: str | None = Field(default=None, max_length=500)
+    discovered_from: HttpUrl
+    inspection_observation_ref: Reference
+    retrieved_at: AwareDatetime
+    target_rights_ref: Reference
+    acquisition_origin: AcquisitionOrigin
+    evidence_eligible: Literal[False] = False
+
+
 class InspectionResult(Contract):
     status: SourceToolStatus
     reason: str = Field(max_length=500)
@@ -75,6 +89,10 @@ class InspectionResult(Contract):
     rights_ref: Reference | None = None
     retention_until: AwareDatetime | None = None
     attribution_notice: str | None = Field(default=None, max_length=4000)
+    license_url: HttpUrl | None = None
+    source_mapping_url: HttpUrl | None = None
+    acquisition_origin: AcquisitionOrigin = "INDEPENDENT_ORIGINAL"
+    nav_candidates: tuple[OriginalNavigationLocator, ...] = Field(default=(), max_length=20)
 
 
 class SourceRightsGrant(Contract):
@@ -83,12 +101,16 @@ class SourceRightsGrant(Contract):
     rights_ref: Reference
     host: str = Field(min_length=1, max_length=253)
     path_prefix: str = Field(default="/", min_length=1, max_length=2000, pattern=r"^/")
+    path_exact: bool = False
     expires_at: AwareDatetime
     retention_until: AwareDatetime
     allow_fetch: bool = False
     allow_retain: bool = False
     allow_display: bool = False
     attribution_notice: str | None = Field(default=None, max_length=4000)
+    license_url: HttpUrl | None = None
+    source_mapping_url: HttpUrl | None = None
+    acquisition_origin: AcquisitionOrigin = "INDEPENDENT_ORIGINAL"
 
 
 class DiscoveryRightsGrant(Contract):

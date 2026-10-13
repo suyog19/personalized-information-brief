@@ -25,6 +25,7 @@ def configuration():
             allow_retain=True,
             allow_display=True,
             attribution_notice="Synthetic fixture copyright notice",
+            acquisition_origin="CONTROLLED_FIXTURE",
         ),
     )
     return research.ResearchConfiguration(
@@ -142,6 +143,7 @@ def test_preflight_requires_all_allow_and_deny_checks_without_provider_dispatch(
         "EXA_API_KEY": "fixture",
         "PIB_DEPLOYMENT_ENVIRONMENT": "DEV",
         "PIB_RESEARCH_WORKBENCH_DEV_OWNERS": owner.user_id,
+        "PIB_MODEL": "fixture",
     }.items():
         monkeypatch.setenv(key, value)
     path = tmp_path / "program.json"
@@ -159,3 +161,53 @@ def test_configuration_file_size_is_bounded(tmp_path):
     path.write_bytes(b" " * 131073)
     with pytest.raises(ValueError, match="deployment bound"):
         research.load_research_configuration(path)
+
+
+def test_source_only_mode_remains_usable_without_discovery_permission_or_key(tmp_path):
+    value = configuration().model_copy(
+        update={"discovery_mode": "DISABLED", "discovery_rights": None}
+    )
+    assert value.valid() and not value.discovery_admitted()
+    path = tmp_path / "program.json"
+    path.write_text(value.model_dump_json(), encoding="utf-8")
+    tools = research.AuthorizedResearchTools(None, None, path, value)
+    discovery, scopes = tools.catalog()
+    assert discovery is False and len(scopes) == 1
+    assert str(scopes[0].url_prefix) == "https://source.example/"
+    assert tools.policy("research.search").max_cost_usd == 0
+
+
+def test_enabled_discovery_and_source_scopes_are_explicit_policy_metadata(tmp_path):
+    value = configuration()
+    path = tmp_path / "program.json"
+    path.write_text(value.model_dump_json(), encoding="utf-8")
+    tools = research.AuthorizedResearchTools(None, None, path, value)
+    discovery, scopes = tools.catalog()
+    assert discovery and scopes[0].rights_ref == value.source_rights[0].rights_ref
+    assert tools.policy("research.search").max_cost_usd == 0.007
+
+
+def test_preflight_formation_allowance_proof_contains_only_selected_budget_metadata(
+    tmp_path, monkeypatch
+):
+    import json
+
+    path = tmp_path / "fresh-formation-budget.json"
+    path.write_text(
+        json.dumps(
+            {
+                "approval_ref": "new-owner-approval",
+                "max_usd": 2,
+                "max_calls": 60,
+                "calls": [{"charged_usd": 0.1, "private_provider_payload": "must-not-be-exported"}],
+            }
+        )
+    )
+    monkeypatch.setenv("PIB_LOCAL_ACCEPTANCE_LEDGER", str(path))
+    proof = research_preflight.formation_budget_evidence("new-owner-approval")
+    assert proof["max_usd"] == 2 and proof["charged_or_reserved_usd"] == 0.1
+    assert proof["used_calls"] == 1
+    assert str(path) not in str(proof) and "must-not-be-exported" not in str(proof)
+    assert research_preflight.formation_budget_evidence("old-approval") is None
+    path.write_text("{}")
+    assert research_preflight.formation_budget_evidence("new-owner-approval") is None

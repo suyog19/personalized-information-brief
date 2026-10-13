@@ -1,0 +1,115 @@
+{
+  "schema_version": "licensed-original-source-review-v0.1",
+  "reviewed_on": "2026-10-13",
+  "approval_ref": "https://github.com/suyog19/personalized-information-brief/pull/73#issuecomment-6138686957",
+  "status": "REVIEWED_FOR_OPERATOR_ADMISSION_NOT_A_DEPLOYED_GRANT",
+  "discovery_available": false,
+  "acquisition_origin": "INDEPENDENT_ORIGINAL",
+  "conditions": [
+    "No Exa results, snippets, metadata or Exa-derived navigation are admitted.",
+    "Only exact independently acquired original page text mapped below is reviewed; site-wide or linked-page rights are not inferred.",
+    "Current source permission, exact path, DNS/public-IP, TLS, redirects, robots, size and retention are revalidated at the actual fetch.",
+    "Preserve attribution, original source URL, license link, source notice and indication of transformed representation.",
+    "Exclude media, logos and externally linked material without a separate verified license.",
+    "For IETF/IAB RFCs preserve unmodified source portions; include all original legends, legal notices and authorship whenever a substantial portion or more than one-fifth is retained/displayed across related excerpts; do not modify RFC text or present commentary as a modified RFC.",
+    "If extracting code samples, satisfy the separate Apache-2.0 or Revised-BSD conditions; this catalog primarily reviews prose, not code redistribution."
+  ],
+  "sources": [
+    {
+      "scope_ref": "licensed-original:github-reuse",
+      "url": "https://docs.github.com/en/actions/concepts/workflows-and-actions/reusing-workflow-configurations",
+      "source_mapping_url": "https://raw.githubusercontent.com/github/docs/main/content/actions/concepts/workflows-and-actions/reusing-workflow-configurations.md",
+      "license_url": "https://raw.githubusercontent.com/github/docs/main/LICENSE",
+      "license_mapping_url": "https://raw.githubusercontent.com/github/docs/main/README.md",
+      "license_id": "CC-BY-4.0",
+      "attribution": "GitHub documentation contributors; GitHub Docs, Reusing workflow configurations; CC BY 4.0. Original excerpts retain wording; briefing is independent commentary."
+    },
+    {
+      "scope_ref": "licensed-original:github-token",
+      "url": "https://docs.github.com/en/actions/tutorials/authenticate-with-github_token",
+      "source_mapping_url": "https://raw.githubusercontent.com/github/docs/main/content/actions/tutorials/authenticate-with-github_token.md",
+      "license_url": "https://raw.githubusercontent.com/github/docs/main/LICENSE",
+      "license_mapping_url": "https://raw.githubusercontent.com/github/docs/main/README.md",
+      "license_id": "CC-BY-4.0",
+      "attribution": "GitHub documentation contributors; GitHub Docs, Use GITHUB_TOKEN for authentication in workflows; CC BY 4.0. Original excerpts retain wording; briefing is independent commentary."
+    },
+    {
+      "scope_ref": "licensed-original:github-security",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "source_mapping_url": "https://raw.githubusercontent.com/github/docs/main/content/actions/reference/security/secure-use.md",
+      "license_url": "https://raw.githubusercontent.com/github/docs/main/LICENSE",
+      "license_mapping_url": "https://raw.githubusercontent.com/github/docs/main/README.md",
+      "license_id": "CC-BY-4.0",
+      "attribution": "GitHub documentation contributors; GitHub Docs, Secure use reference; CC BY 4.0. Original excerpts retain wording; briefing is independent commentary."
+    },
+    {
+      "scope_ref": "licensed-original:github-environments",
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments",
+      "source_mapping_url": "https://raw.githubusercontent.com/github/docs/main/content/actions/reference/workflows-and-actions/deployments-and-environments.md",
+      "license_url": "https://raw.githubusercontent.com/github/docs/main/LICENSE",
+      "license_mapping_url": "https://raw.githubusercontent.com/github/docs/main/README.md",
+      "license_id": "CC-BY-4.0",
+      "attribution": "GitHub documentation contributors; GitHub Docs, Deployments and environments; CC BY 4.0. Original excerpts retain wording; briefing is independent commentary."
+    },
+    {
+      "scope_ref": "licensed-original:google-robots-intro",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+      "source_mapping_url": "https://developers.google.com/search/docs/crawling-indexing/robots/intro",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.en",
+      "license_mapping_url": "https://developers.google.com/terms/site-policies",
+      "license_id": "CC-BY-4.0 prose; Apache-2.0 code samples",
+      "observed_page_updated": "2025-12-10",
+      "attribution": "Google Search Central, Robots.txt Introduction and Guide. Prose used under CC BY 4.0; code samples Apache 2.0. Original source link and license notice must remain visible; briefing is independent commentary."
+    },
+    {
+      "scope_ref": "licensed-original:google-noindex",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/block-indexing",
+      "source_mapping_url": "https://developers.google.com/search/docs/crawling-indexing/block-indexing",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.en",
+      "license_mapping_url": "https://developers.google.com/terms/site-policies",
+      "license_id": "CC-BY-4.0 prose; Apache-2.0 code samples",
+      "observed_page_updated": "2025-12-10",
+      "attribution": "Google Search Central, Block Search Indexing with noindex. Prose used under CC BY 4.0; code samples Apache 2.0. Original source link and license notice must remain visible; briefing is independent commentary."
+    },
+    {
+      "scope_ref": "licensed-original:google-robots-spec",
+      "url": "https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec",
+      "source_mapping_url": "https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.en",
+      "license_mapping_url": "https://developers.google.com/terms/site-policies",
+      "license_id": "CC-BY-4.0 prose; Apache-2.0 code samples",
+      "observed_page_updated": "2026-08-31",
+      "attribution": "Google Crawling Infrastructure, How Google Interprets the robots.txt Specification. Prose used under CC BY 4.0; code samples Apache 2.0. Original source link and license notice must remain visible; briefing is independent commentary."
+    },
+    {
+      "scope_ref": "licensed-original:rfc9309",
+      "url": "https://www.rfc-editor.org/rfc/rfc9309.html",
+      "source_mapping_url": "https://www.rfc-editor.org/rfc/rfc9309.html",
+      "license_url": "https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/",
+      "license_mapping_url": "https://www.rfc-editor.org/rfc/rfc9309.html#name-copyright-notice",
+      "license_id": "IETF-TLP-5.0 unmodified attributed portions; Revised-BSD code components",
+      "publication_date": "2022-09",
+      "attribution": "IETF RFC 9309, Robots Exclusion Protocol, M. Koster, G. Illyes, H. Zeller and L. Sassman. Copyright (c) 2022 IETF Trust and document authors. BCP 78 and applicable Trust Legal Provisions apply; code components require Revised BSD notice. Retained source portions remain unmodified; briefing is independent commentary."
+    },
+    {
+      "scope_ref": "licensed-original:rfc9562",
+      "url": "https://www.rfc-editor.org/rfc/rfc9562.html",
+      "source_mapping_url": "https://www.rfc-editor.org/rfc/rfc9562.html",
+      "license_url": "https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/",
+      "license_mapping_url": "https://www.rfc-editor.org/rfc/rfc9562.html#name-copyright-notice",
+      "license_id": "IETF-TLP-5.0 unmodified attributed portions; Revised-BSD code components",
+      "publication_date": "2024-05",
+      "attribution": "IETF RFC 9562, Universally Unique IDentifiers (UUIDs), K. Davis, B. Peabody and P. Leach. Copyright (c) 2024 IETF Trust and document authors. BCP 78 and applicable Trust Legal Provisions apply; code components require Revised BSD notice. Retained source portions remain unmodified; briefing is independent commentary."
+    },
+    {
+      "scope_ref": "licensed-original:rfc9413",
+      "url": "https://www.rfc-editor.org/rfc/rfc9413.html",
+      "source_mapping_url": "https://www.rfc-editor.org/rfc/rfc9413.html",
+      "license_url": "https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/",
+      "license_mapping_url": "https://www.rfc-editor.org/rfc/rfc9413.html#name-copyright-notice",
+      "license_id": "IETF-TLP-5.0 IAB alternate-stream notice",
+      "publication_date": "2023-06",
+      "attribution": "IAB RFC 9413, Maintaining Robust Protocols, M. Thomson and D. Schinazi. Copyright (c) 2023 IETF Trust and document authors. BCP 78 and applicable Trust Legal Provisions apply. Original source portions remain attributed and unmodified; briefing is independent commentary."
+    }
+  ]
+}

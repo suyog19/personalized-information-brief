@@ -167,6 +167,7 @@ class ResearchApplicationService:
                 "conversation_id": conversation,
                 "canonical_ref": record.canonical_ref,
                 "canonical_version": record.canonical_version,
+                **({"rerun_of": rerun_of} if rerun_of is not None else {}),
             },
             versions=self.versions,
             limits=self.program.limits,
@@ -203,6 +204,8 @@ class ResearchApplicationService:
         )
         view: dict[str, Any] = {
             "run_id": run_ref,
+            "rerun_of": launch.start.input.get("rerun_of"),
+            "retention_until": launch.program.expires_at.isoformat(),
             "canonical_ref": launch.admission.intent.canonical_ref,
             "canonical_version": launch.admission.intent.canonical_version,
             "usage": usage,
@@ -256,6 +259,9 @@ class ResearchApplicationService:
                 permit.observation_ref: permit
                 for permit in await self.sessions.permits(principal, run_ref)
             }
+            view["retention_until"] = min(
+                [launch.program.expires_at, *(permit.expires_at for permit in permits.values())]
+            ).isoformat()
             view["observations"] = [
                 {
                     "observation_ref": source.observation_ref,
@@ -265,6 +271,23 @@ class ResearchApplicationService:
                     "attribution_notice": permits[source.observation_ref].attribution_notice
                     if source.observation_ref in permits
                     else None,
+                    "license_url": str(permits[source.observation_ref].license_url)
+                    if source.observation_ref in permits
+                    and permits[source.observation_ref].license_url
+                    else None,
+                    "source_mapping_url": str(permits[source.observation_ref].source_mapping_url)
+                    if source.observation_ref in permits
+                    and permits[source.observation_ref].source_mapping_url
+                    else None,
+                    **(
+                        {
+                            "acquisition_origin": permits[source.observation_ref].acquisition_origin
+                            if source.observation_ref in permits
+                            else None
+                        }
+                        if diagnostics
+                        else {}
+                    ),
                     **({"excerpt": source.excerpt} if diagnostics else {}),
                 }
                 for source in sources

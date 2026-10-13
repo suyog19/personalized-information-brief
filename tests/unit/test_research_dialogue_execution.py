@@ -80,6 +80,9 @@ class Artifacts:
 
 
 class Tools:
+    def catalog(self):
+        return True, ()
+
     async def revalidate_evidence(self, principal, run_ref):
         return None
 
