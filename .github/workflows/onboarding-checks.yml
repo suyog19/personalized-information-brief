@@ -1,0 +1,28 @@
+name: Onboarding repository checks
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'archive/**'
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'CONTRIBUTING.md'
+      - 'scripts/check_onboarding_readiness.py'
+      - '.github/workflows/onboarding-checks.yml'
+  workflow_dispatch:
+jobs:
+  repository-integrity:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check tracked content and relative documentation links
+        run: python scripts/check_onboarding_readiness.py
+      - name: Verify diff formatting
+        run: git diff --check origin/${{ github.base_ref }}...HEAD
