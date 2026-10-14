@@ -1,0 +1,139 @@
+"""Authenticated final brief inbox; historical content grants no research authority."""
+
+from typing import Any, Protocol
+
+from pib.application.models import ProductError, TrackingRecord
+from pib.application.ports import TrackingRepository
+from pib.core.errors import ErrorCategory, PortError
+from pib.identity.models import AuthorizationRequest, Principal
+from pib.identity.ports import AuthorizationPort
+from pib.persistence.final_briefs import FinalBriefRepository, PublishedBrief
+from pib.persistence.research_execution import utc_now
+
+
+class BriefReadRights(Protocol):
+    async def revalidate_brief(self, brief: PublishedBrief) -> None: ...
+
+
+def brief_projection(brief: PublishedBrief, record: TrackingRecord) -> dict[str, Any]:
+    return {
+        "brief_id": brief.brief_ref,
+        "title": brief.content.title,
+        "published_at": brief.published_at.isoformat(),
+        "evidence_cutoff": brief.observed_through.isoformat(),
+        "retention_until": brief.expires_at.isoformat(),
+        "need_version": brief.intent.canonical_version,
+        "current_need": record.state == "saved"
+        and (record.canonical_ref, record.canonical_version)
+        == (brief.intent.canonical_ref, brief.intent.canonical_version),
+        "assessment": brief.outcome.assessment,
+        "content": brief.content.model_dump(mode="json"),
+        "sources": [
+            {
+                "observation_ref": source.observation_ref,
+                "source_url": str(source.source_url),
+                "source_title": source.source_title,
+                "retrieved_at": source.retrieved_at.isoformat(),
+                "attribution_notice": permit.attribution_notice,
+                "license_url": str(permit.license_url) if permit.license_url else None,
+                "source_mapping_url": str(permit.source_mapping_url)
+                if permit.source_mapping_url
+                else None,
+            }
+            for source in brief.observations
+            for permit in brief.permits
+            if permit.observation_ref == source.observation_ref
+        ],
+    }
+
+
+class BriefApplicationService:
+    def __init__(
+        self,
+        tracking: TrackingRepository,
+        repository: FinalBriefRepository,
+        authorization: AuthorizationPort,
+        rights: BriefReadRights,
+    ) -> None:
+        self.tracking, self.repository = tracking, repository
+        self.authorization, self.rights = authorization, rights
+
+    async def _owned(self, principal: Principal, identity: str) -> TrackingRecord:
+        record = await self.tracking.get(principal, identity)
+        allowed = await self.authorization.authorize(
+            AuthorizationRequest(
+                principal=principal,
+                action="pii.context.read",
+                resource_ref=identity,
+            )
+        )
+        if record is None or not allowed.allowed:
+            raise ProductError("NOT_FOUND")
+        return record
+
+    async def _live(self, principal: Principal, brief: PublishedBrief) -> bool:
+        if brief.expires_at <= utc_now():
+            return False
+        try:
+            await self.rights.revalidate_brief(brief)
+        except PortError as error:
+            if error.error.category == ErrorCategory.PERSISTENCE_UNAVAILABLE:
+                raise
+            if error.error.code == "BRIEF_RIGHTS_REVOKED":
+                await self.repository.revoke(principal, brief.brief_ref)
+            return False
+        return brief.expires_at > utc_now()
+
+    async def list(
+        self, principal: Principal, identity: str, *, before: str | None = None
+    ) -> dict[str, Any]:
+        await self._owned(principal, identity)
+        values = await self.repository.list(principal, identity, before=before)
+        allowed = [brief for brief in values[:20] if await self._live(principal, brief)]
+        record = await self._owned(principal, identity)
+        items = []
+        for brief in allowed:
+            if not await self._live(principal, brief):
+                continue
+            item = brief_projection(brief, record)
+            items.append(
+                {key: value for key, value in item.items() if key not in {"content", "sources"}}
+            )
+        return {"briefs": items, "next_cursor": values[19].brief_ref if len(values) > 20 else None}
+
+    async def read(
+        self, principal: Principal, identity: str, brief_ref: str, *, sources_only: bool = False
+    ) -> dict[str, Any]:
+        await self._owned(principal, identity)
+        brief = await self.repository.get(principal, identity, brief_ref)
+        if brief is None or not await self._live(principal, brief):
+            raise ProductError("NOT_FOUND")
+        record = await self._owned(principal, identity)
+        if not await self._live(principal, brief):
+            raise ProductError("NOT_FOUND")
+        view = brief_projection(brief, record)
+        return {"brief_id": brief.brief_ref, "sources": view["sources"]} if sources_only else view
+
+    async def diagnostic_history(
+        self, principal: Principal, identity: str
+    ) -> tuple[dict[str, Any], ...]:
+        """Trusted Workbench caller only; never routed as an ordinary-user operation."""
+        await self._owned(principal, identity)
+        values = await self.repository.list(principal, identity)
+        record = await self._owned(principal, identity)
+        result = []
+        for brief in values[:20]:
+            if await self._live(principal, brief):
+                result.append(
+                    {
+                        **brief_projection(brief, record),
+                        "run_ref": brief.run_ref,
+                        "outcome_ref": brief.outcome.outcome_ref,
+                        "intent": brief.intent.model_dump(mode="json"),
+                        "research_review_ref": brief.research_review_ref,
+                        "research_eligibility": brief.research_eligibility,
+                        "composition": brief.composition.model_dump(mode="json"),
+                    }
+                )
+        await self._owned(principal, identity)
+        return tuple(result)

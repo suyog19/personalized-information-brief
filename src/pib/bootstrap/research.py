@@ -12,6 +12,7 @@ from pydantic import Field
 from pib.adapters.openai.scoped_model import ScopedOpenAIModel
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.database import Database
+from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
@@ -23,6 +24,7 @@ from pib.adapters.research_tools.http import (
 )
 from pib.agents.research.models import ResearchSourceScope
 from pib.application.orchestration.service import ApplicationOrchestrator
+from pib.application.services.briefs import BriefApplicationService
 from pib.application.services.research import ResearchApplicationService
 from pib.bootstrap.durable_runtime import DurableApplication
 from pib.bootstrap.research_execution import ResearchExecution, research_versions
@@ -30,6 +32,7 @@ from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.persistence.final_briefs import PublishedBrief
 from pib.persistence.research_execution import ResearchProgram, utc_now
 from pib.runtime.execution import RuntimeService
 from pib.runtime.policy import fail, fingerprint
@@ -175,6 +178,26 @@ class AuthorizedResearchTools:
                 ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_RIGHTS_REVOKED"
             ) from None
 
+    async def revalidate_brief(self, brief: PublishedBrief) -> None:
+        # Pure current grant checks. Never fetch new evidence or read a revoked run.
+        if not self.ready() or brief.expires_at <= utc_now():
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_CONFIGURATION_UNAVAILABLE")
+        if {p.observation_ref for p in brief.permits} != {
+            source.observation_ref for source in brief.observations
+        }:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_PERMITS_MISSING")
+        try:
+            for permit in brief.permits:
+                if permit.expires_at <= utc_now() or not permit.display_excerpt:
+                    raise SourceDenied("Brief source rights expired")
+                self.provider.check_source_lineage(
+                    permit.source_lineage, permit.lineage_rights_refs
+                )
+            for source in brief.observations:
+                await self.provider.revalidate_observation(source)
+        except SourceDenied:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_RIGHTS_REVOKED") from None
+
 
 def compose_research(application: DurableApplication) -> ResearchApplicationService | None:
     path_value = os.environ.get("PIB_RESEARCH_CONFIGURATION")
@@ -257,6 +280,13 @@ def compose_research(application: DurableApplication) -> ResearchApplicationServ
         rights=tools,
         program=configuration.program,
         versions=versions,
+        briefs=BriefApplicationService(
+            PostgresTrackingRepository(application.database),
+            PostgresFinalBriefs(application.database),
+            application.service.authorization,
+            tools,
+        ),
+        final_briefs=PostgresFinalBriefs(application.database),
     )
 
 

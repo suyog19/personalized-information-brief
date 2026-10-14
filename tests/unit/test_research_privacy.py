@@ -16,6 +16,10 @@ HASH = "b5f724f5c57ffa78045587476567e775d0c1c8855ce7f454eb051102a1e30a56"
         ("input_fingerprint", ""),
         ("content_sha256", ""),
         ("assessment_ref", "research:"),
+        ("research_review_fingerprint", ""),
+        ("research_review_ref", "review:"),
+        ("brief_ref", "brf_"),
+        ("review_ref", "fidelity:"),
     ],
 )
 def test_typed_generated_hash_has_no_payment_false_positive(field, prefix):

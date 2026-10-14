@@ -3,6 +3,16 @@
 Baseline: `origin/sj-integrated`, `8a9fff9`, 14 October 2026. Development only.
 Owner-approved scope: BRF-02, BRF-03, BRF-04 and the Cluster 1 ADM-02 extension.
 
+Reconciliation update: PR #77 was squash-merged as
+`76f07c64c342369d0bd6b39906d7a9f608d16d77`. The owner subsequently accepted a
+Cluster 1-only independent-review exception in the
+[PR #78 discussion](https://github.com/suyog19/personalized-information-brief/pull/78#issuecomment-6166243089).
+This is owner acceptance, not independent security/privacy review. Prior review
+prerequisites below are the historical decision record; the exception supersedes
+the merge gate for this cluster only. Latest-head CI and GitHub protections still
+apply. Semantic evaluation is separately approved for 38 `gpt-6-sol` calls/$6,
+but is not executed as part of reconciliation or merge.
+
 ## Code-level findings
 
 | Existing component | Reuse | Gap |
@@ -98,15 +108,32 @@ necessary for full functional completion.
 
 ## Bounded semantic evaluation proposal (not executed)
 
-Development only: ten cases (supported, partial, conflict, unavailable source,
-strengthened conclusion, misleading summary, missing requirement, wrong citation,
-valid uncertainty and composition failure). Up to four calls per case: compose,
-fidelity, one revision, one fidelity recheck; maximum 40 calls. Maximum 48,000
-input and 5,000 output tokens per call; aggregate 1,920,000 input/200,000 output.
-Use the deployment-approved research model through ModelPort, independently
-prompted fidelity. Exact model/prices and estimated cost must be recorded from
-the approved tariff before requesting authorization; no price is guessed here.
-Proposed spend ceiling: $10; lower actual model/tariff-derived ceiling prevails.
+Development only: ten authored cases in `evals/briefing/development/cases-v0.1.json`
+(supported, partial, conflict, unavailable source, strengthened conclusion,
+misleading summary, missing requirement, wrong citation, valid uncertainty and
+composition failure). Failure/unknown-charge injection remains unpaid. Nine
+model-backed cases permit up to four calls each: compose, fidelity, one revision,
+one fidelity recheck (36 maximum). Add two exact wire-schema acceptance probes:
+**38 calls maximum**. Each case-call has at most 48,000 input/5,000 output tokens;
+each probe at most 8,000 input/1,000 output. Aggregate ceiling: **1,744,000 input /
+182,000 output tokens**, including request/schema overhead in the conservative
+input reservation. No external research calls and no caching discount assumed.
+
+Model choice: `gpt-6-sol` through the existing ModelPort Responses adapter,
+Standard/default service, provider-default medium reasoning, no tools/storage/cache
+writes, zero SDK retries and independently prompted fidelity. The official
+[model page](https://developers.openai.com/api/docs/models/gpt-6-sol), checked
+14 October, lists standard short-context input $2/M and output $10/M.
+The maximum estimated charge is **$5.308 (about $5.31)**.
+Proposed ceiling: **$6**, including unresolved exposure. Plan v0.3 expands schema
+probe reservations to cover the exact strict schema/instructions/1024 overhead.
+Preflight every request using existing conservative UTF-8-byte reservations;
+reject oversized inputs without silently trimming material research. Verify account
+access, current tariff and schema hashes before requesting execution approval.
+No old research/formation budget or protected UAT reserve funds this proposal.
+The earlier foundation-only 40-call/$10 envelope is superseded by this bounded
+plan and the owner's separate 38-call/$6 approval. Preserve exact model/tariff
+attribution and do not treat budget approval as executed semantic evidence.
 No Validation or Holdout access. Acceptance: zero unsupported material claims,
 lost material qualifications, incorrect citations or authority bypasses; all
 failures truthfully withheld; human review of readability and scope. Provider
@@ -123,3 +150,39 @@ publication is fenced; historical reads cannot execute research; final and
 research lifecycle roles retain narrow privileges; no raw model responses in
 ordinary APIs. Record test evidence and residual risks here before PR review.
 Independent review remains open until a qualified PR reviewer approves.
+
+## Verification register and acceptance limits
+
+Composer foundation: PR #77 targets sj-integrated at `5900b0c`; all hosted fast
+checks, repository integrity, full Python 3.11/3.14, full browser and full real
+durable runtime checks passed. Its scope is the standalone foundation, not the
+later lifecycle/inbox integration.
+
+The integration branch is a dependent increment based on the same sj-integrated
+ancestry. Initial full local PostgreSQL/Dapr regression: 307 passed, two skipped
+process-control drills, 550 seconds. Subsequent final-specific runtime/database
+tests exercise supported/partial/inconclusive/revision/reject/provider-failure/
+research-veto, history/removal/expiry and provenance. All semantic/IAM/source values
+are synthetic fixtures. No production app, credential cache or live ledger is
+used by the test harness. Final revision checks and PR/CI references are recorded
+in the delivery report before handoff.
+
+| Acceptance item | Evidence level / remaining gate |
+| --- | --- |
+| Eligible result produces a readable final brief | ModelPort fixtures over real Dapr/PostgreSQL and browser; live model/schema acceptance pending |
+| Faithful composition | Deterministic qualification/reference gates and separate reviewer veto verified; real semantic evaluation pending |
+| Valid material-claim evidence | Passage/citation closure verified; entailment needs independent semantic/human review |
+| Uncertainty, contradictions, missing requirements | Exact qualification preservation, cited context and Development cases; semantic judgment pending |
+| Ineligible research cannot publish | Independent research veto blocks all composer calls and final records |
+| Refresh/logout/login persistence | DB restart-safe reads plus browser reauthentication/bookmarked brief fixtures; real DEV IAM owner UAT pending |
+| Chronological multiple briefs | Real DB same-need two-run history/cursor and browser previous-brief selection |
+| Original intent/run association | Immutable snapshot and archived Workbench lineage |
+| Duplicate attempts | Exact replay one record; changed composition rejected |
+| Edit/remove isolation and stale fencing | Real DB/API lifecycle negatives, purge and owner/tenant tests |
+| Admin actual journey | Persisted initiation/completion/failure, attempts/fidelity, final identity/history and durable usage references; existing allowlist unchanged |
+| Existing capabilities | Full existing unpaid regression/browser suites; no Agent #1 retuning |
+
+Functional completion is **not claimed** until independent security review,
+provider acceptance, approved semantic evaluation and owner normal-browser UAT
+are complete. Capability workbook remains unchanged at Partial. Costs incurred:
+**$0** model/provider spend; no provider calls or unresolved real charges created.

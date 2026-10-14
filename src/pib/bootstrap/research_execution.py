@@ -6,6 +6,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
 
+from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import ResearchAgent, ResearchReviewer
 from pib.agents.research.models import (
     ResearchCandidate,
@@ -20,6 +21,12 @@ from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
 from pib.application.workbench import ConversationHistoryPort
 from pib.core.errors import ErrorCategory
+from pib.core.final_brief import (
+    COMPOSER_VERSION,
+    FIDELITY_VERSION,
+    BriefComposition,
+    composition_input,
+)
 from pib.core.types import VersionEnvelope
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
@@ -93,6 +100,15 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "inspection": "v0.1",
             "research-storage": "v0.1",
             "platform-iam": "v0.2",
+            **(
+                {
+                    "brief-composer": COMPOSER_VERSION,
+                    "brief-fidelity": FIDELITY_VERSION,
+                    "final-brief-storage": "v0.1",
+                }
+                if program.brief_composition_approval_ref is not None
+                else {}
+            ),
         },
     )
 
@@ -116,7 +132,12 @@ class ResearchSessionRepository(Protocol):
         self, principal: Principal, run_ref: str, observation: Any, permit: SourcePermit
     ) -> None: ...
     async def finish(
-        self, principal: Principal, run_ref: str, intent: Any, completion: ResearchCompletion
+        self,
+        principal: Principal,
+        run_ref: str,
+        intent: Any,
+        completion: ResearchCompletion,
+        composition: BriefComposition | None = None,
     ) -> None: ...
     async def reserve(
         self,
@@ -751,13 +772,87 @@ class ResearchExecution:
                 },
             ),
         )
-        await self.sessions.finish(
-            principal,
-            run_ref,
-            intent,
-            ResearchCompletion(
-                proposal=proposal, review=review, disposition=review.publication_disposition
-            ),
+        completion = ResearchCompletion(
+            proposal=proposal, review=review, disposition=review.publication_disposition
         )
+        composition = None
+        if (
+            launch.program.brief_composition_approval_ref is not None
+            and completion.disposition != "WITHHELD"
+        ):
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":composition-started",
+                    actor="composer",
+                    kind="brief.composition.started",
+                    summary="Final brief composition admitted.",
+                    occurred_at=utc_now(),
+                    data={
+                        "approval_ref": launch.program.brief_composition_approval_ref,
+                        "composer_version": "brief-composer-v0.1",
+                        "prompt_version": "brief-composition-v0.1",
+                        "fidelity_version": FIDELITY_VERSION,
+                    },
+                ),
+            )
+            try:
+                composition = await BriefComposer(
+                    model, max_output_tokens=min(5000, record.limits.max_output_tokens)
+                ).compose(
+                    composition_input(intent, completion, sources),
+                    operation_ref=action_ref + ":brief",
+                    now=utc_now,
+                )
+            except Exception:
+                # Persist a truthful failure without swallowing uncertain charges.
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":composition-failed",
+                        actor="composer",
+                        kind="brief.composition.failed",
+                        summary="Final composition failed; no final brief was published.",
+                        occurred_at=utc_now(),
+                    ),
+                )
+                # Retain evaluated research independently of final communication.
+                # Its publication fence still applies; the failed Runtime state
+                # and missing final record prevent any successful-final claim.
+                await self.tools.revalidate_evidence(principal, run_ref)
+                await context_check()
+                await self.sessions.finish(principal, run_ref, intent, completion)
+                raise
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":composition-completed",
+                    actor="fidelity",
+                    kind="brief.composition.completed",
+                    summary="Fidelity gates passed; final publication is pending."
+                    if composition.disposition == "PUBLISHED"
+                    else "Fidelity gates withheld final publication.",
+                    occurred_at=utc_now(),
+                    data={
+                        "disposition": composition.disposition,
+                        "attempts": len(composition.attempts),
+                        "input_fingerprint": composition.input_fingerprint,
+                        "review_refs": [
+                            item.fidelity.review_ref
+                            for item in composition.attempts
+                            if item.fidelity
+                        ],
+                    },
+                ),
+            )
+        if composition is None:
+            await self.sessions.finish(principal, run_ref, intent, completion)
+        else:
+            await self.tools.revalidate_evidence(principal, run_ref)
+            await context_check()
+            await self.sessions.finish(principal, run_ref, intent, completion, composition)
         state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
         return StepResult(working_state=state, result_ref="research-result:" + run_ref)

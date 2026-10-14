@@ -1,0 +1,241 @@
+"""Immutable final publication; historical reads never confer execution authority."""
+
+from typing import Any
+
+from psycopg.types.json import Jsonb
+
+from pib.adapters.postgres.database import Database, owner_scope
+from pib.adapters.postgres.research import Connection, locked_run
+from pib.core.canonicalization import CanonicalIntent
+from pib.core.errors import ErrorCategory
+from pib.core.final_brief import BriefComposition, composition_input, validate_composition
+from pib.core.research import SourceObservation
+from pib.identity.models import Principal
+from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.persistence.final_briefs import PublishedBrief
+from pib.persistence.research_execution import ResearchCompletion, SourcePermit
+from pib.runtime.policy import fail, fingerprint
+
+
+async def store_final_brief(
+    cx: Connection,
+    scope: str,
+    run_ref: str,
+    intent: CanonicalIntent,
+    completion: ResearchCompletion,
+    sources: tuple[SourceObservation, ...],
+    composition: BriefComposition,
+) -> None:
+    """Called in the research completion transaction, before publication markers."""
+    row = await locked_run(cx, scope, run_ref)
+    composition = BriefComposition.model_validate_json(composition.model_dump_json())
+    input = composition_input(intent, completion, sources)
+    if composition.input_fingerprint != fingerprint(input.model_dump(mode="json")):
+        raise ValueError("composition has mismatched approved research")
+    if contains_research_secret_or_payment_data(composition.model_dump(mode="json")):
+        raise fail(ErrorCategory.INVALID_OPERATION, "BRIEF_PRIVACY_DENIED")
+    digest = fingerprint(composition.model_dump(mode="json"))
+    prior = await (
+        await cx.execute(
+            "SELECT fingerprint FROM pii.brief_compositions WHERE owner_scope=%s AND run_ref=%s",
+            (scope, run_ref),
+        )
+    ).fetchone()
+    if prior:
+        if prior["fingerprint"] != digest:
+            raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "BRIEF_COMPOSITION_CONFLICT")
+        return
+    content = (
+        validate_composition(input, composition) if composition.disposition == "PUBLISHED" else None
+    )
+    await cx.execute(
+        "INSERT INTO pii.brief_compositions VALUES(%s,%s,%s,%s)",
+        (scope, run_ref, digest, Jsonb(composition.model_dump(mode="json"))),
+    )
+    if content is None:
+        return
+    permits_rows = await (
+        await cx.execute(
+            "SELECT body FROM pii.research_source_permits WHERE owner_scope=%s AND run_ref=%s",
+            (scope, run_ref),
+        )
+    ).fetchall()
+    permits = tuple(SourcePermit.model_validate(item["body"]) for item in permits_rows)
+    if {item.observation_ref for item in permits} != {item.observation_ref for item in sources}:
+        raise ValueError("brief sources lack exact permits")
+    clock = await (await cx.execute("SELECT clock_timestamp() AS now")).fetchone()
+    assert clock is not None
+    deadline = (
+        min(row["expires_at"], *(item.expires_at for item in permits))
+        if permits
+        else row["expires_at"]
+    )
+    launch = await (
+        await cx.execute(
+            "SELECT body->'program'->>'expires_at' AS deadline FROM pii.research_launches "
+            "WHERE owner_scope=%s AND run_ref=%s",
+            (scope, run_ref),
+        )
+    ).fetchone()
+    if launch:
+        from datetime import datetime
+
+        deadline = min(deadline, datetime.fromisoformat(launch["deadline"]))
+    if deadline <= clock["now"] or any(not item.display_excerpt for item in permits):
+        raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_RIGHTS_EXPIRED")
+    # Keep source locators/digests and supporting passages in assessments, never
+    # full acquired excerpts or irrelevant source pages in the history snapshot.
+    needed_assessments = {
+        ref for finding in input.outcome.findings for ref in finding.assessment_refs
+    }
+    assessments = tuple(
+        item for item in input.assessments if item.assessment_ref in needed_assessments
+    )
+    needed_sources = {item.observation_ref for item in assessments}
+    needed_sources.update(ref for item in assessments for ref in item.competing_observation_refs)
+    known_sources = {source.observation_ref for source in sources}
+    needed_sources.update(
+        ref
+        for attempt in composition.attempts
+        if attempt.fidelity
+        for objection in attempt.fidelity.objections
+        for ref in objection.context_refs
+        if ref in known_sources
+    )
+    snapshot = tuple(
+        SourceObservation.model_validate(
+            {
+                **source.model_dump(),
+                "excerpt": None,
+            }
+        )
+        for source in sources
+        if source.observation_ref in needed_sources
+    )
+    brief = PublishedBrief(
+        brief_ref="brf_" + fingerprint([scope, run_ref])[:32],
+        tracking_ref=row["tracking_ref"],
+        run_ref=run_ref,
+        intent=input.intent,
+        outcome=input.outcome,
+        research_review_ref=input.research_review_ref,
+        research_review_fingerprint=input.research_review_fingerprint,
+        research_eligibility=input.eligibility,
+        composition=composition,
+        content=content,
+        observations=snapshot,
+        assessments=assessments,
+        permits=tuple(item for item in permits if item.observation_ref in needed_sources),
+        published_at=clock["now"],
+        observed_through=input.observed_through,
+        expires_at=deadline,
+    )
+    body = brief.model_dump(mode="json")
+    await cx.execute(
+        "INSERT INTO pii.final_briefs VALUES(%s,%s,%s,%s,%s,%s,%s,%s)",
+        (
+            scope,
+            run_ref,
+            brief.brief_ref,
+            brief.tracking_ref,
+            fingerprint(body),
+            Jsonb(body),
+            brief.published_at,
+            deadline,
+        ),
+    )
+
+
+class PostgresFinalBriefs:
+    def __init__(self, database: Database) -> None:
+        self.database = database
+
+    async def _read(
+        self,
+        principal: Principal,
+        tracking_ref: str,
+        brief_ref: str | None = None,
+        before: str | None = None,
+    ) -> tuple[PublishedBrief, ...]:
+        scope = owner_scope(principal)
+        async with self.database.transaction() as cx:
+            # Serialize with edit/remove and purge; use wall clock after locking.
+            tracking = await (
+                await cx.execute(
+                    "SELECT id FROM pii.tracking WHERE owner_scope=%s AND id=%s "
+                    "AND removed_at IS NULL FOR UPDATE",
+                    (scope, tracking_ref),
+                )
+            ).fetchone()
+            if tracking is None:
+                return ()
+            rows = await (
+                await cx.execute(
+                    "SELECT b.body FROM pii.final_briefs b WHERE b.owner_scope=%s "
+                    "AND b.tracking_ref=%s AND b.expires_at>clock_timestamp() "
+                    "AND NOT EXISTS(SELECT 1 FROM pii.final_brief_revocations v "
+                    "WHERE v.owner_scope=b.owner_scope AND v.brief_ref=b.brief_ref) "
+                    "AND (%s::text IS NULL OR b.brief_ref=%s) "
+                    "AND (%s::text IS NULL OR (b.published_at,b.brief_ref)< "
+                    "(SELECT published_at,brief_ref FROM pii.final_briefs "
+                    "WHERE owner_scope=%s AND tracking_ref=%s AND brief_ref=%s)) "
+                    "ORDER BY b.published_at DESC,b.brief_ref DESC LIMIT 21",
+                    (
+                        scope,
+                        tracking_ref,
+                        brief_ref,
+                        brief_ref,
+                        before,
+                        scope,
+                        tracking_ref,
+                        before,
+                    ),
+                )
+            ).fetchall()
+        return tuple(PublishedBrief.model_validate(item["body"]) for item in rows)
+
+    async def list(
+        self, principal: Principal, tracking_ref: str, *, before: str | None = None
+    ) -> tuple[PublishedBrief, ...]:
+        return await self._read(principal, tracking_ref, before=before)
+
+    async def revoke(self, principal: Principal, brief_ref: str) -> None:
+        async with self.database.transaction() as cx:
+            await cx.execute(
+                "SELECT t.id FROM pii.tracking t JOIN pii.final_briefs b "
+                "ON b.owner_scope=t.owner_scope AND b.tracking_ref=t.id "
+                "WHERE b.owner_scope=%s AND b.brief_ref=%s FOR UPDATE OF t",
+                (owner_scope(principal), brief_ref),
+            )
+            await cx.execute(
+                "INSERT INTO pii.final_brief_revocations(owner_scope,brief_ref) "
+                "SELECT owner_scope,brief_ref FROM pii.final_briefs "
+                "WHERE owner_scope=%s AND brief_ref=%s ON CONFLICT DO NOTHING",
+                (owner_scope(principal), brief_ref),
+            )
+            # Definitive source-rights withdrawal also invokes the existing run
+            # lifecycle. This fences execution and purges source-bearing receipts
+            # and composition copies through the established controlled authority.
+            await cx.execute(
+                "UPDATE pii.research_runs r SET revoked_at=coalesce(r.revoked_at,now()) "
+                "FROM pii.final_briefs b WHERE b.owner_scope=%s AND b.brief_ref=%s "
+                "AND r.owner_scope=b.owner_scope AND r.run_ref=b.run_ref",
+                (owner_scope(principal), brief_ref),
+            )
+
+    async def get(
+        self, principal: Principal, tracking_ref: str, brief_ref: str
+    ) -> PublishedBrief | None:
+        rows = await self._read(principal, tracking_ref, brief_ref)
+        return rows[0] if rows else None
+
+    async def composition(self, principal: Principal, run_ref: str) -> dict[str, Any] | None:
+        async with self.database.transaction() as cx:
+            await locked_run(cx, owner_scope(principal), run_ref)
+            row = await (
+                await cx.execute(
+                    "SELECT body FROM pii.brief_compositions WHERE owner_scope=%s AND run_ref=%s",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+        return row["body"] if row else None

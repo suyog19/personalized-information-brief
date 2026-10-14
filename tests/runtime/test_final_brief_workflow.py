@@ -1,0 +1,147 @@
+"""Real Dapr/PostgreSQL final communication; model/source/IAM fixtures only."""
+
+import asyncio
+import os
+from uuid import uuid4
+
+import httpx
+import pytest
+
+from pib.bootstrap.runtime_server import RuntimeAPI, product_api
+from pib.identity.models import Principal
+from tests.runtime.integrated_research_support import application, install
+from tests.runtime.test_integrated_research_workflow import Authentication, run
+from tests.runtime.test_integrated_research_workflow import research_worker as research_worker
+
+DSN = os.environ.get("PIB_TEST_POSTGRES_DSN")
+pytestmark = pytest.mark.skipif(
+    not DSN or os.environ.get("PIB_TEST_DAPR") != "1", reason="isolated PostgreSQL/Dapr required"
+)
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "supported",
+        "partial",
+        "inconclusive",
+        "reject",
+        "revision",
+        "failed",
+        "research-veto",
+    ],
+)
+def test_durable_final_composition_history_and_withholding(research_worker, mode):
+    research_worker("brief-" + mode)
+
+    async def exercise():
+        app, research, program = application(DSN, "brief-" + mode)
+        await install(app, program)
+        product = product_api(app, Authentication())
+        product.research = research
+        product.workbench.research = research
+        token = "brief-" + uuid4().hex
+        principal = Principal(user_id="runtime-test:" + token)
+        product.workbench.dev_owners = frozenset({principal})
+        api = RuntimeAPI(app, Authentication(), product=product)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=api), base_url="http://test"
+        ) as client:
+            headers = {"Authorization": "Bearer " + token}
+            created = await client.post(
+                "/api/v1/tracking", headers=headers, json={"message": "direct"}
+            )
+            assert created.status_code == 202
+            path = "/api/v1/tracking/" + created.json()["id"]
+            async with asyncio.timeout(60):
+                while True:
+                    await product.service.reconcile_presentations()
+                    saved = await client.get(path, headers=headers)
+                    if saved.json()["state"] == "saved":
+                        break
+                    await asyncio.sleep(0.2)
+            write_headers = {**headers, "If-Match": saved.headers["etag"]}
+            launched = await client.post(path + "/research", headers=write_headers, json={})
+            assert launched.status_code == 202, launched.json()
+            ref = launched.json()["run_id"]
+            async with asyncio.timeout(60):
+                while True:
+                    response = await client.get(path + "/research/" + ref, headers=headers)
+                    assert response.status_code == 200, response.json()
+                    if response.json()["status"] in {"COMPLETED", "FAILED"}:
+                        break
+                    await asyncio.sleep(0.2)
+            view = response.json()
+            listing = await client.get(path + "/briefs", headers=headers)
+            assert listing.status_code == 200, listing.json()
+            admin = await client.get(path + "/workbench", headers=write_headers)
+            assert admin.status_code == 200, admin.json()
+            diagnostics = admin.json()["research"]
+            if mode in {"reject", "failed", "research-veto"}:
+                assert listing.json()["briefs"] == []
+                if mode == "reject":
+                    assert diagnostics["composition"]["disposition"] == "WITHHELD"
+                    assert len(diagnostics["composition"]["attempts"]) == 2
+                    assert view["final_brief_status"] == "WITHHELD"
+                elif mode == "failed":
+                    assert view["status"] == "FAILED"
+                    assert any(
+                        e["kind"] == "brief.composition.failed" for e in diagnostics["events"]
+                    )
+                else:
+                    assert not any(
+                        e["kind"] == "brief.composition.started" for e in diagnostics["events"]
+                    )
+                return
+            assert view["status"] == "COMPLETED", view
+            briefs = listing.json()["briefs"]
+            assert len(briefs) == 1
+            brief_id = briefs[0]["brief_id"]
+            expected = {"partial": "PARTIAL", "inconclusive": "INCONCLUSIVE"}.get(
+                mode, "SUFFICIENT"
+            )
+            assert briefs[0]["assessment"] == expected
+            assert len(diagnostics["composition"]["attempts"]) == (2 if mode == "revision" else 1)
+            route = path + "/briefs/" + brief_id
+            detail = (await client.get(route, headers=headers)).json()
+            assert detail["content"]["title"] == "Synthetic final brief"
+            assert "composition" not in detail
+            assert (
+                await client.get(route, headers={"Authorization": "Bearer foreign"})
+            ).status_code == 404
+            for _ in range(2):
+                assert (
+                    await client.post(path + "/research", headers=write_headers, json={})
+                ).json()["run_id"] == ref
+                assert (
+                    len((await client.get(path + "/briefs", headers=headers)).json()["briefs"]) == 1
+                )
+            changed = await client.post(
+                path + "/changes", headers=write_headers, json={"message": "direct updated"}
+            )
+            assert changed.status_code == 202
+            historical = (await client.get(route, headers=headers)).json()
+            assert not historical["current_need"]
+            assert historical["content"] == detail["content"]
+            async with asyncio.timeout(60):
+                while True:
+                    await product.service.reconcile_presentations()
+                    revised = await client.get(path, headers=headers)
+                    if revised.json()["state"] == "saved":
+                        break
+                    await asyncio.sleep(0.2)
+            archive = await client.get(
+                path + "/workbench",
+                headers={
+                    **headers,
+                    "If-Match": revised.headers["etag"],
+                },
+            )
+            assert archive.status_code == 200, archive.json()
+            assert archive.json()["brief_history"][0]["run_ref"] == ref
+            assert not archive.json()["brief_history"][0]["current_need"]
+            assert (await client.get(path + "/research/" + ref, headers=headers)).json()[
+                "status"
+            ] == "SUPERSEDED"
+
+    run(exercise())

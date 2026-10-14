@@ -6,9 +6,11 @@ from typing import Any
 from psycopg.types.json import Jsonb
 
 from pib.adapters.postgres.database import Database, owner_scope
+from pib.adapters.postgres.final_briefs import store_final_brief
 from pib.adapters.postgres.research import PostgresResearchRepository, locked_run, storage_record
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
+from pib.core.final_brief import BriefComposition
 from pib.core.research import SourceObservation
 from pib.core.research_review import validate_publication_review
 from pib.identity.models import Principal
@@ -361,6 +363,7 @@ class PostgresResearchSessions:
         run_ref: str,
         intent: CanonicalIntent,
         completion: ResearchCompletion,
+        composition: BriefComposition | None = None,
     ) -> None:
         sources = await self.observations(principal, run_ref)
         disposition = validate_publication_review(
@@ -401,6 +404,10 @@ class PostgresResearchSessions:
             if prior:
                 if prior["fingerprint"] != digest:
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_COMPLETION_CONFLICT")
+                if composition is not None:
+                    await store_final_brief(
+                        cx, scope, run_ref, intent, completion, commit_sources, composition
+                    )
                 return
             if (
                 completion.proposal.outcome.run_ref != run_ref
@@ -412,6 +419,10 @@ class PostgresResearchSessions:
                 "INSERT INTO pii.research_completions VALUES(%s,%s,%s,%s)",
                 (scope, run_ref, digest, Jsonb(body)),
             )
+            if composition is not None:
+                await store_final_brief(
+                    cx, scope, run_ref, intent, completion, commit_sources, composition
+                )
             if disposition != "WITHHELD":
                 publication = completion.proposal.model_dump(mode="json")
                 await cx.execute(

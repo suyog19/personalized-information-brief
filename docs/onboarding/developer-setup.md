@@ -93,4 +93,44 @@ Research setup and usage require each developer's own approved `PIB_RESEARCH_CON
 
 ## What has been verified
 
+### Cluster 1 candidate testing
+
+The candidate branches originate from `sj-integrated`. Do not apply the lifecycle
+change to a shared deployment before its independent review. No existing private
+configuration or research budget has been changed by implementation.
+
+Unpaid deterministic tests:
+
+```powershell
+python -m pytest tests/unit -q
+.\scripts\test-local-dev.ps1 -FinalBriefing -TestDatabase pii_cluster1_tests
+cd web
+npm test
+npm run build
+npm run test:browser -- briefs.spec.ts research.spec.ts workbench.spec.ts
+```
+
+The integration helper requires the existing local test images/network and an
+isolated test database, not production data. Browser suites use synthetic boundary
+fixtures; they do not establish real IAM or model quality.
+
+After review/merge and a separate explicitly approved model budget, install a new
+immutable research programme with `brief_composition_approval_ref` referring to
+that authorization. Use a distinct programme ID and approved cost/token/call
+ceilings; reserve capacity for up to four extra model calls per research result.
+Never retrofit/replenish an old programme or release its protected UAT reserve.
+Existing programmes without the field retain their original behavior/fingerprint.
+The configured exact source grants must remain valid for historical reads.
+
+For normal DEV owner testing, use the startup/login instructions above. Open a
+saved information need, run authorized research and inspect Your briefs, Latest
+brief, Previous briefs, Sources and unanswered questions. Bookmark a selected
+brief, refresh, sign in again and confirm access; authentication deliberately
+stores no durable browser bearer token. Create a separately authorized subsequent
+run to verify chronology. Edit the need and verify the original-version label;
+remove it and verify all brief URLs are inaccessible. The existing owner Workbench
+shows composition/fidelity in Evaluation and historical final snapshots in Final
+result. Do not execute these paid research/model actions under this task's $0
+authorization. Provider wire-schema acceptance and owner UAT remain separate gates.
+
 The merged PR reports local integration and browser coverage and hosted checks. **This document has not been verified on five clean machines.** See [verification](verification.md) for the remaining independent onboarding acceptance checks.
