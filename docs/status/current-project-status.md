@@ -23,6 +23,15 @@ Historical Agent #1 promotion gate: [Responsibility #1 status](responsibility-on
 
 ## Immediate priorities
 
+Cluster 1 review candidate, 14 October 2026: dedicated final composition/fidelity,
+immutable final snapshots/history APIs, a product inbox and Workbench extension.
+The [implementation register](../implementation/cluster1-final-briefing-v0.1.md)
+records deterministic evidence and remaining gates. It is not merged, independently
+security-approved, provider-schema-proven or live semantically accepted. BRF-02,
+BRF-03, BRF-04 and ADM-02 remain Partial in the capability workbook; broader
+personalized/change-aware and complete recurring-journey scope remains outside
+Cluster 1. No workbook promotion is justified by fixture success alone.
+
 1. Team onboarding: stable docs and credentials, independent local setup, contributor workflow and CI checks.
 2. After separate authorization: improve generic Research Agent failure classes with DEV/Validation discipline.
 3. Develop the remaining PII responsibilities incrementally, reusing shared contracts/runtime/identity/persistence.

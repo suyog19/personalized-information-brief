@@ -1,0 +1,65 @@
+# Cluster 1 focused security/privacy review v0.1
+
+Author assessment, 14 October 2026. **Not independent approval.** Owner authorized
+the narrow historical-final lifecycle amendment conditionally. No independent
+reviewer is designated; lifecycle/security-sensitive PR must remain unmerged.
+
+## Reviewer checklist
+
+- [ ] Ownership: every SQL read/write/cursor/revocation binds authenticated
+  `owner_scope`; user/tenant isolation applies to both parent tracking and run.
+- [ ] Historical access: edits preserve only immutable published final snapshots;
+  original intent/run associations remain unchanged. Historical access grants no
+  execution capability. Review the separate snapshot read boundary rather than
+  weakening `locked_run`.
+- [ ] Stale publication: tracking-first transaction locks, exact canonical/version/
+  token fence, database admission trigger and independent review fingerprints
+  prevent edited/removed/ineligible runs from publishing. Review retry recovery.
+- [ ] Retention: deadline is the minimum run/programme/source deadline, checked
+  after locks. Confirm final snapshots contain finding-linked passages/digests
+  and permits, not full acquired excerpts, memory or private conversation.
+- [ ] Deletion: removal denies API access immediately; controlled purge deletes
+  final bodies and source-bearing research/composition copies. Application role
+  cannot bypass evidence immutability; audit/revocation barriers remain non-content.
+- [ ] Source licensing: current exact rights/redirect lineage/permit checks precede
+  every release. Definitive revocation hides and fences permanently and makes
+  bodies purgeable. Temporary configuration failure withholds without deleting.
+- [ ] Publication/fidelity: schema and citation correctness are separate from
+  entailment. Material semantic objections veto ACCEPT; qualifications cannot be
+  dropped; revisions are bounded; no successful-final fallback on failure.
+- [ ] API/admin: ordinary endpoints exclude model responses, assessment passages,
+  prompt/internal review/cost data. Workbench allowlist and IAM gates apply before
+  and after projection; historical snapshot display never invents execution steps.
+- [ ] Cost/privacy: opt-in approval changes the immutable programme fingerprint;
+  omitted/null field preserves legacy serialization. No old budget is replenished.
+  Durable operation identities and uncertain-charge receipts survive failures.
+- [ ] Migration: 0018 is additive, preserves existing evidence and core migrations,
+  and retains the existing narrow purge authority. Check application/lifecycle
+  privileges and all trigger paths as an unprivileged application role.
+
+## Author findings and evidence
+
+The baseline edit policy revoked all research and its purge removed publications.
+The amendment uses separate final snapshots while retaining that original fence.
+There is no IAM action expansion or change to canonical meaning, personal memory,
+consent or independent research-publication authority. All final model inputs are
+bounded approved research; tools are unavailable to the composer.
+
+Tests cover foreign owner/tenant, duplicate/changed publication, immutable bodies,
+original-version association, edit retention after original-research purge,
+removal, source deadlines, missing permits, source-rights replay barriers,
+stale-run writes, authenticated APIs, withheld research/fidelity, revision and
+technical failure. Runtime fixtures verify persisted Workbench receipts and
+historical snapshots. The acceptance report records exact commands and results.
+
+Residual gates: independent review, exact provider wire-schema acceptance,
+Development semantic evaluation and normal real-IAM owner browser acceptance.
+No live execution, real semantic reliability or production/backup erasure is
+established. Source-rights outages must be reviewed carefully: only definitive
+`BRIEF_RIGHTS_REVOKED` installs the replay barrier. Configuration unavailability
+must not be reclassified as a permanent source withdrawal.
+
+Required review lanes: Research Intelligence; Evidence & Independent Evaluation;
+Product & Platform, with an independent security/privacy reviewer for lifecycle
+SQL and cross-boundary contracts. GitHub currently lists only the owner as a
+collaborator and no CODEOWNERS file; the user will designate an authorized reviewer.

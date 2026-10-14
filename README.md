@@ -20,6 +20,15 @@
 
 ## Start here
 
+Cluster 1 review candidate: a dedicated bounded final composer/fidelity review,
+immutable final-brief history across edits, an in-app inbox and persisted Workbench
+diagnostics are implemented on feature branches targeting `sj-integrated`.
+See the [design and verification](docs/implementation/cluster1-final-briefing-v0.1.md),
+[final briefing contract](docs/contracts/final-briefing-v0.1.md) and
+[security review checklist](docs/implementation/cluster1-security-review-v0.1.md).
+Independent lifecycle review, provider schema acceptance, semantic evaluation and
+normal DEV owner acceptance remain open. No paid execution is authorized here.
+
 1. [Full-stack developer setup](docs/onboarding/developer-setup.md) — Windows / Docker / Python / Node / IAM / Vite.
 2. [Current working architecture](docs/architecture/current-working-system.md) — diagrams and boundaries.
 3. [Current project status](docs/status/current-project-status.md) — implemented vs experimental vs planned.

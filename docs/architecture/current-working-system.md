@@ -57,6 +57,28 @@ All views must reflect persisted, owner- and version-authorized records, not rec
 
 ## Implemented versus next
 
+### Cluster 1 review candidate (unmerged)
+
+The accepted research proposal and independent review remain unchanged. A
+downstream `BriefComposer` can compose only eligible evaluated research, followed
+by an independent `BriefFidelityReview`; deterministic publication owns the final
+commit. Both calls use the existing ModelPort/durable operation and budget gates,
+with explicit opt-in approval and at most one revision. They have no tools or
+personal memory. No additional agent framework or deployable service is added.
+
+Migration 0018 adds separate immutable final snapshots and composition receipts.
+Existing research continues to be revoked on edit. Owner-approved final snapshots
+survive edits as original-version history, with minimum licensed evidence lineage;
+removal, source rights and the earliest retention deadline remain authoritative.
+Definitive source withdrawal installs a replay barrier and invokes existing run
+revocation/purge. Ordinary list/detail/source APIs expose readable briefs; the
+existing five Workbench views inspect actual composition and publication records,
+including up to 20 recent historical final snapshots.
+
+See [the final briefing contract](../contracts/final-briefing-v0.1.md) and
+[focused security review](../implementation/cluster1-security-review-v0.1.md).
+This amendment cannot merge until independent lifecycle/security review is complete.
+
 Implemented: user login and saved needs; Agent #1 with versioned canonical intent; User Understanding and consent controls; on-demand adaptive research; original-source inspection; durable evidence and runs; independent evaluation; gated publication; five-view Workbench.
 
 Experimental: general research reliability, evaluator sufficiency on unseen cases and broader DEV/Validation confidence. One audited supported live run does not establish population-wide quality.

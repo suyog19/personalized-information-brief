@@ -20,6 +20,7 @@ from pib.core.final_brief import (
     required_qualifications,
     validate_content,
 )
+from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 from pib.runtime.policy import fingerprint
@@ -55,6 +56,8 @@ class BriefComposer:
         self, input: BriefInput, *, operation_ref: str, now: Callable[[], datetime]
     ) -> BriefComposition:
         input = BriefInput.model_validate_json(input.model_dump_json())
+        if contains_research_secret_or_payment_data(input.model_dump(mode="json")):
+            raise ValueError("composition context violates technical privacy")
         if len(input.model_dump_json().encode()) > 192000:
             raise ValueError("composition context exceeds bound")
         attempts: list[CompositionAttempt] = []

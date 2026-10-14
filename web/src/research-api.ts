@@ -1,6 +1,9 @@
 import { request } from './api'
 
 export type ResearchView = {
+  final_brief_status?: 'PUBLISHED' | 'WITHHELD' | 'NOT_COMPOSED'
+  composition?: { composer_version: string; prompt_version: string; schema_version: string; fidelity_version: string; input_fingerprint: string; disposition: string; attempts: { attempt: number; operation_ref: string; provider?: string | null; model?: string | null; withholding_reason?: string | null; content?: unknown; fidelity?: { review_ref: string; version: string; reviewed_at: string; verdict: string; summary: string; objections: { severity: string; category: string; message: string }[] } | null }[] } | null
+  final_publications?: { brief_id: string; title: string; published_at: string; need_version: number; current_need: boolean }[]
   rerun_of?: string | null
   rerun_eligible?: boolean
   run_id: string; status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'FAILED' | 'CANCELLED' | 'SUPERSEDED' | 'REVOKED'
@@ -15,7 +18,7 @@ export type ResearchView = {
   events: { sequence: number; event_ref: string; occurred_at: string; actor: string; kind: string; summary: string; data: Record<string, unknown> }[]
   error?: string | null
 }
-export type ResearchAvailability = { available: boolean; run: ResearchView | null }
+export type ResearchAvailability = { available: boolean; run: ResearchView | null; briefs_available?: boolean }
 export const activeResearch = (value?: ResearchView | null) => value?.status === 'QUEUED' || value?.status === 'RUNNING'
 export const researchPath = (id: string) => `/api/v1/tracking/${encodeURIComponent(id)}/research`
 export const readResearch = (id: string, token: string, signal: AbortSignal) => request<ResearchAvailability>(researchPath(id), token, undefined, signal)

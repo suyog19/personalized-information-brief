@@ -213,3 +213,19 @@ def test_invalid_composition_exhaustion_never_publishes():
     assert result.disposition == "WITHHELD"
     with pytest.raises(ValueError, match="withheld"):
         validate_composition(input, result)
+
+
+def test_technical_secret_in_composition_context_never_calls_model():
+    input, _ = fixture()
+    source = input.observations[0].model_copy(update={"excerpt": "api_key=private-secret-value"})
+    input = input.model_copy(update={"observations": (source,)})
+    model = ScriptedModel([])
+    with pytest.raises(ValueError, match="privacy"):
+        asyncio.run(
+            BriefComposer(model).compose(
+                input,
+                operation_ref="final:private",
+                now=lambda: input.outcome.evaluated_at,
+            )
+        )
+    assert model.requests == []

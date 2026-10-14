@@ -1,0 +1,99 @@
+# Final briefing contract v0.1
+
+Cluster 1 development implementation; independent review and live semantic gates
+remain open. CanonicalIntent and existing Research Agent contracts are unchanged.
+
+## Authority and communication
+
+`BriefComposer` is a downstream ModelPort capability, not an acquiring Research
+Agent. `BriefInput` contains accepted semantic requirements and lineage, an
+eligible evaluated outcome, bounded inspected observations/assessments, review
+caveats and evidence cutoff. It excludes original private conversation, owner
+identities, user memory and external tool access. Technical privacy and byte
+bounds apply before any model request. Only licensed, authorized research is
+eligible. Search candidates cannot establish evidence.
+
+`FinalBriefContent` supports title, cited summary, findings, optional cited
+explanation, uncertainties, limitations and unresolved requirements. No optional
+section is required to contain meaningless text. Summary/explanation references
+approved findings; displayed findings reference their supported observations.
+All exact material qualifications and unresolved requirements are preserved.
+
+Structural validation, passage/citation closure and independent semantic fidelity
+are separate. The reviewer checks all narrative including title for invention,
+omission, incorrect attribution, strengthened certainty and misleading emphasis.
+Fidelity fingerprints bind complete input and content. ACCEPT with a material or
+critical objection is still a veto. Correct IDs alone never prove entailment.
+At most one revision/fidelity recheck is permitted. No unreviewed fallback can
+publish. Durable provider failures and uncertain charges are not automatically
+repeated. Evaluated research is retained separately on composition failure,
+subject to its existing lifecycle; it is never labeled a successful final brief.
+
+Versions: `brief-composer-v0.1`, `brief-composition-v0.1`,
+`final-brief-content-v0.1`, `brief-fidelity-v0.1`. Model/provider attribution is
+recorded separately for each attempt and fidelity call. Runtime operation receipts
+retain prompt/schema, price, tokens, costs and unknown-charge reservations.
+The immutable research programme must explicitly carry a
+`brief_composition_approval_ref` to enable these extra calls; omitted/null values
+serialize exactly like legacy programmes. An existing programme cannot be
+modified or replenished in place. No live execution is approved by this document.
+
+## Publication and lifecycle
+
+Application persistence revalidates evaluated research, composition and fidelity
+against transaction-loaded sources. It checks owner, tracking state, original
+canonical reference/version/edit token, programme/source deadlines and permits.
+One immutable final brief exists per owner/research run, with a stable `brf_` ID.
+Exact retries reuse it; changed compositions conflict. Completion, final receipt
+and research publication commit atomically. A committed completion is recoverable
+without a new model call. Failure and withholding never create a final brief.
+
+Final snapshots retain original intent/outcome/review/run links, accepted content,
+composition/fidelity attribution, publication timestamp, evidence cutoff and the
+earliest applicable deadline. They retain only finding-linked assessments,
+supporting passages, citation/competing-source locators/digests and their permits;
+full acquired excerpts are omitted. Final content and lineage cannot be updated.
+Future correction/retraction records must refer to the stable ID rather than
+overwriting it; those workflows are outside Cluster 1.
+
+Owner-approved lifecycle amendment, 14 October 2026: edits revoke unfinished and
+original research as before, while already-published final snapshots can be read
+as historical. This does not authorize further research or restore revoked data.
+Tracking removal denies all historical access immediately. Deadlines and current
+source rights are rechecked on release. Definitive source-rights withdrawal
+installs a non-content final replay barrier and invokes original run revocation,
+so controlled purge removes final, source and composition copies. A temporary
+configuration outage withholds access without permanent revocation. The existing
+privileged purge role/function owns body removal; application APIs have no delete
+shortcut. Retained identity/audit/financial barriers contain no source text.
+Backup erasure is not established by these local tests.
+
+The existing research tables and historic publications are neither rewritten nor
+backfilled. Migration 0018 adds separate snapshots/receipts/revocation barriers
+and wraps the existing purge append-only. Independent security review is required
+before merge of this lifecycle amendment.
+
+## Product API
+
+Authenticated, owner-authorized GET operations:
+
+- `/api/v1/tracking/{id}/briefs`: latest-first published briefs, 20 per page;
+  `before={brief_id}` continues the original publication ordering.
+- `/api/v1/tracking/{id}/briefs/{brief_id}`: readable content, version association,
+  publication/cutoff/deadline and licensed source attribution.
+- `/api/v1/tracking/{id}/briefs/{brief_id}/sources`: source metadata only.
+
+No browser/model-supplied owner ID is accepted. Unknown, removed, expired,
+foreign-owner and rights-revoked records are unavailable. Responses exclude
+evidence excerpts, internal model responses, review objections, prompts and cost
+ledgers. `current_need` distinguishes an original-version snapshot from the
+current saved need. Failed investigations are represented by existing research
+status, not a published final brief. The current research availability response
+adds `briefs_available` only when the inbox service is composed; existing disabled
+research configurations retain their original response shape.
+
+Workbench diagnostics remain behind the existing DEV-owner allowlist and IAM
+check. The five views inspect persisted composition attempts, fidelity objections,
+withholding/failure events, publication identities and original lineage. The final
+result view also shows up to 20 recent persisted final snapshots across edits;
+it does not fabricate unavailable historical execution activity.

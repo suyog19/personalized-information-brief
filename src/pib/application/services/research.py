@@ -5,6 +5,7 @@ from typing import Any, Protocol
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.ports import TrackingRepository
+from pib.application.services.briefs import BriefApplicationService
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.research import CanonicalIntentLink
 from pib.core.types import VersionEnvelope
@@ -42,6 +43,10 @@ class ResearchReadRights(Protocol):
     async def revalidate_evidence(self, principal: Principal, run_ref: str) -> None: ...
 
 
+class BriefDiagnostics(Protocol):
+    async def composition(self, principal: Principal, run_ref: str) -> dict[str, Any] | None: ...
+
+
 class ResearchApplicationService:
     def __init__(
         self,
@@ -54,10 +59,13 @@ class ResearchApplicationService:
         rights: ResearchReadRights,
         program: ResearchProgram,
         versions: VersionEnvelope,
+        briefs: BriefApplicationService | None = None,
+        final_briefs: BriefDiagnostics | None = None,
     ) -> None:
         self.tracking, self.canonical, self.sessions = tracking, canonical, sessions
         self.orchestrator, self.authorization, self.rights = orchestrator, authorization, rights
         self.program, self.versions = program, versions
+        self.briefs, self.final_briefs = briefs, final_briefs
 
     def _rerun_eligible(
         self, launch: ResearchLaunch, runtime: Any, financial: ResearchFinancialStatus
@@ -124,7 +132,16 @@ class ResearchApplicationService:
             if launch
             else None
         )
-        return {"available": available, "run": view}
+        return {
+            "available": available,
+            "run": view,
+            **({"briefs_available": True} if self.briefs is not None else {}),
+            **(
+                {"brief_history": await self.briefs.diagnostic_history(principal, identity)}
+                if diagnostics and self.briefs is not None
+                else {}
+            ),
+        }
 
     async def start(
         self, principal: Principal, identity: str, token: str, rerun_of: str | None = None
@@ -381,8 +398,18 @@ class ResearchApplicationService:
                             for item in review.checkpoints
                         ],
                     }
+                if self.final_briefs is not None:
+                    receipt = await self.final_briefs.composition(principal, run_ref)
+                    view["final_brief_status"] = (
+                        receipt["disposition"] if receipt else "NOT_COMPOSED"
+                    )
             if diagnostics:
                 view["events"] = list(await self.sessions.events(principal, run_ref))
+                if self.final_briefs is not None:
+                    view["composition"] = await self.final_briefs.composition(principal, run_ref)
+                if self.briefs is not None:
+                    history = await self.briefs.list(principal, identity)
+                    view["final_publications"] = history["briefs"]
             if runtime and runtime.snapshot.status == "FAILED":
                 view["error"] = (
                     "A technical failure stopped this run. "

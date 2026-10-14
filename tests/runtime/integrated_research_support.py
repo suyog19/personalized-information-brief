@@ -20,6 +20,7 @@ from support import TestAuthorization, TestModel  # noqa: E402
 
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository  # noqa: E402
 from pib.adapters.postgres.database import Database  # noqa: E402
+from pib.adapters.postgres.final_briefs import PostgresFinalBriefs  # noqa: E402
 from pib.adapters.postgres.research_execution import PostgresResearchSessions  # noqa: E402
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository  # noqa: E402
 from pib.adapters.postgres.telemetry import PostgresTelemetry  # noqa: E402
@@ -27,9 +28,11 @@ from pib.adapters.postgres.tracking import PostgresTrackingRepository  # noqa: E
 from pib.adapters.postgres.workbench import PostgresConversationHistory  # noqa: E402
 from pib.agents.research.models import ResearchDecision, ResearchSourceScope  # noqa: E402
 from pib.application.orchestration.service import ApplicationOrchestrator  # noqa: E402
+from pib.application.services.briefs import BriefApplicationService  # noqa: E402
 from pib.application.services.research import ResearchApplicationService  # noqa: E402
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions  # noqa: E402
 from pib.bootstrap.research_execution import ResearchExecution, research_versions  # noqa: E402
+from pib.core.final_brief import FidelityResponse, FinalBriefContent  # noqa: E402
 from pib.core.research import SourceObservation  # noqa: E402
 from pib.core.research_review import ResearchReviewResponse  # noqa: E402
 from pib.identity.models import AuthorizationDecision  # noqa: E402
@@ -70,8 +73,79 @@ class ResearchModel(TestModel):
     def __init__(self, database, mode):
         super().__init__(database)
         self.mode = mode
+        self.brief_mode = mode.removeprefix("brief-") if mode.startswith("brief-") else None
+        if self.brief_mode:
+            self.mode = (
+                self.brief_mode if self.brief_mode in {"partial", "inconclusive"} else "supported"
+            )
+            if self.brief_mode == "research-veto":
+                self.mode = "veto"
 
     async def generate(self, request, output_type):
+        if output_type in {FinalBriefContent, FidelityResponse}:
+            value = json.loads(request.input_json)
+            input = value["approved_research"]
+            await count_call(
+                self.database,
+                output_type.__name__,
+                request.operation_ref,
+                input["outcome"]["run_ref"],
+            )
+            if output_type is FinalBriefContent:
+                findings = input["outcome"]["findings"]
+                assessments = {item["assessment_ref"]: item for item in input["assessments"]}
+                output = (
+                    {}
+                    if self.brief_mode == "failed"
+                    else {
+                        "title": "Synthetic final brief",
+                        "summary": {
+                            "text": "Measured result 42."
+                            if findings
+                            else "No supported conclusion.",
+                            "finding_refs": [item["finding_ref"] for item in findings],
+                        },
+                        "findings": [
+                            {
+                                "finding_ref": item["finding_ref"],
+                                "text": item["claim"],
+                                "citation_observation_refs": [
+                                    assessments[ref]["observation_ref"]
+                                    for ref in item["assessment_refs"]
+                                    if assessments[ref]["support"] == "SUPPORTED"
+                                ],
+                            }
+                            for item in findings
+                        ],
+                        "explanation": [],
+                        "uncertainties": value["required_uncertainties"],
+                        "limitations": value["required_limitations"],
+                        "unresolved_requirements": value["unresolved_requirements"],
+                    }
+                )
+            else:
+                rejected = self.brief_mode == "reject" or (
+                    self.brief_mode == "revision" and request.operation_ref.endswith(":0")
+                )
+                output = {
+                    "verdict": "REJECT" if rejected else "ACCEPT",
+                    "summary": "Synthetic fidelity judgment",
+                    "objections": [
+                        {
+                            "severity": "MATERIAL",
+                            "category": "PRESENTATION",
+                            "message": "Synthetic misleading summary",
+                        }
+                    ]
+                    if rejected
+                    else [],
+                }
+            return ModelResponse(
+                output=output,
+                provider="test",
+                model="test",
+                usage=ModelUsage(input_tokens=80, output_tokens=50, cost_usd=0.00066),
+            )
         if output_type not in {ResearchDecision, ResearchPublication, ResearchReviewResponse}:
             return await super().generate(request, output_type)
         value = json.loads(request.input_json)
@@ -241,6 +315,10 @@ class RightsTools:
         for permit in await self.sessions.permits(principal, run_ref):
             assert permit.display_excerpt and permit.expires_at > datetime.now(UTC)
 
+    async def revalidate_brief(self, brief):
+        assert brief.expires_at > datetime.now(UTC)
+        assert all(p.display_excerpt and p.expires_at > datetime.now(UTC) for p in brief.permits)
+
     async def execute(self, request):
         # The call ledger is keyed by logical Runtime operation; no in-memory fixture state.
         await count_call(self.database, request.tool_name, request.operation_ref, "tool")
@@ -317,6 +395,7 @@ def application(dsn, mode="supported"):
         tariff_ref="synthetic-tariff",
         provider_rights_ref="synthetic-discovery",
         source_policy_ref="synthetic-source",
+        brief_composition_approval_ref="UNPAID_FIXTURE_ONLY" if mode.startswith("brief-") else None,
         limits=ResourceLimits(
             max_steps=16,
             max_model_calls=16,
@@ -358,6 +437,15 @@ def application(dsn, mode="supported"):
         rights=tools,
         program=program,
         versions=versions,
+        briefs=BriefApplicationService(
+            PostgresTrackingRepository(database),
+            PostgresFinalBriefs(database),
+            authorization,
+            tools,
+        )
+        if mode.startswith("brief-")
+        else None,
+        final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     return app, research, program
 

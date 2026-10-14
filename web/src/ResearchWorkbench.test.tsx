@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ResearchWorkbench, type Workbench } from './ResearchWorkbench'
 import { researchFixture } from './research-fixtures'
+import { finalBriefFixture } from './brief-fixtures'
 
 export const fixture: Workbench = {
   tracking_id: 'trk_' + '1'.repeat(32), research_status: 'NOT_RESEARCHED',
@@ -56,6 +57,22 @@ test('expired session invokes reauthentication', async () => {
   const expired = vi.fn()
   show(expired)
   await waitFor(() => expect(expired).toHaveBeenCalledOnce())
+})
+
+test('historical final publication remains inspectable without invented research activity', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ ...fixture,
+    brief_history: [{ ...finalBriefFixture, current_need: false, run_ref: 'original-run',
+      outcome_ref: 'original-outcome', research_review_ref: 'original-review',
+      research_eligibility: 'QUALIFIED', composition: { composer_version: 'brief-composer-v0.1',
+        prompt_version: 'brief-composition-v0.1', fidelity_version: 'brief-fidelity-v0.1' } }],
+  })))
+  show(); await screen.findByText('Accepted intent · version 7')
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Final result' }))
+  expect(screen.getByRole('heading', { name: 'Persisted final briefs' })).toBeVisible()
+  await userEvent.setup().click(screen.getByText(/Study result ·/))
+  expect(screen.getByText('original-run / original-outcome')).toBeVisible()
+  expect(screen.getByText('This brief answers an earlier version of this information need.')).toBeVisible()
+  expect(screen.queryByText('Final composition admitted')).not.toBeInTheDocument()
 })
 
 test('selected saved run uses a protected read without any research command', async () => {

@@ -114,6 +114,40 @@ class ProductAPI:
                 await self.reply(send, 200, {"research_workbench": allowed})
                 return
             diagnostics = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})/workbench", path)
+            brief_route = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs"
+                r"(?:/(brf_[a-f0-9]{32})(/sources)?)?",
+                path,
+            )
+            if brief_route:
+                identity, brief_ref, sources = brief_route.groups()
+                if method != "GET":
+                    raise ProductError("INVALID_REQUEST")
+                if self.research is None or self.research.briefs is None:
+                    raise ProductError("UNAVAILABLE")
+                from urllib.parse import parse_qs
+
+                try:
+                    raw_query = scope.get("query_string", b"")
+                    if len(raw_query) > 1024:
+                        raise ProductError("INVALID_REQUEST")
+                    query = parse_qs(raw_query.decode("ascii"), keep_blank_values=True)
+                except UnicodeError:
+                    raise ProductError("INVALID_REQUEST") from None
+                if set(query) - {"before"} or any(len(v) != 1 for v in query.values()):
+                    raise ProductError("INVALID_REQUEST")
+                before = query.get("before", [None])[0]
+                if before is not None and not re.fullmatch(r"brf_[a-f0-9]{32}", before):
+                    raise ProductError("INVALID_REQUEST")
+                result = (
+                    await self.research.briefs.read(
+                        principal, identity, brief_ref, sources_only=bool(sources)
+                    )
+                    if brief_ref
+                    else await self.research.briefs.list(principal, identity, before=before)
+                )
+                await self.reply(send, 200, result)
+                return
             if method == "GET" and diagnostics:
                 if self.workbench is None:
                     raise ProductError("NOT_FOUND")

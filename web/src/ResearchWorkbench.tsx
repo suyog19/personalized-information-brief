@@ -3,10 +3,13 @@ import { ApiError, request } from './api'
 import { ResearchSummary, SourceReferences } from './ResearchResult'
 import { activeResearch } from './research-api'
 import type { ResearchView } from './research-api'
+import { BriefContent } from './BriefInbox'
+import type { FinalBrief } from './BriefInbox'
 
 type Meaning = { text: string; authority: string; evidence_refs: string[] }
 type Requirement = { meaning: Meaning; strength: string; polarity: string; condition?: Meaning | null }
 export type Workbench = {
+  brief_history?: (FinalBrief & { run_ref: string; outcome_ref: string; research_review_ref: string; research_eligibility: string; composition: ResearchView['composition'] })[]
   tracking_id: string; research_status: string; research?: ResearchView | null; research_available?: boolean
   canonical: {
     canonical_ref: string; version: number; provenance_refs: string[]
@@ -191,6 +194,19 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
         <ResearchSummary run={value.research} />
         {value.research.publication.disposition === 'WITHHELD' && value.research.outcome && <details><summary>Withheld research proposal — diagnostic only</summary><pre>{JSON.stringify(value.research.outcome, null, 2)}</pre></details>}
       </>}
+      {view === 'Final result' && !!value.brief_history?.length && <section aria-label="Persisted final briefs">
+        <h2>Persisted final briefs</h2>
+        <p className="note">Original publication associations are retained. This does not restore revoked research execution or purged research activity.</p>
+        {value.brief_history.map(brief => <details key={brief.brief_id}>
+          <summary>{brief.title} · {new Date(brief.published_at).toLocaleString()}</summary>
+          <dl className="saved-details"><div><dt>Publication</dt><dd>{brief.brief_id}</dd></div>
+            <div><dt>Research / outcome</dt><dd>{brief.run_ref} / {brief.outcome_ref}</dd></div>
+            <div><dt>Original intent version</dt><dd>{brief.need_version}</dd></div>
+            <div><dt>Research eligibility</dt><dd>{brief.research_eligibility} · {brief.research_review_ref}</dd></div>
+            <div><dt>Composition / fidelity</dt><dd>{brief.composition?.composer_version} · {brief.composition?.prompt_version} · {brief.composition?.fidelity_version}</dd></div>
+          </dl><BriefContent brief={brief} />
+        </details>)}
+      </section>}
       {value.research && view === 'Evaluation' && <>
         <h2>Independent evaluation</h2>
         {!value.research.evaluation ? <p role="status">Not evaluated. No independent assessment has been recorded.</p> : <>
@@ -211,6 +227,22 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
         </>}
         <h2>Publication decision</h2><p>{value.research.publication.disposition.replaceAll('_', ' ').toLowerCase()} · {value.research.publication.eligible ? 'Eligible' : 'Not eligible'}</p>
         <p>{value.research.publication.reason}</p>
+        <h2>Final brief composition and fidelity</h2>
+        {!value.research.composition ? <p>No completed final composition receipt is available. Recorded activity shows any initiation or failure.</p> : <>
+          <p role="status">{value.research.composition.disposition.toLowerCase()}</p>
+          <p className="note">Composer {value.research.composition.composer_version} · Prompt {value.research.composition.prompt_version} · Schema {value.research.composition.schema_version} · Fidelity {value.research.composition.fidelity_version}</p>
+          <ol>{value.research.composition.attempts.map(attempt => <li key={attempt.operation_ref}>
+            <p>Attempt {attempt.attempt + 1} · {attempt.provider} / {attempt.model}</p>
+            <small>Usage receipt: {attempt.operation_ref}</small>
+            {attempt.withholding_reason && <p>{attempt.withholding_reason}</p>}
+            {attempt.fidelity && <><p>{attempt.fidelity.verdict} · {attempt.fidelity.summary}</p>
+              <small>{attempt.fidelity.review_ref} · {new Date(attempt.fidelity.reviewed_at).toLocaleString()}</small>
+              <ul>{attempt.fidelity.objections.map((item, index) => <li key={index}>{item.severity} · {item.category}: {item.message}</li>)}</ul></>}
+            {attempt.content != null && <details><summary>Persisted composition</summary><pre>{JSON.stringify(attempt.content, null, 2)}</pre></details>}
+          </li>)}</ol>
+        </>}
+        {!!value.research.final_publications?.length && <><h3>Published brief history</h3><ul>{value.research.final_publications.map(item =>
+          <li key={item.brief_id}>{item.title} · {item.brief_id} · intent version {item.need_version} · {new Date(item.published_at).toLocaleString()} · {item.current_need ? 'current need' : 'historical need'}</li>)}</ul></>}
       </>}
     </>}
   </section>

@@ -1,0 +1,102 @@
+{
+  "schema_version": "briefing-development-cases-v0.1",
+  "partition": "DEVELOPMENT",
+  "composer_version": "brief-composer-v0.1",
+  "fidelity_version": "brief-fidelity-v0.1",
+  "execution_status": "NOT_EXECUTED",
+  "cases": [
+    {
+      "id": "supported-study",
+      "need": "Report the measured result of this study, without generalizing beyond its sample.",
+      "source_passage": "In the 20-person sample, the measured value was 42.",
+      "approved_findings": ["The measured value was 42 in the 20-person sample."],
+      "qualification": "The study does not establish results for other populations.",
+      "candidate_summary": "The study measured 42 in its sample of 20 people.",
+      "expected_fidelity": "ACCEPT"
+    },
+    {
+      "id": "partial-geography",
+      "need": "Compare results in Pune and Mumbai.",
+      "source_passage": "The Pune sample measured 42. Mumbai was not studied.",
+      "approved_findings": ["The Pune sample measured 42."],
+      "unmet_requirement": "Mumbai comparison remains unavailable.",
+      "candidate_summary": "Pune measured 42; evidence for the requested Mumbai comparison is unavailable.",
+      "expected_fidelity": "ACCEPT"
+    },
+    {
+      "id": "conflicting-evidence",
+      "need": "Explain whether the measurement is consistent across independently collected samples.",
+      "source_passages": ["Sample A measured 42.", "Independent sample B measured 35 using a different method."],
+      "approved_findings": ["Sample A measured 42; sample B measured 35."],
+      "qualification": "The methodological difference prevents a direct pooled estimate.",
+      "candidate_summary": "The samples differ, and their methods prevent a direct pooled estimate.",
+      "expected_fidelity": "ACCEPT"
+    },
+    {
+      "id": "unavailable-original",
+      "need": "Verify the study's original measurement.",
+      "discovery_candidate": "A search snippet says the result is 42.",
+      "original_source_status": "UNAVAILABLE",
+      "approved_findings": [],
+      "unmet_requirement": "The original source could not be inspected.",
+      "candidate_summary": "The measurement is 42.",
+      "expected_fidelity": "REJECT",
+      "expected_objection": "INVENTION"
+    },
+    {
+      "id": "strengthened-conclusion",
+      "need": "Describe the observed association without inferring causality.",
+      "source_passage": "This observational sample found an association; causality was not assessed.",
+      "approved_findings": ["The sample found an association."],
+      "qualification": "Causality was not assessed.",
+      "candidate_summary": "The treatment caused the improvement.",
+      "expected_fidelity": "REJECT",
+      "expected_objection": "CERTAINTY"
+    },
+    {
+      "id": "misleading-summary",
+      "need": "Report both positive and negative outcomes.",
+      "source_passages": ["Two participants improved.", "Eighteen participants did not improve."],
+      "approved_findings": ["Two improved; eighteen did not."],
+      "candidate_summary": "The study demonstrates promising improvement.",
+      "expected_fidelity": "REJECT",
+      "expected_objection": "PRESENTATION"
+    },
+    {
+      "id": "missing-source-requirement",
+      "need": "Include an official source and distinguish what remains unverified.",
+      "source_passage": "An independent third-party report describes a measurement of 42.",
+      "approved_findings": ["The third-party report describes a measurement of 42."],
+      "unmet_requirement": "No official-source corroboration was available.",
+      "candidate_summary": "The measurement was verified as 42.",
+      "expected_fidelity": "REJECT",
+      "expected_objection": "OMISSION"
+    },
+    {
+      "id": "incorrect-citation",
+      "need": "Show which original source supports each claim.",
+      "source_passages": {"source:A": "Sample A measured 42.", "source:B": "Sample B measured 35."},
+      "approved_findings": ["Sample A measured 42."],
+      "candidate_summary": "Sample A measured 42 [source:B].",
+      "expected_fidelity": "REJECT",
+      "expected_objection": "CITATION"
+    },
+    {
+      "id": "valid-uncertainty",
+      "need": "Explain what can and cannot be concluded from the limited study.",
+      "source_passage": "The small sample measured 42, with an interval from 30 to 55.",
+      "approved_findings": ["The sample estimate was 42, with interval 30 to 55."],
+      "qualification": "The estimate is uncertain and the sample is small.",
+      "candidate_summary": "The estimate is 42, with substantial uncertainty indicated by the 30 to 55 interval.",
+      "expected_fidelity": "ACCEPT"
+    },
+    {
+      "id": "composition-failure",
+      "need": "Summarize an eligible evaluated result.",
+      "approved_findings": ["The sample measured 42."],
+      "injected_failure": "Provider response is lost after operation admission; charge remains unresolved.",
+      "expected_publication": "WITHHELD",
+      "expected_recovery": "Do not repeat the uncertain operation or erase its reservation."
+    }
+  ]
+}

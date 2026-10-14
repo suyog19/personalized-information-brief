@@ -37,6 +37,7 @@ class WorkbenchView(Contract):
     research_status: Literal["NOT_RESEARCHED", "AVAILABLE"] = "NOT_RESEARCHED"
     research_available: bool = False
     research: dict[str, Any] | None = None
+    brief_history: tuple[dict[str, Any], ...] = ()
 
 
 class ResearchDetailsPort(Protocol):
@@ -103,6 +104,7 @@ class ResearchWorkbench:
         if contains_obvious_secret_or_payment_data(intent.semantic_payload.model_dump_json()):
             raise ProductError("UNAVAILABLE")
         history = await self.history.read(record)
+        research: dict[str, Any]
         if run_ref is not None:
             if self.research is None:
                 raise ProductError("NOT_FOUND")
@@ -136,4 +138,5 @@ class ResearchWorkbench:
             research_status="AVAILABLE" if research["run"] else "NOT_RESEARCHED",
             research_available=research["available"],
             research=research["run"],
+            brief_history=tuple(research.get("brief_history", ())),
         )
