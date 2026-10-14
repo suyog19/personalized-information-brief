@@ -1,5 +1,21 @@
 # Cluster 1 integration and acceptance review packet v0.1
 
+Current follow-up authorization: four real-model fidelity reviews completed under
+a new journal ($0.015274, zero unresolved exposure); the narrow false withholding
+case now ACCEPTS and adverse controls materially REJECT. The owner renewed the
+documented Cluster 1 review exception for one normal CI-verified integration,
+subject to applicable GitHub protections. PR #80 is closed as superseded with
+identical correction/evidence retained. This does not constitute final Cluster 1
+acceptance or permit manufacturing a populated real-IAM browser dataset.
+
+Latest local review packet: [Cluster 1 closure report](cluster1-closure-report-v0.1.md).
+Fidelity v0.3 clarifies composition versus eligible research insufficiency, and
+same-ID inbox selection plus typed synthetic reference defects have local fixes.
+Actual-HTTP populated browser coverage uses synthetic IAM/model adapters. Real-IAM
+populated A–F and new semantic verification remain open. The prior owner review
+exception is historical; it does not waive new review/protection requirements.
+Current recommendation: **DO NOT ACCEPT for closure**, with all four statuses Partial.
+
 Later reconciliation decision: PR #77 merged as `76f07c6`. The owner accepted the
 [Cluster 1-only review exception](https://github.com/suyog19/personalized-information-brief/pull/78#issuecomment-6166243089)
 and authorized PR #78 merge after current-head verification, without bypassing

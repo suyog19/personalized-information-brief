@@ -2,7 +2,7 @@
 
 **Development-stage application** for capturing what a user wants to know and producing evidence-backed research with inspectable execution and independent review. PIB is the working product for the broader **Personalized Information Intelligence (PII)** vision; PII's six responsibilities are semantic capabilities, not a mandatory linear six-agent pipeline.
 
-**Engineering baseline:** integrated Cluster 1 PRs [#77](https://github.com/suyog19/personalized-information-brief/pull/77) / [#78](https://github.com/suyog19/personalized-information-brief/pull/78), `ba4fbdff90fbf1f14d6376a333166cd4400309f9`.
+**Recorded starting baseline:** `sj-integrated` at `9d136ab36028c94f85cb0c6f326300a88a09823a`, through PR #81. The [Cluster 1 closure assessment](docs/implementation/cluster1-closure-report-v0.1.md) records fidelity v0.3, inbox-selection and privacy-fixture corrections with local verification and four approved real-model reviews ($0.015274, no unresolved exposure). Current-head CI/integration receipts accompany the consolidated PR. Cluster 1 is **NOT YET ACCEPTED**, and Cluster 2 implementation remains deferred.
 
 ## What works today
 

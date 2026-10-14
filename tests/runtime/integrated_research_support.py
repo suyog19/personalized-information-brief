@@ -344,8 +344,7 @@ class RightsTools:
             return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0.007)
         excerpt = "Measured result 42."
         observation = SourceObservation(
-            observation_ref="source:"
-            + hashlib.sha256(request.operation_ref.encode()).hexdigest()[:20],
+            observation_ref="source:" + hashlib.sha256(request.operation_ref.encode()).hexdigest(),
             source_url="https://source.example/measurement",
             retrieved_at=datetime.now(UTC),
             retrieval_status="RETRIEVED",

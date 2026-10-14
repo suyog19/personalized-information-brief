@@ -1,5 +1,13 @@
 # Cluster 1: gap analysis and minimum technical design v0.1
 
+Latest local follow-up, 14 October: [closure report](cluster1-closure-report-v0.1.md)
+records fidelity v0.3, reproduced inbox/reference fixes, 1,009 Python / 319
+integration / 116 frontend tests and populated synthetic real-HTTP browser evidence.
+The four capability mappings are updated but remain Partial. Real-model correction,
+populated real-IAM acceptance, current review and historical failure dispositions
+remain open. **NOT YET ACCEPTED.** Earlier sections retain the original design and
+verification chronology; this follow-up is not merged.
+
 Baseline: `origin/sj-integrated`, `8a9fff9`, 14 October 2026. Development only.
 Owner-approved scope: BRF-02, BRF-03, BRF-04 and the Cluster 1 ADM-02 extension.
 

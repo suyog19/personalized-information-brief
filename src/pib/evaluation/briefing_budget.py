@@ -1,4 +1,4 @@
-"""Persistent accounting for the one approved Cluster 1 Development allowance."""
+"""Persistent accounting for distinct immutable approved Development allowances."""
 
 import json
 import math
@@ -24,11 +24,25 @@ class EvaluationStop(RuntimeError):
 
 
 class BriefEvaluationLedger:
-    def __init__(self, path: Path, *, max_calls: int = 38, max_usd: float = 6) -> None:
+    def __init__(
+        self,
+        path: Path,
+        *,
+        max_calls: int = 38,
+        max_usd: float = 6,
+        scope: str = SCOPE,
+        max_output_tokens: int = 5000,
+    ) -> None:
         if not 1 <= max_calls <= 38 or not math.isfinite(max_usd) or not 0 < max_usd <= 6:
             raise EvaluationStop("Allowance cannot exceed 38 calls or USD 6")
+        if not scope.strip() or not 1 <= max_output_tokens <= 5000:
+            raise EvaluationStop("Explicit scope and bounded output required")
         self.path = path
-        self.limits = {"scope": SCOPE, "max_calls": max_calls, "max_micro_usd": int(max_usd * 1e6)}
+        self.max_output_tokens = max_output_tokens
+        self.limits = {"scope": scope, "max_calls": max_calls, "max_micro_usd": int(max_usd * 1e6)}
+        # Preserve the historical immutable allowance shape for default callers.
+        if max_output_tokens != 5000:
+            self.limits["max_output_tokens"] = max_output_tokens
         marker = path.with_suffix(".initialized")
         if marker.exists() != path.exists():
             raise EvaluationStop("Incomplete/lost allowance files; preserve and reconcile")
@@ -49,7 +63,7 @@ class BriefEvaluationLedger:
                 raise EvaluationStop("Existing immutable allowance differs")
         if not marker.exists():
             with marker.open("x", encoding="utf-8") as stream:
-                stream.write(SCOPE)
+                stream.write(scope)
 
     @contextmanager
     def connection(self) -> Iterator[sqlite3.Connection]:
@@ -76,7 +90,7 @@ class BriefEvaluationLedger:
         )
         probe = request.operation_ref.startswith("briefing-dev-v0.3:probe:")
         if bound > (8000 if probe else 48000) or request.max_output_tokens > (
-            1000 if probe else 5000
+            min(1000, self.max_output_tokens) if probe else self.max_output_tokens
         ):
             raise EvaluationStop("Request exceeds approved per-call envelope")
         reservation = bound * 2 + request.max_output_tokens * 10
@@ -113,7 +127,7 @@ class BriefEvaluationLedger:
                 "schema_sha256": fingerprint(schema),
                 "input_token_bound": bound,
                 "model": "gpt-6-sol",
-                "scope": SCOPE,
+                "scope": self.limits["scope"],
             }
             cx.execute(
                 "INSERT INTO calls VALUES(?,?,?,?,?,?)",

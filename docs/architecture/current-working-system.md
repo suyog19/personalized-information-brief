@@ -1,6 +1,16 @@
 # Current working PIB system (development baseline)
 
-**Baseline:** merged Cluster 1 PRs #77/#78, `ba4fbdff90fbf1f14d6376a333166cd4400309f9`. **Status:** implemented engineering integration; semantic quality and owner functional acceptance remain separate gates. The composer-only [Development evaluation](../implementation/cluster1-semantic-evaluation-v0.1.md) does not execute research or publish production records.
+**Baseline:** `sj-integrated` through PR #81, `9d136ab36028c94f85cb0c6f326300a88a09823a`. **Status:** implemented engineering integration; semantic quality and owner functional acceptance remain separate gates. The composer-only [Development evaluation](../implementation/cluster1-semantic-evaluation-v0.1.md) does not execute research or publish production records.
+
+The [Cluster 1 closure follow-up](../implementation/cluster1-closure-report-v0.1.md)
+versions downstream [fidelity v0.3](../contracts/final-briefing-fidelity-v0.3.md)
+to distinguish faithful qualified communication from research sufficiency. Existing
+research/canonical/publication/lifecycle authority is unchanged. Same-ID inbox
+selection retains its content; populated isolated HTTP/PG/Dapr history has browser
+coverage. Four separately governed real-model fidelity reviews support the narrow
+false-withholding correction and preserve adverse rejection; they do not establish
+general semantic reliability or real DEV IAM populated acceptance. Cluster 1 remains
+NOT YET ACCEPTED; current-head integration receipts are recorded in the closure PR.
 
 ## System at a glance
 

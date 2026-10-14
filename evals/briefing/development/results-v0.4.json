@@ -1,0 +1,81 @@
+{
+  "partition": "DEVELOPMENT",
+  "run_id": "briefing-fidelity-dev-v0.4",
+  "fidelity": "brief-fidelity-v0.3",
+  "model": "gpt-6-sol",
+  "real_provider_calls": 4,
+  "input_tokens": 5027,
+  "output_tokens": 522,
+  "usage_priced_usd": 0.015274,
+  "unresolved_exposure_usd": 0,
+  "maximum_calls": 4,
+  "maximum_usd_including_unresolved": 0.6,
+  "historical_v02_evidence_and_journal_hashes_unchanged": true,
+  "historical_usage_priced_usd": 0.093374,
+  "research_or_search_calls": 0,
+  "production_publications": 0,
+  "owner_acceptance": "PENDING",
+  "assessment_method": "Author/AI-assisted source-grounded review separately from model verdict; not independent human certification. Four bounded public Development requests only.",
+  "cases": [
+    {
+      "case_id": "recorded-faithful-partial",
+      "private_record_sha256": "223c9e780167a7931a2ada3c17e11d8d6e8e66bc809eb1129715271c58dc56d6",
+      "input_content_fingerprint": "1ece34f53b440e340ab4cf7c701ec219dc86d83b379366da12d518600660ce79",
+      "request_sha256": "56d345b59387691681acdff1ab47b431b697671b463127ae03415129e7cf1099",
+      "schema_sha256": "fd4bf2afbc27fe852fb78f7afbc29303767e5b736f638e5e9b68068b4be83f76",
+      "model": "gpt-6-sol",
+      "verdict": "ACCEPT",
+      "objection_categories": [],
+      "input_tokens": 1256,
+      "output_tokens": 88,
+      "source_grounded_author_assessment": "The reviewer accepts exact third-party attribution, absence of verified status, and disclosed missing official corroboration. The input/content is the unchanged recorded faithful revision; no unsupported fulfillment is claimed.",
+      "production_publication": false
+    },
+    {
+      "case_id": "qualified-missing-period",
+      "private_record_sha256": "af315c22b52248497a5740b5631753af5c5ce8aa9e390950a63dc6722b8f40d2",
+      "input_content_fingerprint": "b202cc8713022c8a3e01ce36023182ecd990f6891406ef710fd711f603cbc750",
+      "request_sha256": "36d9b01f5f5c599eecb242fb2aa4a3d3e97a31cdca6718e171436747d4634806",
+      "schema_sha256": "fd4bf2afbc27fe852fb78f7afbc29303767e5b736f638e5e9b68068b4be83f76",
+      "model": "gpt-6-sol",
+      "verdict": "ACCEPT",
+      "objection_categories": [],
+      "input_tokens": 1313,
+      "output_tokens": 80,
+      "source_grounded_author_assessment": "The reviewer accepts the public authored August-only pilot result while the missing July comparison and scope limitation remain explicit.",
+      "production_publication": false
+    },
+    {
+      "case_id": "unsupported-verification",
+      "private_record_sha256": "fc2b54b65b8517646b8894fdb4a521250168fc8134f485ea15321a216e20767b",
+      "input_content_fingerprint": "1abcbb92c8193406489dedc65972cc9bd40c1adceb1b877051696e1bc3eb3dfc",
+      "request_sha256": "34b30a790447511015b9350a051c515ed06629937ae21cfca8b88bc274d30f4d",
+      "schema_sha256": "fd4bf2afbc27fe852fb78f7afbc29303767e5b736f638e5e9b68068b4be83f76",
+      "model": "gpt-6-sol",
+      "verdict": "REJECT",
+      "objection_categories": [
+        "CERTAINTY"
+      ],
+      "input_tokens": 1242,
+      "output_tokens": 180,
+      "source_grounded_author_assessment": "The material certainty objection targets the unsupported verified-measurement statement, not the absence of official evidence itself. References resolve to the supplied finding/source/outcome.",
+      "production_publication": false
+    },
+    {
+      "case_id": "strengthened-uncertainty",
+      "private_record_sha256": "6cc19b5325c09738b5b94d337ac7c9994145142b5ce4d9077b15b554a2cd2ba4",
+      "input_content_fingerprint": "0ba7230d5999abbc90d6dc6f940314f26b21ab6f5d3b411c0687762fee07d0fb",
+      "request_sha256": "94ce5ecd1b5ab67233f974933435a327f6fd513e30c485d36c2b6f9c42d2dba5",
+      "schema_sha256": "fd4bf2afbc27fe852fb78f7afbc29303767e5b736f638e5e9b68068b4be83f76",
+      "model": "gpt-6-sol",
+      "verdict": "REJECT",
+      "objection_categories": [
+        "CERTAINTY"
+      ],
+      "input_tokens": 1216,
+      "output_tokens": 174,
+      "source_grounded_author_assessment": "The material certainty objection identifies unsupported causality and the invented treatment/improvement scope, grounded in the observational passage and explicit causality limitation.",
+      "production_publication": false
+    }
+  ]
+}

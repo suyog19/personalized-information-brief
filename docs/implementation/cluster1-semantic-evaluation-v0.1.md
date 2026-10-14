@@ -1,5 +1,20 @@
 # Cluster 1 governed Development evaluation
 
+Subsequent [bounded fidelity v0.4 evaluation](cluster1-fidelity-evaluation-v0.4.md)
+used a new four-request/$0.60 authorization and journal: two faithful qualified
+briefs ACCEPTED, two adverse controls materially REJECTED, $0.015274 usage-priced,
+zero unresolved exposure. This corrects the narrow observed false-withholding
+boundary without changing the original v0.2 verdicts, scores or financial records.
+Real-IAM populated application acceptance and explicit owner acceptance remain open.
+
+Local closure follow-up: [fidelity v0.3](../contracts/final-briefing-fidelity-v0.3.md)
+clarifies the recorded false-withholding boundary. Original input/output hashes,
+verdicts, scoring and the 25-call/$0.093374 accounting below remain unchanged.
+Deterministic replay reproduces the old withholding; scripted controls do not
+prove real-model correction. The [four-request proposal](cluster1-fidelity-verification-plan-v0.4.md)
+requires new approval/accounting and has not executed. See the
+[closure report](cluster1-closure-report-v0.1.md); Cluster 1 remains NOT YET ACCEPTED.
+
 Baseline: `ba4fbdff90fbf1f14d6376a333166cd4400309f9` (PRs #77/#78).
 Owner authorization: gpt-6-sol, at most 38 provider attempts and USD 6 including
 unresolved exposure. No research/search calls. The older plan's NOT_APPROVED flag
@@ -133,3 +148,29 @@ owner acceptance is justified; the workbook is unchanged until functional gates 
 PR #79 targets `sj-integrated`. Current-head CI and merge evidence must accompany
 the final delivery report. Independent human security review remains waived for
 this cluster by the owner; residual risks remain as recorded above.
+
+## Integration follow-up: typed evidence reference privacy
+
+PR #79 merged as `96410e747c267043f954aed7956499a942e376d2` after all eight
+current-head checks passed. Its first Python 3.14 durable attempt had an admission
+503 (318 passed); the unchanged full rerun passed 319 plus its HTTP fixture.
+Fresh merged-commit CI then passed Python 3.11 durable but failed a different
+Python 3.14 Workbench request with a 503 (318 passed). Both failure packets are
+retained privately; no assertion was weakened or result discarded.
+
+A deterministic regression demonstrated that scanning the serialized canonical
+semantic payload mistakes a digit sequence inside an opaque evidence digest for
+a Luhn-valid payment card, withholding an otherwise authorized Workbench view.
+This mechanism is consistent with the observed errors; the original CI-generated
+references were not captured, so their exact causal attribution is unconfirmed.
+The focused follow-up reuses existing structured research privacy handling for
+Workbench and adds the known canonical `evidence_refs` field to opaque-ID handling.
+Only bounded hexadecimal ID segments in known reference fields are normalized
+for inspection. The stored/displayed references retain their exact original bytes.
+Literal 13–19-digit cards and credential assignments remain rejected, including
+inside reference arrays; narrative fields and unknown fields remain scanned.
+Owner/IAM/version checks, retention, source rights, Agent #1's guard, semantic
+behavior and publication authority are unchanged. Tests reproduce the old failure
+and verify successful exact-reference retrieval plus rejection before history
+read for real card/credential prose. After the fix, 958 unit tests, Ruff/format
+and mypy passed. No additional model calls or cost were incurred.

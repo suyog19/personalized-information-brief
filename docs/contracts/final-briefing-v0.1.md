@@ -1,5 +1,11 @@
 # Final briefing contract v0.1
 
+14 October local follow-up: the separately versioned
+[fidelity v0.3 clarification](final-briefing-fidelity-v0.3.md) specifies the
+research-sufficiency/composition-fidelity boundary. Original v0.1/v0.2 semantics
+and historical attribution below remain the prior contract record; the clarification
+does not change deterministic authority or rewrite published history.
+
 Cluster 1 development implementation; independent review and live semantic gates
 remain open. CanonicalIntent and existing Research Agent contracts are unchanged.
 
