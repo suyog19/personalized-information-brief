@@ -48,6 +48,10 @@ removed on source expiry but `brief_compositions` remained. The assertion was
 retained, not weakened. Migration 0019 fixes that ordering while preserving
 original evidence, ledgers and lifecycle authority. Independent review must inspect
 both migrations and the reproduced failure, not just green tests.
+Existing immutable purge receipts are preserved on upgrade: use a fresh governed
+purge operation to clean outstanding expired copies; replaying a completed older
+operation returns its original receipt. Active-worker copies still require a later
+operation after the worker is quiescent. No ledger/audit reset is permitted.
 
 ## Capability and scenario evidence
 
