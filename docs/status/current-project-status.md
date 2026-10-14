@@ -1,5 +1,10 @@
 # PIB development status
 
+**CI optimization proposal:** Python 3.11 is the sole supported baseline. Local
+FAST/INTEGRATION/FULL profiles and conservative PR routing replace routine dual
+version regression; FULL is dispatch-only. Hosted validation and merge remain
+pending owner approval. See the [assessment](../development/ci-cost-and-speed-assessment-2026-10-14.md).
+
 **As of 14 October 2026.** Cluster 1 integrated baseline: PRs #77/#78, commit `ba4fbdff90fbf1f14d6376a333166cd4400309f9`.
 
 | Capability | Implemented? | Confidence / qualification |

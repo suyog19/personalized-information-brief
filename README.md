@@ -45,16 +45,15 @@ Local defaults (check your configuration): UI http://127.0.0.1:5173 and backend 
 
 ## Testing without paid provider calls
 
+Python **3.11** is the sole supported baseline. Future Python upgrades require
+separate evaluation and approval. Use the [CI/local verification profiles](docs/development/ci-execution-policy.md).
+
 ```powershell
 python -m pip install -e '.[dev,openai,runtime,iam,evaluation]'
-python -m ruff check .
-python -m ruff format --check .
-python -m mypy
-python -m pytest tests/unit -q
 cd web
 npm ci
-npm test
-npm run build
+cd ..
+python scripts/verify.py fast
 ```
 
 Real PostgreSQL/Dapr test helpers and browser-test prerequisites are covered in the setup and verification guides. Real model/source runs require approval, budget and evidence retention.

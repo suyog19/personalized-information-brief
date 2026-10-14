@@ -4,7 +4,7 @@
 
 ## Prerequisites and personal access
 
-Windows PowerShell 5.1+, Docker Desktop with Linux containers and Compose v2, AWS CLI v2, Git, Python >=3.11 and Node.js 24 LTS/npm (matching CI). Each person needs independently approved IAM Identity Center access and a personal model/provider credential source. Platform DEV IAM grants, provider spend and research rights must be provisioned by an authorized administrator. Never copy the original developer's `.aws`, `local-dev-private`, browser sessions, user data, evidence exports or budget ledgers.
+Windows PowerShell 5.1+, Docker Desktop with Linux containers and Compose v2, AWS CLI v2, Git, Python 3.11 and Node.js 24 LTS/npm (matching CI). Python 3.11 is the sole supported version; upgrades require separate approval. Each person needs independently approved IAM Identity Center access and a personal model/provider credential source. Platform DEV IAM grants, provider spend and research rights must be provisioned by an authorized administrator. Never copy the original developer's `.aws`, `local-dev-private`, browser sessions, user data, evidence exports or budget ledgers.
 
 ## Clone and install (no provider calls)
 
@@ -20,22 +20,15 @@ npm ci
 cd ..
 ```
 
-`npm ci` expects the committed lockfile. Keep Python dependencies in the venv. Build uses the repository Dockerfile and pinned base dependencies. `requirements-runtime.lock` pins Linux amd64/Python 3.14 wheel hashes for Docker; do not install that lock into a Windows venv.
+`npm ci` expects the committed lockfile. Keep Python dependencies in the venv. Build uses the repository Dockerfile and pinned base dependencies. `requirements-runtime.lock` pins Linux amd64/Python 3.11 wheel hashes for Docker; do not install that lock into a Windows venv. Rebuild older local images before running integration tests; do not replace a running DEV application during verification.
 
 ## Unpaid source verification
 
 ```powershell
-python -m ruff check .
-python -m ruff format --check .
-python -m mypy
-python -m pytest tests/unit -q
-cd web
-npm test
-npm run build
-cd ..
+python scripts/verify.py fast
 ```
 
-These commands do not intentionally request paid model/source work. Integration/browser suites have additional environment and test-fixture prerequisites; see [verification checklist](verification.md).
+These commands do not intentionally request paid model/source work. Integration/browser suites have additional environment and test-fixture prerequisites; see the [profiles](../development/ci-execution-policy.md) and [verification checklist](verification.md).
 
 ## Authorized DEV startup
 

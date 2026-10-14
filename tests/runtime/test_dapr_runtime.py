@@ -22,6 +22,7 @@ from pib.runtime.models import (
     RunStatus,
     StartRequest,
 )
+from scripts.wait_for_dapr import wait_for_dapr
 
 sys.path.insert(0, str(Path(__file__).parent))
 from support import application  # noqa: E402
@@ -684,8 +685,7 @@ def test_A13_kill_restart_actual_sidecar_persistent_workflow_state(worker, tmp_p
     Path(os.environ.get("PIB_TEST_DAPRD_PID_FILE", str(tmp_path / "sidecar.pid"))).write_text(
         str(sidecar.pid), encoding="utf-8"
     )
-    time.sleep(2)
-    assert sidecar.poll() is None, "sidecar restart failed"
+    wait_for_dapr(process=sidecar)
     fresh = application(DSN)
     assert wait_status(fresh, start, RunStatus.WAITING_FOR_USER) == waiting
     run(fresh.runtime.resume(response(start, waiting)))

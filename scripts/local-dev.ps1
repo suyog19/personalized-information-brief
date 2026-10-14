@@ -30,7 +30,7 @@ function Get-LocalDatabasePassword {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot create local configuration volume.' }
     $code = "import os,secrets,pathlib; p=pathlib.Path('/config/postgres-password'); p.write_text(secrets.token_hex(32)) if not p.exists() else None; os.chmod(p,0o600); print(p.read_text(),end='')"
     $value = & docker run --rm --mount 'type=volume,source=pii-local-dev-config,target=/config' `
-        --entrypoint python python:3.14.0-slim-bookworm -c $code
+        --entrypoint python python:3.11-slim-bookworm@sha256:8a00ecb83ed9d0864dfd102a1bdb2067fda907ceb30bb86d09da9ee558b19590 -c $code
     if ($LASTEXITCODE -ne 0 -or $value -notmatch '^[0-9a-f]{64}$') {
         throw 'Local PostgreSQL password initialization failed.'
     }

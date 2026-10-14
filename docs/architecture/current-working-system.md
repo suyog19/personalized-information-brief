@@ -4,6 +4,11 @@
 
 ## System at a glance
 
+The supported Python runtime is 3.11, including Docker and verification. CI uses
+FAST plus risk-based INTEGRATION on ready PRs and explicit FULL milestone runs;
+see the [execution policy](../development/ci-execution-policy.md). This changes
+engineering verification only; application/agent authority remains unchanged.
+
 ```mermaid
 flowchart TD
     U[User] --> UI[React / Vite UI]

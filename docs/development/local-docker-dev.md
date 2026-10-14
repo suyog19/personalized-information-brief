@@ -12,9 +12,12 @@ platform IAM requests go only to `https://api-dev.suyogjoshi.com`.
   [AWS DEV access](aws-dev-access.md).
 - `OPENAI_API_KEY` in the calling process environment, obtained from your
   existing secret source. Never paste it into a command saved in shell history.
-- Host Python 3.11+ with `.[dev,openai,runtime,iam]` for repository checks and
-  the explicit smoke client. The image uses Python 3.14 and hash-locked Linux
+- Host Python 3.11 with `.[dev,openai,runtime,iam]` for repository checks and
+  the explicit smoke client. The image uses Python 3.11 and hash-locked Linux
   dependencies; Docker/Dapr/PostgreSQL bases are pinned by digest.
+
+Python 3.11 is the sole supported baseline. Future upgrades need separate
+evaluation and approval. See the [CI/local profiles](ci-execution-policy.md).
 
 The model is `gpt-6-sol`. Defaults preserve the existing Runtime smoke rates:
 standard input $2/M and output $10/M, per-token values `0.000002` and `0.000010`
