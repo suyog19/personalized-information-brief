@@ -2,10 +2,13 @@
 param(
     [switch]$FullRuntime, [switch]$Workbench, [switch]$IntegratedResearch, [switch]$FinalBriefing,
     [ValidatePattern('^pii_[a-z0-9_]+_tests(?:_[a-z0-9]+)?$')]
-    [string]$TestDatabase = 'pii_local_tests'
+    [string]$TestDatabase = 'pii_local_tests',
+    [string]$TestImage = 'pii-runtime:local-dev'
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+& docker run --rm --entrypoint python $TestImage -c 'import sys; assert sys.version_info[:2] == (3, 11)'
+if ($LASTEXITCODE -ne 0) { throw 'Python 3.11 test image is required.' }
 $sidecar = 'pii-local-dev-test-sidecar'
 $runner = 'pii-local-dev-test-runner'
 foreach ($name in @($sidecar, $runner)) {
@@ -65,7 +68,7 @@ try {
             --env 'PIB_TEST_DAPR=1' --env 'AWS_EC2_METADATA_DISABLED=true' `
             --env 'PYTHONPATH=/workspace/src' `
             --mount "type=bind,source=$root,target=/workspace,readonly" --workdir /workspace `
-            --entrypoint /bin/sh pii-runtime:local-dev -c `
+            --entrypoint /bin/sh $TestImage -c `
             $testCommand
         $testExitCode = $LASTEXITCODE
     } finally { $ErrorActionPreference = $previousErrorAction }

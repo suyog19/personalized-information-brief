@@ -1,14 +1,99 @@
 # CI execution policy
 
-The Foundation checks workflow provides two stages:
+PIB supports **Python 3.11 only** in project metadata, Docker, local verification
+and GitHub Actions. Future Python upgrades require a separate evaluation and
+owner decision. Historical reports of other Python versions remain evidence,
+not current verification requirements.
 
-- **Fast PR feedback:** Python 3.11 Ruff, format, mypy, unit tests, corpus inspection and build; Web unit tests and build.
-- **Full verification:** Browser (Playwright), full Python tests on 3.11 and 3.14, and real PostgreSQL/Dapr runtime integration on both versions. These jobs require successful fast checks.
+## Verification profiles
 
-**Draft PRs:** Only fast checks run. Mark the PR *Ready for review* to run full verification on that commit. Every subsequent synchronize event on a ready PR runs full verification after fast checks. Main branch pushes and manual workflow_dispatch also run full verification.
+| Profile | Verification | Trigger |
+| --- | --- | --- |
+| FAST | Ruff lint/format, mypy, unit and deterministic evaluation tests, Development corpus inspection; Vitest and TypeScript/Vite build | Relevant ready PRs; explicit FAST dispatch |
+| INTEGRATION | Real PostgreSQL/Dapr, all integration/runtime tests including IAM/privacy/publication/research fences and A1–A14 failure injection; browser regression and synthetic consent once | Relevant ready PRs; explicit INTEGRATION dispatch |
+| FULL | FAST + INTEGRATION + one sdist/wheel packaging build, all on Python 3.11 | Explicit FULL workflow_dispatch only |
 
-**Merge policy:** Never merge a PR solely because the fast jobs passed. Full browser, Python and durable-runtime jobs must pass for the **latest PR head**. If branch protection requires status checks, update those check names after this workflow change; avoid configuring skipped full jobs as merge authorization for draft PRs. Prevent direct merges of draft PRs by review policy.
+The profiles compose within one run: unit/evaluation tests belong to FAST,
+integration/runtime tests belong to INTEGRATION, and packaging belongs to FULL.
+FULL does not repeat FAST or INTEGRATION. Environment-gated browser fixtures
+retain their existing prerequisites; synthetic consent is explicitly enabled in
+hosted INTEGRATION/FULL. The separate research-local browser fixture still
+requires its dedicated unpaid setup and is not claimed as coverage when skipped.
 
-**Trigger discipline:** PR branches have no separate push run. Push events are restricted to main; per-ref concurrency still cancels obsolete runs on rapid consecutive commits. Prefer cohesive commits to avoid unnecessary cancellations.
+## Routing and required checks
 
-**Trade-off:** Full checks continue for every update to a *ready* PR, so review-ready branches retain rigorous verification; draft mode and gated execution deliver fast iteration without dropping high-risk integration suites. No paid LLM calls are part of CI.
+The workflow itself has no path filter. `scripts/ci_scope.py` routes jobs using
+the complete base-to-head PR diff, including deleted files and both sides of
+renames. Ordinary Markdown/image documentation gets scope + gate only; the
+separate onboarding repository-integrity workflow checks tracked links/content.
+Contracts, architecture, security, all backend source/tests, schemas, prompts,
+migrations, dependencies, infra, scripts, workflow changes and unknown paths
+receive both FAST jobs and complete INTEGRATION. Frontend-only changes receive
+FAST web plus complete INTEGRATION, including the actual PostgreSQL/Dapr consent
+boundary. This intentionally conservative policy avoids dropping shared-boundary
+tests. Narrower routing needs dependency/coverage evidence.
+
+Require **Foundation gate** on the latest PR head. It runs with `always()`,
+rejects drafts, routing failures, cancelled/failed/missing selected jobs and
+unexpected skips. Do not require the conditional integration job or old removed
+matrix checks. Fast job display names are preserved. As observed on 14 October
+2026, GitHub returned “Branch not protected” for main and sj-integrated and no
+repository rulesets; this change does not alter IAM or branch protection.
+Owners must configure/review the required check and independent review policy
+before merge. Require the PR branch to be up to date with its target before
+merging, so the tested PR merge tree matches the integration result. Disallow
+direct pushes by policy/protection. A future merge queue needs an explicitly
+budgeted merge_group trigger; none is configured or added here. Unrelated
+path-filtered workflows must not be globally required.
+
+Draft events run only scope/gate (gate fails deliberately, so a draft is not
+merge-authorized); readiness launches verification. There are no Foundation push
+triggers, including after merge. Manual dispatch is separate from PR concurrency;
+avoid dispatching alongside an active PR run. Explicit FULL requires a separately
+approved hosted budget. Cancellation supersedes old runs for the same PR/event;
+timeouts are 2 minutes for scope/gate, 5 for each FAST job, 12 for INTEGRATION.
+Onboarding has cancellation, read-only permission and a 3-minute timeout.
+
+## Local interface
+
+Install dependencies once in a Python 3.11 venv and run `npm ci` in web.
+Install the local browser/channel per Playwright configuration. Then:
+
+```powershell
+python scripts/verify.py fast
+python scripts/verify.py integration
+python scripts/verify.py full
+```
+
+FAST also accepts `--part python` or `--part web`. INTEGRATION expects an explicitly
+enabled disposable PostgreSQL/Dapr environment (`PIB_TEST_POSTGRES_DSN`,
+`PIB_TEST_DAPR=1`, and the Dapr sidecar endpoints). FULL additionally requires
+`PIB_TEST_POSTGRES_CONTAINER`, `PIB_TEST_DAPRD`, and `PIB_TEST_DAPRD_PID` for
+database/sidecar failure injection. Never point these at a shared DEV database.
+Both integration profiles build the UI and manage the existing
+`tests.standard_local_server` synthetic consent fixture; port 18145 must be free.
+No model/provider credentials are needed or inherited into disposable runners.
+
+For Windows developers, the existing helper remains available:
+`./scripts/test-local-dev.ps1 -FullRuntime -TestDatabase pii_ci_tests`.
+Rebuild its image with Python 3.11 first, or supply `-TestImage` with a separately
+built 3.11 image. This helper's restricted subset does not enable owned-process
+A12/A13 injection or the browser fixture; record those skips. The complete Linux
+setup uses `bash scripts/start_runtime_tests.sh` with the workflow's explicit
+disposable environment and then the profiles above. Export the sidecar PID from
+`PIB_TEST_DAPRD_PID_FILE` before FULL. Cleanup only the containers/processes you
+created. The script supports an independently named test PostgreSQL container.
+
+## Hosted cost control
+
+No workflow-generated commits, write permissions or post-merge Foundation run.
+Pip/npm downloads and Playwright binaries are cached; OS browser dependencies
+remain installed and browser regression runs once. The UI must be built in the
+integration workspace for its real consent server, so that second workspace
+build is intentional; no package rebuild occurs there. Runtime evidence is
+retained on success/failure with the repository's existing artifact retention;
+worker logs are included to diagnose unresolved failures. Cache/artifact storage
+can incur separate charges.
+
+See [CI optimization assessment](ci-cost-and-speed-assessment-2026-10-14.md) for
+observations, projections, local evidence and the initial paid-run approval plan.
