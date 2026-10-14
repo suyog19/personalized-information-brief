@@ -39,7 +39,7 @@ async def infrastructure_health(database: Database) -> dict[str, bool]:
         cursor = await connection.execute(
             "SELECT version FROM pii.schema_migrations ORDER BY version"
         )
-        migrated = [row["version"] for row in await cursor.fetchall()] == list(range(1, 18))
+        migrated = [row["version"] for row in await cursor.fetchall()] == list(range(1, 20))
     async with httpx.AsyncClient(timeout=3) as client:
         response = await client.get(
             os.environ.get("PIB_DAPR_HTTP_URL", "http://127.0.0.1:3500") + "/v1.0/healthz/outbound"
@@ -159,7 +159,7 @@ def main() -> None:
                     await connection.execute(
                         "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA pii TO pii_app"
                     )
-                print("PII migrations 0001–0017 applied; application DML grants ready.")
+                print("PII migrations 0001–0019 applied; application DML grants ready.")
 
             asyncio.run(migrate())
         elif args.command == "runtime":

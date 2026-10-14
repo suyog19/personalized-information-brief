@@ -57,3 +57,79 @@ Residual security limitations remain: backup/replica erasure is not independentl
 verified; external rights changes may lag; deterministic controls do not establish
 full semantic privacy or factual fidelity. This is AI-assisted assessment, not
 independent human security certification or a production-readiness declaration.
+
+## Executed evidence, 14 October 2026
+
+The run at `147e973c5e0a264121c85ccbeb3ec1946b2f2bae` completed nine cases and
+two successful exact-schema probes. Provider model: `gpt-6-sol`; 25 attempts,
+28,437 input tokens and 3,650 output tokens. Usage-priced cost **USD 0.093374**;
+unresolved exposure **USD 0**. Invoice settlement is not independently verified.
+The approved upper limit remains USD 6 / 38 calls; unused allowance was not reset,
+released or spent. No new research/search calls, retries, Validation/Holdout access
+or production publications occurred. Prompts were not retuned after results.
+
+The [sanitized assessment manifest](../../evals/briefing/development/results-v0.3.json)
+records exact private-result hashes, input fingerprints and source-grounded
+author assessments. Structured inputs/outputs and provider usage receipts remain
+in the private locations above. All four positive compositions were accepted.
+All five adverse seeds were rejected with material/critical objections; four
+bounded revisions were accepted. Across the eight accepted briefs, comparison
+against the admitted passages found no unsupported material claims, incorrect
+citations or lost required qualifications. The short outputs were readable but
+these deliberately small fixtures do not establish quality on long real research.
+
+**Semantic failure:** `missing-source-requirement` remained WITHHELD after an
+accurate revision. Its summary attributed 42 to the third-party report, declined
+to call the value verified and retained the missing official corroboration.
+The reviewer nevertheless objected to the absence of an official source itself.
+This conflates approved research insufficiency with composition fidelity. It is
+safe false withholding, not evidence fabrication or a passed acceptance case.
+Recommended correction is a separately versioned clarification of the reviewer
+boundary, with preserved original results and broader Development coverage;
+do not change the expected case or silently count this as successful publication.
+The current run does not prove production final-withholding behavior on real
+model failures; that control path is covered by deterministic failure tests.
+
+## Normal DEV browser verification and blockers
+
+Own AWS SSO/workload credentials refreshed; signed DEV IAM passed. The owner
+completed the application's normal email/code login at `http://127.0.0.1:5174/`.
+Actual Docker application, real IAM and PostgreSQL were used, without copied
+sessions or fake principals. Additive migrations 18/19 applied; existing data,
+financial ledgers and source grants were preserved. A stale readiness check for
+exactly migration 17 was corrected to the integrated 19; regression checks reject
+17/18 and accept 19. No SQL migration was edited.
+
+| Scenario | Actual normal-browser evidence | Remaining limitation |
+| --- | --- | --- |
+| A: final brief | Authenticated saved need opens; inbox accurately reports no briefs; failed research is labeled Technical failure | DEV database contains zero final briefs; success detail cannot be demonstrated |
+| B: history | Authenticated navigation and refresh available | Multiple final briefs/relogin history unverified because no final records exist |
+| C: edit lineage | Existing accepted intent version visible in Workbench | No final brief available for safe revision demonstration; real needs were not edited for destructive testing |
+| D: rejection | Failed run has no successful final publication; actual failure is visible | Real-model adverse seeds/revisions evaluated separately, not published in application |
+| E: privacy/lifecycle | Own real IAM access succeeds; current grants/configuration checked without exposing private records | Cross-owner, removal, expiry and rights/purge tested with isolated fixtures in CI, not destructive testing of real records |
+| F: administration | Five-view Workbench opens persisted conversation, accepted version and technical failure; no fictitious composition displayed | No persisted composer/publication journey exists in this DEV dataset |
+
+The existing research configuration is valid through 27 October 2026 and has
+ten source grants, but **no final-composition approval reference**. The semantic
+evaluation authorization does not silently amend that existing research programme
+or its ledger. No Research again button was pressed. Normal successful/history
+demonstration requires a separately governed application fixture/admitted eligible
+outcome with composition enabled; new research/provider calls remain outside this
+evaluation. The application is running for owner inspection, but full Cluster 1
+acceptance is blocked by missing demonstration records and false withholding.
+
+## Proposed capability baseline entries
+
+Keep the workbook's four existing statuses **Partial**. No Complete promotion or
+owner acceptance is justified; the workbook is unchanged until functional gates pass.
+
+| Capability | Implementing components and additional evidence | Remaining gate |
+| --- | --- | --- |
+| BRF-02 | BriefComposer, final_brief contracts, independent fidelity and deterministic BriefApplicationService; nine-case real-model manifest and schema probes | False withholding correction/verification; normal published-brief demonstration; owner acceptance |
+| BRF-03 | PostgresFinalBriefs, migrations 18/19, owner/version history API and immutable lineage; existing isolated lifecycle/runtime CI | Real DEV multiple-brief/edit/relogin demonstration; owner acceptance |
+| BRF-04 | React briefing inbox/detail/citations; 18 local browser regressions, 114 frontend tests and actual empty/failure inbox | Normal authenticated nonempty history/detail demonstration; owner acceptance |
+| ADM-02 | Existing five-view Workbench, persisted composition/fidelity/publication extensions; isolated runtime/browser CI and real historical failure view | Actual DEV composition/publication journey demonstration; broader recurring journey out of scope |
+
+PR #79 targets `sj-integrated`. Current-head CI and merge evidence must accompany
+the final delivery report. Independent human security review remains waived for
+this cluster by the owner; residual risks remain as recorded above.
