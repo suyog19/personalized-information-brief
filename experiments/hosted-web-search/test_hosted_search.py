@@ -7,11 +7,26 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 INTENTS = [
-    {"id": "fact", "intent": "Identify the official Python 3.13 release date, citing the primary release announcement."},
-    {"id": "recent", "intent": "Identify the latest published Python security release announcement as of the search date, with date and official URL."},
-    {"id": "compare", "intent": "Compare OpenAI and Anthropic official documentation on web-search API citation support; cite both vendors."},
-    {"id": "conflict", "intent": "Investigate whether research establishes that AI coding assistants always improve developer productivity; report contradictory evidence and study limitations."},
-    {"id": "narrow", "intent": "Find primary empirical studies measuring reliability of AI-generated code under independently executed tests, distinguishing benchmarks from real-world deployment."},
+    {
+        "id": "fact",
+        "intent": "Identify the official Python 3.13 release date, citing the primary release announcement.",
+    },
+    {
+        "id": "recent",
+        "intent": "Identify the latest published Python security release announcement as of the search date, with date and official URL.",
+    },
+    {
+        "id": "compare",
+        "intent": "Compare OpenAI and Anthropic official documentation on web-search API citation support; cite both vendors.",
+    },
+    {
+        "id": "conflict",
+        "intent": "Investigate whether research establishes that AI coding assistants always improve developer productivity; report contradictory evidence and study limitations.",
+    },
+    {
+        "id": "narrow",
+        "intent": "Find primary empirical studies measuring reliability of AI-generated code under independently executed tests, distinguishing benchmarks from real-world deployment.",
+    },
 ]
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "results"
@@ -26,7 +41,9 @@ def run_live(provider, intent):
         raise unittest.SkipTest("Set HOSTED_SEARCH_LIVE=1 to authorize paid live calls")
     if os.getenv("HOSTED_SEARCH_MAX_CALLS") != "10":
         raise unittest.SkipTest("Explicit ten-call ceiling required: HOSTED_SEARCH_MAX_CALLS=10")
-    query = (CONTRACT + "\n\nAccepted intent:\n" + intent["intent"]) if MODE == "contract" else intent["intent"]
+    query = intent["intent"]
+    if MODE == "contract":
+        query = CONTRACT + "\n\nAccepted intent:\n" + query
     if provider == "openai":
         if not os.getenv("OPENAI_API_KEY"):
             raise unittest.SkipTest("OPENAI_API_KEY missing")
