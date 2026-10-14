@@ -2,9 +2,9 @@ name: Foundation checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, sj-integrated]
   pull_request:
-    branches: [main]
+    branches: [main, sj-integrated]
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
   workflow_dispatch:
 
