@@ -24,7 +24,7 @@ from pib.core.types import Contract, Reference
 COMPOSER_VERSION: Final = "brief-composer-v0.1"
 COMPOSER_PROMPT: Final = "brief-composition-v0.1"
 BRIEF_SCHEMA: Final = "final-brief-content-v0.1"
-FIDELITY_VERSION: Final = "brief-fidelity-v0.1"
+FIDELITY_VERSION: Final = "brief-fidelity-v0.2"
 
 
 def fingerprint(value: object) -> str:
@@ -67,6 +67,8 @@ class FidelityObjection(Contract):
     severity: Literal["MINOR", "MATERIAL", "CRITICAL"]
     category: Literal["INVENTION", "OMISSION", "CITATION", "CERTAINTY", "PRESENTATION"]
     message: BriefText
+    # Empty only when reading a historic v0.1 artifact. New reviews require citations.
+    context_refs: tuple[Reference, ...] = Field(default=(), max_length=40)
 
 
 class FidelityResponse(Contract):
@@ -77,7 +79,7 @@ class FidelityResponse(Contract):
 
 class BriefFidelityReview(FidelityResponse):
     review_ref: Reference
-    version: Literal["brief-fidelity-v0.1"] = FIDELITY_VERSION
+    version: Literal["brief-fidelity-v0.1", "brief-fidelity-v0.2"] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
     provider: Reference
@@ -98,7 +100,7 @@ class BriefComposition(Contract):
     composer_version: Literal["brief-composer-v0.1"] = COMPOSER_VERSION
     prompt_version: Literal["brief-composition-v0.1"] = COMPOSER_PROMPT
     schema_version: Literal["final-brief-content-v0.1"] = BRIEF_SCHEMA
-    fidelity_version: Literal["brief-fidelity-v0.1"] = FIDELITY_VERSION
+    fidelity_version: Literal["brief-fidelity-v0.1", "brief-fidelity-v0.2"] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
     disposition: Literal["PUBLISHED", "WITHHELD"]
@@ -130,6 +132,17 @@ def composition_input(
 
 def fidelity_fingerprint(input: BriefInput, content: FinalBriefContent) -> str:
     return fingerprint([input.model_dump(mode="json"), content.model_dump(mode="json")])
+
+
+def validate_fidelity_references(input: BriefInput, response: FidelityResponse) -> None:
+    if response.verdict == "REJECT" and not response.objections:
+        raise ValueError("fidelity rejection lacks a cited objection")
+    known = {input.intent.canonical_ref, input.outcome.outcome_ref}
+    known.update(item.finding_ref for item in input.outcome.findings)
+    known.update(item.observation_ref for item in input.observations)
+    for objection in response.objections:
+        if not objection.context_refs or not set(objection.context_refs).issubset(known):
+            raise ValueError("fidelity objection lacks known input citations")
 
 
 def required_qualifications(input: BriefInput) -> tuple[set[str], set[str], set[str]]:
@@ -193,6 +206,9 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
         raise ValueError("composition withheld")
     validate_content(input, last.content)
     review = last.fidelity
+    if composition.fidelity_version != FIDELITY_VERSION or review.version != FIDELITY_VERSION:
+        raise ValueError("fidelity version is not active for new publication")
+    validate_fidelity_references(input, review)
     if (
         review.input_fingerprint != fidelity_fingerprint(input, last.content)
         or review.reviewed_at < input.outcome.evaluated_at

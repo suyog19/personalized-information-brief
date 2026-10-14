@@ -19,7 +19,9 @@ from pib.core.final_brief import (
     fidelity_fingerprint,
     required_qualifications,
     validate_content,
+    validate_fidelity_references,
 )
+from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 from pib.runtime.policy import fingerprint
@@ -42,7 +44,10 @@ Valid IDs do not establish entailment. Reject invented/unsupported claims, omitt
 requirements or material qualifications, citation mismatch, strengthened certainty,
 hidden contradictions or misleading emphasis. Assess exact study/time/geography
 scope and source independence. ACCEPT only a faithful representation; any material
-or critical objection vetoes publication. No external tools or research."""
+or critical objection vetoes publication. Every objection must cite context_refs
+from the supplied canonical intent reference, outcome reference, finding IDs or
+observation IDs. Use the most specific known references and identify the affected
+brief passage in the message. No external tools or research."""
 
 
 class BriefComposer:
@@ -55,6 +60,8 @@ class BriefComposer:
         self, input: BriefInput, *, operation_ref: str, now: Callable[[], datetime]
     ) -> BriefComposition:
         input = BriefInput.model_validate_json(input.model_dump_json())
+        if contains_research_secret_or_payment_data(input.model_dump(mode="json")):
+            raise ValueError("composition context violates technical privacy")
         if len(input.model_dump_json().encode()) > 192000:
             raise ValueError("composition context exceeds bound")
         attempts: list[CompositionAttempt] = []
@@ -106,6 +113,7 @@ class BriefComposer:
                     FidelityResponse,
                 )
                 output = FidelityResponse.model_validate(evaluated.output)
+                validate_fidelity_references(input, output)
                 review = BriefFidelityReview(
                     **output.model_dump(),
                     review_ref=f"{operation_ref}:fidelity:{revision}",
