@@ -1,5 +1,13 @@
 # Cluster 1 governed Development evaluation
 
+Local closure follow-up: [fidelity v0.3](../contracts/final-briefing-fidelity-v0.3.md)
+clarifies the recorded false-withholding boundary. Original input/output hashes,
+verdicts, scoring and the 25-call/$0.093374 accounting below remain unchanged.
+Deterministic replay reproduces the old withholding; scripted controls do not
+prove real-model correction. The [four-request proposal](cluster1-fidelity-verification-plan-v0.4.md)
+requires new approval/accounting and has not executed. See the
+[closure report](cluster1-closure-report-v0.1.md); Cluster 1 remains NOT YET ACCEPTED.
+
 Baseline: `ba4fbdff90fbf1f14d6376a333166cd4400309f9` (PRs #77/#78).
 Owner authorization: gpt-6-sol, at most 38 provider attempts and USD 6 including
 unresolved exposure. No research/search calls. The older plan's NOT_APPROVED flag

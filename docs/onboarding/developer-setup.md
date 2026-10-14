@@ -1,5 +1,11 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+Cluster 1's [local closure report](../implementation/cluster1-closure-report-v0.1.md)
+distinguishes unpaid synthetic HTTP/PG/Dapr tests from populated real DEV IAM
+acceptance. Fidelity v0.3 needs separate model verification approval; do not reuse
+the historical evaluation journal or install composition approval into an existing
+immutable research programme. The normal IAM/setup requirements below still apply.
+
 **Engineering baseline:** merged PR #73. **Status:** source installation, builds and unpaid fixtures verified in a same-machine fresh clone; independent IAM/fresh-machine startup remains unverified. This guide is the new entrypoint; technical details remain in [existing local Docker guide](../development/local-docker-dev.md) and [AWS DEV access](../development/aws-dev-access.md).
 
 ## Prerequisites and personal access

@@ -1,5 +1,12 @@
 # Cluster 1 delivery report v0.1
 
+Latest local delivery: [closure report](cluster1-closure-report-v0.1.md), verified
+implementation `59048fe5bc024e68fd28ddd0273a13bb73b0f540`, starting from integrated
+PR #81. Fidelity v0.3, inbox selection and typed fixture/privacy corrections have
+unpaid verification. Populated real-HTTP browser evidence is synthetic IAM/model
+coverage; mandatory real-IAM/model/review gates remain open. No new model/provider
+spend, hosted CI, push, PR or merge was authorized/executed. **NOT YET ACCEPTED.**
+
 Later reconciliation update: PR #77 merged as `76f07c6`; PR #78 is authorized for
 integration after current-head CI under the owner's
 [Cluster 1 review exception](https://github.com/suyog19/personalized-information-brief/pull/78#issuecomment-6166243089).

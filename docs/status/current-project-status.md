@@ -1,11 +1,24 @@
 # PIB development status
 
-**CI optimization proposal:** Python 3.11 is the sole supported baseline. Local
+**CI optimization integrated:** Python 3.11 is the sole supported baseline. Local
 FAST/INTEGRATION/FULL profiles and conservative PR routing replace routine dual
-version regression; FULL is dispatch-only. Hosted validation and merge remain
-pending owner approval. See the [assessment](../development/ci-cost-and-speed-assessment-2026-10-14.md).
+version regression; FULL is dispatch-only. PR #81 merged at `9d136ab` after all
+latest-head checks passed, using 11 rounded hosted runner-minutes including onboarding.
+See the [assessment](../development/ci-cost-and-speed-assessment-2026-10-14.md).
 
-**As of 14 October 2026.** Cluster 1 integrated baseline: PRs #77/#78, commit `ba4fbdff90fbf1f14d6376a333166cd4400309f9`.
+**As of 14 October 2026.** Integrated baseline through PR #81:
+`9d136ab36028c94f85cb0c6f326300a88a09823a`.
+
+**Local Cluster 1 closure follow-up:** fidelity v0.3 separates representation from
+approved research insufficiency; a reproduced same-brief selection defect is fixed;
+PR #80's typed-reference correction and full synthetic source digests are verified
+locally. 1,009 Python tests, 319 integration/runtime tests, 116 frontend tests and
+isolated real-HTTP populated history/consent browser journeys pass. These use
+synthetic IAM/model adapters and are not real-IAM acceptance. The DEV dataset has
+zero final briefs and no composition-enabled programme. Real-model v0.3 verification,
+populated real-IAM A–F, current reviews and insufficient historical failure
+dispositions remain open. **NOT YET ACCEPTED; do not begin Cluster 2 implementation.**
+See the [closure report](../implementation/cluster1-closure-report-v0.1.md).
 
 | Capability | Implemented? | Confidence / qualification |
 | --- | --- | --- |
@@ -45,6 +58,6 @@ Cluster 1. No workbook promotion is justified by fixture success alone.
 
 1. Team onboarding: stable docs and credentials, independent local setup, contributor workflow and CI checks.
 2. After separate authorization: improve generic Research Agent failure classes with DEV/Validation discipline.
-3. Develop the remaining PII responsibilities incrementally, reusing shared contracts/runtime/identity/persistence.
+3. Plan later PII responsibilities around shared contracts/runtime/identity/persistence; defer Cluster 2 implementation until the mandatory Cluster 1 acceptance gates and owner decision are satisfied.
 
 **Do not mistake a merged engineering baseline for a production deployment or semantic-quality promotion.**
