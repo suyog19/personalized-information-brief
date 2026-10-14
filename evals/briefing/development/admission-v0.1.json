@@ -1,0 +1,17 @@
+{
+  "partition": "DEVELOPMENT",
+  "version": "briefing-fixture-admission-v0.1",
+  "rights": "Owner-approved authored synthetic Development evidence only; no external retrieval or private records",
+  "corpus_ref": "cases-v0.1.json",
+  "source_indices_for_findings": {
+    "supported-study": [[0]],
+    "partial-geography": [[0]],
+    "conflicting-evidence": [[0, 1]],
+    "unavailable-original": [],
+    "strengthened-conclusion": [[0]],
+    "misleading-summary": [[0, 1]],
+    "missing-source-requirement": [[0]],
+    "incorrect-citation": [[0]],
+    "valid-uncertainty": [[0]]
+  }
+}
