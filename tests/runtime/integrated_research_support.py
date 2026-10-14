@@ -221,7 +221,9 @@ class ResearchModel(TestModel):
         )
 
     def proposal(self, value, operation_ref):
-        suffix = hashlib.sha256(operation_ref.encode()).hexdigest()[:20]
+        # The research privacy guard recognizes full typed hash identities.
+        # Truncation can expose a Luhn-valid digit run as apparent card data.
+        suffix = hashlib.sha256(operation_ref.encode()).hexdigest()
         link = {
             "canonical_ref": value["intent"]["canonical_ref"],
             "canonical_version": value["intent"]["version"],
