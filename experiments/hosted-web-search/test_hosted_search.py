@@ -1,4 +1,5 @@
 """Standalone, opt-in live hosted web-search comparison. No PIB runtime dependencies."""
+
 import json
 import os
 import time
@@ -63,6 +64,7 @@ def run_live(provider, intent):
         if not os.getenv("OPENAI_API_KEY"):
             raise unittest.SkipTest("OPENAI_API_KEY missing")
         from openai import OpenAI
+
         model = os.getenv("OPENAI_SEARCH_MODEL", "gpt-5")
         started = time.perf_counter()
         response = OpenAI(max_retries=0, timeout=90).responses.create(
@@ -76,6 +78,7 @@ def run_live(provider, intent):
         if not os.getenv("ANTHROPIC_API_KEY"):
             raise unittest.SkipTest("ANTHROPIC_API_KEY missing")
         from anthropic import Anthropic
+
         model = os.getenv("ANTHROPIC_SEARCH_MODEL", "claude-sonnet-4-5")
         started = time.perf_counter()
         search_tool = {
@@ -90,9 +93,7 @@ def run_live(provider, intent):
             messages=[{"role": "user", "content": query}],
         )
         raw = response.model_dump(mode="json")
-        answer = "\n".join(
-            block.text for block in response.content if block.type == "text"
-        )
+        answer = "\n".join(block.text for block in response.content if block.type == "text")
     elapsed = round(time.perf_counter() - started, 3)
     target = OUTPUT / MODE
     target.mkdir(parents=True, exist_ok=True)
@@ -106,13 +107,15 @@ def run_live(provider, intent):
         "latency_seconds": elapsed,
         "answer": answer,
         "response": raw,
-        "cost_usd": None, "cost_note": "Not calculated; check provider billing.",
+        "cost_usd": None,
+        "cost_note": "Not calculated; check provider billing.",
     }
     path = target / f"{provider}-{intent['id']}.json"
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     (target / f"{provider}-{intent['id']}.md").write_text(
         f"# {provider}: {intent['id']}\n\n**Intent:** {intent['intent']}\n\n"
-        f"**Model:** {model}  **Latency:** {elapsed}s\n\n{answer}\n", encoding="utf-8"
+        f"**Model:** {model}  **Latency:** {elapsed}s\n\n{answer}\n",
+        encoding="utf-8",
     )
     return payload
 
