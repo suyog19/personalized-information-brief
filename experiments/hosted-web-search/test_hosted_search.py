@@ -9,23 +9,38 @@ from pathlib import Path
 INTENTS = [
     {
         "id": "fact",
-        "intent": "Identify the official Python 3.13 release date, citing the primary release announcement.",
+        "intent": (
+            "Identify the official Python 3.13 release "
+            "date, citing the primary release announcement."
+        ),
     },
     {
         "id": "recent",
-        "intent": "Identify the latest published Python security release announcement as of the search date, with date and official URL.",
+        "intent": (
+            "Identify the latest published Python security release "
+            "announcement as of the search date, with date and official URL."
+        ),
     },
     {
         "id": "compare",
-        "intent": "Compare OpenAI and Anthropic official documentation on web-search API citation support; cite both vendors.",
+        "intent": (
+            "Compare OpenAI and Anthropic official documentation "
+            "on web-search API citation support; cite both vendors."
+        ),
     },
     {
         "id": "conflict",
-        "intent": "Investigate whether research establishes that AI coding assistants always improve developer productivity; report contradictory evidence and study limitations.",
+        "intent": (
+            "Investigate whether research establishes that AI coding assistants always "
+            "improve developer productivity; report contradictory evidence and study limitations."
+        ),
     },
     {
         "id": "narrow",
-        "intent": "Find primary empirical studies measuring reliability of AI-generated code under independently executed tests, distinguishing benchmarks from real-world deployment.",
+        "intent": (
+            "Find primary empirical studies measuring reliability of AI-generated code under "
+            "independently executed tests, distinguishing benchmarks from real-world deployment."
+        ),
     },
 ]
 ROOT = Path(__file__).resolve().parent
