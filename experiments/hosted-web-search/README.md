@@ -21,3 +21,11 @@ Review the generated `results/*.md` and native `results/*.json` side by side. Re
 **Privacy:** use only the five public synthetic questions; never upload user canonical intents or secrets. Native API responses can include sensitive metadata; do not commit generated results.
 
 **Status:** code-only experiment. No paid calls executed by this PR; actual provider outcomes remain unverified.
+
+## Second pass: PIB research expectations
+
+The optional `HOSTED_SEARCH_MODE=contract` sends the same five intents with the provider-neutral [research contract](RESEARCH_CONTRACT.md). The original `baseline` mode is preserved. Outputs go to `results/contract/` or `results/baseline/`, respectively; earlier local outputs remain untouched.
+
+**A second paid run is not covered by the initial ten-call authorization.** Obtain explicit approval of a new budget before enabling live execution. Contract mode allows up to three Anthropic searches per request and 6,000 output tokens; it can cost more than the baseline. The environment call ceiling is not a dollar ceiling. Check actual model compatibility, billing and the provider's search limits before executing. Manual review should compare quotation verification and source-inspection truthfulness, not just fluent prose.
+
+Run with `HOSTED_SEARCH_MODE=contract` plus the same opt-in and credentials described above. This is still a standalone experiment, not PIB publication or evaluator acceptance.
