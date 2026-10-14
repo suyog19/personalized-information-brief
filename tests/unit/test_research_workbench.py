@@ -97,6 +97,34 @@ def test_exact_accepted_version_no_semantic_dispatch_or_latest_lookup():
     assert all(call.action == "pii.context.read" for call in authorization.calls)
 
 
+def test_opaque_evidence_digest_does_not_withhold_authorized_canonical_view():
+    workbench, tracking, reader, _, _ = setup()
+    digest = "b5f724f5c57ffa78045587476567e775d0c1c8855ce7f454eb051102a1e30a56"
+    payload = reader.intent.semantic_payload
+    goal = payload.goal.model_copy(update={"evidence_refs": ("evidence:" + digest,)})
+    reader.intent = reader.intent.model_copy(
+        update={"semantic_payload": payload.model_copy(update={"goal": goal})}
+    )
+    result = run(workbench.read(OWNER, tracking.record.id, tracking.record.edit_token))
+    assert result.canonical.semantic_payload.goal.evidence_refs == ("evidence:" + digest,)
+
+
+@pytest.mark.parametrize("text", ["Card 4111 1111 1111 1111", "api_key=secret"])
+def test_workbench_keeps_narrative_payment_and_secret_withholding(text):
+    workbench, tracking, reader, history, _ = setup()
+    payload = reader.intent.semantic_payload
+    reader.intent = reader.intent.model_copy(
+        update={
+            "semantic_payload": payload.model_copy(
+                update={"goal": payload.goal.model_copy(update={"text": text})}
+            )
+        }
+    )
+    with pytest.raises(ProductError, match="UNAVAILABLE"):
+        run(workbench.read(OWNER, tracking.record.id, tracking.record.edit_token))
+    assert history.calls == 0
+
+
 @pytest.mark.parametrize("defect", [None, "version", "reference", "superseded", "revoked"])
 def test_selected_saved_run_keeps_exact_current_canonical_and_read_only_authority(defect):
     workbench, tracking, _, _, _ = setup()

@@ -9,7 +9,7 @@ from pib.core.canonicalization import CanonicalIntent
 from pib.core.types import Contract
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
-from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.persistence.ports import CanonicalIntentRepository
 
 
@@ -101,7 +101,9 @@ class ResearchWorkbench:
             or intent.committed_by.tenant_id != principal.tenant_id
         ):
             raise ProductError("CONFLICT")
-        if contains_obvious_secret_or_payment_data(intent.semantic_payload.model_dump_json()):
+        if contains_research_secret_or_payment_data(
+            intent.semantic_payload.model_dump(mode="json")
+        ):
             raise ProductError("UNAVAILABLE")
         history = await self.history.read(record)
         research: dict[str, Any]

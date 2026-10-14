@@ -133,3 +133,29 @@ owner acceptance is justified; the workbook is unchanged until functional gates 
 PR #79 targets `sj-integrated`. Current-head CI and merge evidence must accompany
 the final delivery report. Independent human security review remains waived for
 this cluster by the owner; residual risks remain as recorded above.
+
+## Integration follow-up: typed evidence reference privacy
+
+PR #79 merged as `96410e747c267043f954aed7956499a942e376d2` after all eight
+current-head checks passed. Its first Python 3.14 durable attempt had an admission
+503 (318 passed); the unchanged full rerun passed 319 plus its HTTP fixture.
+Fresh merged-commit CI then passed Python 3.11 durable but failed a different
+Python 3.14 Workbench request with a 503 (318 passed). Both failure packets are
+retained privately; no assertion was weakened or result discarded.
+
+A deterministic regression demonstrated that scanning the serialized canonical
+semantic payload mistakes a digit sequence inside an opaque evidence digest for
+a Luhn-valid payment card, withholding an otherwise authorized Workbench view.
+This mechanism is consistent with the observed errors; the original CI-generated
+references were not captured, so their exact causal attribution is unconfirmed.
+The focused follow-up reuses existing structured research privacy handling for
+Workbench and adds the known canonical `evidence_refs` field to opaque-ID handling.
+Only bounded hexadecimal ID segments in known reference fields are normalized
+for inspection. The stored/displayed references retain their exact original bytes.
+Literal 13–19-digit cards and credential assignments remain rejected, including
+inside reference arrays; narrative fields and unknown fields remain scanned.
+Owner/IAM/version checks, retention, source rights, Agent #1's guard, semantic
+behavior and publication authority are unchanged. Tests reproduce the old failure
+and verify successful exact-reference retrieval plus rejection before history
+read for real card/credential prose. After the fix, 958 unit tests, Ruff/format
+and mypy passed. No additional model calls or cost were incurred.
