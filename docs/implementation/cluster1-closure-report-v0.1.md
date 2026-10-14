@@ -1,5 +1,18 @@
 # Cluster 1 closure report v0.1
 
+Subsequent authorized follow-up: the [real-model fidelity v0.4 receipt](cluster1-fidelity-evaluation-v0.4.md)
+records four requests/$0.015274/zero unresolved exposure. The exact faithful revision
+and additional qualified control were ACCEPTED; adverse verification/uncertainty
+controls were materially REJECTED with grounded objections. This addresses the narrow
+semantic gate; original v0.2 results remain unchanged. PR #80 is closed as superseded
+with its branch/evidence preserved. The owner approved one normal ready-PR attempt
+capped at 25 runner-minutes/$0.21 and integration after successful current-head checks,
+under the documented Cluster 1 review exception and applicable GitHub protections.
+Actual hosted/merge receipts are recorded in the consolidated PR. No paid programme,
+research rerun or final-brief fabrication is authorized. The earlier local-work report
+below is the preserved chronology. **Cluster 1 remains NOT YET ACCEPTED** pending
+explicit owner acceptance, populated real-IAM A–F and remaining reliability dispositions.
+
 14 October 2026. **NOT YET ACCEPTED. Recommendation: DO NOT ACCEPT for closure.**
 Development functional acceptance only; no production-readiness or Research Agent
 promotion claim. Owner acceptance is not declared. Cluster 2 implementation should

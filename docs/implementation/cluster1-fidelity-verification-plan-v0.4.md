@@ -1,6 +1,11 @@
 # Cluster 1 fidelity verification proposal v0.4
 
-**NOT APPROVED / NOT EXECUTED.** Development only. No research/search calls or final
+**Subsequently approved and executed:** the owner's new four-request/$0.60
+authorization produced the [bounded evaluation receipt](cluster1-fidelity-evaluation-v0.4.md).
+Four requests cost $0.015274 usage-priced, with zero unresolved exposure. No remaining
+request slots are available. The original proposal below remains the planning record.
+
+**Original proposal: NOT APPROVED / NOT EXECUTED at authoring.** Development only. No research/search calls or final
 publication. This proposal does not amend or replenish the historical v0.3 journal.
 
 Use the existing production ModelPort/Responses adapter and fidelity v0.3, with

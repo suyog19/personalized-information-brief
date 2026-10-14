@@ -9,14 +9,18 @@ See the [assessment](../development/ci-cost-and-speed-assessment-2026-10-14.md).
 **As of 14 October 2026.** Integrated baseline through PR #81:
 `9d136ab36028c94f85cb0c6f326300a88a09823a`.
 
-**Local Cluster 1 closure follow-up:** fidelity v0.3 separates representation from
+**Cluster 1 closure follow-up:** fidelity v0.3 separates representation from
 approved research insufficiency; a reproduced same-brief selection defect is fixed;
 PR #80's typed-reference correction and full synthetic source digests are verified
 locally. 1,009 Python tests, 319 integration/runtime tests, 116 frontend tests and
 isolated real-HTTP populated history/consent browser journeys pass. These use
 synthetic IAM/model adapters and are not real-IAM acceptance. The DEV dataset has
-zero final briefs and no composition-enabled programme. Real-model v0.3 verification,
-populated real-IAM A–F, current reviews and insufficient historical failure
+zero final briefs and no composition-enabled programme. Four separately approved
+real-model reviews accept the faithful recorded partial/additional control and
+materially reject both adverse controls: $0.015274, zero unresolved exposure.
+One normal CI attempt/integration is authorized under the renewed Cluster 1
+owner-review exception and applicable GitHub protections; receipts belong in the
+consolidated PR. Populated real-IAM A–F and insufficient historical failure
 dispositions remain open. **NOT YET ACCEPTED; do not begin Cluster 2 implementation.**
 See the [closure report](../implementation/cluster1-closure-report-v0.1.md).
 

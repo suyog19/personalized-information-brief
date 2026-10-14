@@ -1,5 +1,12 @@
 # Cluster 1 focused security/privacy review v0.1
 
+Current owner authorization renews the documented Cluster 1 review exception for
+the focused closure integration after successful current-head normal CI and
+confirmation of applicable GitHub protections. It does not waive those protections,
+create independent security certification, authorize paid research/programme changes
+or declare owner functional acceptance. Four new fidelity-only calls are accounted
+in the [v0.4 receipt](cluster1-fidelity-evaluation-v0.4.md).
+
 Latest local [closure assessment](cluster1-closure-report-v0.1.md) retains the
 security/privacy obligations below. No IAM, lifecycle, source-rights, immutable
 evidence or real accounting authority was amended. The narrow typed-reference

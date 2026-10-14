@@ -1,5 +1,12 @@
 # Cluster 1 governed Development evaluation
 
+Subsequent [bounded fidelity v0.4 evaluation](cluster1-fidelity-evaluation-v0.4.md)
+used a new four-request/$0.60 authorization and journal: two faithful qualified
+briefs ACCEPTED, two adverse controls materially REJECTED, $0.015274 usage-priced,
+zero unresolved exposure. This corrects the narrow observed false-withholding
+boundary without changing the original v0.2 verdicts, scores or financial records.
+Real-IAM populated application acceptance and explicit owner acceptance remain open.
+
 Local closure follow-up: [fidelity v0.3](../contracts/final-briefing-fidelity-v0.3.md)
 clarifies the recorded false-withholding boundary. Original input/output hashes,
 verdicts, scoring and the 25-call/$0.093374 accounting below remain unchanged.
