@@ -1,5 +1,12 @@
 # Cluster 1 focused security/privacy review v0.1
 
+Later owner decision, 14 October: the
+[PR #78 exception](https://github.com/suyog19/personalized-information-brief/pull/78#issuecomment-6166243089)
+waives the independent review merge prerequisite for Cluster 1 only, contingent
+on latest-head CI/GitHub protections. This is owner acceptance, not an independent
+security/privacy review. The prior checklist and residual findings below remain
+unverified independently; no general review-policy change or paid research approval.
+
 Author assessment, 14 October 2026. **Not independent approval.** Owner authorized
 the narrow historical-final lifecycle amendment conditionally. No independent
 reviewer is designated; lifecycle/security-sensitive PR must remain unmerged.

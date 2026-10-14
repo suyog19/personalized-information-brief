@@ -20,14 +20,17 @@
 
 ## Start here
 
-Cluster 1 review candidate: a dedicated bounded final composer/fidelity review,
+Cluster 1 engineering integration: a dedicated bounded final composer/fidelity review,
 immutable final-brief history across edits, an in-app inbox and persisted Workbench
-diagnostics are implemented on feature branches targeting `sj-integrated`.
+diagnostics target `sj-integrated`; PR #77 is merged and PR #78 completes the
+integration under the owner's documented Cluster 1 review exception.
 See the [design and verification](docs/implementation/cluster1-final-briefing-v0.1.md),
 [final briefing contract](docs/contracts/final-briefing-v0.1.md) and
 [security review checklist](docs/implementation/cluster1-security-review-v0.1.md).
 Independent lifecycle review, provider schema acceptance, semantic evaluation and
-normal DEV owner acceptance remain open. No paid execution is authorized here.
+normal DEV functional acceptance remain open. The exception is owner acceptance,
+not independent security review. A separate 38-call/$6 semantic budget is approved;
+reconciliation/merge does not execute it or authorize paid research/search.
 
 1. [Full-stack developer setup](docs/onboarding/developer-setup.md) — Windows / Docker / Python / Node / IAM / Vite.
 2. [Current working architecture](docs/architecture/current-working-system.md) — diagrams and boundaries.

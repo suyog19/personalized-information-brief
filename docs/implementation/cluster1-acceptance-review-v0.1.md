@@ -1,5 +1,12 @@
 # Cluster 1 integration and acceptance review packet v0.1
 
+Later reconciliation decision: PR #77 merged as `76f07c6`. The owner accepted the
+[Cluster 1-only review exception](https://github.com/suyog19/personalized-information-brief/pull/78#issuecomment-6166243089)
+and authorized PR #78 merge after current-head verification, without bypassing
+GitHub protections. This supersedes the earlier merge blocker below; it does not
+constitute independent security review or normal-browser functional acceptance.
+The separate `gpt-6-sol` semantic budget is approved (38 calls/$6), not executed.
+
 14 October 2026. Author/AI-assisted review, **not independent approval**.
 This packet supplements the [delivery report](cluster1-delivery-report-v0.1.md)
 and [security checklist](cluster1-security-review-v0.1.md).

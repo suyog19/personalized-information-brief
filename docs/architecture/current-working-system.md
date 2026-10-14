@@ -57,7 +57,7 @@ All views must reflect persisted, owner- and version-authorized records, not rec
 
 ## Implemented versus next
 
-### Cluster 1 review candidate (unmerged)
+### Cluster 1 engineering integration
 
 The accepted research proposal and independent review remain unchanged. A
 downstream `BriefComposer` can compose only eligible evaluated research, followed
@@ -67,6 +67,8 @@ with explicit opt-in approval and at most one revision. They have no tools or
 personal memory. No additional agent framework or deployable service is added.
 
 Migration 0018 adds separate immutable final snapshots and composition receipts.
+Migration 0019 ensures source-expiry revocation precedes composition-copy purge
+within the same controlled retention operation; historic migrations remain intact.
 Existing research continues to be revoked on edit. Owner-approved final snapshots
 survive edits as original-version history, with minimum licensed evidence lineage;
 removal, source rights and the earliest retention deadline remain authoritative.
@@ -77,7 +79,11 @@ including up to 20 recent historical final snapshots.
 
 See [the final briefing contract](../contracts/final-briefing-v0.1.md) and
 [focused security review](../implementation/cluster1-security-review-v0.1.md).
-This amendment cannot merge until independent lifecycle/security review is complete.
+The owner documented a Cluster 1-only exception to the independent review merge
+gate in [PR #78](https://github.com/suyog19/personalized-information-brief/pull/78#issuecomment-6166243089).
+This is owner acceptance, not an independent security review or a general policy
+change. Latest-head CI/GitHub protections apply; residual review and live semantic
+and normal-browser acceptance limitations remain documented.
 
 Implemented: user login and saved needs; Agent #1 with versioned canonical intent; User Understanding and consent controls; on-demand adaptive research; original-source inspection; durable evidence and runs; independent evaluation; gated publication; five-view Workbench.
 

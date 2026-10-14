@@ -1,5 +1,13 @@
 # Cluster 1 delivery report v0.1
 
+Later reconciliation update: PR #77 merged as `76f07c6`; PR #78 is authorized for
+integration after current-head CI under the owner's
+[Cluster 1 review exception](https://github.com/suyog19/personalized-information-brief/pull/78#issuecomment-6166243089).
+Owner acceptance is not independent security review or normal-browser functional
+acceptance. The following original delivery evidence is retained; latest reconciled
+HEAD, checks and merge identity are recorded in PR #78 and the final report.
+The separate 38-call/$6 semantic budget is approved, but not executed by this task.
+
 14 October 2026. **Implemented review candidate; functional completion not claimed.**
 Both increments target `sj-integrated`; base `8a9fff99cd601a64b2156d1593326bdd4113d19f`.
 No main changes, merges, production deployment or paid model/source calls.

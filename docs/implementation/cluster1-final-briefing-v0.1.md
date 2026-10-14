@@ -3,6 +3,16 @@
 Baseline: `origin/sj-integrated`, `8a9fff9`, 14 October 2026. Development only.
 Owner-approved scope: BRF-02, BRF-03, BRF-04 and the Cluster 1 ADM-02 extension.
 
+Reconciliation update: PR #77 was squash-merged as
+`76f07c64c342369d0bd6b39906d7a9f608d16d77`. The owner subsequently accepted a
+Cluster 1-only independent-review exception in the
+[PR #78 discussion](https://github.com/suyog19/personalized-information-brief/pull/78#issuecomment-6166243089).
+This is owner acceptance, not independent security/privacy review. Prior review
+prerequisites below are the historical decision record; the exception supersedes
+the merge gate for this cluster only. Latest-head CI and GitHub protections still
+apply. Semantic evaluation is separately approved for 38 `gpt-6-sol` calls/$6,
+but is not executed as part of reconciliation or merge.
+
 ## Code-level findings
 
 | Existing component | Reuse | Gap |
@@ -121,6 +131,9 @@ Preflight every request using existing conservative UTF-8-byte reservations;
 reject oversized inputs without silently trimming material research. Verify account
 access, current tariff and schema hashes before requesting execution approval.
 No old research/formation budget or protected UAT reserve funds this proposal.
+The earlier foundation-only 40-call/$10 envelope is superseded by this bounded
+plan and the owner's separate 38-call/$6 approval. Preserve exact model/tariff
+attribution and do not treat budget approval as executed semantic evidence.
 No Validation or Holdout access. Acceptance: zero unsupported material claims,
 lost material qualifications, incorrect citations or authority bypasses; all
 failures truthfully withheld; human review of readability and scope. Provider
