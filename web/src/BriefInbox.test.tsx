@@ -76,3 +76,17 @@ test('empty history does not display a successful brief', async () => {
   expect(await screen.findByText('No published briefs are available.')).toBeVisible()
   expect(screen.queryByRole('article')).not.toBeInTheDocument()
 })
+
+test('a page filtered by rights checks still permits browsing older authorized briefs', async () => {
+  const fetch = vi.fn(async (url: string) => new Response(JSON.stringify(
+    url.includes('?before=') ? { briefs: [headers[1]], next_cursor: null } :
+      url.endsWith(old.brief_id) ? old : { briefs: [], next_cursor: finalBriefFixture.brief_id }
+  ), { status: 200 }))
+  vi.stubGlobal('fetch', fetch)
+  const user = userEvent.setup()
+  render(<BriefInbox token="test" id="trk_test" onExpired={vi.fn()} />)
+  await user.click(await screen.findByRole('button', { name: 'Show older briefs' }))
+  await user.click(await screen.findByRole('button', { name: 'Earlier study' }))
+  expect(await screen.findByRole('article', { name: 'Published brief' })).toBeVisible()
+  expect(fetch.mock.calls.some(([url]) => url.includes('?before=' + finalBriefFixture.brief_id))).toBe(true)
+})

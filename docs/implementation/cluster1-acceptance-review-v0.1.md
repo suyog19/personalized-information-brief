@@ -52,6 +52,11 @@ Existing immutable purge receipts are preserved on upgrade: use a fresh governed
 purge operation to clean outstanding expired copies; replaying a completed older
 operation returns its original receipt. Active-worker copies still require a later
 operation after the worker is quiescent. No ledger/audit reset is permitted.
+The inbox also hid its older-history control when source-rights checks filtered
+every first-page entry. The control now remains available for a nonempty cursor;
+a frontend regression verifies that an older authorized brief can be opened.
+Refresh/need changes cancel pending older-page requests rather than append stale
+pagination results. Authorization and current-rights checks are unchanged.
 
 ## Capability and scenario evidence
 

@@ -91,6 +91,7 @@ export function BriefInbox({ token, id, refreshKey, onExpired }: {
   }
   useEffect(() => {
     const controller = new AbortController()
+    moreController.current?.abort(); setLoadingMore(false)
     setPage(null); setBrief(null); setSelected(''); setError('')
     void request<BriefPage>(path(id), token, undefined, controller.signal).then(value => {
       if (controller.signal.aborted) return
@@ -129,7 +130,8 @@ export function BriefInbox({ token, id, refreshKey, onExpired }: {
     <h2 id="brief-inbox-heading">Your briefs</h2>
     {error ? <><p role="alert">{error}</p><button className="quiet" onClick={() => setReload(value => value + 1)}>Refresh briefs</button></> :
       !page ? <p role="status">Loading briefs…</p> : <>
-        {!page.briefs.length && !selected && <p>No published briefs are available.</p>}
+        {!page.briefs.length && !selected && <p>{page.next_cursor ?
+          'No available briefs were found here. You can check older briefs.' : 'No published briefs are available.'}</p>}
         {!!page.briefs.length && <>
           <h3>Latest brief</h3><button className="quiet" aria-pressed={selected === page.briefs[0].brief_id}
             onClick={() => choose(page.briefs[0].brief_id)}>{page.briefs[0].title}</button>
@@ -139,8 +141,8 @@ export function BriefInbox({ token, id, refreshKey, onExpired }: {
               <time dateTime={item.published_at}>{new Date(item.published_at).toLocaleString()}</time>
               {!item.current_need && <small>Earlier version of this need</small>}
             </li>)}</ol></details>}
-          {page.next_cursor && <button className="quiet" disabled={loadingMore} onClick={() => void more()}>Show older briefs</button>}
         </>}
+        {page.next_cursor && <button className="quiet" disabled={loadingMore} onClick={() => void more()}>Show older briefs</button>}
         {selected && (brief ? <BriefContent brief={brief} /> : <p role="status">Loading selected brief…</p>)}
       </>}
   </section>

@@ -57,7 +57,7 @@ experiments were preserved. No historical brief is rewritten or silently backfil
 | `python -m pytest tests/unit -q` | 938 passed; two deliberate malformed-fixture serialization warnings |
 | `test-local-dev.ps1 -FullRuntime -TestDatabase pii_cluster1_tests` | Earlier integration regression: 307 passed, two harness-gated process-control drills skipped |
 | `test-local-dev.ps1 -FinalBriefing -TestDatabase pii_cluster1_review_tests` | Final-specific real PostgreSQL/Dapr: 19 passed, including seven composition modes; migration 18-to-19 upgrade, replay, concurrent publication and source-expiry copy purge |
-| `npm test` | 113 passed |
+| `npm test` | 114 passed |
 | `npm run build` | TypeScript/Vite pass |
 | `npm run test:browser -- briefs.spec.ts research.spec.ts workbench.spec.ts` | Seven desktop/mobile browser journeys passed |
 | `python -m build` | Wheel and sdist built |
