@@ -3,6 +3,7 @@
 Research artifacts, begun 2026-10-10. This documentation is maintained in the PII repository; it authorizes no PII product implementation or paid provider experiments.
 
 - [Research charter and agreed decision log](00-research-charter-and-decisions.md)
+- [OpenAI and Anthropic hosted-search experimental candidates](hosted-search-candidates-v0.1.md)
 - [Exa initial capability discovery](providers/exa/01-capability-discovery-v0.1.md)
 - [Human-readable evidence protocol v0.2](evidence-preservation-protocol-v0.2.md)
 - [Perplexity final first-pass capability matrix](providers/perplexity/09-final-capability-matrix-v0.1.md)
