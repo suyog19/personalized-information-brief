@@ -111,7 +111,8 @@ export function BriefInbox({ token, id, refreshKey, onExpired }: {
     return () => controller.abort()
   }, [id, token, selected, reload])
   function choose(ref: string) {
-    setError(''); setBrief(null); setSelected(ref)
+    setError('')
+    if (ref !== selected) { setBrief(null); setSelected(ref) }
     const url = new URL(location.href); url.searchParams.set('brief', ref)
     history.replaceState(null, '', url.pathname + url.search)
   }

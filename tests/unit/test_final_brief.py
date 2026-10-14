@@ -269,11 +269,12 @@ def test_uncited_or_foreign_fidelity_objections_cannot_publish(refs):
     assert result.disposition == "WITHHELD"
 
 
-def test_legacy_fidelity_snapshot_is_readable_but_not_new_publication_authority():
+@pytest.mark.parametrize("version", ["brief-fidelity-v0.1", "brief-fidelity-v0.2"])
+def test_legacy_fidelity_snapshot_is_readable_but_not_new_publication_authority(version):
     input, content = fixture()
     record = accepted(input, content).model_dump(mode="json")
-    record["fidelity_version"] = "brief-fidelity-v0.1"
-    record["attempts"][0]["fidelity"]["version"] = "brief-fidelity-v0.1"
+    record["fidelity_version"] = version
+    record["attempts"][0]["fidelity"]["version"] = version
     legacy = BriefComposition.model_validate(record)
     with pytest.raises(ValueError, match="not active"):
         validate_composition(input, legacy)

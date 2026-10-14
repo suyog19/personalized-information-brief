@@ -29,7 +29,18 @@ class Authentication:
 
 async def main() -> None:
     mode = os.environ.get("PIB_TEST_RESEARCH_CASE", "supported")
-    if mode not in {"supported", "partial", "inconclusive", "veto", "source-only"}:
+    if mode not in {
+        "supported",
+        "partial",
+        "inconclusive",
+        "veto",
+        "source-only",
+        "brief-supported",
+        "brief-partial",
+        "brief-inconclusive",
+        "brief-reject",
+        "brief-failed",
+    }:
         raise ValueError("Unknown unpaid research fixture")
     app, research, program = application(os.environ["PIB_TEST_POSTGRES_DSN"], mode)
     await app.database.migrate_all(Path("migrations"))
@@ -40,7 +51,13 @@ async def main() -> None:
     product.workbench.research = research
     product.workbench.dev_owners = frozenset(authentication.owners.values())
     api = RuntimeAPI(app, authentication, product=product)
-    config = uvicorn.Config(Surface(api), host="0.0.0.0", port=18146, access_log=False, loop="none")
+    config = uvicorn.Config(
+        Surface(api),
+        host="0.0.0.0",
+        port=int(os.environ.get("PIB_TEST_BROWSER_PORT", "18146")),
+        access_log=False,
+        loop="none",
+    )
     await uvicorn.Server(config).serve()
 
 

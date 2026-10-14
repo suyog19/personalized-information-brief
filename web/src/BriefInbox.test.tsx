@@ -45,6 +45,21 @@ test('saved brief selection survives remount', async () => {
   expect(await screen.findByRole('heading', { name: 'Earlier study' })).toBeVisible()
 })
 
+test.each([false, true])('reselecting the current brief preserves content and bookmark (historical=%s)', async historical => {
+  const fetch = mockFetch()
+  const selected = historical ? old : finalBriefFixture
+  if (historical) history.replaceState(null, '', '/?brief=' + selected.brief_id)
+  const user = userEvent.setup()
+  render(<BriefInbox token="test" id="trk_test" onExpired={vi.fn()} />)
+  const article = await screen.findByRole('article', { name: 'Published brief' })
+  await user.click(screen.getByRole('button', { name: selected.title }))
+  expect(article).toBeInTheDocument()
+  expect(within(article).getByRole('heading', { name: selected.title })).toBeVisible()
+  expect(screen.queryByText('Loading selected brief…')).not.toBeInTheDocument()
+  expect(location.search).toContain(selected.brief_id)
+  expect(fetch).toHaveBeenCalledTimes(2)
+})
+
 test('expired authentication clears content and invokes login handling', async () => {
   mockFetch(401); const expired = vi.fn()
   render(<BriefInbox token="test" id="trk_test" onExpired={expired} />)

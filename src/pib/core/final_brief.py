@@ -24,7 +24,7 @@ from pib.core.types import Contract, Reference
 COMPOSER_VERSION: Final = "brief-composer-v0.1"
 COMPOSER_PROMPT: Final = "brief-composition-v0.1"
 BRIEF_SCHEMA: Final = "final-brief-content-v0.1"
-FIDELITY_VERSION: Final = "brief-fidelity-v0.2"
+FIDELITY_VERSION: Final = "brief-fidelity-v0.3"
 
 
 def fingerprint(value: object) -> str:
@@ -79,7 +79,9 @@ class FidelityResponse(Contract):
 
 class BriefFidelityReview(FidelityResponse):
     review_ref: Reference
-    version: Literal["brief-fidelity-v0.1", "brief-fidelity-v0.2"] = FIDELITY_VERSION
+    version: Literal["brief-fidelity-v0.1", "brief-fidelity-v0.2", "brief-fidelity-v0.3"] = (
+        FIDELITY_VERSION
+    )
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
     provider: Reference
@@ -100,7 +102,9 @@ class BriefComposition(Contract):
     composer_version: Literal["brief-composer-v0.1"] = COMPOSER_VERSION
     prompt_version: Literal["brief-composition-v0.1"] = COMPOSER_PROMPT
     schema_version: Literal["final-brief-content-v0.1"] = BRIEF_SCHEMA
-    fidelity_version: Literal["brief-fidelity-v0.1", "brief-fidelity-v0.2"] = FIDELITY_VERSION
+    fidelity_version: Literal[
+        "brief-fidelity-v0.1", "brief-fidelity-v0.2", "brief-fidelity-v0.3"
+    ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
     disposition: Literal["PUBLISHED", "WITHHELD"]

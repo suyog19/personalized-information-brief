@@ -169,6 +169,7 @@ async def dispatch(subject: str, output: Path, approval: str) -> None:
         plan["model"] != "gpt-6-sol"
         or plan["maximum_paid_calls"] != 38
         or plan["proposed_ceiling_usd_including_unresolved_exposure"] != 6
+        or plan["active_fidelity_version"] != FIDELITY_VERSION
     ):
         raise EvaluationStop("Approved Development plan differs")
     for case in admitted_cases():
