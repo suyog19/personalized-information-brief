@@ -22,6 +22,8 @@ All exact material qualifications and unresolved requirements are preserved.
 Structural validation, passage/citation closure and independent semantic fidelity
 are separate. The reviewer checks all narrative including title for invention,
 omission, incorrect attribution, strengthened certainty and misleading emphasis.
+Every objection in fidelity v0.2 cites known canonical-intent/outcome/finding/source
+references. Uncited or foreign-reference judgments cannot authorize publication.
 Fidelity fingerprints bind complete input and content. ACCEPT with a material or
 critical objection is still a veto. Correct IDs alone never prove entailment.
 At most one revision/fidelity recheck is permitted. No unreviewed fallback can
@@ -30,8 +32,13 @@ repeated. Evaluated research is retained separately on composition failure,
 subject to its existing lifecycle; it is never labeled a successful final brief.
 
 Versions: `brief-composer-v0.1`, `brief-composition-v0.1`,
-`final-brief-content-v0.1`, `brief-fidelity-v0.1`. Model/provider attribution is
-recorded separately for each attempt and fidelity call. Runtime operation receipts
+`final-brief-content-v0.1`, `brief-fidelity-v0.2`. Model/provider attribution is
+recorded separately for each attempt and fidelity call. Historic fidelity v0.1
+snapshots remain readable; new publications require the active cited v0.2 review.
+The original authored Development corpus remains unchanged, with execution plan
+`evals/briefing/development/plan-v0.2.json` selecting the current fidelity version.
+
+Runtime operation receipts
 retain prompt/schema, price, tokens, costs and unknown-charge reservations.
 The immutable research programme must explicitly carry a
 `brief_composition_approval_ref` to enable these extra calls; omitted/null values
@@ -51,7 +58,7 @@ without a new model call. Failure and withholding never create a final brief.
 Final snapshots retain original intent/outcome/review/run links, accepted content,
 composition/fidelity attribution, publication timestamp, evidence cutoff and the
 earliest applicable deadline. They retain only finding-linked assessments,
-supporting passages, citation/competing-source locators/digests and their permits;
+supporting passages, citation/competing-source/fidelity-objection locators/digests and their permits;
 full acquired excerpts are omitted. Final content and lineage cannot be updated.
 Future correction/retraction records must refer to the stable ID rather than
 overwriting it; those workflows are outside Cluster 1.

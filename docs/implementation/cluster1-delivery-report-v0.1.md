@@ -9,7 +9,7 @@ No main changes, merges, production deployment or paid model/source calls.
 1. [Composer foundation PR #77](https://github.com/suyog19/personalized-information-brief/pull/77),
    head `5900b0c`: bounded ModelPort composition, separate fidelity calls, structural/
    citation/qualification gates and Development design. All hosted checks passed.
-2. [History/inbox integration branch](https://github.com/suyog19/personalized-information-brief/tree/feat/cluster1-brief-history-inbox):
+2. [History/inbox integration PR #78](https://github.com/suyog19/personalized-information-brief/pull/78):
    dependent on #77, targets sj-integrated. Publication, API and UI/admin are grouped
    to review the same integrated lifecycle boundary. The PR must remain unmerged
    until independent security/cross-capability review and all required checks pass.
@@ -18,6 +18,9 @@ Production components changed:
 
 - `core/final_brief.py`, `agents/brief_composer.py`: versioned bounded inputs/content,
   independent fidelity binding/veto, two-attempt limit and technical privacy.
+  Fidelity v0.2 requires cited objections; uncited/foreign references cannot
+  authorize publication. Historic v0.1 snapshots remain readable. The authored
+  case corpus is unchanged; `plan-v0.2.json` names the active schema/prompt.
 - `core/research_review.py`, `persistence/research_execution.py`: unchanged-wire
   ResearchCompletion domain placement/re-export and explicitly approved optional
   composition activation; omitted/null preserves old programme fingerprints.
@@ -50,9 +53,9 @@ experiments were preserved. No historical brief is rewritten or silently backfil
 | `python -m ruff check .` | Pass |
 | `python -m ruff format --check .` | Pass |
 | `python -m mypy` | Pass, 175 source files |
-| `python -m pytest tests/unit -q` | 933 passed; two deliberate malformed-fixture serialization warnings |
+| `python -m pytest tests/unit -q` | 936 passed; two deliberate malformed-fixture serialization warnings |
 | `test-local-dev.ps1 -FullRuntime -TestDatabase pii_cluster1_tests` | Earlier integration regression: 307 passed, two harness-gated process-control drills skipped |
-| `test-local-dev.ps1 -FinalBriefing -TestDatabase pii_cluster1_acceptance_tests` | Final-specific real PostgreSQL/Dapr: 19 passed, including seven composition modes |
+| `test-local-dev.ps1 -FinalBriefing -TestDatabase pii_cluster1_fidelity2_tests` | Final-specific real PostgreSQL/Dapr: 19 passed, including seven composition modes |
 | `npm test` | 113 passed |
 | `npm run build` | TypeScript/Vite pass |
 | `npm run test:browser -- briefs.spec.ts research.spec.ts workbench.spec.ts` | Seven desktop/mobile browser journeys passed |

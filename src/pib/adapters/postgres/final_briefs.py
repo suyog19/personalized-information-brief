@@ -93,6 +93,15 @@ async def store_final_brief(
     )
     needed_sources = {item.observation_ref for item in assessments}
     needed_sources.update(ref for item in assessments for ref in item.competing_observation_refs)
+    known_sources = {source.observation_ref for source in sources}
+    needed_sources.update(
+        ref
+        for attempt in composition.attempts
+        if attempt.fidelity
+        for objection in attempt.fidelity.objections
+        for ref in objection.context_refs
+        if ref in known_sources
+    )
     snapshot = tuple(
         SourceObservation.model_validate(
             {

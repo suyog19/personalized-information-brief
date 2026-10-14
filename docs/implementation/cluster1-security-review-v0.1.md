@@ -27,6 +27,8 @@ reviewer is designated; lifecycle/security-sensitive PR must remain unmerged.
 - [ ] Publication/fidelity: schema and citation correctness are separate from
   entailment. Material semantic objections veto ACCEPT; qualifications cannot be
   dropped; revisions are bounded; no successful-final fallback on failure.
+  Fidelity v0.2 objections must cite known intent/outcome/finding/source references;
+  uncited or foreign-reference judgments must fail closed.
 - [ ] API/admin: ordinary endpoints exclude model responses, assessment passages,
   prompt/internal review/cost data. Workbench allowlist and IAM gates apply before
   and after projection; historical snapshot display never invents execution steps.

@@ -793,7 +793,7 @@ class ResearchExecution:
                         "approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
                         "prompt_version": "brief-composition-v0.1",
-                        "fidelity_version": "brief-fidelity-v0.1",
+                        "fidelity_version": FIDELITY_VERSION,
                     },
                 ),
             )

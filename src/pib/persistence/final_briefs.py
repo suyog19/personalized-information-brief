@@ -46,6 +46,8 @@ class PublishedBrief(Contract):
             or last.content != self.content
             or last.fidelity is None
             or last.fidelity.reviewed_at > self.published_at
+            or last.fidelity.verdict != "ACCEPT"
+            or any(item.severity != "MINOR" for item in last.fidelity.objections)
         ):
             raise ValueError("published content or fidelity differs from accepted composition")
         return self

@@ -64,7 +64,7 @@ test('historical final publication remains inspectable without invented research
     brief_history: [{ ...finalBriefFixture, current_need: false, run_ref: 'original-run',
       outcome_ref: 'original-outcome', research_review_ref: 'original-review',
       research_eligibility: 'QUALIFIED', composition: { composer_version: 'brief-composer-v0.1',
-        prompt_version: 'brief-composition-v0.1', fidelity_version: 'brief-fidelity-v0.1' } }],
+        prompt_version: 'brief-composition-v0.1', fidelity_version: 'brief-fidelity-v0.2' } }],
   })))
   show(); await screen.findByText('Accepted intent · version 7')
   await userEvent.setup().click(screen.getByRole('button', { name: 'Final result' }))

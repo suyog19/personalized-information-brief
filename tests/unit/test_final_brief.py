@@ -84,6 +84,7 @@ def test_material_objection_vetoes_accept_label():
                     "severity": "MATERIAL",
                     "category": "CERTAINTY",
                     "message": "Strengthened conclusion",
+                    "context_refs": ["finding:1"],
                 }
             ]
         }
@@ -182,7 +183,18 @@ def test_one_revision_and_separate_fidelity_operation():
     model = ScriptedModel(
         [
             content.model_dump(mode="json"),
-            {"verdict": "REJECT", "summary": "Misleading emphasis", "objections": []},
+            {
+                "verdict": "REJECT",
+                "summary": "Misleading emphasis",
+                "objections": [
+                    {
+                        "severity": "MATERIAL",
+                        "category": "PRESENTATION",
+                        "message": "Misleading emphasis",
+                        "context_refs": ["finding:1"],
+                    }
+                ],
+            },
             content.model_dump(mode="json"),
             {"verdict": "ACCEPT", "summary": "Faithful fixture", "objections": []},
         ]
@@ -229,3 +241,39 @@ def test_technical_secret_in_composition_context_never_calls_model():
             )
         )
     assert model.requests == []
+
+
+@pytest.mark.parametrize("refs", [[], ["foreign-source"]])
+def test_uncited_or_foreign_fidelity_objections_cannot_publish(refs):
+    input, content = fixture()
+    rejected = {
+        "verdict": "ACCEPT",
+        "summary": "Unattributable judgment",
+        "objections": [
+            {
+                "severity": "MINOR",
+                "category": "PRESENTATION",
+                "message": "Caveat",
+                "context_refs": refs,
+            }
+        ],
+    }
+    model = ScriptedModel([content.model_dump(mode="json"), rejected] * 2)
+    result = asyncio.run(
+        BriefComposer(model).compose(
+            input,
+            operation_ref="final:bad-review",
+            now=lambda: input.outcome.evaluated_at,
+        )
+    )
+    assert result.disposition == "WITHHELD"
+
+
+def test_legacy_fidelity_snapshot_is_readable_but_not_new_publication_authority():
+    input, content = fixture()
+    record = accepted(input, content).model_dump(mode="json")
+    record["fidelity_version"] = "brief-fidelity-v0.1"
+    record["attempts"][0]["fidelity"]["version"] = "brief-fidelity-v0.1"
+    legacy = BriefComposition.model_validate(record)
+    with pytest.raises(ValueError, match="not active"):
+        validate_composition(input, legacy)

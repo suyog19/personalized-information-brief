@@ -135,6 +135,7 @@ class ResearchModel(TestModel):
                             "severity": "MATERIAL",
                             "category": "PRESENTATION",
                             "message": "Synthetic misleading summary",
+                            "context_refs": [input["outcome"]["outcome_ref"]],
                         }
                     ]
                     if rejected

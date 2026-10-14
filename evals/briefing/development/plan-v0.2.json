@@ -1,0 +1,19 @@
+{
+  "plan_version": "briefing-development-plan-v0.2",
+  "partition": "DEVELOPMENT",
+  "corpus_ref": "cases-v0.1.json",
+  "corpus_status": "Unchanged authored Development cases; no executed semantic evidence",
+  "active_composer_version": "brief-composer-v0.1",
+  "active_content_schema": "final-brief-content-v0.1",
+  "active_fidelity_version": "brief-fidelity-v0.2",
+  "fidelity_change": "Every objection cites known intent/outcome/finding/observation references",
+  "model_choice": "Existing approved GPT-6 Sol deployment; exact API ID and current tariff require verification before approval",
+  "maximum_paid_calls": 38,
+  "maximum_input_tokens": 1732000,
+  "maximum_output_tokens": 182000,
+  "pinned_tariff_date": "2026-10-13",
+  "estimated_maximum_cost_usd_at_pinned_tariff": 5.284,
+  "proposed_ceiling_usd_including_unresolved_exposure": 6,
+  "approval_status": "NOT_APPROVED",
+  "execution_status": "NOT_EXECUTED"
+}

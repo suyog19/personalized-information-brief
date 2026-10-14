@@ -237,7 +237,10 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
             {attempt.withholding_reason && <p>{attempt.withholding_reason}</p>}
             {attempt.fidelity && <><p>{attempt.fidelity.verdict} · {attempt.fidelity.summary}</p>
               <small>{attempt.fidelity.review_ref} · {new Date(attempt.fidelity.reviewed_at).toLocaleString()}</small>
-              <ul>{attempt.fidelity.objections.map((item, index) => <li key={index}>{item.severity} · {item.category}: {item.message}</li>)}</ul></>}
+              <ul>{attempt.fidelity.objections.map((item, index) => <li key={index}>{item.severity} · {item.category}: {item.message}
+                {!!item.context_refs?.length && <><small>References: {item.context_refs.join(', ')}</small>
+                  <SourceReferences run={value.research!} refs={item.context_refs.filter(ref => value.research!.observations.some(source => source.observation_ref === ref))} /></>}
+              </li>)}</ul></>}
             {attempt.content != null && <details><summary>Persisted composition</summary><pre>{JSON.stringify(attempt.content, null, 2)}</pre></details>}
           </li>)}</ol>
         </>}
