@@ -3,7 +3,7 @@ import json
 import os
 import time
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 INTENTS = [
@@ -26,6 +26,7 @@ def run_live(provider, intent):
         raise unittest.SkipTest("Set HOSTED_SEARCH_LIVE=1 to authorize paid live calls")
     if os.getenv("HOSTED_SEARCH_MAX_CALLS") != "10":
         raise unittest.SkipTest("Explicit ten-call ceiling required: HOSTED_SEARCH_MAX_CALLS=10")
+    query = (CONTRACT + "\n\nAccepted intent:\n" + intent["intent"]) if MODE == "contract" else intent["intent"]
     if provider == "openai":
         if not os.getenv("OPENAI_API_KEY"):
             raise unittest.SkipTest("OPENAI_API_KEY missing")
@@ -33,7 +34,9 @@ def run_live(provider, intent):
         model = os.getenv("OPENAI_SEARCH_MODEL", "gpt-5")
         started = time.perf_counter()
         response = OpenAI(max_retries=0, timeout=90).responses.create(
-            model=model, tools=[{"type": "web_search"}], input=(CONTRACT + "\n\nAccepted intent:\n" + intent["intent"]) if MODE == "contract" else intent["intent"]
+            model=model,
+            tools=[{"type": "web_search"}],
+            input=query,
         )
         raw = response.model_dump(mode="json")
         answer = response.output_text
@@ -43,20 +46,34 @@ def run_live(provider, intent):
         from anthropic import Anthropic
         model = os.getenv("ANTHROPIC_SEARCH_MODEL", "claude-sonnet-4-5")
         started = time.perf_counter()
+        search_tool = {
+            "type": "web_search_20250305",
+            "name": "web_search",
+            "max_uses": 3 if MODE == "contract" else 1,
+        }
         response = Anthropic(max_retries=0, timeout=90).messages.create(
-            model=model, max_tokens=(6000 if MODE == "contract" else 2048),
-            tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": (3 if MODE == "contract" else 1)}],
-            messages=[{"role": "user", "content": (CONTRACT + "\n\nAccepted intent:\n" + intent["intent"]) if MODE == "contract" else intent["intent"]}],
+            model=model,
+            max_tokens=6000 if MODE == "contract" else 2048,
+            tools=[search_tool],
+            messages=[{"role": "user", "content": query}],
         )
         raw = response.model_dump(mode="json")
-        answer = "\n".join(block.text for block in response.content if block.type == "text")
+        answer = "\n".join(
+            block.text for block in response.content if block.type == "text"
+        )
     elapsed = round(time.perf_counter() - started, 3)
     target = OUTPUT / MODE
     target.mkdir(parents=True, exist_ok=True)
     payload = {
-        "provider": provider, "model": model, "intent": intent, "mode": MODE, "contract_version": "v0.1" if MODE == "contract" else None,
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "latency_seconds": elapsed, "answer": answer, "response": raw,
+        "provider": provider,
+        "model": model,
+        "intent": intent,
+        "mode": MODE,
+        "contract_version": "v0.1" if MODE == "contract" else None,
+        "timestamp_utc": datetime.now(UTC).isoformat(),
+        "latency_seconds": elapsed,
+        "answer": answer,
+        "response": raw,
         "cost_usd": None, "cost_note": "Not calculated; check provider billing.",
     }
     path = target / f"{provider}-{intent['id']}.json"
