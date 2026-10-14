@@ -105,18 +105,21 @@ composition failure). Failure/unknown-charge injection remains unpaid. Nine
 model-backed cases permit up to four calls each: compose, fidelity, one revision,
 one fidelity recheck (36 maximum). Add two exact wire-schema acceptance probes:
 **38 calls maximum**. Each case-call has at most 48,000 input/5,000 output tokens;
-each probe at most 2,000 input/1,000 output. Aggregate ceiling: **1,732,000 input /
+each probe at most 8,000 input/1,000 output. Aggregate ceiling: **1,744,000 input /
 182,000 output tokens**, including request/schema overhead in the conservative
 input reservation. No external research calls and no caching discount assumed.
 
-Model choice: the existing approved GPT-6 Sol deployment through ModelPort, with
-independently prompted fidelity. The repository's pinned 13 October tariff records
-standard short-context input $2/M and output $10/M in the
-[prior usage register](first-briefing-delivery-plan-and-progress-v1.md).
-At that recorded tariff the maximum estimated charge is **$5.284 (about $5.29)**.
-Proposed ceiling: **$6**, including unresolved exposure. Reverify the exact configured
-API model ID and current tariff, schema hashes and byte-based reservations before
-requesting approval; the pinned estimate is not a current provider price guarantee.
+Model choice: `gpt-6-sol` through the existing ModelPort Responses adapter,
+Standard/default service, provider-default medium reasoning, no tools/storage/cache
+writes, zero SDK retries and independently prompted fidelity. The official
+[model page](https://developers.openai.com/api/docs/models/gpt-6-sol), checked
+14 October, lists standard short-context input $2/M and output $10/M.
+The maximum estimated charge is **$5.308 (about $5.31)**.
+Proposed ceiling: **$6**, including unresolved exposure. Plan v0.3 expands schema
+probe reservations to cover the exact strict schema/instructions/1024 overhead.
+Preflight every request using existing conservative UTF-8-byte reservations;
+reject oversized inputs without silently trimming material research. Verify account
+access, current tariff and schema hashes before requesting execution approval.
 No old research/formation budget or protected UAT reserve funds this proposal.
 No Validation or Holdout access. Acceptance: zero unsupported material claims,
 lost material qualifications, incorrect citations or authority bypasses; all

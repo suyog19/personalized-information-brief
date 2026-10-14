@@ -55,8 +55,11 @@ def test_final_publication_is_immutable_idempotent_recoverable_and_minimal():
     async def exercise():
         values, sessions, intent, completion, composition, repository = await prepared()
         db, owner, _, _, record, admission, _, source, _ = values
-        for _ in range(2):
-            await sessions.finish(owner, admission.run_ref, intent, completion, composition)
+        await asyncio.gather(
+            sessions.finish(owner, admission.run_ref, intent, completion, composition),
+            sessions.finish(owner, admission.run_ref, intent, completion, composition),
+        )
+        await sessions.finish(owner, admission.run_ref, intent, completion, composition)
         briefs = await repository.list(owner, record.id)
         assert len(briefs) == 1
         brief = briefs[0]
@@ -66,6 +69,11 @@ def test_final_publication_is_immutable_idempotent_recoverable_and_minimal():
         assert brief.observations[0].excerpt is None
         assert brief.assessments[0].supporting_excerpt
         assert await PostgresFinalBriefs(db).get(owner, record.id, brief.brief_ref) == brief
+        # Forward migrations can be replayed without changing published history.
+        from pathlib import Path
+
+        await db.migrate_all(Path("migrations"))
+        assert await repository.get(owner, record.id, brief.brief_ref) == brief
         changed = composition.model_copy(update={"input_fingerprint": "b" * 64})
         with pytest.raises(ValueError, match="mismatched"):
             await sessions.finish(owner, admission.run_ref, intent, completion, changed)
@@ -79,6 +87,13 @@ def test_final_publication_is_immutable_idempotent_recoverable_and_minimal():
             async with db.transaction() as cx:
                 await cx.execute(
                     "DELETE FROM pii.final_briefs WHERE owner_scope=%s", (owner_scope(owner),)
+                )
+        with pytest.raises(PortError):
+            async with db.transaction() as cx:
+                await cx.execute("SET LOCAL ROLE pg_read_all_data")
+                await cx.execute(
+                    "SELECT * FROM pii.purge_research_artifacts(%s,'unauthorized')",
+                    (owner_scope(owner),),
                 )
 
     run(exercise())
@@ -208,15 +223,22 @@ def test_source_deadline_hides_and_purges_final_snapshot():
         assert len(await repository.list(owner, record.id)) == 1
         await asyncio.sleep(2.1)
         assert await repository.list(owner, record.id) == ()
-        await PostgresResearchRetention(db, RetentionPolicy()).expire(
-            owner, "expiry:" + uuid4().hex
-        )
+        purger = PostgresResearchRetention(db, RetentionPolicy())
+        operation = "expiry:" + uuid4().hex
+        result = await purger.expire(owner, operation)
+        assert await purger.expire(owner, operation) == result
         async with db.transaction() as cx:
             assert not await (
                 await cx.execute(
                     "SELECT 1 FROM pii.final_briefs WHERE owner_scope=%s", (owner_scope(owner),)
                 )
             ).fetchone()
+            assert not await (
+                await cx.execute(
+                    "SELECT 1 FROM pii.brief_compositions WHERE owner_scope=%s",
+                    (owner_scope(owner),),
+                )
+            ).fetchone(), "expired composition must be purged in the same operation"
 
     run(exercise())
 

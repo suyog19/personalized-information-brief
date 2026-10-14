@@ -35,11 +35,19 @@ reviewer is designated; lifecycle/security-sensitive PR must remain unmerged.
 - [ ] Cost/privacy: opt-in approval changes the immutable programme fingerprint;
   omitted/null field preserves legacy serialization. No old budget is replenished.
   Durable operation identities and uncertain-charge receipts survive failures.
-- [ ] Migration: 0018 is additive, preserves existing evidence and core migrations,
+- [ ] Migration: 0018/0019 are additive, preserve existing evidence and core migrations,
   and retains the existing narrow purge authority. Check application/lifecycle
   privileges and all trigger paths as an unprivileged application role.
+  Inspect 0019's ordering fix: source-expiry revocation must precede composition
+  deletion in the same purge; active-worker and non-content accounting barriers remain.
 
 ## Author findings and evidence
+
+The [acceptance review packet](cluster1-acceptance-review-v0.1.md) maps each boundary
+to tests and residual risks. A new source-expiry copy-purge regression reproduced
+one failure under 0018 (final deleted, composition retained). Migration 0019 fixes
+the ordering without editing earlier SQL. Concurrent publication, forward migration
+replay, denied public purge and temporary-rights-outage tests supplement the packet.
 
 The baseline edit policy revoked all research and its purge removed publications.
 The amendment uses separate final snapshots while retaining that original fence.

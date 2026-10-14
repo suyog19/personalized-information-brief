@@ -22,9 +22,11 @@ from tests.unit.test_research_product_service import service_fixture
 class Repository:
     def __init__(self, value):
         self.value = value
+        self.revocations = []
 
     async def revoke(self, principal, brief_ref):
         assert principal == OWNER and brief_ref == self.value.brief_ref
+        self.revocations.append(brief_ref)
 
     async def list(self, principal, identity, *, before=None):
         return (self.value,) if principal == OWNER and identity == self.value.tracking_ref else ()
@@ -174,5 +176,24 @@ def test_diagnostic_history_is_not_in_ordinary_research_projection():
         diagnostic = await research.current(OWNER, record.id, diagnostics=True)
         assert diagnostic["brief_history"][0]["run_ref"] == "research:1"
         assert diagnostic["brief_history"][0]["composition"]["disposition"] == "PUBLISHED"
+
+    run(exercise())
+
+
+@pytest.mark.parametrize(
+    "code,revoked", [("BRIEF_CONFIGURATION_UNAVAILABLE", False), ("BRIEF_RIGHTS_REVOKED", True)]
+)
+def test_temporary_rights_outage_does_not_install_permanent_revocation(code, revoked):
+    async def exercise():
+        _, service, record, _, repository, _, _ = product_fixture()
+
+        class UnavailableRights:
+            async def revalidate_brief(self, brief):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, code)
+
+        service.rights = UnavailableRights()
+        with pytest.raises(ProductError, match="NOT_FOUND"):
+            await service.read(OWNER, record.id, repository.value.brief_ref)
+        assert bool(repository.revocations) == revoked
 
     run(exercise())

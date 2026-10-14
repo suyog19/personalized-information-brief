@@ -7,8 +7,9 @@ No main changes, merges, production deployment or paid model/source calls.
 ## Delivery and changed components
 
 1. [Composer foundation PR #77](https://github.com/suyog19/personalized-information-brief/pull/77),
-   head `5900b0c`: bounded ModelPort composition, separate fidelity calls, structural/
-   citation/qualification gates and Development design. All hosted checks passed.
+   head `9466a89`: bounded ModelPort composition, separate cited fidelity v0.2 calls,
+   structural/citation/qualification gates and Development design. Current checks
+   and final integration HEAD are recorded in the PR descriptions/final report.
 2. [History/inbox integration PR #78](https://github.com/suyog19/personalized-information-brief/pull/78):
    dependent on #77, targets sj-integrated. Publication, API and UI/admin are grouped
    to review the same integrated lifecycle boundary. The PR must remain unmerged
@@ -24,7 +25,7 @@ Production components changed:
 - `core/research_review.py`, `persistence/research_execution.py`: unchanged-wire
   ResearchCompletion domain placement/re-export and explicitly approved optional
   composition activation; omitted/null preserves old programme fingerprints.
-- `persistence/final_briefs.py`, `adapters/postgres/final_briefs.py`, migration 0018:
+- `persistence/final_briefs.py`, `adapters/postgres/final_briefs.py`, migrations 0018/0019:
   immutable final/withholding receipts, minimal source snapshots, historical reads,
   definitive source revocation barriers and append-only controlled purge extension.
 - `adapters/postgres/research_execution.py`, `bootstrap/research_execution.py`,
@@ -53,9 +54,9 @@ experiments were preserved. No historical brief is rewritten or silently backfil
 | `python -m ruff check .` | Pass |
 | `python -m ruff format --check .` | Pass |
 | `python -m mypy` | Pass, 175 source files |
-| `python -m pytest tests/unit -q` | 936 passed; two deliberate malformed-fixture serialization warnings |
+| `python -m pytest tests/unit -q` | 938 passed; two deliberate malformed-fixture serialization warnings |
 | `test-local-dev.ps1 -FullRuntime -TestDatabase pii_cluster1_tests` | Earlier integration regression: 307 passed, two harness-gated process-control drills skipped |
-| `test-local-dev.ps1 -FinalBriefing -TestDatabase pii_cluster1_fidelity2_tests` | Final-specific real PostgreSQL/Dapr: 19 passed, including seven composition modes |
+| `test-local-dev.ps1 -FinalBriefing -TestDatabase pii_cluster1_review_tests` | Final-specific real PostgreSQL/Dapr: 19 passed, including seven composition modes; migration 18-to-19 upgrade, replay, concurrent publication and source-expiry copy purge |
 | `npm test` | 113 passed |
 | `npm run build` | TypeScript/Vite pass |
 | `npm run test:browser -- briefs.spec.ts research.spec.ts workbench.spec.ts` | Seven desktop/mobile browser journeys passed |
@@ -104,14 +105,20 @@ functional or semantic acceptance; BRF-02/ADM-02 also contain broader future sco
 real charges: 0.** Fixture ledger amounts are simulated, not provider invoices.
 No existing research, formation or protected UAT allowance was used or replenished.
 
-The Development proposal covers ten cases, with failure injection unpaid. Nine
-model-backed cases plus two wire-schema probes permit at most **38 calls**,
-**1,732,000 input / 182,000 output tokens**. Existing GPT-6 Sol deployment is the
-proposed model; fidelity uses an independent prompt/call. At the repository's
-pinned 13 October standard tariff ($2/M input, $10/M output), estimated maximum
-is **$5.284**, with a proposed **$6 ceiling including unresolved exposure**.
-Reverify the exact model ID/current tariff/schema hashes and obtain explicit
-approval before execution. Acceptance requires zero material invented claims,
+The [Development proposal v0.3](../../evals/briefing/development/plan-v0.3.json)
+covers ten cases, with failure injection unpaid. Nine model-backed cases plus two
+wire-schema probes permit at most **38 calls**, **1,744,000 input / 182,000 output
+tokens**. Proposed model is `gpt-6-sol` through Responses, Standard/default service,
+existing provider-default medium reasoning, no tools/storage/cache writes and no
+SDK retries. Fidelity uses an independent prompt/call. The official
+[model page](https://developers.openai.com/api/docs/models/gpt-6-sol), checked
+14 October, lists $2/M input and $10/M output. Estimated maximum is **$5.308**,
+with a proposed **$6 ceiling including unresolved exposure**. Larger 8,000-input
+probe reservations include strict schema/instruction/overhead; the earlier 2,000
+probe budget was insufficient under the runtime's conservative byte accounting.
+Verify account/deployment access, current tariff, exact schema hashes and bounded
+input reservations and obtain explicit approval before execution.
+Acceptance requires zero material invented claims,
 lost qualifications, wrong citations or authority bypasses, with human scope and
 readability review. No Validation/Holdout tuning is authorized.
 

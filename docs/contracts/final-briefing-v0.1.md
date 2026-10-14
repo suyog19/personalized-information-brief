@@ -36,7 +36,7 @@ Versions: `brief-composer-v0.1`, `brief-composition-v0.1`,
 recorded separately for each attempt and fidelity call. Historic fidelity v0.1
 snapshots remain readable; new publications require the active cited v0.2 review.
 The original authored Development corpus remains unchanged, with execution plan
-`evals/briefing/development/plan-v0.2.json` selecting the current fidelity version.
+`evals/briefing/development/plan-v0.3.json` selecting the current fidelity version.
 
 Runtime operation receipts
 retain prompt/schema, price, tokens, costs and unknown-charge reservations.
