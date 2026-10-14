@@ -46,6 +46,7 @@ Real PostgreSQL/Dapr test helpers and browser-test prerequisites are covered in 
 
 ## Reference map
 
+- [**PII Functional Capability Baseline**](docs/product/pii-functional-capability-baseline.xlsx) — Versioned inventory of PII capabilities, implementation status, existing components, dependencies, and implementation ownership.
 - [Core invariants](docs/architecture/core-invariants.md)
 - [Runtime capability contract](docs/architecture/pii-agent-runtime-capability-contract-v0.1.md)
 - [Runtime framework ADR](docs/architecture/adr-pii-agent-runtime-framework-selection-v1.md)
