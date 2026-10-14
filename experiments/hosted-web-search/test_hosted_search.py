@@ -15,6 +15,10 @@ INTENTS = [
 ]
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "results"
+CONTRACT = (ROOT / "RESEARCH_CONTRACT.md").read_text(encoding="utf-8")
+MODE = os.getenv("HOSTED_SEARCH_MODE", "baseline")
+if MODE not in {"baseline", "contract"}:
+    raise ValueError("HOSTED_SEARCH_MODE must be baseline or contract")
 
 
 def run_live(provider, intent):
@@ -29,7 +33,7 @@ def run_live(provider, intent):
         model = os.getenv("OPENAI_SEARCH_MODEL", "gpt-5")
         started = time.perf_counter()
         response = OpenAI(max_retries=0, timeout=90).responses.create(
-            model=model, tools=[{"type": "web_search"}], input=intent["intent"]
+            model=model, tools=[{"type": "web_search"}], input=(CONTRACT + "\n\nAccepted intent:\n" + intent["intent"]) if MODE == "contract" else intent["intent"]
         )
         raw = response.model_dump(mode="json")
         answer = response.output_text
@@ -40,23 +44,24 @@ def run_live(provider, intent):
         model = os.getenv("ANTHROPIC_SEARCH_MODEL", "claude-sonnet-4-5")
         started = time.perf_counter()
         response = Anthropic(max_retries=0, timeout=90).messages.create(
-            model=model, max_tokens=2048,
-            tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 1}],
-            messages=[{"role": "user", "content": intent["intent"]}],
+            model=model, max_tokens=(6000 if MODE == "contract" else 2048),
+            tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": (3 if MODE == "contract" else 1)}],
+            messages=[{"role": "user", "content": (CONTRACT + "\n\nAccepted intent:\n" + intent["intent"]) if MODE == "contract" else intent["intent"]}],
         )
         raw = response.model_dump(mode="json")
         answer = "\n".join(block.text for block in response.content if block.type == "text")
     elapsed = round(time.perf_counter() - started, 3)
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    target = OUTPUT / MODE
+    target.mkdir(parents=True, exist_ok=True)
     payload = {
-        "provider": provider, "model": model, "intent": intent,
+        "provider": provider, "model": model, "intent": intent, "mode": MODE, "contract_version": "v0.1" if MODE == "contract" else None,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "latency_seconds": elapsed, "answer": answer, "response": raw,
         "cost_usd": None, "cost_note": "Not calculated; check provider billing.",
     }
-    path = OUTPUT / f"{provider}-{intent['id']}.json"
+    path = target / f"{provider}-{intent['id']}.json"
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-    (OUTPUT / f"{provider}-{intent['id']}.md").write_text(
+    (target / f"{provider}-{intent['id']}.md").write_text(
         f"# {provider}: {intent['id']}\n\n**Intent:** {intent['intent']}\n\n"
         f"**Model:** {model}  **Latency:** {elapsed}s\n\n{answer}\n", encoding="utf-8"
     )
