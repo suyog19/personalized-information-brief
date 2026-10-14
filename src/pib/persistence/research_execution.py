@@ -5,10 +5,10 @@ from typing import Any, Literal, Protocol
 
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
-from pib.core.research_review import IndependentResearchReview, PublicationDisposition
+from pib.core.research_review import ResearchCompletion as ResearchCompletion
 from pib.core.types import Contract
 from pib.identity.models import Principal
-from pib.persistence.research import ResearchAdmission, ResearchPublication, ResearchStorageRecord
+from pib.persistence.research import ResearchAdmission, ResearchStorageRecord
 from pib.runtime.models import ResourceLimits, StartRequest
 
 
@@ -27,6 +27,9 @@ class ResearchProgram(Contract):
     source_policy_ref: str
     limits: ResourceLimits
     stage: Literal["DEVELOPMENT", "UAT"] = "DEVELOPMENT"
+    brief_composition_approval_ref: str | None = Field(
+        default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def coherent(self) -> "ResearchProgram":
@@ -84,12 +87,6 @@ class SourcePermit(Contract):
     acquisition_origin: Literal["INDEPENDENT_ORIGINAL", "CONTROLLED_FIXTURE"] | None = None
     source_lineage: tuple[str, ...] = Field(default=(), max_length=6)
     lineage_rights_refs: tuple[str, ...] = Field(default=(), max_length=6)
-
-
-class ResearchCompletion(Contract):
-    proposal: ResearchPublication
-    review: IndependentResearchReview
-    disposition: PublicationDisposition
 
 
 class ResearchSessionPort(Protocol):

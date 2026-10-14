@@ -1,4 +1,4 @@
-﻿name: Foundation checks
+name: Foundation checks
 
 on:
   push:
@@ -152,4 +152,3 @@ jobs:
             /tmp/runtime-results.xml
             /tmp/pib-dapr/*.log
             web/test-results/
-

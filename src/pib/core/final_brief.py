@@ -1,5 +1,7 @@
 """Final communication contracts; deterministic gates do not claim semantic entailment."""
 
+import hashlib
+import json
 from typing import Final, Literal
 
 from pydantic import AwareDatetime, Field
@@ -16,15 +18,21 @@ from pib.core.research import (
     SourceObservation,
     validate_briefing_references,
 )
-from pib.core.research_review import validate_publication_review
+from pib.core.research_review import ResearchCompletion, validate_publication_review
 from pib.core.types import Contract, Reference
-from pib.persistence.research_execution import ResearchCompletion
-from pib.runtime.policy import fingerprint
 
 COMPOSER_VERSION: Final = "brief-composer-v0.1"
 COMPOSER_PROMPT: Final = "brief-composition-v0.1"
 BRIEF_SCHEMA: Final = "final-brief-content-v0.1"
 FIDELITY_VERSION: Final = "brief-fidelity-v0.1"
+
+
+def fingerprint(value: object) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+    ).hexdigest()
 
 
 class BriefInput(Contract):

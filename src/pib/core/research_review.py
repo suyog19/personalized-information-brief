@@ -50,6 +50,14 @@ class IndependentResearchReview(ResearchReviewResponse):
     publication_disposition: PublicationDisposition
 
 
+class ResearchCompletion(Contract):
+    """Evaluated domain outcome; storage and execution authority remain separate."""
+
+    proposal: ResearchPublication
+    review: IndependentResearchReview
+    disposition: PublicationDisposition
+
+
 def review_fingerprint(
     intent: CanonicalIntent,
     proposal: ResearchPublication,
