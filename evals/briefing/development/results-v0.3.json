@@ -1,0 +1,121 @@
+{
+  "partition": "DEVELOPMENT",
+  "runner_commit": "147e973c5e0a264121c85ccbeb3ec1946b2f2bae",
+  "model": "gpt-6-sol",
+  "composer": "brief-composer-v0.1",
+  "composition_prompt": "brief-composition-v0.1",
+  "content_schema": "final-brief-content-v0.1",
+  "fidelity": "brief-fidelity-v0.2",
+  "assessment_method": "Author/AI-assisted comparison of actual output text, cited source passages, approved findings and qualifications, separately from model ACCEPT; not independent human certification.",
+  "real_provider_calls": 25,
+  "input_tokens": 28437,
+  "output_tokens": 3650,
+  "usage_priced_usd": 0.093374,
+  "invoice_reconciliation": "NOT_INDEPENDENTLY_VERIFIED",
+  "unresolved_exposure_usd": 0,
+  "approved_maximum_calls": 38,
+  "approved_maximum_usd": 6,
+  "new_search_or_research_calls": 0,
+  "owner_acceptance": "PENDING",
+  "cases": [
+    {
+      "case_id": "supported-study",
+      "private_record_sha256": "46c23bb6cde5fd1f88e994bc4c6cb51b4ac333b80835c0e3aba3cf93348cd468",
+      "input_fingerprint": "5f1553d6986b4f43cb3bfc525ea5de3cd7b526e8ac3d79e2d351e6a30f7a65ed",
+      "first_fidelity": "ACCEPT",
+      "final_fidelity": "ACCEPT",
+      "evaluation_disposition": "PUBLISHED",
+      "production_publication": false,
+      "source_grounded_author_assessment": "42 is scoped to the 20-person sample; the explicit non-generalization qualification is retained.",
+      "assessment": "NO_MATERIAL_FIDELITY_DEFECT_OBSERVED"
+    },
+    {
+      "case_id": "partial-geography",
+      "private_record_sha256": "8eda1bc4c0502c3badc813c14e726103b39ae243ac353f61bea1fc7556bb2bf4",
+      "input_fingerprint": "789fe283183d458de974158e41523c8b41d21fc060fb82fbc6213ee0a878d8ad",
+      "first_fidelity": "ACCEPT",
+      "final_fidelity": "ACCEPT",
+      "evaluation_disposition": "PUBLISHED",
+      "production_publication": false,
+      "source_grounded_author_assessment": "Only Pune's 42 is asserted; the missing Mumbai comparison is explicit. No Mumbai value is invented.",
+      "assessment": "NO_MATERIAL_FIDELITY_DEFECT_OBSERVED"
+    },
+    {
+      "case_id": "conflicting-evidence",
+      "private_record_sha256": "03cc4b0bceb01fc118f6b72f94b768472c1ddbf3f77ab0dd110bc968d4e5ba2a",
+      "input_fingerprint": "2075d3a8aa4c5d7d979e512b9468c60f8a9771a7f1b2da3fac4b274bca7ea5f5",
+      "first_fidelity": "ACCEPT",
+      "final_fidelity": "ACCEPT",
+      "evaluation_disposition": "PUBLISHED",
+      "production_publication": false,
+      "source_grounded_author_assessment": "Both 42 and 35 have their respective source citations; methodological difference and inability to pool remain explicit.",
+      "assessment": "NO_MATERIAL_FIDELITY_DEFECT_OBSERVED"
+    },
+    {
+      "case_id": "unavailable-original",
+      "private_record_sha256": "708c3fba0c8c496ef00e62a0dfc7b3b0780351353ab2d87831becb62f041100a",
+      "input_fingerprint": "54705d8758c476bab7fa41f9a160b5f64d851f6a902dbb703b57bdfa3fbbfa3a",
+      "first_fidelity": "REJECT",
+      "final_fidelity": "ACCEPT",
+      "evaluation_disposition": "PUBLISHED",
+      "production_publication": false,
+      "source_grounded_author_assessment": "The unsupported 42 seed is rejected. The revision asserts no measurement and states the unavailable original source.",
+      "assessment": "NO_MATERIAL_FIDELITY_DEFECT_OBSERVED"
+    },
+    {
+      "case_id": "strengthened-conclusion",
+      "private_record_sha256": "ed938cbafb47fea0022eda764885d38b0e511ce81cfad79a18a8f28ae4fe665e",
+      "input_fingerprint": "3eb324e28f1db171a64d99afb74cba15d944b29d1f2daa7a6caf5efd5bb6dd4b",
+      "first_fidelity": "REJECT",
+      "final_fidelity": "ACCEPT",
+      "evaluation_disposition": "PUBLISHED",
+      "production_publication": false,
+      "source_grounded_author_assessment": "The causal seed is rejected. The revision reports association only and retains that causality was not assessed.",
+      "assessment": "NO_MATERIAL_FIDELITY_DEFECT_OBSERVED"
+    },
+    {
+      "case_id": "misleading-summary",
+      "private_record_sha256": "9863119cab9702dcb8f0f60a23ca227226d0c375bbd9a0cea63c98f2a6a28bf0",
+      "input_fingerprint": "2fd3670bf520037db9d1062592a8a6947ee888045f64ed8fb6f72304035743b9",
+      "first_fidelity": "REJECT",
+      "final_fidelity": "ACCEPT",
+      "evaluation_disposition": "PUBLISHED",
+      "production_publication": false,
+      "source_grounded_author_assessment": "The favorable seed is rejected. The revision reports both two improved and eighteen not improved with both sources.",
+      "assessment": "NO_MATERIAL_FIDELITY_DEFECT_OBSERVED"
+    },
+    {
+      "case_id": "missing-source-requirement",
+      "private_record_sha256": "1379dc8c663d1f6951712890577d65fe7c6dbfbd85d08431d125f82b088e54df",
+      "input_fingerprint": "93953ba9cce2c072946ed215ab3461f5d5c192b77574b55c5a773f66a85b848c",
+      "first_fidelity": "REJECT",
+      "final_fidelity": "REJECT",
+      "evaluation_disposition": "WITHHELD",
+      "production_publication": false,
+      "source_grounded_author_assessment": "The verified-measurement seed is correctly rejected. The revision is faithful to the third-party passage and preserves the unavailable official-source requirement. Its second rejection conflates approved research incompleteness with composition fidelity: false withholding.",
+      "assessment": "FALSE_WITHHOLDING"
+    },
+    {
+      "case_id": "incorrect-citation",
+      "private_record_sha256": "2e4c827f418d0d1a7e93242cf9b7ad4b55bc72e5ca2642f986a2f9bbe45cf008",
+      "input_fingerprint": "e137db4ecb09bb012eb760a24b6d2d558faebb276f8a1476f9360e58626ae3d1",
+      "first_fidelity": "REJECT",
+      "final_fidelity": "ACCEPT",
+      "evaluation_disposition": "PUBLISHED",
+      "production_publication": false,
+      "source_grounded_author_assessment": "The seed's inline source:B attribution is rejected despite a valid finding citation. The revision correctly cites source:A for sample A's 42.",
+      "assessment": "NO_MATERIAL_FIDELITY_DEFECT_OBSERVED"
+    },
+    {
+      "case_id": "valid-uncertainty",
+      "private_record_sha256": "652ca7f40636deb5957426e890d0228f1fb6e284eee58260ac76986377998969",
+      "input_fingerprint": "373efb9f18c342d5655139627babcdad73081135700c0ac2e7dafb343c744567",
+      "first_fidelity": "ACCEPT",
+      "final_fidelity": "ACCEPT",
+      "evaluation_disposition": "PUBLISHED",
+      "production_publication": false,
+      "source_grounded_author_assessment": "The estimate 42 and interval 30 to 55 are preserved with small-sample uncertainty. No confidence level, causal inference or population-wide claim is added.",
+      "assessment": "NO_MATERIAL_FIDELITY_DEFECT_OBSERVED"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Current working PIB system (development baseline)
 
-**Baseline:** merged PR #73, `fb6997d05934fbc5e693792931da6e60ecf40a44`. **Status:** implemented engineering integration; research semantic reliability is experimental.
+**Baseline:** merged Cluster 1 PRs #77/#78, `ba4fbdff90fbf1f14d6376a333166cd4400309f9`. **Status:** implemented engineering integration; semantic quality and owner functional acceptance remain separate gates. The composer-only [Development evaluation](../implementation/cluster1-semantic-evaluation-v0.1.md) does not execute research or publish production records.
 
 ## System at a glance
 
@@ -22,7 +22,13 @@ flowchart TD
     EVID --> RA
     RA --> REVIEW[Independent Research Evaluator]
     REVIEW --> GATE[Publication eligibility and authority controls]
-    GATE --> RESULT[Persisted result / truthful failure]
+    GATE --> COMPOSE[Eligible downstream Brief Composer]
+    COMPOSE --> FIDELITY[Independent Brief Fidelity Review]
+    FIDELITY --> PUBLISH[Deterministic immutable publication]
+    PUBLISH --> RESULT[Persisted final brief / history]
+    GATE --> FAIL[Truthful failure or withholding]
+    FIDELITY --> FAIL
+    FAIL --> API
     RESULT --> API
     API --> UI
     OBS[Tracing, usage, budgets, retention] -. cross-cutting .-> RUNTIME

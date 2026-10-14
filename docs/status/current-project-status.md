@@ -1,6 +1,6 @@
 # PIB development status
 
-**As of 13 October 2026.** Engineering baseline: merged [PR #73](https://github.com/suyog19/personalized-information-brief/pull/73), merge commit `fb6997d05934fbc5e693792931da6e60ecf40a44`.
+**As of 14 October 2026.** Cluster 1 integrated baseline: PRs #77/#78, commit `ba4fbdff90fbf1f14d6376a333166cd4400309f9`.
 
 | Capability | Implemented? | Confidence / qualification |
 | --- | --- | --- |
@@ -27,9 +27,13 @@ Cluster 1 engineering integration, 14 October 2026: dedicated final composition/
 immutable final snapshots/history APIs, a product inbox and Workbench extension.
 The [implementation register](../implementation/cluster1-final-briefing-v0.1.md)
 records deterministic evidence and remaining gates. PR #77 merged as `76f07c6`;
-PR #78 completes integration under the documented owner review exception, subject
-to latest-head CI. Independent security review is unperformed, provider schema
-acceptance and live semantic/normal-browser functional acceptance remain pending. BRF-02,
+PR #78 is merged under the documented owner review exception with green integration
+CI. Independent security review is unperformed. The governed Development evaluation
+completed 25 gpt-6-sol calls at USD 0.093374 usage-priced cost, zero unresolved
+exposure: eight faithful accepted outputs and one false withholding. Normal DEV
+login/inbox/Workbench work, but the database has no final briefs and the existing
+programme has no composition approval. Full browser functional acceptance remains
+blocked. See the [evaluation report](../implementation/cluster1-semantic-evaluation-v0.1.md). BRF-02,
 BRF-03, BRF-04 and ADM-02 remain Partial in the capability workbook; broader
 personalized/change-aware and complete recurring-journey scope remains outside
 Cluster 1. No workbook promotion is justified by fixture success alone.

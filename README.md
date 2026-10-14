@@ -2,7 +2,7 @@
 
 **Development-stage application** for capturing what a user wants to know and producing evidence-backed research with inspectable execution and independent review. PIB is the working product for the broader **Personalized Information Intelligence (PII)** vision; PII's six responsibilities are semantic capabilities, not a mandatory linear six-agent pipeline.
 
-**Engineering baseline:** [Integrated Research Agent + Workbench PR #73](https://github.com/suyog19/personalized-information-brief/pull/73), merged as `fb6997d05934fbc5e693792931da6e60ecf40a44`.
+**Engineering baseline:** integrated Cluster 1 PRs [#77](https://github.com/suyog19/personalized-information-brief/pull/77) / [#78](https://github.com/suyog19/personalized-information-brief/pull/78), `ba4fbdff90fbf1f14d6376a333166cd4400309f9`.
 
 ## What works today
 
@@ -22,15 +22,18 @@
 
 Cluster 1 engineering integration: a dedicated bounded final composer/fidelity review,
 immutable final-brief history across edits, an in-app inbox and persisted Workbench
-diagnostics target `sj-integrated`; PR #77 is merged and PR #78 completes the
-integration under the owner's documented Cluster 1 review exception.
+diagnostics are merged into `sj-integrated` under the owner's documented
+Cluster 1 review exception.
 See the [design and verification](docs/implementation/cluster1-final-briefing-v0.1.md),
 [final briefing contract](docs/contracts/final-briefing-v0.1.md) and
 [security review checklist](docs/implementation/cluster1-security-review-v0.1.md).
-Independent lifecycle review, provider schema acceptance, semantic evaluation and
-normal DEV functional acceptance remain open. The exception is owner acceptance,
-not independent security review. A separate 38-call/$6 semantic budget is approved;
-reconciliation/merge does not execute it or authorize paid research/search.
+The [governed Development evaluation](docs/implementation/cluster1-semantic-evaluation-v0.1.md)
+completed 25 real-model calls (USD 0.093374 usage-priced cost), including exact
+schema probes, with one false withholding finding. Normal DEV login, empty inbox
+and historical Workbench are verified; nonempty final-brief/history demonstration
+and owner functional acceptance remain blocked. Independent human security review
+was waived for this cluster; this is not security certification. No additional
+paid research/search is authorized.
 
 1. [Full-stack developer setup](docs/onboarding/developer-setup.md) — Windows / Docker / Python / Node / IAM / Vite.
 2. [Current working architecture](docs/architecture/current-working-system.md) — diagrams and boundaries.
