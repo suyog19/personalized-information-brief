@@ -469,7 +469,9 @@ class PostgresResearchSessions:
                 else None
             )
             expected_review = (
-                "independent-research-review-v0.3"
+                "independent-research-review-v0.4"
+                if capabilities.get("world-review") == "v0.4"
+                else "independent-research-review-v0.3"
                 if completion.proposal.world_knowledge
                 else current_review
             )
@@ -479,7 +481,11 @@ class PostgresResearchSessions:
                 and completion.review.assessment_version != expected_review
             ) or (
                 completion.review.assessment_version
-                in {"independent-research-review-v0.2", "independent-research-review-v0.3"}
+                in {
+                    "independent-research-review-v0.2",
+                    "independent-research-review-v0.3",
+                    "independent-research-review-v0.4",
+                }
                 and completion.review.historical_context_fingerprint != expected_history
             ):
                 raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REVIEW_HISTORY_MISMATCH")
@@ -498,7 +504,11 @@ class PostgresResearchSessions:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_RIGHTS_EXPIRED")
             commit_sources = tuple(SourceObservation.model_validate(s["body"]) for s in source_rows)
             validate_publication_review(
-                intent, completion.proposal, commit_sources, completion.review
+                intent,
+                completion.proposal,
+                commit_sources,
+                completion.review,
+                world_knowledge_available=capabilities.get("world-review") == "v0.4",
             )
             prior = await (
                 await cx.execute(

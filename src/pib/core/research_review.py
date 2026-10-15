@@ -50,6 +50,7 @@ class IndependentResearchReview(ResearchReviewResponse):
         "independent-research-review-v0.1",
         "independent-research-review-v0.2",
         "independent-research-review-v0.3",
+        "independent-research-review-v0.4",
     ]
     historical_context_fingerprint: str | None = Field(
         default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
@@ -101,6 +102,7 @@ def review_fingerprint(
     observations: tuple[SourceObservation, ...],
     *,
     historical_context_fingerprint: str | None = None,
+    world_knowledge_available: bool = False,
 ) -> str:
     payload = {
         "intent": intent.model_dump(mode="json"),
@@ -109,6 +111,8 @@ def review_fingerprint(
     }
     if historical_context_fingerprint is not None:
         payload["historical_context_fingerprint"] = historical_context_fingerprint
+    if world_knowledge_available:
+        payload["world_review_capability"] = "v0.4"
     return hashlib.sha256(
         json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
@@ -180,9 +184,18 @@ def validate_publication_review(
     review: IndependentResearchReview,
     *,
     historical_context: tuple[HistoricalResearchContext, ...] | None = None,
+    world_knowledge_available: bool = False,
 ) -> PublicationDisposition:
     validate_research_proposal(intent, proposal, observations)
-    if proposal.world_knowledge and review.assessment_version != "independent-research-review-v0.3":
+    if (
+        world_knowledge_available
+        and review.assessment_version != "independent-research-review-v0.4"
+    ):
+        raise ValueError("admitted knowledge capability needs independent omission review")
+    if proposal.world_knowledge and review.assessment_version not in {
+        "independent-research-review-v0.3",
+        "independent-research-review-v0.4",
+    }:
         raise ValueError("knowledge proposal needs independent knowledge criteria")
     review = IndependentResearchReview.model_validate_json(review.model_dump_json())
     if historical_context is not None and review.historical_context_fingerprint != (
@@ -194,6 +207,7 @@ def validate_publication_review(
         proposal,
         observations,
         historical_context_fingerprint=review.historical_context_fingerprint,
+        world_knowledge_available=review.assessment_version == "independent-research-review-v0.4",
     ):
         raise ValueError("independent review is stale or mismatched")
     if review.assessed_at < proposal.outcome.evaluated_at:

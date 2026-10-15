@@ -140,6 +140,67 @@ async def prepared(principal=None, context=(), updates=None, lifetime=None, stor
     return values, sessions, intent, completion.model_copy(update={"review": review}), repository
 
 
+@pytest.mark.parametrize("create_signal", [False, True])
+def test_runtime_pinned_omission_review_rejects_downgrade_and_replays(create_signal):
+    async def exercise():
+        from psycopg.types.json import Jsonb
+
+        values, sessions, intent, completion, repo = await prepared(
+            updates=(update(kind="SIGNAL"),) if create_signal else ()
+        )
+        db, owner, run_ref = values[0], values[1], values[5].run_ref
+        # Fixture-only snapshot setup: the production launcher pins this capability.
+        async with db.transaction() as cx:
+            await cx.execute(
+                "UPDATE pii.runs SET record=jsonb_set(record,"
+                "'{snapshot,versions,capability_versions}',%s) WHERE run_id=%s",
+                (Jsonb({"world-review": "v0.4"}), values[5].runtime_run_ref),
+            )
+        if not create_signal:
+            completion = completion.model_copy(
+                update={
+                    "proposal": completion.proposal.model_copy(update={"world_knowledge": None})
+                }
+            )
+            completion = completion.model_copy(
+                update={
+                    "review": completion.review.model_copy(
+                        update={
+                            "input_fingerprint": review_fingerprint(
+                                intent,
+                                completion.proposal,
+                                (values[7],),
+                                historical_context_fingerprint=completion.review.historical_context_fingerprint,
+                            )
+                        }
+                    )
+                }
+            )
+        with pytest.raises((PortError, ValueError)):
+            await sessions.finish(owner, run_ref, intent, completion)
+        assert await sessions.completion(owner, run_ref) is None
+        review = completion.review.model_copy(
+            update={
+                "assessment_version": "independent-research-review-v0.4",
+                "input_fingerprint": review_fingerprint(
+                    intent,
+                    completion.proposal,
+                    (values[7],),
+                    historical_context_fingerprint=completion.review.historical_context_fingerprint,
+                    world_knowledge_available=True,
+                ),
+            }
+        )
+        accepted = completion.model_copy(update={"review": review})
+        await sessions.finish(owner, run_ref, intent, accepted)
+        await sessions.finish(owner, run_ref, intent, accepted)
+        assert await sessions.completion(owner, run_ref) == accepted
+        records = await repo.find(owner, WorldQuery(kinds=("SIGNAL",)))
+        assert len(records) == int(create_signal)
+
+    run(exercise())
+
+
 def test_natural_language_retrieval_ranks_overlap_without_requiring_every_query_word():
     async def exercise():
         values, sessions, intent, completion, repository = await prepared()

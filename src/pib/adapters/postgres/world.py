@@ -78,7 +78,10 @@ async def commit_world(
         "WITHHELD" if completion.disposition == "WITHHELD" else "COMMITTED"
     )
     if status == "COMMITTED":
-        if completion.review.assessment_version != "independent-research-review-v0.3":
+        if completion.review.assessment_version not in {
+            "independent-research-review-v0.3",
+            "independent-research-review-v0.4",
+        }:
             raise ValueError("world knowledge lacks independent review")
         await context_rows(cx, scope, proposal.context)
         bindings = await (

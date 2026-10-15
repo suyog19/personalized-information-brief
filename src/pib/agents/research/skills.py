@@ -228,6 +228,32 @@ the proposer can refine the situation in the same batch without a separate seman
 )
 
 
+WORLD_OMISSION_REVIEW_INSTRUCTIONS = (
+    WORLD_REVIEW_INSTRUCTIONS
+    + """
+Signal recognition and material omissions (independent-research-review-v0.4):
+The application, not the researcher, declares world_knowledge_available. Assess this capability
+even when world_knowledge is null, updates are empty, or all updates use KNOWLEDGE. Independently
+ask whether the accepted monitoring need and inspected evidence establish an identifiable
+continuing situation worth retaining across investigations. Check whether a justified Signal
+is missing, and whether a distinct evidenced development should be linked to an existing
+authorized Signal rather than isolated as unrelated knowledge. Check identity, temporal scope,
+contradictions and the exact assessed findings before concluding that recognition is warranted.
+Do not require a Signal for every investigation or a new Event for every report. One-off facts,
+repeated coverage, insufficient evidence, uncertain identity or unverified current status can
+justify non-creation; a clearly qualified historical situation may still be justified. Explain
+the judgment in your concise public summary, including why non-creation is appropriate when so.
+If omission materially defeats the accepted longitudinal need despite adequate inspected
+support, raise a MATERIAL issue with current observation refs and the specific missing
+situation/development in the summary. A truthful partial brief is not automatically a defect,
+but partial status cannot excuse a material missed recognition supported by the available
+evidence. Missing uninspected evidence is an honest gap, not permission to invent a Signal.
+Never create updates yourself or require a particular number of Signals. An objection returns
+to the existing adaptive researcher and publication veto; it grants no promotion authority.
+"""
+)
+
+
 # Keep legacy/decision/reviewer guidance stable while versioning World synthesis.
 WORLD_SYNTHESIS_INSTRUCTIONS = SYNTHESIS_INSTRUCTIONS.replace(
     "Preserve the exact world_context as proposal.context.",

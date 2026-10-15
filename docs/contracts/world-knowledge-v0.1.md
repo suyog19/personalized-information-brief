@@ -1,5 +1,19 @@
 # World Knowledge capability v0.1
 
+### Independent omission review v0.4 (15 October 2026)
+
+The trusted admitted World capability selects review v0.4 even when the researcher
+proposes no updates. Review assesses material omissions of evidence-justified
+Signals/developments against the accepted need, alongside existing fidelity checks.
+Non-creation remains appropriate for one-off facts, repetition or inadequate support.
+The review fingerprint binds this capability; Runtime-pinned v0.4 cannot accept an
+older review. No additional model stage or forced promotion is introduced.
+Legacy reviews remain readable and replayable under their original versions.
+Append-only migration 0023 admits v0.4 alongside v0.3 at the existing database guard;
+0022, immutable evidence, rights, revision and publication checks are unchanged.
+The provider response schema is unchanged. Unpaid fixtures verify routing and veto,
+not real-model recognition or functional acceptance.
+
 ### Model synthesis boundary v0.1 (15 October 2026)
 
 World-enabled synthesis uses provider output `research-world-synthesis-v0.1`:

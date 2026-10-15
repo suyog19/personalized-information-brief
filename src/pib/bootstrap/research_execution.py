@@ -128,7 +128,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                     "world-context": WORLD_CONTEXT_VERSION,
                     "world-synthesis": WORLD_SYNTHESIS_VERSION,
                     "world-publication": "v0.2",
-                    "world-review": "v0.3",
+                    "world-review": "v0.4",
                     "world-brief-fidelity": "v0.4",
                 }
                 if program.world_knowledge_approval_ref
@@ -919,6 +919,7 @@ class ResearchExecution:
             original_dialogue=context.original_dialogue,
             dialogue_status=context.dialogue_status,
             dialogue_limitations=context.dialogue_limitations,
+            world_knowledge_available=context.world_knowledge_available,
         )
         await self.sessions.event(
             principal,

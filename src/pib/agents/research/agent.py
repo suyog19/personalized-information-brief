@@ -18,6 +18,7 @@ from pib.agents.research.skills import (
     REVIEW_VERSION,
     SCHEMA_VERSION,
     SYNTHESIS_INSTRUCTIONS,
+    WORLD_OMISSION_REVIEW_INSTRUCTIONS,
     WORLD_REVIEW_INSTRUCTIONS,
     WORLD_SYNTHESIS_INSTRUCTIONS,
     WORLD_SYNTHESIS_VERSION,
@@ -206,6 +207,7 @@ class ResearchReviewer:
         original_dialogue: tuple[ResearchDialogueTurn, ...] = (),
         dialogue_status: Literal["PARTIAL", "UNAVAILABLE"] = "UNAVAILABLE",
         dialogue_limitations: tuple[str, ...] = (),
+        world_knowledge_available: bool = False,
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
         historical_context = tuple(
@@ -224,13 +226,23 @@ class ResearchReviewer:
         if any(not item.strip() or len(item) > 8000 for item in dialogue_limitations):
             raise ValueError("independent review dialogue limitation invalid")
         criteria = (
-            "independent-research-review-v0.3" if proposal.world_knowledge else REVIEW_VERSION
+            "independent-research-review-v0.4"
+            if world_knowledge_available
+            else "independent-research-review-v0.3"
+            if proposal.world_knowledge
+            else REVIEW_VERSION
         )
         response = await self._model.generate(
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
-                + (WORLD_REVIEW_INSTRUCTIONS if proposal.world_knowledge else ""),
+                + (
+                    WORLD_OMISSION_REVIEW_INSTRUCTIONS
+                    if world_knowledge_available
+                    else WORLD_REVIEW_INSTRUCTIONS
+                    if proposal.world_knowledge
+                    else ""
+                ),
                 input_json=json.dumps(
                     {
                         "intent": intent.model_dump(mode="json"),
@@ -245,6 +257,9 @@ class ResearchReviewer:
                         ],
                         "dialogue_status": dialogue_status,
                         "dialogue_limitations": list(dialogue_limitations),
+                        **(
+                            {"world_knowledge_available": True} if world_knowledge_available else {}
+                        ),
                     }
                 ),
                 prompt_version=criteria,
@@ -268,11 +283,17 @@ class ResearchReviewer:
                 proposal,
                 observations,
                 historical_context_fingerprint=historical_fingerprint,
+                world_knowledge_available=world_knowledge_available,
             ),
             assessed_at=assessed_at,
             publication_disposition=review_disposition(proposal, output),
         )
         validate_publication_review(
-            intent, proposal, observations, review, historical_context=historical_context
+            intent,
+            proposal,
+            observations,
+            review,
+            historical_context=historical_context,
+            world_knowledge_available=world_knowledge_available,
         )
         return review
