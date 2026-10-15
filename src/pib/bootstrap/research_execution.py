@@ -564,6 +564,7 @@ class ResearchExecution:
                     }
                 ),
                 action_ref + ":fulfilment",
+                max_output_tokens=record.limits.max_output_tokens,
             )
             if not set(fulfilment_proposal.basis_refs).issubset(set(intent.provenance_refs)):
                 raise ValueError("fulfilment fulfilment_proposal has foreign provenance")

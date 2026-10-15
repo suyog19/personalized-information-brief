@@ -127,3 +127,25 @@ def test_historical_evidence_is_not_promoted_to_current_observations():
                 current, operation_ref="current-proposal"
             )
         )
+
+
+@pytest.mark.parametrize("limit,expected", [(1000, 1000), (7000, 4000)])
+def test_semantic_assessment_respects_the_admitted_output_limit(limit, expected):
+    from pib.agents.research.fulfilment import assess_fulfilment
+    from tests.presentation_support import run
+    from tests.unit.test_research_agent import Model
+
+    model = Model(
+        {
+            "assessment": "BLOCKED",
+            "explanation": "Timezone unspecified.",
+            "strategy": "Wait for authorized clarification.",
+            "required_capabilities": [],
+            "limitations": [],
+            "recurrence": None,
+            "basis_refs": ["turn:current"],
+        }
+    )
+    proposal = run(assess_fulfilment(model, "{}", "fixture-assessment", max_output_tokens=limit))
+    assert proposal.assessment == "BLOCKED"
+    assert model.calls[0][0].max_output_tokens == expected
