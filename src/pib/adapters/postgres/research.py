@@ -20,7 +20,8 @@ def unavailable() -> PortError:
     return fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_UNAVAILABLE")
 
 
-async def locked_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]:
+async def retained_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]:
+    """Owner/version/retention authority to read; never authority to execute."""
     row = await (
         await cx.execute(
             "SELECT tracking_ref FROM pii.research_runs WHERE owner_scope=%s AND run_ref=%s",
@@ -58,6 +59,12 @@ async def locked_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]
         or record["edit_token"] != row["edit_token"]
     ):
         raise unavailable()
+    return row
+
+
+async def locked_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]:
+    """Execution authority additionally requires the live schedule fence."""
+    row = await retained_run(cx, scope, run_ref)
     # A scheduled command may race with pause/complete after admission. Reuse the
     # tracking lock so lifecycle controls fence every paid operation/publication.
     schema = await (
@@ -253,7 +260,7 @@ class PostgresResearchRepository:
         scope = owner_scope(principal)
         try:
             async with self.database.transaction() as cx:
-                await locked_run(cx, scope, run_ref)
+                await retained_run(cx, scope, run_ref)
                 row = await (
                     await cx.execute(
                         "SELECT body FROM pii.research_publications "

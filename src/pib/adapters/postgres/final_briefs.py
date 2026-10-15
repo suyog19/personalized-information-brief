@@ -5,7 +5,7 @@ from typing import Any
 from psycopg.types.json import Jsonb
 
 from pib.adapters.postgres.database import Database, owner_scope
-from pib.adapters.postgres.research import Connection, locked_run
+from pib.adapters.postgres.research import Connection, locked_run, retained_run
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import BriefComposition, composition_input, validate_composition
@@ -231,7 +231,7 @@ class PostgresFinalBriefs:
 
     async def composition(self, principal: Principal, run_ref: str) -> dict[str, Any] | None:
         async with self.database.transaction() as cx:
-            await locked_run(cx, owner_scope(principal), run_ref)
+            await retained_run(cx, owner_scope(principal), run_ref)
             row = await (
                 await cx.execute(
                     "SELECT body FROM pii.brief_compositions WHERE owner_scope=%s AND run_ref=%s",

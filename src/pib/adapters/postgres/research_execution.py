@@ -7,7 +7,12 @@ from psycopg.types.json import Jsonb
 
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.final_briefs import store_final_brief
-from pib.adapters.postgres.research import PostgresResearchRepository, locked_run, storage_record
+from pib.adapters.postgres.research import (
+    PostgresResearchRepository,
+    locked_run,
+    retained_run,
+    storage_record,
+)
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import BriefComposition
@@ -65,7 +70,7 @@ class PostgresResearchSessions:
 
     async def permits(self, principal: Principal, run_ref: str) -> tuple[SourcePermit, ...]:
         async with self.database.transaction() as cx:
-            await locked_run(cx, owner_scope(principal), run_ref)
+            await retained_run(cx, owner_scope(principal), run_ref)
             rows = await (
                 await cx.execute(
                     "SELECT body FROM pii.research_source_permits "
@@ -238,9 +243,17 @@ class PostgresResearchSessions:
         return ResearchLaunch.model_validate(row["body"]) if row else None
 
     async def live_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord:
+        return await self._record(principal, run_ref, execution=True)
+
+    async def retained_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord:
+        return await self._record(principal, run_ref, execution=False)
+
+    async def _record(
+        self, principal: Principal, run_ref: str, *, execution: bool
+    ) -> ResearchStorageRecord:
         async with self.database.transaction() as cx:
             scope = owner_scope(principal)
-            row = await locked_run(cx, scope, run_ref)
+            row = await (locked_run if execution else retained_run)(cx, scope, run_ref)
             expired = await (
                 await cx.execute(
                     "SELECT 1 FROM pii.research_source_permits WHERE owner_scope=%s AND run_ref=%s "
@@ -293,7 +306,7 @@ class PostgresResearchSessions:
         self, principal: Principal, run_ref: str
     ) -> tuple[SourceObservation, ...]:
         async with self.database.transaction() as cx:
-            await locked_run(cx, owner_scope(principal), run_ref)
+            await retained_run(cx, owner_scope(principal), run_ref)
             rows = await (
                 await cx.execute(
                     "SELECT o.body FROM pii.research_observations o "
@@ -373,7 +386,7 @@ class PostgresResearchSessions:
 
     async def completion(self, principal: Principal, run_ref: str) -> ResearchCompletion | None:
         async with self.database.transaction() as cx:
-            await locked_run(cx, owner_scope(principal), run_ref)
+            await retained_run(cx, owner_scope(principal), run_ref)
             row = await (
                 await cx.execute(
                     "SELECT body FROM pii.research_completions WHERE owner_scope=%s AND run_ref=%s",
@@ -486,7 +499,7 @@ class PostgresResearchSessions:
 
     async def events(self, principal: Principal, run_ref: str) -> tuple[dict[str, Any], ...]:
         async with self.database.transaction() as cx:
-            await locked_run(cx, owner_scope(principal), run_ref)
+            await retained_run(cx, owner_scope(principal), run_ref)
             rows = await (
                 await cx.execute(
                     "SELECT sequence,body FROM pii.research_events "

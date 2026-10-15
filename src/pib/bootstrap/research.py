@@ -162,7 +162,7 @@ class AuthorizedResearchTools:
     async def revalidate_evidence(self, principal: Principal, run_ref: str) -> None:
         if not self.ready():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_RIGHTS_CONFIGURATION_REVOKED")
-        await self.sessions.live_record(principal, run_ref)
+        await self.sessions.retained_record(principal, run_ref)
         permits = await self.sessions.permits(principal, run_ref)
         sources = await self.sessions.observations(principal, run_ref)
         try:

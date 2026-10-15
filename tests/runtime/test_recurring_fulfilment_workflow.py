@@ -7,6 +7,7 @@ from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
 
+import httpx
 import pytest
 
 from pib.adapters.postgres.database import Database, owner_scope
@@ -14,6 +15,7 @@ from pib.adapters.postgres.research_lifecycle import PostgresResearchLifecycle
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.application.models import ChangeCommand, ProductError
 from pib.bootstrap.runtime_server import RuntimeAPI, product_api
+from pib.core.errors import PortError
 from pib.identity.models import Principal
 from pib.persistence.models import ConversationEvidence
 from pib.persistence.research_execution import utc_now
@@ -130,6 +132,35 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
                     )
                 ).fetchall()
             await monitoring.control(owner, record.id, record.edit_token, "pause")
+            # A paused schedule cannot execute, but retained published history is readable.
+            run_ref = (await research.current(owner, record.id))["run"]["run_id"]
+            selected = await product.workbench.read(
+                owner, record.id, record.edit_token, run_ref=run_ref
+            )
+            assert selected.research["status"] == "COMPLETED"
+            assert selected.research["evaluation"]["verdict"] == "ACCEPT"
+            assert selected.research["composition"]["disposition"] == "PUBLISHED"
+            assert selected.research["events"] and selected.research["observations"]
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=api), base_url="http://test"
+            ) as client:
+                response = await client.get(
+                    f"/api/v1/tracking/{record.id}/workbench?run_id={run_ref}",
+                    headers={
+                        "Authorization": "Bearer " + owner.user_id.removeprefix("runtime-test:"),
+                        "If-Match": '"' + record.edit_token + '"',
+                    },
+                )
+                assert response.status_code == 200, response.text
+                assert response.json()["research"]["evaluation"]["verdict"] == "ACCEPT"
+            assert (await monitoring.read(owner, record.id))["status"] == "PAUSED"
+            with pytest.raises(PortError):
+                await research.sessions.live_record(owner, run_ref)
+            launch = await research.sessions.launch(owner, run_ref)
+            with pytest.raises(PortError):
+                await research.sessions.reserve(
+                    owner, launch, "paused-history-cannot-charge", 0.001, "f" * 64
+                )
             # Exercise the actual production retention path, not a mock deletion.
             await PostgresResearchLifecycle(db, app.runtime, RetentionPolicy()).expire(
                 owner, "paused-plan:" + uuid4().hex

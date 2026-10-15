@@ -87,7 +87,7 @@ class ResearchHistory:
                 launch = await self.research.sessions.launch(principal, ref)
                 if launch is None or launch.admission.tracking_ref != identity:
                     continue
-                await self.research.sessions.live_record(principal, ref)
+                await self.research.sessions.retained_record(principal, ref)
                 await self.research.rights.revalidate_evidence(principal, ref)
                 completion = await self.research.sessions.completion(principal, ref)
                 if completion is None:

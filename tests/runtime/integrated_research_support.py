@@ -357,7 +357,7 @@ class RightsTools:
         return None
 
     async def revalidate_evidence(self, principal, run_ref):
-        await self.sessions.live_record(principal, run_ref)
+        await self.sessions.retained_record(principal, run_ref)
         for permit in await self.sessions.permits(principal, run_ref):
             assert permit.display_excerpt and permit.expires_at > datetime.now(UTC)
 

@@ -55,6 +55,7 @@ class ResearchProductRepository(Protocol):
         self, principal: Principal, tracking_id: str, *, on_demand_only: bool = False
     ) -> ResearchLaunch | None: ...
     async def live_record(self, principal: Principal, run_ref: str) -> Any: ...
+    async def retained_record(self, principal: Principal, run_ref: str) -> Any: ...
     async def completion(self, principal: Principal, run_ref: str) -> Any: ...
     async def observations(self, principal: Principal, run_ref: str) -> Any: ...
     async def permits(self, principal: Principal, run_ref: str) -> Any: ...
@@ -342,16 +343,9 @@ class ResearchApplicationService:
                 "reason": "This research belongs to an earlier intent version.",
             }
             return view
-        if not await self._allowed(principal, "pii.research.execute", identity):
-            view["status"] = "REVOKED"
-            view["publication"] = {
-                "eligible": False,
-                "disposition": "WITHHELD",
-                "reason": "Research authorization is no longer available.",
-            }
-            return view
+        execution_allowed = await self._allowed(principal, "pii.research.execute", identity)
         try:
-            await self.sessions.live_record(principal, run_ref)
+            await self.sessions.retained_record(principal, run_ref)
             if not self.rights.ready() or not await self.sessions.program_ready(launch.program):
                 raise ProductError("UNAVAILABLE")
             await self.rights.revalidate_evidence(principal, run_ref)
@@ -361,9 +355,11 @@ class ResearchApplicationService:
                 programme_unresolved_cost_usd=financial.unresolved_cost_usd,
                 programme_unsettled_operation_count=financial.unsettled_operation_count,
             )
-            view["rerun_eligible"] = await self.sessions.program_ready(
-                self.program
-            ) and self._rerun_eligible(launch, runtime, financial)
+            view["rerun_eligible"] = (
+                execution_allowed
+                and await self.sessions.program_ready(self.program)
+                and self._rerun_eligible(launch, runtime, financial)
+            )
             completion = await self.sessions.completion(principal, run_ref)
             sources = await self.sessions.observations(principal, run_ref)
             permits = {
@@ -462,7 +458,7 @@ class ResearchApplicationService:
                     "A technical failure stopped this run. "
                     "An uncertain charged operation will not be automatically repeated."
                 )
-            await self.sessions.live_record(principal, run_ref)
+            await self.sessions.retained_record(principal, run_ref)
             await self.rights.revalidate_evidence(principal, run_ref)
         except (PortError, ProductError) as error:
             if (

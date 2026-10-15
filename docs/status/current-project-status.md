@@ -1,5 +1,13 @@
 # PIB development status
 
+**Retained-history closure correction (local, 15 October 2026):** the real-IAM
+14:25 IST automatic investigation completed and published a qualified final brief.
+The owner stopped the demonstration after one occurrence. Pause exposed a separate
+Workbench read/execution coupling; a focused local correction now preserves
+authorized published history reads while keeping execution fenced. It is not
+pushed or deployed. No further paid run or hosted CI occurred. Owner acceptance
+and the capability workbook remain unchanged. See the [correction report](../implementation/cluster2-retained-history-read-correction-v0.1.md).
+
 **Cluster 2 lifecycle correction (local, 15 October 2026):** accepted execution
 controls now survive planning Runtime retention independently of source/model
 history. Resume, dispatch and publication require current valid plan authority;

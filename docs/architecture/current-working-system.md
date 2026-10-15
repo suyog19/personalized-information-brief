@@ -147,6 +147,12 @@ removal, expiry and supersession invalidate it. This corrects the real-IAM
 pause/retention defect without changing the Research Agent or retention functions.
 Deployment and paid acceptance continuation remain separately gated.
 
+Retained research records and evaluation diagnostics have a separate read guard
+from execution admission. The former retains owner/version/revocation/retention
+and source-rights checks without requiring an active subscription; the latter
+keeps schedule/accepted-plan fences on every mutation and paid reservation.
+Context-read permission does not grant execution permission or change monitoring.
+
 This is a feature-branch implementation candidate, not Cluster 2 acceptance. See
 [the assessment](../implementation/cluster2-recurring-fulfilment-v0.1.md) and
 [the contract](../contracts/recurring-fulfilment-v0.1.md) for supported cadence,
