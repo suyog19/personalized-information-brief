@@ -104,3 +104,19 @@ calls / USD 0.249058; cumulative 53 calls / USD 0.482796, zero unresolved exposu
 Prior failures remain intact. Local FAST and focused integration regressions pass;
 independent human review, owner acceptance and latest-head hosted verification
 remain outstanding. PR #84 stays unmerged; no push or hosted CI is authorized.
+
+
+## Cluster 2 real-IAM demonstration ? stopped before investigations
+
+PR #84 is merged at `3e3e16b6a55a38b03bd7cf4905f4dee796f0bd45`; the earlier
+unmerged/verification statements above record prior milestones.
+
+The 15 October 2026 owner-approved demonstration captured an exact bounded hourly
+intent and FEASIBLE plan, then exposed a completed-plan lifecycle defect during
+normal pause/resume: pause revokes the completed planning run and the retention
+worker purges its detailed evidence, while resume keeps the schedule active.
+Paid execution stopped before either planned investigation. No recurring brief
+was produced. Original configuration and personal monitoring states were restored.
+See the [demonstration report](../implementation/cluster2-real-iam-demonstration-2026-10-15.md)
+for the six-call accounting, retained uncertainty and required correction.
+Cluster 2 remains **not functionally accepted**; the workbook is unchanged.
