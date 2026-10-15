@@ -263,3 +263,66 @@ def test_history_pages_are_stable_and_expired_recovery_is_bounded_without_dispat
         assert (await repo.current(owner, record.id)).next_due is None
 
     run(exercise())
+
+
+@pytest.mark.parametrize(
+    "function",
+    ["fence_fulfilment_tracking", "fence_fulfilment_schedule", "record_fulfilment_transition"],
+)
+def test_definer_triggers_reject_unprivileged_temporary_table_attachment(function):
+    async def exercise():
+        from uuid import uuid4
+
+        from psycopg import sql
+        from psycopg.errors import RaiseException
+        from psycopg.types.json import Jsonb
+
+        values, repo, schedule, _ = await prepared()
+        db, owner, *_ = values
+        role = "pii_c2_probe_" + uuid4().hex[:16]
+        role_sql = sql.Identifier(role)
+        async with db.transaction() as cx:
+            await cx.execute(sql.SQL("CREATE ROLE {} NOLOGIN").format(role_sql))
+            await cx.execute(sql.SQL("GRANT USAGE ON SCHEMA pii TO {}").format(role_sql))
+        try:
+            async with db.transaction() as cx:
+                await cx.execute(sql.SQL("SET LOCAL ROLE {}").format(role_sql))
+                await cx.execute(
+                    "CREATE TEMP TABLE probe (owner_scope text,id text,tracking_ref text,"
+                    "schedule_ref text,record jsonb,body jsonb,removed_at timestamptz)"
+                )
+                await cx.execute(
+                    "INSERT INTO probe VALUES(%s,%s,%s,%s,%s,%s,NULL)",
+                    (
+                        owner_scope(owner),
+                        schedule.tracking_ref,
+                        schedule.tracking_ref,
+                        schedule.schedule_ref,
+                        Jsonb({"edit_token": "old"}),
+                        Jsonb({"status": "ACTIVE"}),
+                    ),
+                )
+                await cx.execute(
+                    sql.SQL(
+                        "CREATE TRIGGER attack AFTER UPDATE ON probe "
+                        "FOR EACH ROW EXECUTE FUNCTION pii.{}()"
+                    ).format(sql.Identifier(function))
+                )
+                # Setup must succeed. A savepoint isolates the expected target-guard
+                # exception, rather than treating a missing privilege as proof.
+                with pytest.raises(RaiseException, match="invalid fulfilment .* trigger target"):
+                    async with cx.transaction():
+                        await cx.execute(
+                            "UPDATE probe SET removed_at=clock_timestamp(),body=%s,record=%s",
+                            (
+                                Jsonb({"status": "PAUSED", "reason": "forged"}),
+                                Jsonb({"edit_token": "new"}),
+                            ),
+                        )
+            assert (await repo.current(owner, schedule.tracking_ref)).status == "ACTIVE"
+        finally:
+            async with db.transaction() as cx:
+                await cx.execute(sql.SQL("REVOKE USAGE ON SCHEMA pii FROM {}").format(role_sql))
+                await cx.execute(sql.SQL("DROP ROLE {}").format(role_sql))
+
+    run(exercise())

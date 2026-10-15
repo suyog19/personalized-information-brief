@@ -51,6 +51,9 @@ CREATE TRIGGER fulfilment_schedule_identity BEFORE UPDATE OR DELETE ON pii.fulfi
 CREATE FUNCTION pii.fence_fulfilment_tracking() RETURNS trigger LANGUAGE plpgsql
 SECURITY DEFINER SET search_path=pg_catalog,pii AS $$
 BEGIN
+    IF TG_TABLE_SCHEMA<>'pii' OR TG_TABLE_NAME<>'tracking' THEN
+        RAISE EXCEPTION 'invalid fulfilment tracking trigger target';
+    END IF;
     IF NEW.removed_at IS NOT NULL OR NEW.record->>'edit_token' IS DISTINCT FROM OLD.record->>'edit_token' THEN
         UPDATE pii.fulfilment_schedules SET body=jsonb_set(body,'{status}','"SUPERSEDED"'),
             updated_at=clock_timestamp() WHERE owner_scope=NEW.owner_scope AND tracking_ref=NEW.id
@@ -89,6 +92,9 @@ CREATE TRIGGER fulfilment_occurrence_identity BEFORE UPDATE OR DELETE ON pii.ful
 CREATE FUNCTION pii.fence_fulfilment_schedule() RETURNS trigger LANGUAGE plpgsql
 SECURITY DEFINER SET search_path=pg_catalog,pii AS $$
 BEGIN
+    IF TG_TABLE_SCHEMA<>'pii' OR TG_TABLE_NAME<>'fulfilment_schedules' THEN
+        RAISE EXCEPTION 'invalid fulfilment schedule trigger target';
+    END IF;
     IF NEW.body->>'status' IS DISTINCT FROM OLD.body->>'status'
         AND NEW.body->>'status' IN ('PAUSED','COMPLETED','EXPIRED','SUPERSEDED') THEN
         UPDATE pii.fulfilment_occurrences SET status='CANCELLED',
@@ -111,6 +117,9 @@ CREATE TRIGGER fulfilment_schedule_fence AFTER UPDATE ON pii.fulfilment_schedule
 CREATE FUNCTION pii.record_fulfilment_transition() RETURNS trigger LANGUAGE plpgsql
 SECURITY DEFINER SET search_path=pg_catalog,pii AS $$
 BEGIN
+    IF TG_TABLE_SCHEMA<>'pii' OR TG_TABLE_NAME<>'fulfilment_schedules' THEN
+        RAISE EXCEPTION 'invalid fulfilment history trigger target';
+    END IF;
     IF TG_OP='INSERT' OR NEW.body->>'status' IS DISTINCT FROM OLD.body->>'status'
         OR NEW.body->>'plan_run_ref' IS DISTINCT FROM OLD.body->>'plan_run_ref'
         OR NEW.body->>'assessment_generation' IS DISTINCT FROM OLD.body->>'assessment_generation' THEN
