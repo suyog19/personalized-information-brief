@@ -88,3 +88,10 @@ decision (12 calls, USD 0.123086, no unresolved exposure); see the retained
 The owner has authorized a focused catalogue correction and bounded continuation
 within the existing USD 5 ceiling. The correction preserves planner prompts and
 canonical semantics. No further push, hosted CI or merge is authorized.
+
+The [catalogue correction and continuation](../implementation/cluster2-catalogue-correction-and-continuation-2026-10-15.md)
+at `953ac65` passes the planning retest and local checks. One longitudinal occurrence
+published; the second was withheld because independent review lacked historical
+context supplied to research. Evaluation stopped with four occurrences unrun:
+cumulative USD 0.233738, zero unresolved exposure. Keep PR #84 unmerged pending
+correction and verification of that review-input boundary.
