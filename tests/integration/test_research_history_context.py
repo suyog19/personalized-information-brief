@@ -78,3 +78,69 @@ def test_historical_brief_context_retains_owner_time_attribution_and_revocation(
         assert await history.assemble(owner, record.id, refs) == ()
 
     run(exercise())
+
+
+def test_occurrence_links_do_not_depend_on_the_first_brief_inbox_page():
+    async def exercise():
+        from datetime import timedelta
+        from unittest.mock import AsyncMock, patch
+
+        from pib.adapters.postgres.fulfilment import PostgresMonitoring
+        from pib.application.fulfilment import FulfilmentService, MonitoringSchedule
+        from pib.persistence.research_execution import utc_now
+        from tests.unit.test_fulfilment import recurrence
+
+        values, sessions, intent, completion, composition, final = await prepared()
+        db, owner, tracking, orchestrator, record, admission, *_ = values
+        await sessions.finish(owner, admission.run_ref, intent, completion, composition)
+        published = (await final.list(owner, record.id))[0]
+        rights, policy = Rights(), RetentionPolicy()
+        briefs = BriefApplicationService(tracking, final, policy, rights)
+        research = ResearchApplicationService(
+            tracking=tracking,
+            canonical=None,
+            sessions=sessions,
+            orchestrator=orchestrator,
+            authorization=policy,
+            rights=rights,
+            program=program(),
+            versions=record.start.versions,
+            briefs=briefs,
+        )
+        repo = PostgresMonitoring(db)
+        now = utc_now()
+        cadence = recurrence(
+            kind="INTERVAL",
+            interval_minutes=60,
+            local_hour=None,
+            local_minute=None,
+            weekdays=[],
+            starts_at=now - timedelta(minutes=1),
+        )
+        schedule = MonitoringSchedule(
+            schedule_ref="sch_" + record.id[4:],
+            tracking_ref=record.id,
+            edit_token=record.edit_token,
+            canonical_ref=record.canonical_ref,
+            canonical_version=1,
+            status="ACTIVE",
+            reason="Synthetic fixture",
+            recurrence=cadence,
+            next_due=cadence.starts_at,
+            created_at=now,
+        )
+        await repo.save(owner, schedule)
+        occurrence = await repo.due(owner, schedule, now)
+        await repo.outcome(
+            owner, occurrence["occurrence_ref"], "COMPLETED", "Completed", admission.run_ref
+        )
+        service = FulfilmentService(repo, tracking, None, policy, research)
+        # An older brief may be absent from the first inbox page but still eligible.
+        with patch.object(final, "list", AsyncMock(return_value=())):
+            view = await service.read(owner, record.id)
+            assert view["history"][0]["brief_ids"] == [published.brief_ref]
+            rights.denied = True
+            revoked = await service.read(owner, record.id)
+            assert revoked["history"][0]["brief_ids"] == []
+
+    run(exercise())

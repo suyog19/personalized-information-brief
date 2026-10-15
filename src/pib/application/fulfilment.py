@@ -405,8 +405,12 @@ class FulfilmentService:
         explanation = plan.get("data", {}).get("proposal", {}).get("explanation") if plan else None
         brief_refs: dict[str, list[str]] = {}
         if self.research and self.research.briefs:
-            for brief in (await self.research.briefs.repository.list(principal, identity))[:20]:
-                if await self.research.briefs._live(principal, brief):
+            for occurrence in history["occurrences"]:
+                candidate = occurrence.get("brief_ref")
+                if not candidate:
+                    continue
+                brief = await self.research.briefs.repository.get(principal, identity, candidate)
+                if brief is not None and await self.research.briefs._live(principal, brief):
                     brief_refs.setdefault(brief.run_ref, []).append(brief.brief_ref)
         view: dict[str, Any] = {
             "status": schedule.status if schedule else "NOT_MONITORED",
