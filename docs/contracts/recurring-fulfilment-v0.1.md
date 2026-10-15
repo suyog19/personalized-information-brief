@@ -170,6 +170,17 @@ unbounded history store. Existing financial ledgers are never reset.
 
 ## Product and administration
 
+Retained investigation/evaluation reads require `pii.context.read` and the
+existing Workbench owner capability, not `pii.research.execute`. The repository's
+retained-record path preserves owner, current intent/version/edit token,
+removal, revocation and retention checks. Source grants and original programme
+expiry are still revalidated before/after projection. A pause therefore does
+not hide a published, still-authorized investigation. Unpublished revoked or
+purged execution history remains unavailable; no purged plan is reconstructed.
+Execution admission, budget reservations, writes and publication continue to use
+the ACTIVE schedule/accepted-plan fence. A read cannot resume monitoring, dispatch
+research or authorize a retry. Historical findings remain context, not new proof.
+
 The authenticated monitoring read/control routes sit under the existing tracking
 resource. Pause/resume/complete/reactivate require its current If-Match token.
 Product projections expose monitoring state, next investigation, cursor-paged scheduled history

@@ -452,6 +452,10 @@ def test_expired_research_is_unreadable_unwritable_and_purgeable():
             await asyncio.sleep(2.1)
         with pytest.raises(PortError, match="RESEARCH_UNAVAILABLE"):
             await pending
+        from pib.adapters.postgres.research_execution import PostgresResearchSessions
+
+        with pytest.raises(PortError, match="RESEARCH_UNAVAILABLE"):
+            await PostgresResearchSessions(db).retained_record(p, cmd.run_ref)
         assert await repo.get(p, cmd.run_ref) is None
         with pytest.raises(PortError, match="RESEARCH_UNAVAILABLE"):
             await repo.publish(p, cmd.run_ref, result)

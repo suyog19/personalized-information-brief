@@ -80,6 +80,7 @@ class Sessions:
         self.launches = {}
         self.runtimes = {}
         self.live = True
+        self.execution_live = True
         self.admits = 0
         self.result = None
         self.sources = ()
@@ -128,6 +129,13 @@ class Sessions:
         return self.finance
 
     async def live_record(self, principal, run_ref):
+        await self.retained_record(principal, run_ref)
+        if not self.execution_live:
+            raise PortError(
+                ControlError(category=ErrorCategory.INVALID_OPERATION, code="paused-execution")
+            )
+
+    async def retained_record(self, principal, run_ref):
         if not self.live:
             raise PortError(
                 ControlError(
@@ -310,9 +318,35 @@ def test_rights_or_iam_revocation_removes_result_payload():
         assert denied["status"] == "REVOKED"
         assert denied["observations"] == [] and denied["evaluation"] is None
         rights.denied = False
+        authorization.denied.add("pii.context.read")
+        with pytest.raises(ProductError):
+            await service.read(OWNER, record.id, view["run_id"])
+
+    run(exercise())
+
+
+def test_retained_evaluation_read_needs_context_permission_but_cannot_execute():
+    async def exercise():
+        service, record, _, _, sessions, orchestrator, authorization, _ = service_fixture()
+        original = await service.start(OWNER, record.id, record.edit_token)
+        intent, proposal, observations = proposal_fixture()
+        sessions.sources = observations
+        sessions.result = SimpleNamespace(
+            proposal=proposal,
+            review=review_fixture(intent, proposal, observations),
+            disposition="SUPPORTED",
+        )
+        sessions.runtime.snapshot.status = "COMPLETED"
+        sessions.execution_live = False
         authorization.denied.add("pii.research.execute")
-        denied = await service.read(OWNER, record.id, view["run_id"])
-        assert denied["status"] == "REVOKED" and not denied["publication"]["eligible"]
+        before = (sessions.admits, len(orchestrator.calls))
+        view = await service.read(OWNER, record.id, original["run_id"], diagnostics=True)
+        assert view["status"] == "COMPLETED"
+        assert view["evaluation"]["verdict"] == "ACCEPT" and view["observations"]
+        assert not view["rerun_eligible"]
+        with pytest.raises(ProductError):
+            await service.start(OWNER, record.id, record.edit_token)
+        assert (sessions.admits, len(orchestrator.calls)) == before
 
     run(exercise())
 

@@ -88,3 +88,8 @@ active schedules. Paid continuation and owner functional acceptance remain pendi
 Independent review receives the same authorized historical context as research,
 with versioned input binding and no promotion of prior briefs to current evidence.
 No paid execution, hosted CI, deployment or merge is authorized by this change.
+
+Retained investigation/evaluation reads use context-read authorization separately
+from new research execution. Pausing monitoring does not hide retained published
+history; owner/version, revocation, source rights and expiry still apply. This
+local closure correction is described in the [history-read report](docs/implementation/cluster2-retained-history-read-correction-v0.1.md).
