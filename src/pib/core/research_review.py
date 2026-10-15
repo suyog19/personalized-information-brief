@@ -4,9 +4,10 @@ import hashlib
 import json
 from typing import Literal
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, model_validator
 
 from pib.core.canonicalization import CanonicalIntent
+from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.research import (
     BriefText,
     ResearchAssessment,
@@ -44,10 +45,43 @@ class ResearchReviewResponse(Contract):
 
 class IndependentResearchReview(ResearchReviewResponse):
     assessment_ref: Reference
-    assessment_version: Literal["independent-research-review-v0.1"]
+    assessment_version: Literal[
+        "independent-research-review-v0.1", "independent-research-review-v0.2"
+    ]
+    historical_context_fingerprint: str | None = Field(
+        default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
+    )
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     assessed_at: AwareDatetime
     publication_disposition: PublicationDisposition
+
+    @model_validator(mode="after")
+    def historical_binding(self) -> "IndependentResearchReview":
+        legacy = self.assessment_version == "independent-research-review-v0.1"
+        if legacy != (self.historical_context_fingerprint is None):
+            raise ValueError("review version differs from historical-context binding")
+        return self
+
+
+def review_history_fingerprint(context: tuple[HistoricalResearchContext, ...]) -> str:
+    if len(context) > 3:
+        raise ValueError("independent historical review context exceeds bounds")
+    values = tuple(
+        HistoricalResearchContext.model_validate_json(v.model_dump_json()) for v in context
+    )
+    if len({v.run_ref for v in values}) != len(values) or any(
+        len(v.model_dump_json().encode("utf-8")) > 24000 for v in values
+    ):
+        raise ValueError("independent historical review context exceeds bounds")
+    return hashlib.sha256(
+        json.dumps(
+            [v.model_dump(mode="json") for v in values],
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest()
 
 
 class ResearchCompletion(Contract):
@@ -62,12 +96,16 @@ def review_fingerprint(
     intent: CanonicalIntent,
     proposal: ResearchPublication,
     observations: tuple[SourceObservation, ...],
+    *,
+    historical_context_fingerprint: str | None = None,
 ) -> str:
     payload = {
         "intent": intent.model_dump(mode="json"),
         "proposal": proposal.model_dump(mode="json"),
         "observations": [item.model_dump(mode="json") for item in observations],
     }
+    if historical_context_fingerprint is not None:
+        payload["historical_context_fingerprint"] = historical_context_fingerprint
     return hashlib.sha256(
         json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
@@ -131,10 +169,21 @@ def validate_publication_review(
     proposal: ResearchPublication,
     observations: tuple[SourceObservation, ...],
     review: IndependentResearchReview,
+    *,
+    historical_context: tuple[HistoricalResearchContext, ...] | None = None,
 ) -> PublicationDisposition:
     validate_research_proposal(intent, proposal, observations)
     review = IndependentResearchReview.model_validate_json(review.model_dump_json())
-    if review.input_fingerprint != review_fingerprint(intent, proposal, observations):
+    if historical_context is not None and review.historical_context_fingerprint != (
+        review_history_fingerprint(historical_context)
+    ):
+        raise ValueError("independent historical review context is stale or mismatched")
+    if review.input_fingerprint != review_fingerprint(
+        intent,
+        proposal,
+        observations,
+        historical_context_fingerprint=review.historical_context_fingerprint,
+    ):
         raise ValueError("independent review is stale or mismatched")
     if review.assessed_at < proposal.outcome.evaluated_at:
         raise ValueError("independent review predates proposal")

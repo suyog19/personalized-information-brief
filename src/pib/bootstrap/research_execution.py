@@ -810,6 +810,7 @@ class ResearchExecution:
             operation_ref=action_ref + ":review",
             assessed_at=review_event.occurred_at,
             history=context.history,
+            historical_context=context.historical_context,
             original_dialogue=context.original_dialogue,
             dialogue_status=context.dialogue_status,
             dialogue_limitations=context.dialogue_limitations,

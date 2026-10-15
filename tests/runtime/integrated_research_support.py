@@ -229,6 +229,7 @@ class ResearchModel(TestModel):
         elif output_type is ResearchPublication:
             output = self.proposal(value, request.operation_ref)
         else:
+            assert output_type is ResearchReviewResponse and "historical_context" in value
             issues = []
             if self.mode == "veto":
                 issues = [

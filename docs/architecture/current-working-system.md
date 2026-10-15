@@ -121,6 +121,11 @@ implemented monitoring controls, supported schedules and exclusions, with option
 capabilities reflecting runtime configuration. The existing semantic prompt and
 canonical contracts are unchanged; application checks retain execution authority.
 
+Independent research review v0.2 receives the researcher's authorized historical
+context as separate attribution evidence. Its input fingerprint binds the history
+digest, and storage checks it against the Runtime snapshot. Current facts still
+require current observations; existing publication vetoes remain unchanged.
+
 Recurring/bounded monitoring extends the existing monolith. A bounded assessment
 mode invokes the reusable fulfilment skill through ResearchExecution and the shared
 Runtime/model ledger. PostgreSQL schedule versions, immutable occurrence identities

@@ -127,6 +127,17 @@ historical content is reassembled and authorization/rights/retention rechecked
 before/after model calls and before final publication. Revoked/changed context
 blocks completion of that run rather than silently substituting different context.
 
+Independent review v0.2 receives the same bounded historical-context records as
+the researcher, separately from current observations and the current action log.
+Prior findings/briefs can substantiate attribution of past reporting, including
+its timestamps, uncertainty and limitations; they cannot establish current-world
+truth or satisfy current evidence-reference closure. Existing material vetoes and
+publication criteria are unchanged. The review records a historical-context digest
+bound into its input fingerprint. Publication storage verifies that digest against
+the admitted Runtime snapshot and rejects a legacy review for a v0.2 run. Live
+history is still reassembled/revalidated around model calls and before publication.
+Legacy v0.1 immutable reviews retain their original shape and fingerprints.
+
 Control metadata follows existing retained tracking/audit history. Research
 narratives, observations, model operations, semantic plans and final briefs retain
 their existing retention boundaries. Expired semantic-plan events disappear from

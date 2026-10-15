@@ -402,6 +402,30 @@ class PostgresResearchSessions:
         digest = fingerprint(body)
         async with self.database.transaction() as cx:
             row = await locked_run(cx, scope, run_ref)
+            runtime = await (
+                await cx.execute(
+                    "SELECT record FROM pii.runs WHERE run_id=%s AND owner_scope=%s",
+                    (row["runtime_run_ref"], scope),
+                )
+            ).fetchone()
+            expected_history = (
+                runtime["record"].get("working_state", {}).get("historical_fingerprint")
+                if runtime
+                else None
+            )
+            current_review = (
+                runtime["record"].get("snapshot", {}).get("versions", {}).get("semantic_policy")
+                if runtime
+                else None
+            )
+            if (
+                current_review == "independent-research-review-v0.2"
+                and completion.review.assessment_version != current_review
+            ) or (
+                completion.review.assessment_version == "independent-research-review-v0.2"
+                and completion.review.historical_context_fingerprint != expected_history
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REVIEW_HISTORY_MISMATCH")
             source_rows = await (
                 await cx.execute(
                     "SELECT o.body,p.body AS permit FROM pii.research_observations o "
