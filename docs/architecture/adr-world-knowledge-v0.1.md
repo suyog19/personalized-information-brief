@@ -1,5 +1,12 @@
 # World Knowledge and meaningful change v0.1
 
+Continuity clarification, 15 October 2026: application admission assembles bounded,
+rights-checked Signal/Event candidates from authorized prior research and conservative
+World discovery. Optional agent retrieval supplements this shared context. Independent
+review v0.5 explicitly compares candidate/proposed Signals; application and database
+gates fence missing evaluation and concurrent changes. Identity meaning remains a
+model judgment; see the versioned [contract](../contracts/world-knowledge-v0.1.md).
+
 ### Synthesis output boundary clarification, 15 October 2026
 
 After the authorized continuation stopped on provider output truncation, remove

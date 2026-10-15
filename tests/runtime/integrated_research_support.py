@@ -40,7 +40,7 @@ from pib.bootstrap.research_execution import ResearchExecution, research_version
 from pib.core.final_brief import FidelityResponse, FinalBriefContent  # noqa: E402
 from pib.core.fulfilment import FulfilmentProposal
 from pib.core.research import SourceObservation  # noqa: E402
-from pib.core.research_review import ResearchReviewResponse  # noqa: E402
+from pib.core.research_review import ResearchReviewResponse, WorldResearchReviewResponse  # noqa: E402
 from pib.identity.models import AuthorizationDecision  # noqa: E402
 from pib.model.models import ModelResponse, ModelUsage  # noqa: E402
 from pib.persistence.research import ResearchPublication  # noqa: E402
@@ -198,6 +198,7 @@ class ResearchModel(TestModel):
             ResearchPublication,
             WorldResearchSynthesis,
             ResearchReviewResponse,
+            WorldResearchReviewResponse,
         }:
             return await super().generate(request, output_type)
         value = json.loads(request.input_json)
@@ -221,7 +222,7 @@ class ResearchModel(TestModel):
                     "summary": "Read independently admitted original source",
                     "url": "https://source.example/measurement",
                 }
-            elif self.brief_mode in {"world", "world-recurring"} and not value["history"]:
+            elif self.brief_mode == "world-recurring" and not value["history"]:
                 output = {
                     "action": "retrieve_knowledge",
                     "skill": "knowledge",
@@ -229,7 +230,7 @@ class ResearchModel(TestModel):
                     "knowledge_query": {"kinds": ["SIGNAL"], "text": "Measured result"},
                 }
             elif (
-                self.brief_mode in {"world", "world-recurring"}
+                self.brief_mode == "world-recurring"
                 and value.get("world_context")
                 and sum(item["action"] == "retrieve_knowledge" for item in value["history"]) == 1
             ):
@@ -260,7 +261,8 @@ class ResearchModel(TestModel):
             if output_type is WorldResearchSynthesis and output.get("world_knowledge"):
                 output["world_knowledge"] = {"updates": output["world_knowledge"]["updates"]}
         else:
-            assert output_type is ResearchReviewResponse and "historical_context" in value
+            assert output_type in {ResearchReviewResponse, WorldResearchReviewResponse}
+            assert "historical_context" in value
             issues = []
             if self.mode == "veto":
                 issues = [
@@ -284,6 +286,19 @@ class ResearchModel(TestModel):
                 ],
                 "caveats": ["Synthetic provider is not semantic-quality evidence"],
             }
+            if output_type is WorldResearchReviewResponse:
+                batch = value["proposal"].get("world_knowledge") or {}
+                output["continuity_checks"] = [
+                    {
+                        "candidate_ref": c["update"]["identity_ref"],
+                        "candidate_version": c["revision"],
+                        "judgment": "CONTINUES",
+                        "proposed_signal_refs": [c["update"]["identity_ref"]],
+                        "rationale": "Synthetic exact-identity corroboration fixture.",
+                    }
+                    for c in batch.get("context", [])
+                    if c["update"]["kind"] == "SIGNAL"
+                ]
         return ModelResponse(
             output=output_type.model_validate(output).model_dump(mode="json"),
             provider="test",

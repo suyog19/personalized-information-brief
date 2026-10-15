@@ -255,6 +255,31 @@ to the existing adaptive researcher and publication veto; it grants no promotion
 
 
 # Keep legacy/decision/reviewer guidance stable while versioning World synthesis.
+WORLD_CONTINUITY_REVIEW_INSTRUCTIONS = (
+    WORLD_OMISSION_REVIEW_INSTRUCTIONS
+    + """
+Continuity review v0.5: world_knowledge.context contains authorized application-assembled
+continuity candidates as well as any additional consulted knowledge. These are qualified prior
+interpretations, not current evidence or mandatory identity matches. For EVERY exact Signal
+candidate return continuity_checks entries with candidate_ref, candidate_version, judgment,
+proposed_signal_refs and rationale. Compare EVERY proposed Signal against EVERY candidate;
+group proposed refs by judgment, with separate entries for continuation and distinct Signals.
+Return at most 24 concise entries; if a material comparison cannot be resolved within bounds,
+withhold with UNRESOLVED rather than omit it. CONTINUES requires the
+same exact Signal identity in proposed_signal_refs; do not bless replacement identities for
+the same situation. DISTINCT needs an evidence-grounded explanation of the different situation,
+scope or identity, not merely a new report or development within an existing situation.
+DUPLICATE or UNRESOLVED blocks publication and knowledge commitment. NO_UPDATE_NEEDED means
+no proposed Signal is mapped to that candidate and requires an explained omission judgment.
+Current evidence may justify no new Signal or development; do not force creation. A genuinely
+distinct situation can warrant a new identity. Check each Event's exact PART_OF relationship,
+historical attribution and current support independently; do not merge on name similarity.
+Missing candidate coverage or a material unresolved identity question cannot be excused by
+PARTIAL status or QUALIFY. An empty candidate set is bounded discovery, not global absence.
+"""
+)
+
+
 WORLD_SYNTHESIS_INSTRUCTIONS = SYNTHESIS_INSTRUCTIONS.replace(
     "Preserve the exact world_context as proposal.context.",
     "The application binds every exact consulted revision to the review envelope.",

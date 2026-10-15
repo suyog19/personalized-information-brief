@@ -44,6 +44,8 @@ _IDENTITIES = frozenset(
         "citation_observation_refs",
         "identity_ref",
         "identity_refs",
+        "candidate_ref",
+        "proposed_signal_refs",
         "target_ref",
         "source_run_refs",
         "new_world_identity_refs",

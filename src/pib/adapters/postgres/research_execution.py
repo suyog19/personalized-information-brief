@@ -451,6 +451,16 @@ class PostgresResearchSessions:
                 if runtime
                 else {}
             )
+            continuity_enabled = capabilities.get("world-continuity") == "v0.1"
+            if (
+                completion.review.assessment_version == "independent-research-review-v0.5"
+                and not continuity_enabled
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_CONTINUITY_NOT_ADMITTED")
+            if continuity_enabled and (
+                type(working.get("continuity_epoch")) is not int or "world_context" not in working
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_CONTINUITY_NOT_ASSEMBLED")
             if "world_context" in working or capabilities.get("world-context") == "v0.2":
                 consulted = working.get("world_context", [])
                 reviewed = (
@@ -469,7 +479,9 @@ class PostgresResearchSessions:
                 else None
             )
             expected_review = (
-                "independent-research-review-v0.4"
+                "independent-research-review-v0.5"
+                if continuity_enabled
+                else "independent-research-review-v0.4"
                 if capabilities.get("world-review") == "v0.4"
                 else "independent-research-review-v0.3"
                 if completion.proposal.world_knowledge
@@ -485,6 +497,7 @@ class PostgresResearchSessions:
                     "independent-research-review-v0.2",
                     "independent-research-review-v0.3",
                     "independent-research-review-v0.4",
+                    "independent-research-review-v0.5",
                 }
                 and completion.review.historical_context_fingerprint != expected_history
             ):
@@ -509,6 +522,7 @@ class PostgresResearchSessions:
                 commit_sources,
                 completion.review,
                 world_knowledge_available=capabilities.get("world-review") == "v0.4",
+                continuity_review=continuity_enabled,
             )
             prior = await (
                 await cx.execute(
@@ -535,7 +549,13 @@ class PostgresResearchSessions:
                 "INSERT INTO pii.research_completions VALUES(%s,%s,%s,%s)",
                 (scope, run_ref, digest, Jsonb(body)),
             )
-            world_status = await commit_world(cx, scope, run_ref, completion)
+            world_status = await commit_world(
+                cx,
+                scope,
+                run_ref,
+                completion,
+                continuity_epoch=working["continuity_epoch"] if continuity_enabled else None,
+            )
             if composition is not None:
                 await store_final_brief(
                     cx, scope, run_ref, intent, completion, commit_sources, composition

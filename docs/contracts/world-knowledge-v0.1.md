@@ -1,5 +1,36 @@
 # World Knowledge capability v0.1
 
+### Continuity context and review v0.5 (15 October 2026)
+
+World continuity capability v0.1 assembles authorized candidates at research admission,
+independently of optional agent retrieval. It uses up to three admitted Cluster 2 historical
+runs to prioritize exact known Signal/Event identities and Event-to-Signal endpoints, then
+supplements them with conservative lexical Signal discovery from the accepted goal (500
+characters maximum). Selection uses existing owner, per-resource rights and retention checks.
+It does not infer semantic identity. Both researcher and reviewer receive the same cumulative
+exact revisions, bounded by the existing 12-record/50 KB limit; no candidate is silently evicted.
+Each of two selections retains the 64-candidate/256-source-check limits, within a 60-second
+assembly deadline. Inaccessible exact predecessors, exhaustion and inconsistent snapshots fail
+closed. Lexical discovery does not prove global absence; adaptive additional retrieval remains.
+
+Independent review v0.5 adds required `continuity_checks`: justified comparisons of every exact
+Signal candidate against every proposed Signal, including distinctness and non-creation.
+Comparisons group proposed refs by judgment (at most 24 concise entries), allowing continuation
+and a genuinely distinct Signal in the same batch without conflating their judgments.
+DUPLICATE/UNRESOLVED withholds the entire outcome regardless of verdict; missing/foreign coverage
+is invalid. CONTINUES preserves the exact Signal identity. Semantic judgments remain independent;
+neither narrative similarity nor shared terms deterministically authorizes a merge or promotion.
+The new response schema requires provider acceptance; old response schemas/reviews remain intact.
+
+An owner-scoped generation receipt binds selection to World commitment under the existing owner
+lock. Concurrent World writes cause an atomic conflict with the existing publication fence,
+including when the proposed new identity itself has no revision conflict. Replay preserves the
+original outcome. Migration 0024 adds the receipt counter, selection index and v0.5 database guard;
+it also records 0023's omitted migration marker without changing the historical migration file.
+No IAM, retention, CanonicalIntent, Runtime orchestration or financial policy changes are made.
+Fixture checks establish controls only; real-model continuity remains unaccepted after the
+preserved duplicate-Signal evaluation failure.
+
 ### Independent omission review v0.4 (15 October 2026)
 
 The trusted admitted World capability selects review v0.4 even when the researcher

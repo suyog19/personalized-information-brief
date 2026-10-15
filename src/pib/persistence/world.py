@@ -7,6 +7,10 @@ from pib.identity.models import Principal
 
 
 class WorldRepository(Protocol):
+    async def continuity_epoch(self, principal: Principal) -> int: ...
+    async def continuity_identities(
+        self, principal: Principal, source_runs: tuple[str, ...]
+    ) -> tuple[str, ...]: ...
     async def find(
         self, principal: Principal, query: WorldQuery, *, candidate_limit: int | None = None
     ) -> tuple[WorldRevision, ...]: ...

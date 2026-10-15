@@ -45,6 +45,8 @@ def test_identity_fields_never_exempt_actual_card_or_credential_assignment():
     [
         "identity_ref",
         "identity_refs",
+        "candidate_ref",
+        "proposed_signal_refs",
         "target_ref",
         "source_run_refs",
         "new_world_identity_refs",
@@ -58,6 +60,7 @@ def test_world_reference_fields_preserve_opaque_metadata_but_still_scan_secrets(
         assert contains_research_secret_or_payment_data({field: [secret]})
     assert contains_research_secret_or_payment_data({"understanding": HASH})
     assert contains_research_secret_or_payment_data({"previous_understanding": HASH})
+    assert contains_research_secret_or_payment_data({"rationale": HASH})
 
 
 def test_typed_reference_lists_keep_context_but_unknown_lists_do_not():

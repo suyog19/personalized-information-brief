@@ -18,6 +18,7 @@ from pib.agents.research.skills import (
     REVIEW_VERSION,
     SCHEMA_VERSION,
     SYNTHESIS_INSTRUCTIONS,
+    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS,
     WORLD_OMISSION_REVIEW_INSTRUCTIONS,
     WORLD_REVIEW_INSTRUCTIONS,
     WORLD_SYNTHESIS_INSTRUCTIONS,
@@ -29,6 +30,7 @@ from pib.core.research import SourceObservation, SupportStatus
 from pib.core.research_review import (
     IndependentResearchReview,
     ResearchReviewResponse,
+    WorldResearchReviewResponse,
     review_disposition,
     review_fingerprint,
     review_history_fingerprint,
@@ -208,6 +210,7 @@ class ResearchReviewer:
         dialogue_status: Literal["PARTIAL", "UNAVAILABLE"] = "UNAVAILABLE",
         dialogue_limitations: tuple[str, ...] = (),
         world_knowledge_available: bool = False,
+        continuity_review: bool = False,
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
         historical_context = tuple(
@@ -226,7 +229,9 @@ class ResearchReviewer:
         if any(not item.strip() or len(item) > 8000 for item in dialogue_limitations):
             raise ValueError("independent review dialogue limitation invalid")
         criteria = (
-            "independent-research-review-v0.4"
+            "independent-research-review-v0.5"
+            if continuity_review
+            else "independent-research-review-v0.4"
             if world_knowledge_available
             else "independent-research-review-v0.3"
             if proposal.world_knowledge
@@ -237,7 +242,9 @@ class ResearchReviewer:
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
                 + (
-                    WORLD_OMISSION_REVIEW_INSTRUCTIONS
+                    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS
+                    if continuity_review
+                    else WORLD_OMISSION_REVIEW_INSTRUCTIONS
                     if world_knowledge_available
                     else WORLD_REVIEW_INSTRUCTIONS
                     if proposal.world_knowledge
@@ -266,9 +273,11 @@ class ResearchReviewer:
                 output_schema_version=criteria,
                 max_output_tokens=self._max_output_tokens,
             ),
-            ResearchReviewResponse,
+            WorldResearchReviewResponse if continuity_review else ResearchReviewResponse,
         )
-        output = ResearchReviewResponse.model_validate(response.output)
+        output = (
+            WorldResearchReviewResponse if continuity_review else ResearchReviewResponse
+        ).model_validate(response.output)
         if not {item.action_ref for item in output.checkpoints}.issubset(
             {item.action_ref for item in history}
         ):
@@ -284,6 +293,7 @@ class ResearchReviewer:
                 observations,
                 historical_context_fingerprint=historical_fingerprint,
                 world_knowledge_available=world_knowledge_available,
+                continuity_review=continuity_review,
             ),
             assessed_at=assessed_at,
             publication_disposition=review_disposition(proposal, output),
@@ -295,5 +305,6 @@ class ResearchReviewer:
             review,
             historical_context=historical_context,
             world_knowledge_available=world_knowledge_available,
+            continuity_review=continuity_review,
         )
         return review

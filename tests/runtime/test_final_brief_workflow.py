@@ -105,7 +105,7 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 assert diagnostics["knowledge_proposal"]["updates"]
                 assert (
                     diagnostics["evaluation"]["criteria_version"]
-                    == "independent-research-review-v0.3"
+                    == "independent-research-review-v0.5"
                 )
             briefs = listing.json()["briefs"]
             assert len(briefs) == 1
@@ -154,7 +154,9 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                     for x in second_record.working_state["history"]
                     if x["action"] == "retrieve_knowledge"
                 ]
-                assert len(lookups) == 2
+                # The researcher deliberately skips optional World retrieval.
+                # Application continuity assembly must still supply the prior Signal.
+                assert lookups == []
                 assert len(second_record.working_state["world_context"]) == 1
                 assert (
                     second_record.working_state["world_context"][0]["update"]["understanding"]

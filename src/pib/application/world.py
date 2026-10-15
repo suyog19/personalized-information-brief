@@ -47,7 +47,12 @@ class WorldKnowledge:
             await self.rights.revalidate_evidence(principal, ref)
 
     async def retrieve(
-        self, principal: Principal, run_ref: str, query: WorldQuery
+        self,
+        principal: Principal,
+        run_ref: str,
+        query: WorldQuery,
+        *,
+        require_complete: bool = False,
     ) -> tuple[WorldRevision, ...]:
         query = WorldQuery.model_validate_json(query.model_dump_json())
         # One ranked snapshot, bounded overfetch plus one internal exhaustion sentinel.
@@ -76,8 +81,10 @@ class WorldKnowledge:
                         continue
                     raise
                 allowed.append(item)
-                if len(allowed) == query.limit:
+                if len(allowed) == query.limit + int(require_complete):
                     break
+            if len(allowed) > query.limit:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_CONTINUITY_BOUND")
             if len(allowed) < query.limit and len(items) > self.MAX_CANDIDATES:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_SELECTION_BOUND")
             result = tuple(allowed)
@@ -87,6 +94,48 @@ class WorldKnowledge:
             await self.revalidate(principal, result)
             await self.repository.bind(principal, run_ref, result)
             return result
+
+    async def assemble_continuity(
+        self, principal: Principal, run_ref: str, prior_runs: tuple[str, ...], goal: str
+    ) -> tuple[tuple[WorldRevision, ...], int]:
+        """Select candidates, never infer semantic identity or create knowledge."""
+        if len(prior_runs) > 3:
+            raise ValueError("continuity history exceeds bound")
+        async with asyncio.timeout(60):
+            epoch = await self.repository.continuity_epoch(principal)
+            await self._check_runs(principal, prior_runs)
+            identities = await self.repository.continuity_identities(principal, prior_runs)
+            direct = (
+                await self.retrieve(
+                    principal,
+                    run_ref,
+                    WorldQuery(identity_refs=identities, kinds=("SIGNAL", "EVENT"), limit=12),
+                    require_complete=True,
+                )
+                if identities
+                else ()
+            )
+            if {x.update.identity_ref for x in direct} != set(identities):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "WORLD_CONTINUITY_UNAVAILABLE")
+            # Conservative lexical discovery supplements exact historical identities.
+            # Blank goals never authorize a scan of unrelated owner knowledge.
+            discovered = (
+                await self.retrieve(
+                    principal,
+                    run_ref,
+                    WorldQuery(text=goal[:500], kinds=("SIGNAL",), limit=12),
+                    require_complete=True,
+                )
+                if goal.strip()
+                else ()
+            )
+            try:
+                context = merge_world_context(direct, discovered)
+            except ValueError:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_CONTINUITY_BOUND") from None
+            if epoch != await self.repository.continuity_epoch(principal):
+                raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "WORLD_CONTINUITY_CHANGED")
+            return context, epoch
 
 
 class WorldResearchTool:

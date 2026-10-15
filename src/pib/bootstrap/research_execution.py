@@ -128,7 +128,8 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                     "world-context": WORLD_CONTEXT_VERSION,
                     "world-synthesis": WORLD_SYNTHESIS_VERSION,
                     "world-publication": "v0.2",
-                    "world-review": "v0.4",
+                    "world-review": "v0.5",
+                    "world-continuity": "v0.1",
                     "world-brief-fidelity": "v0.4",
                 }
                 if program.world_knowledge_approval_ref
@@ -171,6 +172,7 @@ class ResearchSessionRepository(Protocol):
     ) -> ResearchEvent: ...
     async def observations(self, principal: Principal, run_ref: str) -> Any: ...
     async def completion(self, principal: Principal, run_ref: str) -> ResearchCompletion | None: ...
+    async def world_commit_status(self, principal: Principal, run_ref: str) -> str | None: ...
     async def store_source(
         self, principal: Principal, run_ref: str, observation: Any, permit: SourcePermit
     ) -> None: ...
@@ -401,6 +403,27 @@ class ResearchExecution:
             if self.research_history
             else ()
         )
+        continuity: dict[str, Any] = {}
+        if request.versions.capability_versions.get("world-continuity") == "v0.1":
+            if self.world_knowledge is None:
+                raise ValueError("admitted continuity capability unavailable")
+            intent = await self.canonical.get_version(
+                request.principal,
+                str(launch.start.input["conversation_id"]),
+                launch.admission.intent.canonical_version,
+            )
+            if intent is None or intent.canonical_ref != launch.admission.intent.canonical_ref:
+                raise ValueError("continuity canonical unavailable")
+            candidates, epoch = await self.world_knowledge.assemble_continuity(
+                request.principal,
+                run_ref,
+                tuple(x.run_ref for x in historical),
+                intent.semantic_payload.goal.text if intent.semantic_payload.goal else "",
+            )
+            continuity = {
+                "world_context": [x.model_dump(mode="json") for x in candidates],
+                "continuity_epoch": epoch,
+            }
         return Intake(
             conversation_id="research-conversation:" + run_ref,
             evidence=ConversationEvidence(
@@ -413,6 +436,7 @@ class ResearchExecution:
                 role="research_command",
             ),
             working_state={
+                **continuity,
                 "run_ref": run_ref,
                 "iteration": 0,
                 "review_attempts": 0,
@@ -460,6 +484,18 @@ class ResearchExecution:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_DIALOGUE_EXPIRED_OR_CHANGED")
 
         async def context_check() -> None:
+            if record.snapshot.versions.capability_versions.get("world-continuity") == "v0.1":
+                if self.world_knowledge is None or type(working.get("continuity_epoch")) is not int:
+                    raise ValueError("continuity assembly receipt missing")
+                expected_epoch = working["continuity_epoch"]
+                if await self.sessions.world_commit_status(principal, run_ref) == "COMMITTED":
+                    own = await self.sessions.completion(principal, run_ref)
+                    if own and own.proposal.world_knowledge:
+                        expected_epoch += len(own.proposal.world_knowledge.updates)
+                if expected_epoch != await self.world_knowledge.repository.continuity_epoch(
+                    principal
+                ):
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "WORLD_CONTINUITY_CHANGED")
             if self.world_knowledge:
                 await self.world_knowledge.revalidate_run(principal, run_ref)
             world_context = tuple(
@@ -920,6 +956,8 @@ class ResearchExecution:
             dialogue_status=context.dialogue_status,
             dialogue_limitations=context.dialogue_limitations,
             world_knowledge_available=context.world_knowledge_available,
+            continuity_review=record.snapshot.versions.capability_versions.get("world-review")
+            == "v0.5",
         )
         await self.sessions.event(
             principal,

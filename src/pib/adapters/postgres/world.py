@@ -52,6 +52,8 @@ async def commit_world(
     scope: str,
     run_ref: str,
     completion: ResearchCompletion,
+    *,
+    continuity_epoch: int | None = None,
 ) -> Literal["COMMITTED", "CONFLICT", "WITHHELD"] | None:
     """Same transaction as research completion. Conflicts never partially commit a batch."""
     proposal = completion.proposal.world_knowledge
@@ -81,6 +83,7 @@ async def commit_world(
         if completion.review.assessment_version not in {
             "independent-research-review-v0.3",
             "independent-research-review-v0.4",
+            "independent-research-review-v0.5",
         }:
             raise ValueError("world knowledge lacks independent review")
         await context_rows(cx, scope, proposal.context)
@@ -104,6 +107,15 @@ async def commit_world(
         validate_world_proposal(
             proposal, {x["observation_ref"] for x in observations}, proposal.context
         )
+        if continuity_epoch is not None:
+            row = await (
+                await cx.execute(
+                    "SELECT revision FROM pii.world_continuity_epochs WHERE owner_scope=%s",
+                    (scope,),
+                )
+            ).fetchone()
+            if (row["revision"] if row else 0) != continuity_epoch:
+                status = "CONFLICT"
         for update in proposal.updates:
             current = await (
                 await cx.execute(
@@ -200,6 +212,43 @@ async def commit_world(
 
 
 class PostgresWorldRepository:
+    async def continuity_epoch(self, principal: Principal) -> int:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT revision FROM pii.world_continuity_epochs WHERE owner_scope=%s",
+                    (owner_scope(principal),),
+                )
+            ).fetchone()
+        return int(row["revision"]) if row else 0
+
+    async def continuity_identities(
+        self, principal: Principal, source_runs: tuple[str, ...]
+    ) -> tuple[str, ...]:
+        if len(source_runs) > 3:
+            raise ValueError("continuity history exceeds bound")
+        async with self.database.transaction() as cx:
+            rows = await (
+                await cx.execute(
+                    "SELECT body FROM pii.world_revisions WHERE owner_scope=%s AND run_ref=ANY(%s) "
+                    "ORDER BY run_ref,identity_ref,revision LIMIT 37",
+                    (owner_scope(principal), list(source_runs)),
+                )
+            ).fetchall()
+        identities = set()
+        for row in rows:
+            update = WorldRevision.model_validate(row["body"]).update
+            if update.kind == "SIGNAL":
+                identities.add(update.identity_ref)
+            if update.kind == "EVENT":
+                identities.add(update.identity_ref)
+                identities.update(
+                    link.target_ref for link in update.links if link.relation == "PART_OF"
+                )
+        if len(rows) > 36 or len(identities) > 12:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_CONTINUITY_BOUND")
+        return tuple(sorted(identities))
+
     def __init__(self, database: Database) -> None:
         self.database = database
 
