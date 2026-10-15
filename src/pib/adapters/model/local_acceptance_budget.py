@@ -32,6 +32,21 @@ class LocalAcceptanceBudget:
         # persist before provider dispatch; restart retains used/ambiguous slots.
         async with self._lock:
             ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if ledger.get("single_attempt_per_operation"):
+                if any(
+                    call["status"] != "COMPLETED"
+                    or call.get("input_tokens") is None
+                    or call.get("output_tokens") is None
+                    for call in ledger["calls"]
+                ):
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_UNSETTLED")
+                if any(
+                    call["operation_hash"] == fingerprint(request.operation_ref)
+                    for call in ledger["calls"]
+                ):
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_RETRY_DENIED"
+                    )
             # A fresh approved allowance may cover an unchanged provider path
             # with conservative tariff ceilings (e.g. cache writes / auto tier).
             # Legacy allowances keep their configured rates and call behavior.
