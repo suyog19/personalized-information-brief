@@ -95,3 +95,12 @@ published; the second was withheld because independent review lacked historical
 context supplied to research. Evaluation stopped with four occurrences unrun:
 cumulative USD 0.233738, zero unresolved exposure. Keep PR #84 unmerged pending
 correction and verification of that review-input boundary.
+
+The subsequent [historical review correction and evaluation](../implementation/cluster2-historical-review-correction-and-evaluation-2026-10-15.md)
+at `38c6515` supplies the same authorized historical context to independent review,
+with v0.2 digest/commit binding and unchanged material vetoes. All five outstanding
+Development longitudinal cases passed through final-brief persistence: 30 new
+calls / USD 0.249058; cumulative 53 calls / USD 0.482796, zero unresolved exposure.
+Prior failures remain intact. Local FAST and focused integration regressions pass;
+independent human review, owner acceptance and latest-head hosted verification
+remain outstanding. PR #84 stays unmerged; no push or hosted CI is authorized.
