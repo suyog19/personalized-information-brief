@@ -145,6 +145,10 @@ path limits for existing atlas evidence filenames. No historical filenames were 
 
 Apply append-only migration `0020_recurring_fulfilment.sql` through the existing
 local migration/setup process. No historic migration or DEV dataset is rewritten.
+Local readiness must compare the database registry with the migrations packaged
+in the running image. An older diagnostic capped at version 19 rejects the valid
+Cluster 2 schema after migration 20. The focused local correction and owner-review
+limits are recorded in the [acceptance preparation report](../implementation/cluster2-owner-acceptance-preparation-2026-10-15.md).
 The existing Runtime API lifespan starts the monitoring reconciler; keeping the
 application running is required for automatic execution. Browser presence is not.
 Downtime produces recorded missed occurrences and latest-only recovery.
