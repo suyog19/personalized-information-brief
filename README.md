@@ -1,5 +1,7 @@
 # Personalized Information Brief (PIB)
 
+The final authorized continuation retrieved prior knowledge but stopped on provider output truncation before review. An unpaid versioned synthesis correction is verified locally; its provider compatibility, longitudinal semantic acceptance and real DEV demonstration remain pending.
+
 **Cluster 3 implementation candidate:** owner-bounded World Knowledge, adaptive
 retrieval, revision/continuity and qualified change assessments are being prepared
 on `feat/cluster3-world-knowledge` from `845d6a6`. This is not an integrated or

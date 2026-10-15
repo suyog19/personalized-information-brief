@@ -1,5 +1,25 @@
 # Cluster 3 capability traceability
 
+## Final acceptance assessment, 15 October 2026
+
+All eight capabilities have implemented engineering/control-path behavior; none
+is promoted to formally accepted. The latest authorized A:2 attempt retrieved
+one exact persisted A:1 revision, then synthesis truncated before independent review
+or publication. New synthesis output version has unpaid tests only and pending
+provider acceptance. All original failed evidence remains. Self-review is not
+independent human certification. See the [delivery report](cluster3-delivery-report-v0.1.md).
+
+| Capability | Deterministic evidence | Real-model / real DEV evidence | Recommendation |
+| --- | --- | --- | --- |
+| WLD-01 persistent reuse | PostgreSQL persistence, immutable history/replay | Historical A:1 committed; new A:2 reused one revision but did not complete; normal DEV unrun | Owner acceptance pending |
+| WLD-02 authorized retrieval | Bounded post-eligibility limit, rights/owner/temporal negatives | New real-model-selected retrieval succeeded under real IAM; longitudinal conclusion unreviewed; DEV unrun | Semantic/functional acceptance pending |
+| WLD-03 consolidation | Exact context, contradiction/review guards, atomic conflict/recovery | Original material reconciliation rejection remains; new A:2 operational failure before evaluator | Blocked |
+| WLD-04 freshness | Expiry/revalidation/withdrawal and temporal filters | No completed new freshness scenario; DEV unrun | Pending |
+| WLD-05 Signal identification | Identity allocation, dedup/link constraints | Planned continuity/event cases unrun; no precision evidence | Pending |
+| WLD-06 Signal continuity | Exact revisions, lifecycle links, history/replay | Subsequent Event/correction cases unrun; DEV unrun | Pending |
+| WLD-07 meaningful change | Independent vetoes, qualified composition and UI controls | Original historical-reconciliation rejection unresolved; no new evaluated no-change/indeterminate outcome | Blocked |
+| WLD-08 temporal understanding | Effective/observed/published/corrected distinctions and temporal queries | Historical A:1 qualified; discovery/correction continuation unrun | Pending |
+
 Implementation candidate, not formal completion. Workbook descriptions below were
 read from `'Capability Register'!D28:D36`, `D23:D24` and `D14` in the authoritative capability
 baseline on `845d6a6`. The workbook is unchanged. All scenario evidence is invented

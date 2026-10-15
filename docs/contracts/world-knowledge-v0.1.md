@@ -1,5 +1,18 @@
 # World Knowledge capability v0.1
 
+### Model synthesis boundary v0.1 (15 October 2026)
+
+World-enabled synthesis uses provider output `research-world-synthesis-v0.1`:
+proposed updates plus the ordinary research outcome, briefing and assessments.
+Trusted consulted revisions remain model input, never model-authored output.
+The application attaches the complete bounded exact context to the existing
+`WorldProposal` before validation and independent review. Null or empty updates
+cannot erase consulted knowledge; output-supplied context is invalid. Existing
+context authorization, version/evidence checks, fingerprints and publication
+vetoes remain mandatory. Legacy non-World synthesis and persisted contracts are
+unchanged. This wire version prevents redundant snapshot echo; provider acceptance
+and semantic validation remain pending after an output-truncation stop.
+
 Implementation candidate for Cluster 3. Governing invariants and the accepted
 CanonicalIntent, Research, Runtime, history and final-publication authorities remain
 unchanged. See [decision](../architecture/adr-world-knowledge-v0.1.md).

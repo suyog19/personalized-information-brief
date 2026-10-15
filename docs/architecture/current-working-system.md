@@ -1,5 +1,7 @@
 # Current working PIB system (development baseline)
 
+Final continuation: World synthesis now proposes updates without echoing trusted revisions. The application binds the full exact context before independent review (`research-world-synthesis-v0.1`). This unpaid correction follows a provider-truncation stop; provider and semantic acceptance remain pending. See the Cluster 3 delivery report.
+
 **Cluster 3 candidate, 15 October 2026:** the feature branch based on `845d6a6`
 adds one owner-bounded World Knowledge capability to the existing modular
 application. [The decision](adr-world-knowledge-v0.1.md) and

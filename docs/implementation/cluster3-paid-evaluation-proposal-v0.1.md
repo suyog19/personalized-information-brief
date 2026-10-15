@@ -1,5 +1,22 @@
 # Cluster 3 bounded semantic evaluation proposal
 
+## Final authorization executed and stopped, 15 October 2026
+
+Owner authorization: at most USD 3.20 new model exposure / 110 dispatched attempts,
+USD 0.25 additional optimized CI within the original USD 1, no automatic retries.
+Frozen v0.3 continuation began with A:2 using the lawful persisted A:1 knowledge.
+Four provider attempts reached synthesis, which returned `provider_incomplete`
+(`max_output_tokens`). Zero new independent semantic passes/rejections; one
+operational failure. No later case or funded DEV demo ran. New exposure is
+USD 0.131388, including USD 0.096988 unresolved; all historical reservations remain.
+The [delivery report](cluster3-delivery-report-v0.1.md) records the original response,
+unpaid generic output-boundary correction and financial reconciliation. This
+proposal is **stopped**, not automatically resumable from unused authorization.
+A further explicitly authorized continuation must first verify the new
+`research-world-synthesis-v0.1` provider schema, then the same frozen A:2 behavior,
+with a new governed run identity and reconciled operation accounting. No rubric or
+frozen expectation is weakened; original rejection and truncation evidence remain.
+
 **Original proposal below retained as history. Superseded by the bounded owner
 authorization and frozen v0.2 sample on 15 October 2026.**
 

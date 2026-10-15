@@ -1,5 +1,7 @@
 # PIB development status
 
+Final authorized continuation, 15 October: four model attempts; A:2 retrieved prior knowledge, then provider truncation stopped execution before review or publication. The unpaid synthesis wire correction has pending provider acceptance. No paid retry, normal DEV demonstration or latest-head hosted CI has run; see the delivery report for costs and blockers.
+
 Cluster 3 candidate, 15 October 2026: World Knowledge and meaningful-change
 implementation is on `feat/cluster3-world-knowledge`, based on integration revision
 `845d6a6`. [Traceability](../implementation/cluster3-capability-traceability-v0.1.md)

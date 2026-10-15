@@ -1,5 +1,19 @@
 # Cluster 3 security and cross-boundary review preparation
 
+## Final continuation boundary, 15 October 2026
+
+Paid run `res_ea514c5eed172570238c8d5b416a4683` stopped on provider truncation,
+before independent review, World mutation or publication. No newly observed
+privacy/authority violation; this is not security certification. A generic unpaid
+wire correction removes model echo of trusted World context. The application
+attaches all exact consulted snapshots before existing validation/reviewer gates;
+model-supplied context is forbidden. Current rights/revocation checks, review
+fingerprints, conflict fencing and financial unknown-charge barriers remain.
+New provider output version requires compatibility verification. USD 0.096988 new
+reservation and USD 0.144946 historical reservations remain unresolved. No paid
+retry, DEV demo, hosted trigger or reserve release. See the
+[final continuation record](cluster3-delivery-report-v0.1.md).
+
 Prepared for review, 15 October 2026. **Independent human review has not occurred.**
 Cluster 1/2 exceptions do not apply. This checklist is an implementation review aid,
 not security certification or permission to merge, deploy, change IAM or spend.

@@ -9,6 +9,7 @@ from pib.agents.research.models import (
     ResearchDialogueTurn,
     ResearchHistoryItem,
     ResearchInput,
+    WorldResearchSynthesis,
 )
 from pib.agents.research.skills import (
     DECISION_INSTRUCTIONS,
@@ -18,6 +19,7 @@ from pib.agents.research.skills import (
     SCHEMA_VERSION,
     SYNTHESIS_INSTRUCTIONS,
     WORLD_REVIEW_INSTRUCTIONS,
+    WORLD_SYNTHESIS_INSTRUCTIONS,
 )
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.fulfilment import HistoricalResearchContext
@@ -119,18 +121,41 @@ class ResearchAgent:
 
     async def propose(self, input: ResearchInput, *, operation_ref: str) -> ResearchPublication:
         input = ResearchInput.model_validate_json(input.model_dump_json())
+        world_synthesis = input.world_knowledge_available
         response = await self._model.generate(
             ModelRequest(
                 operation_ref=operation_ref,
-                instructions=SYNTHESIS_INSTRUCTIONS,
+                instructions=WORLD_SYNTHESIS_INSTRUCTIONS
+                if world_synthesis
+                else SYNTHESIS_INSTRUCTIONS,
                 input_json=input.model_dump_json(),
-                prompt_version=f"synthesis-{PROMPT_VERSION}",
-                output_schema_version="research-publication-v0.2",
+                prompt_version=f"world-synthesis-v0.1-{PROMPT_VERSION}"
+                if world_synthesis
+                else f"synthesis-{PROMPT_VERSION}",
+                output_schema_version="research-world-synthesis-v0.1"
+                if world_synthesis
+                else "research-publication-v0.2",
                 max_output_tokens=self._max_output_tokens,
             ),
-            ResearchPublication,
+            WorldResearchSynthesis if world_synthesis else ResearchPublication,
         )
-        proposal = ResearchPublication.model_validate(response.output)
+        if world_synthesis:
+            synthesized = WorldResearchSynthesis.model_validate(response.output)
+            proposal = ResearchPublication(
+                world_knowledge=WorldProposal(
+                    updates=synthesized.world_knowledge.updates
+                    if synthesized.world_knowledge is not None
+                    else (),
+                    context=input.world_context,
+                )
+                if synthesized.world_knowledge is not None or input.world_context
+                else None,
+                outcome=synthesized.outcome,
+                briefing=synthesized.briefing,
+                assessments=synthesized.assessments,
+            )
+        else:
+            proposal = ResearchPublication.model_validate(response.output)
         if proposal.outcome.run_ref != input.run_ref:
             raise ValueError("proposal run mismatch")
         if (

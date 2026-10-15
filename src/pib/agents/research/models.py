@@ -6,9 +6,15 @@ from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.fulfilment import HistoricalResearchContext
-from pib.core.research import BriefText, SourceObservation
+from pib.core.research import (
+    Briefing,
+    BriefText,
+    EvidenceAssessment,
+    ResearchOutcome,
+    SourceObservation,
+)
 from pib.core.types import Contract, Reference
-from pib.core.world import WorldIdentity, WorldQuery, WorldRevision
+from pib.core.world import WorldIdentity, WorldQuery, WorldRevision, WorldUpdate
 
 ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synthesis", "knowledge"]
 
@@ -124,3 +130,18 @@ class ResearchDecision(Contract):
         elif self.query is not None or self.url is not None or self.offset or self.section:
             raise ValueError("finish cannot execute a tool")
         return self
+
+
+class WorldSynthesisUpdates(Contract):
+    """Model proposes changes; trusted consulted revisions are never model output."""
+
+    updates: tuple[WorldUpdate, ...] = Field(default=(), max_length=12)
+
+
+class WorldResearchSynthesis(Contract):
+    """World synthesis wire contract v0.1; application binds the review envelope."""
+
+    world_knowledge: WorldSynthesisUpdates | None = None
+    outcome: ResearchOutcome
+    briefing: Briefing
+    assessments: tuple[EvidenceAssessment, ...] = Field(max_length=600)

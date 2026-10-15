@@ -120,6 +120,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                     "world-knowledge": "v0.1",
                     "world-retrieval": WORLD_RETRIEVAL_VERSION,
                     "world-context": WORLD_CONTEXT_VERSION,
+                    "world-synthesis": "v0.1",
                     "world-publication": "v0.2",
                     "world-review": "v0.3",
                     "world-brief-fidelity": "v0.4",

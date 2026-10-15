@@ -1,5 +1,10 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+Final Cluster 3 continuation also stopped on provider output truncation. The
+new World synthesis wire version has unpaid verification only; do not reuse an
+old programme/version or reset an unsettled operation to probe it. Further paid
+execution requires explicit continuation authorization and accounting resolution.
+
 Cluster 3 is an implementation candidate with a documented semantic acceptance
 blocker. Use Python 3.11 and
 `python scripts/verify.py fast`; `python -m pib.evaluation.world inspect` admits only

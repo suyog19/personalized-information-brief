@@ -415,3 +415,47 @@ def test_inspection_windows_are_bounded_and_observation_linked(defect):
         ResearchInput.model_validate(
             {**context(observations=observations).model_dump(), "inspection_windows": windows}
         )
+
+
+@pytest.mark.parametrize("count", [1, 12])
+@pytest.mark.parametrize("updates", [None, {"updates": []}])
+def test_world_synthesis_application_binds_all_trusted_revisions(count, updates):
+    from pib.agents.research.models import WorldResearchSynthesis
+    from tests.unit.test_world_review_remediation import record
+
+    _, proposal, observations = proposal_fixture()
+    consulted = tuple(record(i) for i in range(count))
+    output = proposal.model_dump(mode="json")
+    output["world_knowledge"] = updates
+    model = Model(output)
+    result = run(
+        ResearchAgent(model=model).propose(
+            context(
+                observations=observations, world_knowledge_available=True, world_context=consulted
+            ),
+            operation_ref="world:propose",
+        )
+    )
+    assert result.world_knowledge.context == consulted
+    assert result.world_knowledge.updates == ()
+    request, schema = model.calls[0]
+    assert schema is WorldResearchSynthesis
+    assert "Preserve the exact world_context as proposal.context." not in request.instructions
+    assert "application binds every exact consulted revision" in request.instructions
+    assert request.output_schema_version == "research-world-synthesis-v0.1"
+    assert json.loads(request.input_json)["world_context"] == [
+        item.model_dump(mode="json") for item in consulted
+    ]
+    wire_schema = json.dumps(schema.model_json_schema())
+    assert '"context"' not in wire_schema
+    assert "WorldRevision" not in wire_schema
+
+
+def test_world_synthesis_cannot_supply_or_replace_trusted_context():
+    from pib.agents.research.models import WorldResearchSynthesis
+
+    _, proposal, _ = proposal_fixture()
+    output = proposal.model_dump(mode="json")
+    output["world_knowledge"] = {"updates": [], "context": []}
+    with pytest.raises(ValidationError, match="extra_forbidden"):
+        WorldResearchSynthesis.model_validate(output)

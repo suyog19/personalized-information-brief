@@ -14,6 +14,8 @@ from pathlib import Path
 
 from psycopg.types.json import Jsonb
 
+from pib.agents.research.models import WorldResearchSynthesis
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).parent))
 from support import TestAuthorization, TestModel  # noqa: E402
@@ -191,12 +193,17 @@ class ResearchModel(TestModel):
                 model="test",
                 usage=ModelUsage(input_tokens=80, output_tokens=50, cost_usd=0.00066),
             )
-        if output_type not in {ResearchDecision, ResearchPublication, ResearchReviewResponse}:
+        if output_type not in {
+            ResearchDecision,
+            ResearchPublication,
+            WorldResearchSynthesis,
+            ResearchReviewResponse,
+        }:
             return await super().generate(request, output_type)
         value = json.loads(request.input_json)
         run_ref = value.get("run_ref") or value["proposal"]["outcome"]["run_ref"]
         await count_call(self.database, output_type.__name__, request.operation_ref, run_ref)
-        if output_type in {ResearchDecision, ResearchPublication}:
+        if output_type in {ResearchDecision, ResearchPublication, WorldResearchSynthesis}:
             # Production context must carry retained evidence, not only the
             # accepted canonical artifact. All HTTP fixtures begin with a user turn.
             assert value["dialogue_status"] == "PARTIAL"
@@ -248,8 +255,10 @@ class ResearchModel(TestModel):
                 }
             else:
                 output = {"action": "finish", "skill": "synthesis", "summary": "Stop honestly"}
-        elif output_type is ResearchPublication:
+        elif output_type in {ResearchPublication, WorldResearchSynthesis}:
             output = self.proposal(value, request.operation_ref)
+            if output_type is WorldResearchSynthesis and output.get("world_knowledge"):
+                output["world_knowledge"] = {"updates": output["world_knowledge"]["updates"]}
         else:
             assert output_type is ResearchReviewResponse and "historical_context" in value
             issues = []

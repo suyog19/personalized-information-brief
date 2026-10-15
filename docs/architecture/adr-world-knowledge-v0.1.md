@@ -1,5 +1,17 @@
 # World Knowledge and meaningful change v0.1
 
+### Synthesis output boundary clarification, 15 October 2026
+
+After the authorized continuation stopped on provider output truncation, remove
+model echo of trusted revisions from World synthesis output. The existing
+application boundary owns the review envelope and binds every consulted exact
+revision to the model's proposed updates. The evaluator continues to receive the
+full envelope. Version the output/prompt and capability fingerprint as documented
+in the [contract](../contracts/world-knowledge-v0.1.md); no new stage, model call,
+persistence schema, authority or context limit is introduced. Unpaid verification
+cannot establish provider acceptance or semantic quality. Preserve the failed
+response and do not automatically resume paid work.
+
 Implementation decision, 15 October 2026. Baseline: `845d6a6` on `sj-integrated`.
 Owner functional acceptance, provider schema acceptance and semantic promotion remain pending.
 

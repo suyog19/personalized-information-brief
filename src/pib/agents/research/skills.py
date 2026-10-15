@@ -225,3 +225,10 @@ adds a material development while leaving a retrieved situation projection mater
 the proposer can refine the situation in the same batch without a separate semantic stage.
 """
 )
+
+
+# Keep legacy/decision/reviewer guidance stable while versioning World synthesis.
+WORLD_SYNTHESIS_INSTRUCTIONS = SYNTHESIS_INSTRUCTIONS.replace(
+    "Preserve the exact world_context as proposal.context.",
+    "The application binds every exact consulted revision to the review envelope.",
+) + ("\nReturn proposed updates, not copies of trusted context or revision snapshots.")

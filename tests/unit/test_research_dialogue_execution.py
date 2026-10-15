@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from pib.agents.research.models import ResearchDecision
+from pib.agents.research.models import ResearchDecision, WorldResearchSynthesis
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.workbench import ConversationHistory, ConversationTurn
 from pib.bootstrap import research_execution as module
@@ -106,10 +106,12 @@ class Model:
         payload = json.loads(request.input_json)
         if output_type is ResearchDecision:
             output = {"action": "finish", "skill": "synthesis", "summary": "Stop with evidence"}
-        elif output_type is ResearchPublication:
+        elif output_type in {ResearchPublication, WorldResearchSynthesis}:
             output = self.proposal.model_dump(mode="json")
             output["outcome"]["evaluated_at"] = payload["observed_at"]
             output["briefing"]["observed_through"] = payload["observed_at"]
+            if output_type is WorldResearchSynthesis and output.get("world_knowledge"):
+                output["world_knowledge"] = {"updates": output["world_knowledge"]["updates"]}
         else:
             output = {"verdict": "ACCEPT", "summary": "Scripted review, no semantic claim"}
         self.after_call()

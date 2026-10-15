@@ -1,5 +1,188 @@
 # Cluster 3 delivery and acceptance preparation
 
+## Final authorized continuation: stopped, 15 October 2026
+
+**NOT READY for owner acceptance.** The owner authorized USD 3.20 / 110 new
+model attempts and USD 0.25 additional optimized CI, retaining the original
+USD 0.144946 unresolved model reservations. The paid candidate was
+`cdad13b0a74d794c7660870957fe85921eaf738e`. Earlier sections below are historical;
+their unchanged-source/schema statements do not describe the subsequent unpaid
+synthesis correction recorded here. No frozen expectations or original evidence
+were changed. No Holdout was inspected.
+
+### Actual semantic execution and stop
+
+The frozen Development continuation manifest SHA-256 is
+`a7b71d79bd75fe9f1c09dfcb6641c8ba4f6f8f6803d90d2124e894e470015b90`.
+A new governed run, `res_ea514c5eed172570238c8d5b416a4683`, retried A:2, the
+previously rejected historical mirror-reconciliation behavior. It used a separate
+physical template clone of the original synthetic evaluation database; original
+runs, receipts and source database remain intact. The lawful original A:1 exact
+World revision was reused rather than fabricating a prerequisite success. Real
+DEV Platform IAM and production Runtime/source-rights/accounting controls were
+active; source material was explicitly synthetic Development evidence, not newly
+acquired real-world material. Provider: OpenAI `gpt-6-sol`, default tier,
+`store=false`, SDK retries zero, output cap 3,000 tokens.
+
+| Attempt | Operation | Input / output tokens | Accounting / outcome |
+| --- | --- | --- | --- |
+| 1 | Decide: inspect | 4,037 / 156 | USD 0.009634 settled |
+| 2 | Decide: retrieve knowledge | 4,494 / 264 | USD 0.011628 settled; exact earlier World revision retrieved |
+| 3 | Decide: finish | 5,244 / 265 | USD 0.013138 settled |
+| 4 | Synthesize research publication | 6,717 / 3,000 | Provider `incomplete`, reason `max_output_tokens`; USD 0.096988 conservative reservation retained |
+
+Response `resp_09dd3cbe443f5ff2016ad0d5b780d887d18e26226924ebf2e2`
+reported 1,023 reasoning tokens within its 3,000 output tokens. The adapter stopped
+with `INVALID_STRUCTURED_OUTPUT/provider_incomplete`; Runtime is FAILED. The
+complete trusted prior revision survived retrieval. No completion, World commit,
+independent research review, final fidelity review, final brief or end-to-end
+semantic assessor result was produced. Paid work stopped after four dispatched
+attempts, with no retry. **New semantic results: zero passes, zero independent
+rejections, one operationally failed occurrence.** The original material A:2
+semantic rejection remains an acceptance blocker and is not relabelled.
+
+A:4, C:1/C:2, I:1/I:2, D:2, H:1/H:2/H:3 and both normal DEV investigations
+remain unrun. Optional A:1 re-establishment was unnecessary because lawful prior
+knowledge remained available. No paid search, provider probe or DEV model call
+followed the stop. Normal authenticated longitudinal UI, refresh, reauthentication
+and Workbench acceptance remain unverified; earlier synthetic browser journeys
+are engineering evidence only.
+
+### Generic unpaid correction after the stop
+
+The incomplete output copied the full trusted World revision before truncating.
+World-enabled synthesis previously required a model to reproduce its trusted
+input context inside `ResearchPublication`, needlessly spending output tokens and
+making the 50 KB context bound incompatible with a small output allowance.
+
+`WorldResearchSynthesis` / `WorldSynthesisUpdates` now expose proposed updates,
+outcome, briefing and assessments only. The application binds **every exact trusted
+consulted revision** to the existing `WorldProposal.context` before validation and
+independent review. A model cannot supply, replace or omit that trusted envelope.
+The independent evaluator still receives the full bounded context; exact equality,
+checkpoint/fingerprint, current rights/evidence, conflict and publication vetoes
+remain enforced. No additional model call or larger token allowance was introduced.
+Legacy non-World synthesis retains its prior schema and prompt.
+
+The new provider-facing output version is `research-world-synthesis-v0.1`, prompt
+`world-synthesis-v0.1-research-prompt-v0.5`, and capability fingerprint adds
+`world-synthesis:v0.1`. Persisted World/ResearchPublication contracts and migration
+0022 are unchanged; no migration was added or rewritten. **Provider acceptance of
+this new output schema is pending.** Its production-generated schema SHA-256 is
+`b518bc26732885a4a68d5399b93a662a4506b5e428941c654532e5e2b4d8c5fa`;
+local Draft 2020-12 schema validation passed without provider dispatch. The correction does not guarantee every valid
+narrative/update batch fits 3,000 tokens and has no new paid semantic evidence.
+Five new unpaid cases cover 1/12 revisions, null/empty proposed updates, preservation
+of exact input snapshots, exclusion of snapshots from the output schema, and
+rejection of injected output context. Existing review and authority regressions
+remain applicable. No automatic paid continuation is permitted after this stop.
+
+### Latest unpaid verification after the synthesis correction
+
+Commands used Python 3.11 (`.venv-ci/Scripts/python.exe`) on top of `cdad13b`.
+Final FAST and the focused two-case World Runtime rerun use the final source.
+The broad full run and browser runs preceded the final World-only prompt
+clarification; non-World production paths and frontend were unchanged. Final
+source hashes and local commit are recorded in the private manifest and handoff.
+
+| Command | Result |
+| --- | --- |
+| `.venv-ci/Scripts/python.exe scripts/verify.py fast` | Ruff passed; format 956 files; mypy 190 files; 1,093 Python passed on final source (36.71s, two existing Pydantic warnings); 127 frontend passed; TypeScript/Vite production build passed |
+| `.venv-ci/Scripts/python.exe -m pytest tests/unit/test_world.py tests/unit/test_world_review_remediation.py tests/unit/test_research_agent.py -q -p no:cacheprovider` | 67 passed (2.34s), including five new synthesis boundary cases |
+| Owned runner: `python -m pytest tests/integration tests/runtime --junitxml=/receipts/runtime-results.xml --basetemp=/receipts/runtime-pytest -q -p no:cacheprovider` | 365 passed / 1 failed / 0 skipped (973.51s): 234 integration passed, 131 Runtime passed; World fixture dispatch guard omitted the new wire type. Guard corrected; two affected World Runtime cases rerun below |
+| Owned runner: `python -m pytest tests/runtime/test_final_brief_workflow.py::test_durable_final_composition_history_and_withholding[world] tests/runtime/test_recurring_fulfilment_workflow.py::test_background_recurring_research_publishes_briefs_and_supplies_history[remove-brief-world-recurring] --junitxml=/receipts/runtime-focused-results.xml --basetemp=/receipts/runtime-focused-pytest -q -p no:cacheprovider` | 2 passed / 0 skipped (118.77s), corrected fixture and final World prompt |
+| In `web`: `npm.cmd run test:browser`, initial combined fixture setup | 22 passed, 2 failed, 1 gated; incompatible synthetic workers shared one Dapr identity. Consent failed VERSION_INCOMPATIBLE; final-brief research execution failed SYNTHETIC_ONLY. Failure output and database snapshots retained |
+| In `web`: `npm.cmd run test:browser -- consent-local.spec.ts` | Correct separate composition/database: 1 passed (8.9s) |
+| In `web`: `npm.cmd run test:browser -- final-brief-local.spec.ts` | Correct separate composition/database: 1 passed (35.6s) |
+| In `web`: `npm.cmd run test:browser -- research-local.spec.ts` | Correct separate composition/database: 1 passed (19.0s); all 25 unique browser journeys passed across corrected runs, zero remaining gated journeys |
+| `.venv-ci/Scripts/python.exe scripts/check_onboarding_readiness.py` | 4,115 paths / 949 relative links; passed (final documentation rerun recorded privately) |
+| `.venv-ci/Scripts/python.exe -m build --outdir local-dev-private/cluster3-final-20261015/final-dist` | sdist and wheel passed |
+| `docker build -t pii-cluster3-candidate:world-synthesis-v0.1 .` | Passed; prepared image and updated private owner-demo override only; expired draft configuration and absent funded ledger remain fail-closed, no DEV service replaced |
+
+The full run retained its one fixture-dispatch failure; it is not described as an
+uninterrupted green run. The corrected two-case Runtime rerun includes repeated
+World retrieval/reuse and recurring World publication. A12 database-stop (6.970s)
+and A13 actual sidecar restart (9.871s) passed in the full run; no infrastructure
+fault-injection tests remain gated. The final FAST profile passed after the fixture
+guard and World-only prompt corrections. Legacy synthesis, decision and reviewer
+instructions are byte-identical to `cdad13b` (private parity receipt).
+
+The first browser setup failures were corrected by isolating the existing fixture
+compositions, without changing product code, tests or assertions. No original
+failure is discarded. Browser evidence uses synthetic identity/model/source
+adapters and is not real DEV IAM or semantic-quality acceptance. Original three
+remediation controls remain verified: conflict publication is fenced atomically;
+complete bounded exact context reaches review; eligible-result limits apply after
+resource authorization. The synthesis correction preserves these controls.
+All 876 historical evidence artifacts match their original hashes. Migration and
+frozen corpus diffs from the reviewed head are empty. The owner's Atlas file
+SHA-256 remains `156b2a299e2de523e47e724e285b8e2a133c950b6bfa620e99de9ca01f4f5e20`.
+The initial test-runner launch selected the image's default application entrypoint;
+it exited before pytest. Retrying with explicit `--entrypoint python` corrected
+that unpaid setup error; no provider credentials were supplied to test runners.
+
+### Financial reconciliation
+
+| Exposure | USD |
+| --- | ---: |
+| New settled (three operations) | 0.034400 |
+| New unresolved conservative reservation (one failed synthesis) | 0.096988 |
+| New conservative model exposure | 0.131388 |
+| Historical settled | 0.263670 |
+| Historical unresolved, untouched | 0.144946 |
+| All settled model spend | 0.298070 |
+| All unresolved model exposure | 0.241934 |
+| All conservative model exposure | 0.540004 |
+| Entire original CI allowance held | 1.000000 |
+| Combined exposure with entire CI hold | **1.540004** |
+
+Provider-reported usage prices the failed response at USD 0.043434; all four
+responses total 20,492 input / 3,685 output tokens and USD 0.077834 observed usage.
+That is not an authoritative settlement of the failed operation. Its full
+USD 0.096988 reservation remains held; do not add the observed failed price again
+or release the difference. No earlier reservation, ledger or receipt was reset.
+
+### Changed implementation and review surface
+
+Production: `src/pib/agents/research/agent.py`, `models.py`, `skills.py`, and
+`src/pib/bootstrap/research_execution.py`. Regression fixtures/tests:
+`tests/unit/test_research_agent.py`, `test_research_dialogue_execution.py`, and
+`tests/runtime/integrated_research_support.py`. Supporting updates are the existing
+World contract/ADR, delivery/security/evaluation/traceability records, README,
+current architecture/status and developer setup. No frontend implementation,
+dependency, migration, source-rights policy or financial-control change is included.
+The final Git commit's file list is authoritative; the owner's Atlas edit is excluded.
+
+### PR, CI and remaining decisions
+
+PR #88 remains OPEN targeting `sj-integrated`, remote HEAD
+`f313348952f82f146699cbdd7951b1d62c0a3859`. No merge, deployment, IAM, retention or
+main-branch change occurred. The final local implementation SHA is supplied in the
+handoff; local test receipts identify the exact source tree. The owner's Atlas
+`integrity.json` remains unstaged and byte-identical.
+
+Repository API receipts confirm prior Cluster 3 workflows consumed 32 rounded
+Ubuntu job minutes: USD 0.192 list-price runner estimate. Two retained artifacts
+sum to 7,389,775 bytes; even charging their full 90-day lifetime at USD 0.25/GiB/month
+with a conservative 28-day month is below USD 0.005531. Repository cache usage is
+5,583,779,108 bytes and its configured limit is 10 GB. These are estimates, not an
+invoice. Billing usage API returns HTTP 404 with the current token scope. A single
+optimized push selects at most 29 timeout minutes (USD 0.174 runner exposure),
+leaving USD 0.076 for storage under the additional USD 0.25 ceiling. The existing
+workflow does not enforce an artifact byte cap; invoice/shared storage exposure
+and complete remaining allowance cannot be confirmed. **No push or hosted run was
+triggered.** No FULL dispatch or automatic rerun occurred. Confirm accounting before
+the already-authorized single push; do not infer guaranteed storage charges from
+previous artifact sizes. See [GitHub billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+
+Private evidence: `local-dev-private/cluster3-final-20261015/`, including the authorized
+manifest, original wire requests/responses/errors, local budget ledger, Runtime
+snapshot, result, STOP record, financial reconciliation and CI API receipts. Raw
+outputs remain private. Acceptance requires explicitly authorized provider/schema
+and semantic continuation on the corrected candidate, lawful accounting resolution,
+normal real DEV longitudinal demonstration, and owner judgment. Unused budget is
+not permission to resume after this stop.
+
 15 October 2026. **Engineering candidate; owner functional acceptance remains pending.**
 
 ## Consolidated closure-readiness verification, 15 October 2026
