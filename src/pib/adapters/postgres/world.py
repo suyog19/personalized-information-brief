@@ -200,8 +200,12 @@ class PostgresWorldRepository:
     def __init__(self, database: Database) -> None:
         self.database = database
 
-    async def find(self, principal: Principal, query: WorldQuery) -> tuple[WorldRevision, ...]:
+    async def find(
+        self, principal: Principal, query: WorldQuery, *, candidate_limit: int | None = None
+    ) -> tuple[WorldRevision, ...]:
         query = WorldQuery.model_validate_json(query.model_dump_json())
+        if candidate_limit is not None and not 1 <= candidate_limit <= 65:
+            raise ValueError("world candidate window exceeds bound")
         scope = owner_scope(principal)
         async with self.database.transaction() as cx:
             rows = await (
@@ -260,7 +264,7 @@ class PostgresWorldRepository:
                         query.effective_at,
                         query.effective_at,
                         query.effective_at,
-                        query.limit,
+                        candidate_limit if candidate_limit is not None else query.limit,
                     ),
                 )
             ).fetchall()

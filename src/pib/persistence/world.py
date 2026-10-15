@@ -7,7 +7,9 @@ from pib.identity.models import Principal
 
 
 class WorldRepository(Protocol):
-    async def find(self, principal: Principal, query: WorldQuery) -> tuple[WorldRevision, ...]: ...
+    async def find(
+        self, principal: Principal, query: WorldQuery, *, candidate_limit: int | None = None
+    ) -> tuple[WorldRevision, ...]: ...
     async def validate_context(
         self, principal: Principal, context: tuple[WorldRevision, ...]
     ) -> None: ...

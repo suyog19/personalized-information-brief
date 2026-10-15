@@ -6,6 +6,7 @@ for (const width of [360, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     const id = 'trk_' + '1'.repeat(32)
     let revoked = false
+    let conflicted = false
     const run = { ...researchFixture, knowledge_commit: 'COMMITTED', developments: [{
       title: 'Publisher corrected the pilot estimate', explanation: 'A transcription error was corrected.',
       previous: 'The original estimate was higher.', current: 'The pilot result remains uncertain.',
@@ -20,7 +21,7 @@ for (const width of [360, 1440]) {
     await page.route('**/api/v1/capabilities', route => route.fulfill({ json: { research_workbench: false } }))
     await page.route('**/api/v1/tracking/**', route => {
       const path = new URL(route.request().url()).pathname
-      if (path.endsWith('/research')) return route.fulfill({ json: { available: true, run: revoked ? { ...run, status: 'REVOKED', developments: [], briefing: null, outcome: null, observations: [], publication: { eligible: false, disposition: 'WITHHELD', reason: 'Source withdrawn' } } : run } })
+      if (path.endsWith('/research')) return route.fulfill({ json: { available: true, run: revoked ? { ...run, status: 'REVOKED', developments: [], briefing: null, outcome: null, observations: [], publication: { eligible: false, disposition: 'WITHHELD', reason: 'Source withdrawn' } } : conflicted ? { ...run, knowledge_commit: 'CONFLICT' } : run } })
       return route.fulfill({ headers: { ETag: '"' + 'a'.repeat(32) + '"' }, json: { id, state: 'saved', title: 'Follow the pilot study', description: 'Preserve study scope and corrections.' } })
     })
     await page.goto(`/following/${id}`)
@@ -42,6 +43,12 @@ for (const width of [360, 1440]) {
     await page.reload()
     await signIn()
     await expect(page.getByText('The pilot result remains uncertain.')).toBeVisible()
+    conflicted = true
+    await page.reload()
+    await signIn()
+    await expect(page.getByText(/needs reconciliation/)).toBeVisible()
+    await expect(page.getByText('The pilot result remains uncertain.')).toHaveCount(0)
+    await expect(page.getByText('Current understanding', { exact: true })).toHaveCount(0)
     revoked = true
     await page.reload()
     await signIn()

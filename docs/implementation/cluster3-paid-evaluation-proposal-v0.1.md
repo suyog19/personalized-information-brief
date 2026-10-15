@@ -101,3 +101,33 @@ reconciled; no ledger reset or reserve release to create more room.
 Human/cross-boundary review and full real-IAM product acceptance remain separate.
 Hosted CI has no approval or runner-minute ceiling; prepare local review artifacts
 without pushing to branches that automatically start hosted runs.
+
+## Post-review continuation proposal (not authorized or executed)
+
+The remediation assignment explicitly prohibits paid semantic resumption. Earlier
+USD 5 authorization does not waive the material-stop instruction. Do not reserve,
+release or reset a ledger, dispatch a model call, push, or start hosted CI on the
+basis of this proposal. Obtain explicit semantic continuation authorization and a
+separate remaining-CI confirmation after unpaid remediation is reviewed.
+
+Begin only with the previously rejected A mirror reconciliation occurrence, retaining
+the original disclosure, rejection, frozen corpus/expectations and all original
+operations. Use a new governed run identity and immutable receipts, corrected
+retrieval v0.3, cumulative context v0.2 and publication v0.2. Freeze the new execution
+manifest before dispatch; no Holdout access or evaluator-answer tuning. Verify that
+original disclosure knowledge is retrievable and remains in the review fingerprint
+even if a later lookup is empty; require independent assessment of historical
+comparison, common origin, repetition versus novelty, temporal qualifiers, evidence
+lineage and honest inability to infer current state. Missing/unauthorized context,
+material objections, unknown charges or source-rights failures stop the attempt.
+
+Proposed first tranche: at most 8 provider operations, at most USD 0.10 reserved per
+operation and USD 0.80 total including unsettled exposure from this tranche. This is
+a proposed ceiling, not a tariff estimate or permission. Before approval/execution,
+reconcile the prior USD 0.144946 unresolved model exposure without discarding any
+receipt, verify exact current tariff and input/output limits, and prove the combined
+existing/new exposure fits the owner's explicitly confirmed remaining model allowance.
+No automatic retry or further longitudinal case follows. Existing output schemas
+are locally unchanged, so no extra schema probes are proposed; any future schema
+change requires separately bounded provider acceptance. Passing one occurrence
+would still not establish Signal continuity or WLD-01 through WLD-08 acceptance.

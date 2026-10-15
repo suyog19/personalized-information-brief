@@ -274,7 +274,7 @@ class Repository:
     def __init__(self):
         self.bound = []
 
-    async def find(self, principal, query):
+    async def find(self, principal, query, *, candidate_limit=None):
         return (revision(),)
 
     async def validate_context(self, principal, context):
@@ -326,7 +326,7 @@ def test_context_authorization_and_rights_precede_release_and_bind():
         )
         response = await tool.execute(request)
         assert response.cost_usd == 0 and response.content["revisions"]
-        assert rights.checked == ["research:earlier"]
+        assert rights.checked == ["research:earlier", "research:earlier"]
         policy.allowed = False
         with pytest.raises(PortError):
             await tool.revalidate(request, response)

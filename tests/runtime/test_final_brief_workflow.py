@@ -148,6 +148,27 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 assert second["knowledge_commit"] == "COMMITTED"
                 assert second["developments"][0]["changes"] == ["REPEATED_INFORMATION", "NO_CHANGE"]
                 assert second["developments"][0]["previous"] == "Measured result 42."
+                second_record = await research.sessions.runtime_record(principal, second_ref)
+                lookups = [
+                    x
+                    for x in second_record.working_state["history"]
+                    if x["action"] == "retrieve_knowledge"
+                ]
+                assert len(lookups) == 2
+                assert len(second_record.working_state["world_context"]) == 1
+                assert (
+                    second_record.working_state["world_context"][0]["update"]["understanding"]
+                    == "Measured result 42."
+                )
+                before_replay = second_record.working_state["world_context"]
+                assert (
+                    await client.post(
+                        path + "/research", headers=write_headers, json={"rerun_of": ref}
+                    )
+                ).json()["run_id"] == second_ref
+                assert (
+                    await research.sessions.runtime_record(principal, second_ref)
+                ).working_state["world_context"] == before_replay
                 assert (await client.get(route, headers=headers)).json()["content"] == detail[
                     "content"
                 ]

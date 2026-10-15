@@ -108,7 +108,10 @@ async def prepared(principal=None, context=(), updates=None, lifetime=None, stor
             role="user",
             original_expression="Synthetic world fixture",
         ),
-        {"historical_fingerprint": history},
+        {
+            "historical_fingerprint": history,
+            "world_context": [x.model_dump(mode="json") for x in context],
+        },
     )
     created = await runtime.get(owner, launch.start.agent_run_id)
     await runtime.checkpoint(
@@ -404,5 +407,211 @@ def test_retrieval_obeys_freshness_kind_relationship_and_effective_time_constrai
         assert len(await repo.find(owner, WorldQuery(kinds=("SIGNAL",)))) == 1
         assert len(await repo.find(owner, WorldQuery(effective_at=now))) == 1
         assert await repo.find(owner, WorldQuery(effective_at=now - timedelta(days=10))) == ()
+
+    run(exercise())
+
+
+def world_composition(intent, completion, sources):
+    from pib.core.final_brief import FinalBriefContent, composition_input, required_qualifications
+    from tests.unit.test_final_brief import accepted
+
+    input = composition_input(intent, completion, sources)
+    uncertainty, limitations, unmet = required_qualifications(input)
+    content = FinalBriefContent(
+        title="Retained research interpretation",
+        summary={
+            "text": completion.proposal.briefing.summary,
+            "finding_refs": [f.finding_ref for f in input.outcome.findings],
+        },
+        findings=completion.proposal.briefing.findings,
+        uncertainties=tuple(sorted(uncertainty)),
+        limitations=tuple(sorted(limitations)),
+        unresolved_requirements=tuple(sorted(unmet)),
+    )
+    result = accepted(input, content)
+    review = result.attempts[0].fidelity.model_copy(update={"version": "brief-fidelity-v0.4"})
+    return result.model_copy(
+        update={
+            "prompt_version": "brief-composition-v0.2",
+            "fidelity_version": "brief-fidelity-v0.4",
+            "attempts": (result.attempts[0].model_copy(update={"fidelity": review}),),
+        }
+    )
+
+
+def test_conflicted_batches_cannot_publish_research_or_final_briefs_and_can_reconcile():
+    from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
+    from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
+    from pib.application.services.research import ResearchApplicationService
+    from tests.integration.test_research_storage import RetentionPolicy as Policy
+
+    async def exercise():
+        v, s, intent, c, repo = await prepared()
+        owner = v[1]
+        await s.finish(owner, v[5].run_ref, intent, c)
+        prior = (await repo.find(owner, WorldQuery()))[0]
+        change = update(
+            identity_ref=prior.update.identity_ref,
+            expected_version=1,
+            evolution="REFINE",
+            previous_understanding=prior.update.understanding,
+        )
+        batches = [
+            await prepared(owner, (prior,), (change, update(identity_ref=f"side:{i}")))
+            for i in range(2)
+        ]
+        compositions = [world_composition(i, c, (v[7],)) for v, s, i, c, r in batches]
+        await asyncio.gather(
+            *(
+                s.finish(owner, v[5].run_ref, i, c, b)
+                for (v, s, i, c, r), b in zip(batches, compositions, strict=True)
+            )
+        )
+        statuses = [await s.world_commit_status(owner, v[5].run_ref) for v, s, i, c, r in batches]
+        assert sorted(statuses) == ["COMMITTED", "CONFLICT"]
+        assert len(await repo.find(owner, WorldQuery())) == 2
+
+        class Rights:
+            def ready(self):
+                return True
+
+            async def revalidate_evidence(self, *args):
+                pass
+
+        for (v, s, i, c, _r), comp, status in zip(batches, compositions, statuses, strict=True):
+            ref = v[5].run_ref
+            db = v[0]
+            briefs = PostgresFinalBriefs(db)
+            for _ in range(2):
+                await s.finish(owner, ref, i, c, comp)
+            assert await s.completion(owner, ref) == c
+            assert bool(await briefs.list(owner, v[4].id)) == (status == "COMMITTED")
+            async with db.transaction() as cx:
+                row = await (
+                    await cx.execute(
+                        "SELECT count(*) AS n FROM pii.research_publications "
+                        "WHERE owner_scope=%s AND run_ref=%s",
+                        (owner_scope(owner), ref),
+                    )
+                ).fetchone()
+                assert row["n"] == (1 if status == "COMMITTED" else 0)
+            launch = await s.launch(owner, ref)
+            service = ResearchApplicationService(
+                tracking=v[2],
+                canonical=PostgresCanonicalIntentRepository(db),
+                sessions=s,
+                orchestrator=v[3],
+                authorization=Policy(),
+                rights=Rights(),
+                program=launch.program,
+                versions=launch.start.versions,
+                final_briefs=briefs,
+            )
+            view = await service.read(owner, v[4].id, ref)
+            assert view["publication"]["eligible"] == (status == "COMMITTED")
+            if status == "CONFLICT":
+                assert view["briefing"] is None and not view.get("developments")
+                assert (
+                    view["knowledge_commit"] == "CONFLICT"
+                    and view["final_brief_status"] == "WITHHELD"
+                )
+                assert "reconciled result" in view["publication"]["reason"]
+                diagnostic = await service.read(owner, v[4].id, ref, diagnostics=True)
+                assert diagnostic["knowledge_proposal"] == c.proposal.world_knowledge.model_dump(
+                    mode="json"
+                )
+        latest = next(
+            x
+            for x in await repo.find(owner, WorldQuery())
+            if x.update.identity_ref == prior.update.identity_ref
+        )
+        reconciled = update(
+            identity_ref=latest.update.identity_ref,
+            expected_version=latest.revision,
+            evolution="REFINE",
+            previous_understanding=latest.update.understanding,
+        )
+        v, s, i, c, r = await prepared(owner, (latest,), (reconciled,))
+        await s.finish(owner, v[5].run_ref, i, c)
+        assert await s.world_commit_status(owner, v[5].run_ref) == "COMMITTED"
+        assert (
+            next(
+                x
+                for x in await r.find(owner, WorldQuery())
+                if x.update.identity_ref == latest.update.identity_ref
+            ).revision
+            == 3
+        )
+
+    run(exercise())
+
+
+def test_finish_rejects_omitted_consulted_context_even_with_a_matching_forged_review():
+    async def exercise():
+        v, s, i, c, r = await prepared()
+        owner = v[1]
+        await s.finish(owner, v[5].run_ref, i, c)
+        prior = (await r.find(owner, WorldQuery()))[0]
+        v, s, i, c, r = await prepared(owner, (prior,), updates=())
+        forged = c.proposal.model_copy(
+            update={"world_knowledge": WorldProposal(updates=(), context=())}
+        )
+        review = c.review.model_copy(
+            update={
+                "input_fingerprint": review_fingerprint(
+                    i,
+                    forged,
+                    (v[7],),
+                    historical_context_fingerprint=c.review.historical_context_fingerprint,
+                )
+            }
+        )
+        with pytest.raises(PortError, match="WORLD_REVIEW_CONTEXT_MISMATCH"):
+            await s.finish(
+                owner, v[5].run_ref, i, c.model_copy(update={"proposal": forged, "review": review})
+            )
+        assert await s.completion(owner, v[5].run_ref) is None
+
+    run(exercise())
+
+
+@pytest.mark.parametrize(
+    "filters", [{}, {"kinds": ("KNOWLEDGE",)}, {"require_fresh": True}, {"include_history": True}]
+)
+def test_database_ranked_selection_continues_past_denied_tracking_resources(filters):
+    from pib.application.world import WorldKnowledge
+    from pib.identity.models import AuthorizationDecision
+
+    async def exercise():
+        a, sa, ia, ca, repo = await prepared()
+        owner = a[1]
+        await sa.finish(owner, a[5].run_ref, ia, ca)
+        first = (await repo.find(owner, WorldQuery()))[0]
+        b, sb, ib, cb, _ = await prepared(owner)
+        await sb.finish(owner, b[5].run_ref, ib, cb)
+
+        class Access:
+            async def authorize(self, request):
+                return AuthorizationDecision(
+                    allowed=request.resource_ref != b[4].id,
+                    policy_version="fixture",
+                    reason_code="EXPLICIT_DENIAL",
+                )
+
+        class Rights:
+            async def revalidate_evidence(self, principal, ref):
+                await sa.retained_record(principal, ref)
+
+        # Consumer is approved and unfinished; retrieval binds only released results.
+        consumer, sc, ic, cc, _ = await prepared(owner, updates=())
+        service = WorldKnowledge(repo, Access(), Rights())
+        query = WorldQuery(text="pilot", limit=1, **filters)
+        for _ in range(2):
+            assert await service.retrieve(owner, consumer[5].run_ref, query) == (first,)
+        assert await service.retrieve(
+            owner,
+            consumer[5].run_ref,
+            WorldQuery(identity_refs=(first.update.identity_ref,), limit=1),
+        ) == (first,)
 
     run(exercise())

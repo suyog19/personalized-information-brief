@@ -20,30 +20,37 @@ test('qualified corrections preserve prior understanding, uncertainty and source
   expect(changes.getByText(/Our understanding changed/)).toBeVisible()
   expect(changes.queryByText(/A real-world development/)).not.toBeInTheDocument()
   expect(changes.getByText(correction.previous!)).toBeVisible()
-  expect(changes.getByText(correction.current)).toBeVisible()
+  expect(changes.getByText(correction.current!)).toBeVisible()
   expect(changes.getByText(correction.uncertainty)).toBeVisible()
   expect(changes.getByRole('link', { name: 'Inspected source' })).toHaveAttribute('href', 'https://example.org/source')
 })
 
 test.each(['REVOKED', 'RUNNING', 'FAILED'] as const)('withholds change narratives when %s', status => {
   render(<ResearchSummary run={{ ...researchFixture, status, developments: [correction] }} />)
-  expect(screen.queryByText(correction.current)).not.toBeInTheDocument()
+  expect(screen.queryByText(correction.current!)).not.toBeInTheDocument()
 })
 
 test('no-change and insufficient investigation remain distinguishable', () => {
   render(<ResearchSummary run={{ ...researchFixture, developments: [
     { ...correction, title: 'Bounded no-change assessment', changes: ['NO_CHANGE'] },
     { ...correction, title: 'Unresolved assessment', changes: ['INDETERMINATE'] },
-  ], knowledge_commit: 'CONFLICT' }} />)
+  ], knowledge_commit: 'COMMITTED' }} />)
   expect(screen.getByText('No change substantiated')).toBeVisible()
   expect(screen.getByText('Insufficient evidence to determine change')).toBeVisible()
+})
+
+test('a conflict blocks rejected narratives and briefing even with a stale eligible response', () => {
+  render(<ResearchSummary run={{ ...researchFixture, developments: [correction], knowledge_commit: 'CONFLICT' }} />)
   expect(screen.getByText(/needs reconciliation/)).toBeVisible()
+  expect(screen.queryByText(correction.current!)).not.toBeInTheDocument()
+  expect(screen.queryByText('Current understanding')).not.toBeInTheDocument()
+  expect(screen.queryByText(researchFixture.briefing!.summary)).not.toBeInTheDocument()
 })
 
 test('a cancelled planned state never displays an effective date', () => {
   render(<ResearchSummary run={{ ...researchFixture, developments: [{ ...correction,
     time: { state: 'CANCELLED', planned_for: '2026-11-01T00:00:00Z', qualification: 'Cancelled before effect.' },
-  }] }} />)
+  }], knowledge_commit: 'COMMITTED' }} />)
   expect(screen.getByText(/Cancelled plan for/)).toBeVisible()
   expect(screen.queryByText(/Effective from/)).not.toBeInTheDocument()
 })

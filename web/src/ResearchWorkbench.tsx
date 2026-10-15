@@ -266,7 +266,8 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
         <p>{value.research.publication.reason}</p>
         <h2>Final brief composition and fidelity</h2>
         {!value.research.composition ? <p>No completed final composition receipt is available. Recorded activity shows any initiation or failure.</p> : <>
-          <p role="status">{value.research.composition.disposition.toLowerCase()}</p>
+          <p role="status">{value.research.final_brief_status === 'WITHHELD' ? 'Publication withheld' : value.research.composition.disposition.toLowerCase()}</p>
+          {value.research.knowledge_commit === 'CONFLICT' && <p>This is a retained composition attempt, not a published brief. World reconciliation is required.</p>}
           <p className="note">Composer {value.research.composition.composer_version} · Prompt {value.research.composition.prompt_version} · Schema {value.research.composition.schema_version} · Fidelity {value.research.composition.fidelity_version}</p>
           <ol>{value.research.composition.attempts.map(attempt => <li key={attempt.operation_ref}>
             <p>Attempt {attempt.attempt + 1} · {attempt.provider} / {attempt.model}</p>

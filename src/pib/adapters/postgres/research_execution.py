@@ -442,6 +442,27 @@ class PostgresResearchSessions:
                 if runtime
                 else None
             )
+            working = runtime["record"].get("working_state", {}) if runtime else {}
+            capabilities = (
+                runtime["record"]
+                .get("snapshot", {})
+                .get("versions", {})
+                .get("capability_versions", {})
+                if runtime
+                else {}
+            )
+            if "world_context" in working or capabilities.get("world-context") == "v0.2":
+                consulted = working.get("world_context", [])
+                reviewed = (
+                    [
+                        item.model_dump(mode="json")
+                        for item in completion.proposal.world_knowledge.context
+                    ]
+                    if completion.proposal.world_knowledge
+                    else []
+                )
+                if consulted != reviewed:
+                    raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_REVIEW_CONTEXT_MISMATCH")
             current_review = (
                 runtime["record"].get("snapshot", {}).get("versions", {}).get("semantic_policy")
                 if runtime
@@ -504,12 +525,12 @@ class PostgresResearchSessions:
                 "INSERT INTO pii.research_completions VALUES(%s,%s,%s,%s)",
                 (scope, run_ref, digest, Jsonb(body)),
             )
-            await commit_world(cx, scope, run_ref, completion)
+            world_status = await commit_world(cx, scope, run_ref, completion)
             if composition is not None:
                 await store_final_brief(
                     cx, scope, run_ref, intent, completion, commit_sources, composition
                 )
-            if disposition != "WITHHELD":
+            if disposition != "WITHHELD" and world_status not in {"CONFLICT", "WITHHELD"}:
                 publication = completion.proposal.model_dump(mode="json")
                 await cx.execute(
                     "INSERT INTO pii.research_publications VALUES(%s,%s,%s)",

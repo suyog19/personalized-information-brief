@@ -41,7 +41,7 @@ public source fetcher. The shared Runtime continues to enforce operations and co
 and never interprets knowledge or continuity. Consumed context is untrusted derived
 understanding, separate from current inspected evidence and Cluster 2 history.
 
-Retrieval capability v0.2 treats text as a bounded lexical search, ranking overlapping
+Retrieval capability v0.3 retains v0.2 lexical semantics and treats text as a bounded lexical search, ranking overlapping
 terms before recency. Additional investigatory words need not occur in every matching
 record. PostgreSQL quotes normalized lexemes before building its disjunction; input
 cannot supply query operators. Exact identity, type, relationship, time, owner and
@@ -68,8 +68,14 @@ deduplication accuracy, correct identity or temporal quality.
 Research completion and a non-withheld knowledge batch commit in one transaction.
 The owner-scoped advisory lock and immutable version identities fence concurrent
 updates. All expected revisions are checked before any insertion. One conflict
-records CONFLICT and commits no knowledge updates, while preserving truthful evaluated
-research and its independent publication eligibility. Identical completion replay
+records CONFLICT and commits no knowledge updates. World publication capability v0.2
+preserves the exact evaluated research and independently judged composition attempt,
+but withholds application research publication and the final brief unless the World
+batch is COMMITTED. Independent research acceptance is not a successful knowledge
+commit or permission to publish a conflicted interpretation. The ordinary product
+retains a truthful reconciliation-required explanation; it does not silently fulfill
+or cancel an accepted communication obligation. A later authorized investigation
+must reconcile against the actual latest revision. Identical completion replay
 returns the original outcome; changed replay conflicts. Immutable, content-free
 version barriers remain after permitted content cleanup to prevent resurrection.
 
@@ -93,8 +99,12 @@ backup erasure or automatic external-provider rights notification delivery.
 The existing research API adds `developments` and `knowledge_commit`; owner-authorized
 Workbench diagnostics additionally include `knowledge_proposal` with exact prior
 context, links and evidence lineage. The product displays ordinary change descriptions,
-previous/current understanding, uncertainty, applicability, time and sources. A conflict
-is explained without falsely claiming a knowledge commit. Revoked reads clear the new
+previous and historically recorded understanding, uncertainty, applicability, time and
+sources. A committed investigation's projection is historical, not a fresh query of
+current authoritative knowledge. A conflict exposes no ordinary rejected narrative;
+owner-authorized diagnostics label it uncommitted, with no `current` value. The API,
+publication markers, final-brief reads (including earlier conflicted snapshots), and
+UI all enforce the failed-commit distinction. Revoked reads clear the new
 fields with the existing source-bearing projections.
 
 The final composer receives qualified change context while current citations and
@@ -104,6 +114,37 @@ Material uncertainty, temporal qualification and applicability remain required. 
 no-knowledge composition/fidelity versions are unchanged. Knowledge revisions never
 rewrite a historical published briefing, and no-change never suppresses an accepted
 every-occurrence communication requirement.
+
+
+### Bounded retrieval and consulted context (review remediation)
+
+The effective query limit (at most 12) applies after per-resource IAM and source-rights
+selection. One deterministic ranked SQL snapshot supplies at most 65 candidates:
+at most 64 are examined, with the last used only as a private exhaustion sentinel.
+Selection, including selected-result revalidation, permits at most 256 contributing
+source checks and 30 seconds. Explicit access/lifecycle denial skips a candidate;
+configuration, authorization-service and persistence failures fail closed. If fewer
+eligible results are found while further candidates remain beyond the bound, fail
+with a content-free resource-limit error; do not return a misleading partial/empty
+answer. Candidate identities, ranking, denial counts and existence are never returned.
+This conservative horizon may stop an investigation; it does not search indefinitely.
+
+Consulted-context capability v0.2 retains a cumulative first-seen ordered set of exact
+(identity, revision) snapshots in durable Runtime working state. Repeated identical
+retrievals deduplicate; different revisions remain distinct; a changed snapshot for
+the same exact version fails closed. An empty later lookup cannot erase prior context.
+The total is bounded to 12 revisions and 50,000 UTF-8 bytes of serialized revision
+content. Exceeding either bound stops the investigation before further semantic work;
+no silent eviction, summarization, or automatic extra model call is authorized.
+
+All retained context and its flattened source dependencies retain authorization,
+rights, temporal/retention and replay checks. The independent review fingerprint
+covers the complete cumulative proposal context. Completion additionally compares
+that context to trusted Runtime state: matching a forged shortened review envelope
+cannot promote an interpretation based on omitted consulted knowledge. Legacy state
+without a context checkpoint remains compatible; new capability versions identify
+the stronger checkpoint requirement. Narrative/output JSON schemas remain v0.1;
+these changes version retrieval, context and publication enforcement independently.
 
 Provider acceptance of changed schemas, real-model longitudinal quality, five-lane
 cross-boundary review and owner functional acceptance remain distinct pending gates.

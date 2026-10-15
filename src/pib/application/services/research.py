@@ -407,11 +407,30 @@ class ResearchApplicationService:
                 for source in sources
             ]
             if completion:
-                allowed = completion.disposition != "WITHHELD"
+                knowledge = completion.proposal.world_knowledge
+                world_status = (
+                    await self.sessions.world_commit_status(principal, run_ref)
+                    if knowledge
+                    else None
+                )
+                knowledge_blocked = knowledge is not None and world_status != "COMMITTED"
+                conflict = world_status == "CONFLICT"
+                view["knowledge_commit"] = world_status
+                allowed = completion.disposition != "WITHHELD" and not knowledge_blocked
                 view["publication"] = {
                     "eligible": allowed,
                     "disposition": "PUBLISHED" if allowed else "WITHHELD",
-                    "reason": completion.review.summary,
+                    "reason": (
+                        "The evaluated research is retained as an investigation record. "
+                        "Its proposed understanding was not committed; another revision may "
+                        "have won. A reconciled result is required before this interpretation "
+                        "can be communicated as current. No final brief was published."
+                        if conflict
+                        else "World commitment is unconfirmed. The interpretation remains "
+                        "uncommitted and final publication is withheld."
+                        if knowledge_blocked and completion.disposition != "WITHHELD"
+                        else completion.review.summary
+                    ),
                 }
                 if allowed or diagnostics:
                     view["outcome"] = completion.proposal.outcome.model_dump(mode="json")
@@ -425,7 +444,11 @@ class ResearchApplicationService:
                             {
                                 "title": u.title,
                                 "explanation": u.reason,
-                                "current": u.understanding,
+                                "current": u.understanding if not knowledge_blocked else None,
+                                "recorded": u.understanding,
+                                "projection_status": "UNCOMMITTED"
+                                if knowledge_blocked
+                                else "HISTORICAL_COMMITTED",
                                 "previous": u.previous_understanding,
                                 "understanding_status": u.status,
                                 "uncertainty": u.uncertainty,
@@ -484,7 +507,11 @@ class ResearchApplicationService:
                 if self.final_briefs is not None:
                     receipt = await self.final_briefs.composition(principal, run_ref)
                     view["final_brief_status"] = (
-                        receipt["disposition"] if receipt else "NOT_COMPOSED"
+                        "WITHHELD"
+                        if knowledge_blocked
+                        else receipt["disposition"]
+                        if receipt
+                        else "NOT_COMPOSED"
                     )
             if diagnostics:
                 view["events"] = list(await self.sessions.events(principal, run_ref))

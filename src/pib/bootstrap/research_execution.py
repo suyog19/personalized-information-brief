@@ -36,7 +36,13 @@ from pib.core.fulfilment import (
     fulfilment_capabilities,
 )
 from pib.core.types import VersionEnvelope
-from pib.core.world import WORLD_RETRIEVAL_VERSION, WorldRevision, allocated_world_refs
+from pib.core.world import (
+    WORLD_CONTEXT_VERSION,
+    WORLD_RETRIEVAL_VERSION,
+    WorldRevision,
+    allocated_world_refs,
+    merge_world_context,
+)
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
 from pib.memory.research_privacy import (
@@ -113,6 +119,8 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                 {
                     "world-knowledge": "v0.1",
                     "world-retrieval": WORLD_RETRIEVAL_VERSION,
+                    "world-context": WORLD_CONTEXT_VERSION,
+                    "world-publication": "v0.2",
                     "world-review": "v0.3",
                     "world-brief-fidelity": "v0.4",
                 }
@@ -674,8 +682,15 @@ class ResearchExecution:
             values = response.content["revisions"]
             if not isinstance(values, list):
                 raise ValueError("world receipt invalid")
-            # Explicitly replace bounded context. Previously consumed dependencies remain fenced.
-            state["world_context"] = values
+            try:
+                consulted = merge_world_context(
+                    context.world_context, tuple(WorldRevision.model_validate(x) for x in values)
+                )
+            except ValueError:
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_CONTEXT_BOUND_OR_CHANGED"
+                ) from None
+            state["world_context"] = [item.model_dump(mode="json") for item in consulted]
             next_history.append(
                 ResearchHistoryItem(
                     action_ref=action_ref,

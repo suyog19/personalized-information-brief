@@ -1,9 +1,10 @@
 """Access/rights admission for reusable context, separate from current evidence."""
 
+import asyncio
 from typing import Protocol
 
 from pib.core.errors import ErrorCategory, PortError
-from pib.core.world import WorldQuery, WorldRevision
+from pib.core.world import WorldQuery, WorldRevision, merge_world_context
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
 from pib.persistence.world import WorldRepository
@@ -16,6 +17,9 @@ class WorldRights(Protocol):
 
 
 class WorldKnowledge:
+    MAX_CANDIDATES = 64
+    MAX_SOURCE_CHECKS = 256
+
     def __init__(
         self, repository: WorldRepository, authorization: AuthorizationPort, rights: WorldRights
     ) -> None:
@@ -45,19 +49,44 @@ class WorldKnowledge:
     async def retrieve(
         self, principal: Principal, run_ref: str, query: WorldQuery
     ) -> tuple[WorldRevision, ...]:
-        items = await self.repository.find(principal, query)
-        allowed = []
-        for item in items:
-            try:
-                await self.revalidate(principal, (item,))
-            except PortError as error:
-                if error.error.category == ErrorCategory.AUTHORIZATION_DENIED:
-                    continue
-                raise
-            allowed.append(item)
-        result = tuple(allowed)
-        await self.repository.bind(principal, run_ref, result)
-        return result
+        query = WorldQuery.model_validate_json(query.model_dump_json())
+        # One ranked snapshot, bounded overfetch plus one internal exhaustion sentinel.
+        # Neither denied candidates nor candidate-window metadata leave this capability.
+        async with asyncio.timeout(30):
+            items = await self.repository.find(
+                principal, query, candidate_limit=self.MAX_CANDIDATES + 1
+            )
+            allowed = []
+            checks = 0
+            for item in items[: self.MAX_CANDIDATES]:
+                checks += len(item.source_run_refs)
+                if checks > self.MAX_SOURCE_CHECKS:
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_SELECTION_BOUND")
+                try:
+                    await self.revalidate(principal, (item,))
+                except PortError as error:
+                    if error.error.code in {
+                        "WORLD_CONTEXT_DENIED",
+                        "WORLD_CONTEXT_UNAVAILABLE",
+                        "WORLD_CONTEXT_EXPIRED",
+                        "WORLD_SOURCE_EXPIRED",
+                        "RESEARCH_SOURCE_RIGHTS_REVOKED",
+                        "RESEARCH_UNAVAILABLE",
+                    }:
+                        continue
+                    raise
+                allowed.append(item)
+                if len(allowed) == query.limit:
+                    break
+            if len(allowed) < query.limit and len(items) > self.MAX_CANDIDATES:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_SELECTION_BOUND")
+            result = tuple(allowed)
+            checks += len({ref for item in result for ref in item.source_run_refs})
+            if checks > self.MAX_SOURCE_CHECKS:
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_SELECTION_BOUND")
+            await self.revalidate(principal, result)
+            await self.repository.bind(principal, run_ref, result)
+            return result
 
 
 class WorldResearchTool:
@@ -75,15 +104,15 @@ class WorldResearchTool:
         values = await self.knowledge.retrieve(
             self.principal, self.run_ref, WorldQuery.model_validate(request.arguments)
         )
-        # The shared tool boundary caps the complete serialized receipt at 64 KiB.
-        bounded = []
-        size = 0
-        for item in values:
-            size += len(item.model_dump_json().encode())
-            if size > 50000:
-                break
-            bounded.append(item.model_dump(mode="json"))
-        return ToolResponse(content={"revisions": bounded}, cost_usd=0)
+        try:
+            values = merge_world_context((), values)
+        except ValueError:
+            raise fail(
+                ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_CONTEXT_BOUND_OR_CHANGED"
+            ) from None
+        return ToolResponse(
+            content={"revisions": [x.model_dump(mode="json") for x in values]}, cost_usd=0
+        )
 
     async def revalidate(self, request: ToolRequest, response: ToolResponse) -> None:
         values = response.content.get("revisions")

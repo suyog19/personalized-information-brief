@@ -63,3 +63,24 @@ Review lanes: Research Intelligence; Evidence & Independent Evaluation; Ongoing
 Fulfilment & Meaningful Change; Relevance & Personalization (boundary preservation);
 Product & Platform. Cross-boundary review is required before merge. No paid execution,
 hosted CI, deployment, IAM change or owner acceptance is authorized by this decision.
+
+## Review remediation, 15 October 2026
+
+This clarifies the existing authority boundary rather than adding a new service or
+agent. Retrieval v0.3 performs a single bounded ranked overfetch (64 candidates plus
+one private sentinel), then applies the user limit to eligible results. Cumulative
+consulted context v0.2 keeps at most 12 exact revisions / 50,000 serialized UTF-8
+bytes, with explicit failure rather than eviction. Both use existing durable tool
+receipts, dependency records and Runtime checkpoints; no migration is required.
+
+World publication v0.2 separates independently accepted research from an actually
+committed World batch. A conflict retains exact research/composition attempts but
+withholds research and final publication, exposes a truthful reconciliation limit,
+and prevents legacy conflicted final snapshots from ordinary reads. Historical
+investigation projections are labelled as recorded understanding. Later reconciliation
+uses an authorized new investigation and the latest exact revision, not mutation or
+retry of the rejected immutable completion. See the World contract for precise bounds.
+
+No model prompt, Agent #1 semantics, source permit, independent evaluator authority,
+canonical owner, financial operation, retention policy or historical migration changes.
+The previous material semantic rejection remains an acceptance blocker.

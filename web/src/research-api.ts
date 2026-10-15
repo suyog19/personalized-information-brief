@@ -1,7 +1,8 @@
 import { request } from './api'
 
 export type Development = {
-  title: string; explanation: string; current: string; previous?: string | null
+  title: string; explanation: string; current: string | null; previous?: string | null
+  recorded?: string; projection_status?: 'UNCOMMITTED' | 'HISTORICAL_COMMITTED'
   uncertainty: string; applicability: string; changes: string[]; observed_at: string
   understanding_status?: string
   evidence_refs: string[]

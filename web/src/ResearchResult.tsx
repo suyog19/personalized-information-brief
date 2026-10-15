@@ -63,9 +63,11 @@ const changeLabels: Record<string, string> = {
 }
 
 export function Developments({ run }: { run: ResearchView }) {
-  if (run.status !== 'COMPLETED' || !run.publication.eligible || !run.developments?.length) return null
+  if (run.status === 'COMPLETED' && run.knowledge_commit === 'CONFLICT') return <section aria-label="What changed"><h3>Reconciliation required</h3>
+    <p>Research is retained. Updating reusable understanding needs reconciliation with another investigation. The rejected interpretation is not current understanding; no final brief was published.</p>
+  </section>
+  if (run.status !== 'COMPLETED' || run.knowledge_commit !== 'COMMITTED' || !run.publication.eligible || !run.developments?.length) return null
   return <section aria-label="What changed"><h3>What changed</h3>
-    {run.knowledge_commit === 'CONFLICT' && <p>Research is retained. Updating reusable understanding needs reconciliation with another investigation.</p>}
     {run.developments.map((item, index) => <article key={index}>
       <h4>{item.title}</h4>
       {!!item.changes.length && <p>{item.changes.map(change => changeLabels[change] || 'Qualified assessment').join('. ')}</p>}
@@ -73,7 +75,7 @@ export function Developments({ run }: { run: ResearchView }) {
       {item.understanding_status === 'INVALID' && <p>Prior conclusion invalidated</p>}
       {item.understanding_status === 'SUPERSEDED' && <p>Superseded understanding</p>}
       {item.understanding_status === 'DISPUTED' && <p>Conflicting evidence remains</p>}
-      <strong>Current understanding</strong><SafeResearchSummaryText text={item.current} run={run} />
+      <strong>Understanding recorded by this investigation</strong><SafeResearchSummaryText text={item.recorded || item.current || 'Interpretation unavailable'} run={run} />
       <SafeResearchSummaryText text={item.explanation} run={run} />
       <p className="note">{item.uncertainty}</p><p className="note">Applies to: {item.applicability}</p>
       <p>{item.time.qualification}</p>
@@ -88,6 +90,7 @@ export function Developments({ run }: { run: ResearchView }) {
 export function ResearchSummary({ run }: { run: ResearchView }) {
   const completed = run.status === 'COMPLETED'
   const published = completed && run.publication.eligible && run.publication.disposition === 'PUBLISHED'
+    && run.knowledge_commit !== 'CONFLICT' && run.knowledge_commit !== 'WITHHELD'
   const deliverable = published && !!run.outcome && !!run.briefing
   const limitations = completed ? [...new Set([...(run.outcome?.limitations || []), ...(run.briefing?.limitations || [])])] : []
   return <div className="research-summary">

@@ -52,6 +52,17 @@ async def store_final_brief(
         "INSERT INTO pii.brief_compositions VALUES(%s,%s,%s,%s)",
         (scope, run_ref, digest, Jsonb(composition.model_dump(mode="json"))),
     )
+    if completion.proposal.world_knowledge is not None:
+        world = await (
+            await cx.execute(
+                "SELECT status FROM pii.world_commits WHERE owner_scope=%s AND run_ref=%s",
+                (scope, run_ref),
+            )
+        ).fetchone()
+        # Retain the exact independently judged composition attempt, but never
+        # promote it to a published communication after failed reconciliation.
+        if world is None or world["status"] != "COMMITTED":
+            return
     if content is None:
         return
     permits_rows = await (
@@ -182,13 +193,24 @@ class PostgresFinalBriefs:
             ).fetchone()
             if tracking is None:
                 return ()
+            world = await (
+                await cx.execute("SELECT to_regclass('pii.world_commits') AS available")
+            ).fetchone()
+            world_fence = (
+                "AND (b.body->'composition'->>'prompt_version'<>'brief-composition-v0.2' "
+                "OR EXISTS(SELECT 1 FROM pii.world_commits w WHERE w.owner_scope=b.owner_scope "
+                "AND w.run_ref=b.run_ref AND w.status='COMMITTED')) "
+                if world and world["available"]
+                else "AND b.body->'composition'->>'prompt_version'<>'brief-composition-v0.2' "
+            )
             rows = await (
                 await cx.execute(
                     "SELECT b.body FROM pii.final_briefs b WHERE b.owner_scope=%s "
                     "AND b.tracking_ref=%s AND b.expires_at>clock_timestamp() "
                     "AND NOT EXISTS(SELECT 1 FROM pii.final_brief_revocations v "
                     "WHERE v.owner_scope=b.owner_scope AND v.brief_ref=b.brief_ref) "
-                    "AND (%s::text IS NULL OR b.brief_ref=%s) "
+                    + world_fence
+                    + "AND (%s::text IS NULL OR b.brief_ref=%s) "
                     "AND (%s::text IS NULL OR (b.published_at,b.brief_ref)< "
                     "(SELECT published_at,brief_ref FROM pii.final_briefs "
                     "WHERE owner_scope=%s AND tracking_ref=%s AND brief_ref=%s)) "

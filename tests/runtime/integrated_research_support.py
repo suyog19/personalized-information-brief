@@ -221,6 +221,17 @@ class ResearchModel(TestModel):
                     "summary": "Consult prior measurement understanding",
                     "knowledge_query": {"kinds": ["SIGNAL"], "text": "Measured result"},
                 }
+            elif (
+                self.brief_mode in {"world", "world-recurring"}
+                and value.get("world_context")
+                and sum(item["action"] == "retrieve_knowledge" for item in value["history"]) == 1
+            ):
+                output = {
+                    "action": "retrieve_knowledge",
+                    "skill": "knowledge",
+                    "summary": "Check another topic without dropping prior consulted understanding",
+                    "knowledge_query": {"text": "unmatchedbathymetry"},
+                }
             elif not value["history"]:
                 output = {
                     "action": "search",

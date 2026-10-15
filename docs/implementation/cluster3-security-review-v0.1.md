@@ -28,3 +28,23 @@ Expected reviews before merge: Research Intelligence; Evidence & Independent
 Evaluation; Ongoing Fulfilment & Meaningful Change; Relevance & Personalization;
 Product & Platform. Record actual reviewers and exact reviewed commit later.
 The author has performed local control-path inspection; that is not independent review.
+
+## PR #88 review remediation, 15 October 2026
+
+The review on `f313348952f82f146699cbdd7951b1d62c0a3859` identified three
+correctness defects; its AI-assisted findings are useful evidence, not formal
+independent human sign-off. Corrections require renewed review across the same five
+lanes, particularly Research, Evidence/Evaluation, Meaningful Change and Platform.
+
+| Boundary | Correction and local evidence | Remaining limit |
+| --- | --- | --- |
+| Commit/publication authority | Atomic conflict receipt now fences research publication, final insertion and legacy final reads; concurrent integration test preserves original attempts, replay and subsequent reconciliation | Evaluated conclusions are historical; an accepted communication obligation still needs a reconciled result |
+| Reviewer context | Exact cumulative revisions survive multiple/empty retrievals and durable replay; completion rejects omitted trusted context even with a matching shortened review fingerprint | Explicit 12-revision / 50,000-byte failure can stop research; no automatic compression or extra calls |
+| Selection privacy | Eligible-result limit after IAM/rights filtering; one 65-row snapshot, 64 candidates / 256 source checks / 30-second selection maximum; deny-only skips, service failure stops | Conservative selection horizon can fail closed; candidate identities/counts/ranking are not exposed |
+| Lifecycle/history | Retained cumulative context still uses existing exact-version/rights/expiry/dependency validation before dispatch, replay and publication; uncommitted history is explicitly qualified | Automatic upstream revocation delivery and backup erasure remain unverified existing limits |
+| Financial boundary | Zero provider calls or hosted runs during remediation; old receipts/reservations unchanged; Runtime fixtures use synthetic adapters | Paid semantic continuation and push/hosted CI need explicit new confirmation |
+
+No migration, IAM grant, tenant scope, public promotion, consent or retention-policy
+change is part of this remediation. Full commands/results and known verification
+limitations are recorded in the delivery report. Fixture passes do not establish
+semantic acceptance or security certification.

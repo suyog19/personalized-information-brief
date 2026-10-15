@@ -8,7 +8,29 @@ from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.types import Contract
 
-WORLD_RETRIEVAL_VERSION = "v0.2"
+WORLD_RETRIEVAL_VERSION = "v0.3"
+WORLD_CONTEXT_VERSION = "v0.2"
+WORLD_CONTEXT_MAX_BYTES = 50000
+
+
+def merge_world_context(
+    previous: tuple["WorldRevision", ...], incoming: tuple["WorldRevision", ...]
+) -> tuple["WorldRevision", ...]:
+    """Keep every consulted exact revision; never evict context to fit a later lookup."""
+    records: dict[tuple[str, int], WorldRevision] = {}
+    for item in (*previous, *incoming):
+        key = (item.update.identity_ref, item.revision)
+        if key in records and records[key] != item:
+            raise ValueError("world revision changed within consulted context")
+        records[key] = item
+    result = tuple(records.values())
+    if (
+        len(result) > 12
+        or sum(len(x.model_dump_json().encode()) for x in result) > WORLD_CONTEXT_MAX_BYTES
+    ):
+        raise ValueError("cumulative world context exceeds bound")
+    return result
+
 
 WorldRef = Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[\w:./-]+$")]
 WorldIdentity = Annotated[str, Field(pattern=r"^wld_[a-f0-9]{32}$")]
@@ -131,6 +153,8 @@ class WorldProposal(Contract):
     def distinct(self) -> "WorldProposal":
         if len({u.identity_ref for u in self.updates}) != len(self.updates):
             raise ValueError("one update per identity per batch")
+        if merge_world_context((), self.context) != self.context:
+            raise ValueError("duplicate consulted world revision")
         return self
 
 
