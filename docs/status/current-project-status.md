@@ -21,7 +21,7 @@ materially reject both adverse controls: $0.015274, zero unresolved exposure.
 One normal CI attempt/integration is authorized under the renewed Cluster 1
 owner-review exception and applicable GitHub protections; receipts belong in the
 consolidated PR. Populated real-IAM A–F and insufficient historical failure
-dispositions remain open. **NOT YET ACCEPTED; do not begin Cluster 2 implementation.**
+dispositions remain open. **Historical 14 October status: NOT YET ACCEPTED. Superseded by the 15 October owner acceptance below.**
 See the [closure report](../implementation/cluster1-closure-report-v0.1.md).
 
 | Capability | Implemented? | Confidence / qualification |
@@ -33,7 +33,7 @@ See the [closure report](../implementation/cluster1-closure-report-v0.1.md).
 | On-demand adaptive Research Agent, inspected sources and provenance | Yes | Research quality experimental |
 | Independent research evaluator and publication gate | Yes | Deterministic safety checks; independent semantic judgment requires further Validation |
 | Five-view Research Workbench | Yes | Existing owner-authorized historical run demonstrated |
-| Recurrence and ongoing fulfilment | No full PIB integration | Planned |
+| Recurrence and ongoing fulfilment | Feature-branch candidate | Cluster 2 functional/semantic acceptance pending |
 | World-change intelligence and proactive delivery | No full PIB integration | Planned |
 | Personalized relevance and downstream learning | Partial foundations | Not complete end-to-end PII fulfilment |
 
@@ -65,3 +65,42 @@ Cluster 1. No workbook promotion is justified by fixture success alone.
 3. Plan later PII responsibilities around shared contracts/runtime/identity/persistence; defer Cluster 2 implementation until the mandatory Cluster 1 acceptance gates and owner decision are satisfied.
 
 **Do not mistake a merged engineering baseline for a production deployment or semantic-quality promotion.**
+
+## Cluster 2 candidate ? 15 October 2026
+
+Cluster 1 was [accepted by the owner](cluster1-owner-acceptance-2026-10-15.md) for
+development-stage functional scope on 15 October. The earlier closure status
+above is historical and does not override that acceptance.
+
+Cluster 2 is implemented on `feat/cluster2-recurring-fulfilment`, based on
+`sj-integrated` at `d28b3ef9a0e48f419a72c153ade2a42f7b1f2aec`. It remains an
+unmerged development candidate. The eight capability statuses are not promoted to
+Complete; the workbook remains unchanged pending functional acceptance.
+
+See [implementation/decisions](../implementation/cluster2-recurring-fulfilment-v0.1.md),
+[the execution contract](../contracts/recurring-fulfilment-v0.1.md) and
+[the separate proposed evaluation](../implementation/cluster2-semantic-evaluation-proposal-v0.1.md).
+The original implementation stop preceded push/CI/semantic authorization. Subsequent
+owner approval produced PR #84 at `bbb68d1`, with one green optimized CI attempt.
+The first Development semantic study stopped on a false unsupported pause/resume
+decision (12 calls, USD 0.123086, no unresolved exposure); see the retained
+[evaluation and review](../implementation/cluster2-semantic-evaluation-and-review-2026-10-15.md).
+The owner has authorized a focused catalogue correction and bounded continuation
+within the existing USD 5 ceiling. The correction preserves planner prompts and
+canonical semantics. No further push, hosted CI or merge is authorized.
+
+The [catalogue correction and continuation](../implementation/cluster2-catalogue-correction-and-continuation-2026-10-15.md)
+at `953ac65` passes the planning retest and local checks. One longitudinal occurrence
+published; the second was withheld because independent review lacked historical
+context supplied to research. Evaluation stopped with four occurrences unrun:
+cumulative USD 0.233738, zero unresolved exposure. Keep PR #84 unmerged pending
+correction and verification of that review-input boundary.
+
+The subsequent [historical review correction and evaluation](../implementation/cluster2-historical-review-correction-and-evaluation-2026-10-15.md)
+at `38c6515` supplies the same authorized historical context to independent review,
+with v0.2 digest/commit binding and unchanged material vetoes. All five outstanding
+Development longitudinal cases passed through final-brief persistence: 30 new
+calls / USD 0.249058; cumulative 53 calls / USD 0.482796, zero unresolved exposure.
+Prior failures remain intact. Local FAST and focused integration regressions pass;
+independent human review, owner acceptance and latest-head hosted verification
+remain outstanding. PR #84 stays unmerged; no push or hosted CI is authorized.

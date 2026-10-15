@@ -31,6 +31,22 @@ from pib.runtime.records import AgentRunRecord
 
 
 class PostgresResearchSessions:
+    async def history_candidates(
+        self, principal: Principal, identity: str, excluding: str
+    ) -> tuple[str, ...]:
+        async with self.database.transaction() as cx:
+            rows = await (
+                await cx.execute(
+                    "SELECT r.run_ref FROM pii.research_runs r "
+                    "JOIN pii.research_completions c USING(owner_scope,run_ref) "
+                    "WHERE r.owner_scope=%s AND r.tracking_ref=%s AND r.run_ref<>%s "
+                    "AND r.expires_at>clock_timestamp() "
+                    "ORDER BY r.created_at DESC LIMIT 3",
+                    (owner_scope(principal), identity, excluding),
+                )
+            ).fetchall()
+        return tuple(row["run_ref"] for row in rows)
+
     def __init__(self, database: Database) -> None:
         self.database = database
         self.artifacts = PostgresResearchRepository(database)
@@ -181,6 +197,10 @@ class PostgresResearchSessions:
                 "INSERT INTO pii.research_launches VALUES(%s,%s,%s,%s,%s)",
                 (scope, launch.admission.run_ref, launch.program.program_ref, digest, Jsonb(body)),
             )
+            if launch.start.input.get("execution_key"):
+                if launch.program.recurring_approval_ref is None:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_NOT_APPROVED")
+                await locked_run(cx, scope, launch.admission.run_ref)
         return launch
 
     async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None:
@@ -196,7 +216,9 @@ class PostgresResearchSessions:
             ).fetchone()
             return ResearchLaunch.model_validate(row["body"]) if row else None
 
-    async def latest(self, principal: Principal, tracking_id: str) -> ResearchLaunch | None:
+    async def latest(
+        self, principal: Principal, tracking_id: str, *, on_demand_only: bool = False
+    ) -> ResearchLaunch | None:
         async with self.database.transaction() as cx:
             row = await (
                 await cx.execute(
@@ -206,8 +228,11 @@ class PostgresResearchSessions:
                     "WHERE l.owner_scope=%s AND r.tracking_ref=%s AND t.removed_at IS NULL "
                     "AND t.record->>'canonical_ref'=r.canonical_ref "
                     "AND (t.record->>'canonical_version')::int=r.canonical_version "
-                    "AND t.record->>'edit_token'=r.edit_token ORDER BY r.created_at DESC LIMIT 1",
-                    (owner_scope(principal), tracking_id),
+                    "AND t.record->>'edit_token'=r.edit_token "
+                    "AND COALESCE(l.body->'start'->'input'->>'purpose','research')<>'fulfilment' "
+                    "AND (NOT %s OR l.body->'start'->'input'->>'execution_key' IS NULL) "
+                    "ORDER BY r.created_at DESC LIMIT 1",
+                    (owner_scope(principal), tracking_id, on_demand_only),
                 )
             ).fetchone()
         return ResearchLaunch.model_validate(row["body"]) if row else None
@@ -377,6 +402,30 @@ class PostgresResearchSessions:
         digest = fingerprint(body)
         async with self.database.transaction() as cx:
             row = await locked_run(cx, scope, run_ref)
+            runtime = await (
+                await cx.execute(
+                    "SELECT record FROM pii.runs WHERE run_id=%s AND owner_scope=%s",
+                    (row["runtime_run_ref"], scope),
+                )
+            ).fetchone()
+            expected_history = (
+                runtime["record"].get("working_state", {}).get("historical_fingerprint")
+                if runtime
+                else None
+            )
+            current_review = (
+                runtime["record"].get("snapshot", {}).get("versions", {}).get("semantic_policy")
+                if runtime
+                else None
+            )
+            if (
+                current_review == "independent-research-review-v0.2"
+                and completion.review.assessment_version != current_review
+            ) or (
+                completion.review.assessment_version == "independent-research-review-v0.2"
+                and completion.review.historical_context_fingerprint != expected_history
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REVIEW_HISTORY_MISMATCH")
             source_rows = await (
                 await cx.execute(
                     "SELECT o.body,p.body AS permit FROM pii.research_observations o "

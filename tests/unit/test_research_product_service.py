@@ -113,7 +113,9 @@ class Sessions:
         self.launches[value.admission.run_ref] = value
         return value
 
-    async def latest(self, principal, identity):
+    async def latest(self, principal, identity, *, on_demand_only=False):
+        if on_demand_only and self.value and self.value.start.input.get("execution_key"):
+            return None
         return self.value
 
     async def launch(self, principal, run_ref):
@@ -157,6 +159,7 @@ class Orchestrator:
         self.calls.append(start)
         if not self.no_runtime_ack:
             self.sessions.runtime = SimpleNamespace(
+                working_state={},
                 snapshot=SimpleNamespace(status="RUNNING", usage=ResourceUsage(), error=None),
                 created_at=datetime.now(UTC),
                 updated_at=datetime.now(UTC),
@@ -580,5 +583,23 @@ def test_linked_rerun_lost_ack_reuses_exact_successor_without_restarting_complet
         assert result["run_id"] == successor_command.input["run_ref"]
         assert len(orchestrator.calls) == 2
         assert sessions.runtimes[original["run_id"]].snapshot.status == "COMPLETED"
+
+    run(exercise())
+
+
+def test_scheduled_admission_does_not_consume_the_on_demand_identity():
+    async def exercise():
+        service, record, _, _, _, orchestrator, _, _ = service_fixture()
+        service.program = service.program.model_copy(
+            update={"recurring_approval_ref": "UNPAID_FIXTURE_ONLY"}
+        )
+        scheduled = await service.start(
+            OWNER, record.id, record.edit_token, execution_key="occ_fixture"
+        )
+        manual = await service.start(OWNER, record.id, record.edit_token)
+        repeated = await service.start(OWNER, record.id, record.edit_token)
+        assert scheduled["run_id"] != manual["run_id"] == repeated["run_id"]
+        assert scheduled["scheduled"] and not manual["scheduled"]
+        assert len(orchestrator.calls) == 2
 
     run(exercise())

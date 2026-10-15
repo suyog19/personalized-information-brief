@@ -44,7 +44,7 @@ class RetentionPolicy:
         )
 
 
-async def setup(principal=None):
+async def setup(principal=None, semantic_payload=None):
     database = Database(DSN)
     await database.migrate_all(Path("migrations"))
     principal = principal or Principal(user_id="research-test:" + uuid4().hex)
@@ -57,7 +57,8 @@ async def setup(principal=None):
         {
             "conversation_id": record.start.input["conversation_id"],
             "intent_semantics_version": "v0.1",
-            "semantic_payload": {
+            "semantic_payload": semantic_payload
+            or {
                 key: value
                 for key, value in data["proposal"]["semantic_payload"].items()
                 if key != "revision"

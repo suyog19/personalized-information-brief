@@ -10,6 +10,13 @@ type Meaning = { text: string; authority: string; evidence_refs: string[] }
 type Requirement = { meaning: Meaning; strength: string; polarity: string; condition?: Meaning | null }
 export type Workbench = {
   brief_history?: (FinalBrief & { run_ref: string; outcome_ref: string; research_review_ref: string; research_eligibility: string; composition: ResearchView['composition'] })[]
+  monitoring?: {
+    status: string; reason: string
+    schedule?: { schedule_ref: string; version: string; canonical_version: number; plan_run_ref?: string } | null
+    plans?: { run_ref: string; data: { version: string; proposal?: { strategy: string; explanation: string; limitations: string[]; required_capabilities: string[] } } }[]
+    history: { occurrence_ref: string; due_at: string; status: string; decision: string; run_ref?: string | null }[]
+    executions?: ResearchView[]; transitions?: { status: string; reason: string; occurred_at: string }[]
+  } | null
   tracking_id: string; research_status: string; research?: ResearchView | null; research_available?: boolean
   canonical: {
     canonical_ref: string; version: number; provenance_refs: string[]
@@ -25,7 +32,7 @@ export type Workbench = {
     turns: { role: 'user' | 'assistant'; text: string; evidence_ref: string; recorded_at?: string | null }[]
   }
 }
-const views = ['Conversation', 'Finalized intent', 'Research activity', 'Final result', 'Evaluation'] as const
+const views = ['Conversation', 'Finalized intent', 'Research activity', 'Final result', 'Evaluation', 'Monitoring'] as const
 
 export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
   token: string; id: string; etag?: string; onExpired: () => void; onBack: () => void
@@ -135,7 +142,28 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
       <nav aria-label="Research views" className="workbench-nav">{views.map(name =>
         <button key={name} className="quiet" aria-current={view === name ? 'page' : undefined}
           onClick={() => setView(name)}>{name}</button>)}</nav>
-      {view === 'Conversation' && <>
+      {view === 'Monitoring' && <section><h2>Recurring fulfilment</h2>
+          <p>Schedule versions, decisions, occurrences, associated research and accounting references.</p>
+          {value.monitoring ? <>
+            <p><strong>{value.monitoring.status}</strong>: {value.monitoring.reason}</p>
+            {value.monitoring.schedule && <dl><dt>Schedule version</dt><dd>{value.monitoring.schedule.version} ? {value.monitoring.schedule.schedule_ref}</dd>
+              <dt>Accepted need version</dt><dd>{value.monitoring.schedule.canonical_version}</dd></dl>}
+            {value.monitoring.plans?.map(plan => <article key={plan.run_ref}><h3>Fulfilment plan ? {plan.data.version}</h3>
+              <p>{plan.data.proposal?.explanation}</p><p>{plan.data.proposal?.strategy}</p>
+              <p>Required capabilities: {plan.data.proposal?.required_capabilities.join(', ')}</p>
+              <ul>{plan.data.proposal?.limitations.map((item, index) => <li key={index}>{item}</li>)}</ul>
+              <p>Assessment run: {plan.run_ref}</p></article>)}
+            <h3>Scheduled investigation history</h3><ol>{value.monitoring.history.map(item => <li key={item.occurrence_ref}>
+              <time>{new Date(item.due_at).toLocaleString()}</time> ? {item.status}<p>{item.decision}</p>
+              {item.run_ref && <button className="quiet" onClick={() => { setSelectedRun(item.run_ref!); setRunInput(item.run_ref!); setView('Research activity') }}>Inspect investigation</button>}
+            </li>)}</ol>
+            <h3>Lifecycle decisions</h3><ol>{value.monitoring.transitions?.map((item, index) => <li key={index}>
+              {new Date(item.occurred_at).toLocaleString()} ? {item.status}: {item.reason}</li>)}</ol>
+            <details><summary>Execution accounting and historical context references</summary>
+              <pre className="monitoring-diagnostics">{JSON.stringify(value.monitoring.executions?.map(run => ({ run_id: run.run_id, status: run.status, usage: run.usage,
+                historical_context_refs: run.historical_context_refs, versions: run.versions })), null, 2)}</pre></details>
+          </> : <p>No recurring fulfilment record is available.</p>}</section>}
+        {view === 'Conversation' && <>
         <p role="status">{value.conversation.status === 'UNAVAILABLE' ? 'Historical conversation unavailable.' : 'Retained conversation · incomplete history'}</p>
         <ul className="note">{value.conversation.limitations.map(text => <li key={text}>{text}</li>)}</ul>
         <ol className="conversation-history">{value.conversation.turns.map((turn, index) => <li key={`${turn.evidence_ref}-${index}`}>

@@ -34,6 +34,7 @@ _IDENTITIES = frozenset(
         "review_ref",
         "context_refs",
         "evidence_refs",
+        "basis_refs",
         "dialogue_fingerprint",
         "record_fingerprint",
         "assessment_refs",

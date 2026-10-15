@@ -13,7 +13,7 @@ PIB is a shared development application. Read [README](README.md), [current work
 
 1. Research Intelligence: `src/pib/agents/research/`, research tools and prompt/skill behavior.
 2. Evidence & Independent Evaluation: `src/pib/core/research_review.py`, evaluator and evidence rules, `evals/research/`.
-3. Ongoing Fulfilment & Meaningful Change: future execution/recurrence/change services.
+3. Ongoing Fulfilment & Meaningful Change: `src/pib/application/fulfilment.py`, `src/pib/application/research_history.py`, recurring contracts/persistence; future meaningful-change services.
 4. Relevance & Personalization: `src/pib/agents/knowledge_learning/`, memory, consent, personalization.
 5. Product & Platform: `web/`, `src/pib/api/`, `src/pib/runtime/`, `infra/`, `migrations/`, `scripts/`, CI.
 

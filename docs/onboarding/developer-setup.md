@@ -133,3 +133,37 @@ result. Do not execute these paid research/model actions under this task's $0
 authorization. Provider wire-schema acceptance and owner UAT remain separate gates.
 
 The merged PR reports local integration and browser coverage and hosted checks. **This document has not been verified on five clean machines.** See [verification](verification.md) for the remaining independent onboarding acceptance checks.
+
+## Cluster 2 recurring monitoring candidate
+
+Windows installs the pinned `tzdata` data package for Python's standard-library
+`zoneinfo` fallback. Linux uses the existing pinned runtime image's system data.
+This supplies IANA timezone rules without another scheduling library. Keep Windows
+checkout paths short: a clean checkout at `C:/Users/ADMIN/repositories/pib-c2`
+succeeds; adding the longer `.git/cluster2-clean-checkout` prefix exceeded Windows
+path limits for existing atlas evidence filenames. No historical filenames were changed.
+
+Apply append-only migration `0020_recurring_fulfilment.sql` through the existing
+local migration/setup process. No historic migration or DEV dataset is rewritten.
+The existing Runtime API lifespan starts the monitoring reconciler; keeping the
+application running is required for automatic execution. Browser presence is not.
+Downtime produces recorded missed occurrences and latest-only recovery.
+
+Existing research programmes stay recurrence-disabled. Only after an explicit
+budget/scope approval, use a new governed programme identity containing
+`recurring_approval_ref` and `brief_composition_approval_ref`, exact model/tariff
+prices, current source/discovery rights, expiry and per-run/aggregate limits.
+Adding fields to an existing approved programme changes its fingerprint and is
+rejected. Do not borrow a previous allowance, release reserves or enable paid
+execution merely to test the UI. No Cluster 2 live allowance exists yet.
+
+The current implementation supports hourly-or-longer elapsed intervals and
+explicit-timezone daily/weekly calendars. Missing/unsupported cadence, monitoring
+end conditions or operating permissions remain visible as blocked/unsupported.
+Pause, finish and resume are available on the saved item. The Workbench's
+Monitoring view shows plans, versions, occurrence decisions, associated research,
+historical refs and accounting. Use the existing Inbox for final briefs.
+
+Unpaid local verification uses Python 3.11 FAST, disposable PostgreSQL/Dapr
+INTEGRATION and browser fixtures. Never point tests at the running DEV database
+or inherit provider credentials. See [the contract](../contracts/recurring-fulfilment-v0.1.md).

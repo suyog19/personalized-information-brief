@@ -24,6 +24,7 @@ from pib.adapters.research_tools.http import (
 )
 from pib.agents.research.models import ResearchSourceScope
 from pib.application.orchestration.service import ApplicationOrchestrator
+from pib.application.research_history import ResearchHistory
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.services.research import ResearchApplicationService
 from pib.bootstrap.durable_runtime import DurableApplication
@@ -248,30 +249,32 @@ def compose_research(application: DurableApplication) -> ResearchApplicationServ
     operations = PostgresRuntimeRepository(application.database, versions)
     runtime = RuntimeService(
         repository=operations,
-        execution=ResearchExecution(
-            # Separate, newly funded research scope. Never charge an old local
-            # Intent/presentation or PR #72 allowance through a shared wrapper.
-            model=ScopedOpenAIModel(
-                api_key=os.environ["OPENAI_API_KEY"],
-                model=configuration.program.model,
-                standard_pricing=True,
-                disable_cache_writes=True,
-            ),
-            operations=operations,
-            sessions=sessions,
-            artifacts=sessions.artifacts,
-            canonical=PostgresCanonicalIntentRepository(application.database),
-            authorization=application.service.authorization,
-            tools=tools,
-            telemetry=application.telemetry,
-            tracking=PostgresTrackingRepository(application.database),
-            history=PostgresConversationHistory(application.database),
+        execution=(
+            execution := ResearchExecution(
+                # Separate, newly funded research scope. Never charge an old local
+                # Intent/presentation or PR #72 allowance through a shared wrapper.
+                model=ScopedOpenAIModel(
+                    api_key=os.environ["OPENAI_API_KEY"],
+                    model=configuration.program.model,
+                    standard_pricing=True,
+                    disable_cache_writes=True,
+                ),
+                operations=operations,
+                sessions=sessions,
+                artifacts=sessions.artifacts,
+                canonical=PostgresCanonicalIntentRepository(application.database),
+                authorization=application.service.authorization,
+                tools=tools,
+                telemetry=application.telemetry,
+                tracking=PostgresTrackingRepository(application.database),
+                history=PostgresConversationHistory(application.database),
+            )
         ),
         authorization=application.service.authorization,
         telemetry=application.telemetry,
     )
     application.runtime.register_execution_service(versions.agent_definition, runtime)
-    return ResearchApplicationService(
+    service = ResearchApplicationService(
         tracking=PostgresTrackingRepository(application.database),
         canonical=PostgresCanonicalIntentRepository(application.database),
         sessions=sessions,
@@ -288,6 +291,9 @@ def compose_research(application: DurableApplication) -> ResearchApplicationServ
         ),
         final_briefs=PostgresFinalBriefs(application.database),
     )
+
+    execution.research_history = ResearchHistory(service, sessions)
+    return service
 
 
 async def install_program(database: Database, configuration: ResearchConfiguration) -> None:

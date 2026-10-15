@@ -19,12 +19,14 @@ from pib.agents.research.skills import (
     SYNTHESIS_INSTRUCTIONS,
 )
 from pib.core.canonicalization import CanonicalIntent
+from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.research import SourceObservation, SupportStatus
 from pib.core.research_review import (
     IndependentResearchReview,
     ResearchReviewResponse,
     review_disposition,
     review_fingerprint,
+    review_history_fingerprint,
     validate_publication_review,
     validate_research_proposal,
 )
@@ -155,11 +157,17 @@ class ResearchReviewer:
         operation_ref: str,
         assessed_at: datetime,
         history: tuple[ResearchHistoryItem, ...] = (),
+        historical_context: tuple[HistoricalResearchContext, ...] = (),
         original_dialogue: tuple[ResearchDialogueTurn, ...] = (),
         dialogue_status: Literal["PARTIAL", "UNAVAILABLE"] = "UNAVAILABLE",
         dialogue_limitations: tuple[str, ...] = (),
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
+        historical_context = tuple(
+            HistoricalResearchContext.model_validate_json(item.model_dump_json())
+            for item in historical_context
+        )
+        historical_fingerprint = review_history_fingerprint(historical_context)
         if len(history) > 40 or len(observations) > 40 or len(original_dialogue) > 40:
             raise ValueError("independent review context exceeds bounds")
         original_dialogue = tuple(
@@ -180,6 +188,9 @@ class ResearchReviewer:
                         "proposal": proposal.model_dump(mode="json"),
                         "observations": [item.model_dump(mode="json") for item in observations],
                         "observed_history": [item.model_dump(mode="json") for item in history],
+                        "historical_context": [
+                            item.model_dump(mode="json") for item in historical_context
+                        ],
                         "original_dialogue": [
                             turn.model_dump(mode="json") for turn in original_dialogue
                         ],
@@ -202,9 +213,17 @@ class ResearchReviewer:
             **output.model_dump(),
             assessment_ref=operation_ref,
             assessment_version=REVIEW_VERSION,
-            input_fingerprint=review_fingerprint(intent, proposal, observations),
+            historical_context_fingerprint=historical_fingerprint,
+            input_fingerprint=review_fingerprint(
+                intent,
+                proposal,
+                observations,
+                historical_context_fingerprint=historical_fingerprint,
+            ),
             assessed_at=assessed_at,
             publication_disposition=review_disposition(proposal, output),
         )
-        validate_publication_review(intent, proposal, observations, review)
+        validate_publication_review(
+            intent, proposal, observations, review, historical_context=historical_context
+        )
         return review

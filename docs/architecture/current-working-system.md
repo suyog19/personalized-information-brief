@@ -10,7 +10,7 @@ selection retains its content; populated isolated HTTP/PG/Dapr history has brows
 coverage. Four separately governed real-model fidelity reviews support the narrow
 false-withholding correction and preserve adverse rejection; they do not establish
 general semantic reliability or real DEV IAM populated acceptance. Cluster 1 remains
-NOT YET ACCEPTED; current-head integration receipts are recorded in the closure PR.
+accepted for development scope in the [15 October owner record](../status/cluster1-owner-acceptance-2026-10-15.md); broader semantic-quality gates remain separate.
 
 ## System at a glance
 
@@ -110,6 +110,34 @@ Implemented: user login and saved needs; Agent #1 with versioned canonical inten
 
 Experimental: general research reliability, evaluator sufficiency on unseen cases and broader DEV/Validation confidence. One audited supported live run does not establish population-wide quality.
 
-Not yet integrated as full PIB product capabilities: recurring fulfilment, world-change tracking, personalized relevance ranking/proactive updates, broad feedback-driven adaptation.
+Not yet integrated as full PIB product capabilities: world-change tracking, personalized relevance ranking/proactive updates, broad feedback-driven adaptation.
 
 See [project status](../status/current-project-status.md), [developer setup](../onboarding/developer-setup.md), [core invariants](core-invariants.md) and [architecture/contract precedence](../../AGENTS.md).
+
+## Cluster 2 development candidate
+
+The planning input includes a separately versioned product capability catalogue:
+implemented monitoring controls, supported schedules and exclusions, with optional
+capabilities reflecting runtime configuration. The existing semantic prompt and
+canonical contracts are unchanged; application checks retain execution authority.
+
+Independent research review v0.2 receives the researcher's authorized historical
+context as separate attribution evidence. Its input fingerprint binds the history
+digest, and storage checks it against the Runtime snapshot. Current facts still
+require current observations; existing publication vetoes remain unchanged.
+
+Recurring/bounded monitoring extends the existing monolith. A bounded assessment
+mode invokes the reusable fulfilment skill through ResearchExecution and the shared
+Runtime/model ledger. PostgreSQL schedule versions, immutable occurrence identities
+and transitions drive a bounded ASGI lifespan reconciler. Subsequent investigations
+receive separately labelled, owner-scoped historical context. The Research Agent,
+independent evaluator, composer/fidelity, immutable final briefs and Inbox remain
+the sole investigation/publication path. There is no new planning agent or workflow
+engine. The Workbench adds monitoring plans, lifecycle, occurrence/run associations
+and accounting/history references. Current programmes require a separate recurring
+approval before any automatic paid execution.
+
+This is a feature-branch implementation candidate, not Cluster 2 acceptance. See
+[the assessment](../implementation/cluster2-recurring-fulfilment-v0.1.md) and
+[the contract](../contracts/recurring-fulfilment-v0.1.md) for supported cadence,
+DST/recovery policies, lifecycle fences, retained history and review gates.

@@ -28,11 +28,13 @@ from pib.adapters.postgres.tracking import PostgresTrackingRepository  # noqa: E
 from pib.adapters.postgres.workbench import PostgresConversationHistory  # noqa: E402
 from pib.agents.research.models import ResearchDecision, ResearchSourceScope  # noqa: E402
 from pib.application.orchestration.service import ApplicationOrchestrator  # noqa: E402
+from pib.application.research_history import ResearchHistory
 from pib.application.services.briefs import BriefApplicationService  # noqa: E402
 from pib.application.services.research import ResearchApplicationService  # noqa: E402
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions  # noqa: E402
 from pib.bootstrap.research_execution import ResearchExecution, research_versions  # noqa: E402
 from pib.core.final_brief import FidelityResponse, FinalBriefContent  # noqa: E402
+from pib.core.fulfilment import FulfilmentProposal
 from pib.core.research import SourceObservation  # noqa: E402
 from pib.core.research_review import ResearchReviewResponse  # noqa: E402
 from pib.identity.models import AuthorizationDecision  # noqa: E402
@@ -82,6 +84,44 @@ class ResearchModel(TestModel):
                 self.mode = "veto"
 
     async def generate(self, request, output_type):
+        if output_type is FulfilmentProposal:
+            value = json.loads(request.input_json)
+            catalogue = value["fulfilment_capability_catalogue"]
+            assert {"pause", "resume", "complete", "reactivate"} <= set(
+                catalogue["monitoring_controls"]
+            )
+            assert "external_email_delivery" in catalogue["unsupported_capabilities"]
+            assert catalogue["available_capabilities"] == value["available_fulfilment_capabilities"]
+            assert catalogue["source_discovery_available"] == value["discovery_available"]
+            await count_call(
+                self.database, "FulfilmentProposal", request.operation_ref, value["run_ref"]
+            )
+            return ModelResponse(
+                output={
+                    "assessment": "FEASIBLE",
+                    "explanation": "Synthetic hourly UTC monitoring.",
+                    "strategy": "Investigate adaptively with current evidence "
+                    "and previous limitations.",
+                    "required_capabilities": ["research", "in_app_brief", "historical_context"],
+                    "limitations": ["Synthetic control-path evidence only"],
+                    "basis_refs": value["intent"]["provenance_refs"],
+                    "recurrence": {
+                        "kind": "INTERVAL",
+                        "timezone": "UTC",
+                        "starts_at": value["observed_at"],
+                        "expires_at": None,
+                        "interval_minutes": 60,
+                        "local_hour": None,
+                        "local_minute": None,
+                        "weekdays": [],
+                        "recovery": "LATEST_ONLY",
+                        "daylight_policy": "SKIP_GAP_FIRST_FOLD",
+                    },
+                },
+                provider="test",
+                model="test",
+                usage=ModelUsage(input_tokens=10, output_tokens=10, cost_usd=0.0001),
+            )
         if output_type in {FinalBriefContent, FidelityResponse}:
             value = json.loads(request.input_json)
             input = value["approved_research"]
@@ -189,6 +229,7 @@ class ResearchModel(TestModel):
         elif output_type is ResearchPublication:
             output = self.proposal(value, request.operation_ref)
         else:
+            assert output_type is ResearchReviewResponse and "historical_context" in value
             issues = []
             if self.mode == "veto":
                 issues = [
@@ -398,6 +439,7 @@ def application(dsn, mode="supported"):
         provider_rights_ref="synthetic-discovery",
         source_policy_ref="synthetic-source",
         brief_composition_approval_ref="UNPAID_FIXTURE_ONLY" if mode.startswith("brief-") else None,
+        recurring_approval_ref="UNPAID_RECURRING_FIXTURE" if mode == "brief-recurring" else None,
         limits=ResourceLimits(
             max_steps=16,
             max_model_calls=16,
@@ -414,17 +456,19 @@ def application(dsn, mode="supported"):
     tools = RightsTools(database, sessions, mode)
     service = RuntimeService(
         repository=operations,
-        execution=ResearchExecution(
-            model=model,
-            operations=operations,
-            sessions=sessions,
-            artifacts=sessions.artifacts,
-            canonical=PostgresCanonicalIntentRepository(database),
-            authorization=authorization,
-            tools=tools,
-            telemetry=app.telemetry,
-            tracking=PostgresTrackingRepository(database),
-            history=PostgresConversationHistory(database),
+        execution=(
+            execution := ResearchExecution(
+                model=model,
+                operations=operations,
+                sessions=sessions,
+                artifacts=sessions.artifacts,
+                canonical=PostgresCanonicalIntentRepository(database),
+                authorization=authorization,
+                tools=tools,
+                telemetry=app.telemetry,
+                tracking=PostgresTrackingRepository(database),
+                history=PostgresConversationHistory(database),
+            )
         ),
         authorization=authorization,
         telemetry=app.telemetry,
@@ -449,6 +493,7 @@ def application(dsn, mode="supported"):
         else None,
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
+    execution.research_history = ResearchHistory(research, sessions)
     return app, research, program
 
 

@@ -43,8 +43,10 @@ def test_identity_fields_never_exempt_actual_card_or_credential_assignment():
 def test_typed_reference_lists_keep_context_but_unknown_lists_do_not():
     assert not contains_research_secret_or_payment_data({"observation_refs": ["obs:" + HASH]})
     assert not contains_research_secret_or_payment_data({"evidence_refs": ["evidence:" + HASH]})
+    assert not contains_research_secret_or_payment_data({"basis_refs": ["evidence:" + HASH]})
     for value in ("4111 1111 1111 1111", "api_key=" + HASH, "password=foo"):
         assert contains_research_secret_or_payment_data({"evidence_refs": [value]})
+        assert contains_research_secret_or_payment_data({"basis_refs": [value]})
     assert contains_research_secret_or_payment_data({"caveats": ["obs:" + HASH]})
 
 

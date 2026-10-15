@@ -136,6 +136,73 @@ def completion_fixture(intent, publication, observation, *, material=False):
     )
 
 
+@pytest.mark.parametrize("tamper", ["history", "downgrade"])
+def test_review_history_commit_binding_and_legacy_downgrade_fence(tamper):
+    async def exercise():
+        from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+        from pib.persistence.models import ConversationEvidence
+
+        values, sessions, launch, intent, permit = await integrated_fixture()
+        db, owner, _, _, _, admission, _, observation, publication = values
+        await sessions.store_source(owner, admission.run_ref, observation, permit)
+        completion = completion_fixture(intent, publication, observation)
+        versions = launch.start.versions.model_copy(
+            update={"semantic_policy": "independent-research-review-v0.2"}
+        )
+        start = launch.start.model_copy(update={"versions": versions})
+        operations = PostgresRuntimeRepository(db, versions)
+        context_digest = fingerprint([])
+        await operations.create(
+            start,
+            "review-history:" + admission.run_ref,
+            ConversationEvidence(
+                evidence_ref="review-history:" + admission.run_ref,
+                conversation_id="review-history:" + admission.run_ref,
+                original_expression="Synthetic research admission",
+                role="research_command",
+            ),
+            {"historical_fingerprint": context_digest},
+        )
+        review = completion.review.model_copy(
+            update={
+                "assessment_version": "independent-research-review-v0.2",
+                "historical_context_fingerprint": context_digest,
+                "input_fingerprint": review_fingerprint(
+                    intent,
+                    publication,
+                    (observation,),
+                    historical_context_fingerprint=context_digest,
+                ),
+            }
+        )
+        invalid = completion
+        if tamper == "history":
+            digest = "f" * 64
+            invalid = completion.model_copy(
+                update={
+                    "review": review.model_copy(
+                        update={
+                            "historical_context_fingerprint": digest,
+                            "input_fingerprint": review_fingerprint(
+                                intent,
+                                publication,
+                                (observation,),
+                                historical_context_fingerprint=digest,
+                            ),
+                        }
+                    )
+                }
+            )
+        with pytest.raises(PortError, match="RESEARCH_REVIEW_HISTORY_MISMATCH"):
+            await sessions.finish(owner, admission.run_ref, intent, invalid)
+        assert await sessions.completion(owner, admission.run_ref) is None
+        valid = completion.model_copy(update={"review": review})
+        await sessions.finish(owner, admission.run_ref, intent, valid)
+        assert (await sessions.completion(owner, admission.run_ref)).review == review
+
+    run(exercise())
+
+
 def test_launch_and_ordered_event_replay_keep_original_identity_and_time():
     async def exercise():
         values, sessions, launch, _, _ = await integrated_fixture()

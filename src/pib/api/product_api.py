@@ -7,6 +7,7 @@ from typing import Any, Protocol, TypeVar
 
 from pydantic import ValidationError
 
+from pib.application.fulfilment import FulfilmentService
 from pib.application.knowledge_product import (
     ControlMutation,
     CorrectionMutation,
@@ -63,7 +64,9 @@ class ProductAPI:
         knowledge: KnowledgeProduct | None = None,
         workbench: ResearchWorkbench | None = None,
         research: ResearchApplicationService | None = None,
+        monitoring: FulfilmentService | None = None,
     ) -> None:
+        self.monitoring = monitoring
         self.research = research
         self.workbench = workbench
         self.knowledge = knowledge
@@ -165,6 +168,49 @@ class ProductAPI:
                     principal, diagnostics[1], token[1:-1], run_ref=selected
                 )
                 await self.reply(send, 200, details.model_dump(mode="json"))
+                return
+            monitoring_route = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/monitoring(?:/(pause|resume|complete|reactivate))?",
+                path,
+            )
+            if monitoring_route:
+                identity, action = monitoring_route.groups()
+                if self.monitoring is None:
+                    await self.service.owned(principal, identity)
+                    if method == "GET" and action is None:
+                        await self.reply(
+                            send,
+                            200,
+                            {
+                                "status": "NOT_MONITORED",
+                                "reason": "Monitoring is unavailable.",
+                                "next_investigation": None,
+                                "history": [],
+                            },
+                        )
+                        return
+                    raise ProductError("UNAVAILABLE")
+                if method == "GET" and action is None:
+                    query = scope.get("query_string", b"")
+                    cursor = re.fullmatch(rb"before=(occ_[a-f0-9]{32})", query) if query else None
+                    if query and cursor is None:
+                        raise ProductError("INVALID_REQUEST")
+                    result = await self.monitoring.read(
+                        principal, identity, before=cursor[1].decode("ascii") if cursor else None
+                    )
+                elif method == "POST" and action:
+                    if (
+                        headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json"
+                        or await self.body(receive) != {}
+                    ):
+                        raise ProductError("INVALID_REQUEST")
+                    token = headers.get(b"if-match", b"").decode("ascii", errors="ignore")
+                    if not re.fullmatch(r'"[a-f0-9]{32}"', token):
+                        raise ProductError("INVALID_REQUEST")
+                    result = await self.monitoring.control(principal, identity, token[1:-1], action)
+                else:
+                    raise ProductError("NOT_FOUND")
+                await self.reply(send, 200, result)
                 return
             research_route = re.fullmatch(
                 r"/api/v1/tracking/(trk_[a-f0-9]{32})/research(?:/(res_[a-f0-9]{32})(/cancel)?)?",
