@@ -206,11 +206,18 @@ class PostgresWorldRepository:
         async with self.database.transaction() as cx:
             rows = await (
                 await cx.execute(
-                    "WITH candidates AS (SELECT w.*,row_number() OVER (PARTITION BY identity_ref "
+                    "WITH search AS (SELECT %s='' AS all_records, "
+                    "to_tsquery('simple',(SELECT string_agg(quote_literal(term),' | ') "
+                    "FROM unnest(tsvector_to_array(to_tsvector('simple',%s))) AS term)) AS terms), "
+                    "candidates AS (SELECT w.*,to_tsvector('simple', "
+                    "(w.body->'update'->>'title')||' '||"
+                    "(w.body->'update'->>'understanding')||' '||"
+                    "(w.body->'update'->'aliases')::text) AS search_document,"
+                    "row_number() OVER (PARTITION BY identity_ref "
                     "ORDER BY revision DESC) AS rank FROM pii.world_revisions w "
                     "WHERE owner_scope=%s AND (%s::timestamptz IS NULL OR "
                     "(body->>'recorded_at')::timestamptz<=%s)) "
-                    "SELECT w.body FROM candidates w JOIN pii.research_runs r "
+                    "SELECT w.body FROM candidates w CROSS JOIN search JOIN pii.research_runs r "
                     "ON r.owner_scope=w.owner_scope AND r.run_ref=w.run_ref "
                     "WHERE (%s OR (rank=1 AND w.revision=(SELECT max(v.revision) "
                     "FROM pii.world_versions v "
@@ -219,9 +226,7 @@ class PostgresWorldRepository:
                     "AND r.revoked_at IS NULL AND r.expires_at>now() "
                     "AND (w.body->>'expires_at')::timestamptz>now() "
                     "AND pii.world_context_live(w.owner_scope,w.run_ref) "
-                    "AND (%s='' OR to_tsvector('simple', (w.body->'update'->>'title')||' '||"
-                    "(w.body->'update'->>'understanding')||' '||"
-                    "(w.body->'update'->'aliases')::text) @@ plainto_tsquery('simple',%s)) "
+                    "AND (search.all_records OR w.search_document @@ search.terms) "
                     "AND (%s::text[]='{}' OR identity_ref=ANY(%s)) "
                     "AND (%s::text[]='{}' OR kind=ANY(%s)) "
                     "AND (%s::text IS NULL OR EXISTS(SELECT 1 FROM "
@@ -233,17 +238,18 @@ class PostgresWorldRepository:
                     "AND (w.body->'update'->'temporal'->>'effective_from')::timestamptz<=%s "
                     "AND (w.body->'update'->'temporal'->>'effective_until' IS NULL OR "
                     "(w.body->'update'->'temporal'->>'effective_until')::timestamptz>%s))) "
-                    "ORDER BY (w.body->>'recorded_at')::timestamptz DESC,"
+                    "ORDER BY ts_rank_cd(w.search_document,search.terms) DESC NULLS LAST,"
+                    "(w.body->>'recorded_at')::timestamptz DESC,"
                     "identity_ref,revision DESC LIMIT %s",
                     (
+                        query.text,
+                        query.text,
                         scope,
                         query.recorded_before,
                         query.recorded_before,
                         query.include_history,
                         query.recorded_before,
                         query.recorded_before,
-                        query.text,
-                        query.text,
                         list(query.identity_refs),
                         list(query.identity_refs),
                         list(query.kinds),

@@ -8,6 +8,8 @@ from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.types import Contract
 
+WORLD_RETRIEVAL_VERSION = "v0.2"
+
 WorldRef = Annotated[str, Field(min_length=1, max_length=200, pattern=r"^[\w:./-]+$")]
 WorldIdentity = Annotated[str, Field(pattern=r"^wld_[a-f0-9]{32}$")]
 Narrative = Annotated[str, Field(min_length=1, max_length=6000, pattern=r"\S")]

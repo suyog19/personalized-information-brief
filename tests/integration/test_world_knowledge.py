@@ -137,6 +137,43 @@ async def prepared(principal=None, context=(), updates=None, lifetime=None, stor
     return values, sessions, intent, completion.model_copy(update={"review": review}), repository
 
 
+def test_natural_language_retrieval_ranks_overlap_without_requiring_every_query_word():
+    async def exercise():
+        values, sessions, intent, completion, repository = await prepared()
+        _, owner, _, _, _, admission, *_ = values
+        await sessions.finish(owner, admission.run_ref, intent, completion)
+        original = (await repository.find(owner, WorldQuery()))[0]
+        other, other_sessions, other_intent, other_completion, _ = await prepared(
+            owner,
+            updates=lambda source: (
+                update(
+                    title="Calibration note",
+                    understanding="The pilot instrument was calibrated.",
+                    evidence_refs=[source.observation_ref],
+                ),
+            ),
+        )
+        await other_sessions.finish(owner, other[5].run_ref, other_intent, other_completion)
+        matches = await repository.find(
+            owner,
+            WorldQuery(text="adults pilot findings, contraindications and long-term follow-up"),
+        )
+        assert len(matches) == 2
+        assert matches[0] == original
+        assert await repository.find(owner, WorldQuery(text="oceanography bathymetry")) == ()
+        assert await repository.find(owner, WorldQuery(text=" ' | ! % ")) == ()
+        assert (
+            await repository.find(
+                owner,
+                WorldQuery(text="pilot", identity_refs=("wld_" + "f" * 32,)),
+            )
+            == ()
+        )
+        assert await repository.find(Principal(user_id="foreign"), WorldQuery(text="pilot")) == ()
+
+    run(exercise())
+
+
 def test_knowledge_is_reusable_across_investigations_with_exact_history_and_replay():
     async def exercise():
         values, sessions, intent, completion, repository = await prepared()

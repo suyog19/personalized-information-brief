@@ -36,7 +36,7 @@ from pib.core.fulfilment import (
     fulfilment_capabilities,
 )
 from pib.core.types import VersionEnvelope
-from pib.core.world import WorldRevision, allocated_world_refs
+from pib.core.world import WORLD_RETRIEVAL_VERSION, WorldRevision, allocated_world_refs
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
 from pib.memory.research_privacy import (
@@ -110,7 +110,12 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "research-storage": "v0.1",
             "platform-iam": "v0.2",
             **(
-                {"world-knowledge": "v0.1", "world-review": "v0.3", "world-brief-fidelity": "v0.4"}
+                {
+                    "world-knowledge": "v0.1",
+                    "world-retrieval": WORLD_RETRIEVAL_VERSION,
+                    "world-review": "v0.3",
+                    "world-brief-fidelity": "v0.4",
+                }
                 if program.world_knowledge_approval_ref
                 else {}
             ),
@@ -661,7 +666,7 @@ class ResearchExecution:
                 ToolRequest(
                     operation_ref=tool_operation_ref(action_ref, "research.retrieve_knowledge"),
                     tool_name="research.retrieve_knowledge",
-                    tool_version="v0.1",
+                    tool_version=WORLD_RETRIEVAL_VERSION,
                     information_boundary="OWNER",
                     arguments=decision.knowledge_query.model_dump(mode="json"),
                 )

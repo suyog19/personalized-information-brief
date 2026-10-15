@@ -41,6 +41,14 @@ public source fetcher. The shared Runtime continues to enforce operations and co
 and never interprets knowledge or continuity. Consumed context is untrusted derived
 understanding, separate from current inspected evidence and Cluster 2 history.
 
+Retrieval capability v0.2 treats text as a bounded lexical search, ranking overlapping
+terms before recency. Additional investigatory words need not occur in every matching
+record. PostgreSQL quotes normalized lexemes before building its disjunction; input
+cannot supply query operators. Exact identity, type, relationship, time, owner and
+rights filters remain conjunctive. Retrieved matches are candidates for semantic
+inspection, not a conclusion of identity or relevance. Empty text permits bounded
+filtered browsing; nonempty text with no searchable lexemes returns no match.
+
 The application checks authenticated owner/tenant, `pii.context.read` on every
 contributing tracking resource, exact retained source versions, source permits and
 current rights configuration before release and again before model/tool dispatch,
