@@ -29,7 +29,11 @@ from pib.core.final_brief import (
     BriefComposition,
     composition_input,
 )
-from pib.core.fulfilment import FULFILMENT_VERSION
+from pib.core.fulfilment import (
+    FULFILMENT_CAPABILITY_VERSION,
+    FULFILMENT_VERSION,
+    fulfilment_capabilities,
+)
 from pib.core.types import VersionEnvelope
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
@@ -104,7 +108,11 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "research-storage": "v0.1",
             "platform-iam": "v0.2",
             **(
-                {"fulfilment": FULFILMENT_VERSION, "research-history": "v0.1"}
+                {
+                    "fulfilment": FULFILMENT_VERSION,
+                    "fulfilment-capabilities": FULFILMENT_CAPABILITY_VERSION,
+                    "research-history": "v0.1",
+                }
                 if program.recurring_approval_ref
                 else {}
             ),
@@ -544,21 +552,19 @@ class ResearchExecution:
         if launch.start.input.get("purpose") == "fulfilment":
             if launch.program.recurring_approval_ref is None:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_NOT_APPROVED")
+            capabilities = fulfilment_capabilities(
+                brief_composition=launch.program.brief_composition_approval_ref is not None,
+                source_inspection=bool(source_scopes),
+                historical_context=self.research_history is not None,
+                source_discovery=discovery_available,
+            )
             fulfilment_proposal = await assess_fulfilment(
                 model,
                 json.dumps(
                     {
                         **context.model_dump(mode="json"),
-                        "available_fulfilment_capabilities": [
-                            "research",
-                            "public_web",
-                            "historical_context",
-                            *(
-                                ["in_app_brief"]
-                                if launch.program.brief_composition_approval_ref
-                                else []
-                            ),
-                        ],
+                        "available_fulfilment_capabilities": capabilities.available_capabilities,
+                        "fulfilment_capability_catalogue": capabilities.model_dump(mode="json"),
                         "operating_limits": record.limits.model_dump(mode="json"),
                         "operating_approval_expires_at": launch.program.expires_at.isoformat(),
                     }
@@ -579,6 +585,7 @@ class ResearchExecution:
                     occurred_at=utc_now(),
                     data={
                         "version": FULFILMENT_VERSION,
+                        "capability_catalogue_version": capabilities.version,
                         "proposal": fulfilment_proposal.model_dump(mode="json"),
                     },
                 ),

@@ -116,6 +116,11 @@ See [project status](../status/current-project-status.md), [developer setup](../
 
 ## Cluster 2 development candidate
 
+The planning input includes a separately versioned product capability catalogue:
+implemented monitoring controls, supported schedules and exclusions, with optional
+capabilities reflecting runtime configuration. The existing semantic prompt and
+canonical contracts are unchanged; application checks retain execution authority.
+
 Recurring/bounded monitoring extends the existing monolith. A bounded assessment
 mode invokes the reusable fulfilment skill through ResearchExecution and the shared
 Runtime/model ledger. PostgreSQL schedule versions, immutable occurrence identities

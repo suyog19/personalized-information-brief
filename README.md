@@ -79,4 +79,6 @@ research context and the existing evaluated final-brief path are implemented on 
 feature branch. Functional/semantic acceptance and integration review are pending.
 Existing programmes remain recurrence-disabled. See the [implementation assessment](docs/implementation/cluster2-recurring-fulfilment-v0.1.md)
 and [recurring fulfilment contract](docs/contracts/recurring-fulfilment-v0.1.md).
+Planning receives versioned catalogue data for implemented lifecycle controls and
+explicit exclusions; that catalogue does not grant execution permission.
 No paid execution, hosted CI, deployment or merge is authorized by this change.

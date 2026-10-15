@@ -80,4 +80,11 @@ Complete; the workbook remains unchanged pending functional acceptance.
 See [implementation/decisions](../implementation/cluster2-recurring-fulfilment-v0.1.md),
 [the execution contract](../contracts/recurring-fulfilment-v0.1.md) and
 [the separate proposed evaluation](../implementation/cluster2-semantic-evaluation-proposal-v0.1.md).
-No paid Cluster 2 operations, push, hosted CI or merge have been authorized.
+The original implementation stop preceded push/CI/semantic authorization. Subsequent
+owner approval produced PR #84 at `bbb68d1`, with one green optimized CI attempt.
+The first Development semantic study stopped on a false unsupported pause/resume
+decision (12 calls, USD 0.123086, no unresolved exposure); see the retained
+[evaluation and review](../implementation/cluster2-semantic-evaluation-and-review-2026-10-15.md).
+The owner has authorized a focused catalogue correction and bounded continuation
+within the existing USD 5 ceiling. The correction preserves planner prompts and
+canonical semantics. No further push, hosted CI or merge is authorized.

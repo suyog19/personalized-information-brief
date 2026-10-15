@@ -86,6 +86,13 @@ class ResearchModel(TestModel):
     async def generate(self, request, output_type):
         if output_type is FulfilmentProposal:
             value = json.loads(request.input_json)
+            catalogue = value["fulfilment_capability_catalogue"]
+            assert {"pause", "resume", "complete", "reactivate"} <= set(
+                catalogue["monitoring_controls"]
+            )
+            assert "external_email_delivery" in catalogue["unsupported_capabilities"]
+            assert catalogue["available_capabilities"] == value["available_fulfilment_capabilities"]
+            assert catalogue["source_discovery_available"] == value["discovery_available"]
             await count_call(
                 self.database, "FulfilmentProposal", request.operation_ref, value["run_ref"]
             )

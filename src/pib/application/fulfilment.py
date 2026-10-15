@@ -9,7 +9,12 @@ from pib.application.models import ProductError, TrackingRecord
 from pib.application.ports import TrackingRepository
 from pib.application.services.research import ResearchApplicationService, research_start_fingerprint
 from pib.core.errors import PortError
-from pib.core.fulfilment import FULFILMENT_VERSION, FulfilmentProposal, Recurrence
+from pib.core.fulfilment import (
+    FULFILMENT_VERSION,
+    FulfilmentProposal,
+    Recurrence,
+    fulfilment_capabilities,
+)
 from pib.core.intent_semantics import Authority, Lifecycle
 from pib.core.types import Contract
 from pib.identity.models import AuthorizationRequest, Principal
@@ -262,7 +267,9 @@ class FulfilmentService:
                     ),
                 )
                 return
-            capabilities = {"research", "in_app_brief", "historical_context", "public_web"}
+            capabilities = fulfilment_capabilities(
+                brief_composition=research.program.brief_composition_approval_ref is not None
+            ).available_capabilities
             if not set(proposal.required_capabilities).issubset(capabilities):
                 await self.repository.transition(
                     principal,

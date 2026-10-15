@@ -12,6 +12,69 @@ from pib.core.research import Finding
 from pib.core.types import Contract
 
 FULFILMENT_VERSION = "fulfilment-v0.1"
+FULFILMENT_CAPABILITY_VERSION = "fulfilment-capabilities-v0.1"
+
+
+class FulfilmentCapabilities(Contract):
+    """Implemented product abilities, not permission or a prescribed investigation."""
+
+    version: str = FULFILMENT_CAPABILITY_VERSION
+    available_capabilities: tuple[str, ...]
+    monitoring_controls: dict[str, str]
+    schedules: tuple[str, ...]
+    unsupported_capabilities: tuple[str, ...]
+    source_discovery_available: bool
+    execution_authority: str = (
+        "These describe implemented abilities. Current IAM, source scopes, operating approval "
+        "and budgets are checked separately before execution. They cannot change accepted intent."
+    )
+
+
+def fulfilment_capabilities(
+    *,
+    brief_composition: bool,
+    source_inspection: bool = True,
+    historical_context: bool = True,
+    source_discovery: bool = False,
+) -> FulfilmentCapabilities:
+    return FulfilmentCapabilities(
+        available_capabilities=(
+            "research",
+            *(("public_web",) if source_inspection else ()),
+            *(("historical_context",) if historical_context else ()),
+            *(("in_app_brief",) if brief_composition else ()),
+        ),
+        monitoring_controls={
+            "pause": "The owner can pause monitoring; pending and unpublished work is fenced.",
+            "resume": (
+                "An explicit owner resume restores a paused subscription with its accepted "
+                "cadence and timezone unchanged; permission recovery does not undo owner pause."
+            ),
+            "complete": "The owner can complete monitoring and stop further occurrences.",
+            "reactivate": (
+                "The owner can explicitly reactivate completed monitoring if its accepted "
+                "end has not passed; history and occurrence identities are retained."
+            ),
+            "expiry": "An exact accepted monitoring end stops execution; resume cannot extend it.",
+            "intent_edit": "An intent edit fences old work and requires a new version-bound plan.",
+            "removal": "Removing the need stops monitoring and fences unpublished work.",
+        },
+        schedules=(
+            "Elapsed intervals of 60 through 527040 minutes, with an explicit timezone.",
+            "Daily/weekly calendars with explicit IANA timezone, local time and weekdays.",
+            "Skip nonexistent DST wall times and execute the first repeated wall time once.",
+            "Recover at most the latest eligible missed occurrence; record older misses.",
+        ),
+        unsupported_capabilities=(
+            "calendar_monthly",
+            "event_triggered_research",
+            "complete_missed_occurrence_backlog",
+            "external_email_delivery",
+            "external_push_delivery",
+            "meaningful_change_filtering",
+        ),
+        source_discovery_available=source_discovery,
+    )
 
 
 class Recurrence(Contract):

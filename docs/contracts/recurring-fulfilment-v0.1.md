@@ -24,6 +24,16 @@ capability names and executable recurrence. A model's FEASIBLE result cannot
 override a failed check. Unsupported/ambiguous requirements remain visible.
 The plan's semantic quality requires separately approved real-model evaluation.
 
+Planning input also carries `fulfilment-capabilities-v0.1`: implemented monitoring
+controls (pause/resume, completion/reactivation, expiry, intent edits and removal),
+supported scheduling/recovery policies and explicit exclusions. This is product
+capability data, not a planner prompt change or execution permission. Optional
+briefing, source inspection, history and discovery reflect the configured runtime.
+The same catalogue defines the application capability-name eligibility check;
+current IAM/rights/programme checks still determine whether execution is admitted.
+Its version is attributed independently in Runtime versions and assessment events,
+so an old assessment cannot silently acquire the corrected capability description.
+
 ## Records and lifecycle
 
 `fulfilment_schedules` stores application control metadata: immutable version

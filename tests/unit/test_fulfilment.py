@@ -5,7 +5,39 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from pydantic import ValidationError
 
-from pib.core.fulfilment import FulfilmentProposal, Recurrence, occurrence_ref
+from pib.core.fulfilment import (
+    FulfilmentProposal,
+    Recurrence,
+    fulfilment_capabilities,
+    occurrence_ref,
+)
+
+
+def test_planning_catalogue_exposes_lifecycle_without_promising_excluded_capabilities():
+    value = fulfilment_capabilities(brief_composition=True)
+    assert {"pause", "resume", "complete", "reactivate", "expiry", "intent_edit", "removal"} <= set(
+        value.monitoring_controls
+    )
+    assert "explicit owner resume" in value.monitoring_controls["resume"]
+    assert "cadence and timezone unchanged" in value.monitoring_controls["resume"]
+    assert "resume cannot extend" in value.monitoring_controls["expiry"]
+    assert {
+        "calendar_monthly",
+        "event_triggered_research",
+        "complete_missed_occurrence_backlog",
+        "external_email_delivery",
+        "external_push_delivery",
+        "meaningful_change_filtering",
+    } <= set(value.unsupported_capabilities)
+    assert not set(value.unsupported_capabilities) & set(value.available_capabilities)
+
+
+def test_planning_catalogue_uses_actual_optional_capabilities():
+    value = fulfilment_capabilities(
+        brief_composition=False, source_inspection=False, historical_context=False
+    )
+    assert value.available_capabilities == ("research",)
+    assert not value.source_discovery_available
 
 
 def recurrence(**changes):
