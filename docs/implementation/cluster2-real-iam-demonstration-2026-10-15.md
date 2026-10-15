@@ -37,6 +37,9 @@ were snapshotted and paused through the normal UI before programme selection.
 | History/evaluation/publication | No paired investigation, historical-context delivery, independent research review, composition/fidelity or new final brief was run in this segment |
 | Administration | Actual plan and schedule were inspected before pause; snapshots retain the FEASIBLE plan, canonical lineage, verified due instants and pause/resume lifecycle. Missing post-pause plan details are reported as failure |
 
+An additional check at 13:00:52 IST, after the first planned due time, confirmed
+zero occurrences, no active schedules and unchanged financial accounting.
+
 No Research Now, internal manual dispatch API, synthetic publication injection,
 clock manipulation, extra investigation or automatic paid retry was used.
 
