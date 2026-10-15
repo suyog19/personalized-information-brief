@@ -136,6 +136,13 @@ The merged PR reports local integration and browser coverage and hosted checks. 
 
 ## Cluster 2 recurring monitoring candidate
 
+Windows installs the pinned `tzdata` data package for Python's standard-library
+`zoneinfo` fallback. Linux uses the existing pinned runtime image's system data.
+This supplies IANA timezone rules without another scheduling library. Keep Windows
+checkout paths short: a clean checkout at `C:/Users/ADMIN/repositories/pib-c2`
+succeeds; adding the longer `.git/cluster2-clean-checkout` prefix exceeded Windows
+path limits for existing atlas evidence filenames. No historical filenames were changed.
+
 Apply append-only migration `0020_recurring_fulfilment.sql` through the existing
 local migration/setup process. No historic migration or DEV dataset is rewritten.
 The existing Runtime API lifespan starts the monitoring reconciler; keeping the

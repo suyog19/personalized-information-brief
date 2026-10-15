@@ -32,6 +32,11 @@ Base: sj-integrated, d28b3ef9a0e48f419a72c153ade2a42f7b1f2aec.
 
 ## Decisions and limits
 
+Python's standard-library zoneinfo performs timezone calculations. The small
+Windows-only tzdata data dependency is pinned to the locally verified 2026.5
+distribution; Linux retains the pinned image's existing system zone data. This
+does not add a scheduling framework or another execution engine.
+
 The explicit recurring or bounded monitoring lifecycle is the user's recurrence request. Execution also
 requires a separately approved recurring programme reference, current IAM, source
 rights and existing aggregate/per-run budget controls. Old approvals default to
