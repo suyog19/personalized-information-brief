@@ -32,6 +32,7 @@ _IDENTITIES = frozenset(
         "research_review_ref",
         "brief_ref",
         "review_ref",
+        "review_refs",
         "context_refs",
         "evidence_refs",
         "basis_refs",

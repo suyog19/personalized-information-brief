@@ -13,6 +13,7 @@ from pib.core.types import Contract
 
 FULFILMENT_VERSION = "fulfilment-v0.1"
 FULFILMENT_CAPABILITY_VERSION = "fulfilment-capabilities-v0.1"
+ACCEPTED_PLAN_VERSION: Literal["accepted-fulfilment-plan-v0.1"] = "accepted-fulfilment-plan-v0.1"
 
 
 class FulfilmentCapabilities(Contract):
@@ -155,6 +156,39 @@ class FulfilmentProposal(Contract):
     def executable(self) -> "FulfilmentProposal":
         if self.assessment == "FEASIBLE" and self.recurrence is None:
             raise ValueError("feasible recurrence requires an executable proposal")
+        return self
+
+
+class AcceptedFulfilmentPlan(Contract):
+    """Immutable application authority, containing no model narrative or source content."""
+
+    version: Literal["accepted-fulfilment-plan-v0.1"] = ACCEPTED_PLAN_VERSION
+    plan_ref: str
+    schedule_ref: str
+    configuration_ref: str
+    tracking_ref: str
+    canonical_ref: str
+    canonical_version: int = Field(ge=1)
+    edit_token: str
+    planning_run_ref: str
+    proposal_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    program_ref: str
+    program_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    research_versions_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    recurrence: Recurrence
+    required_capabilities: tuple[
+        Literal["research", "public_web", "historical_context", "in_app_brief"], ...
+    ] = Field(max_length=4)
+    basis_refs: tuple[str, ...] = Field(min_length=1, max_length=40)
+    accepted_at: AwareDatetime
+    valid_until: AwareDatetime
+
+    @model_validator(mode="after")
+    def bounded(self) -> "AcceptedFulfilmentPlan":
+        if self.valid_until <= self.accepted_at or (
+            self.recurrence.expires_at is not None and self.valid_until > self.recurrence.expires_at
+        ):
+            raise ValueError("accepted plan exceeds its execution authority")
         return self
 
 

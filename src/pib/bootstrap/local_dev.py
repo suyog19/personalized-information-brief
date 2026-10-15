@@ -34,12 +34,19 @@ def versions() -> dict[str, Any]:
     ).model_dump(mode="json")
 
 
-async def infrastructure_health(database: Database) -> dict[str, bool]:
+async def infrastructure_health(
+    database: Database, *, migrations_directory: Path = Path("/app/migrations")
+) -> dict[str, bool]:
+    expected = [
+        int(path.name.split("_", 1)[0]) for path in sorted(migrations_directory.glob("*.sql"))
+    ]
     async with database.transaction() as connection:
         cursor = await connection.execute(
             "SELECT version FROM pii.schema_migrations ORDER BY version"
         )
-        migrated = [row["version"] for row in await cursor.fetchall()] == list(range(1, 20))
+        migrated = (
+            bool(expected) and [row["version"] for row in await cursor.fetchall()] == expected
+        )
     async with httpx.AsyncClient(timeout=3) as client:
         response = await client.get(
             os.environ.get("PIB_DAPR_HTTP_URL", "http://127.0.0.1:3500") + "/v1.0/healthz/outbound"
@@ -159,7 +166,10 @@ def main() -> None:
                     await connection.execute(
                         "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA pii TO pii_app"
                     )
-                print("PII migrations 0001–0019 applied; application DML grants ready.")
+                    await connection.execute(
+                        "REVOKE UPDATE,DELETE ON pii.fulfilment_plans FROM pii_app"
+                    )
+                print("PII packaged migrations applied; application DML grants ready.")
 
             asyncio.run(migrate())
         elif args.command == "runtime":

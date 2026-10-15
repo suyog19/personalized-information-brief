@@ -11,6 +11,7 @@ from pib.application.services.research import ResearchApplicationService, resear
 from pib.core.errors import PortError
 from pib.core.fulfilment import (
     FULFILMENT_VERSION,
+    AcceptedFulfilmentPlan,
     FulfilmentProposal,
     Recurrence,
     fulfilment_capabilities,
@@ -45,6 +46,7 @@ class MonitoringSchedule(Contract):
     reason: str
     plan_run_ref: str | None = None
     plan_fingerprint: str | None = None
+    plan_ref: str | None = None
     assessment_generation: int = 0
     recurrence: Recurrence | None = None
     next_due: AwareDatetime | None = None
@@ -52,6 +54,12 @@ class MonitoringSchedule(Contract):
 
 
 class MonitoringRepository(Protocol):
+    async def accept_plan(
+        self, principal: Principal, schedule: MonitoringSchedule, plan: AcceptedFulfilmentPlan
+    ) -> MonitoringSchedule: ...
+    async def accepted_plan(
+        self, principal: Principal, schedule: MonitoringSchedule
+    ) -> AcceptedFulfilmentPlan | None: ...
     async def records(self, after: str) -> tuple[TrackingRecord, ...]: ...
     async def current(self, principal: Principal, identity: str) -> MonitoringSchedule | None: ...
     async def save(
@@ -96,6 +104,28 @@ class FulfilmentService:
         self.repository, self.tracking, self.canonical = repository, tracking, canonical
         self.authorization, self.research = authorization, research
         self.cursor = ""
+
+    async def executable_plan(
+        self, principal: Principal, schedule: MonitoringSchedule
+    ) -> AcceptedFulfilmentPlan | None:
+        plan = await self.repository.accepted_plan(principal, schedule)
+        research = self.research
+        if plan is None or research is None:
+            return None
+        if (
+            plan.valid_until <= utc_now()
+            or plan.program_fingerprint != fingerprint(research.program.model_dump(mode="json"))
+            or plan.research_versions_fingerprint
+            != fingerprint(research.versions.model_dump(mode="json"))
+            or not research.program.recurring_approval_ref
+            or not research.program.brief_composition_approval_ref
+            or not set(plan.required_capabilities).issubset(
+                fulfilment_capabilities(brief_composition=True).available_capabilities
+            )
+            or not await research.available(principal, schedule.tracking_ref)
+        ):
+            return None
+        return plan
 
     async def owned(self, principal: Principal, identity: str) -> TrackingRecord:
         record = await self.tracking.get(principal, identity)
@@ -220,6 +250,18 @@ class FulfilmentService:
                 "Research permissions, source rights or operating approval are unavailable.",
             )
             return
+        if (
+            schedule.recurrence is not None
+            and await self.executable_plan(principal, schedule) is None
+        ):
+            await self.repository.transition(
+                principal,
+                schedule,
+                "BLOCKED",
+                "The accepted execution plan is unavailable or no longer valid. "
+                "Explicit reassessment is required.",
+            )
+            return
         if schedule.status == "BLOCKED" and schedule.recurrence is not None:
             schedule = await self.repository.transition(
                 principal, schedule, "ACTIVE", "Operating permissions are available again."
@@ -290,22 +332,57 @@ class FulfilmentService:
                 return
             # Programme expiry is an operating block, never a rewrite of requested expiry.
             next_due = recurrence.next_after(schedule.created_at, inclusive=True)
-            schedule = await self.repository.save(
-                principal,
-                schedule.model_copy(
-                    update={
-                        "status": "ACTIVE" if next_due else "EXPIRED",
-                        "reason": "Monitoring is active."
-                        if next_due
-                        else "The accepted monitoring period has ended.",
-                        "plan_run_ref": run_ref,
-                        "plan_fingerprint": fingerprint(proposal.model_dump(mode="json")),
-                        "recurrence": recurrence,
-                        "next_due": next_due,
-                    }
+            adopted = schedule.model_copy(
+                update={
+                    "status": "ACTIVE" if next_due else "EXPIRED",
+                    "reason": "Monitoring is active."
+                    if next_due
+                    else "The accepted monitoring period has ended.",
+                    "plan_run_ref": run_ref,
+                    "plan_fingerprint": fingerprint(proposal.model_dump(mode="json")),
+                    "recurrence": recurrence,
+                    "next_due": next_due,
+                }
+            )
+            if next_due is None:
+                await self.repository.save(principal, adopted)
+                return
+            plan_ref = "pln_" + fingerprint([schedule.schedule_ref, adopted.plan_fingerprint])[:32]
+            plan = AcceptedFulfilmentPlan(
+                plan_ref=plan_ref,
+                schedule_ref=schedule.schedule_ref,
+                configuration_ref=schedule.configuration_ref or schedule.schedule_ref,
+                tracking_ref=identity,
+                canonical_ref=intent.canonical_ref,
+                canonical_version=intent.version,
+                edit_token=record.edit_token,
+                planning_run_ref=run_ref,
+                proposal_fingerprint=adopted.plan_fingerprint or "",
+                program_ref=research.program.program_ref,
+                program_fingerprint=fingerprint(research.program.model_dump(mode="json")),
+                research_versions_fingerprint=fingerprint(
+                    research.versions.model_dump(mode="json")
                 ),
+                recurrence=recurrence,
+                required_capabilities=proposal.required_capabilities,
+                basis_refs=proposal.basis_refs,
+                accepted_at=utc_now(),
+                valid_until=min(research.program.expires_at, recurrence.expires_at)
+                if recurrence.expires_at
+                else research.program.expires_at,
+            )
+            schedule = await self.repository.accept_plan(
+                principal, adopted.model_copy(update={"plan_ref": plan_ref}), plan
             )
         if schedule.status == "ACTIVE":
+            if await self.executable_plan(principal, schedule) is None:
+                await self.repository.transition(
+                    principal,
+                    schedule,
+                    "BLOCKED",
+                    "The accepted execution plan is unavailable or no longer valid.",
+                )
+                return
             occurrence = await self.repository.due(principal, schedule, utc_now())
             if occurrence:
                 await self.dispatch(principal, schedule, occurrence)
@@ -405,11 +482,13 @@ class FulfilmentService:
         record = await self.owned(principal, identity)
         schedule = await self.repository.current(principal, identity)
         history = await self.repository.history(principal, identity, before=before)
-        plan = next(
-            (p for p in history["plans"] if schedule and p["run_ref"] == schedule.plan_run_ref),
-            None,
+        plan = await self.repository.accepted_plan(principal, schedule) if schedule else None
+        explanation = (
+            "A monitoring plan has been accepted. Investigations remain subject "
+            "to current permissions and operating limits."
+            if plan
+            else None
         )
-        explanation = plan.get("data", {}).get("proposal", {}).get("explanation") if plan else None
         brief_refs: dict[str, list[str]] = {}
         if self.research and self.research.briefs:
             for occurrence in history["occurrences"]:
@@ -423,6 +502,7 @@ class FulfilmentService:
             "status": schedule.status if schedule else "NOT_MONITORED",
             "reason": schedule.reason if schedule else "This need is not currently monitored.",
             "assessment": explanation,
+            "accepted_plan": plan.model_dump(mode="json") if diagnostics and plan else None,
             "next_cursor": history["next_cursor"],
             "next_investigation": schedule.next_due.isoformat()
             if schedule and schedule.status == "ACTIVE" and schedule.next_due
@@ -481,6 +561,11 @@ class FulfilmentService:
             ("complete", "COMPLETED"),
             ("reactivate", "ACTIVE"),
         }:
+            if (
+                action in {"resume", "reactivate"}
+                and await self.executable_plan(principal, schedule) is None
+            ):
+                raise ProductError("CONFLICT")
             return await self.read(principal, identity)
         if action == "pause" and schedule.status in {"ACTIVE", "ASSESSING", "BLOCKED"}:
             await self.repository.transition(principal, schedule, "PAUSED", "Paused by you.")
@@ -499,6 +584,8 @@ class FulfilmentService:
                 and schedule.recurrence.expires_at
                 and schedule.recurrence.expires_at <= utc_now()
             ):
+                raise ProductError("CONFLICT")
+            if schedule.recurrence and await self.executable_plan(principal, schedule) is None:
                 raise ProductError("CONFLICT")
             await self.repository.transition(
                 principal,

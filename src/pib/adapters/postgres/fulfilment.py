@@ -8,13 +8,120 @@ from psycopg.types.json import Jsonb
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.application.fulfilment import MonitoringSchedule
 from pib.application.models import ProductError, TrackingRecord
-from pib.core.fulfilment import occurrence_ref
+from pib.core.fulfilment import AcceptedFulfilmentPlan, FulfilmentProposal, occurrence_ref
 from pib.identity.models import Principal
+from pib.runtime.policy import fingerprint
 
 
 class PostgresMonitoring:
     def __init__(self, database: Database) -> None:
         self.database = database
+
+    async def accepted_plan(
+        self, principal: Principal, schedule: MonitoringSchedule
+    ) -> AcceptedFulfilmentPlan | None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT p.body,p.fingerprint FROM pii.fulfilment_plans p "
+                    "JOIN pii.fulfilment_schedules s USING(owner_scope,schedule_ref) "
+                    "JOIN pii.tracking t ON t.owner_scope=s.owner_scope AND t.id=s.tracking_ref "
+                    "WHERE p.owner_scope=%s AND p.plan_ref=%s AND s.schedule_ref=%s "
+                    "AND t.removed_at IS NULL AND t.record->>'state'='saved' "
+                    "AND s.body->>'edit_token'=t.record->>'edit_token' "
+                    "AND pii.fulfilment_plan_valid(s.owner_scope,s.body)",
+                    (owner_scope(principal), schedule.plan_ref, schedule.schedule_ref),
+                )
+            ).fetchone()
+        if row is None:
+            return None
+        try:
+            plan = AcceptedFulfilmentPlan.model_validate(row["body"])
+        except ValueError:
+            return None
+        if fingerprint(plan.model_dump(mode="json")) != row["fingerprint"] or (
+            plan.recurrence != schedule.recurrence
+            or plan.tracking_ref != schedule.tracking_ref
+            or plan.proposal_fingerprint != schedule.plan_fingerprint
+            or plan.planning_run_ref != schedule.plan_run_ref
+            or plan.canonical_ref != schedule.canonical_ref
+            or plan.canonical_version != schedule.canonical_version
+            or plan.edit_token != schedule.edit_token
+            or plan.configuration_ref != (schedule.configuration_ref or schedule.schedule_ref)
+        ):
+            return None
+        return plan
+
+    async def accept_plan(
+        self, principal: Principal, schedule: MonitoringSchedule, plan: AcceptedFulfilmentPlan
+    ) -> MonitoringSchedule:
+        plan = AcceptedFulfilmentPlan.model_validate_json(plan.model_dump_json())
+        scope = owner_scope(principal)
+        async with self.database.transaction() as cx:
+            await self._lock(cx, scope, schedule.tracking_ref, schedule.edit_token)
+            row = await (
+                await cx.execute(
+                    "SELECT body FROM pii.fulfilment_schedules WHERE owner_scope=%s "
+                    "AND schedule_ref=%s FOR UPDATE",
+                    (scope, schedule.schedule_ref),
+                )
+            ).fetchone()
+            if row is None:
+                raise ProductError("CONFLICT")
+            current = MonitoringSchedule.model_validate(row["body"])
+            if current.status not in {"ASSESSING", "BLOCKED"}:
+                return current
+            event = await (
+                await cx.execute(
+                    "SELECT e.body FROM pii.research_events e JOIN pii.research_launches l "
+                    "USING(owner_scope,run_ref) JOIN pii.research_runs r "
+                    "USING(owner_scope,run_ref) "
+                    "JOIN pii.runs x ON x.run_id=r.runtime_run_ref AND x.owner_scope=r.owner_scope "
+                    "WHERE e.owner_scope=%s AND e.run_ref=%s AND r.tracking_ref=%s "
+                    "AND l.program_ref=%s AND r.revoked_at IS NULL "
+                    "AND r.expires_at>clock_timestamp() "
+                    "AND x.status='COMPLETED' AND e.body->>'kind'='fulfilment.assessed' "
+                    "AND l.body->'start'->'input'->>'execution_key'=%s",
+                    (
+                        scope,
+                        plan.planning_run_ref,
+                        schedule.tracking_ref,
+                        plan.program_ref,
+                        schedule.schedule_ref + ":plan:" + str(current.assessment_generation),
+                    ),
+                )
+            ).fetchone()
+            if (
+                event is None
+                or fingerprint(event["body"]["data"]["proposal"]) != plan.proposal_fingerprint
+                or plan.proposal_fingerprint != schedule.plan_fingerprint
+                or plan.plan_ref != schedule.plan_ref
+                or plan.schedule_ref != schedule.schedule_ref
+                or plan.tracking_ref != schedule.tracking_ref
+            ):
+                raise ProductError("CONFLICT")
+            proposal = FulfilmentProposal.model_validate(event["body"]["data"]["proposal"])
+            if (
+                proposal.assessment != "FEASIBLE"
+                or proposal.recurrence != plan.recurrence
+                or proposal.required_capabilities != plan.required_capabilities
+                or proposal.basis_refs != plan.basis_refs
+            ):
+                raise ProductError("CONFLICT")
+            await cx.execute(
+                "INSERT INTO pii.fulfilment_plans"
+                "(owner_scope,schedule_ref,plan_ref,body,fingerprint) "
+                "VALUES(%s,%s,%s,%s,%s)",
+                (
+                    scope,
+                    plan.schedule_ref,
+                    plan.plan_ref,
+                    Jsonb(plan.model_dump(mode="json")),
+                    fingerprint(plan.model_dump(mode="json")),
+                ),
+            )
+            await self._write(cx, scope, schedule)
+        return schedule
 
     async def attempt(
         self,
@@ -127,6 +234,8 @@ class PostgresMonitoring:
     async def transition(
         self, principal: Principal, schedule: MonitoringSchedule, status: str, reason: str
     ) -> MonitoringSchedule:
+        if status == "ACTIVE" and await self.accepted_plan(principal, schedule) is None:
+            raise ProductError("CONFLICT")
         scope = owner_scope(principal)
         async with self.database.transaction() as cx:
             await self._lock(cx, scope, schedule.tracking_ref, schedule.edit_token)
@@ -173,6 +282,8 @@ class PostgresMonitoring:
                 or current.status not in {"ACTIVE", "EXPIRED"}
                 or current.recurrence is None
             ):
+                return None
+            if current.status == "ACTIVE" and await self.accepted_plan(principal, current) is None:
                 return None
             # Recover unfinished acknowledgements and observe actual Runtime completion.
             pending = await (
@@ -293,11 +404,10 @@ class PostgresMonitoring:
             ).fetchall()
             plans = await (
                 await cx.execute(
-                    "SELECT e.run_ref,e.body FROM pii.research_events e "
-                    "JOIN pii.research_runs r USING(owner_scope,run_ref) "
-                    "WHERE r.owner_scope=%s AND r.tracking_ref=%s "
-                    "AND r.expires_at>clock_timestamp() AND e.body->>'kind'='fulfilment.assessed' "
-                    "ORDER BY e.sequence DESC LIMIT 20",
+                    "SELECT p.body,p.revoked_at FROM pii.fulfilment_plans p "
+                    "JOIN pii.fulfilment_schedules s USING(owner_scope,schedule_ref) "
+                    "WHERE p.owner_scope=%s AND s.tracking_ref=%s "
+                    "ORDER BY p.body->>'accepted_at' DESC LIMIT 20",
                     (scope, identity),
                 )
             ).fetchall()
@@ -305,7 +415,14 @@ class PostgresMonitoring:
             "occurrences": [{**r, "due_at": r["due_at"].isoformat()} for r in occurrences[:100]],
             "next_cursor": occurrences[99]["occurrence_ref"] if len(occurrences) > 100 else None,
             "versions": [r["body"] for r in versions],
-            "plans": [{"run_ref": r["run_ref"], **r["body"]} for r in plans],
+            "plans": [
+                {
+                    "run_ref": r["body"]["planning_run_ref"],
+                    "data": {"version": r["body"]["version"], "accepted_plan": r["body"]},
+                    "revoked_at": r["revoked_at"].isoformat() if r["revoked_at"] else None,
+                }
+                for r in plans
+            ],
             "transitions": [
                 {**r, "occurred_at": r["occurred_at"].isoformat()} for r in transitions
             ],

@@ -7,6 +7,97 @@ from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.model.local_knowledge_privacy import PrivacyDecision
 from pib.core.errors import PortError
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
+from pib.runtime.policy import fingerprint
+
+
+@pytest.mark.parametrize("status", ["STARTED", "AMBIGUOUS_OR_FAILED", "COMPLETED"])
+def test_single_attempt_allowance_blocks_every_dispatch_after_uncertain_usage(tmp_path, status):
+    path = tmp_path / "budget.json"
+    original = {
+        "approval_ref": "unit-only",
+        "max_calls": 16,
+        "max_usd": 0.75,
+        "single_attempt_per_operation": True,
+        "calls": [{"status": status, "operation_hash": "old", "charged_usd": 0.1}],
+    }
+    path.write_text(json.dumps(original))
+
+    class Provider:
+        async def generate(self, *args):
+            pytest.fail("uncertainty must stop new and repeated operations")
+
+    request = ModelRequest(
+        operation_ref="new",
+        instructions="unit",
+        input_json="{}",
+        prompt_version="unit",
+        output_schema_version="unit",
+        max_output_tokens=100,
+    )
+    with pytest.raises(PortError, match="LOCAL_ACCEPTANCE_UNSETTLED"):
+        asyncio.run(
+            LocalAcceptanceBudget(Provider(), path, 0.000002, 0.000010).generate(
+                request, PrivacyDecision
+            )
+        )
+    assert json.loads(path.read_text()) == original
+
+
+def test_single_attempt_allowance_blocks_duplicate_but_allows_new_settled_operation(tmp_path):
+    path = tmp_path / "budget.json"
+    path.write_text(
+        json.dumps(
+            {
+                "approval_ref": "unit-only",
+                "max_calls": 16,
+                "max_usd": 0.75,
+                "single_attempt_per_operation": True,
+                "calls": [
+                    {
+                        "status": "COMPLETED",
+                        "operation_hash": fingerprint("old"),
+                        "charged_usd": 0.00007,
+                        "input_tokens": 10,
+                        "output_tokens": 5,
+                    }
+                ],
+            }
+        )
+    )
+
+    class Provider:
+        calls = 0
+
+        async def generate(self, request, output_type):
+            self.calls += 1
+            return ModelResponse(
+                output={"decision": "DENY", "minimized_excerpt": ""},
+                provider="unit",
+                model="unit",
+                usage=ModelUsage(input_tokens=10, output_tokens=5),
+            )
+
+    provider = Provider()
+
+    def request(ref):
+        return ModelRequest(
+            operation_ref=ref,
+            instructions="unit",
+            input_json="{}",
+            prompt_version="unit",
+            output_schema_version="unit",
+            max_output_tokens=100,
+        )
+
+    async def exercise():
+        budget = LocalAcceptanceBudget(provider, path, 0.000002, 0.000010)
+        with pytest.raises(PortError, match="LOCAL_ACCEPTANCE_RETRY_DENIED"):
+            await budget.generate(request("old"), PrivacyDecision)
+        await budget.generate(request("new"), PrivacyDecision)
+
+    asyncio.run(exercise())
+    assert provider.calls == 1
+    assert len(json.loads(path.read_text())["calls"]) == 2
 
 
 def test_reservations_survive_failure_restart_and_do_not_store_content(tmp_path):

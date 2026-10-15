@@ -4,19 +4,93 @@ import asyncio
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from psycopg.types.json import Jsonb
 
 from pib.adapters.postgres.database import owner_scope
 from pib.adapters.postgres.fulfilment import PostgresMonitoring
 from pib.application.fulfilment import MonitoringSchedule
 from pib.application.models import ProductError
+from pib.core.fulfilment import AcceptedFulfilmentPlan
 from pib.identity.models import Principal
+from pib.runtime.policy import fingerprint
+from tests.integration.test_integrated_research_storage import program
 from tests.integration.test_research_storage import DSN, run, setup
 from tests.unit.test_fulfilment import recurrence
 
 pytestmark = pytest.mark.skipif(not DSN, reason="disposable PostgreSQL required")
 
 
-async def prepared():
+async def save_fixture_plan(repo, owner, schedule, *, valid_for=None, invalid_fingerprint=False):
+    """Synthetic accepted authority for storage tests only; not a semantic acceptance."""
+    from pib.bootstrap.research_execution import research_versions
+
+    approved = program().model_copy(
+        update={
+            "recurring_approval_ref": "UNPAID_FIXTURE",
+            "brief_composition_approval_ref": "UNPAID_FIXTURE",
+        }
+    )
+    now = datetime.now(UTC)
+    deadline = min(
+        approved.expires_at,
+        schedule.recurrence.expires_at or approved.expires_at,
+        now + valid_for if valid_for is not None else approved.expires_at,
+    )
+    ref = "pln_" + schedule.schedule_ref[4:]
+    schedule = schedule.model_copy(
+        update={
+            "plan_ref": ref,
+            "plan_run_ref": "fixture:plan",
+            "plan_fingerprint": fingerprint({"fixture": "not source content"}),
+        }
+    )
+    plan = AcceptedFulfilmentPlan(
+        plan_ref=ref,
+        schedule_ref=schedule.schedule_ref,
+        configuration_ref=schedule.configuration_ref or schedule.schedule_ref,
+        tracking_ref=schedule.tracking_ref,
+        canonical_ref=schedule.canonical_ref,
+        canonical_version=schedule.canonical_version,
+        edit_token=schedule.edit_token,
+        planning_run_ref=schedule.plan_run_ref,
+        proposal_fingerprint=schedule.plan_fingerprint,
+        program_ref=approved.program_ref,
+        program_fingerprint=fingerprint(approved.model_dump(mode="json")),
+        research_versions_fingerprint=fingerprint(
+            research_versions(approved).model_dump(mode="json")
+        ),
+        recurrence=schedule.recurrence,
+        required_capabilities=("research",),
+        basis_refs=("turn:current",),
+        accepted_at=now,
+        valid_until=deadline,
+    )
+    await repo.save(owner, schedule.model_copy(update={"status": "ASSESSING", "recurrence": None}))
+    async with repo.database.transaction() as cx:
+        await cx.execute(
+            "INSERT INTO pii.research_programs(program_ref,fingerprint,body) VALUES(%s,%s,%s)",
+            (
+                approved.program_ref,
+                plan.program_fingerprint,
+                Jsonb(approved.model_dump(mode="json")),
+            ),
+        )
+        await cx.execute(
+            "INSERT INTO pii.fulfilment_plans(owner_scope,schedule_ref,plan_ref,body,fingerprint) "
+            "VALUES(%s,%s,%s,%s,%s)",
+            (
+                owner_scope(owner),
+                plan.schedule_ref,
+                plan.plan_ref,
+                Jsonb(plan.model_dump(mode="json")),
+                "0" * 64 if invalid_fingerprint else fingerprint(plan.model_dump(mode="json")),
+            ),
+        )
+    await repo.save(owner, schedule)
+    return schedule
+
+
+async def prepared(*, valid_for=None, invalid_fingerprint=False):
     values = await setup()
     db, owner, _, _, record, *_ = values
     repository = PostgresMonitoring(db)
@@ -41,7 +115,9 @@ async def prepared():
         next_due=cadence.starts_at,
         created_at=now - timedelta(hours=5),
     )
-    await repository.save(owner, schedule)
+    schedule = await save_fixture_plan(
+        repository, owner, schedule, valid_for=valid_for, invalid_fingerprint=invalid_fingerprint
+    )
     return values, repository, schedule, now
 
 
@@ -114,7 +190,13 @@ def test_expiry_records_missed_without_research_and_retains_history_after_remova
             }
         )
         # Use a new version to install the expired fixture without overwriting active progress.
-        expired = expired.model_copy(update={"schedule_ref": schedule.schedule_ref + "v2"})
+        expired = expired.model_copy(
+            update={
+                "schedule_ref": schedule.schedule_ref + "v2",
+                "status": "EXPIRED",
+                "plan_ref": None,
+            }
+        )
         await repo.save(owner, expired)
         assert await repo.due(owner, expired, now) is None
         assert (await repo.current(owner, record.id)).status == "EXPIRED"
@@ -244,6 +326,8 @@ def test_history_pages_are_stable_and_expired_recovery_is_bounded_without_dispat
                 "schedule_ref": schedule.schedule_ref + "expired",
                 "recurrence": cadence,
                 "next_due": cadence.starts_at,
+                "status": "EXPIRED",
+                "plan_ref": None,
             }
         )
         await repo.save(owner, version)
@@ -267,7 +351,12 @@ def test_history_pages_are_stable_and_expired_recovery_is_bounded_without_dispat
 
 @pytest.mark.parametrize(
     "function",
-    ["fence_fulfilment_tracking", "fence_fulfilment_schedule", "record_fulfilment_transition"],
+    [
+        "fence_fulfilment_tracking",
+        "fence_fulfilment_schedule",
+        "record_fulfilment_transition",
+        "revoke_accepted_fulfilment_plan",
+    ],
 )
 def test_definer_triggers_reject_unprivileged_temporary_table_attachment(function):
     async def exercise():
@@ -310,7 +399,7 @@ def test_definer_triggers_reject_unprivileged_temporary_table_attachment(functio
                 )
                 # Setup must succeed. A savepoint isolates the expected target-guard
                 # exception, rather than treating a missing privilege as proof.
-                with pytest.raises(RaiseException, match="invalid fulfilment .* trigger target"):
+                with pytest.raises(RaiseException, match="invalid .* trigger target"):
                     async with cx.transaction():
                         await cx.execute(
                             "UPDATE probe SET removed_at=clock_timestamp(),body=%s,record=%s",

@@ -9,14 +9,16 @@ from uuid import uuid4
 
 import pytest
 
-from pib.adapters.postgres.database import Database
+from pib.adapters.postgres.database import Database, owner_scope
+from pib.adapters.postgres.research_lifecycle import PostgresResearchLifecycle
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+from pib.application.models import ChangeCommand, ProductError
 from pib.bootstrap.runtime_server import RuntimeAPI, product_api
 from pib.identity.models import Principal
 from pib.persistence.models import ConversationEvidence
 from pib.persistence.research_execution import utc_now
 from pib.runtime.models import RunStatus
-from tests.integration.test_research_storage import setup
+from tests.integration.test_research_storage import RetentionPolicy, setup
 from tests.runtime.integrated_research_support import application, install
 from tests.runtime.test_integrated_research_workflow import Authentication, run
 from tests.runtime.test_integrated_research_workflow import research_worker as _research_worker
@@ -29,8 +31,9 @@ pytestmark = pytest.mark.skipif(
 )
 
 
+@pytest.mark.parametrize("ending", ["remove", "edit", "expiry"])
 def test_background_recurring_research_publishes_briefs_and_supplies_history(
-    research_worker, monkeypatch
+    research_worker, monkeypatch, ending
 ):
     run(Database(os.environ["PIB_TEST_POSTGRES_DSN"]).migrate_all(Path("migrations")))
     research_worker("brief-recurring")
@@ -38,7 +41,7 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
     async def exercise():
         owner = Principal(user_id="runtime-test:recurring-" + uuid4().hex)
         meaning = {
-            "text": "Hourly UTC monitoring",
+            "text": "Hourly UTC monitoring for three hours",
             "authority": "CURRENT_USER",
             "evidence_refs": ["turn:current"],
         }
@@ -107,6 +110,59 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
 
             first = await wait_for_briefs(1)
             assert first["briefs"][0]["current_need"]
+            monitoring = product.monitoring
+            async with asyncio.timeout(30):
+                while True:
+                    if (await monitoring.read(owner, record.id))["history"][0][
+                        "status"
+                    ] == "COMPLETED":
+                        break
+                    await asyncio.sleep(0.5)
+            schedule = await monitoring.repository.current(owner, record.id)
+            plan = await monitoring.repository.accepted_plan(owner, schedule)
+            assert plan is not None
+            async with db.transaction() as cx:
+                before = await (
+                    await cx.execute(
+                        "SELECT * FROM pii.research_budget_operations "
+                        "WHERE owner_scope=%s ORDER BY operation_ref",
+                        (owner_scope(owner),),
+                    )
+                ).fetchall()
+            await monitoring.control(owner, record.id, record.edit_token, "pause")
+            # Exercise the actual production retention path, not a mock deletion.
+            await PostgresResearchLifecycle(db, app.runtime, RetentionPolicy()).expire(
+                owner, "paused-plan:" + uuid4().hex
+            )
+            async with db.transaction() as cx:
+                assert not await (
+                    await cx.execute(
+                        "SELECT 1 FROM pii.research_events WHERE owner_scope=%s AND run_ref=%s",
+                        (owner_scope(owner), plan.planning_run_ref),
+                    )
+                ).fetchall()
+                assert not await (
+                    await cx.execute(
+                        "SELECT 1 FROM pii.operations WHERE run_id=(SELECT runtime_run_ref "
+                        "FROM pii.research_runs WHERE owner_scope=%s AND run_ref=%s)",
+                        (owner_scope(owner), plan.planning_run_ref),
+                    )
+                ).fetchall()
+                after = await (
+                    await cx.execute(
+                        "SELECT * FROM pii.research_budget_operations "
+                        "WHERE owner_scope=%s ORDER BY operation_ref",
+                        (owner_scope(owner),),
+                    )
+                ).fetchall()
+            assert before == after
+            paused = await monitoring.repository.current(owner, record.id)
+            assert await monitoring.repository.accepted_plan(owner, paused) == plan
+            view = await monitoring.read(owner, record.id, diagnostics=True)
+            assert view["accepted_plan"]["plan_ref"] == plan.plan_ref and view["plan"] == []
+            assert "strategy" not in view["accepted_plan"]
+            await monitoring.control(owner, record.id, record.edit_token, "resume")
+            assert (await monitoring.repository.current(owner, record.id)).plan_ref == plan.plan_ref
             # Advance only the deterministic scheduler's clock. Real evidence times
             # and provider calls remain synthetic. No manual research start is invoked.
             future = utc_now() + timedelta(minutes=65)
@@ -140,6 +196,64 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
                     )
                 ).fetchall()
             assert not duplicates
+            # Terminal lifecycle changes fence the independent accepted authority too.
+            if ending == "remove":
+                await tracking.remove(owner, record.id)
+            elif ending == "edit":
+                await tracking.change(
+                    owner,
+                    ChangeCommand(
+                        tracking_id=record.id,
+                        expected_token=record.edit_token,
+                        message_fingerprint="fixture-edit",
+                        record=research.orchestrator.change_record(record, "Changed owned fixture"),
+                    ),
+                )
+            else:
+                monkeypatch.setattr(
+                    "pib.application.fulfilment.utc_now",
+                    lambda: plan.recurrence.expires_at + timedelta(seconds=1),
+                )
+                async with asyncio.timeout(30):
+                    while (await monitoring.read(owner, record.id))["status"] != "EXPIRED":
+                        await asyncio.sleep(0.5)
+            assert await monitoring.repository.accepted_plan(owner, schedule) is None
+            with pytest.raises(ProductError):
+                await monitoring.control(owner, record.id, record.edit_token, "resume")
+            await PostgresResearchLifecycle(db, app.runtime, RetentionPolicy()).expire(
+                owner, "end:" + uuid4().hex
+            )
+            async with db.transaction() as cx:
+                revoked = await (
+                    await cx.execute(
+                        "SELECT revoked_at FROM pii.fulfilment_plans "
+                        "WHERE owner_scope=%s AND plan_ref=%s",
+                        (owner_scope(owner), plan.plan_ref),
+                    )
+                ).fetchone()
+                assert revoked["revoked_at"] is not None
+                assert (
+                    len(
+                        await (
+                            await cx.execute(
+                                "SELECT 1 FROM pii.test_integrated_research_calls "
+                                "WHERE kind='FulfilmentProposal' AND run_ref=%s",
+                                (plan.planning_run_ref,),
+                            )
+                        ).fetchall()
+                    )
+                    == 1
+                )
+                for old in before:
+                    assert (
+                        old
+                        in await (
+                            await cx.execute(
+                                "SELECT * FROM pii.research_budget_operations WHERE owner_scope=%s",
+                                (owner_scope(owner),),
+                            )
+                        ).fetchall()
+                    )
         finally:
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):

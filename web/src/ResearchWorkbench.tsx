@@ -13,7 +13,10 @@ export type Workbench = {
   monitoring?: {
     status: string; reason: string
     schedule?: { schedule_ref: string; version: string; canonical_version: number; plan_run_ref?: string } | null
-    plans?: { run_ref: string; data: { version: string; proposal?: { strategy: string; explanation: string; limitations: string[]; required_capabilities: string[] } } }[]
+    plans?: { run_ref: string; revoked_at?: string | null; data: { version: string; accepted_plan: {
+      plan_ref: string; required_capabilities: string[]; valid_until: string
+      recurrence: { kind: string; timezone: string; interval_minutes?: number | null; starts_at: string; expires_at: string | null }
+    } } }[]
     history: { occurrence_ref: string; due_at: string; status: string; decision: string; run_ref?: string | null }[]
     executions?: ResearchView[]; transitions?: { status: string; reason: string; occurred_at: string }[]
   } | null
@@ -148,11 +151,17 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
             <p><strong>{value.monitoring.status}</strong>: {value.monitoring.reason}</p>
             {value.monitoring.schedule && <dl><dt>Schedule version</dt><dd>{value.monitoring.schedule.version} ? {value.monitoring.schedule.schedule_ref}</dd>
               <dt>Accepted need version</dt><dd>{value.monitoring.schedule.canonical_version}</dd></dl>}
-            {value.monitoring.plans?.map(plan => <article key={plan.run_ref}><h3>Fulfilment plan ? {plan.data.version}</h3>
-              <p>{plan.data.proposal?.explanation}</p><p>{plan.data.proposal?.strategy}</p>
-              <p>Required capabilities: {plan.data.proposal?.required_capabilities.join(', ')}</p>
-              <ul>{plan.data.proposal?.limitations.map((item, index) => <li key={index}>{item}</li>)}</ul>
-              <p>Assessment run: {plan.run_ref}</p></article>)}
+            {value.monitoring.plans?.map(plan => <article key={plan.data.accepted_plan.plan_ref}><h3>Accepted execution plan - {plan.data.version}</h3>
+              <p>{plan.data.accepted_plan.plan_ref}</p>
+              <p>Required capabilities: {plan.data.accepted_plan.required_capabilities.join(', ')}</p>
+              <p>Schedule: {plan.data.accepted_plan.recurrence.kind.toLowerCase()} in {plan.data.accepted_plan.recurrence.timezone}.
+                {plan.data.accepted_plan.recurrence.interval_minutes && <> Every {plan.data.accepted_plan.recurrence.interval_minutes} minutes.</>}</p>
+              <p>Authority ends: {new Date(plan.data.accepted_plan.valid_until).toLocaleString()}</p>
+              {plan.revoked_at && <p>Revoked: {new Date(plan.revoked_at).toLocaleString()}</p>}
+              <p>Assessment run: {plan.run_ref}</p>
+              <p>Planning execution details have separate authorization and retention. They may be unavailable while the accepted execution plan remains valid.</p>
+              <details><summary>Accepted execution controls and provenance</summary><pre>{JSON.stringify(plan.data.accepted_plan, null, 2)}</pre></details>
+            </article>)}
             <h3>Scheduled investigation history</h3><ol>{value.monitoring.history.map(item => <li key={item.occurrence_ref}>
               <time>{new Date(item.due_at).toLocaleString()}</time> ? {item.status}<p>{item.decision}</p>
               {item.run_ref && <button className="quiet" onClick={() => { setSelectedRun(item.run_ref!); setRunInput(item.run_ref!); setView('Research activity') }}>Inspect investigation</button>}

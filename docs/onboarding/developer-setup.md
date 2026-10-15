@@ -145,6 +145,16 @@ path limits for existing atlas evidence filenames. No historical filenames were 
 
 Apply append-only migration `0020_recurring_fulfilment.sql` through the existing
 local migration/setup process. No historic migration or DEV dataset is rewritten.
+The local lifecycle correction adds `0021_accepted_fulfilment_plans.sql`. Apply it
+with the matching application only after review, with paid work stopped. Legacy
+active schedules become blocked pending explicit reassessment; paused needs stay
+paused. Do not reconstruct purged plans, extend old monitoring windows, or resume
+the interrupted real-IAM demonstration without owner approval. New accepted plan
+controls contain no source/model prose and survive normal planning-history purge.
+Local readiness must compare the database registry with the migrations packaged
+in the running image. An older diagnostic capped at version 19 rejects the valid
+Cluster 2 schema after migration 20. The focused local correction and owner-review
+limits are recorded in the [acceptance preparation report](../implementation/cluster2-owner-acceptance-preparation-2026-10-15.md).
 The existing Runtime API lifespan starts the monitoring reconciler; keeping the
 application running is required for automatic execution. Browser presence is not.
 Downtime produces recorded missed occurrences and latest-only recovery.

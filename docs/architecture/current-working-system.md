@@ -137,6 +137,16 @@ engine. The Workbench adds monitoring plans, lifecycle, occurrence/run associati
 and accounting/history references. Current programmes require a separate recurring
 approval before any automatic paid execution.
 
+Accepted execution controls are an immutable application-owned projection in
+`fulfilment_plans` (migration 21), separate from semantic planning Runtime history.
+Only cadence, capability/provenance references and authority/version bindings are
+projected; no model narratives or source content enter that store. Pause may revoke
+and purge execution history without destroying accepted authority. Resume,
+dispatch and publication validate that authority independently; intent edits,
+removal, expiry and supersession invalidate it. This corrects the real-IAM
+pause/retention defect without changing the Research Agent or retention functions.
+Deployment and paid acceptance continuation remain separately gated.
+
 This is a feature-branch implementation candidate, not Cluster 2 acceptance. See
 [the assessment](../implementation/cluster2-recurring-fulfilment-v0.1.md) and
 [the contract](../contracts/recurring-fulfilment-v0.1.md) for supported cadence,

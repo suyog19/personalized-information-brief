@@ -239,3 +239,14 @@ bearer sessions, OTPs or credential exports. `.dockerignore` is a build-context
 allowlist excluding caches, local secrets, tests and evaluation artifacts.
 Use `git diff --check`, secret-pattern checks and the regular test/lint/type/build
 checks before committing. Keep the implementation PR unmerged for review.
+
+
+### Single-attempt funded local allowances
+
+A newly approved local acceptance ledger can opt into
+`single_attempt_per_operation: true`. Before provider dispatch, the local funding
+wrapper then rejects repeated operation identities and stops all further calls
+if an earlier entry is incomplete or lacks token usage. Reservations remain
+retained. Existing ledgers without this option keep their previous behavior.
+This complements the SDK's disabled retries; it does not authorize new spend,
+release reserves, change Runtime contracts or replenish an old allowance.
