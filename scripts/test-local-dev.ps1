@@ -87,3 +87,6 @@ try {
         & docker stop $sidecar 2>$null | Out-Null
     } finally { $ErrorActionPreference = $previousErrorAction }
 }
+# The --rm runner may already be gone during best-effort cleanup. Its native exit
+# status must not replace the successful pytest result; failures above still throw.
+exit 0
