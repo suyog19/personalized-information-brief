@@ -1,6 +1,7 @@
 # PIB full-stack local developer setup (Windows DEV)
 
-Cluster 3 is an unpaid implementation candidate. Use Python 3.11 and
+Cluster 3 is an implementation candidate with a documented semantic acceptance
+blocker. Use Python 3.11 and
 `python scripts/verify.py fast`; `python -m pib.evaluation.world inspect` admits only
 the synthetic Development corpus and never calls a provider. Run storage/Runtime
 verification with the existing `scripts/test-local-dev.ps1 -FullRuntime` helper and
@@ -10,7 +11,11 @@ must remain untouched. A new approved ResearchProgram must explicitly carry
 `world_knowledge_approval_ref` before live knowledge-aware execution can be enabled;
 that reference alone does not grant a budget, provider acceptance or IAM permission.
 See the [contract](../contracts/world-knowledge-v0.1.md) and
-[pending evaluation proposal](../implementation/cluster3-paid-evaluation-proposal-v0.1.md).
+[bounded evaluation plan](../implementation/cluster3-paid-evaluation-proposal-v0.1.md)
+and [actual delivery/testing results](../implementation/cluster3-delivery-report-v0.1.md).
+Paid testing stopped after a material reconciliation objection; neither the existing
+budget nor schema acceptance constitutes functional acceptance or permission to resume
+the affected test. The local inspector and synthetic fixtures remain unpaid.
 
 Cluster 1's [local closure report](../implementation/cluster1-closure-report-v0.1.md)
 distinguishes unpaid synthetic HTTP/PG/Dapr tests from populated real DEV IAM

@@ -5,6 +5,12 @@ read from `'Capability Register'!D28:D36`, `D23:D24` and `D14` in the authoritat
 baseline on `845d6a6`. The workbook is unchanged. All scenario evidence is invented
 Development material; no sealed Holdout was accessed.
 
+The [authorized testing follow-up](cluster3-delivery-report-v0.1.md) records one
+real-model accumulation success and a subsequent material historical-reconciliation
+rejection. Retrieval v0.2 corrects long-query lexical recall with unpaid PostgreSQL
+verification. WLD-02/03/05/07 semantic acceptance remains blocked or unverified;
+the other planned longitudinal cases remain unrun. No workbook status is promoted.
+
 | ID | Exact workbook description | Implementation | Unpaid verification / semantic corpus |
 | --- | --- | --- | --- |
 | WLD-01 | Persist evidence-backed claims independent of individual runs. | `core/world.py`, `adapters/postgres/world.py`, migration 0022; selective narrative records with explicit source-run dependencies | `test_world_knowledge.py`: reuse across distinct needs, immutable history/replay; A–C, I |

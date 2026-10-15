@@ -10,6 +10,12 @@ history and Cluster 1 publication authorities remain distinct. Product research 
 Workbench projections expose qualified developments. This candidate has not been
 deployed, merged or accepted; earlier baseline descriptions below remain historical.
 
+Retrieval capability v0.2 ranks overlapping normalized lexical terms for natural-language
+questions, preserving exact authority/version/rights filters. Bounded testing found a
+material historical-reconciliation objection; the independent veto prevented publication.
+The [delivery report](../implementation/cluster3-delivery-report-v0.1.md) separates that
+failure, the unpaid retrieval correction, and outstanding semantic acceptance.
+
 **Baseline:** `sj-integrated` through PR #81, `9d136ab36028c94f85cb0c6f326300a88a09823a`. **Status:** implemented engineering integration; semantic quality and owner functional acceptance remain separate gates. The composer-only [Development evaluation](../implementation/cluster1-semantic-evaluation-v0.1.md) does not execute research or publish production records.
 
 The [Cluster 1 closure follow-up](../implementation/cluster1-closure-report-v0.1.md)

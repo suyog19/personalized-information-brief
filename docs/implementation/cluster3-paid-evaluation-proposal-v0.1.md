@@ -1,6 +1,64 @@
 # Cluster 3 bounded semantic evaluation proposal
 
-**Not authorized. No live evaluation, schema probe or paid CI has been executed.**
+**Original proposal below retained as history. Superseded by the bounded owner
+authorization and frozen v0.2 sample on 15 October 2026.**
+
+## Authorized replacement, frozen before paid dispatch
+
+The owner authorized USD 5 combined exposure: at most USD 4 for model/schema
+testing and USD 1 for optimized hosted CI, including unsettled operations and
+reservations. Prior Cluster 1/2 allowances remain unavailable. Candidate `fe930ec`;
+no Holdout or Validation cases are used.
+
+The frozen Development sample contains eight occurrences: A disclosure, mirror
+and patch (original indices 1, 2, 4); B adult pilot and child trial (1, 2);
+C initial report and correction (1, 2); D historical discovery (1).
+Acceptance retains each case's original semantic expectations and adds required
+World persistence/reuse, unchanged canonical intent, independent review, final
+publication and exact financial settlement. False continuity, independent
+corroboration from repetition, population collapse, source correction represented
+as world change, and discovery represented as occurrence are failures.
+
+Semantic ceiling: USD 3.20, eight investigations at USD 0.40 and seven model
+operations each. Schema ceiling: USD 0.80, four attempts at USD 0.20. One persistent
+USD 4/60-operation local ledger reserves before every external call, in addition
+to the existing Runtime and research-programme ledgers. Output is capped at 3,000
+tokens; actual input/schema bytes determine conservative pre-dispatch reserve.
+No automatic provider retries; unknown charges retain their entire reservation.
+Budget exhaustion can leave the sample incomplete and cannot establish acceptance.
+The history-only comparison arm is deferred; no efficiency claim is permitted.
+
+Four probes submit exact production ResearchDecision, ResearchPublication,
+FinalBriefContent and FidelityResponse schemas. Independent review's unchanged
+response schema is checked through actual semantic execution. BriefInput is a
+model input envelope, not a provider structured-output schema.
+
+Model: OpenAI `gpt-6-sol`, default tier, `store=false`, explicit cache mode without
+cache-write breakpoints, SDK retries zero. The official model/pricing pages were
+fetched on 15 October 2026: USD 2/M input and USD 10/M output
+([model](https://developers.openai.com/api/docs/models/gpt-6-sol),
+[pricing](https://developers.openai.com/api/docs/pricing)). Only synthetic
+Development source passages are inspected; no paid search or network source fetch.
+Real DEV PlatformIAM checks remain mandatory. Raw wire requests/responses, errors,
+usage and immutable run identities are retained privately, with public digests.
+
+Private frozen manifest SHA-256:
+`13a476d153129a6927faf42094c71eb9b6b37ade062b3d01646c1ead266f6945`.
+Corpus SHA-256 remains
+`5c92f590f7b7978fdc2a4dbce769763ee3371a5ba186607a4e7d9debecdd6a6e`.
+
+Optimized hosted routing permits Foundation and onboarding checks only; no FULL
+dispatch or automatic rerun. The six selected Ubuntu jobs have 29 total timeout
+minutes per head, USD 0.174 at the
+[official USD 0.006/minute rate](https://docs.github.com/en/billing/reference/actions-runner-pricing).
+At most two
+planned heads reserve USD 0.348 runner exposure, leaving USD 0.652 of the USD 1
+CI ceiling for storage and contingency. A final report commit requires latest-head
+verification; this is explicitly budgeted, not an automatic failed-job retry.
+
+## Original, superseded proposal
+
+**This original envelope was not authorized or executed.**
 Prior Cluster 1/2 budgets and unresolved reservations cannot fund this work.
 
 Proposed provider/model: OpenAI `gpt-6-sol`, Standard/default service tier,

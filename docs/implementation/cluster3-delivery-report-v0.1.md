@@ -2,6 +2,190 @@
 
 15 October 2026. **Engineering candidate; owner functional acceptance remains pending.**
 
+## Authorized testing follow-up, 15 October 2026
+
+Candidate tested: `fe930ec310799ab345bb0779cae01dc4b0c12d41`; paid model execution
+used production source `92de9595ba9fc12d4aae9f10b3095f8f18fe0e80`. The subsequent
+retrieval correction is `fb16578d590797cc39871e7481035a3eaf117dbe`. The feature branch is pushed.
+PR [#88](https://github.com/suyog19/personalized-information-brief/pull/88) targets
+`sj-integrated`. No merge, WLD acceptance, deployment, main change or IAM/retention
+policy change is authorized or performed. All five review lanes and independent
+shared evidence/security/migration review remain required.
+
+The owner's new ceiling is USD 5 including reservations: USD 4 model/schema and
+USD 1 hosted CI. The [replacement frozen plan](cluster3-paid-evaluation-proposal-v0.1.md)
+uses eight Development occurrences, four exact schema probes, and no sealed Holdout.
+The original USD 29.20 proposal was superseded before paid dispatch. No prior
+Cluster 1/2 budget or reservation was used.
+
+### Provider compatibility and original failure
+
+Exact production `ResearchDecision`, `ResearchPublication` (including World proposal),
+`FinalBriefContent` and `FidelityResponse` structured schemas were accepted in four
+successful `gpt-6-sol` Responses API calls. Total probe cost: **USD 0.015666**.
+The independent review response schema is unchanged; v0.3 changes its input/prompt.
+BriefInput is an input envelope, not a structured-output response schema.
+
+The first real semantic attempt used the existing `RuntimeService.advance` activity
+entry, durable model/tool boundaries, research programme and financial ledgers,
+with real DEV PlatformIAM checks and controlled synthetic source passages. It
+inspected a source, retrieved empty authorized World context, and proposed a qualified
+historical knowledge record. Independent review failed with HTTP 429,
+`credit_balance_exhausted`. Runtime failed closed: no review acceptance, World commit
+or final brief. Original run `res_92a272b1e93bead239ada8a8a6d6b73e` and all requests,
+responses, provider error and ledgers remain retained. No provider retry occurred.
+
+Original successful semantic operations cost USD 0.057006; together with probes,
+settled original spend is **USD 0.072672**. The failed review retains **USD 0.069816**
+reservation, even though the provider error states insufficient credits. The
+reservation was not released or reclassified as a free failure.
+
+After the owner purchased credits and explicitly authorized retry, a separate
+continuation programme and USD 3.20/56-call ledger retained the original exposure.
+Maximum combined model exposure for that continuation is USD 3.342488, below USD 4.
+The original terminal run, ledger and frozen expectations were not reopened or reset.
+An unpaid continuation launch first hit an evidence-reference collision; immutable
+storage rejected it. The fixture launcher now allocates each seed evidence reference
+within its conversation. No production guard was weakened.
+
+### Local browser journeys
+
+All three formerly skipped real-HTTP browser journeys passed individually against
+isolated PostgreSQL/Dapr and synthetic IAM/model/source adapters:
+
+| Journey | Exact command in web | Result |
+| --- | --- | --- |
+| Consent | `npm.cmd run test:browser -- consent-local.spec.ts` | 1 passed, 9.3 seconds total |
+| Research | `npm.cmd run test:browser -- research-local.spec.ts` | 1 passed, 18.4 seconds total |
+| Final brief, history, relogin, revision and Workbench | `npm.cmd run test:browser -- final-brief-local.spec.ts` | 1 passed, 28.5 seconds total |
+
+The original 22-pass regression and these three fixtures provide local coverage
+of all three gates; this is not real-IAM browser UAT. Initial attempts failed because
+servers/workers started before migrations and distinct synthetic worker compositions
+shared a dispatcher. The latter produced `VERSION_INCOMPATIBLE` and `SYNTHETIC_ONLY`
+failures. Fresh fixture databases, completed migrations and sequential dedicated
+worker compositions resolved the launcher errors. Failed Playwright contexts and
+successful screenshots are retained privately. No test assertion or production
+behavior was changed. Owned browser runner/sidecar containers are stopped.
+
+### Semantic continuation, CI and financial conclusion
+
+**Paid semantic testing stopped on a material reconciliation objection.**
+One of eight frozen occurrences completed; one was rejected and cancelled; six
+remain unrun. No post-correction paid semantic test or Signal-continuity acceptance
+is claimed. The owner-authorized credit retry did not waive the material-stop rule.
+
+| Occurrence / run | Actual result |
+| --- | --- |
+| A disclosure, `res_4c57aba816506d3bfd3649564bc7efb7` | Independent research **QUALIFY**, no material issues; final fidelity **ACCEPT**; World **COMMITTED**; one immutable brief; canonical unchanged; exact settlement, USD 0.092658 |
+| A mirror, `res_da9ef9d2ae3b4947207fc4793d9acb44` | Current source recognized repetition/common origin, but World query returned zero matches and proposal omitted an available comparison with historical reporting. Independent review **REJECT**, one **MATERIAL** historical-reconciliation/change-explanation issue. No World commit or brief. Runtime **CANCELLED** at revision 23; USD 0.098340 settled plus USD 0.075130 unresolved reservation |
+| A patch; B adult/child; C original/correction; D discovery | Not run after material stop; no pass or acceptance inferred |
+
+The successful disclosure retained January publication/scenario dates separately
+from October retrieval, with unknown effective time and explicit inability to infer
+current patch status. The reviewer marked the empty retrieval checkpoint
+UNASSESSABLE rather than inventing evidence. The final composition retained those
+limits. This establishes one qualified accumulation path, not longitudinal quality.
+The mirror review correctly prevented publication of an incomplete change account.
+It identified that absence of retrieved World revisions did not erase the supplied
+historical report and brief.
+
+Root failure class: `plainto_tsquery` conjunctively required every term in a long
+model-generated question, so extra investigatory vocabulary excluded a relevant
+prior record. Correction `fb16578` ranks overlapping normalized lexemes before
+recency, quotes all lexemes as data and retains every authority/version/rights/time
+filter. Retrieval/tool attribution is now v0.2; narrative contracts remain v0.1.
+No researcher/reviewer prompt, rubric, frozen case, acceptance expectation or
+Agent #1 behavior was retuned. The model's omission of the historical comparison
+remains an unresolved semantic acceptance issue; improved retrieval does not itself
+prove that reconciliation is now reliable.
+
+The correction passed **8 PostgreSQL World tests** in 27.59 seconds on a new
+isolated database, including a generic long-question/partial-overlap ranking case,
+no-overlap and operator-only negatives, exact-identity filtering and foreign-owner
+denial. Full local FAST passed again: **1,069 Python tests**, **126 frontend tests**,
+Ruff/format, mypy (190 source files), TypeScript and Vite build, child exit 0.
+All five current output-schema digests equal those probed/executed before the fix;
+no changed response schema requires another paid acceptance probe.
+
+[Foundation 38728094222](https://github.com/suyog19/personalized-information-brief/actions/runs/38728094222)
+on `fe930ec` passed: **1,069 Python / 126 frontend**, lint/format/types/build;
+**359 PostgreSQL/Dapr integration and Runtime tests** (478.57 seconds), including
+owned failure injection; hosted browser **23 passed / 2 dedicated-fixture skips**
+(50.8 seconds); Foundation gate passed. Those two dedicated fixtures also passed
+locally as recorded above. The hosted recurring timeout did not reproduce on this
+candidate; that is not a root-cause resolution claim for earlier failures.
+[Onboarding 38728094179](https://github.com/suyog19/personalized-information-brief/actions/runs/38728094179)
+also passed. The final source/report head receives one separately budgeted
+risk-routed verification, whose exact latest-head result is attached to PR #88.
+No FULL dispatch, automatic failed-job rerun or merge is authorized.
+
+| Accounting | USD |
+| --- | ---: |
+| Four settled schema probes | 0.015666 |
+| Original settled semantic operations before quota failure | 0.057006 |
+| Continuation disclosure, settled | 0.092658 |
+| Continuation mirror, settled before material stop | 0.098340 |
+| **Known model expenditure** | **0.263670** |
+| Original quota-failure reservation, retained | 0.069816 |
+| Cancelled next-step Runtime reservation, retained | 0.075130 |
+| **Unresolved model exposure** | **0.144946** |
+| **Total model expenditure plus unresolved exposure** | **0.408616** |
+| Hosted CI allowance still conservatively held, including runners/storage | **1.000000** |
+| **Combined upper bound with entire CI allowance** | **1.408616** |
+
+Twenty successful provider calls used **67,830 input / 12,801 output tokens**;
+one additional provider attempt returned the retained quota error. All successful
+responses identify `gpt-6-sol`, default tier, no cache-write usage. Actual charges
+are calculated from reported usage and the pinned USD 2/M input, USD 10/M output
+tariff; provider invoice reconciliation remains separate. SDK retries were zero.
+The cancelled next step had already reserved USD 0.075130 in Runtime/research
+accounting but had not reached the recorded provider dispatcher. It remains
+unresolved, not relabeled free or used to replenish the allowance. No ledger was
+reset, no original failure removed, and no reserve release occurred.
+
+The first hosted head consumed **16 rounded Ubuntu job-minutes**, USD **0.096**
+at list price, including onboarding. GitHub's timing endpoint reported zero billable
+milliseconds; account invoice/included quota is not independently established.
+New PR caches observed: 406,978,131 bytes. The retained artifact is 3,694,724
+compressed bytes and expires 13 January 2027. Storage and final-head job charges
+remain within the held USD 1 CI exposure, not asserted to be zero. Final-head runner
+usage and gate outcome are recorded on the PR without implying invoice settlement.
+
+| Capability | Engineering / paid acceptance assessment |
+| --- | --- |
+| WLD-01 | Persistence and immutable qualified accumulation implemented; one real-model committed record and final brief demonstrated |
+| WLD-02 | Authorized retrieval implemented; long-query recall defect found and corrected with unpaid evidence; post-fix semantic reuse unverified |
+| WLD-03 | Exact-version reconciliation and independent veto implemented; **material historical reconciliation failure remains an acceptance blocker** |
+| WLD-04 | Freshness/revalidation controls and fixtures implemented; funded aged/disputed end-to-end quality unverified |
+| WLD-05 | Signal/Event continuity contracts and fixtures implemented; funded continuity/distinct-development outcome unverified |
+| WLD-06 | Correction/revision/cancellation controls implemented; frozen correction scenario unrun |
+| WLD-07 | Repetition recognized in model output, but incomplete historical change account rejected; end-to-end meaningful-change quality unproven |
+| WLD-08 | Initial historical/source/retrieval distinction preserved; remaining effective/planned/correction/discovery scenarios unverified |
+
+**Review recommendation:** ready for independent code/security/cross-boundary review
+with the explicit material semantic blocker. **Not ready for owner functional
+acceptance or formal WLD promotion.** Focused real-model reconciliation/reuse retest,
+Signal continuity, the six unrun occurrences, real-IAM owner product acceptance,
+financial reconciliation and independent human review remain outstanding. Global
+sharing and organization-private ingestion remain deferred. No newly discovered
+unauthorized disclosure, cross-owner reuse or publication-authority bypass is claimed;
+the independent veto protected publication in the observed failure.
+
+
+Private receipts are under `local-dev-private/cluster3-testing-20261015/` and
+`local-dev-private/cluster3-continuation-20261015/`. Exact SDK wire inputs/outputs,
+response/model identities, token usage, errors, original reservations, source text,
+Runtime records, isolated database snapshots and digests remain outside Git.
+The existing Microsoft atlas `integrity.json` edit remains byte-for-byte unchanged:
+SHA-256 `156b2a299e2de523e47e724e285b8e2a133c950b6bfa620e99de9ca01f4f5e20`.
+
+## Initial engineering delivery snapshot
+
+The following sections retain the earlier candidate preparation evidence. Statements
+about pending authorization, pushes and paid tests describe that initial snapshot;
+the authorized follow-up above supersedes them.
+
 ## Revisions and review
 
 Target: `sj-integrated`, re-fetched at `845d6a6291e1dc6f0d440776b537980d144d0a5f`.

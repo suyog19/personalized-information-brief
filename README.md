@@ -5,9 +5,12 @@ retrieval, revision/continuity and qualified change assessments are being prepar
 on `feat/cluster3-world-knowledge` from `845d6a6`. This is not an integrated or
 owner-accepted release. See the [capability mapping](docs/implementation/cluster3-capability-traceability-v0.1.md)
 and [contract](docs/contracts/world-knowledge-v0.1.md). Migration 0022 extends the
-existing evidence lifecycle; no deployment or paid execution is authorized.
-Real-model quality, provider schema acceptance and cross-boundary review remain
-separate gates. Existing programmes do not automatically enable World Knowledge.
+existing evidence lifecycle; no deployment is authorized. Four provider schemas
+passed bounded testing, but a material longitudinal reconciliation objection blocks
+functional acceptance. The generic retrieval correction has unpaid verification;
+see the [delivery report](docs/implementation/cluster3-delivery-report-v0.1.md).
+Independent review and semantic acceptance remain separate gates. Existing programmes
+do not automatically enable World Knowledge.
 
 **Cluster 2 owner acceptance — 15 October 2026:** all eight recurring-fulfilment
 capabilities are formally accepted for development-stage scope, with documented

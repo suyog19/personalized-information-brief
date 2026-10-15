@@ -4,9 +4,14 @@ Cluster 3 candidate, 15 October 2026: World Knowledge and meaningful-change
 implementation is on `feat/cluster3-world-knowledge`, based on integration revision
 `845d6a6`. [Traceability](../implementation/cluster3-capability-traceability-v0.1.md)
 covers WLD-01–08 and bounded adjacent scope. No capability workbook status is promoted.
-Provider acceptance, real-model longitudinal evaluation, independent cross-boundary
-review and owner functional acceptance are pending. Cross-user/global WLD-09 sharing
-remains deferred. No paid execution, hosted CI or deployment is authorized.
+Four provider schemas and the candidate's optimized hosted CI passed bounded testing.
+One real-model accumulation occurrence completed; a subsequent material historical
+reconciliation objection stopped paid testing. Retrieval v0.2 corrects the generic
+long-query recall defect with unpaid PostgreSQL evidence; semantic reconciliation
+and Signal continuity remain acceptance blockers. See [PR #88](https://github.com/suyog19/personalized-information-brief/pull/88)
+and the [delivery report](../implementation/cluster3-delivery-report-v0.1.md).
+Independent cross-boundary review and owner functional acceptance remain pending.
+Cross-user/global WLD-09 sharing remains deferred. No deployment is authorized.
 
 **Cluster 2 owner acceptance (15 October 2026):** all eight Cluster 2 capabilities
 are accepted for development-stage functional scope. The owner approved PR #86
