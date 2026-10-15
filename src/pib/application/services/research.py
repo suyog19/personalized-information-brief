@@ -22,11 +22,38 @@ from pib.runtime.models import StartRequest
 from pib.runtime.policy import fingerprint
 
 
+def research_start_fingerprint(
+    principal: Principal,
+    identity: str,
+    canonical_ref: str,
+    canonical_version: int,
+    token: str,
+    versions: VersionEnvelope,
+    *,
+    execution_key: str | None = None,
+    purpose: str = "research",
+    rerun_of: str | None = None,
+) -> str:
+    return fingerprint(
+        [
+            principal.model_dump(mode="json"),
+            identity,
+            canonical_ref,
+            canonical_version,
+            token,
+            *(["recurring", execution_key, purpose] if execution_key else []),
+            *(["explicit-rerun", rerun_of, versions.model_dump(mode="json")] if rerun_of else []),
+        ]
+    )
+
+
 class ResearchProductRepository(Protocol):
     async def program_ready(self, program: ResearchProgram) -> bool: ...
     async def admit(self, principal: Principal, launch: ResearchLaunch) -> ResearchLaunch: ...
     async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None: ...
-    async def latest(self, principal: Principal, tracking_id: str) -> ResearchLaunch | None: ...
+    async def latest(
+        self, principal: Principal, tracking_id: str, *, on_demand_only: bool = False
+    ) -> ResearchLaunch | None: ...
     async def live_record(self, principal: Principal, run_ref: str) -> Any: ...
     async def completion(self, principal: Principal, run_ref: str) -> Any: ...
     async def observations(self, principal: Principal, run_ref: str) -> Any: ...
@@ -144,8 +171,17 @@ class ResearchApplicationService:
         }
 
     async def start(
-        self, principal: Principal, identity: str, token: str, rerun_of: str | None = None
+        self,
+        principal: Principal,
+        identity: str,
+        token: str,
+        rerun_of: str | None = None,
+        *,
+        execution_key: str | None = None,
+        purpose: str = "research",
     ) -> dict[str, Any]:
+        if execution_key is not None and self.program.recurring_approval_ref is None:
+            raise ProductError("UNAVAILABLE")
         record = await self._owned(principal, identity)
         if record.edit_token != token or record.state != "saved":
             raise ProductError("CONFLICT")
@@ -153,7 +189,11 @@ class ResearchApplicationService:
             raise ProductError("NOT_FOUND")
         if not await self.available(principal, identity):
             raise ProductError("UNAVAILABLE")
-        prior = await self.sessions.latest(principal, identity) if rerun_of is None else None
+        prior = (
+            await self.sessions.latest(principal, identity, on_demand_only=True)
+            if rerun_of is None and execution_key is None
+            else None
+        )
         if rerun_of is not None:
             predecessor = await self.sessions.launch(principal, rerun_of)
             if predecessor is None or predecessor.admission.tracking_ref != identity:
@@ -184,19 +224,16 @@ class ResearchApplicationService:
         intent = await self.canonical.get_version(principal, conversation, record.canonical_version)
         if intent is None or intent.canonical_ref != record.canonical_ref:
             raise ProductError("NOT_FOUND")
-        stable = fingerprint(
-            [
-                principal.model_dump(mode="json"),
-                identity,
-                record.canonical_ref,
-                record.canonical_version,
-                token,
-                *(
-                    ["explicit-rerun", rerun_of, self.versions.model_dump(mode="json")]
-                    if rerun_of
-                    else []
-                ),
-            ]
+        stable = research_start_fingerprint(
+            principal,
+            identity,
+            record.canonical_ref,
+            record.canonical_version,
+            token,
+            self.versions,
+            execution_key=execution_key,
+            purpose=purpose,
+            rerun_of=rerun_of,
         )
         run_ref, runtime_ref = "res_" + stable[:32], "research-runtime:" + stable
         admission = ResearchAdmission(
@@ -220,6 +257,7 @@ class ResearchApplicationService:
                 "conversation_id": conversation,
                 "canonical_ref": record.canonical_ref,
                 "canonical_version": record.canonical_version,
+                **({"execution_key": execution_key, "purpose": purpose} if execution_key else {}),
                 **({"rerun_of": rerun_of} if rerun_of is not None else {}),
             },
             versions=self.versions,
@@ -258,6 +296,8 @@ class ResearchApplicationService:
         view: dict[str, Any] = {
             "run_id": run_ref,
             "rerun_of": launch.start.input.get("rerun_of"),
+            "scheduled": bool(launch.start.input.get("execution_key"))
+            and launch.start.input.get("purpose") != "fulfilment",
             "versions": launch.start.versions.model_dump(mode="json"),
             "retention_until": launch.program.expires_at.isoformat(),
             "canonical_ref": launch.admission.intent.canonical_ref,
@@ -282,6 +322,13 @@ class ResearchApplicationService:
             if runtime and runtime.snapshot.status in {"COMPLETED", "FAILED", "CANCELLED"}
             else None,
         }
+        if diagnostics and runtime:
+            view["historical_context_refs"] = runtime.working_state.get("historical_refs", [])
+            view["execution_key"] = launch.start.input.get("execution_key")
+            view["purpose"] = launch.start.input.get("purpose", "research")
+            view["runtime_error"] = (
+                runtime.snapshot.error.model_dump(mode="json") if runtime.snapshot.error else None
+            )
         if (
             record.canonical_ref != launch.admission.intent.canonical_ref
             or record.canonical_version != launch.admission.intent.canonical_version

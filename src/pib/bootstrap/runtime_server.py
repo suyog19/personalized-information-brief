@@ -19,11 +19,13 @@ from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.evidence import PostgresConversationRepository
 from pib.adapters.postgres.evidence_lifecycle import PostgresEvidenceLifecycle
+from pib.adapters.postgres.fulfilment import PostgresMonitoring
 from pib.adapters.postgres.memory import PostgresMemory
 from pib.adapters.postgres.presentations import PostgresIntentPresentationRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.workbench import PostgresConversationHistory
 from pib.api.product_api import ProductAPI
+from pib.application.fulfilment import FulfilmentService
 from pib.application.knowledge_product import KnowledgeProduct
 from pib.application.orchestration.projection import FormationProjection
 from pib.application.orchestration.service import ApplicationOrchestrator
@@ -63,6 +65,13 @@ def product_api(
 ) -> ProductAPI:
     canonical = PostgresCanonicalIntentRepository(application.database)
     research = compose_research(application)
+    monitoring = FulfilmentService(
+        PostgresMonitoring(application.database),
+        PostgresTrackingRepository(application.database),
+        canonical,
+        application.service.authorization,
+        research,
+    )
     configuration = application.repository.deployed_versions
     # Presentation invalidation follows presentation-relevant model identity only.
     # Runtime configuration changes must not regenerate otherwise identical copy.
@@ -111,8 +120,10 @@ def product_api(
             if os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") == "DEV"
             else frozenset(),
             research=research,
+            monitoring=monitoring,
         ),
         research,
+        monitoring,
     )
 
 
@@ -125,7 +136,11 @@ class RuntimeAPI:
         product: ProductAPI | None = None,
         retention: RetentionHousekeeper | None = None,
         learning: ConversationLearningDispatcher | None = None,
+        monitoring_interval_seconds: float = 15,
     ) -> None:
+        if not 0 < monitoring_interval_seconds <= 60:
+            raise ValueError("bounded monitoring polling interval required")
+        self.monitoring_interval_seconds = monitoring_interval_seconds
         self.application = application
         self.authentication = authentication
         self.ceilings = ceilings or ResourceLimits()
@@ -177,6 +192,22 @@ class RuntimeAPI:
                     self.learning.diagnostic("learning:reconciler", "UNAVAILABLE")
             await asyncio.sleep(1)
 
+    async def reconcile_monitoring(self) -> None:
+        while True:
+            if self.product is not None and self.product.monitoring is not None:
+                try:
+                    await self.product.monitoring.sweep()
+                except Exception:
+                    self.application.telemetry.emit(
+                        TelemetryEvent(
+                            name="fulfilment.reconcile.unavailable",
+                            agent_run_id="fulfilment:reconciler",
+                            trace_ref="fulfilment:reconciler",
+                            attributes={"outcome": "PENDING"},
+                        )
+                    )  # durable schedules survive an unavailable sweep
+            await asyncio.sleep(self.monitoring_interval_seconds)
+
     async def reconcile_presentations(self) -> None:
         # Paid presentation work must not delay Runtime/removal reconciliation.
         while True:
@@ -193,6 +224,7 @@ class RuntimeAPI:
             presentations: asyncio.Task[None] | None = None
             retention: asyncio.Task[None] | None = None
             learning: asyncio.Task[None] | None = None
+            monitoring: asyncio.Task[None] | None = None
             while True:
                 message = await receive()
                 if message["type"] == "lifespan.startup":
@@ -201,10 +233,15 @@ class RuntimeAPI:
                     task = asyncio.create_task(self.reconcile())
                     presentations = asyncio.create_task(self.reconcile_presentations())
                     retention = asyncio.create_task(self.reconcile_retention())
+                    monitoring = asyncio.create_task(self.reconcile_monitoring())
                     if self.learning is not None:
                         learning = asyncio.create_task(self.reconcile_learning())
                     await send({"type": "lifespan.startup.complete"})
                 elif message["type"] == "lifespan.shutdown":
+                    if monitoring is not None:
+                        monitoring.cancel()
+                        with contextlib.suppress(asyncio.CancelledError):
+                            await monitoring
                     if learning is not None:
                         learning.cancel()
                         with contextlib.suppress(asyncio.CancelledError):

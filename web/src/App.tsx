@@ -1,3 +1,4 @@
+import { Monitoring } from './Monitoring'
 import { Consent } from './Consent'
 import { Knowledge } from './Knowledge'
 import { ResearchWorkbench } from './ResearchWorkbench'
@@ -287,6 +288,8 @@ export function App() {
         {!!tracking.unresolved_information?.length && <section aria-labelledby="unspecified-heading">
           <h2 id="unspecified-heading">Still unspecified</h2><ul>{tracking.unresolved_information.map((item, index) =>
             <li key={index}>{item}</li>)}</ul></section>}
+        <Monitoring key={`monitoring-${sessionViewKey}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
+          onExpired={() => handleError(new ApiError(401))} />
         <ResearchResult key={`${sessionViewKey}-${tracking.id}-${tracking.etag}`} token={session.accessToken} id={tracking.id} etag={tracking.etag}
           onExpired={() => handleError(new ApiError(401))} />
         <div className="saved-actions"><button disabled={busy} onClick={() => { setEditing(true); setChange(''); setError('') }}>Edit</button>

@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.canonicalization import CanonicalIntent
+from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.research import BriefText, SourceObservation
 from pib.core.types import Contract, Reference
 
@@ -60,6 +61,7 @@ class ResearchSourceScope(Contract):
 class ResearchInput(Contract):
     intent: CanonicalIntent
     run_ref: Reference
+    historical_context: tuple[HistoricalResearchContext, ...] = Field(default=(), max_length=3)
     discovery_available: bool = True
     source_scopes: tuple[ResearchSourceScope, ...] = Field(default=(), max_length=50)
     original_dialogue: tuple[ResearchDialogueTurn, ...] = Field(default=(), max_length=40)

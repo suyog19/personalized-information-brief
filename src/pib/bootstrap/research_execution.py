@@ -8,6 +8,7 @@ from pydantic import BaseModel, ValidationError
 
 from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import ResearchAgent, ResearchReviewer
+from pib.agents.research.fulfilment import assess_fulfilment
 from pib.agents.research.models import (
     ResearchCandidate,
     ResearchDialogueTurn,
@@ -19,6 +20,7 @@ from pib.agents.research.models import (
 from pib.agents.research.skills import AGENT_VERSION, PROMPT_VERSION, REVIEW_VERSION, SCHEMA_VERSION
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
+from pib.application.research_history import ResearchHistoryPort
 from pib.application.workbench import ConversationHistoryPort
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
@@ -27,6 +29,7 @@ from pib.core.final_brief import (
     BriefComposition,
     composition_input,
 )
+from pib.core.fulfilment import FULFILMENT_VERSION
 from pib.core.types import VersionEnvelope
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
@@ -100,6 +103,11 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "inspection": "v0.1",
             "research-storage": "v0.1",
             "platform-iam": "v0.2",
+            **(
+                {"fulfilment": FULFILMENT_VERSION, "research-history": "v0.1"}
+                if program.recurring_approval_ref
+                else {}
+            ),
             **(
                 {
                     "brief-composer": COMPOSER_VERSION,
@@ -296,6 +304,7 @@ class ResearchExecution:
             telemetry,
         )
         self.tracking, self.history = tracking, history
+        self.research_history: ResearchHistoryPort | None = None
 
     async def _dialogue(
         self, launch: ResearchLaunch
@@ -342,6 +351,20 @@ class ResearchExecution:
             self.artifacts, self.authorization, request.principal, run_ref, request.agent_run_id
         ).check()
         dialogue, dialogue_status, dialogue_limits = await self._dialogue(launch)
+        history_refs = (
+            await self.research_history.select(
+                request.principal, launch.admission.tracking_ref, run_ref
+            )
+            if self.research_history and request.input.get("purpose") != "fulfilment"
+            else ()
+        )
+        historical = (
+            await self.research_history.assemble(
+                request.principal, launch.admission.tracking_ref, history_refs
+            )
+            if self.research_history
+            else ()
+        )
         return Intake(
             conversation_id="research-conversation:" + run_ref,
             evidence=ConversationEvidence(
@@ -368,6 +391,10 @@ class ResearchExecution:
                 ),
                 "dialogue_status": dialogue_status,
                 "dialogue_limitations": list(dialogue_limits),
+                "historical_refs": list(history_refs),
+                "historical_fingerprint": fingerprint(
+                    [v.model_dump(mode="json") for v in historical]
+                ),
             },
         )
 
@@ -403,6 +430,21 @@ class ResearchExecution:
             ) != working.get("dialogue_fingerprint"):
                 raise fail(
                     ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_DIALOGUE_EXPIRED_OR_CHANGED"
+                )
+            current_history = (
+                await self.research_history.assemble(
+                    principal,
+                    launch.admission.tracking_ref,
+                    tuple(working.get("historical_refs", [])),
+                )
+                if self.research_history
+                else ()
+            )
+            if working.get("historical_fingerprint", fingerprint([])) != fingerprint(
+                [v.model_dump(mode="json") for v in current_history]
+            ):
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_HISTORY_EXPIRED_OR_CHANGED"
                 )
 
         # A publication committed before a Runtime checkpoint is safe to recover.
@@ -456,6 +498,15 @@ class ResearchExecution:
         context = ResearchInput(
             intent=intent,
             run_ref=run_ref,
+            historical_context=(
+                await self.research_history.assemble(
+                    principal,
+                    launch.admission.tracking_ref,
+                    tuple(working.get("historical_refs", [])),
+                )
+                if self.research_history
+                else ()
+            ),
             observations=sources,
             discovery_available=discovery_available,
             source_scopes=source_scopes,
@@ -490,6 +541,48 @@ class ResearchExecution:
             input_token_price_usd=launch.program.input_token_price_usd,
             output_token_price_usd=launch.program.output_token_price_usd,
         )
+        if launch.start.input.get("purpose") == "fulfilment":
+            if launch.program.recurring_approval_ref is None:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RECURRING_NOT_APPROVED")
+            fulfilment_proposal = await assess_fulfilment(
+                model,
+                json.dumps(
+                    {
+                        **context.model_dump(mode="json"),
+                        "available_fulfilment_capabilities": [
+                            "research",
+                            "public_web",
+                            "historical_context",
+                            *(
+                                ["in_app_brief"]
+                                if launch.program.brief_composition_approval_ref
+                                else []
+                            ),
+                        ],
+                        "operating_limits": record.limits.model_dump(mode="json"),
+                        "operating_approval_expires_at": launch.program.expires_at.isoformat(),
+                    }
+                ),
+                action_ref + ":fulfilment",
+            )
+            if not set(fulfilment_proposal.basis_refs).issubset(set(intent.provenance_refs)):
+                raise ValueError("fulfilment fulfilment_proposal has foreign provenance")
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=run_ref + ":fulfilment",
+                    actor="researcher",
+                    kind="fulfilment.assessed",
+                    summary=fulfilment_proposal.explanation[:2000],
+                    occurred_at=utc_now(),
+                    data={
+                        "version": FULFILMENT_VERSION,
+                        "proposal": fulfilment_proposal.model_dump(mode="json"),
+                    },
+                ),
+            )
+            return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
         agent = ResearchAgent(model=model, max_output_tokens=record.limits.max_output_tokens)
         decision = await agent.decide(context, operation_ref=action_ref + ":decide")
         await self.sessions.event(

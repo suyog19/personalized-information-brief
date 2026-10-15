@@ -3,6 +3,7 @@
 from datetime import datetime
 from typing import Any, Literal, Protocol
 
+from pib.application.fulfilment import FulfilmentService
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.ports import TrackingRepository
 from pib.core.canonicalization import CanonicalIntent
@@ -38,6 +39,7 @@ class WorkbenchView(Contract):
     research_available: bool = False
     research: dict[str, Any] | None = None
     brief_history: tuple[dict[str, Any], ...] = ()
+    monitoring: dict[str, Any] | None = None
 
 
 class ResearchDetailsPort(Protocol):
@@ -60,7 +62,9 @@ class ResearchWorkbench:
         *,
         dev_owners: frozenset[Principal] = frozenset(),
         research: ResearchDetailsPort | None = None,
+        monitoring: FulfilmentService | None = None,
     ) -> None:
+        self.monitoring = monitoring
         self.tracking, self.canonical, self.history = tracking, canonical, history
         self.authorization, self.dev_owners = authorization, dev_owners
         self.research = research
@@ -134,6 +138,9 @@ class ResearchWorkbench:
         if not await self.permitted(principal):
             raise ProductError("NOT_FOUND")
         return WorkbenchView(
+            monitoring=await self.monitoring.read(principal, identity, diagnostics=True)
+            if self.monitoring
+            else None,
             tracking_id=identity,
             canonical=intent,
             conversation=history,

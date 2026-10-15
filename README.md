@@ -16,7 +16,7 @@
 
 **Quality note:** Research reliability remains experimental. The initial six-intent DEV baseline yielded one separately audited supported publication, four publication failures and an IAM outage. Broader Development/Validation and owner semantic acceptance are pending. This is **not a production release**.
 
-**Not yet integrated as full PIB capabilities:** recurring fulfilment, meaningful-change intelligence, proactive updates, end-to-end personalized relevance and downstream feedback adaptation.
+**Not yet integrated as full PIB capabilities:** meaningful-change intelligence, proactive updates, end-to-end personalized relevance and downstream feedback adaptation.
 
 ## Start here
 
@@ -72,3 +72,11 @@ Real PostgreSQL/Dapr test helpers and browser-test prerequisites are covered in 
 - [Historical Agent #1 promotion evidence](docs/status/responsibility-one-promotion-status-v1.md)
 
 Maintain frozen evaluations and original evidence at their established paths. Do not equate technical CI success with research publication eligibility or semantic acceptance.
+
+Cluster 2 development candidate: automatic recurring/bounded monitoring, reusable
+fulfilment assessment, durable lifecycle/occurrence history, authorized historical
+research context and the existing evaluated final-brief path are implemented on the
+feature branch. Functional/semantic acceptance and integration review are pending.
+Existing programmes remain recurrence-disabled. See the [implementation assessment](docs/implementation/cluster2-recurring-fulfilment-v0.1.md)
+and [recurring fulfilment contract](docs/contracts/recurring-fulfilment-v0.1.md).
+No paid execution, hosted CI, deployment or merge is authorized by this change.

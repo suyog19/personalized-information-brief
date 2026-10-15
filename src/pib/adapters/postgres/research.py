@@ -58,6 +58,39 @@ async def locked_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]
         or record["edit_token"] != row["edit_token"]
     ):
         raise unavailable()
+    # A scheduled command may race with pause/complete after admission. Reuse the
+    # tracking lock so lifecycle controls fence every paid operation/publication.
+    schema = await (
+        await cx.execute("SELECT to_regclass('pii.fulfilment_schedules') AS available")
+    ).fetchone()
+    scheduled = None
+    if schema and schema["available"]:
+        scheduled = await (
+            await cx.execute(
+                "SELECT l.body->'start'->'input'->>'execution_key' AS key "
+                "FROM pii.research_launches l WHERE l.owner_scope=%s AND l.run_ref=%s",
+                (scope, run_ref),
+            )
+        ).fetchone()
+    if scheduled and scheduled["key"]:
+        key = scheduled["key"]
+        permit = await (
+            await cx.execute(
+                "SELECT 1 FROM pii.fulfilment_schedules s "
+                "LEFT JOIN pii.fulfilment_occurrences o USING(owner_scope,schedule_ref) "
+                "WHERE s.owner_scope=%s AND "
+                "(s.schedule_ref=split_part(%s,':',1) OR o.occurrence_ref=%s) "
+                "AND ((s.schedule_ref=split_part(%s,':',1) AND s.body->>'status' "
+                "IN ('ASSESSING','BLOCKED','ACTIVE','UNSUPPORTED','EXPIRED')) "
+                "OR (o.occurrence_ref=%s AND s.body->>'status'='ACTIVE' "
+                "AND (s.body->'recurrence'->>'expires_at' IS NULL OR "
+                "(s.body->'recurrence'->>'expires_at')::timestamptz>clock_timestamp()) "
+                "AND o.status IN ('DISPATCHING','RUNNING','COMPLETED')))",
+                (scope, key, key, key, key),
+            )
+        ).fetchone()
+        if permit is None:
+            raise unavailable()
     return row
 
 

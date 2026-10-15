@@ -127,7 +127,7 @@ export function BriefInbox({ token, id, refreshKey, onExpired }: {
     } catch (cause) { if (!controller.signal.aborted) failure(cause) }
     finally { if (!controller.signal.aborted) setLoadingMore(false) }
   }
-  return <section aria-labelledby="brief-inbox-heading" className="brief-inbox">
+  return <section id="brief-inbox" aria-labelledby="brief-inbox-heading" className="brief-inbox">
     <h2 id="brief-inbox-heading">Your briefs</h2>
     {error ? <><p role="alert">{error}</p><button className="quiet" onClick={() => setReload(value => value + 1)}>Refresh briefs</button></> :
       !page ? <p role="status">Loading briefs…</p> : <>

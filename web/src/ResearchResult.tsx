@@ -137,8 +137,10 @@ export function ResearchResult({ token, id, etag, onExpired }: { token: string; 
     {error ? <><p role="alert">{error}</p><button className="quiet" disabled={busy} onClick={() => setRefresh(current => current + 1)}>Refresh research</button></> :
       !value ? <p role="status">Loading research…</p> : value.run ? <>
         {value.run.final_brief_status === 'PUBLISHED' ? <details><summary>Research result</summary><ResearchSummary run={value.run} /></details> : <ResearchSummary run={value.run} />}
+        {value.available && value.run.scheduled && ['COMPLETED', 'FAILED', 'CANCELLED', 'REVOKED'].includes(value.run.status) &&
+          <button disabled={busy || !etag} onClick={() => void command()}>Research now</button>}
         {activeResearch(value.run) && <button className="quiet" disabled={busy} onClick={() => void command('cancel')}>Cancel research</button>}
-        {value.available && value.run.rerun_eligible === true && (value.run.status === 'COMPLETED' || value.run.status === 'FAILED') && <div className="research-rerun">
+        {value.available && !value.run.scheduled && value.run.rerun_eligible === true && (value.run.status === 'COMPLETED' || value.run.status === 'FAILED') && <div className="research-rerun">
           {value.run.status === 'FAILED' && <p className="note">The server has confirmed that this failed run is settled and eligible for a new attempt.</p>}
           <p className="note" id="research-rerun-notice">This starts a new research run within your approved budget.</p>
           <button className="quiet" disabled={busy || !etag} aria-describedby="research-rerun-notice" onClick={() => void command('rerun')}>Research again</button>

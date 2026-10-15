@@ -90,3 +90,7 @@ header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; }
 .brief-history time, .brief-history small { display: block; }
 .final-brief { margin-block: 1rem; overflow-wrap: anywhere; }
 .final-brief h4 { margin-bottom: .5rem; }
+
+.monitoring-history { padding-left: 1.3rem; }
+.monitoring-history li { margin-block: 1rem; }
+.monitoring-diagnostics { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }

@@ -21,7 +21,7 @@ materially reject both adverse controls: $0.015274, zero unresolved exposure.
 One normal CI attempt/integration is authorized under the renewed Cluster 1
 owner-review exception and applicable GitHub protections; receipts belong in the
 consolidated PR. Populated real-IAM A–F and insufficient historical failure
-dispositions remain open. **NOT YET ACCEPTED; do not begin Cluster 2 implementation.**
+dispositions remain open. **Historical 14 October status: NOT YET ACCEPTED. Superseded by the 15 October owner acceptance below.**
 See the [closure report](../implementation/cluster1-closure-report-v0.1.md).
 
 | Capability | Implemented? | Confidence / qualification |
@@ -33,7 +33,7 @@ See the [closure report](../implementation/cluster1-closure-report-v0.1.md).
 | On-demand adaptive Research Agent, inspected sources and provenance | Yes | Research quality experimental |
 | Independent research evaluator and publication gate | Yes | Deterministic safety checks; independent semantic judgment requires further Validation |
 | Five-view Research Workbench | Yes | Existing owner-authorized historical run demonstrated |
-| Recurrence and ongoing fulfilment | No full PIB integration | Planned |
+| Recurrence and ongoing fulfilment | Feature-branch candidate | Cluster 2 functional/semantic acceptance pending |
 | World-change intelligence and proactive delivery | No full PIB integration | Planned |
 | Personalized relevance and downstream learning | Partial foundations | Not complete end-to-end PII fulfilment |
 
@@ -65,3 +65,19 @@ Cluster 1. No workbook promotion is justified by fixture success alone.
 3. Plan later PII responsibilities around shared contracts/runtime/identity/persistence; defer Cluster 2 implementation until the mandatory Cluster 1 acceptance gates and owner decision are satisfied.
 
 **Do not mistake a merged engineering baseline for a production deployment or semantic-quality promotion.**
+
+## Cluster 2 candidate ? 15 October 2026
+
+Cluster 1 was [accepted by the owner](cluster1-owner-acceptance-2026-10-15.md) for
+development-stage functional scope on 15 October. The earlier closure status
+above is historical and does not override that acceptance.
+
+Cluster 2 is implemented on `feat/cluster2-recurring-fulfilment`, based on
+`sj-integrated` at `d28b3ef9a0e48f419a72c153ade2a42f7b1f2aec`. It remains an
+unmerged development candidate. The eight capability statuses are not promoted to
+Complete; the workbook remains unchanged pending functional acceptance.
+
+See [implementation/decisions](../implementation/cluster2-recurring-fulfilment-v0.1.md),
+[the execution contract](../contracts/recurring-fulfilment-v0.1.md) and
+[the separate proposed evaluation](../implementation/cluster2-semantic-evaluation-proposal-v0.1.md).
+No paid Cluster 2 operations, push, hosted CI or merge have been authorized.

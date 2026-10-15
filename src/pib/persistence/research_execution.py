@@ -30,6 +30,9 @@ class ResearchProgram(Contract):
     brief_composition_approval_ref: str | None = Field(
         default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
     )
+    recurring_approval_ref: str | None = Field(
+        default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def coherent(self) -> "ResearchProgram":
@@ -92,7 +95,9 @@ class SourcePermit(Contract):
 class ResearchSessionPort(Protocol):
     async def admit(self, principal: Principal, launch: ResearchLaunch) -> ResearchLaunch: ...
     async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None: ...
-    async def latest(self, principal: Principal, tracking_id: str) -> ResearchLaunch | None: ...
+    async def latest(
+        self, principal: Principal, tracking_id: str, *, on_demand_only: bool = False
+    ) -> ResearchLaunch | None: ...
     async def event(
         self, principal: Principal, run_ref: str, event: ResearchEvent
     ) -> ResearchEvent: ...
