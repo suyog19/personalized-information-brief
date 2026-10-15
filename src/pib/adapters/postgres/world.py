@@ -111,7 +111,7 @@ async def commit_world(
             ).fetchone()
             if (current["revision"] if current else 0) != update.expected_version:
                 status = "CONFLICT"
-        if status == "COMMITTED":
+        if status == "COMMITTED" and proposal.updates:
             storage = await retained_run(cx, scope, run_ref)
             launch = await (
                 await cx.execute(

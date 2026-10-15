@@ -12,6 +12,7 @@ from pib.adapters.postgres.research import PostgresResearchRetention
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.world import PostgresWorldRepository
 from pib.core.errors import PortError
+from pib.core.research import ResearchAssessment, StopReason
 from pib.core.research_review import review_fingerprint, review_history_fingerprint
 from pib.core.world import WorldProposal, WorldQuery, allocated_world_refs
 from pib.identity.models import Principal
@@ -30,7 +31,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-async def prepared(principal=None, context=(), updates=None, lifetime=None):
+async def prepared(principal=None, context=(), updates=None, lifetime=None, store_current=True):
     approved = program().model_copy(update={"world_knowledge_approval_ref": "fixture-unpaid-only"})
     values, sessions, launch, intent, permit = await integrated_fixture(approved, principal)
     db, owner, _, _, _, admission, _, source, proposal = values
@@ -40,12 +41,35 @@ async def prepared(principal=None, context=(), updates=None, lifetime=None):
             **({"expires_at": datetime.now(UTC) + timedelta(seconds=lifetime)} if lifetime else {}),
         }
     )
-    await sessions.store_source(owner, admission.run_ref, source, permit)
+    if store_current:
+        await sessions.store_source(owner, admission.run_ref, source, permit)
+    else:
+        proposal = proposal.model_copy(
+            update={
+                "outcome": proposal.outcome.model_copy(
+                    update={
+                        "assessment": ResearchAssessment.INCONCLUSIVE,
+                        "stop_reason": StopReason.EVIDENCE_INSUFFICIENT,
+                        "findings": (),
+                        "unmet_requirements": ("Current source inspection unavailable.",),
+                    }
+                ),
+                "briefing": proposal.briefing.model_copy(
+                    update={
+                        "title": "Investigation remained inconclusive",
+                        "findings": (),
+                        "summary": "No current conclusion could be established.",
+                        "limitations": ("Current source inspection unavailable.",),
+                    }
+                ),
+                "assessments": (),
+            }
+        )
     repository = PostgresWorldRepository(db)
     if context:
         await repository.bind(owner, admission.run_ref, context)
     updates = updates(source) if callable(updates) else updates
-    updates = updates or (update(evidence_refs=[source.observation_ref]),)
+    updates = (update(evidence_refs=[source.observation_ref]),) if updates is None else updates
     identities = {
         u.identity_ref: ref
         for u, ref in zip(
@@ -103,7 +127,10 @@ async def prepared(principal=None, context=(), updates=None, lifetime=None):
             "assessment_version": "independent-research-review-v0.3",
             "historical_context_fingerprint": history,
             "input_fingerprint": review_fingerprint(
-                intent, proposal, (source,), historical_context_fingerprint=history
+                intent,
+                proposal,
+                (source,) if store_current else (),
+                historical_context_fingerprint=history,
             ),
         }
     )
@@ -160,6 +187,28 @@ def test_knowledge_is_reusable_across_investigations_with_exact_history_and_repl
                     "UPDATE pii.world_revisions SET body='{}' WHERE owner_scope=%s",
                     (owner_scope(owner),),
                 )
+
+    run(exercise())
+
+
+def test_context_only_inconclusive_research_needs_no_promotion_or_new_source_permit():
+    async def exercise():
+        values, sessions, intent, completion, repo = await prepared()
+        owner, first_run = values[1], values[5].run_ref
+        await sessions.finish(owner, first_run, intent, completion)
+        prior = (await repo.find(owner, WorldQuery()))[0]
+        child, child_sessions, child_intent, child_completion, _ = await prepared(
+            owner, context=(prior,), updates=(), store_current=False
+        )
+        child_run = child[5].run_ref
+        await child_sessions.finish(owner, child_run, child_intent, child_completion)
+        result = await child_sessions.completion(owner, child_run)
+        assert result.proposal.outcome.assessment == "INCONCLUSIVE"
+        assert result.disposition == "QUALIFIED" and result.proposal.outcome.findings == ()
+        assert result.proposal.world_knowledge.updates == ()
+        assert await child_sessions.observations(owner, child_run) == ()
+        assert await repo.find(owner, WorldQuery()) == (prior,)
+        await child_sessions.finish(owner, child_run, child_intent, child_completion)
 
     run(exercise())
 
