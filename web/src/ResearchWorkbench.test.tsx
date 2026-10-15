@@ -213,7 +213,7 @@ test('monitoring workbench shows actual plans, lifecycle and run associations', 
   vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({ ...fixture, monitoring })))
   show()
   await screen.findByText('Accepted intent · version 7')
-  await userEvent.click(screen.getByRole('button', { name: 'Monitoring', exact: true }))
+  await userEvent.click(screen.getByRole('button', { name: 'Monitoring' }))
   expect(screen.getByText('Revisit unresolved questions with fresh evidence.')).toBeVisible()
   expect(screen.getByText('Completed with a final brief.')).toBeVisible()
   expect(screen.getByRole('button', { name: 'Inspect investigation' })).toBeVisible()
