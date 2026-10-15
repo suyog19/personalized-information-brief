@@ -12,7 +12,7 @@
 - Shared Dapr Agent Runtime, PostgreSQL, operation tracing, idempotency and recovery.
 - Adaptive one-shot Research Agent with reusable skills/tools, original-source inspection and evidence provenance.
 - Independent Research Evaluator and gated, qualified publication.
-- Owner-authorized five-view Research Workbench: conversation, canonical intent, research execution, final result and evaluation.
+- Owner-authorized Research Workbench: conversation, canonical intent, research execution, final result, evaluation and candidate monitoring history.
 
 **Quality note:** Research reliability remains experimental. The initial six-intent DEV baseline yielded one separately audited supported publication, four publication failures and an IAM outage. Broader Development/Validation and owner semantic acceptance are pending. This is **not a production release**.
 
