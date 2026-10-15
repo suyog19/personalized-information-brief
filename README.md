@@ -2,9 +2,9 @@
 
 **Cluster 2 owner acceptance — 15 October 2026:** all eight recurring-fulfilment
 capabilities are formally accepted for development-stage scope, with documented
-evidence limits and the owner check/review exception. PR #86 `eb3d2e2` remains
-pending integration because GitHub rejects draft merges; no protection was bypassed
-or additional CI started. See the [acceptance record](docs/status/cluster2-owner-acceptance-2026-10-15.md).
+evidence limits and the owner check/review exception. PR #86 is merged into
+`sj-integrated` at `651842d3b8d127b61786911a32f04d3c74d69c74`.
+See the [acceptance record](docs/status/cluster2-owner-acceptance-2026-10-15.md).
 Earlier pending-acceptance baseline statements below are historical.
 
 **Development-stage application** for capturing what a user wants to know and producing evidence-backed research with inspectable execution and independent review. PIB is the working product for the broader **Personalized Information Intelligence (PII)** vision; PII's six responsibilities are semantic capabilities, not a mandatory linear six-agent pipeline.

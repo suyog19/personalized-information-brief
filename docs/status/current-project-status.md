@@ -2,10 +2,10 @@
 
 **Cluster 2 owner acceptance (15 October 2026):** all eight Cluster 2 capabilities
 are accepted for development-stage functional scope. The owner approved PR #86
-HEAD `eb3d2e2` and the documented check/human-review exception. GitHub rejected the
-normal merge because the PR remains draft; no readiness transition or override
-was used and the correction is not yet integrated/deployed. The baseline's eight
-Cluster 2 entries are updated locally. One real automatic occurrence and qualified
+HEAD `eb3d2e2` and the documented check/human-review exception. PR #86 is merged
+into `sj-integrated` at `651842d3b8d127b61786911a32f04d3c74d69c74`.
+The baseline's eight Cluster 2 entries reflect the accepted development scope.
+No new DEV deployment or real-IAM retest is claimed. One real automatic occurrence and qualified
 brief are verified; cross-occurrence history relies on Development/integration
 evidence. The PR #85 timeout and USD 0.105736 unresolved reservation remain open.
 See the [owner acceptance record](cluster2-owner-acceptance-2026-10-15.md).

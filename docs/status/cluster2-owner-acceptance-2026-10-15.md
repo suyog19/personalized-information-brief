@@ -5,7 +5,7 @@
 **Decision authority:** Product owner, explicitly stated in conversation
 **Status:** **ACCEPTED — development-stage functional scope only**
 **Final correction:** [PR #86](https://github.com/suyog19/personalized-information-brief/pull/86), exact approved HEAD `eb3d2e21a72f8313fa0a76c737cfc20f86e9f8ed`.
-**Integration status at recording:** merge attempted without override; GitHub rejected it because the PR is still a draft. No merge SHA exists. Marking ready would trigger hosted CI, which is not authorized. Owner functional acceptance is recorded separately from pending integration/deployment of the correction.
+**Integration:** PR #86 merged into `sj-integrated` at `651842d3b8d127b61786911a32f04d3c74d69c74`, confirmed against GitHub and the fetched integration branch. This repository closure does not claim a new DEV deployment or real-IAM retest of the correction.
 
 ## Accepted capability scope
 
@@ -37,7 +37,7 @@ The owner explicitly approved exact-HEAD merge and a documented exception to the
 
 - PR #86 Foundation run `38712814080`: scope passed; FAST Python/web and INTEGRATION/browser skipped; gate failed at `test "$DRAFT" != true` with `DRAFT=true`. This is an expected draft guard, not a failed implementation test, and is **not green CI**.
 - Onboarding run `38712813873`: repository integrity and diff checks passed.
-- GitHub rejected the normal exact-HEAD merge with `Pull Request is still a draft`. No override, readiness transition, merge or new hosted run was performed. Acceptance documentation/workbook changes are prepared locally pending a permitted integration route.
+- The initial normal exact-HEAD merge attempt was rejected with `Pull Request is still a draft`; that historical failure is preserved. The owner subsequently confirmed integration at `651842d3b8d127b61786911a32f04d3c74d69c74`. This closure does not relabel the original draft gate as green or independently certify the later merge procedure.
 
 ## Financial accounting and evidence preservation
 
@@ -56,7 +56,7 @@ Original failed evaluations, the failed CI assertion, local receipts, financial 
 ## Explicit limits and retained risks
 
 - PR #85's unexplained hosted **180-second first-brief timeout remains an open reliability concern**. Successful local repetitions and the actual automatic run do not establish that it was harmless or resolved.
-- Corrected paused-history access has deterministic HTTP/PostgreSQL/Dapr evidence, but PR #86 is not yet integrated/deployed or re-demonstrated through real DEV IAM. Edit/removal/expiry adverse paths rely on deterministic tests. Fresh reauthentication of this newly published brief was not demonstrated.
+- Corrected paused-history access has deterministic HTTP/PostgreSQL/Dapr evidence and PR #86 is integrated. Deployment/re-demonstration of that correction through real DEV IAM is not established by this closure. Edit/removal/expiry adverse paths rely on deterministic tests. Fresh reauthentication of this newly published brief was not demonstrated.
 - The real programme/brief/raw-diagnostic deadline remains **15:48:13 IST on 15 October 2026**. Continued access beyond original authorization/retention is not promised. Do not reconstruct purged material; financial/control proofs and historical studies retain their own policies.
 - This small Development sample is not broad semantic reliability, Validation/Holdout promotion, independent human security certification or production-readiness certification. Source-provider breadth, operational reliability and broader resilience remain outside this acceptance.
 - No capability outside the eight accepted Cluster 2 entries is promoted. `main` is unchanged. No further research, paid calls or testing programme follows implicitly from this decision.
