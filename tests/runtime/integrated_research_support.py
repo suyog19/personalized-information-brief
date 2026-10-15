@@ -109,7 +109,9 @@ class ResearchModel(TestModel):
                         "kind": "INTERVAL",
                         "timezone": "UTC",
                         "starts_at": value["observed_at"],
-                        "expires_at": None,
+                        "expires_at": (
+                            datetime.fromisoformat(value["observed_at"]) + timedelta(hours=3)
+                        ).isoformat(),
                         "interval_minutes": 60,
                         "local_hour": None,
                         "local_minute": None,

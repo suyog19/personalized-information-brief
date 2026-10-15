@@ -81,6 +81,10 @@ Existing programmes remain recurrence-disabled. See the [implementation assessme
 and [recurring fulfilment contract](docs/contracts/recurring-fulfilment-v0.1.md).
 Planning receives versioned catalogue data for implemented lifecycle controls and
 explicit exclusions; that catalogue does not grant execution permission.
+The focused lifecycle correction retains immutable accepted execution controls
+separately from purgeable planning history. Resume and dispatch fail closed for
+missing or invalid plans; migration 21 requires explicit reassessment of legacy
+active schedules. Paid continuation and owner functional acceptance remain pending.
 Independent review receives the same authorized historical context as research,
 with versioned input binding and no promotion of prior briefs to current evidence.
 No paid execution, hosted CI, deployment or merge is authorized by this change.

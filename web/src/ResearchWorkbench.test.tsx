@@ -205,16 +205,17 @@ test.each([null, '2000-01-01T00:00:00Z', 'invalid'])('source-bearing export requ
 test('monitoring workbench shows actual plans, lifecycle and run associations', async () => {
   const monitoring = { status: 'ACTIVE', reason: 'Monitoring is active.',
     schedule: { schedule_ref: 'sch_test', version: 'fulfilment-v0.1', canonical_version: 7 },
-    plans: [{ run_ref: 'res_plan', data: { version: 'fulfilment-v0.1', proposal: {
-      explanation: 'Hourly UTC is supported.', strategy: 'Revisit unresolved questions with fresh evidence.',
-      limitations: ['Controlled fixture only'], required_capabilities: ['research'] } } }],
+    plans: [{ run_ref: 'res_plan', data: { version: 'accepted-fulfilment-plan-v0.1', accepted_plan: {
+      plan_ref: 'pln_test', valid_until: '2030-01-01T00:00:00Z', required_capabilities: ['research'],
+      recurrence: {kind: 'INTERVAL', timezone: 'UTC', interval_minutes: 60, starts_at:'2026-10-15T03:00:00Z', expires_at:null} } } }],
     history: [{ occurrence_ref: 'occ_test', due_at: '2026-10-15T03:30:00Z', status: 'COMPLETED', decision: 'Completed with a final brief.', run_ref: researchFixture.run_id }],
     transitions: [{ status: 'ACTIVE', reason: 'Plan admitted', occurred_at: '2026-10-15T03:00:00Z' }], executions: [researchFixture] }
   vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({ ...fixture, monitoring })))
   show()
   await screen.findByText('Accepted intent · version 7')
   await userEvent.click(screen.getByRole('button', { name: 'Monitoring' }))
-  expect(screen.getByText('Revisit unresolved questions with fresh evidence.')).toBeVisible()
+  expect(screen.getByText('pln_test')).toBeVisible()
+  expect(screen.getByText(/Planning execution details have separate authorization and retention/)).toBeVisible()
   expect(screen.getByText('Completed with a final brief.')).toBeVisible()
   expect(screen.getByRole('button', { name: 'Inspect investigation' })).toBeVisible()
 })

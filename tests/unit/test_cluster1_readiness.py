@@ -1,5 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -7,8 +8,11 @@ import pytest
 from pib.bootstrap.local_dev import infrastructure_health
 
 
-@pytest.mark.parametrize("last_version,expected", [(17, False), (18, False), (19, True)])
-def test_readiness_requires_complete_integrated_migrations(monkeypatch, last_version, expected):
+@pytest.mark.parametrize("offset,expected", [(-2, False), (-1, False), (0, True), (1, False)])
+def test_readiness_requires_complete_integrated_migrations(monkeypatch, offset, expected):
+    directory = Path("migrations")
+    last_version = max(int(p.name.split("_", 1)[0]) for p in directory.glob("*.sql")) + offset
+
     class Database:
         @asynccontextmanager
         async def transaction(self):
@@ -31,4 +35,7 @@ def test_readiness_requires_complete_integrated_migrations(monkeypatch, last_ver
             return SimpleNamespace(raise_for_status=lambda: None)
 
     monkeypatch.setattr("pib.bootstrap.local_dev.httpx.AsyncClient", lambda **kw: Client())
-    assert asyncio.run(infrastructure_health(Database()))["migrations"] is expected
+    assert (
+        asyncio.run(infrastructure_health(Database(), migrations_directory=directory))["migrations"]
+        is expected
+    )

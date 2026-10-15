@@ -1,5 +1,13 @@
 # PIB development status
 
+**Cluster 2 lifecycle correction (local, 15 October 2026):** accepted execution
+controls now survive planning Runtime retention independently of source/model
+history. Resume, dispatch and publication require current valid plan authority;
+edits/removal/expiry retain cancellation fences. Migration 0021 and focused unpaid
+PostgreSQL/Dapr tests are prepared, but normal DEV remains on its prior code/schema.
+No new paid execution, push or hosted CI is authorized. Real-IAM continuation and
+owner acceptance remain pending. See the [correction report](../implementation/cluster2-plan-lifecycle-correction-v0.1.md).
+
 **CI optimization integrated:** Python 3.11 is the sole supported baseline. Local
 FAST/INTEGRATION/FULL profiles and conservative PR routing replace routine dual
 version regression; FULL is dispatch-only. PR #81 merged at `9d136ab` after all

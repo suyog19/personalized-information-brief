@@ -40,7 +40,15 @@ so an old assessment cannot silently acquire the corrected capability descriptio
 identity, exact accepted need/version/edit token, planning skill version,
 assessment run reference/generation, executable cadence, next due time and state.
 The semantic proposal and limitations remain in retention-governed research
-events. Transitions are append-only. Occurrences retain stable identities,
+events. Accepted execution authority is a separate immutable
+`accepted-fulfilment-plan-v0.1` control record in `fulfilment_plans`, adopted
+atomically only from a matching, completed, live feasibility execution. It binds
+the schedule/configuration, owner-scoped tracking item, canonical version/edit
+token, programme and Research versions, proposal fingerprint, cadence, required
+capabilities, basis references and an authority deadline bounded by programme and
+accepted monitoring expiry. It contains no strategy/explanation prose, source
+passages, findings or published briefs. CanonicalIntent still owns meaning.
+Transitions are append-only. Occurrences retain stable identities,
 scheduled time, decisions, bounded dispatch attempts and associated research runs.
 
 The schedule identity binds owner/tenant, tracking ID, edit token, canonical
@@ -68,6 +76,22 @@ Cluster 1's separate history/read/retention policy. Resume does not resurrect a
 cancelled run or discard its charge record. Resuming a cancelled assessment uses
 an explicit assessment generation; expiry requires a user-authorized intent edit
 when the accepted end has already passed.
+
+Revoking/cleaning a planning Runtime execution does not revoke independently
+accepted execution controls. Pause and completion retain those controls; expiry,
+schedule supersession, intent edit and removal revoke their use. The completed
+planning event/operation history may still be purged under the unchanged research
+retention policy. No source retention exemption is introduced. The Workbench
+distinguishes accepted controls from separately authorized execution history.
+
+Resume/reactivation and every scheduler dispatch require the current valid accepted
+record, exact programme/version binding and current permissions. A missing,
+revoked, expired or invalid record cannot activate monitoring. PostgreSQL also
+fences activation, occurrence dispatch and final publication; the existing live
+research guard rechecks accepted authority before paid operations. Migration 21
+blocks legacy active schedules without silently adopting or reconstructing plans;
+already paused needs remain paused. Legacy damaged plans require explicit
+reassessment via a new accepted need/version, never an automatic paid repair.
 
 Tracking edit/removal triggers fence schedules and occurrences in the same
 transaction. Trigger-only SECURITY DEFINER functions with fixed search paths

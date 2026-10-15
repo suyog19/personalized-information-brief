@@ -83,6 +83,7 @@ async def locked_run(cx: Connection, scope: str, run_ref: str) -> dict[str, Any]
                 "AND ((s.schedule_ref=split_part(%s,':',1) AND s.body->>'status' "
                 "IN ('ASSESSING','BLOCKED','ACTIVE','UNSUPPORTED','EXPIRED')) "
                 "OR (o.occurrence_ref=%s AND s.body->>'status'='ACTIVE' "
+                "AND pii.fulfilment_plan_valid(s.owner_scope,s.body) "
                 "AND (s.body->'recurrence'->>'expires_at' IS NULL OR "
                 "(s.body->'recurrence'->>'expires_at')::timestamptz>clock_timestamp()) "
                 "AND o.status IN ('DISPATCHING','RUNNING','COMPLETED')))",

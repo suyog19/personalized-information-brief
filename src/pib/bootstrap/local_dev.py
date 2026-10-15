@@ -166,6 +166,9 @@ def main() -> None:
                     await connection.execute(
                         "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA pii TO pii_app"
                     )
+                    await connection.execute(
+                        "REVOKE UPDATE,DELETE ON pii.fulfilment_plans FROM pii_app"
+                    )
                 print("PII packaged migrations applied; application DML grants ready.")
 
             asyncio.run(migrate())

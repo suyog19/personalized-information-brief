@@ -129,7 +129,9 @@ def test_occurrence_links_do_not_depend_on_the_first_brief_inbox_page():
             next_due=cadence.starts_at,
             created_at=now,
         )
-        await repo.save(owner, schedule)
+        from tests.integration.test_recurring_fulfilment import save_fixture_plan
+
+        schedule = await save_fixture_plan(repo, owner, schedule)
         occurrence = await repo.due(owner, schedule, now)
         await repo.outcome(
             owner, occurrence["occurrence_ref"], "COMPLETED", "Completed", admission.run_ref

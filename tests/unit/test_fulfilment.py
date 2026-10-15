@@ -6,11 +6,46 @@ import pytest
 from pydantic import ValidationError
 
 from pib.core.fulfilment import (
+    AcceptedFulfilmentPlan,
     FulfilmentProposal,
     Recurrence,
     fulfilment_capabilities,
     occurrence_ref,
 )
+
+
+def test_accepted_execution_authority_excludes_model_prose_and_expires_independently():
+    now = datetime.now(UTC)
+    body = dict(
+        plan_ref="pln_fixture",
+        schedule_ref="sch_fixture",
+        configuration_ref="configuration:fixture",
+        tracking_ref="tracking:fixture",
+        canonical_ref="intent:fixture",
+        canonical_version=1,
+        edit_token="edit:fixture",
+        planning_run_ref="assessment:fixture",
+        proposal_fingerprint="a" * 64,
+        program_ref="program:fixture",
+        program_fingerprint="b" * 64,
+        research_versions_fingerprint="c" * 64,
+        recurrence=recurrence(starts_at=now, expires_at=now + timedelta(hours=2)),
+        required_capabilities=("research",),
+        basis_refs=("turn:current",),
+        accepted_at=now,
+        valid_until=now + timedelta(hours=1),
+    )
+    plan = AcceptedFulfilmentPlan.model_validate(body)
+    assert plan.version == "accepted-fulfilment-plan-v0.1"
+    for changes in [
+        {"strategy": "Untrusted source wording"},
+        {"observations": [{"passage": "private source text"}]},
+        {"required_capabilities": ["event_triggered_research"]},
+        {"valid_until": now},
+        {"valid_until": now + timedelta(hours=3)},
+    ]:
+        with pytest.raises(ValidationError):
+            AcceptedFulfilmentPlan.model_validate({**body, **changes})
 
 
 def test_planning_catalogue_exposes_lifecycle_without_promising_excluded_capabilities():
