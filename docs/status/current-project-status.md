@@ -1,5 +1,17 @@
 # PIB development status
 
+**Cluster 2 owner acceptance (15 October 2026):** all eight Cluster 2 capabilities
+are accepted for development-stage functional scope. The owner approved PR #86
+HEAD `eb3d2e2` and the documented check/human-review exception. PR #86 is merged
+into `sj-integrated` at `651842d3b8d127b61786911a32f04d3c74d69c74`.
+The baseline's eight Cluster 2 entries reflect the accepted development scope.
+No new DEV deployment or real-IAM retest is claimed. One real automatic occurrence and qualified
+brief are verified; cross-occurrence history relies on Development/integration
+evidence. The PR #85 timeout and USD 0.105736 unresolved reservation remain open.
+See the [owner acceptance record](cluster2-owner-acceptance-2026-10-15.md).
+The earlier pending-acceptance entries below are historical and superseded by
+this owner decision; they do not describe current integration status.
+
 **Retained-history closure correction (local, 15 October 2026):** the real-IAM
 14:25 IST automatic investigation completed and published a qualified final brief.
 The owner stopped the demonstration after one occurrence. Pause exposed a separate

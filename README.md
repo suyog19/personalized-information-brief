@@ -1,5 +1,12 @@
 # Personalized Information Brief (PIB)
 
+**Cluster 2 owner acceptance — 15 October 2026:** all eight recurring-fulfilment
+capabilities are formally accepted for development-stage scope, with documented
+evidence limits and the owner check/review exception. PR #86 is merged into
+`sj-integrated` at `651842d3b8d127b61786911a32f04d3c74d69c74`.
+See the [acceptance record](docs/status/cluster2-owner-acceptance-2026-10-15.md).
+Earlier pending-acceptance baseline statements below are historical.
+
 **Development-stage application** for capturing what a user wants to know and producing evidence-backed research with inspectable execution and independent review. PIB is the working product for the broader **Personalized Information Intelligence (PII)** vision; PII's six responsibilities are semantic capabilities, not a mandatory linear six-agent pipeline.
 
 **Recorded starting baseline:** `sj-integrated` at `9d136ab36028c94f85cb0c6f326300a88a09823a`, through PR #81. The [Cluster 1 closure assessment](docs/implementation/cluster1-closure-report-v0.1.md) records fidelity v0.3, inbox-selection and privacy-fixture corrections with local verification and four approved real-model reviews ($0.015274, no unresolved exposure). Current-head CI/integration receipts accompany the consolidated PR. Cluster 1 is **NOT YET ACCEPTED**, and Cluster 2 implementation remains deferred.
