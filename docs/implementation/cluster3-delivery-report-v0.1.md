@@ -2,6 +2,129 @@
 
 15 October 2026. **Engineering candidate; owner functional acceptance remains pending.**
 
+## Independent-review remediation, 15 October 2026
+
+This section supersedes earlier readiness statements only where explicitly stated;
+original semantic failures, evaluations and financial evidence below remain intact.
+Work stays on `feat/cluster3-world-knowledge`, PR
+[#88](https://github.com/suyog19/personalized-information-brief/pull/88), target
+`sj-integrated`. Fetched PR/local HEAD matched reviewed
+`f313348952f82f146699cbdd7951b1d62c0a3859`; fetched target was
+`845d6a6291e1dc6f0d440776b537980d144d0a5f`. The
+[review](https://github.com/suyog19/personalized-information-brief/pull/88#pullrequestreview-5532934326)
+and all three inline findings were inspected. This AI-assisted assessment is not
+formal independent human/cross-boundary approval. Implementation revision: `e163cf89bb5b006b46fab7970dcbc5cfe929f2c0`.
+No push or hosted run has been performed for remediation; the remote PR remains on
+the reviewed head until the owner confirms remaining CI authorization and ceiling.
+
+### Findings and corrections
+
+| Finding | Root cause | Generic correction / version | Verification | Status |
+| --- | --- | --- | --- | --- |
+| P1: conflict publication | Completion ignored `commit_world`'s CONFLICT result; final composition and product projection could imply successful current knowledge | World publication v0.2 requires COMMITTED for World-aware research/final publication. Preserve exact completion and composition attempt; fence legacy final reads, qualify history, display recorded investigation understanding and truthful withheld explanation | Concurrent same-revision batches: one COMMITTED, one CONFLICT, no partial batch; no rejected publication/API narrative/final brief; immutable repeated completion; subsequent latest-version reconciliation. Read-only probe withholds an old-code conflicted final row without changing it; mobile/desktop browser guards | Corrected locally; renewed independent review required |
+| P1/P2: incomplete reviewer context | Each lookup replaced working context although prior dependencies remained | Context v0.2 accumulates exact revisions in first-seen order, deduplicates repeats, retains empty-lookup predecessors, and fails on changed snapshot or 12-revision / 50,000-byte overflow. Completion compares reviewed context to trusted durable working state | One/different/empty/duplicate lookups through actual execution step; different versions, changed snapshots and size limits; omitted trusted context with forged matching review rejected; durable PostgreSQL/Dapr repeated retrieval/completion/replay; existing expiry/withdrawal/fingerprint regressions | Corrected locally; real-model semantic reconciliation still blocked |
+| P2: authorization ordering | SQL query.limit selected candidates before per-resource IAM and rights checks | Retrieval v0.3 uses one ranked snapshot of at most 65 rows; select up to 64 candidates, 256 source checks and 30 seconds. Apply visible limit after eligibility; explicit access/lifecycle denial skips; service errors or exhausted horizon fail closed without returning candidate metadata | All/mixed/none eligible; denied top-ranked IAM/rights with eligible lower results; real PostgreSQL owner/type/freshness/history/exact-ID/time/relationship filters and repeat ranking; bounded horizon/lineage checks; authorization-service failure | Corrected locally; scale/latency benchmark remains unperformed |
+
+No domain architecture redesign, model prompt/rubric retuning, new automatic model
+call, provider output-schema change, migration (including 0022), IAM, consent,
+retention policy, public sharing or Agent #1 behavior change. World narrative schema
+remains v0.1; retrieval/context/publication enforcement versions are recorded in
+Runtime capability attribution. Product `developments.current` is nullable for
+uncommitted diagnostics and adds `recorded` / `projection_status`; ordinary conflicted
+results expose a limitation rather than rejected narrative. Successfully committed
+investigations remain historical projections, not a fresh claim about latest state.
+The [contract](../contracts/world-knowledge-v0.1.md),
+[ADR](../architecture/adr-world-knowledge-v0.1.md) and
+[security record](cluster3-security-review-v0.1.md) describe the trusted boundary.
+
+### Reproductions and unpaid verification
+
+Copied only the new regression tests into a detached worktree at reviewed HEAD;
+explicit PYTHONPATH selected its original production source and a separate disposable
+PostgreSQL database. Selected reproductions produced **6 failed / 4 passed (6.01s)**:
+context disappeared on different/empty second lookups, denied candidates crowded
+out eligible results, and a conflicted batch had a published final brief. Original
+failure logs and synthetic database remain retained. Corrected focused tests produced
+**31 passed (51.53s)** before the final small API/UI withholding refinement; two
+additional denial/expiry regressions and the final FAST and broader suite below verify the completed source.
+
+| Exact command | Result |
+| --- | --- |
+| `.venv-ci/Scripts/python.exe scripts/verify.py fast` | Ruff lint/format passed (956 files); mypy passed (190 source files); 1,088 Python unit/evaluation tests passed (20.29s; two pre-existing Pydantic warnings); 127 frontend tests passed; TypeScript/Vite build passed; child exit 0 |
+| `powershell -NoProfile -File scripts/test-local-dev.ps1 -FullRuntime -TestDatabase pii_cluster3_review_tests_final` | 364 passed / 2 environment-gated skips (945.22s); child exit 0 |
+| In `web`: `npm.cmd run test:browser`, with isolated consent URL | 23 passed / 2 explicitly gated skips (26.5s); includes World conflict/refresh/withdrawal at 360px and 1440px |
+| In `web`: `npm.cmd run test:browser -- research-local.spec.ts`, isolated research URL | 1 passed (15.6s) |
+| In `web`: `npm.cmd run test:browser -- final-brief-local.spec.ts`, isolated final URL | 1 passed (30.9s) |
+| `.venv-ci/Scripts/python.exe -m pytest tests/unit/test_world_review_remediation.py -q -p no:cacheprovider` | 19 passed (2.32s), including denial/expiry of earlier context after an empty second lookup; next model call blocked |
+| Local schema hashing with `pib.model.schema.schema_hash` | All five output-schema hashes identical to previously recorded compatibility receipts; zero provider probes |
+| Read-only `PostgresFinalBriefs.get/list` against old-code conflicted publication | Both withhold it; original row still present; no historical mutation |
+
+The two initially gated browser journeys were subsequently enabled individually;
+all three real-HTTP journeys use PostgreSQL/Dapr with synthetic IAM/model/source
+adapters. They establish control paths, not real-IAM UAT or real-model quality.
+The full local Runtime run does not fault-inject the existing DEV PostgreSQL or
+kill its shared sidecar: the database-stop and owned-sidecar kill/restart tests
+remain explicitly environment-gated. No claim of full fault-injection certification,
+fresh-clone readiness or production resilience is made.
+
+An initial PostgreSQL test attempt failed from a test-only import typo (9 passed /
+1 failed); it was corrected and the reproduction passed. An early broad local run
+was deliberately interrupted while final API/UI safeguards were refined; its exit 1
+is preserved and is not reported as a successful suite. A browser supervisor initially
+could not import tests from `/receipts`; adding `/workspace` to its fixture-only
+PYTHONPATH fixed the launcher. No product assertion or authority guard was weakened.
+An optional host-side small-fixture latency comparison did not produce a complete
+result and was stopped after more than two minutes; no latency pass is claimed.
+Database search remains one ranked query with its existing 15-second SQL timeout,
+and selection has explicit work/time bounds; network IAM and scale performance
+remain unverified. This does not justify an automatic paid investigation.
+Original logs/screenshots and new receipts are under the ignored
+`local-dev-private/cluster3-remediation-20261015/`; prior evidence directories and
+financial ledgers are unchanged. Local test databases are synthetic and separately
+named. Only owned test runner/sidecar containers are stopped after verification.
+
+Files changed: PostgreSQL `final_briefs`, `research_execution`, `world`; application
+`research_history`, `services/research`, `world`; bootstrap `research_execution`;
+core and persistence `world`; unit `test_world` and `test_world_review_remediation`;
+integration `test_world_knowledge`; Runtime `integrated_research_support` and
+`test_final_brief_workflow`; browser `world.spec`; frontend `Developments.test`,
+`ResearchResult`, `ResearchWorkbench`, `research-api`; World contract/ADR and the
+existing delivery, security and evaluation-proposal records. The user's existing
+`research-poc/search-provider-atlas/microsoft/integrity.json` edit is untouched and
+excluded from staging (SHA-256
+`156b2a299e2de523e47e724e285b8e2a133c950b6bfa620e99de9ca01f4f5e20`).
+
+### Financial and acceptance limits
+
+**Remediation paid calls: 0; new expenditure: USD 0; new unresolved exposure: USD 0.
+Hosted CI runs: 0.** No reservation was reset/released and no uncertain operation
+was replayed. Previously recorded model spend remains USD 0.263670, unresolved model
+reservations USD 0.144946, combined model exposure USD 0.408616. The prior hosted
+CI estimate remains USD 0.192 (32 rounded Ubuntu minutes), with invoice/storage
+unreconciled; continue holding the full original USD 1 CI allowance when bounding
+existing combined exposure (USD 1.408616). These prior records were not settled or
+reclassified by remediation. No new hosted allowance has been inferred.
+
+The original A mirror **material semantic REJECT** remains an acceptance blocker;
+fixture passes cannot relabel it. WLD-01 through WLD-08 retain their prior implemented
+engineering coverage and all acceptance limitations. Longitudinal reconciliation,
+Signal continuity, identity precision and meaningful-change semantic quality remain
+unproven. Conservative candidate/context limits can stop a run; the truthful retained
+limitation does not fulfill an accepted communication obligation. Further authorized
+investigation is required rather than claiming unsupported current understanding.
+Upstream rights-notification delivery, backup erasure, scale/fanout and real-IAM owner
+functional acceptance remain outstanding. No new known cross-owner leakage, private
+promotion, unsupported authority grant or unresolved local defect is identified by
+these checks; that is not independent security certification.
+
+The existing [evaluation proposal](cluster3-paid-evaluation-proposal-v0.1.md) now
+includes a **not-authorized** bounded continuation beginning with the rejected mirror
+scenario (at most 8 operations / USD 0.80, subject to explicit authorization, verified
+tariff, frozen manifest and combined exposure). Stop again on material failure or
+unknown charge. No Holdout was accessed. No merge, formal WLD acceptance, main change
+or deployment occurred. Renewed independent code/cross-boundary review is the next
+gate; merge readiness and owner functional acceptance are not claimed.
+
 ## Authorized testing follow-up, 15 October 2026
 
 Candidate tested: `fe930ec310799ab345bb0779cae01dc4b0c12d41`; paid model execution
