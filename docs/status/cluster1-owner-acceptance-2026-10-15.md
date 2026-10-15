@@ -1,8 +1,8 @@
 # Cluster 1 — Final Briefing & History: Owner Functional Acceptance
 
-**Accepted:** 15 October 2026 (IST)  
-**Target branch:** `sj-integrated`  
-**Decision authority:** Product owner, explicitly stated in conversation  
+**Accepted:** 15 October 2026 (IST)
+**Target branch:** `sj-integrated`
+**Decision authority:** Product owner, explicitly stated in conversation
 **Status:** **ACCEPTED — development-stage functional scope only**
 
 ## Accepted capability scope
