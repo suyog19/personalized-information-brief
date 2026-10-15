@@ -17,6 +17,7 @@ from pib.agents.research.skills import (
     REVIEW_VERSION,
     SCHEMA_VERSION,
     SYNTHESIS_INSTRUCTIONS,
+    WORLD_REVIEW_INSTRUCTIONS,
 )
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.fulfilment import HistoricalResearchContext
@@ -30,6 +31,7 @@ from pib.core.research_review import (
     validate_publication_review,
     validate_research_proposal,
 )
+from pib.core.world import WorldProposal
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 from pib.persistence.research import ResearchPublication
@@ -107,6 +109,8 @@ class ResearchAgent:
             ResearchDecision,
         )
         decision = ResearchDecision.model_validate(response.output)
+        if decision.action == "retrieve_knowledge" and not input.world_knowledge_available:
+            raise ValueError("world knowledge is not an admitted capability")
         if decision.action == "search" and not input.discovery_available:
             raise ValueError("discovery is not an admitted capability")
         if input.remaining_actions == 0 and decision.action != "finish":
@@ -121,7 +125,7 @@ class ResearchAgent:
                 instructions=SYNTHESIS_INSTRUCTIONS,
                 input_json=input.model_dump_json(),
                 prompt_version=f"synthesis-{PROMPT_VERSION}",
-                output_schema_version="research-publication-v0.1",
+                output_schema_version="research-publication-v0.2",
                 max_output_tokens=self._max_output_tokens,
             ),
             ResearchPublication,
@@ -134,6 +138,21 @@ class ResearchAgent:
             or proposal.briefing.observed_through != input.observed_at
         ):
             raise ValueError("proposal observation time mismatch")
+        if input.world_context and proposal.world_knowledge is None:
+            # Bind consumed context for independent review without requiring promotion.
+            proposal = proposal.model_copy(
+                update={"world_knowledge": WorldProposal(updates=(), context=input.world_context)}
+            )
+        if proposal.world_knowledge is not None:
+            if any(
+                u.expected_version == 0 and u.identity_ref not in input.new_world_identity_refs
+                for u in proposal.world_knowledge.updates
+            ):
+                raise ValueError("new world identity was not allocated by the application")
+            if not input.world_knowledge_available:
+                raise ValueError("world knowledge promotion is not admitted")
+            if proposal.world_knowledge.context != input.world_context:
+                raise ValueError("knowledge proposal must preserve exact retrieved context")
         proposal = project_declared_publication(proposal, input.observations)
         validate_research_proposal(input.intent, proposal, input.observations)
         return proposal
@@ -178,10 +197,14 @@ class ResearchReviewer:
             raise ValueError("independent review dialogue metadata exceeds bounds")
         if any(not item.strip() or len(item) > 8000 for item in dialogue_limitations):
             raise ValueError("independent review dialogue limitation invalid")
+        criteria = (
+            "independent-research-review-v0.3" if proposal.world_knowledge else REVIEW_VERSION
+        )
         response = await self._model.generate(
             ModelRequest(
                 operation_ref=operation_ref,
-                instructions=REVIEW_INSTRUCTIONS,
+                instructions=REVIEW_INSTRUCTIONS
+                + (WORLD_REVIEW_INSTRUCTIONS if proposal.world_knowledge else ""),
                 input_json=json.dumps(
                     {
                         "intent": intent.model_dump(mode="json"),
@@ -198,8 +221,8 @@ class ResearchReviewer:
                         "dialogue_limitations": list(dialogue_limitations),
                     }
                 ),
-                prompt_version=REVIEW_VERSION,
-                output_schema_version=REVIEW_VERSION,
+                prompt_version=criteria,
+                output_schema_version=criteria,
                 max_output_tokens=self._max_output_tokens,
             ),
             ResearchReviewResponse,
@@ -212,7 +235,7 @@ class ResearchReviewer:
         review = IndependentResearchReview(
             **output.model_dump(),
             assessment_ref=operation_ref,
-            assessment_version=REVIEW_VERSION,
+            assessment_version=criteria,
             historical_context_fingerprint=historical_fingerprint,
             input_fingerprint=review_fingerprint(
                 intent,

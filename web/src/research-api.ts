@@ -1,6 +1,17 @@
 import { request } from './api'
 
+export type Development = {
+  title: string; explanation: string; current: string; previous?: string | null
+  uncertainty: string; applicability: string; changes: string[]; observed_at: string
+  understanding_status?: string
+  evidence_refs: string[]
+  time: { state: string; effective_from?: string | null; effective_until?: string | null; planned_for?: string | null; source_published_at?: string | null; source_corrected_at?: string | null; qualification: string }
+}
 export type ResearchView = {
+  developments?: Development[]
+  knowledge_commit?: 'COMMITTED' | 'CONFLICT' | 'WITHHELD' | null
+  knowledge_proposal?: unknown
+
   scheduled?: boolean
   versions?: Record<string, unknown>
   historical_context_refs?: string[]

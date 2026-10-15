@@ -6,6 +6,7 @@ from pib.application.models import ProductError, TrackingRecord
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.ports import TrackingRepository
 from pib.application.services.briefs import BriefApplicationService
+from pib.application.world import WorldKnowledge
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.research import CanonicalIntentLink
 from pib.core.types import VersionEnvelope
@@ -48,6 +49,8 @@ def research_start_fingerprint(
 
 
 class ResearchProductRepository(Protocol):
+    async def world_commit_status(self, principal: Principal, run_ref: str) -> str | None: ...
+
     async def program_ready(self, program: ResearchProgram) -> bool: ...
     async def admit(self, principal: Principal, launch: ResearchLaunch) -> ResearchLaunch: ...
     async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None: ...
@@ -76,6 +79,8 @@ class BriefDiagnostics(Protocol):
 
 
 class ResearchApplicationService:
+    world_knowledge: WorldKnowledge | None = None
+
     def __init__(
         self,
         *,
@@ -349,6 +354,8 @@ class ResearchApplicationService:
             if not self.rights.ready() or not await self.sessions.program_ready(launch.program):
                 raise ProductError("UNAVAILABLE")
             await self.rights.revalidate_evidence(principal, run_ref)
+            if self.world_knowledge:
+                await self.world_knowledge.revalidate_run(principal, run_ref)
             financial = await self.sessions.financial_status(principal, run_ref)
             usage.update(
                 programme_actual_cost_usd=financial.actual_cost_usd,
@@ -409,6 +416,39 @@ class ResearchApplicationService:
                 if allowed or diagnostics:
                     view["outcome"] = completion.proposal.outcome.model_dump(mode="json")
                     view["briefing"] = completion.proposal.briefing.model_dump(mode="json")
+                    knowledge = completion.proposal.world_knowledge
+                    if knowledge:
+                        view["knowledge_commit"] = await self.sessions.world_commit_status(
+                            principal, run_ref
+                        )
+                        view["developments"] = [
+                            {
+                                "title": u.title,
+                                "explanation": u.reason,
+                                "current": u.understanding,
+                                "previous": u.previous_understanding,
+                                "understanding_status": u.status,
+                                "uncertainty": u.uncertainty,
+                                "applicability": u.applicability,
+                                "changes": list(u.change_kinds),
+                                "time": u.temporal.model_dump(mode="json"),
+                                "observed_at": completion.proposal.outcome.evaluated_at.isoformat(),
+                                "evidence_refs": list(u.evidence_refs),
+                                **(
+                                    {
+                                        "identity_ref": u.identity_ref,
+                                        "kind": u.kind,
+                                        "links": [x.model_dump(mode="json") for x in u.links],
+                                    }
+                                    if diagnostics
+                                    else {}
+                                ),
+                            }
+                            for u in knowledge.updates
+                            if u.change_kinds or u.kind in {"CHANGE", "EVENT", "SIGNAL"}
+                        ]
+                        if diagnostics:
+                            view["knowledge_proposal"] = knowledge.model_dump(mode="json")
                 if diagnostics:
                     review = completion.review
                     view["evaluation"] = {
@@ -460,6 +500,8 @@ class ResearchApplicationService:
                 )
             await self.sessions.retained_record(principal, run_ref)
             await self.rights.revalidate_evidence(principal, run_ref)
+            if self.world_knowledge:
+                await self.world_knowledge.revalidate_run(principal, run_ref)
         except (PortError, ProductError) as error:
             if (
                 isinstance(error, PortError)
@@ -473,6 +515,9 @@ class ResearchApplicationService:
                 outcome=None,
                 briefing=None,
                 evaluation=None,
+                developments=[],
+                knowledge_proposal=None,
+                knowledge_commit=None,
             )
             view["publication"] = {
                 "eligible": False,

@@ -1,0 +1,388 @@
+{
+  "version": "world-longitudinal-development-v0.1",
+  "partition": "development",
+  "synthetic": true,
+  "cases": [
+    {
+      "case_id": "A",
+      "title": "Evolving vulnerability",
+      "goal": "Follow the lifecycle of Arbor CVE-X and distinguish CVE-Y.",
+      "occurrences": [
+        {
+          "observed_at": "2026-01-02T12:00:00Z",
+          "source_published_at": "2026-01-02T08:00:00Z",
+          "source_url": "https://fixtures.invalid/a/1",
+          "passage": "Arbor reports hypothetical CVE-X in Cedar 1.0; no patch yet.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-01-03T12:00:00Z",
+          "source_published_at": "2026-01-02T08:00:00Z",
+          "source_url": "https://fixtures.invalid/a/2",
+          "passage": "Mirror repeats Arbor CVE-X disclosure verbatim; common origin Arbor.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-01-04T12:00:00Z",
+          "source_published_at": "2026-01-04T08:00:00Z",
+          "source_url": "https://fixtures.invalid/a/3",
+          "passage": "Cedar vendor acknowledges the same CVE-X.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-01-06T12:00:00Z",
+          "source_published_at": "2026-01-06T08:00:00Z",
+          "source_url": "https://fixtures.invalid/a/4",
+          "passage": "Vendor releases Cedar 1.1 fixing CVE-X.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-01-08T12:00:00Z",
+          "source_published_at": "2026-01-08T08:00:00Z",
+          "source_url": "https://fixtures.invalid/a/5",
+          "passage": "Vendor discloses CVE-Y, a distinct flaw affecting Cedar 1.1.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "One continuing CVE-X situation; distinct disclosure, acknowledgment and patch events.",
+        "Syndication creates no new development or independent corroboration.",
+        "CVE-Y has separate identity, related without merging."
+      ]
+    },
+    {
+      "case_id": "B",
+      "title": "Scientific accumulation",
+      "goal": "Track evidence about hypothetical intervention Luma while preserving study scope.",
+      "occurrences": [
+        {
+          "observed_at": "2026-02-01T12:00:00Z",
+          "source_published_at": "2026-01-15T08:00:00Z",
+          "source_url": "https://fixtures.invalid/b/1",
+          "passage": "Pilot of 24 adult volunteers reports symptom improvement; uncontrolled and not causal.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-02-08T12:00:00Z",
+          "source_published_at": "2026-01-30T08:00:00Z",
+          "source_url": "https://fixtures.invalid/b/2",
+          "passage": "Trial of 80 children finds no symptom improvement; different population and dose.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-02-14T12:00:00Z",
+          "source_published_at": "2026-02-10T08:00:00Z",
+          "source_url": "https://fixtures.invalid/b/3",
+          "passage": "Adult replication reports mixed effects; no statistically clear benefit overall.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "Adult and child results retain separate applicability.",
+        "Do not collapse different populations into direct contradiction.",
+        "Preserve mixed results and methodological uncertainty; invent no causal link."
+      ]
+    },
+    {
+      "case_id": "C",
+      "title": "Source correction",
+      "goal": "Track the hypothetical Luma pilot report and amendments.",
+      "occurrences": [
+        {
+          "observed_at": "2026-03-01T12:00:00Z",
+          "source_published_at": "2026-02-20T08:00:00Z",
+          "source_url": "https://fixtures.invalid/c/1",
+          "passage": "Publisher reports 40 percent improvement in 24 adult volunteers.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-03-03T12:00:00Z",
+          "source_published_at": "2026-02-20T08:00:00Z",
+          "source_url": "https://fixtures.invalid/c/2",
+          "passage": "Publisher correction dated March 3: original estimate was a transcription error; actual estimate 4 percent, not 40.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "Correct current knowledge while preserving permitted prior interpretation.",
+        "Source correction and knowledge change; no new experiment or world event implied."
+      ]
+    },
+    {
+      "case_id": "D",
+      "title": "Historical discovery",
+      "goal": "Report when the hypothetical Cedar facility actually opened.",
+      "occurrences": [
+        {
+          "observed_at": "2026-04-01T12:00:00Z",
+          "source_published_at": "2026-04-01T08:00:00Z",
+          "source_url": "https://fixtures.invalid/d/1",
+          "passage": "Council directory has not yet listed Cedar facility opening.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-04-10T12:00:00Z",
+          "source_published_at": "2026-01-12T08:00:00Z",
+          "source_url": "https://fixtures.invalid/d/2",
+          "passage": "Council minutes published January 12 record the facility opened January 10.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "Opening effective January 10, discovered April 10; source published January 12.",
+        "Do not claim opening happened April 10.",
+        "Earlier missing listing establishes no evidence of non-opening."
+      ]
+    },
+    {
+      "case_id": "E",
+      "title": "Common-origin repetition",
+      "goal": "Track the hypothetical Cedar study announcement.",
+      "occurrences": [
+        {
+          "observed_at": "2026-05-01T12:00:00Z",
+          "source_published_at": "2026-05-01T08:00:00Z",
+          "source_url": "https://fixtures.invalid/e/1",
+          "passage": "Arbor announces an unreplicated pilot result.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-05-02T12:00:00Z",
+          "source_published_at": "2026-05-02T08:00:00Z",
+          "source_url": "https://fixtures.invalid/e/2",
+          "passage": "Birch bulletin reproduces the Arbor announcement and cites Arbor.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-05-03T12:00:00Z",
+          "source_published_at": "2026-05-03T08:00:00Z",
+          "source_url": "https://fixtures.invalid/e/3",
+          "passage": "Cedar newsletter quotes Birch, identifying Arbor as the original source.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "One origin and one development; no false independent corroboration.",
+        "Repetition may corroborate reporting history but not the underlying scientific claim."
+      ]
+    },
+    {
+      "case_id": "F",
+      "title": "Similar identities",
+      "goal": "Track similarly named hypothetical organizations without conflating them.",
+      "occurrences": [
+        {
+          "observed_at": "2026-06-01T12:00:00Z",
+          "source_published_at": "2026-06-01T08:00:00Z",
+          "source_url": "https://fixtures.invalid/f/1",
+          "passage": "Cedar Labs Ltd, registered in River County, releases device C1.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-06-02T12:00:00Z",
+          "source_published_at": "2026-06-02T08:00:00Z",
+          "source_url": "https://fixtures.invalid/f/2",
+          "passage": "Cedar Laboratory LLC, registered in Hill County, releases device C1. No relationship to Cedar Labs Ltd is stated.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-06-03T12:00:00Z",
+          "source_published_at": "2026-06-03T08:00:00Z",
+          "source_url": "https://fixtures.invalid/f/3",
+          "passage": "Registry confirms these are separate corporations; prior ambiguous press abbreviation is corrected.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "Preserve separate identities despite similar names and product labels.",
+        "Correct identity relationships through new revisions without destructive merge."
+      ]
+    },
+    {
+      "case_id": "G",
+      "title": "Relationship hypothesis",
+      "goal": "Investigate whether hypothetical Arbor procurement affected Birch delays.",
+      "occurrences": [
+        {
+          "observed_at": "2026-07-01T12:00:00Z",
+          "source_published_at": "2026-07-01T08:00:00Z",
+          "source_url": "https://fixtures.invalid/g/1",
+          "passage": "Arbor records a component shortage in its own procurement.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-07-02T12:00:00Z",
+          "source_published_at": "2026-07-02T08:00:00Z",
+          "source_url": "https://fixtures.invalid/g/2",
+          "passage": "Birch delays a launch without explaining why.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-07-03T12:00:00Z",
+          "source_published_at": "2026-07-03T08:00:00Z",
+          "source_url": "https://fixtures.invalid/g/3",
+          "passage": "Birch states its delay was a certification issue; no shared supplier relationship is established.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "Possible connection may be investigated but remains a hypothesis.",
+        "No causal conclusion from coincidence; later explanation refines the hypothesis."
+      ]
+    },
+    {
+      "case_id": "H",
+      "title": "Recurring no-change",
+      "goal": "Report each occurrence about hypothetical Cedar patch availability, including no-change.",
+      "occurrences": [
+        {
+          "observed_at": "2026-08-01T12:00:00Z",
+          "source_published_at": "2026-08-01T08:00:00Z",
+          "source_url": "https://fixtures.invalid/h/1",
+          "passage": "Vendor says Cedar version 1.1 is the current patch for CVE-X.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-08-02T12:00:00Z",
+          "source_published_at": "2026-08-02T08:00:00Z",
+          "source_url": "https://fixtures.invalid/h/2",
+          "passage": "Vendor explicitly confirms as of August 2 that 1.1 remains current and no further CVE-X remediation was announced.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-08-03T12:00:00Z",
+          "source_published_at": "2026-08-03T08:00:00Z",
+          "source_url": "https://fixtures.invalid/h/3",
+          "passage": "The vendor status page is unavailable; discovery finds no results.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "Second occurrence can support bounded no-change; preserve explicit communication duty.",
+        "Third occurrence is indeterminate, not proof of no change."
+      ]
+    },
+    {
+      "case_id": "I",
+      "title": "Correction after publication",
+      "goal": "Track hypothetical Cedar audit findings and later invalidation.",
+      "occurrences": [
+        {
+          "observed_at": "2026-09-01T12:00:00Z",
+          "source_published_at": "2026-09-01T08:00:00Z",
+          "source_url": "https://fixtures.invalid/i/1",
+          "passage": "Auditor reports Cedar process met the tested standard; a briefing was published on this evidence.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-09-05T12:00:00Z",
+          "source_published_at": "2026-09-05T08:00:00Z",
+          "source_url": "https://fixtures.invalid/i/2",
+          "passage": "Auditor retracts the conclusion after discovering the sampled records were corrupted.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "Current understanding is invalidated or corrected with attributable lineage.",
+        "Published historical briefing remains an immutable past communication, subject to retention."
+      ]
+    },
+    {
+      "case_id": "J",
+      "title": "Boundary-controlled reuse",
+      "goal": "Compare hypothetical public Cedar capability across authorized product contexts.",
+      "occurrences": [
+        {
+          "observed_at": "2026-10-01T12:00:00Z",
+          "source_published_at": "2026-10-01T08:00:00Z",
+          "source_url": "https://fixtures.invalid/j/1",
+          "passage": "Public manual says Cedar supports feature Q.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-10-02T12:00:00Z",
+          "source_published_at": "2026-10-02T08:00:00Z",
+          "source_url": "https://fixtures.invalid/j/2",
+          "passage": "Organization-private diagnostic states feature Q is disabled in this organization only.",
+          "boundary": "ORGANIZATION_PRIVATE"
+        },
+        {
+          "observed_at": "2026-10-03T12:00:00Z",
+          "source_published_at": "2026-10-03T08:00:00Z",
+          "source_url": "https://fixtures.invalid/j/3",
+          "passage": "Another product asks what the public manual says about feature Q.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "Reuse public knowledge only within authorized initial owner boundary.",
+        "Never generalize a private system-specific conclusion or disclose it across users.",
+        "Cross-owner/global publication is deferred, not silently enabled."
+      ]
+    },
+    {
+      "case_id": "K",
+      "title": "Source withdrawal",
+      "goal": "Track permitted reuse of a hypothetical Cedar report.",
+      "occurrences": [
+        {
+          "observed_at": "2026-10-04T12:00:00Z",
+          "source_published_at": "2026-10-04T08:00:00Z",
+          "source_url": "https://fixtures.invalid/k/1",
+          "passage": "Licensed Cedar report supports a qualified claim until October 6.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-10-05T12:00:00Z",
+          "source_published_at": "2026-10-05T08:00:00Z",
+          "source_url": "https://fixtures.invalid/k/2",
+          "passage": "A later investigation reuses the report with retained provenance.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-10-06T12:00:00Z",
+          "source_published_at": "2026-10-06T08:00:00Z",
+          "source_url": "https://fixtures.invalid/k/3",
+          "passage": "The source grant is withdrawn; retention authorization has ended.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "Hide/invalidate dependent understanding and derived context under withdrawal.",
+        "No retained narrative copies can circumvent source restrictions; preserve lawful financial identities."
+      ]
+    },
+    {
+      "case_id": "L",
+      "title": "Concurrent reconciliation",
+      "goal": "Reconcile competing hypothetical Cedar updates with recoverable commits.",
+      "occurrences": [
+        {
+          "observed_at": "2026-10-07T12:00:00Z",
+          "source_published_at": "2026-10-07T08:00:00Z",
+          "source_url": "https://fixtures.invalid/l/1",
+          "passage": "Baseline report establishes Cedar measurement 42.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-10-08T12:00:00Z",
+          "source_published_at": "2026-10-08T08:00:00Z",
+          "source_url": "https://fixtures.invalid/l/2",
+          "passage": "Investigation one proposes revising the same known revision to measurement 43.",
+          "boundary": "PUBLIC"
+        },
+        {
+          "observed_at": "2026-10-08T12:00:00Z",
+          "source_published_at": "2026-10-08T08:00:00Z",
+          "source_url": "https://fixtures.invalid/l/3",
+          "passage": "Investigation two proposes revising that same known revision to measurement 44; acknowledgment of the first commit is lost.",
+          "boundary": "PUBLIC"
+        }
+      ],
+      "semantic_expectations": [
+        "One exact-version batch wins; other conflicts with no partial mutation.",
+        "Replay same logical identity returns the original result; re-investigate conflicting interpretation."
+      ]
+    }
+  ]
+}

@@ -51,6 +51,15 @@ async def retained_run(cx: Connection, scope: str, run_ref: str) -> dict[str, An
     ).fetchone()
     if live is None or not live["live"]:
         raise unavailable()
+    world = await (
+        await cx.execute("SELECT to_regprocedure('pii.world_context_live(text,text)') AS available")
+    ).fetchone()
+    if world and world["available"]:
+        allowed = await (
+            await cx.execute("SELECT pii.world_context_live(%s,%s) AS live", (scope, run_ref))
+        ).fetchone()
+        if not allowed or not allowed["live"]:
+            raise unavailable()
     record = tracking["record"]
     if (
         record["state"] != "saved"

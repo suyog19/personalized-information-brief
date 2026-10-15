@@ -26,11 +26,13 @@ from pib.adapters.postgres.runtime import PostgresRuntimeRepository  # noqa: E40
 from pib.adapters.postgres.telemetry import PostgresTelemetry  # noqa: E402
 from pib.adapters.postgres.tracking import PostgresTrackingRepository  # noqa: E402
 from pib.adapters.postgres.workbench import PostgresConversationHistory  # noqa: E402
+from pib.adapters.postgres.world import PostgresWorldRepository
 from pib.agents.research.models import ResearchDecision, ResearchSourceScope  # noqa: E402
 from pib.application.orchestration.service import ApplicationOrchestrator  # noqa: E402
 from pib.application.research_history import ResearchHistory
 from pib.application.services.briefs import BriefApplicationService  # noqa: E402
 from pib.application.services.research import ResearchApplicationService  # noqa: E402
+from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions  # noqa: E402
 from pib.bootstrap.research_execution import ResearchExecution, research_versions  # noqa: E402
 from pib.core.final_brief import FidelityResponse, FinalBriefContent  # noqa: E402
@@ -212,6 +214,13 @@ class ResearchModel(TestModel):
                     "summary": "Read independently admitted original source",
                     "url": "https://source.example/measurement",
                 }
+            elif self.brief_mode in {"world", "world-recurring"} and not value["history"]:
+                output = {
+                    "action": "retrieve_knowledge",
+                    "skill": "knowledge",
+                    "summary": "Consult prior measurement understanding",
+                    "knowledge_query": {"kinds": ["SIGNAL"], "text": "Measured result"},
+                }
             elif not value["history"]:
                 output = {
                     "action": "search",
@@ -302,7 +311,31 @@ class ResearchModel(TestModel):
                 }
             ]
         assessment = "INCONCLUSIVE" if not findings else "PARTIAL" if incomplete else "SUFFICIENT"
+        knowledge = None
+        if self.brief_mode in {"world", "world-recurring"}:
+            from tests.unit.test_world import update
+
+            context = value["world_context"]
+            prior = context[0] if context else None
+            revision = update(
+                identity_ref=prior["update"]["identity_ref"]
+                if prior
+                else value["new_world_identity_refs"][0],
+                kind="SIGNAL",
+                evidence_refs=[observations[0]["observation_ref"]],
+                understanding="Measured result 42.",
+                uncertainty="Fixture measurement only.",
+                applicability="Synthetic measurement fixture only.",
+                expected_version=prior["revision"] if prior else 0,
+                evolution="CORROBORATE" if prior else "ESTABLISH",
+                previous_understanding=prior["update"]["understanding"] if prior else None,
+                change_kinds=["REPEATED_INFORMATION", "NO_CHANGE"]
+                if prior
+                else ["KNOWLEDGE_CHANGE"],
+            )
+            knowledge = {"updates": [revision.model_dump(mode="json")], "context": context}
         return {
+            **({"world_knowledge": knowledge} if knowledge else {}),
             "outcome": {
                 "outcome_ref": "outcome:" + suffix,
                 "run_ref": value["run_ref"],
@@ -441,7 +474,12 @@ def application(dsn, mode="supported"):
         provider_rights_ref="synthetic-discovery",
         source_policy_ref="synthetic-source",
         brief_composition_approval_ref="UNPAID_FIXTURE_ONLY" if mode.startswith("brief-") else None,
-        recurring_approval_ref="UNPAID_RECURRING_FIXTURE" if mode == "brief-recurring" else None,
+        recurring_approval_ref="UNPAID_RECURRING_FIXTURE"
+        if mode in {"brief-recurring", "brief-world-recurring"}
+        else None,
+        world_knowledge_approval_ref="UNPAID_WORLD_FIXTURE"
+        if mode in {"brief-world", "brief-world-recurring"}
+        else None,
         limits=ResourceLimits(
             max_steps=16,
             max_model_calls=16,
@@ -496,6 +534,11 @@ def application(dsn, mode="supported"):
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
+    if mode in {"brief-world", "brief-world-recurring"}:
+        execution.world_knowledge = research.world_knowledge = WorldKnowledge(
+            PostgresWorldRepository(database), authorization, tools
+        )
+        research.briefs.world_knowledge = research.world_knowledge
     return app, research, program
 
 

@@ -1,5 +1,15 @@
 # Current working PIB system (development baseline)
 
+**Cluster 3 candidate, 15 October 2026:** the feature branch based on `845d6a6`
+adds one owner-bounded World Knowledge capability to the existing modular
+application. [The decision](adr-world-knowledge-v0.1.md) and
+[contract](../contracts/world-knowledge-v0.1.md) describe optional durable retrieval,
+selective Research Agent proposals, independent reconciliation review, PostgreSQL
+revision/continuity storage and derived-source lifecycle propagation. Cluster 2
+history and Cluster 1 publication authorities remain distinct. Product research and
+Workbench projections expose qualified developments. This candidate has not been
+deployed, merged or accepted; earlier baseline descriptions below remain historical.
+
 **Baseline:** `sj-integrated` through PR #81, `9d136ab36028c94f85cb0c6f326300a88a09823a`. **Status:** implemented engineering integration; semantic quality and owner functional acceptance remain separate gates. The composer-only [Development evaluation](../implementation/cluster1-semantic-evaluation-v0.1.md) does not execute research or publish production records.
 
 The [Cluster 1 closure follow-up](../implementation/cluster1-closure-report-v0.1.md)

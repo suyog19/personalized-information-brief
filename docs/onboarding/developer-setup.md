@@ -1,5 +1,17 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+Cluster 3 is an unpaid implementation candidate. Use Python 3.11 and
+`python scripts/verify.py fast`; `python -m pib.evaluation.world inspect` admits only
+the synthetic Development corpus and never calls a provider. Run storage/Runtime
+verification with the existing `scripts/test-local-dev.ps1 -FullRuntime` helper and
+an independently named disposable test database. Apply migration 0022 only in that
+authorized disposable environment during development. Existing DEV/personal data
+must remain untouched. A new approved ResearchProgram must explicitly carry
+`world_knowledge_approval_ref` before live knowledge-aware execution can be enabled;
+that reference alone does not grant a budget, provider acceptance or IAM permission.
+See the [contract](../contracts/world-knowledge-v0.1.md) and
+[pending evaluation proposal](../implementation/cluster3-paid-evaluation-proposal-v0.1.md).
+
 Cluster 1's [local closure report](../implementation/cluster1-closure-report-v0.1.md)
 distinguishes unpaid synthetic HTTP/PG/Dapr tests from populated real DEV IAM
 acceptance. Fidelity v0.3 needs separate model verification approval; do not reuse

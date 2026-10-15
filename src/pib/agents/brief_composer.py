@@ -59,6 +59,18 @@ observation IDs. Use the most specific known references and identify the affecte
 brief passage in the message. No external tools or research."""
 
 
+WORLD_COMPOSITION_GUIDANCE = """
+change_context is separately reviewed, qualified change intelligence. It remains context,
+not additional inspected evidence. Communicate only changes supported by the approved
+findings and their current citations. Preserve previous versus current understanding,
+world change versus knowledge change, temporal uncertainty and source correction.
+Do not fabricate novelty, date old events as newly occurring, or treat a cancelled plan
+as effective history. No-change and indeterminate are distinct; explicit communication
+obligations survive. A knowledge commit conflict does not invalidate sound evaluated
+research, and publication does not grant permission to overwrite knowledge or history.
+"""
+
+
 class BriefComposer:
     def __init__(self, model: ModelPort, *, max_output_tokens: int = 5000) -> None:
         if not 1 <= max_output_tokens <= 5000:
@@ -73,6 +85,9 @@ class BriefComposer:
             raise ValueError("composition context violates technical privacy")
         if len(input.model_dump_json().encode()) > 192000:
             raise ValueError("composition context exceeds bound")
+        world_guidance = WORLD_COMPOSITION_GUIDANCE if input.change_context is not None else ""
+        compose_prompt = "brief-composition-v0.2" if world_guidance else COMPOSER_PROMPT
+        fidelity_version = "brief-fidelity-v0.4" if world_guidance else FIDELITY_VERSION
         attempts: list[CompositionAttempt] = []
         feedback: list[str] = []
         for revision in range(2):
@@ -86,7 +101,7 @@ class BriefComposer:
                 response = await self.model.generate(
                     ModelRequest(
                         operation_ref=ref,
-                        instructions=COMPOSE_INSTRUCTIONS,
+                        instructions=COMPOSE_INSTRUCTIONS + world_guidance,
                         input_json=json.dumps(
                             {
                                 "approved_research": input.model_dump(mode="json"),
@@ -96,7 +111,7 @@ class BriefComposer:
                                 "revision_objections": feedback,
                             }
                         ),
-                        prompt_version=COMPOSER_PROMPT,
+                        prompt_version=compose_prompt,
                         output_schema_version=BRIEF_SCHEMA,
                         max_output_tokens=self.max_output_tokens,
                     ),
@@ -108,15 +123,15 @@ class BriefComposer:
                 evaluated = await self.model.generate(
                     ModelRequest(
                         operation_ref=f"{operation_ref}:fidelity:{revision}",
-                        instructions=FIDELITY_INSTRUCTIONS,
+                        instructions=FIDELITY_INSTRUCTIONS + world_guidance,
                         input_json=json.dumps(
                             {
                                 "approved_research": input.model_dump(mode="json"),
                                 "brief": content.model_dump(mode="json"),
                             }
                         ),
-                        prompt_version=FIDELITY_VERSION,
-                        output_schema_version=FIDELITY_VERSION,
+                        prompt_version=fidelity_version,
+                        output_schema_version=fidelity_version,
                         max_output_tokens=min(2500, self.max_output_tokens),
                     ),
                     FidelityResponse,
@@ -126,6 +141,7 @@ class BriefComposer:
                 review = BriefFidelityReview(
                     **output.model_dump(),
                     review_ref=f"{operation_ref}:fidelity:{revision}",
+                    version=fidelity_version,
                     input_fingerprint=fidelity_fingerprint(input, content),
                     reviewed_at=now(),
                     provider=evaluated.provider,
@@ -154,6 +170,8 @@ class BriefComposer:
             if reason is None:
                 break
         return BriefComposition(
+            prompt_version=compose_prompt,
+            fidelity_version=fidelity_version,
             input_fingerprint=fingerprint(input.model_dump(mode="json")),
             attempts=tuple(attempts),
             disposition="PUBLISHED" if attempts[-1].withholding_reason is None else "WITHHELD",

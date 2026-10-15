@@ -20,6 +20,7 @@ from pib.core.research import (
 )
 from pib.core.research_review import ResearchCompletion, validate_publication_review
 from pib.core.types import Contract, Reference
+from pib.core.world import WorldUpdate
 
 COMPOSER_VERSION: Final = "brief-composer-v0.1"
 COMPOSER_PROMPT: Final = "brief-composition-v0.1"
@@ -36,6 +37,9 @@ def fingerprint(value: object) -> str:
 
 
 class BriefInput(Contract):
+    change_context: tuple[WorldUpdate, ...] | None = Field(
+        default=None, exclude_if=lambda value: value is None, max_length=12
+    )
     intent: CanonicalIntentLink
     requirements: IntentSemanticPayload
     outcome: ResearchOutcome
@@ -79,9 +83,9 @@ class FidelityResponse(Contract):
 
 class BriefFidelityReview(FidelityResponse):
     review_ref: Reference
-    version: Literal["brief-fidelity-v0.1", "brief-fidelity-v0.2", "brief-fidelity-v0.3"] = (
-        FIDELITY_VERSION
-    )
+    version: Literal[
+        "brief-fidelity-v0.1", "brief-fidelity-v0.2", "brief-fidelity-v0.3", "brief-fidelity-v0.4"
+    ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
     provider: Reference
@@ -100,10 +104,10 @@ class CompositionAttempt(Contract):
 
 class BriefComposition(Contract):
     composer_version: Literal["brief-composer-v0.1"] = COMPOSER_VERSION
-    prompt_version: Literal["brief-composition-v0.1"] = COMPOSER_PROMPT
+    prompt_version: Literal["brief-composition-v0.1", "brief-composition-v0.2"] = COMPOSER_PROMPT
     schema_version: Literal["final-brief-content-v0.1"] = BRIEF_SCHEMA
     fidelity_version: Literal[
-        "brief-fidelity-v0.1", "brief-fidelity-v0.2", "brief-fidelity-v0.3"
+        "brief-fidelity-v0.1", "brief-fidelity-v0.2", "brief-fidelity-v0.3", "brief-fidelity-v0.4"
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -121,6 +125,11 @@ def composition_input(
     if disposition == "WITHHELD" or disposition != completion.disposition:
         raise ValueError("research is not publication eligible")
     return BriefInput(
+        change_context=(
+            completion.proposal.world_knowledge.updates
+            if completion.proposal.world_knowledge
+            else None
+        ),
         intent=completion.proposal.outcome.intent,
         requirements=intent.semantic_payload,
         outcome=completion.proposal.outcome,
@@ -153,6 +162,9 @@ def required_qualifications(input: BriefInput) -> tuple[set[str], set[str], set[
     uncertainty = {item.uncertainty for item in input.outcome.findings if item.uncertainty}
     limitations = set(input.outcome.limitations) | set(input.review_caveats)
     limitations.update(text for item in input.assessments for text in item.limitations)
+    for change in input.change_context or ():
+        uncertainty.add(change.uncertainty)
+        limitations.update((change.applicability, change.temporal.qualification))
     return uncertainty, limitations, set(input.outcome.unmet_requirements)
 
 
@@ -210,7 +222,15 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
         raise ValueError("composition withheld")
     validate_content(input, last.content)
     review = last.fidelity
-    if composition.fidelity_version != FIDELITY_VERSION or review.version != FIDELITY_VERSION:
+    active_fidelity = (
+        "brief-fidelity-v0.4" if input.change_context is not None else FIDELITY_VERSION
+    )
+    active_prompt = (
+        "brief-composition-v0.2" if input.change_context is not None else COMPOSER_PROMPT
+    )
+    if composition.prompt_version != active_prompt:
+        raise ValueError("composition prompt version is not active for this input")
+    if composition.fidelity_version != active_fidelity or review.version != active_fidelity:
         raise ValueError("fidelity version is not active for new publication")
     validate_fidelity_references(input, review)
     if (

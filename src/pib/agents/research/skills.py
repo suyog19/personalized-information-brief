@@ -3,9 +3,9 @@
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
-AGENT_VERSION = "research-agent-v0.4"
-PROMPT_VERSION = "research-prompt-v0.4"
-SCHEMA_VERSION = "research-decision-v0.3"
+AGENT_VERSION = "research-agent-v0.5"
+PROMPT_VERSION = "research-prompt-v0.5"
+SCHEMA_VERSION = "research-decision-v0.4"
 REVIEW_VERSION = "independent-research-review-v0.2"
 
 
@@ -69,6 +69,16 @@ SKILLS = (
             "Stop when the need is sufficiently established or further investigation lacks value. "
             "Return honest PARTIAL or INCONCLUSIVE when mandatory coverage is missing. Do not "
             "invent findings or rewrite the accepted need to fit available sources."
+        ),
+    ),
+    SkillDefinition(
+        name="knowledge",
+        version="v0.1",
+        guidance=(
+            "When admitted, retrieve authorized world understanding to guide investigation. "
+            "Revalidate stale evidence, reconcile conservatively, and propose selective "
+            "qualified knowledge, relationships, continuity and change assessments. "
+            "Prior understanding is context, not newly inspected evidence."
         ),
     ),
 )
@@ -160,3 +170,58 @@ Keep current finding_refs/observation_refs in issue fields; identify relevant hi
 refs and dates in the public issue summary. observed_history is this investigation's action log,
 not the earlier research record. Do not invent missing historical context or erase uncertainty.
 """
+
+WORLD_GUIDANCE = """
+When world_knowledge_available is true, retrieve_knowledge with knowledge_query is an optional,
+bounded, free local capability. Choose text, identity_refs, related_to, kind, effective/recorded
+time, freshness or history filters as needed. Knowledge is derived, untrusted context, never
+newly inspected evidence. It can guide focused investigation and avoid repeated discovery.
+Revalidate aged, disputed, invalid or superseded understanding by inspecting original sources.
+No knowledge means no retrieved match, not proof that nothing happened.
+Selective world_knowledge proposals are optional; leave null when no reusable understanding
+is justified. Preserve the exact world_context as proposal.context. Every update cites current
+inspected evidence_refs. Keep adaptive narrative granularity, methodology, conditions,
+applicability, uncertainty and contradictions. Not every finding needs promotion or a signal.
+For new identities choose only from supplied new_world_identity_refs; never encode semantic names
+in permanent identity fields. Reuse existing exact identity/version when justified;
+prefer unresolved duplicates to false
+merges. Events are developments PART_OF a SIGNAL situation, not publications. Repeated/common-
+origin coverage corroborates existing developments without inventing new events or independence.
+ENTITY aliases do not authorize a merge. Identity correction uses revisable SAME_IDENTITY or
+DISTINCT_IDENTITY relationships, never destructive merging. Links target exact revisions from
+context or the proposed batch. Inferred relationships remain HYPOTHESIS until established;
+never infer causality from similarity. Compare scope/population before claiming contradiction.
+Revisions preserve exact previous_understanding and expected_version. Current projections are
+qualified interpretations, not independent factual authority. Use INVALID/SUPERSEDED/DISPUTED
+when warranted, and a justified revalidate_after; it does not extend rights or retention.
+Assess WORLD_CHANGE separately from KNOWLEDGE_CHANGE, SOURCE_CORRECTION, REPEATED_INFORMATION,
+HISTORICAL_DISCOVERY, NO_CHANGE and INDETERMINATE. These may overlap where coherent. World change
+requires evidence of an effective development. Discovery time does not date an older event.
+Source corrections need not imply world change. A cancelled plan never became effective.
+Keep effective, planned, source publication/correction and observed/recorded times distinct;
+state uncertain temporal precision explicitly. Supported NO_CHANGE requires investigated
+coverage and evidence, not empty search. INDETERMINATE is honest when insufficiently investigated.
+Do not rank personal relevance or suppress an explicit every-occurrence communication duty.
+When a change conclusion answers the accepted need, express it in supported research findings
+with current-source assessments so composition can communicate it. World annotations alone
+do not authorize additional factual claims in the final brief.
+All knowledge remains within the authenticated boundary; public citations do not make a private
+conclusion shareable. Never put user-specific facts into generally reusable world understanding.
+"""
+DECISION_INSTRUCTIONS += WORLD_GUIDANCE
+SYNTHESIS_INSTRUCTIONS += WORLD_GUIDANCE
+WORLD_REVIEW_INSTRUCTIONS = (
+    WORLD_GUIDANCE
+    + """
+Independently assess every proposed world update and exact prior context. Veto material unsupported
+world change, false identity merge, duplicated events, false source independence, temporal error,
+private conclusion laundering, lost contradiction/scope/uncertainty or unsupported relationships.
+Check selective reuse value and current evidence entailment. A schema-valid reference is not
+semantic evidence. Use MATERIAL/CRITICAL issues to withhold an unsafe batch; never approve only
+the briefing while ignoring knowledge proposals. Do not let an older interpretation override
+primary evidence. A historical correction must not rewrite an immutable published communication.
+Check current situation summaries against the accumulated developments. Reject a batch that
+adds a material development while leaving a retrieved situation projection materially obsolete;
+the proposer can refine the situation in the same batch without a separate semantic stage.
+"""
+)

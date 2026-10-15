@@ -4,6 +4,7 @@ from typing import Any, Protocol
 
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.ports import TrackingRepository
+from pib.application.world import WorldKnowledge
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
@@ -48,6 +49,8 @@ def brief_projection(brief: PublishedBrief, record: TrackingRecord) -> dict[str,
 
 
 class BriefApplicationService:
+    world_knowledge: WorldKnowledge | None = None
+
     def __init__(
         self,
         tracking: TrackingRepository,
@@ -76,6 +79,8 @@ class BriefApplicationService:
             return False
         try:
             await self.rights.revalidate_brief(brief)
+            if self.world_knowledge:
+                await self.world_knowledge.revalidate_run(principal, brief.run_ref)
         except PortError as error:
             if error.error.category == ErrorCategory.PERSISTENCE_UNAVAILABLE:
                 raise

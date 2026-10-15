@@ -1,0 +1,101 @@
+# World Knowledge capability v0.1
+
+Implementation candidate for Cluster 3. Governing invariants and the accepted
+CanonicalIntent, Research, Runtime, history and final-publication authorities remain
+unchanged. See [decision](../architecture/adr-world-knowledge-v0.1.md).
+
+`WorldUpdate` is a selective, narrative-first interpretation proposal, with stable
+identity, expected revision, kind, current understanding, uncertainty, applicability,
+reason, evolution, lifecycle state, temporal qualification, current evidence refs,
+exact-version links and a revalidation deadline. Kind distinguishes knowledge,
+entity identity, relationship, situation, development and change assessment. Aliases
+are identity metadata, not automatic merge instructions. No atomic claim ontology,
+required Signal for every finding, or personalized relevance score is introduced.
+
+`WorldTime` separates effective intervals, planned time, source publication and source
+correction. UNKNOWN retains uncertainty; PLANNED/CANCELLED cannot claim effective
+intervals. Observed and recorded times belong to `WorldRevision`. Dates can remain
+unknown with explicit narrative qualification. Date precision is not manufactured.
+
+New identities are selected from opaque application-allocated slots. Semantic names
+remain only in source-governed narrative/alias fields, never permanent replay barriers.
+
+`WorldLink` distinguishes evidenced relationships and hypotheses, with exact target
+identity/version and rationale. An EVENT has an evidenced PART_OF link to a SIGNAL.
+Support, contradiction, qualification, contextual relationship, supersession,
+identity equivalence/distinction and investigation hypotheses remain distinct.
+Identity corrections revise relationships; they do not merge or delete records.
+
+`WorldProposal` contains at most 12 updates and 12 exact retrieved revisions. An empty
+update batch can bind consumed context for review without promoting any finding.
+`ResearchPublication.world_knowledge` is optional and excluded from legacy serialized
+artifacts when absent. Research Agent v0.5, prompt v0.5, decision schema v0.4 and
+publication schema v0.2 implement the extension. Old artifacts remain readable;
+neither legacy hashes nor accepted intent meaning are rewritten.
+
+Research can choose `retrieve_knowledge` with a `WorldQuery` (text, identity, related
+record, kind, effective/recorded time, history, freshness and limit). It is a local,
+zero-cost `OWNER` tool on the existing durable operation ledger. `ToolRequest.OWNER`
+adds a local data-boundary label; it grants no IAM rights and is not accepted by the
+public source fetcher. The shared Runtime continues to enforce operations and cost,
+and never interprets knowledge or continuity. Consumed context is untrusted derived
+understanding, separate from current inspected evidence and Cluster 2 history.
+
+The application checks authenticated owner/tenant, `pii.context.read` on every
+contributing tracking resource, exact retained source versions, source permits and
+current rights configuration before release and again before model/tool dispatch,
+replay and publication. Records are owner-bound even with PUBLIC citations. Reuse
+across authorized needs/products for that owner is supported. Public/global and
+organization membership-based reuse are not inferred or granted. Existing PUBLIC
+source ingestion rejects organization-private observations. WLD-09's broader sharing
+workflow is deferred pending a separate policy decision.
+
+New updates require current inspected evidence refs. The independent Research
+Reviewer uses separately versioned v0.3 knowledge criteria, seeing both prior
+revisions and proposed updates; the complete envelope is fingerprint-bound. Material
+semantic objections veto the whole proposal. Legacy no-knowledge review v0.2 keeps
+its original instructions. Model schema/reference validity proves no entailment,
+deduplication accuracy, correct identity or temporal quality.
+
+Research completion and a non-withheld knowledge batch commit in one transaction.
+The owner-scoped advisory lock and immutable version identities fence concurrent
+updates. All expected revisions are checked before any insertion. One conflict
+records CONFLICT and commits no knowledge updates, while preserving truthful evaluated
+research and its independent publication eligibility. Identical completion replay
+returns the original outcome; changed replay conflicts. Immutable, content-free
+version barriers remain after permitted content cleanup to prevent resurrection.
+
+`WorldRevision` preserves the complete permitted interpretation, source locators,
+observation times, origin/rights refs, attribution, review identity and flattened
+source-run lineage. No source excerpts, embeddings or private reasoning are copied
+into the knowledge store. Current retrieval selects the latest recorded revision;
+withdrawal cannot silently expose an older revision as current. Historical queries
+return only permitted revisions. Freshness filtering excludes aged, disputed,
+invalid and superseded records; stale records may guide explicit source revalidation.
+
+Knowledge lifetime cannot exceed any contributing run, source permit, programme or
+consumed-context deadline. Consumption creates immutable provenance dependencies
+before retaining context in Runtime. Reads and operations fail closed on expiry or
+revocation. Committed source revocation propagates to consuming research and dependent
+final snapshots. The existing privileged lifecycle worker purges knowledge narratives,
+dependent research/Runtime copies and revoked final copies using append-only migration
+0022. No financial ledger or unresolved reservation is removed. This does not establish
+backup erasure or automatic external-provider rights notification delivery.
+
+The existing research API adds `developments` and `knowledge_commit`; owner-authorized
+Workbench diagnostics additionally include `knowledge_proposal` with exact prior
+context, links and evidence lineage. The product displays ordinary change descriptions,
+previous/current understanding, uncertainty, applicability, time and sources. A conflict
+is explained without falsely claiming a knowledge commit. Revoked reads clear the new
+fields with the existing source-bearing projections.
+
+The final composer receives qualified change context while current citations and
+approved findings remain authoritative. World-aware composition uses prompt v0.2 and
+independent brief fidelity v0.4, retaining the existing output content schema and vetoes.
+Material uncertainty, temporal qualification and applicability remain required. Legacy
+no-knowledge composition/fidelity versions are unchanged. Knowledge revisions never
+rewrite a historical published briefing, and no-change never suppresses an accepted
+every-occurrence communication requirement.
+
+Provider acceptance of changed schemas, real-model longitudinal quality, five-lane
+cross-boundary review and owner functional acceptance remain distinct pending gates.

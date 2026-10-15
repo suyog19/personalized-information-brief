@@ -33,12 +33,20 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-@pytest.mark.parametrize("ending", ["remove", "edit", "expiry"])
+@pytest.mark.parametrize(
+    "ending,mode",
+    [
+        ("remove", "brief-recurring"),
+        ("edit", "brief-recurring"),
+        ("expiry", "brief-recurring"),
+        ("remove", "brief-world-recurring"),
+    ],
+)
 def test_background_recurring_research_publishes_briefs_and_supplies_history(
-    research_worker, monkeypatch, ending
+    research_worker, monkeypatch, ending, mode
 ):
     run(Database(os.environ["PIB_TEST_POSTGRES_DSN"]).migrate_all(Path("migrations")))
-    research_worker("brief-recurring")
+    research_worker(mode)
 
     async def exercise():
         owner = Principal(user_id="runtime-test:recurring-" + uuid4().hex)
@@ -56,7 +64,7 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
                 "cadence": meaning,
             },
         )
-        app, research, program = application(os.environ["PIB_TEST_POSTGRES_DSN"], "brief-recurring")
+        app, research, program = application(os.environ["PIB_TEST_POSTGRES_DSN"], mode)
         await install(app, program)
         # Retain the exact synthetic original expression behind this accepted fixture.
         formation = PostgresRuntimeRepository(db, record.start.versions)
@@ -200,6 +208,11 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
             monkeypatch.setattr("pib.application.fulfilment.utc_now", lambda: future)
             second = await wait_for_briefs(2)
             assert len({b["brief_id"] for b in second["briefs"]}) == 2
+            if mode == "brief-world-recurring":
+                latest = (await research.current(owner, record.id))["run"]
+                assert latest["knowledge_commit"] == "COMMITTED"
+                assert latest["developments"][0]["changes"] == ["REPEATED_INFORMATION", "NO_CHANGE"]
+                assert latest["developments"][0]["previous"] == "Measured result 42."
             async with asyncio.timeout(30):
                 while True:
                     diagnostic = await product.monitoring.read(owner, record.id, diagnostics=True)

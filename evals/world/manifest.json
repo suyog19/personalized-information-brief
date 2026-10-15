@@ -1,0 +1,9 @@
+{
+  "version": "world-study-v0.1",
+  "partition": "development",
+  "corpus": "evals/world/development/longitudinal-v0.1.json",
+  "sha256": "5c92f590f7b7978fdc2a4dbce769763ee3371a5ba186607a4e7d9debecdd6a6e",
+  "status": "UNRUN_SEMANTIC_EVALUATION",
+  "validation": "not_created",
+  "holdout": "sealed_not_accessed"
+}

@@ -1,5 +1,13 @@
 # PIB development status
 
+Cluster 3 candidate, 15 October 2026: World Knowledge and meaningful-change
+implementation is on `feat/cluster3-world-knowledge`, based on integration revision
+`845d6a6`. [Traceability](../implementation/cluster3-capability-traceability-v0.1.md)
+covers WLD-01–08 and bounded adjacent scope. No capability workbook status is promoted.
+Provider acceptance, real-model longitudinal evaluation, independent cross-boundary
+review and owner functional acceptance are pending. Cross-user/global WLD-09 sharing
+remains deferred. No paid execution, hosted CI or deployment is authorized.
+
 **Cluster 2 owner acceptance (15 October 2026):** all eight Cluster 2 capabilities
 are accepted for development-stage functional scope. The owner approved PR #86
 HEAD `eb3d2e2` and the documented check/human-review exception. PR #86 is merged

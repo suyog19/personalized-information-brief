@@ -81,6 +81,19 @@ async def store_final_brief(
         from datetime import datetime
 
         deadline = min(deadline, datetime.fromisoformat(launch["deadline"]))
+    world_table = await (
+        await cx.execute("SELECT to_regclass('pii.world_dependencies') AS available")
+    ).fetchone()
+    if world_table and world_table["available"]:
+        inherited = await (
+            await cx.execute(
+                "SELECT min(expires_at) AS deadline FROM pii.world_dependencies "
+                "WHERE owner_scope=%s AND consumer_run_ref=%s",
+                (scope, run_ref),
+            )
+        ).fetchone()
+        if inherited and inherited["deadline"]:
+            deadline = min(deadline, inherited["deadline"])
     if deadline <= clock["now"] or any(not item.display_excerpt for item in permits):
         raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_RIGHTS_EXPIRED")
     # Keep source locators/digests and supporting passages in assessments, never

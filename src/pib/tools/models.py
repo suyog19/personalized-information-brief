@@ -13,7 +13,7 @@ class ToolRequest(Contract):
     operation_ref: BoundedRef
     tool_name: Text = Field(max_length=128)
     tool_version: Text = Field(max_length=64)
-    information_boundary: Literal["PUBLIC"] = "PUBLIC"
+    information_boundary: Literal["PUBLIC", "OWNER"] = "PUBLIC"
     arguments: dict[str, JsonValue]
 
     @model_validator(mode="after")

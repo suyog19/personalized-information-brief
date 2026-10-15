@@ -55,8 +55,8 @@ def program():
     )
 
 
-async def integrated_fixture(approved_program=None):
-    values = await setup()
+async def integrated_fixture(approved_program=None, principal=None):
+    values = await setup(principal=principal)
     db, owner, _, _, record, admission, _, observation, publication = values
     observation = observation.model_copy(
         update={"source_origin_ref": "fixture-original-content-rights"}

@@ -281,6 +281,10 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
             {attempt.content != null && <details><summary>Persisted composition</summary><pre>{JSON.stringify(attempt.content, null, 2)}</pre></details>}
           </li>)}</ol>
         </>}
+        {value.research.knowledge_proposal != null && <details><summary>Knowledge reconciliation and provenance</summary>
+          <p>Commit: {value.research.knowledge_commit || 'Not committed'}</p>
+          <pre>{JSON.stringify(value.research.knowledge_proposal, null, 2)}</pre>
+        </details>}
         {!!value.research.final_publications?.length && <><h3>Published brief history</h3><ul>{value.research.final_publications.map(item =>
           <li key={item.brief_id}>{item.title} · {item.brief_id} · intent version {item.need_version} · {new Date(item.published_at).toLocaleString()} · {item.current_need ? 'current need' : 'historical need'}</li>)}</ul></>}
       </>}

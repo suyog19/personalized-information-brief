@@ -33,6 +33,9 @@ class ResearchProgram(Contract):
     recurring_approval_ref: str | None = Field(
         default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
     )
+    world_knowledge_approval_ref: str | None = Field(
+        default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def coherent(self) -> "ResearchProgram":

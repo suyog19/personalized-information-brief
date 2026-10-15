@@ -13,6 +13,7 @@ from pib.adapters.postgres.research import (
     retained_run,
     storage_record,
 )
+from pib.adapters.postgres.world import commit_world
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import BriefComposition
@@ -36,6 +37,17 @@ from pib.runtime.records import AgentRunRecord
 
 
 class PostgresResearchSessions:
+    async def world_commit_status(self, principal: Principal, run_ref: str) -> str | None:
+        async with self.database.transaction() as cx:
+            await retained_run(cx, owner_scope(principal), run_ref)
+            row = await (
+                await cx.execute(
+                    "SELECT status FROM pii.world_commits WHERE owner_scope=%s AND run_ref=%s",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+        return str(row["status"]) if row else None
+
     async def history_candidates(
         self, principal: Principal, identity: str, excluding: str
     ) -> tuple[str, ...]:
@@ -414,6 +426,10 @@ class PostgresResearchSessions:
         body, scope = completion.model_dump(mode="json"), owner_scope(principal)
         digest = fingerprint(body)
         async with self.database.transaction() as cx:
+            if completion.proposal.world_knowledge:
+                await cx.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (scope + ":world",)
+                )
             row = await locked_run(cx, scope, run_ref)
             runtime = await (
                 await cx.execute(
@@ -431,11 +447,18 @@ class PostgresResearchSessions:
                 if runtime
                 else None
             )
+            expected_review = (
+                "independent-research-review-v0.3"
+                if completion.proposal.world_knowledge
+                else current_review
+            )
             if (
-                current_review == "independent-research-review-v0.2"
-                and completion.review.assessment_version != current_review
+                current_review
+                in {"independent-research-review-v0.2", "independent-research-review-v0.3"}
+                and completion.review.assessment_version != expected_review
             ) or (
-                completion.review.assessment_version == "independent-research-review-v0.2"
+                completion.review.assessment_version
+                in {"independent-research-review-v0.2", "independent-research-review-v0.3"}
                 and completion.review.historical_context_fingerprint != expected_history
             ):
                 raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REVIEW_HISTORY_MISMATCH")
@@ -481,6 +504,7 @@ class PostgresResearchSessions:
                 "INSERT INTO pii.research_completions VALUES(%s,%s,%s,%s)",
                 (scope, run_ref, digest, Jsonb(body)),
             )
+            await commit_world(cx, scope, run_ref, completion)
             if composition is not None:
                 await store_final_brief(
                     cx, scope, run_ref, intent, completion, commit_sources, composition

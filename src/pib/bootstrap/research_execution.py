@@ -22,6 +22,7 @@ from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
 from pib.application.research_history import ResearchHistoryPort
 from pib.application.workbench import ConversationHistoryPort
+from pib.application.world import WorldKnowledge, WorldResearchTool
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
     COMPOSER_VERSION,
@@ -35,6 +36,7 @@ from pib.core.fulfilment import (
     fulfilment_capabilities,
 )
 from pib.core.types import VersionEnvelope
+from pib.core.world import WorldRevision, allocated_world_refs
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
 from pib.memory.research_privacy import (
@@ -107,6 +109,11 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "inspection": "v0.1",
             "research-storage": "v0.1",
             "platform-iam": "v0.2",
+            **(
+                {"world-knowledge": "v0.1", "world-review": "v0.3", "world-brief-fidelity": "v0.4"}
+                if program.world_knowledge_approval_ref
+                else {}
+            ),
             **(
                 {
                     "fulfilment": FULFILMENT_VERSION,
@@ -313,6 +320,7 @@ class ResearchExecution:
         )
         self.tracking, self.history = tracking, history
         self.research_history: ResearchHistoryPort | None = None
+        self.world_knowledge: WorldKnowledge | None = None
 
     async def _dialogue(
         self, launch: ResearchLaunch
@@ -432,6 +440,15 @@ class ResearchExecution:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_DIALOGUE_EXPIRED_OR_CHANGED")
 
         async def context_check() -> None:
+            if self.world_knowledge:
+                await self.world_knowledge.revalidate_run(principal, run_ref)
+            world_context = tuple(
+                WorldRevision.model_validate(x) for x in working.get("world_context", [])
+            )
+            if world_context:
+                if self.world_knowledge is None:
+                    raise ValueError("world capability unavailable")
+                await self.world_knowledge.revalidate(principal, world_context)
             current_dialogue, _, _ = await self._dialogue(launch)
             if fingerprint(
                 [turn.model_dump(mode="json") for turn in current_dialogue]
@@ -504,6 +521,16 @@ class ResearchExecution:
         )
         discovery_available, source_scopes = self.tools.catalog()
         context = ResearchInput(
+            new_world_identity_refs=allocated_world_refs(run_ref)
+            if launch.program.world_knowledge_approval_ref
+            else (),
+            world_knowledge_available=(
+                self.world_knowledge is not None
+                and launch.program.world_knowledge_approval_ref is not None
+            ),
+            world_context=tuple(
+                WorldRevision.model_validate(x) for x in working.get("world_context", [])
+            ),
             intent=intent,
             run_ref=run_ref,
             historical_context=(
@@ -614,6 +641,57 @@ class ResearchExecution:
         state: dict[str, Any] = dict(record.working_state)
         state["iteration"] = int(state["iteration"]) + 1
         next_history = list(history)
+        if decision.action == "retrieve_knowledge":
+            if self.world_knowledge is None or decision.knowledge_query is None:
+                raise ValueError("world capability unavailable")
+            await context_check()
+            provider = WorldResearchTool(self.world_knowledge, principal, run_ref)
+            response = await RuntimeTool(
+                provider=provider,
+                repository=operations,
+                authorization=self.authorization,
+                gate=gate,
+                principal=principal,
+                agent_run_id=record.snapshot.agent_run_id,
+                versions=record.snapshot.versions,
+                policy=ToolPolicy(max_cost_usd=0, timeout_seconds=30),
+                telemetry=self.telemetry,
+                revalidate=provider.revalidate,
+            ).execute(
+                ToolRequest(
+                    operation_ref=tool_operation_ref(action_ref, "research.retrieve_knowledge"),
+                    tool_name="research.retrieve_knowledge",
+                    tool_version="v0.1",
+                    information_boundary="OWNER",
+                    arguments=decision.knowledge_query.model_dump(mode="json"),
+                )
+            )
+            values = response.content["revisions"]
+            if not isinstance(values, list):
+                raise ValueError("world receipt invalid")
+            # Explicitly replace bounded context. Previously consumed dependencies remain fenced.
+            state["world_context"] = values
+            next_history.append(
+                ResearchHistoryItem(
+                    action_ref=action_ref,
+                    action="retrieve_knowledge",
+                    summary=decision.summary,
+                )
+            )
+            state["history"] = [x.model_dump(mode="json") for x in next_history[-40:]]
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":knowledge",
+                    actor="knowledge",
+                    kind="knowledge.retrieved",
+                    summary="Retrieved authorized prior understanding for investigation.",
+                    occurred_at=utc_now(),
+                    data={"revision_count": len(values)},
+                ),
+            )
+            return StepResult(working_state=state)
         if decision.action in {"search", "inspect"}:
             await context_check()
             if (
@@ -894,8 +972,12 @@ class ResearchExecution:
                     data={
                         "approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
-                        "prompt_version": "brief-composition-v0.1",
-                        "fidelity_version": FIDELITY_VERSION,
+                        "prompt_version": "brief-composition-v0.2"
+                        if proposal.world_knowledge is not None
+                        else "brief-composition-v0.1",
+                        "fidelity_version": "brief-fidelity-v0.4"
+                        if proposal.world_knowledge is not None
+                        else FIDELITY_VERSION,
                     },
                 ),
             )

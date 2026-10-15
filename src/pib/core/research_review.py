@@ -17,6 +17,7 @@ from pib.core.research import (
     validate_briefing_references,
 )
 from pib.core.types import Contract, Reference
+from pib.core.world import validate_world_proposal
 
 PublicationDisposition = Literal["SUPPORTED", "QUALIFIED", "WITHHELD"]
 
@@ -46,7 +47,9 @@ class ResearchReviewResponse(Contract):
 class IndependentResearchReview(ResearchReviewResponse):
     assessment_ref: Reference
     assessment_version: Literal[
-        "independent-research-review-v0.1", "independent-research-review-v0.2"
+        "independent-research-review-v0.1",
+        "independent-research-review-v0.2",
+        "independent-research-review-v0.3",
     ]
     historical_context_fingerprint: str | None = Field(
         default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
@@ -130,6 +133,12 @@ def validate_research_proposal(
     validate_briefing_references(
         proposal.briefing, proposal.outcome, proposal.assessments, observations
     )
+    if proposal.world_knowledge is not None:
+        validate_world_proposal(
+            proposal.world_knowledge,
+            {x.observation_ref for x in observations if x.excerpt},
+            proposal.world_knowledge.context,
+        )
     assessments = {item.assessment_ref: item for item in proposal.assessments}
     displayed = {item.finding_ref: item for item in proposal.briefing.findings}
     for finding in proposal.outcome.findings:
@@ -173,6 +182,8 @@ def validate_publication_review(
     historical_context: tuple[HistoricalResearchContext, ...] | None = None,
 ) -> PublicationDisposition:
     validate_research_proposal(intent, proposal, observations)
+    if proposal.world_knowledge and review.assessment_version != "independent-research-review-v0.3":
+        raise ValueError("knowledge proposal needs independent knowledge criteria")
     review = IndependentResearchReview.model_validate_json(review.model_dump_json())
     if historical_context is not None and review.historical_context_fingerprint != (
         review_history_fingerprint(historical_context)
