@@ -42,6 +42,12 @@ _IDENTITIES = frozenset(
         "observation_refs",
         "finding_refs",
         "citation_observation_refs",
+        "identity_ref",
+        "identity_refs",
+        "target_ref",
+        "source_run_refs",
+        "new_world_identity_refs",
+        "origin_ref",
     }
 )
 

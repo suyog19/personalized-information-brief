@@ -94,7 +94,11 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                         e["kind"] == "brief.composition.started" for e in diagnostics["events"]
                     )
                 return
-            assert view["status"] == "COMPLETED", view
+            assert view["status"] == "COMPLETED", {
+                "status": view["status"],
+                "error": view.get("error"),
+                "runtime_error": diagnostics.get("runtime_error"),
+            }
             if mode == "world":
                 assert view["knowledge_commit"] == "COMMITTED"
                 assert view["developments"][0]["current"] == "Measured result 42."

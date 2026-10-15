@@ -107,6 +107,11 @@ def test_background_recurring_research_publishes_briefs_and_supplies_history(
                         if len(briefs["briefs"]) >= count:
                             return briefs
                         latest = await research.current(owner, record.id)
+                        monitoring_state = await product.monitoring.read(
+                            owner, record.id, diagnostics=True
+                        )
+                        if monitoring_state["status"] in {"BLOCKED", "UNSUPPORTED", "EXPIRED"}:
+                            pytest.fail("Recurring planning stopped: " + str(monitoring_state))
                         if latest["run"] and latest["run"]["status"] in {
                             "FAILED",
                             "CANCELLED",
