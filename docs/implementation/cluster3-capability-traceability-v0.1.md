@@ -7,8 +7,9 @@ Development material; no sealed Holdout was accessed.
 
 The [authorized testing follow-up](cluster3-delivery-report-v0.1.md) records one
 real-model accumulation success and a subsequent material historical-reconciliation
-rejection. Retrieval v0.2 corrects long-query lexical recall with unpaid PostgreSQL
-verification. WLD-02/03/05/07 semantic acceptance remains blocked or unverified;
+rejection. Retrieval v0.3 retains the v0.2 lexical recall correction and adds bounded
+authorization-aware selection; cumulative context v0.2 preserves consulted revisions.
+Unpaid PostgreSQL/Runtime verification is recorded in the delivery report. WLD-02/03/05/07 semantic acceptance remains blocked or unverified;
 the other planned longitudinal cases remain unrun. No workbook status is promoted.
 
 | ID | Exact workbook description | Implementation | Unpaid verification / semantic corpus |
@@ -36,3 +37,28 @@ digest and `pib.evaluation.world inspect`. Corpus admission is not a semantic pa
 
 Review all five lanes before merge; shared evidence/security/migration contracts
 require cross-boundary review. No Cluster 1/2 review exception carries forward.
+
+## Consolidated functional-acceptance preparation, 15 October 2026
+
+Functionality is frozen at implementation `e163cf8`; consolidated verification uses
+`1edf49e`'s identical production source. The following closure labels follow the
+owner's current assignment. The exact workbook descriptions above remain authoritative
+and unchanged: in particular WLD-06 also covers corrections, cancellations and reversals;
+Signal continuity spans WLD-05/06. No workbook status has been promoted.
+
+| Capability / closure label | Implemented engineering behavior | Deterministic evidence | Actual real-model semantic evidence | Actual real DEV application evidence | Remaining limit / recommendation |
+| --- | --- | --- | --- | --- | --- |
+| WLD-01 Persistent reusable World Knowledge | Owner-scoped immutable narrative revisions, source dependencies, atomic commits | PostgreSQL accumulation, cross-investigation reuse, replay and retention tests | One earlier A disclosure independently QUALIFY, fidelity ACCEPT, World COMMITTED | None for Cluster 3; current normal DEV image lacks World capability | Engineering verified; qualified initial semantic evidence only; owner acceptance pending |
+| WLD-02 Authorized retrieval | Ranked lexical/exact/type/time query; eligible-result limit after bounded IAM/rights selection | Denied higher ranks do not crowd out permitted lower ranks within horizon; owner/tenant, rights, freshness/time and stable ordering negatives | Earlier mirror failed historical reconciliation; no paid corrected-candidate reuse result | Workload STS, health and unauthenticated login/refresh verified; no funded World retrieval | Engineering verified; explicit bound failure is not absence; post-fix semantic/owner acceptance pending |
+| WLD-03 Knowledge consolidation | Exact consumed versions, cumulative context, independent review, atomic guarded mutation | Empty/different/duplicate retrievals, context bounds, forged omission/fingerprint denial, concurrent conflict and replay | Earlier A mirror MATERIAL REJECT remains a blocker | No normal DEV consolidation demonstrated | Engineering verified; replay the failed behavior under new authorized identities before semantic acceptance |
+| WLD-04 Freshness/revalidation | Freshness/status/as-of filters, earliest retention, current rights checks before model/replay/publication | Expiry/withdrawal/derived-copy purge; earlier context revoked after later empty lookup blocks model dispatch | Funded aged/disputed longitudinal behavior unverified | Grants valid at preflight; no World-aware live revalidation journey | Engineering verified; upstream notification and backup erasure remain operational limits; acceptance pending |
+| WLD-05 Signal identification/deduplication | Distinct Signal/Event kinds, exact PART_OF, independently judged continuity and repeated-origin semantics | Kind/link/schema negatives, repeated-information Runtime and browser fixtures | Model recognized repetition, but its incomplete historical account was rejected; no accepted continuity result | None | Engineering verified; identity/deduplication quality requires A2/A4 outcomes; acceptance pending |
+| WLD-06 Signal continuity and revision | Stable exact identities with append-only correction, refinement, cancellation, supersession and contradiction | Concurrent revision/reconciliation, historical source correction and cancellation, durable repeated retrieval/publication | C and I controlled paid cases remain unrun | None | Engineering verified; no forced Signal or fabricated relationship; semantic/owner acceptance pending |
+| WLD-07 Meaningful-change analysis | Separate world/knowledge/source-correction/repetition/discovery/no-change/indeterminate assessments; publication veto | UI no-change versus indeterminate, conflict withholding, faithful history and independent veto regressions | A disclosure qualified; A mirror materially rejected; no corrected end-to-end pass | None | Engineering verified; incomplete coverage cannot count as no-change; original material blocker remains |
+| WLD-08 Temporal world understanding | Distinct effective/planned/published/corrected/observed/recorded times, historical query constraints | Effective/as-of/freshness and cancelled-plan guards; source-qualified browser projection | First disclosure preserved historical/source versus October retrieval, unknown effective/current patch status; remaining cases unrun | None | Engineering verified; D2 and longitudinal temporal evidence plus owner demonstration needed; acceptance pending |
+
+The [delivery report](cluster3-delivery-report-v0.1.md) records focused review and
+current verification counts; the [single bounded continuation proposal](cluster3-paid-evaluation-proposal-v0.1.md)
+covers A/C/I/D/H and two normal DEV investigations. Fixture control paths and the
+model-based research reviewer are not independent human certification. Existing
+five-lane/cross-boundary review obligations remain; no new review process is added.

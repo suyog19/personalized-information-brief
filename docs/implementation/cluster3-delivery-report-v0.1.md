@@ -2,6 +2,174 @@
 
 15 October 2026. **Engineering candidate; owner functional acceptance remains pending.**
 
+## Consolidated closure-readiness verification, 15 October 2026
+
+**Engineering functionality frozen; semantic/owner acceptance remains pending.**
+This focused closure verifies the three remediations, without a cluster redesign or
+new feature cycle. Tested HEAD: `1edf49edbf5ce4a53843d9fa41ea86382c097920`;
+implementation `e163cf89bb5b006b46fab7970dcbc5cfe929f2c0`. Subsequent changes in this
+assignment are the existing delivery, traceability, evaluation-proposal and security
+records only. The final local documentation HEAD is reported in the handoff; the
+candidate's production source and tests are unchanged. Self-review is not independent
+human certification. Original failed evaluations and prior verification remain below.
+
+### Focused remediation verification
+
+| Correction | Examined implementation/callers and negative paths | Outcome |
+| --- | --- | --- |
+| Conflict publication | `finish` commits one exact-version World batch atomically and fences research markers on CONFLICT/WITHHELD; `store_final_brief` retains the composition attempt but cannot publish it; final reads fence old conflicted snapshots; application/history and Developments distinguish uncommitted/historical recorded understanding | Concurrent winner/loser, no partial batch, repeated finish, subsequent latest-version reconciliation, ordinary API withholding, diagnostic history and mobile/desktop defensive UI regressions pass. No failed commit is promoted as current knowledge |
+| Cumulative context | Execution merges exact revision snapshots instead of replacing; tool/WorldProposal enforce count/byte bounds; Runtime checkpoints and complete reviewer envelope/fingerprint remain bound; finish compares reviewed context to trusted state | One/different/empty/duplicate and changed-version cases, overflow, forged omission, stale fingerprint, expiry/withdrawal and durable replay pass. Earlier context remains material after an empty lookup; authorization failure stops subsequent semantic dispatch |
+| Authorized selection | PostgreSQL's one deterministic ranked snapshot overfetches 64 candidates plus a private sentinel; application applies limit after resource IAM/current rights; selected results are revalidated and bound | Eligible lower-ranked records survive denied predecessors; owner/type/relationship/exact identity/time/freshness filters and ranking remain intact. Denied/no-match successful results expose no unauthorized records/IDs/ranks/counts; bound exhaustion is an explicit content-free failure, never a claim of absence. No constant-time/scale certification is claimed |
+
+No additional correctness defect was found in these focused paths. Research/fidelity
+vetoes, current inspected-evidence requirements, exact lineage, owner/tenant scope,
+source permits, retention/revocation and financial unknown-charge barriers remain
+active. No agent, framework, database, personalized ranking, model prompt, frozen
+expectation, dependency or implementation change is introduced by this closure.
+
+### Repeated unpaid verification
+
+New evidence directory: `local-dev-private/cluster3-closure-20261015/` (ignored).
+All tests below use the unchanged tested HEAD's production source. Disposable runners
+receive no provider credentials. Dedicated Docker PostgreSQL, Dapr placement,
+scheduler and sidecar processes are owned by this closure run; DEV is not fault-injected.
+
+| Command | Result |
+| --- | --- |
+| `.venv-ci/Scripts/python.exe scripts/verify.py fast` | Ruff lint/format passed (956 files), mypy passed (190 source files), 1,088 Python tests passed (19.42s; two existing Pydantic warnings), 127 frontend tests passed, production TypeScript/Vite build passed |
+| In the owned Linux runner: `python -m pytest tests/integration tests/runtime --junitxml=/receipts/runtime-results.xml --basetemp=/receipts/runtime-pytest -q -p no:cacheprovider` | 366 passed / 0 skipped (863.09s); includes actual A12/A13 infrastructure failures |
+| `.venv-ci/Scripts/python.exe -m pytest tests/unit/test_world.py tests/unit/test_world_review_remediation.py -q -p no:cacheprovider` | 31 passed (2.00s) |
+| In `web`: `npm.cmd run test:browser`, with the isolated consent URL | 23 passed / 2 temporarily gated local journeys (24.3s) |
+| In `web`: `npm.cmd run test:browser -- research-local.spec.ts`, isolated research URL | 1 passed (16.8s) |
+| In `web`: `npm.cmd run test:browser -- final-brief-local.spec.ts`, isolated final URL | 1 passed (30.8s) |
+| `.venv-ci/Scripts/python.exe scripts/check_onboarding_readiness.py` | Initial: 4,115 tracked paths / 941 relative links; final updated documentation: 4,115 paths / 945 links; both passed, exit 0 |
+| `.venv-ci/Scripts/python.exe -m build --outdir local-dev-private/cluster3-closure-20261015/dist` | sdist and wheel built successfully with isolated build dependencies |
+| `docker build -t pii-cluster3-candidate:1edf49e .` | Python 3.11 candidate image built; source module hash matches local source, retrieval v0.3/context v0.2 and all 22 migrations packaged |
+| Isolated normal-DEV Compose override: `docker compose --project-name pii-c3-owner-demo --project-directory <repo> --env-file .env.example -f compose.yaml -f local-dev-private/cluster3-closure-20261015/owner-demo.override.yaml config --quiet` | Passed with noncredential validation placeholder; demo services not started |
+
+A12/A13 fault-injection details: A12 passed (6.897s); A13 passed (9.057s); zero environment-gated skips remain.
+The owned runner's Docker wrapper accepts only real `stop -t 0` / `start` commands
+for `pii-c3-closure-postgres`; it cannot select the existing DEV database. Dapr processes
+run in that runner's PID/network namespace. These are actual infrastructure failures,
+not mocked responses. Test commands use the repository's existing profile selections;
+the local container wrapper supplies the owned-process prerequisites missing from the
+Windows subset helper. All three gated real-HTTP browser journeys passed across
+sequential fixture compositions, yielding 25 unique passed browser journeys.
+Their IAM/model/source adapters remain synthetic and establish control paths only.
+
+A read-only DEV config inspection initially tried to import the missing World module;
+the corrected metadata inspection confirms the running image predates Cluster 3.
+Starting a frontend found port 5173 already in use; its existing server was inspected
+without interruption. Neither diagnostic attempt dispatched a model or mutated DEV.
+No test assertion was weakened, old failure deleted, programme reset or reservation
+released. The prior optional uncompleted latency comparison is not relabelled a pass.
+All 876 original artifacts in the preservation manifest remain byte-identical; the
+five structured-output schema hashes match the previous compatibility receipts. No
+new provider-schema probe is necessary or performed.
+
+### PR #88 and latest-head CI boundary
+
+Fetched PR state remains OPEN, ready-for-review, target `sj-integrated`, remote head
+`f313348952f82f146699cbdd7951b1d62c0a3859`, target
+`845d6a6291e1dc6f0d440776b537980d144d0a5f`. All remediation commits are present locally.
+The complete base-to-head diff is Cluster 3 implementation, its append-only migration
+0022, tests, and supporting documentation; no Atlas/user edit is included. Compared
+with the reviewed head, migration bytes and original corpus/financial/evaluation
+receipts are unchanged. Local main stays `26494ee919bb8f7533871d246c9474bd7973a6a8`;
+origin/main stays `8a9fff99cd601a64b2156d1593326bdd4113d19f`. Neither is modified.
+The user's existing `integrity.json` edit remains unstaged and byte-identical (hash
+recorded in the remediation section below). A prepared PR body is retained privately
+as `pr88-update.md`; it has not been posted with stale remote code.
+
+`scripts/ci_scope.py --profile AUTO --base origin/sj-integrated --head HEAD` selects
+Python FAST, web FAST and INTEGRATION; FULL is false. One final-head push automatically
+selects Foundation scope (2 min), FAST Python (5), FAST web (5), integration (12), gate
+(2), and onboarding (3): **29 maximum rounded runner minutes, USD 0.174 runner upper
+bound**, using the [current USD 0.006/minute Linux rate](https://docs.github.com/en/billing/reference/actions-runner-pricing)
+retrieved 15 October 2026. Artifact/cache charges and included quota remain unknown;
+there is no honest exact invoice prediction. Proposed authorization is one push/run,
+up to USD 0.25 including storage, only after the owner confirms that amount remains
+available within the original USD 1 CI ceiling. Confirm no competing reservations and
+adequate storage allowance before pushing. No FULL, parallel manual dispatch or
+automatic rerun. Local timing does not guarantee the hosted 12-minute integration
+limit. Inspect latest-head Foundation gate and onboarding once; retain any failure.
+**No push or hosted Actions run occurred during this closure.**
+
+### Normal real DEV IAM demonstration preparation
+
+Read-only prerequisites actually checked: normal `8123/healthz` reports PostgreSQL,
+migrations, Dapr and worker healthy; `aws sts get-caller-identity --profile pii-dev-workload`
+succeeds; the actual browser on port 5173 shows sign-in/email entry and survives
+unauthenticated refresh. No OTP was sent and authenticated refresh/reauthentication
+has not yet been verified for Cluster 3. Provider credential presence was checked
+without retrieving or copying it. Current DEV configuration is valid with ten existing
+exact public source grants (expires 27 October), discovery disabled, but uses the
+older Cluster 1 image/programme with no World approval; it cannot demonstrate Cluster 3.
+
+Prepared privately: candidate image; source/rights metadata; deliberately expired,
+schema-valid `dev-configuration.draft.json`; and validated `owner-demo.override.yaml`.
+The override uses separate `pii-c3-owner-demo` network, fresh named PostgreSQL/scheduler
+volumes, normal production DEV IAM endpoint, port 18123 and separate configuration,
+authority and formation-ledger paths. It preserves the existing application. No draft
+programme, new ledger or fabricated successful result has been installed. After the
+single owner funding authorization, only these normal execution steps remain:
+
+1. Record the authorization and create new bounded programme/formation/study identities
+   under the proposal's shared USD 3.20 guard. Keep all old reservations. Set a short
+   programme expiry within every unchanged source grant/retention deadline; install
+   through the existing research setup command. Supply fresh credentials through the
+   developer's normal own workload/provider source, never copied sessions or SSO cache.
+2. Start the prepared candidate on the separate normal DEV application stack, migrate
+   its new database append-only, and use a separate Vite port with `PIB_API_TARGET` set
+   to port 18123. Authenticate with the owner's normal DEV OTP. Run the existing signed
+   unpaid readiness/research preflight using that current session on hidden stdin;
+   require real resource allow/deny, Workbench ownership and exact programme checks.
+3. Accept intent normally (or use a genuinely authorized existing canonical need in
+   the chosen stack). Investigate GitHub reusable-workflow permissions/secrets using
+   the existing exact `reusing-workflow-configurations` grant. Require independently
+   qualified World persistence, exact citations/rights, revision and final fidelity.
+4. Submit a separately governed investigation for the same need; retrieve that actual
+   persisted revision and inspect the existing granted GitHub token/secure-use pages.
+   Reconcile applicability/uncertainty against the earlier understanding; retain Signal
+   continuity only if justified. No new Event is fabricated from merely reading a
+   second page. No observed change means qualified no-change only with positive scope
+   coverage; otherwise communicate indeterminacy. Contradiction needs actual evidence.
+5. Inspect research review, World receipt and final brief; compare source lineage and
+   complete cumulative context in Workbench. Bookmark, refresh, sign out/sign in and
+   check history, ownership and exact canonical version. Retain permitted screenshots
+   and receipts privately. No direct successful-result inserts or synthetic login.
+6. Record the owner's acceptance decision separately. Synthetic A/C/I/D/H study inputs
+   do not establish real-world validation. If the two real-source investigations do
+   not demonstrate a justified change, report that limitation; do not add unbudgeted
+   attempts or manufacture a successful demonstration.
+
+### Acceptance and financial conclusion
+
+The [capability matrix](cluster3-capability-traceability-v0.1.md) distinguishes engineering,
+deterministic, real-model, real-DEV and acceptance evidence for all WLD-01 through
+WLD-08. No workbook Complete status or owner functional acceptance is claimed.
+Original A mirror MATERIAL REJECT remains a semantic acceptance blocker. There is no
+new code-review stage: existing independent/five-lane obligations remain unchanged.
+No further implementation cycle is proposed when the unpaid checks pass.
+
+Closure governed model/paid-search/provider-schema calls: **0**; new spending/exposure **USD 0**;
+hosted CI **0**. Exact prior known model spend **USD 0.263670** plus unresolved
+**USD 0.144946** equals **USD 0.408616**. Prior CI runner estimate remains USD 0.192,
+invoice/storage unknown; conservatively retain the entire USD 1 CI allowance,
+so existing upper exposure remains **USD 1.408616**. The
+[single consolidated proposal](cluster3-paid-evaluation-proposal-v0.1.md) requests
+**at most USD 3.20 new model exposure / 110 operations**, covering the controlled
+continuation and two normal DEV investigations plus possible intent formation.
+Combined upper exposure, retaining old model reservations and the full CI allowance,
+is **USD 4.608616**, within the original USD 5 ceiling if no other operations consume it.
+The count cap does not guarantee completing every case; the next call must fit all
+worst-case reserves or stop incomplete. No paid execution is authorized by this report.
+
+Remaining owner decisions: one explicit authorization for the complete bounded model/
+normal-DEV continuation; confirmation of remaining CI allowance for the one proposed
+push/run; current owner OTP participation for authenticated DEV checks; and the final
+functional acceptance decision after evidence exists. No merge or production deployment.
+
 ## Independent-review remediation, 15 October 2026
 
 This section supersedes earlier readiness statements only where explicitly stated;
