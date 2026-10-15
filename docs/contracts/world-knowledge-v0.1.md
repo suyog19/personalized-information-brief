@@ -10,8 +10,15 @@ The application attaches the complete bounded exact context to the existing
 cannot erase consulted knowledge; output-supplied context is invalid. Existing
 context authorization, version/evidence checks, fingerprints and publication
 vetoes remain mandatory. Legacy non-World synthesis and persisted contracts are
-unchanged. This wire version prevents redundant snapshot echo; provider acceptance
-and semantic validation remain pending after an output-truncation stop.
+unchanged. This wire version prevents redundant snapshot echo; the provider accepted it in
+both subsequent A:2/A:4 investigations. The material A:4 semantic rejection remains.
+World-only synthesis prompt/capability v0.2 requires material comparative conclusions
+as exact assessed findings with explicit authorized historical attribution. Findings,
+World narratives and briefing must preserve the same qualified meaning; missing
+support requires an honest limitation, not fabricated evidence. It also clarifies
+when an evidenced continuing situation warrants a Signal and a development an Event.
+Persisted/output schemas and independent review criteria are unchanged; the new
+prompt has unpaid control-path verification only, not semantic acceptance.
 
 Implementation candidate for Cluster 3. Governing invariants and the accepted
 CanonicalIntent, Research, Runtime, history and final-publication authorities remain

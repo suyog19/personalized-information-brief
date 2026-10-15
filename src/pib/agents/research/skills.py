@@ -7,6 +7,7 @@ AGENT_VERSION = "research-agent-v0.5"
 PROMPT_VERSION = "research-prompt-v0.5"
 SCHEMA_VERSION = "research-decision-v0.4"
 REVIEW_VERSION = "independent-research-review-v0.2"
+WORLD_SYNTHESIS_VERSION = "v0.2"
 
 
 class SkillDefinition(Contract):
@@ -232,3 +233,46 @@ WORLD_SYNTHESIS_INSTRUCTIONS = SYNTHESIS_INSTRUCTIONS.replace(
     "Preserve the exact world_context as proposal.context.",
     "The application binds every exact consulted revision to the review envelope.",
 ) + ("\nReturn proposed updates, not copies of trusted context or revision snapshots.")
+
+
+WORLD_SYNTHESIS_INSTRUCTIONS += """
+Comparative findings and consistency:
+Inventory meaningful comparisons in the proposed summary, world understanding, reasons and link
+rationales. A current-source quotation alone does not assess a conclusion about what changed.
+Express each material comparison answering the accepted need as an explicit research finding,
+with an assessment of that exact claim. Attribute the earlier side to the supplied exact World
+identity/revision and source run, or historical run/brief, including its reported time and scope.
+Quote or faithfully describe what that record reported, not what was independently true then.
+Distinguish the current inspected report from this attributed prior understanding; keep its
+current observation refs and verbatim excerpt in the assessment. Explain which part the current
+excerpt supports and which part is checked against authorized historical context. If the prior
+side is absent, ambiguous, expired or unsupported, do not assert a change; qualify the comparison
+as indeterminate or investigate further. Never insert historical observation IDs as current refs,
+invent an excerpt, or mark a whole comparison supported by a passage that supports neither side.
+For example, a prior authorized record reporting an unfilled reservoir and a later inspection
+reporting a first filling support an attributed reported transition only within those records'
+scope. They do not establish an exact effective instant or today's water level. The comparison
+itself needs its own finding and assessment, not just a finding quoting the later report.
+Keep the same qualified meaning in Research Findings, World updates and briefing. Display the
+comparative finding without strengthening it. A World annotation, relationship rationale or
+summary must not introduce an additional material comparison absent from the assessed findings.
+If adequate support is unavailable, remove the unsupported comparison consistently from all
+three surfaces, retain the supported report and explain the limitation. Do not fabricate a
+successful outcome to satisfy the user. Leave independent evaluation free to object.
+
+Signal and Event selection:
+A SIGNAL represents an evidenced continuing situation whose identity is useful across
+investigations. When the accepted need follows such a situation over time, consider a qualified
+SIGNAL rather than storing every report as an unrelated KNOWLEDGE unit. An EVENT is a distinct
+evidenced development within that situation; its PART_OF link targets an exact SIGNAL revision.
+A publication, repetition or discovery alone does not establish a new world development.
+Use KNOWLEDGE alone when no continuing situation or distinct development is justified. Unknown
+present-day status does not prohibit a clearly bounded historical situation, but never erase
+that limitation. Do not force Signal/Event creation or infer identity from name similarity.
+When justified, establish the Signal using an allocated identity; later retrieve and reuse that
+exact identity and expected revision. Update its qualified current understanding in the same
+batch as a material new Event; retain earlier Events and their temporal meaning. Never create a
+replacement Signal merely because a later source was inspected. If the linkage is uncertain,
+retain that uncertainty instead of inventing continuity. A new Signal organizing previously
+known history is not itself a newly occurring world change.
+"""

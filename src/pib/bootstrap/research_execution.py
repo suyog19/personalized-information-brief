@@ -17,7 +17,13 @@ from pib.agents.research.models import (
     ResearchInspectionWindow,
     ResearchSourceScope,
 )
-from pib.agents.research.skills import AGENT_VERSION, PROMPT_VERSION, REVIEW_VERSION, SCHEMA_VERSION
+from pib.agents.research.skills import (
+    AGENT_VERSION,
+    PROMPT_VERSION,
+    REVIEW_VERSION,
+    SCHEMA_VERSION,
+    WORLD_SYNTHESIS_VERSION,
+)
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
 from pib.application.research_history import ResearchHistoryPort
@@ -79,7 +85,7 @@ RESEARCH_DEFINITION = AGENT_VERSION
 
 
 def timeline_summary(text: str) -> str:
-    return text if len(text) <= 2000 else text[:1986] + " … [truncated]"
+    return text if len(text) <= 2000 else text[:1986] + " â€¦ [truncated]"
 
 
 def timeline_data(data: dict[str, Any]) -> dict[str, Any]:
@@ -120,7 +126,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                     "world-knowledge": "v0.1",
                     "world-retrieval": WORLD_RETRIEVAL_VERSION,
                     "world-context": WORLD_CONTEXT_VERSION,
-                    "world-synthesis": "v0.1",
+                    "world-synthesis": WORLD_SYNTHESIS_VERSION,
                     "world-publication": "v0.2",
                     "world-review": "v0.3",
                     "world-brief-fidelity": "v0.4",

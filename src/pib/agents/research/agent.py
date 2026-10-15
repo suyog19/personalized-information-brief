@@ -20,6 +20,7 @@ from pib.agents.research.skills import (
     SYNTHESIS_INSTRUCTIONS,
     WORLD_REVIEW_INSTRUCTIONS,
     WORLD_SYNTHESIS_INSTRUCTIONS,
+    WORLD_SYNTHESIS_VERSION,
 )
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.fulfilment import HistoricalResearchContext
@@ -129,7 +130,7 @@ class ResearchAgent:
                 if world_synthesis
                 else SYNTHESIS_INSTRUCTIONS,
                 input_json=input.model_dump_json(),
-                prompt_version=f"world-synthesis-v0.1-{PROMPT_VERSION}"
+                prompt_version=f"world-synthesis-{WORLD_SYNTHESIS_VERSION}-{PROMPT_VERSION}"
                 if world_synthesis
                 else f"synthesis-{PROMPT_VERSION}",
                 output_schema_version="research-world-synthesis-v0.1"
