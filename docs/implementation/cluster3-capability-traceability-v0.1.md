@@ -3,7 +3,24 @@
 ## Owner-acceptance record prepared, 16 October 2026
 
 
-**Integration closure: NOT READY.** The explicitly approved additional CI attempt at
+### Final CI closure candidate
+
+The owner authorized one additional push-triggered Foundation/Onboarding cycle for
+`5a011b586f501bc8d8385b132f23db5df59156df`, with USD 0.25 incremental exposure inside
+the existing USD 1 CI reserve and USD 5 Cluster 3 ceiling. The only subsequent candidate
+change is this record/status preparation. The freshness assertions and explicit stale
+case remain unchanged; diagnostics defer until the durable authorized launch exists,
+and genuine research-read vetoes propagate. Three focused diagnostic cases passed again.
+No model evaluation is repeated. The WLD-01?08 evidence table below is the prepared
+formal owner record; prior CI failures below remain historical evidence. Its final
+recommendation is **READY FOR CLUSTER 3 OWNER ACCEPTANCE only when all required
+latest-head checks pass**, including integration and browser verification. The
+[latest-head PR checks](https://github.com/suyog19/personalized-information-brief/pull/88/checks)
+and retained final CI receipt establish that condition. Owner acceptance, cross-boundary
+review and merge remain separate pending decisions; no workbook status is promoted.
+
+
+**Previous CI closure outcome: NOT READY.** The explicitly approved additional CI attempt at
 `44a65a5a598b52275461be8f978822165268af60` passed onboarding, web, lint/type checks and
 1,167 Python cases. [Foundation integration failed](https://github.com/suyog19/personalized-information-brief/actions/runs/38848773902)
 with 401 passes and three failures: two database freshness fixtures inherited the

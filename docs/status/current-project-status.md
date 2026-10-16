@@ -1,6 +1,14 @@
 # PIB development status
 
 
+Final Cluster 3 CI closure: owner authorized one additional push-triggered
+Foundation/Onboarding cycle for the verified `5a011b5` corrections, within USD 0.25
+incremental exposure inside the existing reserves. No model evaluation is repeated.
+The [formal owner record](../implementation/cluster3-capability-traceability-v0.1.md#final-ci-closure-candidate)
+uses the required latest-head PR checks for the final integration condition. Earlier
+CI outcomes below remain historical evidence. Owner acceptance and merge remain pending.
+
+
 Latest Cluster 3 integration outcome (16 October 2026): **NOT READY for owner acceptance**.
 B's qualified reuse/no-update and faithful publication remain successful; A was not rerun.
 The additional authorized Foundation run at `44a65a5` failed three integration cases
