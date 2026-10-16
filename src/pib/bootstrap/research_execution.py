@@ -125,6 +125,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             **(
                 {
                     "attention": "v0.1",
+                    "brief-rendering": "v0.1",
                     "attention-review": "v0.1",
                     "attention-qualifications": "v0.9",
                     "attention-qualification-prompt": "attention-proposal-v0.8",
@@ -1184,7 +1185,11 @@ class ResearchExecution:
                     data={
                         "approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
-                        "prompt_version": "brief-composition-v0.7"
+                        "prompt_version": "brief-composition-v0.8"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.1"
+                        else "brief-composition-v0.7"
                         if selection
                         and record.snapshot.versions.capability_versions.get(
                             "attention-qualifications"
@@ -1201,7 +1206,11 @@ class ResearchExecution:
                         else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": "brief-fidelity-v0.9"
+                        "fidelity_version": "brief-fidelity-v0.10"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.1"
+                        else "brief-fidelity-v0.9"
                         if selection
                         and record.snapshot.versions.capability_versions.get(
                             "attention-qualifications"
@@ -1226,6 +1235,10 @@ class ResearchExecution:
                     model,
                     max_output_tokens=min(5000, record.limits.max_output_tokens),
                     max_attempts=self.composition_attempts,
+                    rendering_contract_enabled=record.snapshot.versions.capability_versions.get(
+                        "brief-rendering"
+                    )
+                    == "v0.1",
                     mechanical_coverage_enabled=record.snapshot.versions.capability_versions.get(
                         "attention-qualifications"
                     )
@@ -1256,12 +1269,29 @@ class ResearchExecution:
                 await context_check()
                 await self.sessions.finish(principal, run_ref, intent, completion)
                 raise
+            if composition.attempts[-1].rendering_conflict is not None:
+                conflict = composition.attempts[-1].rendering_conflict
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":rendering-conflict",
+                        actor="composer",
+                        kind="brief.rendering.unrenderable",
+                        summary="Rendering conflict preserved for bounded Attention reassessment.",
+                        occurred_at=utc_now(),
+                        data={
+                            "package_fingerprint": conflict.package_fingerprint,
+                            "affected_refs": list(conflict.affected_refs),
+                        },
+                    ),
+                )
             await self.sessions.event(
                 principal,
                 run_ref,
                 ResearchEvent(
                     event_ref=action_ref + ":composition-completed",
-                    actor="fidelity",
+                    actor="fidelity" if composition.attempts[-1].fidelity else "composer",
                     kind="brief.composition.completed",
                     summary="Fidelity gates passed; final publication is pending."
                     if composition.disposition == "PUBLISHED"

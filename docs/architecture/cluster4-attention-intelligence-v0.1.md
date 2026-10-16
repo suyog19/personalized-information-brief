@@ -519,3 +519,25 @@ whitespace false rejection but does not establish consistent communicability of 
 source fragments across roles. Exact source coverage and semantic rendering feasibility
 remain distinct; no new architecture decision, publication relaxation or automatic
 correction is inferred. See the scenario/matrix record for evidence and owner-review alternatives.
+
+
+## Approved rendering boundary correction (16 October 2026)
+
+Owner-approved Alternative 1 resolves overlapping Composer/Attention authority.
+Use the existing factual input + reviewed selection + validated qualifications as one
+fingerprinted rendering package. Attention retains selection/applicability ownership;
+Composer faithfully expresses it or returns a cited UNRENDERABLE conflict, never an
+alternative selection. Independent briefing Fidelity retains full semantic veto and
+the application retains publication authority. Composer instructions are separated
+from reviewer instructions; source fragments may be explained in readable prose while
+required arrays remain exact. No new qualification machinery, agent, scheduler,
+framework, migration or service boundary. All nine approved principles remain intact,
+particularly omission assurance, revisability and publication-backed continuity.
+
+The existing composition JSON records typed refusal; an existing research event carries
+only its references/fingerprint. Existing orchestration can admit a bounded reassessment
+with unchanged consent/rights/budget checks; there is no automatic loop. Private factual
+source derivatives follow existing source/retention controls and do not copy personal
+Attention explanations. New typed fingerprint/reference fields use the existing opaque
+identity privacy rule; literal credentials/payment data remain rejected. See the
+[versioned final briefing extension](../contracts/final-briefing-v0.1.md#approved-rendering-ownership-boundary-opt-in-v01-16-october-2026).

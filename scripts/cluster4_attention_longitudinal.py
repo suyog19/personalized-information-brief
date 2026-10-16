@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from pydantic import BaseModel
+
 from pib.adapters.openai.model import OpenAIModelAdapter
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.attention import PostgresAttentionRepository
@@ -51,6 +53,7 @@ from pib.bootstrap.research_execution import ResearchExecution, research_version
 from pib.core.attention import AttentionFeedback
 from pib.evaluation.research_live_study import operator_lock
 from pib.identity.models import AuthorizationDecision, AuthorizationRequest, Principal
+from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.persistence.models import ConversationEvidence
 from pib.persistence.research_execution import ResearchProgram, utc_now
 from pib.runtime.execution import RuntimeService
@@ -456,7 +459,7 @@ async def run(
     manifest, _ = frozen("v0.3")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/qualification-execution-v0.11.json").read_text(
+            (ROOT / "evals/attention/amendments/qualification-execution-v0.12.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -464,7 +467,7 @@ async def run(
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
                 raise ValueError("Longitudinal component changed after freeze: " + name)
     phase = json.loads(
-        (ROOT / "evals/attention/amendments/qualification-execution-v0.11.json").read_text(
+        (ROOT / "evals/attention/amendments/qualification-execution-v0.12.json").read_text(
             encoding="utf-8"
         )
     )
@@ -474,6 +477,12 @@ async def run(
     if stage in {"A", "B", "C"}:
         recovery = phase["controlled_recovery"]
         if cohort == recovery["pilot_cohort"]:
+            for case in phase["rendering_calibration_cases"]:
+                target = OUTPUT / (case["case_id"] + "-result.json")
+                if not target.exists() or not json.loads(target.read_text(encoding="utf-8")).get(
+                    "passed"
+                ):
+                    raise ValueError("Rendering calibration must pass before the single pilot")
             for case in phase["source_calibration_cases"]:
                 target = OUTPUT / (case["case_id"] + "-result.json")
                 if not target.exists():
@@ -492,7 +501,7 @@ async def run(
             ):
                 raise ValueError("Controlled recovery admits exactly one pilot investigation")
         elif cohort == recovery["matched_cohort"] and attempt == 1:
-            assessment_path = OUTPUT / "contract-alignment-pilot-assessment.json"
+            assessment_path = OUTPUT / "rendering-boundary-pilot-assessment.json"
             if not assessment_path.exists():
                 raise ValueError("Matched execution requires recorded pilot assessment")
             assessment = json.loads(assessment_path.read_text(encoding="utf-8"))
@@ -539,6 +548,99 @@ async def run(
     )
     paid = StudyModel(provider, principal, iam, manifest)
     try:
+        if stage == "rendering-calibration":
+            from pib.agents.brief_composer import BriefComposer
+            from pib.core.brief_selection import BriefSelection
+            from pib.core.final_brief import (
+                BriefInput,
+                RenderingResponse,
+                rendering_package,
+                validate_composition,
+            )
+
+            path = OUTPUT / "rendering-calibration-v0.1.json"
+            if (
+                hashlib.sha256(path.read_bytes()).hexdigest()
+                != phase["rendering_calibration_sha256"]
+            ):
+                raise ValueError("Frozen rendering calibration changed")
+            calibration = json.loads(path.read_text(encoding="utf-8"))
+            for case in calibration["cases"]:
+                target = OUTPUT / (case["case_id"] + "-result.json")
+                if target.exists():
+                    if not json.loads(target.read_text(encoding="utf-8")).get("passed"):
+                        raise ValueError("Preserved rendering disagreement blocks redispatch")
+                    continue
+                brief_input = BriefInput.model_validate(case["input"])
+                selection = BriefSelection.model_validate(case["selection"])
+                package = rendering_package(brief_input, selection)
+
+                class CalibrationModel:
+                    def __init__(self, injected: dict[str, Any] | None, digest: str) -> None:
+                        self.injected, self.digest = injected, digest
+
+                    async def generate(
+                        self, request: ModelRequest, output_type: type[BaseModel]
+                    ) -> ModelResponse:
+                        if self.injected is not None and output_type is RenderingResponse:
+                            return ModelResponse(
+                                output={
+                                    "result": {
+                                        "outcome": "RENDERED",
+                                        "package_fingerprint": self.digest,
+                                        "content": self.injected,
+                                    }
+                                },
+                                provider="calibration-fixture",
+                                model="injected-defect",
+                                usage=ModelUsage(input_tokens=0, output_tokens=0, cost_usd=0),
+                            )
+                        return await paid.generate(request, output_type)
+
+                composition = await BriefComposer(
+                    CalibrationModel(
+                        case.get("injected_content"), str(package["package_fingerprint"])
+                    ),
+                    max_attempts=1,
+                    mechanical_coverage_enabled=True,
+                    rendering_contract_enabled=True,
+                ).compose(
+                    brief_input,
+                    selection=selection,
+                    operation_ref="cluster4-rendering-calibration:v0.1:" + case["case_id"],
+                    now=utc_now,
+                )
+                last = composition.attempts[-1]
+                if case["expected"] == "RENDERED":
+                    passed = composition.disposition == "PUBLISHED"
+                    if passed:
+                        validate_composition(brief_input, composition)
+                elif case["expected"] == "UNRENDERABLE":
+                    passed = last.rendering_conflict is not None and last.content is None
+                else:
+                    passed = (
+                        last.fidelity is not None
+                        and last.fidelity.verdict == "REJECT"
+                        and any(o.severity != "MINOR" for o in last.fidelity.objections)
+                    )
+                save_once(
+                    target,
+                    {
+                        "case_id": case["case_id"],
+                        "expected": case["expected"],
+                        "passed": passed,
+                        "composition": composition.model_dump(mode="json"),
+                        "actual_publications": 0,
+                        "actual_exposures": 0,
+                        "note": "Calibration candidate only, not application publication.",
+                    },
+                )
+                print(case["case_id"], "passed=" + str(passed), flush=True)
+                if not passed:
+                    raise ValueError(
+                        "Rendering calibration disagreement; stop without correction/retest"
+                    )
+            return
         if stage in {"calibration", "partition-calibration", "source-calibration"}:
             from pib.agents.research.attention import (
                 ATTENTION_REVIEW_INSTRUCTIONS,
@@ -548,7 +650,6 @@ async def run(
             )
             from pib.core.attention import AttentionReviewV02, AttentionReviewV03
             from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE
-            from pib.model.models import ModelRequest
 
             source_scopes = stage == "source-calibration"
             partitions = stage != "calibration"
@@ -783,6 +884,7 @@ def main() -> None:
             "calibration",
             "partition-calibration",
             "source-calibration",
+            "rendering-calibration",
             "A",
             "B",
             "C",

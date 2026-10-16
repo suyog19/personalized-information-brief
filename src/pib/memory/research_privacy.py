@@ -28,6 +28,8 @@ _IDENTITIES = frozenset(
         "provider_response_ref",
         "content_sha256",
         "input_fingerprint",
+        "affected_refs",
+        "package_fingerprint",
         "research_review_fingerprint",
         "historical_context_fingerprint",
         "research_review_ref",

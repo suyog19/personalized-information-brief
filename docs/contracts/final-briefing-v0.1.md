@@ -186,3 +186,42 @@ in context, decision and selection; source fingerprint and exact publication
 matching enforce it. Earlier catalogs/selection snapshots retain their original
 floors and fingerprints. Composer v0.6/fidelity v0.8 apply only to this catalog;
 this changes neither canonical requirements nor publication authority.
+
+
+### Approved rendering ownership boundary (opt-in v0.1, 16 October 2026)
+
+New Attention-enabled admissions carry `brief-rendering: v0.1`. Existing admissions,
+legacy all-findings, historical schemas, fingerprints and evidence remain unchanged.
+Attention owns independently reviewed selection and qualification applicability;
+Composer owns faithful expression, not selection reconsideration; independent Fidelity
+retains every material factual/scope/qualification/disclosure veto; application controls
+alone authorize publication. A reviewed selection never makes false facts publishable.
+
+`brief-rendering-package-v0.1` is a trusted deterministic projection of existing
+`BriefInput`, committed `BriefSelection`, qualification catalog/validated coverage and
+computed required uncertainty/limitations/unmet requirements. Its exact version and
+complete factual payload are fingerprinted. Composer and Fidelity receive the same
+package; private Attention/personalization reasons are excluded. No new persistence,
+qualification category, learning authority or retention exception is introduced.
+Publication still revalidates the committed selection and all owner/version/rights gates.
+
+Composition v0.8 returns `brief-rendering-response-v0.1`: either
+`RENDERED(package_fingerprint, content)` or
+`UNRENDERABLE(package_fingerprint, affected_refs, conflict)`. Rendered content must
+cover exactly SEND findings, preserve every applicable qualification and pass cited
+independent Fidelity v0.10. Required inconclusive communications with no evaluated
+findings remain representable; they cannot invent conclusions or conceal unmet needs.
+Empty/malformed content for an actual SEND finding is a failed rendering, never a
+legitimate refusal. Original evidence strings/spans stay exact; readable explanatory
+prose may express their meaning without changing required qualification arrays.
+
+A refusal must bind the current package and cite authorized factual/qualification/
+canonical references with a specific conflict. Reference validation proves attribution,
+not semantic impossibility. Styling preference or awkward source fragments alone do
+not justify refusal. The application withholds, preserves the approved selection and
+unfulfilled commitments, and records the typed conflict in the existing private
+composition history plus a reference-only event. UNRENDERABLE ends that attempt with
+no automatic retry or reassessment. Existing authorized, budgeted orchestration may
+admit a bounded rerun/reassessment; it must use a new decision/version rather than
+silently edit the selection. No exposure/fulfilment is created without publication.
+No refusal or previous ACCEPT bypasses independent review or publication controls.

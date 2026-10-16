@@ -277,6 +277,8 @@ def test_typed_qualification_references_do_not_mask_literal_secrets_or_narrative
     for field in (
         "qualification_ref",
         "qualification_fingerprint",
+        "package_fingerprint",
+        "affected_refs",
         "origin_refs",
         "minimum_finding_refs",
         "checked_qualification_refs",

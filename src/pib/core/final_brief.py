@@ -10,6 +10,7 @@ from pib.core.brief_qualifications import (
     catalog,
     catalog_fingerprint,
     deferred_partition_texts,
+    mechanical_coverage,
     retained_qualifications,
 )
 from pib.core.brief_selection import BriefSelection, validate_selection
@@ -74,6 +75,86 @@ class FinalBriefContent(Contract):
     unresolved_requirements: tuple[BriefText, ...] = Field(default=(), max_length=20)
 
 
+class RenderingConflict(Contract):
+    outcome: Literal["UNRENDERABLE"]
+    package_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    affected_refs: tuple[Reference, ...] = Field(min_length=1, max_length=40)
+    conflict: BriefText
+
+
+class RenderedBrief(Contract):
+    outcome: Literal["RENDERED"]
+    package_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    content: FinalBriefContent
+
+
+class RenderingResponse(Contract):
+    result: RenderedBrief | RenderingConflict = Field(discriminator="outcome")
+
+
+def rendering_package(input: BriefInput, selection: BriefSelection) -> dict[str, object]:
+    """One immutable factual projection; private Attention reasons are not needed."""
+    input = BriefInput.model_validate_json(input.model_dump_json())
+    selection = BriefSelection.model_validate_json(selection.model_dump_json())
+    if input.intent != input.outcome.intent:
+        raise ValueError("rendering package intent differs from outcome")
+    validate_selection(input.outcome, selection)
+    if not selection.communicate or (not selection.selected_refs and input.outcome.findings):
+        raise ValueError("rendering package requires selected communication")
+    if selection.qualification_coverage is None:
+        raise ValueError("rendering package requires reviewed qualification coverage")
+    uncertainties, limitations, unmet = required_qualifications(input, selection)
+    payload: dict[str, object] = {
+        "version": "brief-rendering-package-v0.1",
+        "approved_research": input.model_dump(mode="json"),
+        "selection_coverage": selection.model_dump(mode="json"),
+        "qualification_catalog": [
+            q.model_dump(mode="json")
+            for q in catalog(
+                input,
+                version=selection.qualification_catalog_version or "qualification-catalog-v0.2",
+            )
+        ],
+        "mechanical_coverage": mechanical_coverage(
+            input,
+            selection.qualification_coverage,
+            catalog_version=selection.qualification_catalog_version or "qualification-catalog-v0.2",
+        ).model_dump(mode="json"),
+        "required_uncertainties": sorted(uncertainties),
+        "required_limitations": sorted(limitations),
+        "unresolved_requirements": sorted(unmet),
+    }
+    return {**payload, "package_fingerprint": fingerprint(payload)}
+
+
+def validate_rendering_conflict(
+    input: BriefInput, selection: BriefSelection, conflict: RenderingConflict
+) -> None:
+    from pib.memory.research_privacy import contains_research_secret_or_payment_data
+
+    if contains_research_secret_or_payment_data(conflict.model_dump(mode="json")):
+        raise ValueError("rendering conflict violates technical privacy")
+    if conflict.package_fingerprint != rendering_package(input, selection)["package_fingerprint"]:
+        raise ValueError("rendering conflict package mismatch")
+    known = {input.intent.canonical_ref, input.outcome.outcome_ref}
+    known.update(f.finding_ref for f in input.outcome.findings)
+    known.update(o.observation_ref for o in input.observations)
+    known.update(a.assessment_ref for a in input.assessments)
+    known.update(
+        q.qualification_ref
+        for q in catalog(
+            input, version=selection.qualification_catalog_version or "qualification-catalog-v0.2"
+        )
+    )
+    if (
+        len(set(conflict.affected_refs)) != len(conflict.affected_refs)
+        or not set(conflict.affected_refs) <= known
+    ):
+        raise ValueError("rendering conflict has foreign or duplicate evidence references")
+    if not conflict.conflict.strip():
+        raise ValueError("rendering conflict requires specific explanation")
+
+
 class FidelityObjection(Contract):
     severity: Literal["MINOR", "MATERIAL", "CRITICAL"]
     category: Literal["INVENTION", "OMISSION", "CITATION", "CERTAINTY", "PRESENTATION"]
@@ -100,6 +181,7 @@ class BriefFidelityReview(FidelityResponse):
         "brief-fidelity-v0.7",
         "brief-fidelity-v0.8",
         "brief-fidelity-v0.9",
+        "brief-fidelity-v0.10",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
@@ -115,6 +197,9 @@ class CompositionAttempt(Contract):
     content: FinalBriefContent | None = None
     fidelity: BriefFidelityReview | None = None
     withholding_reason: BriefText | None = None
+    rendering_conflict: RenderingConflict | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
 
 class BriefComposition(Contract):
@@ -128,12 +213,14 @@ class BriefComposition(Contract):
         "brief-composition-v0.5",
         "brief-composition-v0.6",
         "brief-composition-v0.7",
+        "brief-composition-v0.8",
     ] = COMPOSER_PROMPT
     schema_version: Literal[
         "final-brief-content-v0.1",
         "selected-brief-content-v0.1",
         "selected-brief-content-v0.2",
         "selected-brief-content-v0.3",
+        "brief-rendering-response-v0.1",
     ] = BRIEF_SCHEMA
     fidelity_version: Literal[
         "brief-fidelity-v0.1",
@@ -145,6 +232,7 @@ class BriefComposition(Contract):
         "brief-fidelity-v0.7",
         "brief-fidelity-v0.8",
         "brief-fidelity-v0.9",
+        "brief-fidelity-v0.10",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -345,6 +433,8 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     if [item.attempt for item in composition.attempts] != list(range(len(composition.attempts))):
         raise ValueError("composition attempts are not contiguous")
     last = composition.attempts[-1]
+    if any(attempt.rendering_conflict is not None for attempt in composition.attempts):
+        raise ValueError("rendering conflict cannot authorize publication")
     if composition.disposition != "PUBLISHED" or last.content is None or last.fidelity is None:
         raise ValueError("composition withheld")
     if composition.selection is None:
@@ -389,10 +479,15 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     if partitioned and composition.prompt_version == "brief-composition-v0.7":
         active_prompt = "brief-composition-v0.7"
         active_fidelity = "brief-fidelity-v0.9"
+    if qualified and composition.prompt_version == "brief-composition-v0.8":
+        active_prompt = "brief-composition-v0.8"
+        active_fidelity = "brief-fidelity-v0.10"
     if composition.prompt_version != active_prompt:
         raise ValueError("composition prompt version is not active for this input")
     if composition.schema_version != (
-        "selected-brief-content-v0.3"
+        "brief-rendering-response-v0.1"
+        if active_prompt == "brief-composition-v0.8"
+        else "selected-brief-content-v0.3"
         if partitioned
         else "selected-brief-content-v0.2"
         if qualified

@@ -1181,7 +1181,10 @@ def test_publication_of_old_outcome_cannot_fulfil_a_revised_outcomes_commitments
 
 
 @pytest.mark.parametrize("partitioned", [False, True])
-def test_qualification_v02_persists_selection_publication_exposure_and_deferred_trace(partitioned):
+@pytest.mark.parametrize("rendering", ["legacy", "rendered", "unrenderable"])
+def test_qualification_v02_persists_selection_publication_exposure_and_deferred_trace(
+    partitioned, rendering
+):
     from pib.agents.brief_composer import BriefComposer
     from pib.core.final_brief import required_qualifications
     from tests.unit.test_final_brief import ScriptedModel
@@ -1318,18 +1321,54 @@ def test_qualification_v02_persists_selection_publication_exposure_and_deferred_
         assert "Ancillary-only limitation." not in content.uncertainties
         if partitioned:
             assert compound in content.uncertainties
+        response = content.model_dump(mode="json")
+        if rendering != "legacy":
+            from pib.core.final_brief import rendering_package
+
+            package = rendering_package(need.brief, selection)
+            response = {
+                "result": {
+                    "outcome": "RENDERED",
+                    "package_fingerprint": package["package_fingerprint"],
+                    "content": response,
+                }
+            }
+            if rendering == "unrenderable":
+                response = {
+                    "result": {
+                        "outcome": "UNRENDERABLE",
+                        "package_fingerprint": package["package_fingerprint"],
+                        "affected_refs": [first.finding_ref, need.brief.intent.canonical_ref],
+                        "conflict": "Synthetic cited rendering conflict; reassessment required.",
+                    }
+                }
         model = ScriptedModel(
             [
-                content.model_dump(mode="json"),
+                response,
                 {"verdict": "ACCEPT", "summary": "Unpaid fidelity fixture", "objections": []},
             ]
         )
-        composition = await BriefComposer(model).compose(
+        composition = await BriefComposer(
+            model, rendering_contract_enabled=rendering != "legacy"
+        ).compose(
             need.brief,
             operation_ref="qualified:compose",
             now=lambda: need.brief.outcome.evaluated_at,
             selection=selection,
         )
+        if rendering == "unrenderable":
+            assert composition.disposition == "WITHHELD" and len(model.requests) == 1
+            assert composition.selection == selection
+            await sessions.finish(owner, admission.run_ref, intent, completion, composition)
+            await sessions.finish(owner, admission.run_ref, intent, completion, composition)
+            exposures, commitments, _ = await repository.history(owner, (record.id,))
+            assert not exposures and len(commitments) == 2
+            assert all(
+                c.publication_ref is None and c.state in {"OPEN", "BLOCKED"} for c in commitments
+            )
+            assert await PostgresFinalBriefs(db).list(owner, record.id) == ()
+            assert (await repository.private(owner, decision.decision_ref))[0] == decision
+            return
         assert composition.disposition == "PUBLISHED"
         assert len((await repository.history(owner, (record.id,)))[1]) == 2
         await sessions.finish(owner, admission.run_ref, intent, completion, composition)

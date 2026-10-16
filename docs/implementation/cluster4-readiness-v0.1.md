@@ -1330,3 +1330,27 @@ Smallest alternatives for owner review, not implemented:
 
 **STOP: no further paid execution or correction cycle. Cluster 4 is not ready for final
 functional acceptance review.** The nine owner-approved architectural principles remain intact.
+
+
+## Approved rendering correction ? focused scenario readiness
+
+Owner-approved Alternative 1 is the boundary, not a new architecture proposal.
+Existing C4-S14/S17/S23-S26 cover exact selection, omission assurance, qualified
+rendering, independent veto and valid alternative outcomes. The failed synthetic
+42-day/2-day period + deferred calibration is reproduced with fixture identities:
+faithful selected rendering must pass; dropping the selected finding or changing
+negation must fail; shared/global qualifications remain; deferred-only details must
+not appear. A deliberately inseparable shared condition may produce a cited, current-
+package UNRENDERABLE result. This must preserve selection/obligations, produce no
+exposure or fulfilment, and stop automatic retries. Fidelity can still reject a
+RENDERED communication even when Attention accepted. Missing/foreign references,
+stale package versions and malformed empty refusals are prohibited.
+
+Observable evidence: same package fingerprint in Composer/Fidelity inputs, exact
+selected IDs/qualification arrays, explicit rendering outcome, independent cited
+review, durable unchanged selection and publication/exposure/commitment counts.
+No new scenario identifiers or competing functional baseline. The architecture
+represents every valid outcome using existing services; focused Gate A amendment
+passes for unpaid engineering, with semantic/end-to-end acceptance pending actual
+frozen calibration and one pilot. Only pilot publication + exposure + fulfilment
+verification may open the matched A/B/C cohorts. Recurrence stops paid expansion.
