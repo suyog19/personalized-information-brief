@@ -2,7 +2,7 @@
 
 Recorded 16 October 2026. **Gate A PASS for unpaid implementation after owner-directed reconciliation.
 Implementation/semantic/formal acceptance remain separate.**
-Implementation source: `8b98bff6ea1ac8e710d57cbc0a83aa7b61aa0c5c`,
+Latest reviewed production source: `c8f454432320f299a6717fbbb8480644fb4c8447`,
 `feat/cluster4-attention-intelligence`; no push or deployment. This is the single traceability/evidence record
 for the [authoritative architecture](../architecture/cluster4-attention-intelligence-v0.1.md),
 using the [capability QA standard](../development/capability-development-qa-standard.md).
@@ -103,6 +103,10 @@ scenario coverage is not a declaration that every semantic judgment has passed.
 
 ## One capability–scenario–test–evidence matrix
 
+The second-pass quality findings and final verification are recorded in
+[the review assessment below](#second-pass-quality-assessment). Earlier counts
+remain original evidence, not the latest verification.
+
 Actual groups: U = `tests/unit/test_attention.py`, `test_attention_selection.py`,
 `test_attention_privacy.py`, `test_attention_evaluation.py`; P =
 `tests/integration/test_attention.py`; L = P's three-investigation/expiry/edit/replay
@@ -119,13 +123,13 @@ completed evaluation. Workbook statuses and definitions are unchanged.
 | Workbook capability | Requirement | Scenarios | Actual test / evidence | Implemented and locally verified scope |
 | --- | --- | --- | --- | --- |
 | USR-07 | R01/R02/R04 | S01-S04, S07, S11-S13, S19, S27-S29 | U; P `test_holistic_two_intent_context_requires_each_tasks_authorization`; L | Bounded narrative judgment/proposal and independent-review contracts; actual relevance/urgency accuracy remains M-pending |
-| BRF-06 | R02/R03/R04/R09 | S01-S13, S17, S24-S29 | U policy/coverage/grouping/qualification negatives; P `test_three_investigations_defer_reconsider_publish_then_justified_silence`; L | Send/defer/suppress/research/block, grouping associations, reviewed canonical policy projection, exhaustive versioned coverage; legacy all-findings unchanged |
-| BRF-07 | R05/R08 | S03-S05, S09, S17, S21-S23, S30, S32 | P `test_real_runtime_decision_replay_then_atomic_publication_exposure_and_fulfilment`; L | Authorized bounded final-Inbox publication history and atomic fulfilment; no reading/comprehension or external-delivery claim |
-| USR-05 | R01/R04/R08 | S10-S13, S19-S20, S28, S32 | P actual stored narratives/independent controls, consent race and deletion; U privacy | Existing authorized advisory port consumed for relevance; no new learner or retrieval/scoring framework |
-| USR-08 | R07/R08 | S18-S20, S27 | P historical feedback scope/idempotency; L HTTP feedback retry; B | Original relevance/usefulness/correctness reactions linked to brief/scope, idempotent capture; current-version scoped reassessment, no durable learning |
+| BRF-06 | R02/R03/R04/R09 | S01-S13, S17, S24-S29 | U policy/coverage/grouping/qualification negatives; P `test_three_investigations_defer_reconsider_publish_then_justified_silence`, required-inconclusive and required-occurrence continuation regressions; L | Send/defer/suppress/research/block, grouping associations, reviewed canonical policy projection, exhaustive versioned coverage; legacy all-findings unchanged |
+| BRF-07 | R05/R08 | S03-S05, S09, S17, S21-S23, S30, S32 | P `test_real_runtime_decision_replay_then_atomic_publication_exposure_and_fulfilment`, older-composition recovery versus newer selection; L | Authorized bounded final-Inbox publication history and atomic fulfilment; no reading/comprehension or external-delivery claim |
+| USR-05 | R01/R04/R08 | S10-S13, S19-S20, S28, S32 | P actual stored narratives/independent controls, consent race and deletion; U World replay authority, admitted/foreign history citations and privacy | Existing authorized advisory port consumed for relevance; no new learner or retrieval/scoring framework |
+| USR-08 | R07/R08 | S18-S20, S27 | P historical feedback scope/idempotency; L HTTP feedback retry; B exact retry versus edited feedback identity | Original relevance/usefulness/correctness reactions linked to brief/scope, idempotent capture; current-version scoped reassessment, no durable learning |
 | UX-07 | R02/R04/R07/R08 | S02, S10-S13, S19-S20, S31 | P private explanation withdrawal/factual history; L; B plain-text influence/feedback at two widths | Owner-visible private prioritization/influence explanation, source/consent fences, factual content remains separate |
-| USR-10 (scoped) | R05/R06/R07/R08 | S14-S18, S20-S23, S30, S32 | P three investigations, one-shot unpaid sweep, edit, duplicate/race/publication recovery; L World A-to-B | Durable commitments and append-only transitions; existing sweep handles time/permission/lifecycle; semantic renewal uses admitted investigations. Broader adaptation deferred |
-| QLT-03 | R09/R10 | S03-S06, S14-S17, S23-S26, S30 | U evaluator-contract/calibration negatives and `test_attention_evaluation.py`; P/L traces | Defect-veto and full-review-coverage controls plus annotated longitudinal measurement; actual evaluator recall/false rejection/missed-change rates pending M |
+| USR-10 (scoped) | R05/R06/R07/R08 | S14-S18, S20-S23, S30, S32 | P three investigations, five optional deferrals with one identity, separate required occurrences, one-shot sweep, edit/race/publication recovery; U original-support expiry; L World A-to-B | Durable commitments and append-only transitions; existing sweep handles time/permission/lifecycle; semantic renewal uses admitted investigations. Broader adaptation deferred |
+| QLT-03 | R09/R10 | S03-S06, S14-S17, S23-S26, S30 | U evaluator-contract/calibration negatives and `test_attention_evaluation.py` false-accept/reject/alternative accounting; P retained false-rejection evidence; L traces | Defect-veto and full-review-coverage controls plus annotated longitudinal measurement; actual evaluator recall/false rejection/missed-change rates pending M |
 | QLT-04 | R09/R10 | S02, S11-S13, S19, S26, S31 | U `test_attention_evaluation.py`; governed paired proposal below | Safe/unsafe/tie/unassessable paired-study accounting; no actual benefit evaluation or benefit claim |
 | USR-06 (interface) | R01/R04/R06 | S06-S07, S13-S15, S28 | U optional RESEARCH disposition; P durable deferred continuity | Reviewed bounded research recommendation/commitment interface; no automatic personalized-research execution or complete capability claim |
 | BRF-08 (interface) | R03/R05/R06 | S17, S21, S24, S30 | U correction target reference closure; immutable-final P/L regressions | Prior actual-publication correction-target association in proposals; full correction/retraction delivery remains deferred |
@@ -139,8 +143,8 @@ architecture review or security sign-off.
 | Objection | Design disposition | Evidence/status |
 | --- | --- | --- |
 | Lowered all-findings invariant would make omissions appear faithful | Separate versioned selection/coverage path with full-input omission review; legacy path unchanged | Separate validator tests and 29-case persistence run pass; semantic M pending |
-| One bundle could falsely fulfil two independently obligated intents | Separate existing per-intent publications with shared grouping association | U grouping/coverage and P per-intent authorization pass; real multi-intent semantic demonstration pending |
-| Same owner could leak one task's context into another communication | Per-task read and common-boundary eligibility before any model request | P two-intent authorization negatives pass; real IAM study pending |
+| One bundle could falsely fulfil two independently obligated intents | Separate existing per-intent publications with shared grouping association | U grouping/coverage and P per-intent authorization and two separate grouped publications pass; real multi-intent semantic demonstration pending |
+| Same owner could leak one task's context into another communication | Per-task read and common-boundary eligibility before any model request | P two-intent authorization negatives plus separate publication/fulfilment pass; real IAM study pending |
 | Pre-commit async consent check has a race | Atomic generation/lifecycle fence in the commit transaction | P consent-race and concurrent-epoch negatives pass |
 | Small bounds could silently omit an outstanding obligation | Explicit incomplete-context outcome; no affected omission decision from incomplete inputs | U completeness/coverage negatives pass; M pending |
 | Decision commit could fabricate exposure on composition/publication failure | Publication transaction owns exposure and fulfilment association | P publication rollback/recovery passes with no fabricated exposure |
@@ -186,11 +190,23 @@ cannot be inferred from fixture verdicts or future internal ACCEPT.
 
 ## Gate D governed semantic/integrated study and budget proposal
 
-Proposed first authorized tranche: new Development cases only, after Gate B and
-deterministic calibration pass. Six longitudinal sequences, each with up to three
-investigations: repetition/new user knowledge; due deferral; significant correction;
-explicit every-occurrence/inconclusive outcome; authorized competing intents;
-feedback/consent withdrawal. Include intermediate attention judgments, independent
+Revised focused first tranche after the quality review: new Development cases
+only, after the final local regression. First, two schema-compatibility operations
+and 24 independent-review calibration operations: eight material defect injections,
+eight clean counterparts, six legitimate alternative/borderline decisions and two
+incomplete-context cases. Freeze the admissible semantic outcomes and independent
+annotation method before dispatch; calibration is separate from acceptance.
+Then one three-investigation sequence in two matched conditions (six investigations
+total, at most ten model operations per investigation including research, attention
+and composition/fidelity): permitted relevant advisory context versus no advisory
+context, using the same accepted need, facts and rights. The sequence covers
+repetition, justified deferral, a significant correction, reconsideration/publication
+and scoped feedback/consent withdrawal. Binding every-occurrence/inconclusive and
+authorized competing-intent/grouping alternatives are included in calibration;
+their integrated semantic demonstration remains a later explicit study boundary.
+The planned tranche uses at most 86 model operations before recovery/uncertainty
+allowances, within the existing total 100-operation ceiling. Include intermediate
+attention judgments, independent
 reviews, exact persisted transitions, composition/fidelity, publication/readback and
 negative/privacy outcomes. Use synthetic study content under real authorized DEV IAM;
 isolated local tests must never become a platform IAM bypass.
@@ -326,3 +342,141 @@ changing production source. The final isolated run above was repeated to retain
 its complete command/output after the prior terminal session result became
 unavailable; no result is inferred from a closed session. The task-created native
 PostgreSQL container and temporary DSN file were removed after verification.
+
+
+## Second-pass quality assessment
+
+Review production source: `c8f454432320f299a6717fbbb8480644fb4c8447`, following
+`eda63b67b399851adfc7e2ed2adef7f7c05affa0`,
+`5b5e9b5043f6aeceb962969ae8e4242b1675d7f3` and
+`d679b7ed22e5ca2ba4390714dbd9d8fb143c199b`. This is a fresh adversarial pass by
+the same engineering assistant, independent of proposer/reviewer ACCEPT labels;
+it is not a separately staffed human review, security certification or real-model
+semantic assessment. No additional agent, framework, scheduler, migration, IAM grant,
+retention authority or canonical semantic change was introduced. The workbook was
+reread: all eleven scoped/interface rows and their original statuses remain unchanged.
+
+### Findings and corrections
+
+These are review finding labels, not capability IDs. Each correction addresses a
+general failure class and retains the earlier failing attempt in the evidence history.
+
+| Finding | Risk and correction | Regression evidence |
+| --- | --- | --- |
+| F01 / high | Recovery could publish composition A while marking B's recommended but unpublished findings fulfilled. Fulfilment now intersects SEND controls with exact actual final-content candidate associations and the published evaluated-outcome fingerprint | P `test_recovery_publication_cannot_fulfil_a_different_decisions_unpublished_findings` reproduced failure before correction; exact exposure remains first finding, second remains outstanding. Same finding ID with revised uncertainty also remains outstanding when an older outcome is published |
+| F02 / high | Repeated optional deferrals accumulated copies until the context bound could halt continuity. Explicit replacement continuation reuses the original optional commitment; fresh binding occurrences remain distinct | P five investigations retain one commitment identity and successive versions; separate required BLOCKED occurrences retain two identities |
+| F03 / high | Replay returned a privately derived decision without invoking authorized World revalidation. Replay now revalidates the supplied exact World context before returning | U allowed, denied and unavailable World-source authority; no new model calls |
+| F04 / high | Exposure context copied raw model-authored finding labels, which could carry prose through a metadata read path. Context now uses opaque candidate associations tied to actual publication | P exact opaque exposure associations; original labels absent from the exposure projection. No old brief prose is retrieved as attention context |
+| F05 / medium | Reconsideration without replacement evidence could be scheduled after original support expired. Its date is now bounded by original expiry; explicit replacement can establish a new supported deadline | U exact-expiry, unsupported extension and authorized replacement alternatives |
+| F06 / medium | Editing feedback after an uncertain response reused the old idempotency key and could permanently conflict. Operation identity now follows the exact target/type/expression/scope payload | B changed payload has a new key; exact retry stays identical; original scoped-capture regressions remain |
+| F07 / low | Composition-start telemetry advertised legacy prompt/fidelity versions for selected briefs. It now records v0.3/v0.5, matching actual model requests | L attention and attention-world modes compare event versions with the admitted selection path |
+| F08 / coverage gap | Veto tests alone did not quantify false rejection or preserve a demonstrated false-rejection attempt. Added independently annotated calibration accounting and durable rejection regression | U counts one effective false acceptance, two false rejections, three valid alternatives and one unassessable case; P rejected review and usage survive while original obligation remains outstanding |
+| F09 / high availability | The combined World/attention run exposed a card-like digit sequence inside a declared historical-context hash. Existing research privacy handling omitted that typed fingerprint field. Added it to explicit opaque-identity handling only | U generic hexadecimal/Luhn boundary with literal card, credential and narrative negatives; affected independent research-review tests. No scenario/hash/provider-specific bypass |
+| F10 / medium | Citation closure omitted admitted exposure/feedback references and authorized personal IDs, rejecting legitimate explanations or reviewer objections. History can now be cited as history; personal IDs are available to reviewer objections while factual/personal basis remains distinct | U known/foreign exposure and feedback citations, authorized/foreign personal review citations; material objections still veto |
+
+Principles 1/4/9 were challenged through actual obligation and continuity transitions;
+2 through distinct novelty and content-free exposure; 3/8 through full holistic input
+and narrative contracts; 5 through scoped feedback without learner writes; 6 through
+full omission/coverage review and evaluator calibration; 7 through exact versions,
+replay fences, preserved reviews and publication attribution. No approved principle
+was reopened. All 32 scenario rows were inspected, including:
+
+- S01-S04/S07: contextual relevance, novelty and urgency remain semantic risks;
+  local tests enforce input/reference boundaries rather than pretend to judge meaning.
+- S05-S09/S14-S17/S23/S30: new publication, repeated-deferral, fresh-occurrence and
+  inconclusive-communication regressions strengthen obligations and longitudinal recovery.
+- S10-S13/S18-S22/S27-S29/S32: current authority, consent, source rights, privacy,
+  incomplete context, concurrency, lifecycle and factual/proposed World boundaries.
+- S24-S26/S31: separate false-accept/reject accounting, material vetoes, legitimate
+  alternative outcomes and unassessable measurements; semantic recognition/benefit unknown.
+
+### Final review verification
+
+The broad native and HTTP/Dapr collections were started at `5b5e9b5`; subsequent
+`eda63b6` changes authorized citation closure and strengthens two-intent publication
+assertions; `c8f4544` additionally requires the exact published outcome fingerprint
+for fulfilment. Final targeted affected suites cover that exact revision separately. Full-regression coverage is not inferred from a focused retest.
+Final results below distinguish the frozen broad collections from the final
+citation/test-extension retests. The original 278-pass/one-failure sweep is
+not relabelled as a pass: the corrected existing lifecycle-role grant is exercised
+again by the full native integration collection, not just a focused retest.
+
+- Initial review reproductions: duplicate optional commitments failed on the second
+  deferral; older-composition recovery incorrectly fulfilled an unpublished finding.
+  A first reproduction fixture also used an old evaluation timestamp; its fixture
+  was corrected before the publication defect was reproduced. Both defects were
+  then corrected generically.
+- An intermediate broad sweep was stopped after new source/privacy corrections;
+  it is incomplete and supplies no full-regression PASS. Final full collection is
+  restarted on the frozen revision.
+- Intermediate real PostgreSQL/Dapr run: **23 passed, one failed** on the combined
+  attention-world second investigation (`RESEARCH_COMPLETION_PRIVACY_DENIED`).
+  Diagnosis confirmed the historical-context hash was rejected under its declared
+  field but accepted under the already recognized input-fingerprint field. F09 is
+  the generic typed-field correction; the failed run remains recorded.
+- Intermediate full FAST: **1,236 Python tests**, **131 Vitest tests**, Ruff/format,
+  mypy, Development metadata and TypeScript/Vite build passed. The final Python
+  rerun includes the additional typed-history-fingerprint boundary case.
+- Chrome brief tests: **2 passed in 10.9 seconds** at 360/1440 px after the feedback fix.
+- The new old-outcome regression initially assumed an outstanding commitment must
+  stay OPEN; existing due maintenance legitimately makes it BLOCKED. Its acceptance
+  now permits either unresolved state, requires no publication association and
+  preserves both obligations. No fulfilled state is allowed.
+- The new inconclusive fixture initially emitted enum serialization warnings;
+  using the declared enum values removed them. The inconclusive/false-rejection
+  focused rerun passed **2 tests** without those warnings.
+
+### Remaining risks and semantic evaluation boundary
+
+No semantic reliability or owner acceptance is claimed. Actual importance/urgency,
+policy interpretation, meaningful omissions, correction significance, prompt injection
+resistance, evaluator defect recall/false rejection and personalization benefit remain
+unmeasured with real models. Deterministic annotation counters do not recognize
+semantic defects and cannot turn a fixture ACCEPT into quality evidence.
+
+The complete application automatically invokes attention for one admitted research
+need; explicit multi-intent context is supported by the reusable capability, but
+integrated cross-intent semantic consolidation is not yet demonstrated. Exposure is
+bounded publication metadata, not reading, comprehension or an independent source
+of factual evidence. Broader adaptation, external channels and full USR-06/BRF-08
+remain deferred. Backup/provider erasure and real DEV IAM are not established by
+synthetic local tests. Independent cross-boundary human/security/migration review
+is still required before merge; this report does not request formal owner acceptance.
+
+Use the revised focused Gate C/D plan and unchanged **proposed USD 10 ceiling**
+above: USD 7.80 known token envelope at the stated admission rate caps plus USD 2.20
+uncertain exposure allowance; verify/pin actual prices and provider/schema/programme
+versions only after explicit authorization. Stop and report partial evidence if the
+100-operation, 600k-input/60k-output or monetary ceiling is reached. No paid retry,
+search, hosted CI, provisioning, push/PR, reserve release or deployment is authorized.
+Review expenditure remains **USD 0**; historic ledgers and unresolved exposure are
+untouched. Development calibration/acceptance stay separate; no Validation/Holdout
+inspection or tuning occurred.
+
+
+| Review verification / exact command | Source and result |
+| --- | --- |
+| `.venv-ci/Scripts/python.exe scripts/verify.py fast --part python` | `c8f4544`: PASS, 1,243 unit/evaluation cases in 21.52 seconds; Ruff, format, mypy and 34-scenario Development metadata. Two unchanged legacy fixture serialization warnings |
+| Full FAST web portion: `npm.cmd test`; `npm.cmd run build` | Reviewed UI source unchanged since full FAST: PASS, 131 Vitest cases/9 files and TypeScript/Vite build |
+| `npm.cmd run test:browser -- browser-tests/briefs.spec.ts` in web | PASS, two Chrome widths, 10.9 seconds after feedback-identity correction |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-local-dev.ps1 -Attention -TestDatabase pii_cluster4_review_frozen_tests` | Started at `5b5e9b5`: PASS, 26 cases in 290.59 seconds, 16 PostgreSQL attention plus all ten final-brief runtime modes. Python 3.11.17, actual HTTP/Dapr/PostgreSQL, fixture IAM/model/sources. This is not the full Dapr/runtime suite |
+| `.venv-ci/Scripts/python.exe -m pytest tests/integration/test_attention.py -k holistic_two -q --tb=short -p no:cacheprovider` | PASS, one case in 5.27 seconds: additional two-publication/grouping assertions after the broad source freeze; not a full regression claim |
+| `.venv-ci/Scripts/python.exe -m pytest tests/integration -q --tb=short -p no:cacheprovider` | PASS: full native integration collection at `5b5e9b5`, 288 tests in 644.74 seconds; disposable PostgreSQL 17, Python 3.11.9. Includes the previously failing lifecycle/orphan-admission case; subsequent changes have separate targeted evidence |
+| `.venv-ci/Scripts/python.exe -m pytest tests/integration/test_attention.py tests/integration/test_evidence_lifecycle.py tests/integration/test_final_briefs.py -q --tb=short -p no:cacheprovider` | `c8f4544`: PASS, 35 cases in 76.87 seconds, including 17 attention cases, six lifecycle and 12 final-brief cases. Covers final outcome-version/citation closure and expanded cross-intent assertions; not a repeat of the entire 288-test collection |
+
+`origin/sj-integrated` was fetched again and remains `93e1dcc`. No main, historical
+migration, workbook, frozen corpus or financial ledger changes were made. The
+pre-existing integrity manifest edit remains excluded. No formal owner acceptance
+is requested by this review.
+
+
+Quality conclusion: the ten recorded review items are corrected or supplied with
+meaningful deterministic coverage, and the final affected suites pass. The original
+broader lifecycle failure is now covered by both the complete native sweep and the
+final lifecycle collection. No unresolved deterministic defect was found in the
+reviewed boundary; this is not evidence that unseen defects or semantic errors are
+absent. The full Dapr/runtime, fresh-machine onboarding and real-model semantic
+suites were not run in this review. Earlier wheel/readiness evidence remains tied
+to its original source revision. The task-created native PostgreSQL container and
+temporary credential/diagnostic files are removed after verification; synthetic
+failed runtime evidence remains in the isolated test database and recorded results.

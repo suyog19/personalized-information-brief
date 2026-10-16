@@ -75,3 +75,33 @@ including positive and negative correction-target/user-knowledge reference closu
 The [single evidence matrix](cluster4-readiness-v0.1.md) records exact commands,
 integration/browser/build evidence, retained failures and unrun semantic/security
 acceptance. No new independent human sign-off is asserted by these results.
+
+
+## Second-pass security findings
+
+Source `5b5e9b5043f6aeceb962969ae8e4242b1675d7f3`: the fresh review corrected
+missing authorized World-source revalidation on replay and replaced raw exposure
+finding labels with opaque publication associations. The latter closes a content
+read path without introducing retention exceptions or new authority. Reconsideration
+without replacement cannot outlive its original support. Actual publication coverage
+now gates fulfilment across decision/composition recovery. Original reviewed and
+financial receipts remain intact.
+
+The real combined World/attention regression also exposed an availability defect:
+a declared historical-context fingerprint was scanned as narrative and randomly
+matched card detection. The existing explicit typed-identity handling now includes
+that exact contract field; literal card, credential and narrative negatives pass.
+Agent #1 guards, source rights, IAM and retention rules are unchanged. No migration
+or grant was added during this review. The [quality assessment and full evidence](cluster4-readiness-v0.1.md#second-pass-quality-assessment)
+retain the failed run and distinguish deterministic fixtures from semantic assurance.
+This remains engineering review, not independent human/security approval.
+
+The final citation-closure refinement at `eda63b6` admits only references already
+present in authorized exposure, feedback or personal-review context. It adds no
+retrieval scope or permission; foreign IDs and material objections remain blocked.
+
+Final source `c8f4544` additionally requires the actual published evaluated-outcome
+fingerprint for fulfilment, preventing a matching finding ID from settling a
+different outcome version. Final attention/lifecycle/publication regressions pass
+35 cases; the broader native source run passes 288 cases. Exact revision boundaries
+and retained failures are in the single evidence matrix. No new authority is implied.

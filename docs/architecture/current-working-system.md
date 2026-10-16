@@ -6,7 +6,11 @@ personalization, World Knowledge, independent assurance and briefing/publication
 paths. Gate A passed after owner reconciliation and the engineering security review.
 Migration 0027 separates private derivations from content-free continuity controls;
 versioned selection preserves the legacy all-findings path. The existing lifespan
-sweep performs unpaid attention maintenance. Real-model/DEV semantic acceptance and
+sweep performs unpaid attention maintenance. Exposure uses opaque publication
+associations; fulfilment requires actual published finding coverage and the exact evaluated
+outcome version. Optional deferral
+continuation reuses its identity while fresh binding occurrences remain distinct.
+Real-model/DEV semantic acceptance and
 independent cross-boundary merge review remain separate pending gates.
 
 **Relationship-aware continuity admission (16 October):** new admissions retrieve

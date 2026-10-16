@@ -199,6 +199,11 @@ fidelity reviewer receive full outcome plus selection coverage and must preserve
 qualifications and binding requirements. They cannot approve their own omissions.
 Database publication admission rechecks the exact coverage and independent gates.
 
+Known actual-publication and scoped-feedback references may support attention
+reasons and reviewer objections. Authorized personal IDs support influence/knowledge
+judgments and privacy objections; they never become factual World evidence. Foreign
+references remain invalid, and material objections retain their unconditional veto.
+
 Cross-intent coordination initially uses a common grouping association with **separate
 per-intent publications and coverage**, reusing existing owner/tracking/occurrence
 lineage. This deliberately avoids inventing a multi-owner or multi-tracking final
@@ -239,7 +244,8 @@ Decision commit does not produce exposure. Publication associations and fulfilme
 transitions commit with authoritative final publication, keyed by stable publication
 and coverage IDs. Transaction failure rolls back all three. Replayed publication
 reuses the same associations; changed payload conflicts. Fulfilment additionally
-requires the exact finding to occur in the actual final content, including recovery
+requires the exact finding and evaluated-outcome fingerprint of the actual final
+publication, including recovery
 of an older composition after a newer decision. A SEND recommendation for an
 unpublished finding never counts as fulfilment. Crash after commit is
 recovered from publication records without another model call. Legacy published

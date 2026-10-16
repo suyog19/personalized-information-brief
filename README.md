@@ -8,7 +8,8 @@ publication and Inbox paths. Migration 0027 adds private dependency-bound artifa
 content-free continuity controls; the legacy all-findings path remains unchanged.
 Enablement requires a new immutable approved programme with `attention_approval_ref`
 and final-composition approval. Nothing here authorizes paid execution or deployment.
-See the [scenario, capability and verification record](docs/implementation/cluster4-readiness-v0.1.md).
+See the [scenario, capability and verification record](docs/implementation/cluster4-readiness-v0.1.md),
+including second-pass quality findings and the bounded semantic-evaluation proposal.
 Cluster 3 is closed at accepted integration baseline `93e1dcc`; older candidate notes
 below remain historical.
 

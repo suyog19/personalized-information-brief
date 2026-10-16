@@ -4,7 +4,10 @@
 [authoritative decision record](../architecture/cluster4-attention-intelligence-v0.1.md)
 explicitly preserves all nine owner-approved principles. D1 is resolved within the
 agreed private-artifact lifecycle; Gate A passed after the recorded engineering
-security/scenario review. The opt-in implementation has local verification evidence;
+security/scenario review. A second adversarial quality pass corrected publication
+coverage, repeated deferrals, World replay authority, opaque exposure, expiry,
+feedback retries and typed historical-fingerprint handling; final local regressions
+are recorded in the evidence matrix. The opt-in implementation has local verification evidence;
 [scope, scenarios, traceability and evidence](../implementation/cluster4-readiness-v0.1.md)
 separate local controls from pending real-model calibration, integrated DEV semantic
 acceptance and independent cross-boundary merge review. No paid execution, push,
