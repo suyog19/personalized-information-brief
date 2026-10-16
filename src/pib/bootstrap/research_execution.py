@@ -127,7 +127,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                     "attention": "v0.1",
                     "attention-review": "v0.1",
                     "attention-qualifications": "v0.2",
-                    "attention-qualification-prompt": "attention-proposal-v0.4",
+                    "attention-qualification-prompt": "attention-proposal-v0.5",
                     "attention-qualification-review-prompt": "attention-review-v0.4",
                     "attention-proposal-prompt": ATTENTION_PROMPT_VERSION,
                     "attention-review-prompt": ATTENTION_REVIEW_PROMPT_VERSION,

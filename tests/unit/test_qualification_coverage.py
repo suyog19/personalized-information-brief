@@ -117,6 +117,31 @@ def test_unknown_scope_preserves_qualification_instead_of_guessing():
     }
 
 
+def test_compound_shared_qualification_is_retained_whole_when_either_finding_is_selected():
+    input, _, _ = values()
+    text = "Report publication date is unknown; calibration effective date is unknown."
+    input = input.model_copy(
+        update={"outcome": input.outcome.model_copy(update={"limitations": (text,)})}
+    )
+    rows = catalog(input)
+    coverage = tuple(
+        QualificationCoverage(
+            qualification_ref=q.qualification_ref, scope="GLOBAL", finding_refs=()
+        )
+        for q in rows
+    )
+    for selected in ({"finding:1"}, {"ancillary"}):
+        assert text in retained_qualifications(input, coverage, selected)[1]
+    bad = tuple(
+        c.model_copy(update={"scope": "FINDINGS", "finding_refs": ("ancillary",)})
+        if next(q for q in rows if q.qualification_ref == c.qualification_ref).text == text
+        else c
+        for c in coverage
+    )
+    with pytest.raises(ValueError, match="protected applicability"):
+        validate_coverage(input, bad)
+
+
 def selection_for(input, coverage):
     from pib.core.brief_qualifications import catalog_fingerprint
     from pib.core.brief_selection import BriefSelection

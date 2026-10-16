@@ -99,6 +99,14 @@ and stays required in any communication. World qualification scope starts unknow
 use FINDINGS only when the full evidence establishes safe applicability. If unsure,
 use UNKNOWN, preserve it or withhold rather than guess. Rationale and basis_refs
 must explain evidence-based applicability, never user preference or convenience.
+An origin attached to one World record does not make its wording exclusive to that
+record's finding. Read every clause: report-wide simulation/non-real-world status,
+publication-date uncertainty and other shared clauses apply to every affected
+finding. For compound wording, cover the union of applicable findings or choose
+GLOBAL/UNKNOWN and retain the whole qualification; never defer a shared clause
+because another clause concerns a deferred finding. Existing overlapping caveats
+do not justify an inaccurate exclusive scope. Do not split, rewrite or erase the
+original qualification to obtain publication.
 Deferred-only qualifications remain traceable but need not be communicated; any
 qualification applying to a SEND finding is preserved. Do not erase uncertainty,
 shared qualifications, global caveats, contradictions, prior/corrected comparisons
@@ -177,7 +185,7 @@ async def assess_attention(
             instructions=ATTENTION_INSTRUCTIONS
             + (QUALIFICATION_GUIDANCE if qualifications else ""),
             input_json=json.dumps(payload),
-            prompt_version="attention-proposal-v0.4"
+            prompt_version="attention-proposal-v0.5"
             if qualifications
             else ATTENTION_PROMPT_VERSION,
             output_schema_version="attention-v0.2" if qualifications else ATTENTION_VERSION,

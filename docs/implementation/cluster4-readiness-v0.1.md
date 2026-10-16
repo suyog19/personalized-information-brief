@@ -783,3 +783,34 @@ recorded separately below when complete. Current 98 completed operations cost
 **USD1.297306**, unresolved exposure zero; USD10 cumulative ceiling is unchanged.
 The operational 170-call/800k-input/120k-output limits preserve all original ledger
 entries and are explicit admission bounds, not additional financial authority.
+
+### Publication demonstration and preserved shared-clause failure
+
+A6 under qualification execution v0.2 completed **8 operations, USD0.189356**:
+Research ACCEPT, Attention ACCEPT, deterministic selection passed, Composer and
+independent fidelity ACCEPT, actual final publication and **one exposure**. Two
+selected-finding commitments became FULFILLED/PUBLISHED with authoritative brief
+associations. The preliminary calibration detail was absent from the published
+content and retained in evaluated input/private scope and an open commitment.
+Global/shared caveats stayed present. Four earlier/current pending commitments
+(two OPEN, two BLOCKED) remain; older failed-run commitments were not falsely
+fulfilled by this new publication. This recovery history is not the matched cohort.
+
+The first fresh personalized A then completed **6 operations, USD0.131974**, but
+its independent Attention reviewer REJECTED compound/shared qualifications scoped
+only to one finding. No composition/publication/exposure occurred. In particular,
+a qualification with both report-publication-date and calibration-date uncertainty
+was treated as exclusively calibration-specific. The reviewer correctly demanded
+preservation of shared applicability; original evidence is retained, not relabelled
+as success. This is distinct from the earlier deterministic reference defect.
+
+Execution v0.3 versions proposal guidance v0.5 to cover all clauses or conservatively
+retain the whole qualification as GLOBAL/UNKNOWN; reviewer v0.4, schemas and frozen
+acceptance expectations remain unchanged. A regression permits exact proposed
+World refs as context citations without representing them as committed knowledge;
+foreign refs still fail. New compound-scope and proposed-context regressions pass.
+Fresh `matched-v2` databases for BOTH conditions avoid asymmetric failed histories.
+Earlier histories are preserved separately. Cumulative **112 completed operations,
+USD1.618636, zero unresolved exposure** before further paid dispatch. FAST is now
+**1,290 passed in 20.04s**, static checks and separate operator mypy PASS. Gate A
+remains representational readiness, not proof of semantic acceptance.

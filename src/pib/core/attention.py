@@ -291,6 +291,8 @@ def validate_attention(
         admitted_refs.update((need.brief.outcome.outcome_ref, need.brief.research_review_ref))
         admitted_refs.update(f.finding_ref for f in need.brief.outcome.findings)
         admitted_refs.update(a.assessment_ref for a in need.brief.assessments)
+        # A cited proposed revision is context, not proof of commitment or evidence.
+        admitted_refs.update(w.identity_ref for w in need.brief.change_context or ())
         pending: list[object] = [need.brief.requirements.model_dump(mode="json")]
         while pending:
             value = pending.pop()

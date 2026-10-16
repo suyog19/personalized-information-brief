@@ -82,6 +82,32 @@ def proposal_for(context, action="SEND", communication="SEND"):
     )
 
 
+def test_proposed_world_reference_is_citable_context_without_becoming_committed_fact():
+    from tests.unit.test_world_review_remediation import record
+
+    context, _ = attention_fixture()
+    proposed = record(0).update
+    need = context.needs[0]
+    need = need.model_copy(
+        update={"brief": need.brief.model_copy(update={"change_context": (proposed,)})}
+    )
+    context = context.model_copy(update={"needs": (need,)})
+    proposal = proposal_for(context)
+    candidate = proposal.candidates[0].model_copy(update={"basis_refs": (proposed.identity_ref,)})
+    proposal = proposal.model_copy(update={"candidates": (candidate,)})
+    validate_attention(context, proposal, review_for(context), context.assembled_at)
+    assert not context.committed_world
+    assert proposal.candidates[0].knowledge_novelty == "UNKNOWN"
+    foreign = candidate.model_copy(update={"basis_refs": ("unadmitted-proposed-world",)})
+    with pytest.raises(ValueError, match="foreign basis"):
+        validate_attention(
+            context,
+            proposal.model_copy(update={"candidates": (foreign,)}),
+            review_for(context),
+            context.assembled_at,
+        )
+
+
 def review_for(context, **changes):
     return AttentionReview.model_validate(
         {

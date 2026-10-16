@@ -455,7 +455,7 @@ async def run(
     manifest, _ = frozen("v0.3")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/qualification-execution-v0.2.json").read_text(
+            (ROOT / "evals/attention/amendments/qualification-execution-v0.3.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -463,7 +463,7 @@ async def run(
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
                 raise ValueError("Longitudinal component changed after freeze: " + name)
     phase = json.loads(
-        (ROOT / "evals/attention/amendments/qualification-execution-v0.2.json").read_text(
+        (ROOT / "evals/attention/amendments/qualification-execution-v0.3.json").read_text(
             encoding="utf-8"
         )
     )
@@ -483,9 +483,9 @@ async def run(
     )
     iam = PlatformIAM("https://api-dev.suyogjoshi.com", "ap-south-1")
     await authorize(iam, principal, "pii.research.execute", "cluster4-semantic-evaluation")
-    directory = OUTPUT / "matched" / condition if cohort == "matched" else OUTPUT / condition
+    directory = OUTPUT / cohort / condition if cohort != "pilot" else OUTPUT / condition
     directory.mkdir(parents=True, exist_ok=True)
-    database_key = ("matched_" if cohort == "matched" else "") + condition
+    database_key = (cohort.replace("-", "_") + "_" if cohort != "pilot" else "") + condition
     admin = Database(configuration[database_key])
     app_db = Database(configuration[database_key + "_app"])
     if stage == "prepare":
@@ -702,7 +702,7 @@ def main() -> None:
     parser.add_argument(
         "--stage", choices=("prepare", "calibration", "A", "B", "C", "withdraw"), required=True
     )
-    parser.add_argument("--cohort", choices=("pilot", "matched"), default="pilot")
+    parser.add_argument("--cohort", choices=("pilot", "matched", "matched-v2"), default="pilot")
     parser.add_argument("--dispatch", action="store_true")
     parser.add_argument("--attempt", type=int, choices=(1, 2, 3, 4, 5, 6), default=1)
     args = parser.parse_args()
