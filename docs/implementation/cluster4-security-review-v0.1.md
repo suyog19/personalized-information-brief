@@ -128,3 +128,14 @@ backup erasure, production security certification and independent human merge re
 remain unestablished. Private raw receipts and local study state are not public artifacts
 and inherit existing access/retention obligations; published sanitized hashes do not
 replace the originals. No new retention authority is created by preserving this study.
+
+## Qualification correction security challenge
+
+The owner-authorized correction retains D1 boundaries: private attribution reasons
+remain purgeable; immutable selection carries only opaque refs/scope/fingerprints.
+No qualification text, personal narrative, new principal/grant, retention exception
+or publication bypass is introduced. Migration 0028 is append-only and preserves
+independent ACCEPT/material-objection veto and admission guards. Adversarial tests
+cover foreign/stale/narrow coverage, privacy literals, v0.2 consent races and private
+artifact purge. This is an engineering security challenge, not independent human
+security sign-off or provider/backup-erasure evidence. Those limits remain.

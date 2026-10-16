@@ -440,3 +440,18 @@ research requirements, material omissions or misleading certainty. Do not presum
 will fix a research defect. Canonical communication restrictions remain binding at the later
 attention/publication gates. No permission, exposure or fulfilment is established by this review.
 """
+
+
+QUALIFICATION_PROVENANCE_GUIDANCE = """
+Qualification provenance v0.1:
+Preserve every material uncertainty and limitation with its actual applicability.
+Finding-specific uncertainty belongs on that finding; evidence-assessment limitations
+qualify every finding using that assessment. Reserve outcome limitations and review
+caveats for genuinely global/cross-claim qualifications. Never strip, weaken, move
+or relabel a global caveat merely to enable selective communication. If applicability
+cannot be established safely, retain it globally. Ancillary-only qualifications must
+remain traceable with their evaluated findings even when communication is deferred.
+This is provenance, not permission to omit findings from the complete research
+candidate set or to alter source truth. Later Attention and fidelity reviews remain
+independent vetoes. Do not store user communication policy as factual qualification.
+"""

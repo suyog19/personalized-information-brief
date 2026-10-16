@@ -168,6 +168,7 @@ class AttentionIntelligence:
         expires_at: datetime,
         committed_world: tuple[WorldRevision, ...] = (),
         max_output_tokens: int = 4096,
+        qualifications: bool = False,
     ) -> AttentionDecision:
         """Trusted orchestration only. Model must be the existing budgeted durable gateway."""
         if any(n.advisory is not None for n in needs):
@@ -180,6 +181,8 @@ class AttentionIntelligence:
                 expires_at.isoformat(),
             ]
         )
+        if qualifications:
+            request_digest = fingerprint([request_digest, "attention-qualifications-v0.1"])
         decision_ref = "atd_" + fingerprint([principal.model_dump(), operation_key])[:32]
         replay = await self.repository.replay(principal, decision_ref, request_digest)
         if replay is not None:
@@ -265,6 +268,7 @@ class AttentionIntelligence:
             revalidate=revalidate,
             now=self.now,
             max_output_tokens=max_output_tokens,
+            qualifications=qualifications,
         )
         await revalidate()
         await self.repository.commit(principal, context, decision)

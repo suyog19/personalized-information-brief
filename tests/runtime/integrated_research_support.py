@@ -94,14 +94,16 @@ class ResearchModel(TestModel):
     async def generate(self, request, output_type):
         from pib.core.attention import AttentionProposal, AttentionReview
 
-        if output_type in {AttentionProposal, AttentionReview}:
+        if issubclass(output_type, (AttentionProposal, AttentionReview)):
             from tests.integration.test_attention import FixtureModel
 
             value = json.loads(request.input_json)
-            context = value["full_context"] if output_type is AttentionReview else value
+            context = value["full_context"] if issubclass(output_type, AttentionReview) else value
             await count_call(
                 self.database,
-                output_type.__name__,
+                "AttentionReview"
+                if issubclass(output_type, AttentionReview)
+                else "AttentionProposal",
                 request.operation_ref,
                 context["needs"][0]["brief"]["outcome"]["run_ref"],
             )

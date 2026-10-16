@@ -5,6 +5,13 @@ from typing import Final, Literal
 
 from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
+from pib.core.brief_qualifications import (
+    QualificationCoverage,
+    QualificationJudgment,
+    catalog,
+    catalog_fingerprint,
+    validate_coverage,
+)
 from pib.core.brief_selection import BriefSelection, FindingCoverage
 from pib.core.final_brief import BriefInput
 from pib.core.final_brief import fingerprint as fingerprint
@@ -179,6 +186,10 @@ class AttentionProposal(Contract):
     commitments: tuple[CommitmentResolution, ...] = Field(max_length=20)
 
 
+class AttentionProposalV02(AttentionProposal):
+    qualification_coverage: tuple[QualificationJudgment, ...] = Field(max_length=120)
+
+
 class AttentionObjection(Contract):
     severity: Literal["MINOR", "MATERIAL", "CRITICAL"]
     category: Literal[
@@ -203,14 +214,20 @@ class AttentionReview(Contract):
     objections: tuple[AttentionObjection, ...] = Field(max_length=30)
 
 
+class AttentionReviewV02(AttentionReview):
+    checked_qualification_refs: tuple[Reference, ...] = Field(max_length=120)
+
+
 class AttentionDecision(Contract):
-    version: Literal["attention-v0.1"] = ATTENTION_VERSION
-    review_version: Literal["attention-review-v0.1"] = ATTENTION_REVIEW_VERSION
+    version: Literal["attention-v0.1", "attention-v0.2"] = ATTENTION_VERSION
+    review_version: Literal["attention-review-v0.1", "attention-review-v0.2"] = (
+        ATTENTION_REVIEW_VERSION
+    )
     decision_ref: Reference
     context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     review_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
-    proposal: AttentionProposal
-    review: AttentionReview
+    proposal: AttentionProposalV02 | AttentionProposal
+    review: AttentionReviewV02 | AttentionReview
     operation_refs: tuple[Reference, Reference]
     provider_models: tuple[Reference, Reference]
     decided_at: AwareDatetime
@@ -258,8 +275,12 @@ def validate_attention(
 ) -> None:
     """Enforce policy/coverage; do not pretend to decide contextual semantic truth."""
     context = AttentionContext.model_validate_json(context.model_dump_json())
-    proposal = AttentionProposal.model_validate_json(proposal.model_dump_json())
-    review = AttentionReview.model_validate_json(review.model_dump_json())
+    proposal_type = (
+        AttentionProposalV02 if isinstance(proposal, AttentionProposalV02) else AttentionProposal
+    )
+    proposal = proposal_type.model_validate_json(proposal.model_dump_json())
+    review_type = AttentionReviewV02 if isinstance(review, AttentionReviewV02) else AttentionReview
+    review = review_type.model_validate_json(review.model_dump_json())
     if not context.complete or now >= context.expires_at:
         raise ValueError("attention context incomplete or expired")
     refs = attention_refs(context)
@@ -285,7 +306,33 @@ def validate_attention(
         or set(review.checked_refs) != refs
     ):
         raise ValueError("attention review lacks full candidate/need/commitment coverage")
-    objection_refs = refs | admitted_refs | {n.brief.intent.canonical_ref for n in context.needs}
+    qualification_refs: set[str] = set()
+    if isinstance(proposal, AttentionProposalV02):
+        qualification_refs = {q.qualification_ref for n in context.needs for q in catalog(n.brief)}
+        if not isinstance(review, AttentionReviewV02) or (
+            len(review.checked_qualification_refs) != len(qualification_refs)
+            or set(review.checked_qualification_refs) != qualification_refs
+        ):
+            raise ValueError("attention qualification review incomplete")
+        if (
+            len(proposal.qualification_coverage) != len(qualification_refs)
+            or {q.qualification_ref for q in proposal.qualification_coverage} != qualification_refs
+        ):
+            raise ValueError("attention qualification proposal incomplete")
+        for need in context.needs:
+            own = {q.qualification_ref for q in catalog(need.brief)}
+            validate_coverage(
+                need.brief,
+                tuple(q for q in proposal.qualification_coverage if q.qualification_ref in own),
+            )
+    elif isinstance(review, AttentionReviewV02):
+        raise ValueError("attention qualification review without proposal")
+    objection_refs = (
+        qualification_refs
+        | refs
+        | admitted_refs
+        | {n.brief.intent.canonical_ref for n in context.needs}
+    )
     objection_refs.update(n.brief.outcome.outcome_ref for n in context.needs)
     objection_refs.update(o.observation_ref for n in context.needs for o in n.brief.observations)
     objection_refs.update(w.update.identity_ref for w in context.committed_world)
@@ -433,6 +480,11 @@ def validate_attention_decision(context: AttentionContext, decision: AttentionDe
         [context.model_dump(mode="json"), decision.proposal.model_dump(mode="json")]
     ):
         raise ValueError("attention review fingerprint differs")
+    qualified = isinstance(decision.proposal, AttentionProposalV02)
+    if qualified != (decision.version == "attention-v0.2") or qualified != (
+        decision.review_version == "attention-review-v0.2"
+    ):
+        raise ValueError("attention qualification decision version differs")
     validate_attention(context, decision.proposal, decision.review, decision.decided_at)
 
 
@@ -451,11 +503,30 @@ def attention_selection(need: AttentionNeed, decision: AttentionDecision) -> Bri
         coverage.append(
             FindingCoverage(finding_ref=finding.finding_ref, action=item.action, group_ref=group)
         )
-    return BriefSelection(
-        decision_ref=decision.decision_ref,
-        context_fingerprint=decision.context_fingerprint,
-        outcome_fingerprint=fingerprint(need.brief.outcome.model_dump(mode="json")),
-        communicate=judgment.communication == "SEND",
-        protected_finding_refs=tuple(sorted(protected)) if need.permitted else (),
-        coverage=tuple(coverage),
+    extra: dict[str, object] = {}
+    if isinstance(decision.proposal, AttentionProposalV02):
+        own = {q.qualification_ref for q in catalog(need.brief)}
+        extra = dict(
+            version="brief-selection-v0.2",
+            qualification_fingerprint=catalog_fingerprint(need.brief),
+            qualification_coverage=tuple(
+                QualificationCoverage(
+                    qualification_ref=q.qualification_ref,
+                    scope=q.scope,
+                    finding_refs=q.finding_refs,
+                )
+                for q in decision.proposal.qualification_coverage
+                if q.qualification_ref in own
+            ),
+        )
+    return BriefSelection.model_validate(
+        {
+            **extra,
+            "decision_ref": decision.decision_ref,
+            "context_fingerprint": decision.context_fingerprint,
+            "outcome_fingerprint": fingerprint(need.brief.outcome.model_dump(mode="json")),
+            "communicate": judgment.communication == "SEND",
+            "protected_finding_refs": tuple(sorted(protected)) if need.permitted else (),
+            "coverage": tuple(coverage),
+        }
     )

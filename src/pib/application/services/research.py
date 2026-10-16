@@ -138,6 +138,9 @@ class ResearchApplicationService:
                 for key in (
                     "attention-proposal-prompt",
                     "attention-review-prompt",
+                    "attention-qualifications",
+                    "attention-qualification-prompt",
+                    "attention-qualification-review-prompt",
                     "world-attention-boundary",
                     "attention-research-boundary",
                 )

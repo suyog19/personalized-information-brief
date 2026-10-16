@@ -10,11 +10,14 @@ from pib.core.attention import (
     AttentionContext,
     AttentionDecision,
     AttentionProposal,
+    AttentionProposalV02,
     AttentionReview,
+    AttentionReviewV02,
     attention_refs,
     fingerprint,
     validate_attention,
 )
+from pib.core.brief_qualifications import catalog
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
@@ -86,7 +89,37 @@ an ACCEPT label cannot override such objections. This review grants no permissio
 to publish or change canonical facts. Return only the specified structured review."""
 
 
-def semantic_attention_input(context: AttentionContext) -> dict[str, object]:
+QUALIFICATION_GUIDANCE = """
+Qualification coverage v0.2: classify EVERY qualification_catalog row exactly once
+in qualification_coverage. Scope FINDINGS lists ALL findings the qualification
+materially qualifies, including shared/correction/comparison claims, not merely
+its origin. Never narrow minimum_finding_refs. global_required rows must be GLOBAL
+or UNKNOWN, never FINDINGS. Scope GLOBAL or UNKNOWN has an empty finding_refs list
+and stays required in any communication. World qualification scope starts unknown;
+use FINDINGS only when the full evidence establishes safe applicability. If unsure,
+use UNKNOWN, preserve it or withhold rather than guess. Rationale and basis_refs
+must explain evidence-based applicability, never user preference or convenience.
+Deferred-only qualifications remain traceable but need not be communicated; any
+qualification applying to a SEND finding is preserved. Do not erase uncertainty,
+shared qualifications, global caveats, contradictions, prior/corrected comparisons
+or unmet requirements to achieve deferral. Qualification scope is not factual evidence.
+"""
+QUALIFICATION_REVIEW_GUIDANCE = """
+Independently assess each qualification against FULL original research, not just the
+proposed scopes. Return checked_qualification_refs covering every catalog row exactly
+once. Keep checked_refs exactly equal to expected_review_refs; qualification refs
+belong only in checked_qualification_refs, not checked_refs. Reject unjustified narrowing,
+missed shared/comparative/correction applicability,
+unjustified deferral, any omitted global caveat or scope inferred from personalization.
+Known origins are minimum obligations, not proof of exclusive applicability. UNKNOWN
+preserves the qualification; allow legitimate evidence-supported alternate scopes.
+An ACCEPT cannot waive deterministic coverage or final independent fidelity.
+"""
+
+
+def semantic_attention_input(
+    context: AttentionContext, *, qualifications: bool = False
+) -> dict[str, object]:
     payload = context.model_dump(mode="json")
     # Owner-wide concurrency counters are trusted controls, not semantic context.
     payload.pop("epoch")
@@ -102,6 +135,16 @@ def semantic_attention_input(context: AttentionContext) -> dict[str, object]:
         for ref, (n, finding) in context.candidates.items()
     }
     payload["expected_review_refs"] = sorted(attention_refs(context))
+    if qualifications:
+        values = [
+            {**q.model_dump(mode="json"), "need_ref": need.need_ref}
+            for need in context.needs
+            for q in catalog(need.brief)
+        ]
+        if len(values) > 120:
+            raise ValueError("attention qualification coverage bound exceeded")
+        payload["qualification_catalog"] = values
+        payload["expected_qualification_refs"] = sorted(q["qualification_ref"] for q in values)
     return payload
 
 
@@ -113,6 +156,7 @@ async def assess_attention(
     revalidate: Callable[[], Awaitable[None]],
     now: Callable[[], datetime],
     max_output_tokens: int = 4096,
+    qualifications: bool = False,
 ) -> AttentionDecision:
     context = AttentionContext.model_validate_json(context.model_dump_json())
     if max_output_tokens < 1:
@@ -121,42 +165,54 @@ async def assess_attention(
         raise ValueError("attention context unavailable")
     if contains_research_secret_or_payment_data(context.model_dump(mode="json")):
         raise ValueError("attention technical privacy denied")
-    payload = semantic_attention_input(context)
+    payload = semantic_attention_input(context, qualifications=qualifications)
+    proposal_type = AttentionProposalV02 if qualifications else AttentionProposal
+    review_type = AttentionReviewV02 if qualifications else AttentionReview
     if len(json.dumps(payload).encode()) > 192000:
         raise ValueError("attention semantic projection exceeds byte bound")
     await revalidate()
     proposed = await model.generate(
         ModelRequest(
             operation_ref=decision_ref + ":propose",
-            instructions=ATTENTION_INSTRUCTIONS,
+            instructions=ATTENTION_INSTRUCTIONS
+            + (QUALIFICATION_GUIDANCE if qualifications else ""),
             input_json=json.dumps(payload),
-            prompt_version=ATTENTION_PROMPT_VERSION,
-            output_schema_version=ATTENTION_VERSION,
-            max_output_tokens=min(4096, max_output_tokens),
+            prompt_version="attention-proposal-v0.4"
+            if qualifications
+            else ATTENTION_PROMPT_VERSION,
+            output_schema_version="attention-v0.2" if qualifications else ATTENTION_VERSION,
+            max_output_tokens=min(5000 if qualifications else 4096, max_output_tokens),
         ),
-        AttentionProposal,
+        proposal_type,
     )
     await revalidate()
-    proposal = AttentionProposal.model_validate(proposed.output)
+    proposal = proposal_type.model_validate(proposed.output)
     review_input = {"full_context": payload, "proposal": proposal.model_dump(mode="json")}
     if len(json.dumps(review_input).encode()) > 192000:
         raise ValueError("attention independent review input exceeds byte bound")
     reviewed = await model.generate(
         ModelRequest(
             operation_ref=decision_ref + ":review",
-            instructions=ATTENTION_REVIEW_INSTRUCTIONS,
+            instructions=ATTENTION_REVIEW_INSTRUCTIONS
+            + (QUALIFICATION_REVIEW_GUIDANCE if qualifications else ""),
             input_json=json.dumps(review_input),
-            prompt_version=ATTENTION_REVIEW_PROMPT_VERSION,
-            output_schema_version=ATTENTION_REVIEW_VERSION,
+            prompt_version="attention-review-v0.4"
+            if qualifications
+            else ATTENTION_REVIEW_PROMPT_VERSION,
+            output_schema_version="attention-review-v0.2"
+            if qualifications
+            else ATTENTION_REVIEW_VERSION,
             max_output_tokens=min(3500, max_output_tokens),
         ),
-        AttentionReview,
+        review_type,
     )
     await revalidate()
-    review = AttentionReview.model_validate(reviewed.output)
+    review = review_type.model_validate(reviewed.output)
     decided = now()
     validate_attention(context, proposal, review, decided)
     return AttentionDecision(
+        version="attention-v0.2" if qualifications else ATTENTION_VERSION,
+        review_version="attention-review-v0.2" if qualifications else ATTENTION_REVIEW_VERSION,
         decision_ref=decision_ref,
         context_fingerprint=context.fingerprint,
         review_fingerprint=fingerprint(

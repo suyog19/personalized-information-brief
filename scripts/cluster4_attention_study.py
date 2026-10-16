@@ -143,7 +143,7 @@ class StudyModel:
                 {
                     "approval_ref": manifest["approval_ref"],
                     "max_usd": 10,
-                    "max_calls": 100,
+                    "max_calls": manifest.get("max_calls", 100),
                     "single_attempt_per_operation": True,
                     "input_token_price_ceiling_usd": 0.000002,
                     "output_token_price_ceiling_usd": 0.000010,
@@ -155,7 +155,7 @@ class StudyModel:
         if (ledger["approval_ref"], ledger["max_usd"], ledger["max_calls"]) != (
             manifest["approval_ref"],
             10,
-            100,
+            manifest.get("max_calls", 100),
         ):
             raise ValueError("Approved immutable allowance differs")
         self.budget = LocalAcceptanceBudget(
@@ -186,11 +186,11 @@ class StudyModel:
             + len(json.dumps(structured_schema(output_type)).encode())
             + 1024
         )
-        if (
-            sum(c.get("input_tokens", 0) for c in ledger["calls"]) + incoming_bound > 600_000
-            or sum(c.get("output_tokens", 0) for c in ledger["calls"]) + request.max_output_tokens
-            > 60_000
-        ):
+        if sum(
+            c.get("input_tokens", 0) for c in ledger["calls"]
+        ) + incoming_bound > self.manifest.get("max_input_tokens", 600_000) or sum(
+            c.get("output_tokens", 0) for c in ledger["calls"]
+        ) + request.max_output_tokens > self.manifest.get("max_output_tokens", 60_000):
             raise ValueError("Frozen aggregate token allowance exhausted")
         target = OUTPUT / (fingerprint(request.operation_ref) + "-request.json")
         save_once(

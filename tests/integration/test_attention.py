@@ -51,9 +51,14 @@ class FixtureModel:
     async def generate(self, request, output_type):
         self.calls.append(request)
         data = json.loads(request.input_json)
-        if output_type is AttentionReview:
+        if issubclass(output_type, AttentionReview):
             data = data["full_context"]
-            output = AttentionReview(
+            output = output_type(
+                **(
+                    {"checked_qualification_refs": data["expected_qualification_refs"]}
+                    if "expected_qualification_refs" in data
+                    else {}
+                ),
                 verdict="ACCEPT",
                 summary="Synthetic contract fixture only.",
                 checked_refs=tuple(data["expected_review_refs"]),
@@ -91,6 +96,28 @@ class FixtureModel:
                             )
                             for c in output.commitments
                         )
+                    }
+                )
+            if "qualification_catalog" in data:
+                output = output_type.model_validate(
+                    {
+                        **output.model_dump(),
+                        "qualification_coverage": [
+                            {
+                                "qualification_ref": q["qualification_ref"],
+                                "scope": "GLOBAL"
+                                if q["global_required"]
+                                else "FINDINGS"
+                                if q["minimum_finding_refs"]
+                                else "UNKNOWN",
+                                "finding_refs": []
+                                if q["global_required"]
+                                else q["minimum_finding_refs"],
+                                "rationale": "Unpaid scope fixture; no semantic claim.",
+                                "basis_refs": [q["qualification_ref"]],
+                            }
+                            for q in data["qualification_catalog"]
+                        ],
                     }
                 )
             if self.on_proposal:
@@ -231,12 +258,13 @@ async def prepared(personal=False, principal=None):
     )
 
 
-async def evaluate(parts, model=None, operation_key="first", need=None):
+async def evaluate(parts, model=None, operation_key="first", need=None, qualifications=False):
     values, _, launch, _, _, repository, service, original, gateway, _ = parts
     return await service.evaluate(
         values[1],
         (need or original,),
         model=model or gateway,
+        qualifications=qualifications,
         operation_key=operation_key,
         runtime_run_ref=launch.start.agent_run_id,
         expires_at=await repository.deadline(values[1], values[5].run_ref),
@@ -323,7 +351,8 @@ def test_real_runtime_decision_replay_then_atomic_publication_exposure_and_fulfi
     run(exercise())
 
 
-def test_consent_change_during_provider_work_prevents_review_commit_and_replay():
+@pytest.mark.parametrize("qualifications", [False, True])
+def test_consent_change_during_provider_work_prevents_review_commit_and_replay(qualifications):
     async def exercise():
         parts = await prepared(personal=True)
         owner, knowledge = parts[0][1], parts[-1]
@@ -333,10 +362,10 @@ def test_consent_change_during_provider_work_prevents_review_commit_and_replay()
 
         model = FixtureModel(on_proposal=withdraw)
         with pytest.raises(ValueError, match="snapshot stale"):
-            await evaluate(parts, model)
+            await evaluate(parts, model, qualifications=qualifications)
         assert len(model.calls) == 1
         with pytest.raises(ValueError, match="dependencies unavailable"):
-            await evaluate(parts, FixtureModel())
+            await evaluate(parts, FixtureModel(), qualifications=qualifications)
         async with parts[0][0].transaction() as cx:
             count = await (
                 await cx.execute(
@@ -349,10 +378,13 @@ def test_consent_change_during_provider_work_prevents_review_commit_and_replay()
     run(exercise())
 
 
-def test_deletion_purges_private_and_runtime_copies_without_destroying_control_receipts():
+@pytest.mark.parametrize("qualifications", [False, True])
+def test_deletion_purges_private_and_runtime_copies_without_destroying_control_receipts(
+    qualifications,
+):
     async def exercise():
         parts = await prepared(personal=True)
-        decision = await evaluate(parts)
+        decision = await evaluate(parts, qualifications=qualifications)
         values, _, _, _, _, repository, _, _, gateway, knowledge = parts
         db, owner = values[:2]
         await knowledge.clear_all(owner)
@@ -1116,5 +1148,129 @@ def test_publication_of_old_outcome_cannot_fulfil_a_revised_outcomes_commitments
         exposure, pending, _ = await parts[5].history(parts[0][1], (need.tracking_ref,))
         assert len(exposure) == 1 and len(pending) == 2
         assert all(c.state in {"OPEN", "BLOCKED"} and c.publication_ref is None for c in pending)
+
+    run(exercise())
+
+
+def test_qualification_v02_persists_selection_publication_exposure_and_deferred_trace():
+    from pib.agents.brief_composer import BriefComposer
+    from pib.core.final_brief import required_qualifications
+    from tests.unit.test_final_brief import ScriptedModel
+
+    async def exercise():
+        parts = await prepared()
+        values, sessions, launch, intent, completion, repository, service, need, gateway, _ = parts
+        db, owner, _, _, record, admission, _, source, _ = values
+        original = completion.proposal
+        first = original.outcome.findings[0].model_copy(
+            update={"uncertainty": "Primary estimate is qualified."}
+        )
+        second = first.model_copy(
+            update={"finding_ref": "finding:ancillary", "uncertainty": "Ancillary-only limitation."}
+        )
+        proposal = original.model_copy(
+            update={
+                "outcome": original.outcome.model_copy(update={"findings": (first, second)}),
+                "briefing": original.briefing.model_copy(
+                    update={
+                        "limitations": (
+                            *original.briefing.limitations,
+                            first.uncertainty,
+                            second.uncertainty,
+                        ),
+                        "findings": (
+                            *original.briefing.findings,
+                            original.briefing.findings[0].model_copy(
+                                update={"finding_ref": "finding:ancillary"}
+                            ),
+                        ),
+                    }
+                ),
+            }
+        )
+        completion = completion_fixture(intent, proposal, source)
+        need = need.model_copy(
+            update={
+                "brief": composition_input(intent, completion, (source,)),
+                "communication": "REQUIRED",
+                "protected_finding_refs": (first.finding_ref,),
+            }
+        )
+
+        class Partial(FixtureModel):
+            async def generate(self, request, output_type):
+                response = await super().generate(request, output_type)
+                if "qualification_catalog" in json.loads(request.input_json):
+                    output = output_type.model_validate(response.output)
+                    candidates = output.candidates
+                    candidates = tuple(
+                        c.model_copy(
+                            update={
+                                "action": "DEFER",
+                                "reconsider_at": need.brief.outcome.evaluated_at
+                                + timedelta(hours=1),
+                            }
+                        )
+                        if i == 1
+                        else c
+                        for i, c in enumerate(candidates)
+                    )
+                    response = response.model_copy(
+                        update={
+                            "output": output.model_copy(
+                                update={"candidates": candidates}
+                            ).model_dump(mode="json")
+                        }
+                    )
+                return response
+
+        gateway.provider = Partial()
+        decision = await service.evaluate(
+            owner,
+            (need,),
+            model=gateway,
+            operation_key="qualified:scope",
+            runtime_run_ref=launch.start.agent_run_id,
+            expires_at=await repository.deadline(owner, admission.run_ref),
+            qualifications=True,
+        )
+        assert decision.version == "attention-v0.2"
+        selection = attention_selection(need, decision)
+        uncertainty, limitations, unmet = required_qualifications(need.brief, selection)
+        from pib.core.final_brief import FinalBriefContent
+
+        content = FinalBriefContent(
+            title=proposal.briefing.title,
+            summary={"text": proposal.briefing.summary, "finding_refs": [first.finding_ref]},
+            findings=(proposal.briefing.findings[0],),
+            uncertainties=tuple(sorted(uncertainty)),
+            limitations=tuple(sorted(limitations)),
+            unresolved_requirements=tuple(sorted(unmet)),
+        )
+        assert "Ancillary-only limitation." not in content.uncertainties
+        model = ScriptedModel(
+            [
+                content.model_dump(mode="json"),
+                {"verdict": "ACCEPT", "summary": "Unpaid fidelity fixture", "objections": []},
+            ]
+        )
+        composition = await BriefComposer(model).compose(
+            need.brief,
+            operation_ref="qualified:compose",
+            now=lambda: need.brief.outcome.evaluated_at,
+            selection=selection,
+        )
+        assert composition.disposition == "PUBLISHED"
+        assert len((await repository.history(owner, (record.id,)))[1]) == 2
+        await sessions.finish(owner, admission.run_ref, intent, completion, composition)
+        await sessions.finish(owner, admission.run_ref, intent, completion, composition)
+        exposures, commitments, _ = await repository.history(owner, (record.id,))
+        assert len(exposures) == 1 and exposures[0].finding_refs
+        assert len(commitments) == 1 and commitments[0].state == "OPEN"
+        published = (await PostgresFinalBriefs(db).list(owner, record.id))[0]
+        assert published.composition.selection == selection
+        assert "rationale" not in selection.model_dump_json()
+        private = await repository.private(owner, decision.decision_ref)
+        assert private is not None and private[0].proposal.qualification_coverage
 
     run(exercise())

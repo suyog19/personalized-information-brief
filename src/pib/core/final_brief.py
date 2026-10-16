@@ -6,6 +6,7 @@ from typing import Final, Literal
 
 from pydantic import AwareDatetime, Field
 
+from pib.core.brief_qualifications import catalog, catalog_fingerprint, retained_qualifications
 from pib.core.brief_selection import BriefSelection, validate_selection
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.intent import IntentSemanticPayload
@@ -90,6 +91,7 @@ class BriefFidelityReview(FidelityResponse):
         "brief-fidelity-v0.3",
         "brief-fidelity-v0.4",
         "brief-fidelity-v0.5",
+        "brief-fidelity-v0.6",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
@@ -111,17 +113,21 @@ class BriefComposition(Contract):
     selection: BriefSelection | None = Field(default=None, exclude_if=lambda value: value is None)
     composer_version: Literal["brief-composer-v0.1"] = COMPOSER_VERSION
     prompt_version: Literal[
-        "brief-composition-v0.1", "brief-composition-v0.2", "brief-composition-v0.3"
+        "brief-composition-v0.1",
+        "brief-composition-v0.2",
+        "brief-composition-v0.3",
+        "brief-composition-v0.4",
     ] = COMPOSER_PROMPT
-    schema_version: Literal["final-brief-content-v0.1", "selected-brief-content-v0.1"] = (
-        BRIEF_SCHEMA
-    )
+    schema_version: Literal[
+        "final-brief-content-v0.1", "selected-brief-content-v0.1", "selected-brief-content-v0.2"
+    ] = BRIEF_SCHEMA
     fidelity_version: Literal[
         "brief-fidelity-v0.1",
         "brief-fidelity-v0.2",
         "brief-fidelity-v0.3",
         "brief-fidelity-v0.4",
         "brief-fidelity-v0.5",
+        "brief-fidelity-v0.6",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -193,6 +199,14 @@ def validate_selected_content(
             },
         }
     )
+    if selection.version == "brief-selection-v0.2":
+        qualifications = required_qualifications(input, selection)
+        _validate_content(selected, content, qualifications)
+        kept = qualifications[0] | qualifications[1]
+        deferred = {q.text for q in catalog(input)} - kept
+        if deferred.intersection((*content.uncertainties, *content.limitations)):
+            raise ValueError("selected brief communicates a deferred qualification")
+        return
     validate_content(selected, content)
     # Even omitted candidates cannot erase material qualifications/unmet needs.
     uncertainties, limitations, unmet = required_qualifications(input)
@@ -204,10 +218,17 @@ def validate_selected_content(
         raise ValueError("selected brief omits complete-input qualifications")
 
 
-def validate_fidelity_references(input: BriefInput, response: FidelityResponse) -> None:
+def validate_fidelity_references(
+    input: BriefInput, response: FidelityResponse, selection: BriefSelection | None = None
+) -> None:
     if response.verdict == "REJECT" and not response.objections:
         raise ValueError("fidelity rejection lacks a cited objection")
-    known = {input.intent.canonical_ref, input.outcome.outcome_ref}
+    known = (
+        {q.qualification_ref for q in catalog(input)}
+        if selection and selection.version == "brief-selection-v0.2"
+        else set()
+    )
+    known.update({input.intent.canonical_ref, input.outcome.outcome_ref})
     known.update(item.finding_ref for item in input.outcome.findings)
     known.update(item.observation_ref for item in input.observations)
     for objection in response.objections:
@@ -215,7 +236,17 @@ def validate_fidelity_references(input: BriefInput, response: FidelityResponse) 
             raise ValueError("fidelity objection lacks known input citations")
 
 
-def required_qualifications(input: BriefInput) -> tuple[set[str], set[str], set[str]]:
+def required_qualifications(
+    input: BriefInput, selection: BriefSelection | None = None
+) -> tuple[set[str], set[str], set[str]]:
+    if selection and selection.version == "brief-selection-v0.2":
+        validate_selection(input.outcome, selection)
+        if selection.qualification_fingerprint != catalog_fingerprint(input):
+            raise ValueError("selection qualification catalog stale")
+        assert selection.qualification_coverage is not None
+        return retained_qualifications(
+            input, selection.qualification_coverage, selection.selected_refs
+        )
     uncertainty = {item.uncertainty for item in input.outcome.findings if item.uncertainty}
     limitations = set(input.outcome.limitations) | set(input.review_caveats)
     limitations.update(text for item in input.assessments for text in item.limitations)
@@ -226,6 +257,14 @@ def required_qualifications(input: BriefInput) -> tuple[set[str], set[str], set[
 
 
 def validate_content(input: BriefInput, content: FinalBriefContent) -> None:
+    _validate_content(input, content, required_qualifications(input))
+
+
+def _validate_content(
+    input: BriefInput,
+    content: FinalBriefContent,
+    qualifications: tuple[set[str], set[str], set[str]],
+) -> None:
     input = BriefInput.model_validate_json(input.model_dump_json())
     content = FinalBriefContent.model_validate_json(content.model_dump_json())
     if input.intent != input.outcome.intent:
@@ -255,7 +294,7 @@ def validate_content(input: BriefInput, content: FinalBriefContent) -> None:
         if not set(block.finding_refs).issubset(refs) or (refs and not block.finding_refs):
             raise ValueError("narrative lacks approved finding references")
     # Empty refs only for an inconclusive outcome; semantic review verifies no facts invented.
-    uncertainty, limitations, unmet = required_qualifications(input)
+    uncertainty, limitations, unmet = qualifications
     if not uncertainty.issubset(content.uncertainties):
         raise ValueError("brief omits finding uncertainty")
     if not limitations.issubset(content.limitations):
@@ -282,15 +321,23 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     else:
         validate_selected_content(input, last.content, composition.selection)
     review = last.fidelity
+    qualified = (
+        composition.selection is not None
+        and composition.selection.version == "brief-selection-v0.2"
+    )
     active_fidelity = (
-        "brief-fidelity-v0.5"
+        "brief-fidelity-v0.6"
+        if qualified
+        else "brief-fidelity-v0.5"
         if composition.selection is not None
         else "brief-fidelity-v0.4"
         if input.change_context is not None
         else FIDELITY_VERSION
     )
     active_prompt = (
-        "brief-composition-v0.3"
+        "brief-composition-v0.4"
+        if qualified
+        else "brief-composition-v0.3"
         if composition.selection is not None
         else "brief-composition-v0.2"
         if input.change_context is not None
@@ -299,12 +346,16 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     if composition.prompt_version != active_prompt:
         raise ValueError("composition prompt version is not active for this input")
     if composition.schema_version != (
-        "selected-brief-content-v0.1" if composition.selection else BRIEF_SCHEMA
+        "selected-brief-content-v0.2"
+        if qualified
+        else "selected-brief-content-v0.1"
+        if composition.selection
+        else BRIEF_SCHEMA
     ):
         raise ValueError("composition schema version does not match selection path")
     if composition.fidelity_version != active_fidelity or review.version != active_fidelity:
         raise ValueError("fidelity version is not active for new publication")
-    validate_fidelity_references(input, review)
+    validate_fidelity_references(input, review, composition.selection)
     if (
         review.input_fingerprint != fidelity_fingerprint(input, last.content, composition.selection)
         or review.reviewed_at < input.outcome.evaluated_at

@@ -343,3 +343,38 @@ Do not solve this with a string filter, omitted raw evidence, reviewer bypass, a
 agent or automatic reclassification of global caveats. No such contract change is
 implemented or accepted by this evaluation. See the existing readiness matrix for
 failures, retained evidence, bounded fixes and the incomplete longitudinal study.
+
+## Authorized qualification-coverage correction, 16 October 2026
+
+The owner's subsequent narrow instruction authorizes the correction described
+above. It changes no approved principle, CanonicalIntent meaning, retention rule
+or publication authority. `brief-selection-v0.2` carries complete content-free
+qualification scope and an exact input/catalog fingerprint. The existing holistic
+Attention proposal/review v0.2 schemas attribute every qualification; independent
+review v0.4 sees full input and must check every qualification and candidate.
+
+Finding uncertainties and assessment limitations establish minimum associations;
+equal qualifications union origins/associations. Outcome limitations and Research
+review caveats remain global. World qualifications initially have unknown scope;
+semantic attribution cannot narrow known applicability. Global/unknown scope is
+retained. Selected/shared qualifications and unmet requirements remain mandatory.
+Only independently justified, explicitly deferred-only qualifications may be absent
+from selected communication. Their original evaluated input, private judgment and
+candidate commitments remain traceable. Research provenance guidance for newly
+admitted runs distinguishes local qualifications from genuine global caveats; it
+does not license relocating a global caveat to obtain publication.
+
+The existing Composer v0.4 and independent fidelity v0.6 receive full evidence plus
+the committed selection. Deterministic validation enforces scope floors, exact
+coverage, fingerprints and mandatory qualifications. Independent fidelity checks
+selected factual completeness, contradictions, paraphrases and leaked deferred
+details. Attention review checks unjustified omission over full input. Neither
+review replaces the other. Legacy all-findings and v0.1 selection semantics remain
+unchanged. Unknown applicability preserves the qualification or withholds.
+
+Append-only migration 0028 extends the existing decision guard for the explicit
+v0.2 pair; no new table, grant, retention exemption or historical rewrite. Private
+rationales inherit existing generation/consent/purge fences. Immutable selection
+contains only scope/reference controls, not qualification text or personal context.
+Focused engineering challenge and exact readiness evidence are in the existing
+readiness matrix; independent human cross-boundary merge review remains pending.

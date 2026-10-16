@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from pib.core.brief_qualifications import QualificationCoverage
 from pib.core.research import ResearchOutcome
 from pib.core.types import Contract, Reference
 
@@ -17,13 +18,20 @@ class FindingCoverage(Contract):
 
 
 class BriefSelection(Contract):
-    version: Literal["brief-selection-v0.1"] = "brief-selection-v0.1"
+    version: Literal["brief-selection-v0.1", "brief-selection-v0.2"] = "brief-selection-v0.1"
     decision_ref: Reference
     context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     outcome_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     communicate: bool
     coverage: tuple[FindingCoverage, ...] = Field(max_length=30)
     protected_finding_refs: tuple[Reference, ...] = Field(max_length=30)
+
+    qualification_fingerprint: str | None = Field(
+        default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
+    )
+    qualification_coverage: tuple[QualificationCoverage, ...] | None = Field(
+        default=None, max_length=120, exclude_if=lambda value: value is None
+    )
 
     @property
     def selected_refs(self) -> set[str]:
@@ -41,6 +49,16 @@ def validate_selection(outcome: ResearchOutcome, selection: BriefSelection) -> N
             allow_nan=False,
         ).encode()
     ).hexdigest()
+    if (selection.version == "brief-selection-v0.2") != (
+        selection.qualification_fingerprint is not None
+        and selection.qualification_coverage is not None
+    ):
+        raise ValueError("selection qualification version differs")
+    if selection.version == "brief-selection-v0.1" and (
+        selection.qualification_fingerprint is not None
+        or selection.qualification_coverage is not None
+    ):
+        raise ValueError("legacy selection cannot carry new qualification authority")
     refs = {f.finding_ref for f in outcome.findings}
     if selection.outcome_fingerprint != digest:
         raise ValueError("selection evaluated outcome stale")

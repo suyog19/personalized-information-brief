@@ -6,6 +6,7 @@ from datetime import datetime
 
 from pydantic import ValidationError
 
+from pib.core.brief_qualifications import catalog
 from pib.core.brief_selection import BriefSelection, validate_selection
 from pib.core.final_brief import (
     BRIEF_SCHEMA,
@@ -96,7 +97,7 @@ class BriefComposer:
         compose_prompt = "brief-composition-v0.2" if world_guidance else COMPOSER_PROMPT
         fidelity_version = "brief-fidelity-v0.4" if world_guidance else FIDELITY_VERSION
         composition_instructions = COMPOSE_INSTRUCTIONS
-        selection_payload = {}
+        selection_payload: dict[str, object] = {}
         schema_version = BRIEF_SCHEMA
         if selection is not None:
             validate_selection(input.outcome, selection)
@@ -113,6 +114,23 @@ class BriefComposer:
                 "Never imply these dispositions erase a requirement or prove no change.",
             )
             selection_payload = {"selection_coverage": selection.model_dump(mode="json")}
+            if selection.version == "brief-selection-v0.2":
+                compose_prompt = "brief-composition-v0.4"
+                fidelity_version = "brief-fidelity-v0.6"
+                schema_version = "selected-brief-content-v0.2"
+                selection_payload["qualification_catalog"] = [
+                    q.model_dump(mode="json") for q in catalog(input)
+                ]
+                composition_instructions += """
+Qualification coverage is versioned and independently reviewed. approved_research is
+FULL evidence, including deferred findings; it is not the text to publish. Copy only
+required_uncertainties and required_limitations (computed from reviewed coverage)
+into those arrays. Preserve every qualification applicable to communicated claims.
+Never communicate deferred-only facts or their qualifications elsewhere, including
+title, explanation, summary or meta-commentary about what was deferred. Do not erase
+global caveats, unknown applicability or unresolved requirements. If the retained
+qualification makes communication ineligible, independent fidelity must withhold.
+"""
         attempts: list[CompositionAttempt] = []
         feedback: list[str] = []
         for revision in range(2):
@@ -122,7 +140,7 @@ class BriefComposer:
             review = None
             reason = None
             try:
-                uncertainty, limitations, unmet = required_qualifications(input)
+                uncertainty, limitations, unmet = required_qualifications(input, selection)
                 response = await self.model.generate(
                     ModelRequest(
                         operation_ref=ref,
@@ -153,6 +171,20 @@ class BriefComposer:
                     ModelRequest(
                         operation_ref=f"{operation_ref}:fidelity:{revision}",
                         instructions=FIDELITY_INSTRUCTIONS
+                        + (
+                            """
+Qualification coverage v0.2 is separately independently reviewed scope, not proof
+that scope is semantically correct. Check FULL original evidence and the catalog:
+all selected/correction/comparison claims must retain applicable material uncertainty,
+shared qualifiers, global caveats and unmet requirements. Unknown applicability must
+be preserved or communication withheld. Reject unjustified scope narrowing, omitted
+material qualifiers, or any deferred detail leaked in any prose. Do not reject solely
+for a justified deferred-only qualification covered by the exact reviewed selection.
+Objections may cite exact qualification_ref identifiers as well as original evidence.
+"""
+                            if selection is not None and selection.version == "brief-selection-v0.2"
+                            else ""
+                        )
                         + world_guidance
                         + (
                             " Selection coverage is independently reviewed authority to represent "
@@ -177,7 +209,7 @@ class BriefComposer:
                     FidelityResponse,
                 )
                 output = FidelityResponse.model_validate(evaluated.output)
-                validate_fidelity_references(input, output)
+                validate_fidelity_references(input, output, selection)
                 review = BriefFidelityReview(
                     **output.model_dump(),
                     review_ref=f"{operation_ref}:fidelity:{revision}",

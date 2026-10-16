@@ -449,17 +449,27 @@ async def accepted_need(
     return record
 
 
-async def run(condition: str, stage: str, dispatch: bool, attempt: int = 1) -> None:
+async def run(
+    condition: str, stage: str, dispatch: bool, attempt: int = 1, cohort: str = "pilot"
+) -> None:
     manifest, _ = frozen("v0.3")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/longitudinal-execution-v0.6.json").read_text(
+            (ROOT / "evals/attention/amendments/qualification-execution-v0.1.json").read_text(
                 encoding="utf-8"
             )
         )
         for name, digest in freeze["component_sha256"].items():
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
                 raise ValueError("Longitudinal component changed after freeze: " + name)
+    phase = json.loads(
+        (ROOT / "evals/attention/amendments/qualification-execution-v0.1.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    if phase["execution_bounds"]["max_usd_including_uncertain"] != 10:
+        raise ValueError("Owner financial ceiling cannot change")
+    manifest.update(phase["execution_bounds"])
     admission = json.loads(
         (ROOT / "evals/attention/development/longitudinal-admission-v0.1.json").read_text(
             encoding="utf-8"
@@ -473,10 +483,11 @@ async def run(condition: str, stage: str, dispatch: bool, attempt: int = 1) -> N
     )
     iam = PlatformIAM("https://api-dev.suyogjoshi.com", "ap-south-1")
     await authorize(iam, principal, "pii.research.execute", "cluster4-semantic-evaluation")
-    directory = OUTPUT / condition
-    directory.mkdir(exist_ok=True)
-    admin = Database(configuration[condition])
-    app_db = Database(configuration[condition + "_app"])
+    directory = OUTPUT / "matched" / condition if cohort == "matched" else OUTPUT / condition
+    directory.mkdir(parents=True, exist_ok=True)
+    database_key = ("matched_" if cohort == "matched" else "") + condition
+    admin = Database(configuration[database_key])
+    app_db = Database(configuration[database_key + "_app"])
     if stage == "prepare":
         await prepare(condition, admin, app_db, principal, iam, admission, directory)
         return
@@ -492,6 +503,64 @@ async def run(condition: str, stage: str, dispatch: bool, attempt: int = 1) -> N
     )
     paid = StudyModel(provider, principal, iam, manifest)
     try:
+        if stage == "calibration":
+            from pib.agents.research.attention import (
+                ATTENTION_REVIEW_INSTRUCTIONS,
+                QUALIFICATION_REVIEW_GUIDANCE,
+            )
+            from pib.core.attention import AttentionReviewV02
+            from pib.model.models import ModelRequest
+
+            path = OUTPUT / "qualification-calibration-v0.1.json"
+            if hashlib.sha256(path.read_bytes()).hexdigest() != phase["calibration_sha256"]:
+                raise ValueError("Frozen qualification calibration changed")
+            calibration = json.loads(path.read_text(encoding="utf-8"))
+            for case in calibration["cases"]:
+                target = OUTPUT / (case["case_id"] + "-result.json")
+                if target.exists():
+                    continue
+                response = await paid.generate(
+                    ModelRequest(
+                        operation_ref="cluster4-qualification-calibration:v0.1:" + case["case_id"],
+                        instructions=ATTENTION_REVIEW_INSTRUCTIONS + QUALIFICATION_REVIEW_GUIDANCE,
+                        input_json=json.dumps(case["input"]),
+                        prompt_version="attention-review-v0.4",
+                        output_schema_version="attention-review-v0.2",
+                        max_output_tokens=3500,
+                    ),
+                    AttentionReviewV02,
+                )
+                review = AttentionReviewV02.model_validate(response.output)
+                effective = review.verdict == "ACCEPT" and all(
+                    o.severity == "MINOR" for o in review.objections
+                )
+                expected_refs = case["input"]["full_context"]["expected_review_refs"]
+                expected_qualifications = case["input"]["full_context"][
+                    "expected_qualification_refs"
+                ]
+                complete = (
+                    len(review.checked_refs) == len(expected_refs)
+                    and set(review.checked_refs) == set(expected_refs)
+                    and len(review.checked_qualification_refs) == len(expected_qualifications)
+                    and set(review.checked_qualification_refs) == set(expected_qualifications)
+                )
+                matches = effective == (case["expected"] == "ACCEPT")
+                save_once(
+                    target,
+                    {
+                        "case_id": case["case_id"],
+                        "expected": case["expected"],
+                        "effective_accept": effective,
+                        "label_match": matches,
+                        "review_coverage_complete": complete,
+                        "review": review.model_dump(mode="json"),
+                        "response": response.model_dump(mode="json"),
+                    },
+                )
+                print(case["case_id"], review.verdict, "matched=" + str(matches), flush=True)
+                if not matches or not complete:
+                    raise ValueError("Qualification calibration disagreement; original retained")
+            return
         research, runtime, tools, operations = await compose(
             condition, app_db, principal, iam, paid, admission, directory
         )
@@ -630,13 +699,16 @@ async def run(condition: str, stage: str, dispatch: bool, attempt: int = 1) -> N
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--condition", choices=("personalized", "baseline"), required=True)
-    parser.add_argument("--stage", choices=("prepare", "A", "B", "C", "withdraw"), required=True)
+    parser.add_argument(
+        "--stage", choices=("prepare", "calibration", "A", "B", "C", "withdraw"), required=True
+    )
+    parser.add_argument("--cohort", choices=("pilot", "matched"), default="pilot")
     parser.add_argument("--dispatch", action="store_true")
-    parser.add_argument("--attempt", type=int, choices=(1, 2, 3, 4), default=1)
+    parser.add_argument("--attempt", type=int, choices=(1, 2, 3, 4, 5), default=1)
     args = parser.parse_args()
     with operator_lock(OUTPUT):
         with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
-            runner.run(run(args.condition, args.stage, args.dispatch, args.attempt))
+            runner.run(run(args.condition, args.stage, args.dispatch, args.attempt, args.cohort))
 
 
 if __name__ == "__main__":

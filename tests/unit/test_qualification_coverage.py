@@ -1,0 +1,342 @@
+"""Adversarial coverage contracts; fixture passes do not establish semantic judgment."""
+
+import pytest
+
+from pib.core.brief_qualifications import (
+    QualificationCoverage,
+    catalog,
+    retained_qualifications,
+    validate_coverage,
+)
+from tests.unit.test_final_brief import fixture
+
+
+def values(shared=False):
+    input, content = fixture()
+    first = input.outcome.findings[0].model_copy(
+        update={"uncertainty": "Primary interval is bounded."}
+    )
+    second = first.model_copy(
+        update={
+            "finding_ref": "ancillary",
+            "uncertainty": first.uncertainty if shared else "Ancillary calibration is preliminary.",
+        }
+    )
+    input = input.model_copy(
+        update={
+            "outcome": input.outcome.model_copy(
+                update={
+                    "findings": (first, second),
+                    "limitations": ("No independently measured effective date.",),
+                }
+            ),
+            "review_caveats": ("Controlled simulation only.",),
+        }
+    )
+    coverage = tuple(
+        QualificationCoverage(
+            qualification_ref=q.qualification_ref,
+            scope="GLOBAL"
+            if q.global_required
+            else "FINDINGS"
+            if q.minimum_finding_refs
+            else "UNKNOWN",
+            finding_refs=q.minimum_finding_refs if not q.global_required else (),
+        )
+        for q in catalog(input)
+    )
+    return input, content, coverage
+
+
+def test_deferred_only_qualification_traceable_but_not_required_in_selected_message():
+    input, _, coverage = values()
+    uncertainty, limitations, _ = retained_qualifications(input, coverage, {"finding:1"})
+    assert uncertainty == {"Primary interval is bounded."}
+    assert "Ancillary calibration is preliminary." in {q.text for q in catalog(input)}
+    assert limitations >= {
+        "Controlled simulation only.",
+        "No independently measured effective date.",
+    }
+
+
+def test_shared_qualification_must_survive_if_any_affected_finding_is_sent():
+    input, _, coverage = values(shared=True)
+    assert retained_qualifications(input, coverage, {"finding:1"})[0] == {
+        "Primary interval is bounded."
+    }
+    shared = next(q for q in catalog(input) if q.kind == "UNCERTAINTY")
+    assert set(shared.minimum_finding_refs) == {"finding:1", "ancillary"}
+    narrowed = tuple(
+        c.model_copy(update={"finding_refs": ("ancillary",)})
+        if c.qualification_ref == shared.qualification_ref
+        else c
+        for c in coverage
+    )
+    with pytest.raises(ValueError, match="narrows"):
+        validate_coverage(input, narrowed)
+
+
+@pytest.mark.parametrize(
+    "defect", ["missing", "duplicate", "foreign", "narrow_global", "foreign_finding"]
+)
+def test_unjustified_coverage_is_rejected_without_relying_on_evaluator_accept(defect):
+    input, _, coverage = values()
+    if defect == "missing":
+        coverage = coverage[:-1]
+    elif defect == "duplicate":
+        coverage = (*coverage[:-1], coverage[0])
+    elif defect == "foreign":
+        coverage = (
+            *coverage[:-1],
+            coverage[-1].model_copy(update={"qualification_ref": "foreign"}),
+        )
+    elif defect == "foreign_finding":
+        coverage = tuple(
+            c.model_copy(update={"scope": "FINDINGS", "finding_refs": ("foreign",)})
+            for c in coverage
+        )
+    else:
+        coverage = tuple(
+            c.model_copy(update={"scope": "FINDINGS", "finding_refs": ("ancillary",)})
+            if c.scope == "GLOBAL"
+            else c
+            for c in coverage
+        )
+    with pytest.raises(ValueError):
+        validate_coverage(input, coverage)
+
+
+def test_unknown_scope_preserves_qualification_instead_of_guessing():
+    input, _, coverage = values()
+    coverage = tuple(
+        c.model_copy(update={"scope": "UNKNOWN", "finding_refs": ()}) for c in coverage
+    )
+    assert retained_qualifications(input, coverage, {"finding:1"})[0] == {
+        "Primary interval is bounded.",
+        "Ancillary calibration is preliminary.",
+    }
+
+
+def selection_for(input, coverage):
+    from pib.core.brief_qualifications import catalog_fingerprint
+    from pib.core.brief_selection import BriefSelection
+    from pib.core.final_brief import fingerprint
+
+    return BriefSelection(
+        version="brief-selection-v0.2",
+        decision_ref="accepted:scope",
+        context_fingerprint="b" * 64,
+        outcome_fingerprint=fingerprint(input.outcome.model_dump(mode="json")),
+        communicate=True,
+        protected_finding_refs=("finding:1",),
+        coverage=(
+            {"finding_ref": "finding:1", "action": "SEND"},
+            {"finding_ref": "ancillary", "action": "DEFER"},
+        ),
+        qualification_fingerprint=catalog_fingerprint(input),
+        qualification_coverage=coverage,
+    )
+
+
+def selected_content(input, content, coverage):
+    uncertainty, limitations, unmet = retained_qualifications(input, coverage, {"finding:1"})
+    return content.model_copy(
+        update={
+            "uncertainties": tuple(sorted(uncertainty)),
+            "limitations": tuple(sorted(limitations)),
+            "unresolved_requirements": tuple(sorted(unmet)),
+        }
+    )
+
+
+def test_selected_v02_communicates_only_applicable_qualifications_and_keeps_legacy_path():
+    from pib.core.final_brief import validate_content, validate_selected_content
+
+    input, content, coverage = values()
+    selected = selected_content(input, content, coverage)
+    selection = selection_for(input, coverage)
+    validate_selected_content(input, selected, selection)
+    assert "rationale" not in selection.model_dump_json()
+    assert "Ancillary calibration" not in selected.model_dump_json()
+    with pytest.raises(ValueError, match="omits or invents findings"):
+        validate_content(input, selected)
+    stale = selection.model_copy(update={"qualification_fingerprint": "c" * 64})
+    with pytest.raises(ValueError, match="stale"):
+        validate_selected_content(input, selected, stale)
+
+
+@pytest.mark.parametrize("part", ["selected_uncertainty", "global", "deferred_leak"])
+def test_selected_communication_cannot_omit_binding_scope_or_leak_deferred_qualification(part):
+    from pib.core.final_brief import validate_selected_content
+
+    input, content, coverage = values()
+    content = selected_content(input, content, coverage)
+    if part == "selected_uncertainty":
+        content = content.model_copy(update={"uncertainties": ()})
+    elif part == "global":
+        content = content.model_copy(update={"limitations": ()})
+    else:
+        content = content.model_copy(
+            update={
+                "uncertainties": (*content.uncertainties, "Ancillary calibration is preliminary.")
+            }
+        )
+    with pytest.raises(ValueError):
+        validate_selected_content(input, content, selection_for(input, coverage))
+
+
+def test_shared_assessment_limits_survive_and_correction_scope_cannot_be_narrowed():
+    input, _, _ = values()
+    assessment = input.assessments[0].model_copy(
+        update={"limitations": ("Old and corrected reports have uncertain effective dates.",)}
+    )
+    input = input.model_copy(update={"assessments": (assessment,)})
+    q = next(q for q in catalog(input) if q.text.startswith("Old and corrected"))
+    assert set(q.minimum_finding_refs) == {"finding:1", "ancillary"}
+    # Treating the old report as deferred must not remove a qualification shared
+    # with the communicated correction/comparison claim.
+    coverage = tuple(
+        QualificationCoverage(
+            qualification_ref=q.qualification_ref,
+            scope="GLOBAL" if q.global_required else "FINDINGS",
+            finding_refs=() if q.global_required else q.minimum_finding_refs,
+        )
+        for q in catalog(input)
+    )
+    assert q.text in retained_qualifications(input, coverage, {"finding:1"})[1]
+
+
+def test_v02_composition_and_independent_fidelity_receive_full_evidence_and_scope():
+    import asyncio
+    import json
+
+    from pib.agents.brief_composer import BriefComposer
+    from pib.core.final_brief import validate_composition
+    from tests.unit.test_final_brief import ScriptedModel
+
+    input, content, coverage = values()
+    content = selected_content(input, content, coverage)
+    model = ScriptedModel(
+        [
+            content.model_dump(mode="json"),
+            {"verdict": "ACCEPT", "summary": "Fixture only", "objections": []},
+        ]
+    )
+    result = asyncio.run(
+        BriefComposer(model).compose(
+            input,
+            operation_ref="selected:scope",
+            now=lambda: input.outcome.evaluated_at,
+            selection=selection_for(input, coverage),
+        )
+    )
+    assert result.disposition == "PUBLISHED"
+    validate_composition(input, result)
+    assert result.prompt_version == "brief-composition-v0.4"
+    assert result.fidelity_version == "brief-fidelity-v0.6"
+    for request in model.requests:
+        payload = json.loads(request.input_json)
+        assert len(payload["approved_research"]["outcome"]["findings"]) == 2
+        assert payload["qualification_catalog"]
+    assert (
+        "Ancillary calibration"
+        not in json.loads(model.requests[0].input_json)["required_uncertainties"]
+    )
+
+
+def test_typed_qualification_references_do_not_mask_literal_secrets_or_narrative():
+    from pib.memory.research_privacy import contains_research_secret_or_payment_data as denied
+
+    for field in (
+        "qualification_ref",
+        "qualification_fingerprint",
+        "origin_refs",
+        "minimum_finding_refs",
+        "checked_qualification_refs",
+        "expected_qualification_refs",
+    ):
+        assert not denied({field: "f" * 32})
+        assert denied({field: "4111111111111111"})
+        assert denied({field: "api_key=sk-abcdefghijklmnopqrstuvwxyz"})
+
+
+def test_attention_qualification_review_is_complete_and_content_free_selection_is_exact():
+    import asyncio
+    from datetime import timedelta
+
+    from pib.agents.research.attention import assess_attention
+    from pib.core.attention import (
+        AttentionContext,
+        AttentionNeed,
+        AttentionProposalV02,
+        AttentionReviewV02,
+        attention_refs,
+        attention_selection,
+        validate_attention,
+    )
+    from pib.core.brief_qualifications import QualificationJudgment
+    from tests.unit.test_attention import proposal_for, review_for
+    from tests.unit.test_final_brief import ScriptedModel
+
+    input, _, coverage = values()
+    need = AttentionNeed(tracking_ref="private-task", edit_token="private-token", brief=input)
+    context = AttentionContext(
+        needs=(need,),
+        epoch=0,
+        assembled_at=input.outcome.evaluated_at,
+        expires_at=input.outcome.evaluated_at + timedelta(days=1),
+    )
+    proposal = proposal_for(context).model_dump(mode="json")
+    proposal["qualification_coverage"] = [
+        QualificationJudgment(
+            **c.model_dump(),
+            rationale="Factual qualification applicability, not personal rationale.",
+            basis_refs=(c.qualification_ref,),
+        ).model_dump(mode="json")
+        for c in coverage
+    ]
+    proposal = AttentionProposalV02.model_validate(proposal)
+    review = AttentionReviewV02(
+        **review_for(context).model_dump(),
+        checked_qualification_refs=tuple(q.qualification_ref for q in catalog(input)),
+    )
+
+    async def check():
+        pass
+
+    model = ScriptedModel([proposal.model_dump(mode="json"), review.model_dump(mode="json")])
+    decision = asyncio.run(
+        assess_attention(
+            model,
+            context,
+            decision_ref="qualified-decision",
+            now=lambda: context.assembled_at,
+            revalidate=check,
+            qualifications=True,
+        )
+    )
+    assert len(model.requests) == 2
+    assert decision.version == "attention-v0.2"
+    selected = attention_selection(need, decision)
+    assert selected.version == "brief-selection-v0.2"
+    assert "rationale" not in selected.model_dump_json()
+    assert "private-task" not in model.requests[0].input_json
+    assert set(review.checked_refs) == attention_refs(context)
+    bad = review.model_copy(
+        update={"checked_qualification_refs": review.checked_qualification_refs[:-1]}
+    )
+    with pytest.raises(ValueError, match="qualification review incomplete"):
+        validate_attention(context, proposal, bad, context.assembled_at)
+    objection = {
+        "severity": "MATERIAL",
+        "category": "OMISSION",
+        "message": "Unjustified qualification deferral",
+        "context_refs": [coverage[0].qualification_ref],
+    }
+    from pib.core.attention import AttentionObjection
+
+    false_accept = review.model_copy(
+        update={"objections": (AttentionObjection.model_validate(objection),)}
+    )
+    with pytest.raises(ValueError, match="veto"):
+        validate_attention(context, proposal, false_accept, context.assembled_at)

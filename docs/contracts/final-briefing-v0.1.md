@@ -141,3 +141,21 @@ check. The five views inspect persisted composition attempts, fidelity objection
 withholding/failure events, publication identities and original lineage. The final
 result view also shows up to 20 recent persisted final snapshots across edits;
 it does not fabricate unavailable historical execution activity.
+
+## Opt-in selection qualification coverage
+
+For newly admitted Attention runs only, `brief-selection-v0.2` adds complete
+qualification-reference/scope/finding coverage and an exact qualification catalog
+fingerprint. Finding/assessment applicability is a deterministic minimum; equal
+qualifications union applicability. Outcome limitations and independent Research
+caveats are global. Unknown applicability remains protected. A qualification may
+be deferred only if independently reviewed as applying exclusively to deferred
+findings. Selected/shared/global qualifications and all unmet requirements remain
+mandatory. Deferred originals stay in evaluated evidence and attention lineage.
+
+Independent Attention assurance examines omissions against the full evaluated
+input; independent briefing fidelity examines correctness/completeness of the
+selected communication against that same full input and committed coverage.
+Neither grants publication authority. Legacy all-findings and selection v0.1 retain
+their original qualification checks. See the authoritative Cluster 4 ADR and
+readiness matrix for the owner-authorized narrow correction and evidence.

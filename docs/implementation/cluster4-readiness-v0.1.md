@@ -667,3 +667,84 @@ the unrelated pre-existing integrity manifest edit remains excluded. All capabil
 rows retain their precise interface/implementation boundaries and no row is formally
 accepted. The decisive result is the exposed contract failure, not the final
 calibration pass percentage.
+
+
+## Authorized qualification correction: architecture readiness, 16 October 2026
+
+Owner instruction authorizes this narrow contract correction and the remaining
+original USD10 study allowance. No CanonicalIntent, publication authority, security
+or retention boundary changes are proposed. Legacy selected v0.1 and all-findings
+behavior stay exact. The minimum opt-in v0.2 path adds complete qualification
+coverage to the existing holistic proposal/review, then projects content-free scope
+controls into BriefSelection. No extra semantic stage or model invocation.
+
+Trusted provenance catalog: exact finding uncertainties and assessment limitations
+have minimum finding associations; equal qualifications merge associations, so
+shared qualifications cannot be narrowed. Outcome limitations and independent
+Research caveats are global and cannot be deferred. World qualifications start
+with unknown applicability; semantic attribution must cite exact authorized origins,
+cover all affected findings and survive independent full-context Attention review.
+Unknown scope is retained. Selected/shared/global qualifications are mandatory in
+composition. Deferred-only qualifications remain in evaluated input/private judgment
+and durable candidate lineage, never erased. All unmet requirements remain mandatory.
+
+Adversarial readiness extension of S14/S17/S23-S26: (a) selected finding plus deferred
+finding: deferred-only qualification may be covered without communicating it;
+(b) shared assessment or equal qualification: keep it if either finding is sent;
+(c) global or unknown scope: preserve or withhold; (d) omitted, duplicated, stale,
+foreign or unjustifiably narrowed coverage: reject regardless of ACCEPT; (e)
+correction: preserve qualifications applying to corrected/previous comparative
+claims and immutable prior publication; (f) final prose leaking a deferred detail or
+omitting a selected qualification: independent fidelity veto. Evidence: new focused
+qualification tests, existing legacy gap reproduction, actual persistence/publication
+integration and original frozen A/B/C study. Silence and multiple justified semantic
+scope decisions remain possible; unknown scope cannot justify guessing.
+
+Focused engineering challenge checks content-free retained controls, per-need
+isolation, exact input/catalog fingerprints, qualified World proposals versus committed
+facts, complete independent coverage, append-only migration compatibility, consent/purge
+inheritance and no extra calls. Findings: full-input evidence must remain available
+to both reviewers; personal rationale must not enter immutable coverage controls;
+shared equal-text origins must union rather than overwrite; legacy schema classes
+must remain unchanged. The design incorporates these constraints. Author engineering
+challenge is not represented as independent human merge/security sign-off. Existing
+independent semantic roles provide separate full-input judgments during calibrated
+and integrated execution; human cross-boundary merge review remains required.
+
+Gate A for the authorized correction: design has a representable fail-closed outcome
+for every listed critical case; local adversarial contract evidence must pass before
+paid expansion. Historical failures and frozen expectations remain unchanged. Final
+Gate A/semantic results will be appended after verification, without retroactively
+relabeling the original failed study.
+
+### Qualification correction Gate A and local acceptance evidence
+
+**Gate A PASS for the narrowly authorized correction**, based on representable
+safe outcomes and local evidence below. This supersedes the reopened design block;
+it does not supersede original failed semantic evidence or establish acceptance.
+All nine owner-approved principles remain explicit in the authoritative ADR.
+
+| Capability / requirement | Existing scenario extension | Required / prohibited behavior | Test and current evidence |
+| --- | --- | --- | --- |
+| BRF-06, USR-07: legitimate selective communication | S14/S23/S26: deferred-only qualification | May defer only attributable deferred-only qualification; never drop selected qualification | `test_selected_v02_communicates_only_applicable_qualifications_and_keeps_legacy_path`; qualification unit suite PASS |
+| BRF-06, QLT-03: complete caveat coverage | S14/S17/S23: shared/global/unknown scope | Retain shared/global/unknown; reject narrower attribution even with evaluator ACCEPT | `test_shared_qualification_must_survive_if_any_affected_finding_is_sent`, `test_unknown_scope_preserves_qualification_instead_of_guessing`, parameterized invalid coverage tests PASS |
+| BRF-08 interface, BRF-07: correction fidelity | S17/S24: comparative qualification | Preserve qualifications on corrected and comparative selected claims; no historical rewrite | `test_shared_assessment_limits_survive_and_correction_scope_cannot_be_narrowed` PASS; actual real-model correction sequence pending |
+| BRF-06, QLT-03: independent assurance | S23-S26: missing/stale/foreign/duplicate coverage | Full independent review and final fidelity; never treat internal ACCEPT as proof | `test_attention_qualification_review_is_complete_and_content_free_selection_is_exact`, full-evidence Composer/fidelity test PASS; paid qualification calibration pending |
+| BRF-07, scoped USR-10: publication-backed continuity | S14/S19/S20: selection/publication/replay | One actual exposure; selected commitment fulfilled only on publication; deferred stays open | `test_qualification_v02_persists_selection_publication_exposure_and_deferred_trace` PASS in native PostgreSQL |
+| USR-05, UX-07: privacy/retention | S10/S21/S22: changed consent and purge | Deny stale commit/explanation; purge private attribution while retaining permitted content-free controls | v0.1/v0.2 parameterized consent/purge integration tests and literal-secret masking negatives PASS |
+
+Final local Python command `scripts/verify.py fast --part python`: **1,284 passed
+in 21.89s**, Ruff/format PASS, mypy 197 production files PASS; two unchanged legacy
+fixture serializer warnings. Operator mypy (two study scripts) PASS. Affected
+native PostgreSQL command: `pytest tests/integration/test_attention.py
+tests/integration/test_integrated_research_storage.py tests/integration/test_final_briefs.py
+tests/integration/test_evidence_lifecycle.py tests/integration/test_research_runtime.py
+-q --tb=short -p no:cacheprovider`: **83 passed in 185.56s** in a separate disposable
+database. This is affected regression, not a final-revision full native sweep.
+Original 289-case full sweep remains attributed to its older source revision.
+
+Focused cross-boundary author challenge found and corrected the shared-scope union,
+legacy schema compatibility, private-versus-immutable attribution, independent
+coverage and new-version database guard requirements. Append-only migration 0028
+preserves existing authority. No independent human merge/security approval is
+claimed. No capability is formally accepted; workbook statuses remain untouched.
