@@ -280,3 +280,24 @@ def test_longitudinal_signal_and_new_event_retain_exact_identity_without_rewriti
             {"source:next"},
             second.context,
         )
+
+
+@pytest.mark.parametrize("selection", [False, True])
+def test_review_attention_boundary_is_versioned_without_changing_research_schema(selection):
+    intent, proposal, sources = proposal_fixture()
+    model = Model({"verdict": "ACCEPT", "summary": "Fixture", "issues": [], "checkpoints": []})
+    asyncio.run(
+        ResearchReviewer(model=model).review(
+            intent,
+            proposal,
+            sources,
+            operation_ref="review:boundary",
+            assessed_at=NOW,
+            attention_selection_available=selection,
+        )
+    )
+    request = model.calls[0][0]
+    assert request.prompt_version.endswith("-attention-boundary-v0.1") == selection
+    assert ("INTERMEDIATE complete candidate set" in request.instructions) == selection
+    assert ("attention_selection_available" in json.loads(request.input_json)) == selection
+    assert "attention-boundary" not in request.output_schema_version

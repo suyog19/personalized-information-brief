@@ -12,6 +12,7 @@ from pib.agents.research.models import (
     WorldResearchSynthesis,
 )
 from pib.agents.research.skills import (
+    ATTENTION_RESEARCH_REVIEW_GUIDANCE,
     DECISION_INSTRUCTIONS,
     PROMPT_VERSION,
     REVIEW_INSTRUCTIONS,
@@ -233,6 +234,7 @@ class ResearchReviewer:
         dialogue_limitations: tuple[str, ...] = (),
         world_knowledge_available: bool = False,
         continuity_review: bool = False,
+        attention_selection_available: bool = False,
         continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
@@ -287,7 +289,8 @@ class ResearchReviewer:
                     else WORLD_REVIEW_INSTRUCTIONS
                     if proposal.world_knowledge
                     else ""
-                ),
+                )
+                + (ATTENTION_RESEARCH_REVIEW_GUIDANCE if attention_selection_available else ""),
                 input_json=json.dumps(
                     {
                         "intent": intent.model_dump(mode="json"),
@@ -300,6 +303,11 @@ class ResearchReviewer:
                         "original_dialogue": [
                             turn.model_dump(mode="json") for turn in original_dialogue
                         ],
+                        **(
+                            {"attention_selection_available": True}
+                            if attention_selection_available
+                            else {}
+                        ),
                         "dialogue_status": dialogue_status,
                         "dialogue_limitations": list(dialogue_limitations),
                         **(
@@ -307,7 +315,8 @@ class ResearchReviewer:
                         ),
                     }
                 ),
-                prompt_version=criteria,
+                prompt_version=criteria
+                + ("-attention-boundary-v0.1" if attention_selection_available else ""),
                 output_schema_version=criteria,
                 max_output_tokens=self._max_output_tokens,
             ),

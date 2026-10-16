@@ -453,7 +453,7 @@ async def run(condition: str, stage: str, dispatch: bool, attempt: int = 1) -> N
     manifest, _ = frozen("v0.2")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/longitudinal-execution-v0.3.json").read_text(
+            (ROOT / "evals/attention/amendments/longitudinal-execution-v0.4.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -534,15 +534,27 @@ async def run(condition: str, stage: str, dispatch: bool, attempt: int = 1) -> N
                 },
             )
             return
-        suffix = "" if attempt == 1 else "-attempt-2"
+        suffix = "" if attempt == 1 else f"-attempt-{attempt}"
         if (directory / (stage + suffix + "-result.json")).exists():
             raise ValueError("Completed investigation cannot be repeated")
         tools.text = admission["sources"][stage]
         prior = None
-        if stage == "A" and attempt == 2:
+        if stage == "A" and attempt > 1:
             prior = (
-                json.loads((directory / "A-result.json").read_text(encoding="utf-8"))["run_ref"]
-                if (directory / "A-result.json").exists()
+                json.loads(
+                    (
+                        directory
+                        / (
+                            "A-result.json"
+                            if attempt == 2
+                            else f"A-attempt-{attempt - 1}-result.json"
+                        )
+                    ).read_text(encoding="utf-8")
+                )["run_ref"]
+                if (
+                    directory
+                    / ("A-result.json" if attempt == 2 else f"A-attempt-{attempt - 1}-result.json")
+                ).exists()
                 else None
             )
         if stage != "A":
@@ -620,7 +632,7 @@ def main() -> None:
     parser.add_argument("--condition", choices=("personalized", "baseline"), required=True)
     parser.add_argument("--stage", choices=("prepare", "A", "B", "C", "withdraw"), required=True)
     parser.add_argument("--dispatch", action="store_true")
-    parser.add_argument("--attempt", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--attempt", type=int, choices=(1, 2, 3), default=1)
     args = parser.parse_args()
     with operator_lock(OUTPUT):
         with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:

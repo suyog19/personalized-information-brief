@@ -126,6 +126,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                     "attention": "v0.1",
                     "attention-review": "v0.1",
                     "world-attention-boundary": "v0.1",
+                    "attention-research-boundary": "v0.1",
                 }
                 if program.attention_approval_ref
                 else {}
@@ -986,6 +987,10 @@ class ResearchExecution:
             history=context.history,
             historical_context=context.historical_context,
             original_dialogue=context.original_dialogue,
+            attention_selection_available=(
+                record.snapshot.versions.capability_versions.get("attention-research-boundary")
+                == "v0.1"
+            ),
             dialogue_status=context.dialogue_status,
             dialogue_limitations=context.dialogue_limitations,
             world_knowledge_available=context.world_knowledge_available,

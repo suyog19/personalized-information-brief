@@ -424,3 +424,19 @@ ancillary facts and uncertainty without turning a decision about communicating t
 Research findings must cover the admitted information need; a communication deferral does not
 justify omitting supported candidate information before independent review and attention selection.
 """
+
+
+ATTENTION_RESEARCH_REVIEW_GUIDANCE = """
+Admitted Attention selection boundary v0.1:
+This research proposal and its research briefing are an INTERMEDIATE complete candidate set,
+not a published user communication. A separately authorized Attention decision, independent
+Attention review, deterministic selection/coverage enforcement and independent Final Brief
+composition/fidelity must still pass before anything is published. Retain all independently
+supported candidate findings here, including information whose communication may be deferred.
+Do not reject solely because a candidate finding would require deferral or suppression from
+final communication; assess whether it is factually supported and within the research need.
+Do reject factual defects, user policy promoted as World truth, unsupported claims, missing
+research requirements, material omissions or misleading certainty. Do not presume selection
+will fix a research defect. Canonical communication restrictions remain binding at the later
+attention/publication gates. No permission, exposure or fulfilment is established by this review.
+"""
