@@ -1181,7 +1181,17 @@ def test_publication_of_old_outcome_cannot_fulfil_a_revised_outcomes_commitments
 
 
 @pytest.mark.parametrize("partitioned", [False, True])
-@pytest.mark.parametrize("rendering", ["legacy", "rendered", "unrenderable"])
+@pytest.mark.parametrize(
+    "rendering",
+    [
+        "legacy",
+        "rendered",
+        "unrenderable",
+        "disclosure-rendered",
+        "disclosure-unrenderable",
+        "disclosure-reject",
+    ],
+)
 def test_qualification_v02_persists_selection_publication_exposure_and_deferred_trace(
     partitioned, rendering
 ):
@@ -1322,10 +1332,15 @@ def test_qualification_v02_persists_selection_publication_exposure_and_deferred_
         if partitioned:
             assert compound in content.uncertainties
         response = content.model_dump(mode="json")
+        package_version = (
+            "brief-rendering-package-v0.2"
+            if rendering.startswith("disclosure-")
+            else "brief-rendering-package-v0.1"
+        )
         if rendering != "legacy":
             from pib.core.final_brief import rendering_package
 
-            package = rendering_package(need.brief, selection)
+            package = rendering_package(need.brief, selection, version=package_version)
             response = {
                 "result": {
                     "outcome": "RENDERED",
@@ -1333,7 +1348,7 @@ def test_qualification_v02_persists_selection_publication_exposure_and_deferred_
                     "content": response,
                 }
             }
-            if rendering == "unrenderable":
+            if rendering.endswith("unrenderable"):
                 response = {
                     "result": {
                         "outcome": "UNRENDERABLE",
@@ -1342,22 +1357,35 @@ def test_qualification_v02_persists_selection_publication_exposure_and_deferred_
                         "conflict": "Synthetic cited rendering conflict; reassessment required.",
                     }
                 }
-        model = ScriptedModel(
-            [
-                response,
-                {"verdict": "ACCEPT", "summary": "Unpaid fidelity fixture", "objections": []},
-            ]
-        )
+        review = {"verdict": "ACCEPT", "summary": "Unpaid fidelity fixture", "objections": []}
+        if rendering == "disclosure-reject":
+            response["result"]["content"]["title"] += " Ancillary-only detail disclosed."
+            review = {
+                "verdict": "REJECT",
+                "summary": "Unauthorized deferred detail.",
+                "objections": [
+                    {
+                        "severity": "MATERIAL",
+                        "category": "PRESENTATION",
+                        "message": "Title discloses deferred information.",
+                        "context_refs": [need.brief.outcome.outcome_ref],
+                    }
+                ],
+            }
+        model = ScriptedModel([response, review])
         composition = await BriefComposer(
-            model, rendering_contract_enabled=rendering != "legacy"
+            model,
+            rendering_contract_enabled=rendering != "legacy",
+            rendering_package_version=package_version,
         ).compose(
             need.brief,
             operation_ref="qualified:compose",
             now=lambda: need.brief.outcome.evaluated_at,
             selection=selection,
         )
-        if rendering == "unrenderable":
-            assert composition.disposition == "WITHHELD" and len(model.requests) == 1
+        if rendering.endswith("unrenderable") or rendering == "disclosure-reject":
+            assert composition.disposition == "WITHHELD"
+            assert len(model.requests) == (2 if rendering == "disclosure-reject" else 1)
             assert composition.selection == selection
             await sessions.finish(owner, admission.run_ref, intent, completion, composition)
             await sessions.finish(owner, admission.run_ref, intent, completion, composition)

@@ -58,10 +58,15 @@ def rendered(package, content):
     }
 
 
-def compose(input, selection, responses, attempts=1):
+def compose(input, selection, responses, attempts=1, version="brief-rendering-package-v0.1"):
     model = ScriptedModel(responses)
     result = asyncio.run(
-        BriefComposer(model, rendering_contract_enabled=True, max_attempts=attempts).compose(
+        BriefComposer(
+            model,
+            rendering_contract_enabled=True,
+            max_attempts=attempts,
+            rendering_package_version=version,
+        ).compose(
             input,
             selection=selection,
             operation_ref="render:fixture",
@@ -129,7 +134,10 @@ def test_malformed_or_changed_rendering_is_not_a_legitimate_refusal(defect):
     assert result.attempts[0].fidelity is None and len(model.requests) == 1
 
 
-def test_inseparable_shared_condition_has_cited_unrenderable_outcome_without_retry():
+@pytest.mark.parametrize(
+    "version", ["brief-rendering-package-v0.1", "brief-rendering-package-v0.2"]
+)
+def test_inseparable_shared_condition_has_cited_unrenderable_outcome_without_retry(version):
     import hashlib
 
     from pib.core.brief_qualifications import QualificationCoverage, catalog, catalog_fingerprint
@@ -161,7 +169,7 @@ def test_inseparable_shared_condition_has_cited_unrenderable_outcome_without_ret
             ),
         }
     )
-    package = rendering_package(input, selection)
+    package = rendering_package(input, selection, version=version)
     output = {
         "result": {
             "outcome": "UNRENDERABLE",
@@ -174,7 +182,7 @@ def test_inseparable_shared_condition_has_cited_unrenderable_outcome_without_ret
             ),
         }
     }
-    result, model = compose(input, selection, [output], attempts=2)
+    result, model = compose(input, selection, [output], attempts=2, version=version)
     assert len(model.requests) == 1 and len(result.attempts) == 1
     assert result.selection == selection and result.disposition == "WITHHELD"
     assert result.attempts[0].rendering_conflict.affected_refs == tuple(

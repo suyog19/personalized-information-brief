@@ -225,3 +225,37 @@ no automatic retry or reassessment. Existing authorized, budgeted orchestration 
 admit a bounded rerun/reassessment; it must use a new decision/version rather than
 silently edit the selection. No exposure/fulfilment is created without publication.
 No refusal or previous ACCEPT bypasses independent review or publication controls.
+
+
+## Selection-wide disclosure correction (16 October 2026)
+
+`brief-rendering-package-v0.2` preserves the full reviewed factual package for
+independent Fidelity, and binds a selected-only Composer projection to the same
+fingerprint. Composer receives selected claims and citation references, retained
+qualifications and unresolved requirements. It receives no full source paragraphs,
+assessments, deferred findings, personal context, change history or canonical goal
+prose. Those remain available separately to independently authorized Fidelity.
+The v0.1 package and legacy all-findings path remain unchanged for historical recovery.
+New admissions record `brief-rendering:v0.2`, composition v0.9 and Fidelity v0.11.
+
+Qualification applicability is an obligation to preserve meaning, not communication
+permission. SEND permits selected information and necessary permitted qualifications
+across the entire communication. Shared/global qualifications grant no exception for
+DEFER/SUPPRESS information, including paraphrases in titles, summaries, findings,
+explanations, uncertainties, limitations or unmet requirements. If a necessary retained
+qualification cannot satisfy both truth and permission, Composer returns a cited
+UNRENDERABLE; any rendered violation must receive independent material REJECT.
+The reviewed selection remains unchanged. Application publication gates retain final
+authority; no publication means no exposure or commitment fulfilment.
+
+Independent Fidelity receives full evidence and selection and checks both fidelity
+and permission semantically. Exact source spans/arrays cannot establish disclosure
+permission. Its private objections are never fed back into the selected-only Composer
+context: the new path ends on semantic rejection and requires an explicitly admitted
+bounded reassessment. Structural validation, independent veto and atomic publication
+controls remain in force. No new agent, qualification category, migration, scheduler
+or service is introduced; all nine approved principles remain intact.
+
+Residual limitation: selected claims and required qualifications are upstream semantic
+judgments, not automatically safe snippets. Context minimization reduces accidental
+leakage but cannot prove semantic nondisclosure. Independent assurance remains essential.

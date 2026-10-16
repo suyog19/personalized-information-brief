@@ -153,6 +153,38 @@ class ResearchModel(TestModel):
             package = value.get("rendering_package")
             if package is not None:
                 value = package
+            if "authorized_rendering_context" in value and "approved_research" not in value:
+                context = value["authorized_rendering_context"]
+                findings = [
+                    {
+                        **f,
+                        "assessment_refs": [
+                            f["finding_ref"] + ":citation:" + str(i)
+                            for i, _ in enumerate(f["citation_observation_refs"])
+                        ],
+                    }
+                    for f in context["selected_findings"]
+                ]
+                value = {
+                    **context,
+                    "approved_research": {
+                        "intent": context["intent"],
+                        "outcome": {
+                            "run_ref": context["run_ref"],
+                            "outcome_ref": context["outcome_ref"],
+                            "findings": findings,
+                        },
+                        "assessments": [
+                            {
+                                "assessment_ref": f["finding_ref"] + ":citation:" + str(i),
+                                "observation_ref": ref,
+                                "support": "SUPPORTED",
+                            }
+                            for f in context["selected_findings"]
+                            for i, ref in enumerate(f["citation_observation_refs"])
+                        ],
+                    },
+                }
             input = value["approved_research"]
             await count_call(
                 self.database,

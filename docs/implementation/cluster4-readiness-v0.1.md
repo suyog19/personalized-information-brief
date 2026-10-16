@@ -1492,3 +1492,40 @@ Sanitized case/receipt/revision/verification evidence:
 
 **STOP: calibration gate failed; no pilot/matched dispatch, further paid execution or
 automatic correction cycle. Cluster 4 is not ready for final functional acceptance review.**
+
+
+## Final disclosure-safety correction: readiness and engineering challenge
+
+Owner authorizes one final bounded attempt; previous failed evidence and expectations
+remain unchanged. Generic defect: a copied shared qualifier was treated as permission
+to reveal a deferred measurement. Rendering package v0.2 separates selected-only
+Composer context from full independent Fidelity evidence. No further qualification
+machinery, migration or authority change is required.
+
+Gate A amendment: READY for bounded implementation verification, not semantic acceptance.
+Scenarios 1-32 and workbook scope remain authoritative. Existing disclosure/qualified
+selection scenarios now explicitly cover all content fields, paraphrases, shared/global
+conditions and private review-feedback leakage. Multiple faithful selected-only forms
+remain valid; inseparable permission conflicts require withholding/reassessment.
+
+Focused adversarial engineering self-review (not external reviewer sign-off):
+- Full observations, assessments, canonical goal and World context would leak candidate
+  information into Composer: excluded from its selected projection; retained for Fidelity.
+- Required shared text may itself disclose deferred information: never a permission
+  exception; independently reject any rendered violation or return cited UNRENDERABLE.
+- A full-evidence objection could leak through a second Composer attempt: new semantic
+  rejection terminates composition; no objection feedback crosses that boundary.
+- False acceptance cannot be eliminated by reference checks. Paid calibration must
+  challenge deliberate all-field/paraphrase disclosure as well as valid rendering.
+- Legacy v0.1 package/prompt/recovery and all-findings behavior remain separate.
+
+| Capability / requirement | Scenario boundary | Test / evidence | Current acceptance state |
+| --- | --- | --- | --- |
+| BRF-06, USR-07 / permission distinct from importance | Deferred disclosure in every field/paraphrase; shared/inseparable conditions | `test_brief_disclosure.py`; expanded `test_brief_rendering.py` | Focused local checks passed; semantic reevaluation pending |
+| BRF-07, USR-10 / actual publication backs fulfilment | Fidelity veto or refusal leaves no exposure/fulfilled commitment; replay | expanded qualified-selection PostgreSQL test; existing Dapr refusal/recovery | Affected integration pending |
+| QLT-03/04 / independent assurance | Valid rendering, permission conflict, injected disclosure | new versioned calibration under parent freeze v0.12 | Pending; no reliability/benefit claim |
+
+Final stable regression and semantic results will be recorded below. The original
+calibration failures, failed pilots, financial ledgers and frozen expectations remain
+immutable. Mandatory stop applies to recurring disclosure or selection/rendering
+review disagreement. No formal functional acceptance or workbook Complete claim.

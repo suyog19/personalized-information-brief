@@ -125,7 +125,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             **(
                 {
                     "attention": "v0.1",
-                    "brief-rendering": "v0.1",
+                    "brief-rendering": "v0.2",
                     "attention-review": "v0.1",
                     "attention-qualifications": "v0.9",
                     "attention-qualification-prompt": "attention-proposal-v0.8",
@@ -1185,7 +1185,11 @@ class ResearchExecution:
                     data={
                         "approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
-                        "prompt_version": "brief-composition-v0.8"
+                        "prompt_version": "brief-composition-v0.9"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.2"
+                        else "brief-composition-v0.8"
                         if selection
                         and record.snapshot.versions.capability_versions.get("brief-rendering")
                         == "v0.1"
@@ -1206,7 +1210,11 @@ class ResearchExecution:
                         else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": "brief-fidelity-v0.10"
+                        "fidelity_version": "brief-fidelity-v0.11"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.2"
+                        else "brief-fidelity-v0.10"
                         if selection
                         and record.snapshot.versions.capability_versions.get("brief-rendering")
                         == "v0.1"
@@ -1238,7 +1246,13 @@ class ResearchExecution:
                     rendering_contract_enabled=record.snapshot.versions.capability_versions.get(
                         "brief-rendering"
                     )
-                    == "v0.1",
+                    in {"v0.1", "v0.2"},
+                    rendering_package_version=(
+                        "brief-rendering-package-v0.2"
+                        if record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.2"
+                        else "brief-rendering-package-v0.1"
+                    ),
                     mechanical_coverage_enabled=record.snapshot.versions.capability_versions.get(
                         "attention-qualifications"
                     )

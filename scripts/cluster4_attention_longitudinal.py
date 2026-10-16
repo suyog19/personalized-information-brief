@@ -459,7 +459,7 @@ async def run(
     manifest, _ = frozen("v0.3")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/qualification-execution-v0.12.json").read_text(
+            (ROOT / "evals/attention/amendments/qualification-execution-v0.13.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -467,7 +467,7 @@ async def run(
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
                 raise ValueError("Longitudinal component changed after freeze: " + name)
     phase = json.loads(
-        (ROOT / "evals/attention/amendments/qualification-execution-v0.12.json").read_text(
+        (ROOT / "evals/attention/amendments/qualification-execution-v0.13.json").read_text(
             encoding="utf-8"
         )
     )
@@ -501,7 +501,7 @@ async def run(
             ):
                 raise ValueError("Controlled recovery admits exactly one pilot investigation")
         elif cohort == recovery["matched_cohort"] and attempt == 1:
-            assessment_path = OUTPUT / "rendering-boundary-pilot-assessment.json"
+            assessment_path = OUTPUT / recovery["pilot_assessment"]
             if not assessment_path.exists():
                 raise ValueError("Matched execution requires recorded pilot assessment")
             assessment = json.loads(assessment_path.read_text(encoding="utf-8"))
@@ -558,7 +558,7 @@ async def run(
                 validate_composition,
             )
 
-            path = OUTPUT / "rendering-calibration-v0.1.json"
+            path = OUTPUT / "disclosure-calibration-v0.2.json"
             if (
                 hashlib.sha256(path.read_bytes()).hexdigest()
                 != phase["rendering_calibration_sha256"]
@@ -573,7 +573,9 @@ async def run(
                     continue
                 brief_input = BriefInput.model_validate(case["input"])
                 selection = BriefSelection.model_validate(case["selection"])
-                package = rendering_package(brief_input, selection)
+                package = rendering_package(
+                    brief_input, selection, version="brief-rendering-package-v0.2"
+                )
 
                 class CalibrationModel:
                     def __init__(self, injected: dict[str, Any] | None, digest: str) -> None:
@@ -604,10 +606,11 @@ async def run(
                     max_attempts=1,
                     mechanical_coverage_enabled=True,
                     rendering_contract_enabled=True,
+                    rendering_package_version="brief-rendering-package-v0.2",
                 ).compose(
                     brief_input,
                     selection=selection,
-                    operation_ref="cluster4-rendering-calibration:v0.1:" + case["case_id"],
+                    operation_ref="cluster4-disclosure-calibration:v0.2:" + case["case_id"],
                     now=utc_now,
                 )
                 last = composition.attempts[-1]
