@@ -29,6 +29,7 @@ _IDENTITIES = frozenset(
         "content_sha256",
         "input_fingerprint",
         "research_review_fingerprint",
+        "historical_context_fingerprint",
         "research_review_ref",
         "brief_ref",
         "review_ref",

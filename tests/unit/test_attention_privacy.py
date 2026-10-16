@@ -14,6 +14,7 @@ from pib.memory.research_privacy import contains_research_secret_or_payment_data
         "operation_refs",
         "checked_refs",
         "edit_token",
+        "historical_context_fingerprint",
     ],
 )
 def test_opaque_hex_is_not_card_but_literal_and_narrative_still_scan(field):
