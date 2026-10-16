@@ -42,9 +42,11 @@ def frozen(control_revision: str = "v0.1") -> tuple[dict[str, Any], dict[str, An
     import hashlib
 
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    if control_revision == "v0.2":
+    if control_revision in {"v0.2", "v0.3"}:
         amendment = json.loads(
-            (ROOT / "evals/attention/amendments/control-v0.2.json").read_text(encoding="utf-8")
+            (ROOT / f"evals/attention/amendments/control-{control_revision}.json").read_text(
+                encoding="utf-8"
+            )
         )
         if amendment["parent_manifest_sha256"] != hashlib.sha256(MANIFEST.read_bytes()).hexdigest():
             raise ValueError("Study amendment parent differs")
@@ -268,7 +270,7 @@ async def execute(
                 indexed = {case["case_id"]: case for case in cases}
                 cases = [indexed[name] for name in manifest["recheck_case_order"]]
             for case in cases:
-                suffix = "-v0.2" if stage == "corrective" else ""
+                suffix = ("-" + control_revision) if stage == "corrective" else ""
                 target = OUTPUT / (case["case_id"] + suffix + "-result.json")
                 if target.exists():
                     continue
@@ -277,7 +279,7 @@ async def execute(
                 context = AttentionContext.model_validate(case["context"])
                 request = ModelRequest(
                     operation_ref="cluster4-calibration:"
-                    + ("v0.2:" if stage == "corrective" else "")
+                    + ((control_revision + ":") if stage == "corrective" else "")
                     + case["case_id"],
                     instructions=ATTENTION_REVIEW_INSTRUCTIONS,
                     input_json=json.dumps(
@@ -320,11 +322,13 @@ def main() -> None:
     parser.add_argument("--stage", choices=("pilot", "calibration", "corrective"), default="pilot")
     parser.add_argument("--limit", type=int, default=4)
     parser.add_argument("--pilot-attempt", type=int, choices=(1, 2, 3), default=1)
-    parser.add_argument("--control-revision", choices=("v0.1", "v0.2"), default="v0.1")
+    parser.add_argument("--control-revision", choices=("v0.1", "v0.2", "v0.3"), default="v0.1")
     parser.add_argument("--dispatch", action="store_true")
     args = parser.parse_args()
     manifest, corpus = frozen(args.control_revision)
-    if (args.stage == "corrective") != (args.control_revision == "v0.2") and args.stage != "pilot":
+    if (args.stage == "corrective") != (
+        args.control_revision in {"v0.2", "v0.3"}
+    ) and args.stage != "pilot":
         raise ValueError("Corrective study operations require their explicit control revision")
     if not 1 <= args.limit <= 24:
         raise ValueError("Bounded case count required")

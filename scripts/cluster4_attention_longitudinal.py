@@ -450,10 +450,10 @@ async def accepted_need(
 
 
 async def run(condition: str, stage: str, dispatch: bool, attempt: int = 1) -> None:
-    manifest, _ = frozen("v0.2")
+    manifest, _ = frozen("v0.3")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/longitudinal-execution-v0.4.json").read_text(
+            (ROOT / "evals/attention/amendments/longitudinal-execution-v0.5.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -632,7 +632,7 @@ def main() -> None:
     parser.add_argument("--condition", choices=("personalized", "baseline"), required=True)
     parser.add_argument("--stage", choices=("prepare", "A", "B", "C", "withdraw"), required=True)
     parser.add_argument("--dispatch", action="store_true")
-    parser.add_argument("--attempt", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--attempt", type=int, choices=(1, 2, 3, 4), default=1)
     args = parser.parse_args()
     with operator_lock(OUTPUT):
         with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
