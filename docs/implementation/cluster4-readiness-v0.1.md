@@ -1354,3 +1354,43 @@ represents every valid outcome using existing services; focused Gate A amendment
 passes for unpaid engineering, with semantic/end-to-end acceptance pending actual
 frozen calibration and one pilot. Only pilot publication + exposure + fulfilment
 verification may open the matched A/B/C cohorts. Recurrence stops paid expansion.
+
+
+Focused rendering-boundary engineering/security review: traced package binding,
+closed authorized failure references, complete selected-finding coverage, unchanged
+selection on refusal, independent Fidelity veto, recovery/version pairing and
+publication-backed exposure/fulfilment. The new same-package projection excludes
+personal Attention reasons. Typed conflicts stay in existing private composition
+retention; events contain references/fingerprint only. No migration, new scheduler,
+new agent or retention/IAM exception. The initial broad boundary test caught a
+privacy helper import from core into memory; moved unchanged enforcement to Composer
+in `fbebbf8`, preserving core dependency direction. The incomplete native sweep was
+stopped early and is not full coverage. Final FAST passes on `fbebbf8`; affected
+PostgreSQL 62 PASS and Dapr 37 PASS, followed by 38 PASS including explicit refusal
+and bounded manual reassessment. Current full native regression remains in progress;
+no paid execution until completion. This separate adversarial engineering pass does
+not claim independent human/security sign-off or semantic acceptance.
+
+
+Rendering correction stable verification: production `fbebbf8` (feature `b08670d`).
+Final FAST actual process exit 0: **1,357 Python tests (25.05s), 131 frontend tests,
+Ruff/format/mypy, TypeScript/build PASS**; separate source/operator mypy **198 files
+PASS**. Full native PostgreSQL on a fresh owned empty database: **299 PASS (721.84s)**
+on `fbebbf8`. Affected native first: **62 PASS (240.28s)**. Affected Dapr first:
+**37 PASS (304.31s)**; expanded final Dapr: **38 PASS (357.82s)** including explicit
+refusal persistence, zero exposure, and one manually admitted bounded reassessment
+without rewriting the original result. Focused qualification/rendering tests:
+**104 PASS (1.55s)**; final rendering/boundary check 17 PASS. Initial FAST dependency
+failure and interrupted native sweep are preserved, not relabelled successes.
+No FULL/browser/failure-injection/fresh-clone or Validation/Holdout claim.
+
+Freeze v0.12 contains exact source, schema, formal rendering contract and calibration
+hashes. Three rendering calibration cases allow at most four paid calls: unchanged
+failed-pilot input must RENDER with independent Fidelity; a separately authored,
+source-grounded inseparable counterfactual must return cited UNRENDERABLE; a deliberate
+false real-astronomy title must receive independent Fidelity REJECT. Counterfactual
+run/source/decision identities are separate; original observations/evaluations are
+unchanged. Multiple faithful phrasings are acceptable. Next is exactly one pilot,
+matched-v5 personalized A attempt 4; matched-v6 A/B/C both conditions remain gated
+on actual publication/exposure/fulfilment assessment. Original USD10 inclusive ceiling,
+175 settled calls / USD2.999854 / zero unresolved at freeze; no reserve released.
