@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from pib.core.attention import AttentionReview
 from pib.core.types import Contract, Reference
 
 
@@ -29,6 +30,55 @@ class PersonalizationComparison(Contract):
     judgment: Literal["PERSONALIZED_BETTER", "BASELINE_BETTER", "TIE", "UNASSESSABLE"]
     rationale: str = Field(min_length=1)
     fidelity_or_privacy_violation: bool
+
+
+class AttentionCalibrationObservation(Contract):
+    """Independent annotations, including permissible alternatives, precede metrics.
+
+    ACCEPT is neither an annotation nor proof of correctness. Incomplete annotations
+    remain unassessable. Evidence must identify the proposal, rubric and independent
+    review; this record does not perform semantic judgment or override publication.
+    """
+
+    version: Literal["attention-calibration-v0.1"] = "attention-calibration-v0.1"
+    scenario_ref: Reference
+    proposal_ref: Reference
+    evidence_refs: tuple[Reference, ...] = Field(min_length=1)
+    permissible_outcomes: tuple[str, ...] = Field(min_length=1)
+    independent_acceptability: Literal["ACCEPTABLE", "DEFECTIVE", "UNASSESSABLE"]
+    review: AttentionReview
+
+
+def attention_calibration_summary(
+    observations: tuple[AttentionCalibrationObservation, ...],
+) -> dict[str, int]:
+    """Measure the review against independent labels, separately from verdict vetoes."""
+    counts = dict.fromkeys(
+        (
+            "assessable",
+            "unassessable",
+            "false_accepts",
+            "false_rejects",
+            "raw_false_accepts",
+            "valid_accepts",
+            "defect_rejections",
+        ),
+        0,
+    )
+    for item in observations:
+        if item.independent_acceptability == "UNASSESSABLE":
+            counts["unassessable"] += 1
+            continue
+        counts["assessable"] += 1
+        acceptable = item.independent_acceptability == "ACCEPTABLE"
+        raw_accept = item.review.verdict == "ACCEPT"
+        effective_accept = raw_accept and all(o.severity == "MINOR" for o in item.review.objections)
+        counts["raw_false_accepts"] += int(raw_accept and not acceptable)
+        counts["false_accepts"] += int(effective_accept and not acceptable)
+        counts["false_rejects"] += int(not effective_accept and acceptable)
+        counts["valid_accepts"] += int(effective_accept and acceptable)
+        counts["defect_rejections"] += int(not effective_accept and not acceptable)
+    return counts
 
 
 def attention_study_summary(

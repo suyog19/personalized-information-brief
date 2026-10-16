@@ -209,11 +209,18 @@ Long-lived control records store opaque candidate/group IDs and selection
 fingerprints; model-authored finding references may themselves contain meaning and
 remain only in source-governed/private artifacts or existing final snapshots. Group
 labels are hashed into common communication associations without merging facts.
+Exposure context likewise contains opaque finding associations rather than raw
+model-authored finding labels; it is a publication receipt, not a source-content
+read path. User novelty still requires authorized explicit knowledge or remains
+qualified UNKNOWN.
 
 ### Continuity, publication and recovery
 
 Commitments use OPEN, BLOCKED, FULFILLED, CANCELLED, SUPERSEDED and EXPIRED states with
-versioned append-only transitions. Deferral retains importance and an explicit due
+versioned append-only transitions. Explicit continuation of the same optional
+deferred work reuses its original commitment; each fresh binding occurrence keeps
+its own identity. Reconsideration without replacement evidence cannot outlive its
+original supporting deadline. Deferral retains importance and an explicit due
 time/condition. The existing lifespan sweep selects up to 25 pending tracking records, including
 one-shot needs, and performs unpaid lifecycle/time/permission reconsideration.
 Semantic renewal happens in admitted research/Runtime work; absent that authority,
@@ -231,7 +238,10 @@ authorize retaining its prose or publishing stale facts.
 Decision commit does not produce exposure. Publication associations and fulfilment
 transitions commit with authoritative final publication, keyed by stable publication
 and coverage IDs. Transaction failure rolls back all three. Replayed publication
-reuses the same associations; changed payload conflicts. Crash after commit is
+reuses the same associations; changed payload conflicts. Fulfilment additionally
+requires the exact finding to occur in the actual final content, including recovery
+of an older composition after a newer decision. A SEND recommendation for an
+unpublished finding never counts as fulfilment. Crash after commit is
 recovered from publication records without another model call. Legacy published
 briefs may be read as authoritative history under existing rights, without rewriting
 them or inventing attention decisions. Unpublished research creates no exposure.
@@ -288,7 +298,7 @@ merge review remains required and is not asserted by an author review.
 ## Challenge and gate result
 
 The scenario-led adversarial design review in the readiness/security records checks
-all nine decisions against C4-S01?C4-S32. D1 is resolved by dependency-bound private
+all nine decisions against C4-S01-C4-S32. D1 is resolved by dependency-bound private
 artifacts, current-generation read fences and controlled purge; no personal narrative
 is copied into final content or retained control identities. Other strengthened
 controls cover atomic consent fencing, obligation overflow, incomplete context,

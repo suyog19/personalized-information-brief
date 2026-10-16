@@ -37,6 +37,27 @@ test('expired authentication is handled without claiming feedback success', asyn
   expect(screen.queryByText('Feedback recorded.')).not.toBeInTheDocument()
 })
 
+test('edited feedback gets a new operation while its exact retry remains stable', async () => {
+  const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 503 }))
+  vi.stubGlobal('fetch', fetch)
+  render(<BriefFeedback token="test" trackingId="trk_test" briefId="brf_test" onExpired={vi.fn()} />)
+  const user = userEvent.setup()
+  const expression = screen.getByLabelText('Your feedback')
+  await user.type(expression, 'Original expression.')
+  await user.click(screen.getByRole('button', { name: 'Send feedback' }))
+  await screen.findByText('Feedback could not be confirmed. You can retry.')
+  await user.clear(expression)
+  await user.type(expression, 'Revised expression.')
+  await user.click(screen.getByRole('button', { name: 'Send feedback' }))
+  await screen.findByText('Feedback could not be confirmed. You can retry.')
+  await user.click(screen.getByRole('button', { name: 'Send feedback' }))
+  await screen.findByText('Feedback could not be confirmed. You can retry.')
+  const bodies = fetch.mock.calls.map(call => JSON.parse(call[1].body))
+  expect(bodies[1].idempotency_key).not.toBe(bodies[0].idempotency_key)
+  expect(bodies[1]).toEqual(bodies[2])
+  expect(bodies[1].expression).toBe('Revised expression.')
+})
+
 test('personal influence is separate from factual content and rendered as plain text', async () => {
   const rationale = '<script>private instructions are data</script>'
   const brief = { ...finalBriefFixture, attention: {

@@ -15,6 +15,8 @@ from pib.core.attention import (
     AttentionFeedback,
     Exposure,
     attention_selection,
+    candidate_ref,
+    effective_attention_policy,
     fingerprint,
     validate_attention_decision,
 )
@@ -285,7 +287,12 @@ class PostgresAttentionRepository:
                 Exposure(
                     brief_ref=r["body"]["brief_ref"],
                     run_ref=r["body"]["run_ref"],
-                    finding_refs=tuple(f["finding_ref"] for f in r["body"]["content"]["findings"]),
+                    # Finding labels can be model-authored prose. Exposure is a
+                    # publication receipt, not a second source-content read path.
+                    finding_refs=tuple(
+                        candidate_ref(r["body"]["run_ref"], f["finding_ref"])
+                        for f in r["body"]["content"]["findings"]
+                    ),
                     published_at=r["body"]["published_at"],
                 )
                 for r in rows
@@ -498,6 +505,19 @@ class PostgresAttentionRepository:
                 if item.action == "SUPPRESS":
                     continue
                 need, _ = context.candidates[item.candidate_ref]
+                judgment = next(n for n in decision.proposal.needs if n.need_ref == need.need_ref)
+                obligation, _ = effective_attention_policy(need, judgment)
+                if (
+                    obligation == "OPTIONAL"
+                    and item.action in {"DEFER", "RESEARCH", "BLOCK"}
+                    and any(
+                        r.replacement_candidate_ref == item.candidate_ref
+                        for r in decision.proposal.commitments
+                    )
+                ):
+                    # Explicit continuation reuses the original commitment below.
+                    # A fresh required occurrence always retains its own identity.
+                    continue
                 commitment = AttentionCommitment(
                     commitment_ref="atcmt_"
                     + fingerprint([decision.decision_ref, item.candidate_ref])[:32],
@@ -652,6 +672,16 @@ async def validate_persisted_selection(
 async def attention_published(cx: Connection, scope: str, run_ref: str, brief_ref: str) -> None:
     """Run inside the existing final publication transaction, never on a decision."""
     await _epoch(cx, scope)
+    publication = await (
+        await cx.execute(
+            "SELECT body->'content'->'findings' AS findings FROM pii.final_briefs "
+            "WHERE owner_scope=%s AND run_ref=%s AND brief_ref=%s",
+            (scope, run_ref, brief_ref),
+        )
+    ).fetchone()
+    if publication is None:
+        raise ValueError("attention exposure requires an actual publication")
+    published = {candidate_ref(run_ref, f["finding_ref"]) for f in publication["findings"]}
     rows = await (
         await cx.execute(
             "SELECT d.decision_ref,d.controls FROM pii.attention_decisions d "
@@ -664,7 +694,11 @@ async def attention_published(cx: Connection, scope: str, run_ref: str, brief_re
         controls = next((c for c in row["controls"] if c["run_ref"] == run_ref), None)
         if controls is None:
             continue
-        sent = {c["candidate_ref"] for c in controls["selection"] if c["action"] == "SEND"}
+        sent = {
+            c["candidate_ref"]
+            for c in controls["selection"]
+            if c["action"] == "SEND" and c["candidate_ref"] in published
+        }
         if controls["communicate"]:
             sent.add(controls["need_ref"])
         latest = await (

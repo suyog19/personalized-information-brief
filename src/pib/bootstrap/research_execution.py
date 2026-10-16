@@ -1113,10 +1113,14 @@ class ResearchExecution:
                     data={
                         "approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
-                        "prompt_version": "brief-composition-v0.2"
+                        "prompt_version": "brief-composition-v0.3"
+                        if selection is not None
+                        else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": "brief-fidelity-v0.4"
+                        "fidelity_version": "brief-fidelity-v0.5"
+                        if selection is not None
+                        else "brief-fidelity-v0.4"
                         if proposal.world_knowledge is not None
                         else FIDELITY_VERSION,
                     },

@@ -368,3 +368,96 @@ def test_explicit_authorized_user_knowledge_is_distinct_from_unknown_exposure(au
     else:
         with pytest.raises(ValueError, match="unauthorized knowledge"):
             validate_attention(context, proposal, review_for(context), context.assembled_at)
+
+
+@pytest.mark.parametrize("replacement,at_expiry", [(False, False), (False, True), (True, False)])
+def test_reconsideration_cannot_outlive_original_support_without_new_evidence(
+    replacement, at_expiry
+):
+    from pib.core.attention import AttentionCommitment
+
+    context, _ = attention_fixture()
+    need = context.needs[0]
+    old = AttentionCommitment(
+        commitment_ref="outstanding",
+        tracking_ref=need.tracking_ref,
+        canonical_ref=need.brief.intent.canonical_ref,
+        canonical_version=need.brief.intent.canonical_version,
+        edit_token=need.edit_token,
+        candidate_ref="prior-candidate",
+        decision_ref="prior-decision",
+        version=1,
+        state="OPEN",
+        reconsider_at=context.assembled_at,
+        expires_at=context.assembled_at + timedelta(minutes=30),
+    )
+    context = context.model_copy(update={"commitments": (old,)})
+    proposal = proposal_for(context)
+    resolution = proposal.commitments[0].model_copy(
+        update={
+            "replacement_candidate_ref": next(iter(context.candidates)) if replacement else None,
+            "reconsider_at": old.expires_at
+            if at_expiry
+            else context.assembled_at + timedelta(hours=1),
+        }
+    )
+    proposal = proposal.model_copy(update={"commitments": (resolution,)})
+    if replacement or at_expiry:
+        validate_attention(context, proposal, review_for(context), context.assembled_at)
+    else:
+        with pytest.raises(ValueError, match="supporting retention"):
+            validate_attention(context, proposal, review_for(context), context.assembled_at)
+
+
+@pytest.mark.parametrize("world_access", ["allowed", "denied", "unavailable"])
+def test_private_replay_revalidates_world_source_authority_without_new_model_calls(world_access):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from pib.application.attention import AttentionIntelligence
+    from pib.application.world import WorldKnowledge
+    from pib.core.attention import AttentionDecision, fingerprint
+    from pib.core.errors import PortError
+    from pib.identity.models import Principal
+    from tests.unit.test_world_review_remediation import Access, Candidates, Rights, record
+
+    context, _ = attention_fixture()
+    proposal = proposal_for(context)
+    decision = AttentionDecision(
+        decision_ref="atd_replay",
+        context_fingerprint=context.fingerprint,
+        review_fingerprint=fingerprint(
+            [context.model_dump(mode="json"), proposal.model_dump(mode="json")]
+        ),
+        proposal=proposal,
+        review=review_for(context),
+        operation_refs=("propose", "review"),
+        provider_models=("fixture/unpaid", "fixture/unpaid"),
+        decided_at=context.assembled_at,
+    )
+    revision = record(0)
+    world = WorldKnowledge(
+        Candidates((revision,)),
+        Access(denied=("run:0",) if world_access == "denied" else ()),
+        Rights(),
+    )
+    repository = SimpleNamespace(replay=AsyncMock(return_value=decision), revalidate=AsyncMock())
+    service = AttentionIntelligence(
+        repository, Access(), Rights(), world=world if world_access != "unavailable" else None
+    )
+    model = FixedAttentionModel(context)
+    operation = service.evaluate(
+        Principal(user_id="synthetic"),
+        context.needs,
+        model=model,
+        operation_key="retry",
+        runtime_run_ref="runtime",
+        expires_at=context.expires_at,
+        committed_world=(revision,),
+    )
+    if world_access == "allowed":
+        assert asyncio.run(operation) == decision
+    else:
+        with pytest.raises((ValueError, PortError)):
+            asyncio.run(operation)
+    assert not model.calls

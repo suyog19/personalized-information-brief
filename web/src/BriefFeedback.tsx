@@ -8,14 +8,18 @@ export function BriefFeedback({ token, trackingId, briefId, onExpired }: {
   const [kind, setKind] = useState('RELEVANCE')
   const [pending, setPending] = useState(false)
   const [status, setStatus] = useState('')
-  const key = useRef(crypto.randomUUID())
+  const operation = useRef({ payload: '', key: crypto.randomUUID() })
   async function submit() {
     setPending(true); setStatus('')
+    const payload = JSON.stringify({ trackingId, briefId, kind, expression, scope: 'BRIEF' })
+    if (operation.current.payload !== payload) {
+      operation.current = { payload, key: crypto.randomUUID() }
+    }
     try {
       await request(`/api/v1/tracking/${encodeURIComponent(trackingId)}/briefs/${encodeURIComponent(briefId)}/feedback`, token, {
-        idempotency_key: key.current, kind, expression, scope: 'BRIEF',
+        idempotency_key: operation.current.key, kind, expression, scope: 'BRIEF',
       })
-      setStatus('Feedback recorded.'); setExpression(''); key.current = crypto.randomUUID()
+      setStatus('Feedback recorded.'); setExpression(''); operation.current.payload = ''
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) onExpired()
       else setStatus('Feedback could not be confirmed. You can retry.')

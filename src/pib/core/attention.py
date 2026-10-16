@@ -62,7 +62,7 @@ class Exposure(Contract):
     run_ref: Reference
     finding_refs: tuple[Reference, ...] = Field(max_length=30)
     published_at: AwareDatetime
-    # A publication association never asserts reading or comprehension.
+    # Opaque candidate associations; never model-authored finding prose or reading/comprehension.
 
 
 class AttentionCommitment(Contract):
@@ -298,14 +298,19 @@ def validate_attention(
     )
     basis.update(o.observation_ref for n in context.needs for o in n.brief.observations)
     for resolution in proposal.commitments:
+        previous = next(
+            c for c in context.commitments if c.commitment_ref == resolution.commitment_ref
+        )
         if resolution.action != "RECONSIDER":
             raise ValueError("model cannot cancel or supersede an outstanding obligation")
         if not now < resolution.reconsider_at <= context.expires_at:
             raise ValueError("commitment reconsideration lacks a future bound")
+        if (
+            not resolution.replacement_candidate_ref
+            and resolution.reconsider_at > previous.expires_at
+        ):
+            raise ValueError("commitment reconsideration exceeds supporting retention")
         if resolution.replacement_candidate_ref:
-            previous = next(
-                c for c in context.commitments if c.commitment_ref == resolution.commitment_ref
-            )
             replacement = candidates.get(resolution.replacement_candidate_ref)
             if replacement is None or replacement[0].tracking_ref != previous.tracking_ref:
                 raise ValueError("commitment replacement crosses intent boundary")

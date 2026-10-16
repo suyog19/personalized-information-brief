@@ -183,6 +183,10 @@ class AttentionIntelligence:
         decision_ref = "atd_" + fingerprint([principal.model_dump(), operation_key])[:32]
         replay = await self.repository.replay(principal, decision_ref, request_digest)
         if replay is not None:
+            if committed_world:
+                if self.world is None:
+                    raise ValueError("attention committed world capability unavailable")
+                await self.world.revalidate(principal, committed_world)
             if replay.personalized:
                 if self.personalization is None:
                     raise ValueError("personalization capability unavailable for private replay")

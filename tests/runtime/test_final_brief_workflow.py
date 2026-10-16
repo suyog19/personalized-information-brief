@@ -120,6 +120,11 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             route = path + "/briefs/" + brief_id
             detail = (await client.get(route, headers=headers)).json()
             if mode in {"attention", "attention-world"}:
+                event = next(
+                    e for e in diagnostics["events"] if e["kind"] == "brief.composition.started"
+                )
+                assert event["data"]["prompt_version"] == "brief-composition-v0.3"
+                assert event["data"]["fidelity_version"] == "brief-fidelity-v0.5"
                 assert (
                     detail["attention"]["personalization_influence"]
                     == "No personal narrative was used."

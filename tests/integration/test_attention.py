@@ -525,10 +525,11 @@ async def publish(parts, decision):
     selection = attention_selection(need, decision)
     source = completion.proposal.briefing
     uncertainties, limitations, unmet = required_qualifications(need.brief)
+    selected = tuple(f for f in source.findings if f.finding_ref in selection.selected_refs)
     content = FinalBriefContent(
         title=source.title,
-        summary={"text": source.summary, "finding_refs": [f.finding_ref for f in source.findings]},
-        findings=source.findings,
+        summary={"text": source.summary, "finding_refs": [f.finding_ref for f in selected]},
+        findings=selected,
         uncertainties=tuple(uncertainties),
         limitations=tuple(limitations),
         unresolved_requirements=tuple(unmet),
@@ -588,6 +589,269 @@ def test_three_investigations_defer_reconsider_publish_then_justified_silence():
                 )
             ).fetchall()
         assert any(r["body"]["version"] == 3 and r["body"]["state"] == "FULFILLED" for r in rows)
+
+    run(exercise())
+
+
+def test_repeated_optional_deferrals_continue_one_commitment_without_accumulating_copies():
+    async def exercise():
+        parts = await prepared()
+        original_ref = None
+        for index in range(5):
+            optional = parts[7].model_copy(
+                update={"communication": "OPTIONAL", "protected_finding_refs": ()}
+            )
+            await evaluate(parts, FixtureModel("DEFER", "SILENT"), f"defer-{index}", optional)
+            pending = (await parts[5].history(parts[0][1], (optional.tracking_ref,)))[1]
+            assert len(pending) == 1
+            original_ref = original_ref or pending[0].commitment_ref
+            assert pending[0].commitment_ref == original_ref
+            assert pending[0].version == index + 1
+            if index < 4:
+                parts = await next_investigation(parts)
+
+    run(exercise())
+
+
+def test_recovery_publication_cannot_fulfil_a_different_decisions_unpublished_findings():
+    async def exercise():
+        from pib.core.attention import AttentionProposal, candidate_ref
+
+        parts = await prepared()
+        values, sessions, launch, intent, _, repository, service, need, gateway, knowledge = parts
+        proposal = parts[4].proposal
+        second_ref = "finding:second"
+        proposal = proposal.model_copy(
+            update={
+                "outcome": proposal.outcome.model_copy(
+                    update={
+                        "findings": (
+                            *proposal.outcome.findings,
+                            proposal.outcome.findings[0].model_copy(
+                                update={"finding_ref": second_ref}
+                            ),
+                        )
+                    }
+                ),
+                "briefing": proposal.briefing.model_copy(
+                    update={
+                        "findings": (
+                            *proposal.briefing.findings,
+                            proposal.briefing.findings[0].model_copy(
+                                update={"finding_ref": second_ref}
+                            ),
+                        )
+                    }
+                ),
+            }
+        )
+        completion = completion_fixture(intent, proposal, values[7])
+        need = need.model_copy(
+            update={
+                "brief": composition_input(intent, completion, (values[7],)),
+                "communication": "OPTIONAL",
+                "protected_finding_refs": (),
+            }
+        )
+        parts = (
+            (*values[:-1], proposal),
+            sessions,
+            launch,
+            intent,
+            completion,
+            repository,
+            service,
+            need,
+            gateway,
+            knowledge,
+        )
+        first_ref = next(iter(need.brief.outcome.findings)).finding_ref
+
+        class Selective(FixtureModel):
+            def __init__(self, selected):
+                super().__init__()
+                self.selected = candidate_ref(need.brief.outcome.run_ref, selected)
+
+            async def generate(self, request, output_type):
+                response = await super().generate(request, output_type)
+                if output_type is AttentionProposal:
+                    output = AttentionProposal.model_validate(response.output)
+                    output = output.model_copy(
+                        update={
+                            "candidates": tuple(
+                                c.model_copy(
+                                    update={
+                                        "action": "SEND"
+                                        if c.candidate_ref == self.selected
+                                        else "DEFER",
+                                        "reconsider_at": need.brief.outcome.evaluated_at
+                                        + timedelta(hours=1),
+                                    }
+                                )
+                                for c in output.candidates
+                            ),
+                            "commitments": tuple(
+                                c.model_copy(update={"replacement_candidate_ref": None})
+                                for c in output.commitments
+                            ),
+                        }
+                    )
+                    response = response.model_copy(
+                        update={"output": output.model_dump(mode="json")}
+                    )
+                return response
+
+        first = await evaluate(parts, Selective(first_ref), "publish-recovery-A")
+        await evaluate(parts, Selective(second_ref), "reconsider-B")
+        await publish(
+            parts, first
+        )  # Recovery of an already composed, still authorized publication.
+        exposure, pending, _ = await repository.history(values[1], (need.tracking_ref,))
+        assert exposure[0].finding_refs == (candidate_ref(need.brief.outcome.run_ref, first_ref),)
+        assert first_ref not in json.dumps(exposure[0].model_dump(mode="json"))
+        assert any(
+            c.candidate_ref == candidate_ref(need.brief.outcome.run_ref, second_ref)
+            for c in pending
+        )
+
+    run(exercise())
+
+
+def test_continuing_a_blocked_need_preserves_each_required_occurrence():
+    async def exercise():
+        parts = await prepared()
+        for index in range(2):
+            blocked = parts[7].model_copy(update={"communication": "REQUIRED", "permitted": False})
+            await evaluate(parts, FixtureModel("BLOCK", "BLOCKED"), f"occurrence-{index}", blocked)
+            exposure, pending, _ = await parts[5].history(parts[0][1], (blocked.tracking_ref,))
+            assert not exposure and len(pending) == index + 1
+            if index == 0:
+                parts = await next_investigation(parts)
+
+    run(exercise())
+
+
+def test_required_inconclusive_occurrence_publishes_qualifications_and_fulfils_need_only():
+    async def exercise():
+        from pib.core.research import ResearchAssessment, StopReason
+
+        parts = await prepared()
+        (
+            values,
+            sessions,
+            launch,
+            intent,
+            completion,
+            repository,
+            service,
+            need,
+            gateway,
+            knowledge,
+        ) = parts
+        limitation = "The required measurement remains unavailable; change cannot be determined."
+        proposal = completion.proposal.model_copy(
+            update={
+                "outcome": completion.proposal.outcome.model_copy(
+                    update={
+                        "assessment": ResearchAssessment.INCONCLUSIVE,
+                        "stop_reason": StopReason.EVIDENCE_INSUFFICIENT,
+                        "findings": (),
+                        "unmet_requirements": (limitation,),
+                        "limitations": (limitation,),
+                    }
+                ),
+                "briefing": completion.proposal.briefing.model_copy(
+                    update={
+                        "findings": (),
+                        "summary": limitation,
+                        "limitations": (limitation,),
+                    }
+                ),
+            }
+        )
+        completion = completion_fixture(intent, proposal, values[7])
+        need = need.model_copy(
+            update={
+                "brief": composition_input(intent, completion, (values[7],)),
+                "communication": "REQUIRED",
+            }
+        )
+        parts = (
+            values,
+            sessions,
+            launch,
+            intent,
+            completion,
+            repository,
+            service,
+            need,
+            gateway,
+            knowledge,
+        )
+        decision = await evaluate(parts)
+        assert not decision.proposal.candidates
+        pending = (await repository.history(values[1], (need.tracking_ref,)))[1]
+        assert len(pending) == 1 and pending[0].candidate_ref == need.need_ref
+        await publish(parts, decision)
+        exposure, pending, _ = await repository.history(values[1], (need.tracking_ref,))
+        assert len(exposure) == 1 and not exposure[0].finding_refs and not pending
+        brief = (await PostgresFinalBriefs(values[0]).list(values[1], need.tracking_ref))[0]
+        assert brief.content.unresolved_requirements == (limitation,)
+        assert (
+            brief.content.summary.text == limitation and brief.outcome.assessment == "INCONCLUSIVE"
+        )
+
+    run(exercise())
+
+
+def test_false_rejection_keeps_original_review_usage_and_outstanding_obligation():
+    async def exercise():
+        first = await prepared()
+        optional = first[7].model_copy(
+            update={"communication": "OPTIONAL", "protected_finding_refs": ()}
+        )
+        await evaluate(first, FixtureModel("DEFER", "SILENT"), "valid-deferral", optional)
+        original = (await first[5].history(first[0][1], (optional.tracking_ref,)))[1]
+        second = await next_investigation(first)
+        optional = second[7].model_copy(
+            update={"communication": "OPTIONAL", "protected_finding_refs": ()}
+        )
+
+        class FalseReject(FixtureModel):
+            async def generate(self, request, output_type):
+                response = await super().generate(request, output_type)
+                if output_type is AttentionReview:
+                    response = response.model_copy(
+                        update={
+                            "output": {
+                                **response.output,
+                                "verdict": "REJECT",
+                                "summary": "Injected false rejection of a permissible deferral.",
+                            }
+                        }
+                    )
+                return response
+
+        gateway = second[8]
+        gateway.provider = FalseReject("DEFER", "SILENT")
+        with pytest.raises(ValueError, match="independent review veto"):
+            await evaluate(second, gateway, "false-rejection", optional)
+        exposure, pending, _ = await second[5].history(second[0][1], (optional.tracking_ref,))
+        assert not exposure and pending == original
+        async with second[0][0].transaction() as cx:
+            operations = await (
+                await cx.execute(
+                    "SELECT record FROM pii.operations WHERE run_id=%s", (gateway.agent_run_id,)
+                )
+            ).fetchall()
+        assert len(operations) == 2
+        rejected = [
+            o["record"]
+            for o in operations
+            if o["record"]["result"]["output"].get("verdict") == "REJECT"
+        ]
+        assert len(rejected) == 1 and rejected[0]["usage"]["input_tokens"] == 100
+        assert len(gateway.provider.calls) == 2
 
     run(exercise())
 
