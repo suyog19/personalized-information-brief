@@ -3,7 +3,10 @@
 **Cluster 4 candidate, 16 October 2026:** [Attention Intelligence](cluster4-attention-intelligence-v0.1.md)
 is one reusable application capability on the existing Runtime, research,
 personalization, World Knowledge, independent assurance and briefing/publication
-paths. Gate A passed after owner reconciliation and the engineering security review.
+paths. Historical Gate A passed after owner reconciliation and engineering review;
+its real-model recheck now FAILS on an unresolved selected-qualification contract
+gap. Publication was withheld; the approved architecture and legacy invariant remain
+intact. See the [funded evidence](../implementation/cluster4-readiness-v0.1.md#funded-development-semantic-evaluation-16-october-2026).
 Migration 0027 separates private derivations from content-free continuity controls;
 versioned selection preserves the legacy all-findings path. The existing lifespan
 sweep performs unpaid attention maintenance. Exposure uses opaque publication

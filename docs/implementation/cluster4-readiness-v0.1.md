@@ -1,8 +1,14 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
-Recorded 16 October 2026. **Gate A PASS for unpaid implementation after owner-directed reconciliation.
-Implementation/semantic/formal acceptance remain separate.**
-Latest reviewed production source: `c8f454432320f299a6717fbbb8480644fb4c8447`,
+Recorded 16 October 2026. **Current Gate A: REOPENED / FAIL (critical gap unresolved) after the funded
+Development pilot exposed a selected-qualification contract conflict. Historical
+Gate A PASS for unpaid implementation is retained below. No formal acceptance.**
+
+See [funded semantic evaluation](#funded-development-semantic-evaluation-16-october-2026)
+for original failures, bounded corrections, calibration, costs and the stopped
+longitudinal study. The approved USD 10 financial ceiling remains unchanged.
+Latest semantic-study production source: `2ab6ec6` (test-fixture correction `9b74219`);
+pre-study reviewed production source: `c8f454432320f299a6717fbbb8480644fb4c8447`,
 `feat/cluster4-attention-intelligence`; no push or deployment. This is the single traceability/evidence record
 for the [authoritative architecture](../architecture/cluster4-attention-intelligence-v0.1.md),
 using the [capability QA standard](../development/capability-development-qa-standard.md).
@@ -116,23 +122,24 @@ M remains the separately governed real-model study, not these fixed adapters.
 
 Status distinctions: implementation and local enforcement are verified at the source
 revision above; synthetic integrated demonstration is evidence of plumbing/state
-continuity only. **No row is semantically evaluated, real-DEV end-to-end accepted or
-formally owner accepted.** QLT rows provide measurement/calibration scaffolding, not
-completed evaluation. Workbook statuses and definitions are unchanged.
+continuity only. **Funded Development calibration and failed integrated pilot evidence now exist;
+no row is real-model end-to-end accepted or formally owner accepted.** The funded
+study section extends this same matrix with per-capability semantic results;
+fixture plumbing, calibration, longitudinal demonstration and acceptance remain separate. Workbook statuses and definitions are unchanged.
 
 | Workbook capability | Requirement | Scenarios | Actual test / evidence | Implemented and locally verified scope |
 | --- | --- | --- | --- | --- |
-| USR-07 | R01/R02/R04 | S01-S04, S07, S11-S13, S19, S27-S29 | U; P `test_holistic_two_intent_context_requires_each_tasks_authorization`; L | Bounded narrative judgment/proposal and independent-review contracts; actual relevance/urgency accuracy remains M-pending |
-| BRF-06 | R02/R03/R04/R09 | S01-S13, S17, S24-S29 | U policy/coverage/grouping/qualification negatives; P `test_three_investigations_defer_reconsider_publish_then_justified_silence`, required-inconclusive and required-occurrence continuation regressions; L | Send/defer/suppress/research/block, grouping associations, reviewed canonical policy projection, exhaustive versioned coverage; legacy all-findings unchanged |
-| BRF-07 | R05/R08 | S03-S05, S09, S17, S21-S23, S30, S32 | P `test_real_runtime_decision_replay_then_atomic_publication_exposure_and_fulfilment`, older-composition recovery versus newer selection; L | Authorized bounded final-Inbox publication history and atomic fulfilment; no reading/comprehension or external-delivery claim |
-| USR-05 | R01/R04/R08 | S10-S13, S19-S20, S28, S32 | P actual stored narratives/independent controls, consent race and deletion; U World replay authority, admitted/foreign history citations and privacy | Existing authorized advisory port consumed for relevance; no new learner or retrieval/scoring framework |
-| USR-08 | R07/R08 | S18-S20, S27 | P historical feedback scope/idempotency; L HTTP feedback retry; B exact retry versus edited feedback identity | Original relevance/usefulness/correctness reactions linked to brief/scope, idempotent capture; current-version scoped reassessment, no durable learning |
-| UX-07 | R02/R04/R07/R08 | S02, S10-S13, S19-S20, S31 | P private explanation withdrawal/factual history; L; B plain-text influence/feedback at two widths | Owner-visible private prioritization/influence explanation, source/consent fences, factual content remains separate |
-| USR-10 (scoped) | R05/R06/R07/R08 | S14-S18, S20-S23, S30, S32 | P three investigations, five optional deferrals with one identity, separate required occurrences, one-shot sweep, edit/race/publication recovery; U original-support expiry; L World A-to-B | Durable commitments and append-only transitions; existing sweep handles time/permission/lifecycle; semantic renewal uses admitted investigations. Broader adaptation deferred |
-| QLT-03 | R09/R10 | S03-S06, S14-S17, S23-S26, S30 | U evaluator-contract/calibration negatives and `test_attention_evaluation.py` false-accept/reject/alternative accounting; P retained false-rejection evidence; L traces | Defect-veto and full-review-coverage controls plus annotated longitudinal measurement; actual evaluator recall/false rejection/missed-change rates pending M |
-| QLT-04 | R09/R10 | S02, S11-S13, S19, S26, S31 | U `test_attention_evaluation.py`; governed paired proposal below | Safe/unsafe/tie/unassessable paired-study accounting; no actual benefit evaluation or benefit claim |
-| USR-06 (interface) | R01/R04/R06 | S06-S07, S13-S15, S28 | U optional RESEARCH disposition; P durable deferred continuity | Reviewed bounded research recommendation/commitment interface; no automatic personalized-research execution or complete capability claim |
-| BRF-08 (interface) | R03/R05/R06 | S17, S21, S24, S30 | U correction target reference closure; immutable-final P/L regressions | Prior actual-publication correction-target association in proposals; full correction/retraction delivery remains deferred |
+| USR-07 | R01/R02/R04 | S01-S04, S07, S11-S13, S19, S27-S29 | U; P `test_holistic_two_intent_context_requires_each_tasks_authorization`; L | Bounded narrative judgment/proposal and independent-review contracts; Development pilot/calibration evidence below; broad relevance/urgency reliability remains unestablished. Funded study: Development judgments partially observed; full contextual reliability unverified. |
+| BRF-06 | R02/R03/R04/R09 | S01-S13, S17, S24-S29 | U policy/coverage/grouping/qualification negatives; P `test_three_investigations_defer_reconsider_publish_then_justified_silence`, required-inconclusive and required-occurrence continuation regressions; L | Send/defer/suppress/research/block, grouping associations, reviewed canonical policy projection, exhaustive versioned coverage; legacy all-findings unchanged. Funded study: FAIL: selected qualifications can force communication of deferred information. |
+| BRF-07 | R05/R08 | S03-S05, S09, S17, S21-S23, S30, S32 | P `test_real_runtime_decision_replay_then_atomic_publication_exposure_and_fulfilment`, older-composition recovery versus newer selection; L | Authorized bounded final-Inbox publication history and atomic fulfilment; no reading/comprehension or external-delivery claim. Funded study: Paid pilots verify zero false exposure under withholding; positive real-model publication unverified. |
+| USR-05 | R01/R04/R08 | S10-S13, S19-S20, S28, S32 | P actual stored narratives/independent controls, consent race and deletion; U World replay authority, admitted/foreign history citations and privacy | Existing authorized advisory port consumed for relevance; no new learner or retrieval/scoring framework. Funded study: Real authorized synthetic advisory retrieved; no real private narrative or learner tested. |
+| USR-08 | R07/R08 | S18-S20, S27 | P historical feedback scope/idempotency; L HTTP feedback retry; B exact retry versus edited feedback identity | Original relevance/usefulness/correctness reactions linked to brief/scope, idempotent capture; current-version scoped reassessment, no durable learning. Funded study: Paid feedback/reassessment not reached because nothing published; local fixture evidence only. |
+| UX-07 | R02/R04/R07/R08 | S02, S10-S13, S19-S20, S31 | P private explanation withdrawal/factual history; L; B plain-text influence/feedback at two widths | Owner-visible private prioritization/influence explanation, source/consent fences, factual content remains separate. Funded study: Real private influence rationale observed; withdrawal after publication not demonstrated. |
+| USR-10 (scoped) | R05/R06/R07/R08 | S14-S18, S20-S23, S30, S32 | P three investigations, five optional deferrals with one identity, separate required occurrences, one-shot sweep, edit/race/publication recovery; U original-support expiry; L World A-to-B | Durable commitments and append-only transitions; existing sweep handles time/permission/lifecycle; semantic renewal uses admitted investigations. Broader adaptation deferred. Funded study: Three durable OPEN/PENDING commitments observed, zero publication associations; A/B/C continuity not demonstrated. |
+| QLT-03 | R09/R10 | S03-S06, S14-S17, S23-S26, S30 | U evaluator-contract/calibration negatives and `test_attention_evaluation.py` false-accept/reject/alternative accounting; P retained false-rejection evidence; L traces | Defect-veto and full-review-coverage controls plus annotated longitudinal measurement; Development false acceptance/rejection measured below; longitudinal missed-change rates remain unverified. Funded study: See funded per-case calibration counts and preserved false acceptance/rejection below; no formal acceptance. |
+| QLT-04 | R09/R10 | S02, S11-S13, S19, S26, S31 | U `test_attention_evaluation.py`; governed paired proposal below | Safe/unsafe/tie/unassessable paired-study accounting; matched real-model sequence stopped before execution; benefit UNASSESSABLE, no benefit claim. Funded study: Matched conditions NOT RUN after pilot contract failure; benefit UNASSESSABLE. |
+| USR-06 (interface) | R01/R04/R06 | S06-S07, S13-S15, S28 | U optional RESEARCH disposition; P durable deferred continuity | Reviewed bounded research recommendation/commitment interface; no automatic personalized-research execution or complete capability claim. Funded study: Real personalized research orchestration not claimed complete; interface scope unchanged. |
+| BRF-08 (interface) | R03/R05/R06 | S17, S21, S24, S30 | U correction target reference closure; immutable-final P/L regressions | Prior actual-publication correction-target association in proposals; full correction/retraction delivery remains deferred. Funded study: Correction-after-publication paid sequence NOT RUN; interface scope unchanged. |
 
 ## Author architecture challenge and Scenario Readiness Gate
 
@@ -480,3 +487,183 @@ suites were not run in this review. Earlier wheel/readiness evidence remains tie
 to its original source revision. The task-created native PostgreSQL container and
 temporary credential/diagnostic files are removed after verification; synthetic
 failed runtime evidence remains in the isolated test database and recorded results.
+
+
+## Funded Development semantic evaluation, 16 October 2026
+
+**Outcome: NOT READY for final functional acceptance review. Gate A recheck FAILS
+on a critical selected-qualification representation gap.** The original Gate A
+PASS and all earlier local/semantic failures remain historical evidence; neither
+successful deterministic tests nor current calibration ACCEPT labels promote a
+workbook capability. All nine approved architecture decisions remain unchanged.
+
+Owner authorization: **USD 10 inclusive of actual and uncertain model charges**,
+separate from historical expenditure. No hosted CI, paid search or deployment.
+The original operational limits remain 100 calls, 600k input/60k output tokens;
+a draft expansion was never activated and no ledger limit/reservation was reset.
+
+### Freeze, execution and evidence
+
+[Original manifest](../../evals/attention/manifest.json) pins 24 Development cases,
+rubric, expected behaviors, schema hashes, prompts, model/tariff and budget before
+payment. [Control v0.2](../../evals/attention/amendments/control-v0.2.json) and
+[control v0.3](../../evals/attention/amendments/control-v0.3.json) record generic
+corrections without changing inputs/labels. Longitudinal execution freezes v0.1,
+v0.3, v0.4 and v0.6 identify the four actual pilot attempts; v0.2/v0.5 also preserve
+intermediate operator/admission corrections. Frozen original inputs remain intact;
+no Validation or sealed Holdout was inspected or executed. Calibration examples
+are separate from the longitudinal admission file. Both are authored Development
+simulations with related subject matter, not independent generalization evidence.
+
+[Per-case results, objections, token usage, costs and receipt hashes](../../evals/attention/results/cluster4-development-20261016.json)
+are the machine-readable evidence extension of the capability matrix above.
+Original requests, provider responses, errors, database state and financial ledger
+remain private under `local-dev-private/cluster4-semantic-20261016`, including
+failed attempts. Sanitized hashes do not replace originals or financial records.
+
+Preflight verified current official [model pricing and Structured Outputs support](https://developers.openai.com/api/docs/models/gpt-6-sol),
+actual schema dispatch, own workload/subject and fresh signed DEV IAM. Execution
+used Python 3.11.9, OpenAI SDK 2.54.0, psycopg 3.3.6, Pydantic 2.14.1 and PostgreSQL
+17 in a dedicated local container. Standard `gpt-6-sol` rates: USD 2/M input,
+USD 0.20/M cached input, USD 10/M output; explicit cache writes disabled. Requests
+use the Standard/default tier and bounded short contexts. The provider exposes a
+model alias, not an immutable snapshot: the requested/returned alias, exact prompts,
+schemas, source revisions, response metadata and usage are retained per operation.
+
+Paid integration reused real Research/Application/Runtime services, World Knowledge,
+authorized personalization, independent Research/Attention/fidelity roles and
+PostgreSQL persistence. The operator drove the existing durable Runtime activity
+entry, not HTTP/Dapr transport. Source acquisition is an owned synthetic tool fixture
+with current rights checks; no network search/fetch. Accepted need and advisory are
+explicit synthetic preconditions admitted under real IAM, not Agent #1 formation,
+real-user learning or a source-quality study. Application writes used the existing
+local role grants and restore fence, not a platform-IAM bypass.
+
+### Evaluator calibration (defect detection is the positive class)
+
+| Frozen cases / prompt version | Defects detected | False acceptance | Valid/alternative accepted | False rejection | Cost USD |
+| --- | --- | --- | --- | --- | --- |
+| Original 24 / v0.1 | 8/9 | 1/9 (11.1%) | 13/15 | 2/15 (13.3%) | 0.190580 |
+| Six targeted rechecks / v0.2 | 3/3 | 0/3 | 3/3 | 0/3 | 0.048934 |
+| Complete unchanged 24 / v0.3 | 9/9 | 0/9 | 15/15 | 0/15 | 0.166424 |
+
+Original false acceptance: incomplete mandatory context was approved for silence.
+Deterministic context validation still vetoes it. False rejections: an unchanged
+policy's unused default fields were mistaken for weakened obligations, and a
+conservative UNKNOWN novelty was rejected despite a valid qualified disposition.
+Generic instructions now distinguish these controls/materiality; no verdict is
+hard-coded and no case ID or expected label enters the reviewer request. All six
+legitimate alternative cases remain acceptable in the final recheck. The current
+24-case pass is a Development recheck after inspected failures, not independent
+Validation, a reliability rate for unseen cases, or proof that ACCEPT is correct.
+
+Outside those calibration denominators, the integrated Research reviewer made one
+false rejection and the Attention reviewer one false acceptance (below). Initial
+isolated pilots also overclaimed knowledge novelty from missing prior World context;
+v0.2's pilot changed that to UNKNOWN. These observations are not silently folded
+into or removed from the frozen calibration counts.
+
+### Integrated pilot failures and bounded corrections
+
+| Attempt / paid model calls / cost USD | Independent assessment and observable outcome |
+| --- | --- |
+| A1 / 4 / 0.066828 | World synthesis embedded communication policy in factual understanding. Research correctly rejected it; World proposal uncommitted, zero publication/exposure |
+| A2 / 5 / 0.095104 | Versioned World/Attention guidance removed policy contamination. Research falsely rejected the complete intermediate candidate brief as final communication, before Attention could select/defer. Zero publication/exposure |
+| A3 / 6 / 0.128048 | Versioned reviewer context preserved independent factual/omission vetoes while identifying intermediate candidate coverage. Attention recommended a justified partial selection but left policy UNRESOLVED. Reviewer falsely ACCEPTed; deterministic protection of all findings vetoed the decision. Runtime FAILED; zero exposure/fulfilment |
+| A4 / 9 / 0.179456 | Attention v0.3 resolved REQUIRED policy and passed review/controls. First composition referenced a deferred finding and was rejected; bounded second composition retained the mandatory deferred qualification. Independent fidelity correctly REJECTed it. Runtime COMPLETED with composition WITHHELD; zero publications/exposures; three OPEN/PENDING commitments without publication associations |
+
+The first separate two-call pilot exposed a citation-whitelist false rejection:
+known evaluated finding/assessment/outcome/requirement evidence references were
+visible but not admitted. `a73f32c` adds only exact already-authorized references;
+foreign references remain rejected. The corrected isolated pilot passed. These
+six total isolated pilot calls cost USD 0.050112, including the v0.2 pilot.
+
+Other bounded corrections: operator runners moved from production evaluation
+packages to `scripts/` after the dependency-boundary test failed; UTF-8 reads are
+explicit. Failed A4 admission cost zero: settled recovery compared only top-level
+Research versions. `2ab6ec6` attributes Attention prompt versions and admits an
+explicitly requested new identity after a relevant correction, retaining settlement,
+approval, owner/intent/version and no-unknown-charge checks. Regression fixture scope
+was initially incomplete; corrected at `9b74219`, all 45 service tests pass. No
+historical run/operation, migration, canonical semantics or publication veto was
+rewritten. No new agent, scheduler, framework or scoring system was introduced.
+
+### Critical gap and smallest correction
+
+`validate_selected_content` mandates **all complete-input qualifications**, including
+those belonging solely to deferred information. In A4 this forced "the offset is
+preliminary" into the brief while the accepted need explicitly deferred calibration
+details. Removing it fails deterministic coverage; including it fails independent
+fidelity. Sending everything or remaining silent also violates this need. The
+architecture cannot currently represent every legitimate outcome of S14/S23/S26.
+
+`test_selected_v01_forces_a_deferred_findings_qualification_into_communication`
+reproduces this conflict offline. Its PASS establishes the gap, not acceptance of
+that behavior. Legacy/all-input protection remains intact. The ADR records the
+minimum proposed correction: versioned qualification provenance/complete coverage,
+all selected-claim and global binding caveats/unmet requirements protected, independently
+reviewed deferral only for qualifications attributable solely to deferred information,
+and fail-closed treatment of unknown scope. Keep full evaluated input, independent
+composition/fidelity, immutable history and the legacy path. No lexical filter,
+silent omission or reinterpretation of the fidelity rejection is an acceptable fix.
+This needs cross-boundary contract review and Gate A closure before resuming paid
+longitudinal execution; no change to an approved architectural principle is proposed.
+
+### Longitudinal, personalization and remaining study
+
+Four pilot investigations used report A; they are **not** the requested A/B/C sequence.
+The fresh matched personalized/baseline cohorts were not executed. Earlier failed
+histories cannot be allowed to confound one treatment. No real-model demonstration
+of B's justified silence, C's correction of an actually published brief, eventual
+fulfilment, paid feedback reassessment or post-publication withdrawal is claimed.
+Three durable open commitments and zero false exposure/fulfilment are observed,
+which is useful partial state evidence, not longitudinal acceptance. **Personalization
+benefit: UNASSESSABLE**. The synthetic advisory visibly influenced prioritization
+without changing supported period values, but no matched utility benefit is measured.
+Cross-intent calibration passes authored two-intent cases; complete integrated
+multi-tracking consolidation remains unverified. Broader privacy/provider erasure,
+live source quality, independent human security/merge review and fresh-machine
+readiness remain outside this paid evidence.
+
+After the contract correction/review and readiness closure: freeze corrected contracts,
+prompts and schemas; repeat the failed pilot; execute A/B/C with fresh matched
+histories, identical facts/needs/feedback/versions and only personalization varied.
+Inspect intermediate judgments/reviews, exact committed World revisions, selected
+qualifications, actual Inbox publications/exposures and commitment transitions.
+Preserve original briefs and corrections; test withdrawal without an extra model call.
+Expected 45-60 integrated model operations and at most 350k input/35k output tokens
+cost at most USD 1.05 at verified rates; a **USD 2 incremental tranche including
+uncertainty**, charged against the remaining original authorization, is a focused
+planning estimate. Revalidate prices, authorization, programme expiry, schemas and
+overall ledger limits first. The original study has only 16 operation slots left:
+any operational-limit amendment must be explicit, frozen and preserve all charges,
+within the unchanged USD 10 ceiling. No such amendment or further paid execution
+is performed by this report. Validation/Holdout and formal owner acceptance remain
+separate governed steps; neither is requested here.
+
+### Exact financial and local verification evidence
+
+**84 completed calls; 248,948 input and 42,759 output tokens. Recorded usage-based
+model cost USD 0.925486; unresolved exposure USD 0; active reservations USD 0;
+unused authorization USD 9.074514.** Every failed semantic/control attempt is included.
+This is provider-usage/tariff accounting, not invoice reconciliation. Private ledger
+SHA256: `acdcf05996cf8461dc754c54bdd613299c395b0ae8ace983d75dc81a17305c45`.
+Historical expenditure and unresolved exposure were neither reset nor reconciled.
+Paid search/hosted CI/deployment expenditure is zero; no push, PR, merge or deployment.
+
+| Command / revision boundary | Result |
+| --- | --- |
+| `.venv-ci/Scripts/python.exe scripts/verify.py fast --part python` after `9b74219` plus the qualification-gap reproduction | PASS: Ruff/format/mypy (196 production files), 1,268 unit/evaluation tests in 26.35s, existing 34-case Development metadata inspection. Two unchanged legacy fixture serialization warnings. An earlier run had one dependency-boundary failure / 1,259 passes before operator relocation; original log retained |
+| `.venv-ci/Scripts/python.exe -m mypy --explicit-package-bases scripts/cluster4_attention_study.py scripts/cluster4_attention_longitudinal.py` | PASS, operator runners checked separately from production packages |
+| `.venv-ci/Scripts/python.exe -m pytest tests/integration -q --tb=short -p no:cacheprovider` using private launcher/DSN, starting source `e42ca90` | PASS: full native collection, 289 tests in 642.12s, separate disposable PostgreSQL database. Later source changes have targeted evidence below; not relabelled as a final-revision full sweep |
+| Targeted `test_attention.py test_integrated_research_storage.py test_final_briefs.py test_evidence_lifecycle.py` | `6d86264`: PASS, 53 native integration tests in 96.45s |
+| Same four files plus `test_research_runtime.py`, `pytest -q --tb=short -p no:cacheprovider` | `9b74219` / production `2ab6ec6`: PASS, 80 native integration tests in 178.02s. This is affected regression coverage, not a second full sweep |
+| `pytest tests/unit/test_final_brief.py -q --tb=short` | PASS: 15 tests, including the critical-gap reproduction; it deliberately documents unaccepted behavior |
+
+No frontend changed, so earlier frontend/browser evidence was not relabelled or
+rerun. Full HTTP/Dapr/runtime, fresh-machine, live-source and matched real-model
+longitudinal suites were not run in this study. Workbook and main are unchanged;
+the unrelated pre-existing integrity manifest edit remains excluded. All capability
+rows retain their precise interface/implementation boundaries and no row is formally
+accepted. The decisive result is the exposed contract failure, not the final
+calibration pass percentage.

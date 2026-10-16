@@ -1,19 +1,18 @@
 # PIB development status
 
-**Cluster 4 implementation candidate, 16 October 2026:** the
-[authoritative decision record](../architecture/cluster4-attention-intelligence-v0.1.md)
-explicitly preserves all nine owner-approved principles. D1 is resolved within the
-agreed private-artifact lifecycle; Gate A passed after the recorded engineering
-security/scenario review. A second adversarial quality pass corrected publication
-coverage, repeated deferrals, World replay authority, opaque exposure, expiry,
-feedback retries and typed historical-fingerprint handling; final local regressions
-are recorded in the evidence matrix. The opt-in implementation has local verification evidence;
-[scope, scenarios, traceability and evidence](../implementation/cluster4-readiness-v0.1.md)
-separate local controls from pending real-model calibration, integrated DEV semantic
-acceptance and independent cross-boundary merge review. No paid execution, push,
-hosted CI, deployment or formal capability acceptance is implied. Cluster 3 closure
-is established by the owner instruction and accepted `93e1dcc` workbook baseline;
-older candidate notes below remain historical.
+**Cluster 4 funded Development study, 16 October 2026:** the nine approved
+[architecture decisions](../architecture/cluster4-attention-intelligence-v0.1.md)
+remain unchanged. Real-model calibration and integrated pilots found defects;
+bounded citation, prompt and settled-recovery corrections retain original failures.
+A critical selected-qualification contract conflict safely withheld publication.
+**Gate A is reopened / FAIL for that unresolved gap; Cluster 4 is not ready for final
+functional acceptance review.** The legacy all-findings invariant remains intact.
+The [single capability/scenario/evidence record](../implementation/cluster4-readiness-v0.1.md#funded-development-semantic-evaluation-16-october-2026)
+separates measured calibration, failed pilots, unexecuted matched longitudinal
+conditions, local regressions and financial accounting. USD 10 is authorized for
+this study only; no hosted CI, paid search, push, merge or deployment. No formal
+acceptance or personalization benefit is claimed. Cluster 3 remains owner-closed at
+accepted integration baseline `93e1dcc`; older candidate notes below are historical.
 
 
 Final Cluster 3 CI closure: owner authorized one additional push-triggered

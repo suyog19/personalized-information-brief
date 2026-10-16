@@ -9,7 +9,10 @@ content-free continuity controls; the legacy all-findings path remains unchanged
 Enablement requires a new immutable approved programme with `attention_approval_ref`
 and final-composition approval. Nothing here authorizes paid execution or deployment.
 See the [scenario, capability and verification record](docs/implementation/cluster4-readiness-v0.1.md),
-including second-pass quality findings and the bounded semantic-evaluation proposal.
+including funded Development results and preserved failures. The real-model pilot
+exposed a critical qualification-coverage conflict: Gate A is reopened, publication
+was safely withheld, and the matched longitudinal study remains incomplete.
+Cluster 4 is not ready for final functional acceptance review.
 Cluster 3 is closed at accepted integration baseline `93e1dcc`; older candidate notes
 below remain historical.
 

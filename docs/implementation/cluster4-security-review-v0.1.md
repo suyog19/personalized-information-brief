@@ -105,3 +105,26 @@ fingerprint for fulfilment, preventing a matching finding ID from settling a
 different outcome version. Final attention/lifecycle/publication regressions pass
 35 cases; the broader native source run passes 288 cases. Exact revision boundaries
 and retained failures are in the single evidence matrix. No new authority is implied.
+
+
+## Funded Development execution, 16 October 2026
+
+The private study uses the developer's existing workload profile and own governed
+subject, fresh signed platform IAM, dedicated local PostgreSQL application role,
+existing owner/version/consent/source-rights checks and empty-local restore fence.
+Only authored synthetic evidence and advisory preconditions are used; no live source
+acquisition, search, credentials in tracked evidence, copied sessions, new platform
+permission, retention exception or hosted infrastructure. Model usage and every
+reservation remain in the new private scope; historical financial exposure is untouched.
+
+Failures were preserved. The World/user-policy separation and intermediate-research
+review corrections are versioned for newly admitted Attention runs; legacy prompts
+remain available. Scoped prompt-version recovery still requires settled successful
+operations, fresh authority and unchanged owned intent; failed/unsettled operations
+are not retried. A critical final selection/qualification conflict was caught before
+publication; no independent gate was bypassed. Proposed qualification coverage needs
+cross-boundary review before changing the current publication contract. Provider/
+backup erasure, production security certification and independent human merge review
+remain unestablished. Private raw receipts and local study state are not public artifacts
+and inherit existing access/retention obligations; published sanitized hashes do not
+replace the originals. No new retention authority is created by preserving this study.

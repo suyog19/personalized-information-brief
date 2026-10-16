@@ -315,3 +315,31 @@ recorded engineering security/scenario challenge. This is architectural readines
 not semantic acceptance, security certification or independent human merge sign-off.
 Implementation tests must establish each control. No paid model/search/CI execution,
 production deployment or merge is authorized by this result.
+
+
+## Real-model challenge, 16 October 2026: selection qualification gap
+
+The nine approved decisions above remain authoritative. The governed Development
+pilot exposed an unresolved representation gap, not a reason to reconsider them.
+`validate_selected_content` preserves every complete-input qualification, including
+qualifications belonging only to deferred findings. The real independent final
+fidelity reviewer correctly vetoed an ancillary calibration qualification that the
+validator required but CanonicalIntent required deferring. No brief was published.
+
+The earlier Gate A PASS is historical. **Current readiness is REOPENED / BLOCKED**
+for this critical S14/S23/S26 contract gap. A regression reproduces the conflict;
+a passing reproduction is not functional acceptance. The legacy all-findings and
+current selected-content invariants have not been relaxed.
+
+Smallest correction for cross-boundary contract review: extend the versioned
+selection/coverage contract with qualification provenance and complete qualification
+coverage. Keep every qualification binding on selected claims, all unresolved
+requirements, and global material caveats; permit deferral only for explicitly
+attributed qualifications of deferred information when independent full-context
+review confirms they do not qualify or contradict selected claims. Unknown scope
+must remain protected or withhold publication. Keep the complete evaluated input,
+legacy validator, independent composition/fidelity authority and immutable history.
+Do not solve this with a string filter, omitted raw evidence, reviewer bypass, a new
+agent or automatic reclassification of global caveats. No such contract change is
+implemented or accepted by this evaluation. See the existing readiness matrix for
+failures, retained evidence, bounded fixes and the incomplete longitudinal study.
