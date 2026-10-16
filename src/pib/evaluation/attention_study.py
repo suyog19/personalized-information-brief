@@ -38,10 +38,19 @@ def save_once(path: Path, value: Any) -> None:
         os.fsync(stream.fileno())
 
 
-def frozen() -> tuple[dict[str, Any], dict[str, Any]]:
+def frozen(control_revision: str = "v0.1") -> tuple[dict[str, Any], dict[str, Any]]:
     import hashlib
 
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    if control_revision == "v0.2":
+        amendment = json.loads((ROOT / "evals/attention/amendments/control-v0.2.json").read_text())
+        if amendment["parent_manifest_sha256"] != hashlib.sha256(MANIFEST.read_bytes()).hexdigest():
+            raise ValueError("Study amendment parent differs")
+        manifest = {**manifest, **amendment["control_versions"]}
+        manifest["recheck_case_order"] = amendment["recheck_case_order"]
+        for name, digest in amendment["additional_files"].items():
+            if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
+                raise ValueError("Frozen longitudinal admission changed")
     for name, digest in manifest["files"].items():
         path = (ROOT / name).resolve()
         if not path.is_relative_to(ROOT / "evals/attention/development"):
@@ -200,8 +209,10 @@ class StudyModel:
             raise
 
 
-async def execute(stage: str, limit: int, pilot_attempt: int = 1) -> None:
-    manifest, corpus = frozen()
+async def execute(
+    stage: str, limit: int, pilot_attempt: int = 1, control_revision: str = "v0.1"
+) -> None:
+    manifest, corpus = frozen(control_revision)
     if os.environ.get("AWS_PROFILE") != "pii-dev-workload":
         raise ValueError("Own authorized workload profile required")
     subject = (ROOT / "local-dev-private/research/dev-owner-subject.txt").read_text().strip()
@@ -221,6 +232,11 @@ async def execute(stage: str, limit: int, pilot_attempt: int = 1) -> None:
     try:
         await model.check()
         if stage == "pilot":
+            pilot_result = OUTPUT / (
+                "pilot-v0.2-result.json" if control_revision == "v0.2" else "pilot-result.json"
+            )
+            if pilot_result.exists():
+                raise ValueError("Completed pilot must not dispatch again")
             decision = await assess_attention(
                 model,
                 AttentionContext.model_validate(corpus["pilot_context"]),
@@ -230,21 +246,31 @@ async def execute(stage: str, limit: int, pilot_attempt: int = 1) -> None:
                 revalidate=model.check,
                 now=lambda: datetime.now(UTC),
             )
-            save_once(OUTPUT / "pilot-result.json", decision.model_dump(mode="json"))
+            save_once(pilot_result, decision.model_dump(mode="json"))
             print("Pilot completed: exact schemas, real IAM and persistent accounting.")
         else:
-            if not (OUTPUT / "pilot-result.json").exists():
+            if not (
+                OUTPUT
+                / ("pilot-v0.2-result.json" if control_revision == "v0.2" else "pilot-result.json")
+            ).exists():
                 raise ValueError("Successful bounded pilot required before expansion")
             completed = 0
-            for case in corpus["cases"]:
-                target = OUTPUT / (case["case_id"] + "-result.json")
+            cases = corpus["cases"]
+            if stage == "corrective":
+                indexed = {case["case_id"]: case for case in cases}
+                cases = [indexed[name] for name in manifest["recheck_case_order"]]
+            for case in cases:
+                suffix = "-v0.2" if stage == "corrective" else ""
+                target = OUTPUT / (case["case_id"] + suffix + "-result.json")
                 if target.exists():
                     continue
                 if completed >= limit:
                     break
                 context = AttentionContext.model_validate(case["context"])
                 request = ModelRequest(
-                    operation_ref="cluster4-calibration:" + case["case_id"],
+                    operation_ref="cluster4-calibration:"
+                    + ("v0.2:" if stage == "corrective" else "")
+                    + case["case_id"],
                     instructions=ATTENTION_REVIEW_INSTRUCTIONS,
                     input_json=json.dumps(
                         {
@@ -252,7 +278,7 @@ async def execute(stage: str, limit: int, pilot_attempt: int = 1) -> None:
                             "proposal": case["proposal"],
                         }
                     ),
-                    prompt_version="attention-review-v0.1",
+                    prompt_version=manifest.get("review_prompt_version", "attention-review-v0.1"),
                     output_schema_version="attention-review-v0.1",
                     max_output_tokens=3500,
                 )
@@ -283,12 +309,15 @@ async def execute(stage: str, limit: int, pilot_attempt: int = 1) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", choices=("pilot", "calibration"), default="pilot")
+    parser.add_argument("--stage", choices=("pilot", "calibration", "corrective"), default="pilot")
     parser.add_argument("--limit", type=int, default=4)
     parser.add_argument("--pilot-attempt", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--control-revision", choices=("v0.1", "v0.2"), default="v0.1")
     parser.add_argument("--dispatch", action="store_true")
     args = parser.parse_args()
-    manifest, corpus = frozen()
+    manifest, corpus = frozen(args.control_revision)
+    if (args.stage == "corrective") != (args.control_revision == "v0.2") and args.stage != "pilot":
+        raise ValueError("Corrective study operations require their explicit control revision")
     if not 1 <= args.limit <= 24:
         raise ValueError("Bounded case count required")
     if not args.dispatch:
@@ -306,7 +335,7 @@ def main() -> None:
     from pib.evaluation.research_live_study import operator_lock
 
     with operator_lock(OUTPUT):
-        asyncio.run(execute(args.stage, args.limit, args.pilot_attempt))
+        asyncio.run(execute(args.stage, args.limit, args.pilot_attempt, args.control_revision))
 
 
 if __name__ == "__main__":

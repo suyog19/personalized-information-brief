@@ -134,8 +134,8 @@ def test_holistic_two_calls_and_input_identity_minimization():
         )
     )
     assert len(model.calls) == 2 and len(checks) == 3
-    assert model.calls[0].prompt_version == "attention-v0.1"
-    assert model.calls[1].prompt_version == "attention-review-v0.1"
+    assert model.calls[0].prompt_version == "attention-proposal-v0.2"
+    assert model.calls[1].prompt_version == "attention-review-v0.2"
     assert "tracking-fixture" not in model.calls[0].input_json
     assert "version-token" not in model.calls[0].input_json
     assert "epoch" not in json.loads(model.calls[0].input_json)

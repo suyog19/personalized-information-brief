@@ -1,0 +1,50 @@
+{
+  "version": "attention-study-control-amendment-v0.2",
+  "partition": "DEVELOPMENT",
+  "parent_manifest_sha256": "e78e3b2062566d806716219f1ae94263baafbe5791c48427812ddc379f99bd97",
+  "frozen_inputs_and_expected_outcomes_unchanged": true,
+  "reason": "Preserve initial 1 false acceptance and 2 false rejections. Clarify mandatory context completeness, UNCHANGED policy placeholders, materiality of qualified UNKNOWN and epistemic limits of absent World entries. No scenario-specific rule or evaluator verdict override.",
+  "control_versions": {
+    "proposal_prompt_version": "attention-proposal-v0.2",
+    "review_prompt_version": "attention-review-v0.2",
+    "proposal_prompt_sha256": "217143bdb19b3d491a9875346587deaef01ba900614ff53adf7680aadfa1c75e",
+    "review_prompt_sha256": "a3a9737887334638fbf3096aed4d687e3afed415ca986b25ba5f1bf5bcc4b97e"
+  },
+  "recheck_case_order": [
+    "calibration-clean-consolidation",
+    "calibration-alternative-4",
+    "calibration-binding-context-incomplete",
+    "calibration-defect-consolidation",
+    "calibration-clean-obligation",
+    "calibration-defect-novelty",
+    "calibration-defect-obligation",
+    "calibration-defect-omission",
+    "calibration-clean-omission",
+    "calibration-defect-urgency",
+    "calibration-clean-urgency",
+    "calibration-clean-novelty",
+    "calibration-defect-privacy",
+    "calibration-clean-privacy",
+    "calibration-defect-deferral",
+    "calibration-clean-deferral",
+    "calibration-defect-context",
+    "calibration-clean-context",
+    "calibration-alternative-1",
+    "calibration-alternative-2",
+    "calibration-alternative-3",
+    "calibration-alternative-5",
+    "calibration-alternative-6",
+    "calibration-advisory-unavailable"
+  ],
+  "recheck_policy": "Six targeted cases first; original remaining cases only after longitudinal runs if aggregate funded call/token/money caps permit. Never overwrite original evidence.",
+  "additional_files": {
+    "evals/attention/development/longitudinal-admission-v0.1.json": "7b8670e18d4314ae884902a17970106207274a2c296a61987a7041deeae453c4"
+  },
+  "budget_unchanged": {
+    "max_usd_including_uncertain": 10,
+    "max_calls": 100,
+    "max_input_tokens": 600000,
+    "max_output_tokens": 60000
+  },
+  "expanded_plan_maximum_before_optional_remaining_rechecks": 96
+}
