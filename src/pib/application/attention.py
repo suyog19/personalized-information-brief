@@ -172,6 +172,7 @@ class AttentionIntelligence:
         qualification_shared_scope: bool = False,
         qualification_partitions: bool = False,
         qualification_source_scopes: bool = False,
+        qualification_mechanical_coverage: bool = False,
     ) -> AttentionDecision:
         """Trusted orchestration only. Model must be the existing budgeted durable gateway."""
         if any(n.advisory is not None for n in needs):
@@ -200,6 +201,8 @@ class AttentionIntelligence:
             )
         if qualification_source_scopes:
             request_digest = fingerprint([request_digest, "qualification-catalog-v0.3"])
+        if qualification_mechanical_coverage:
+            request_digest = fingerprint([request_digest, "qualification-mechanical-coverage-v0.1"])
         decision_ref = "atd_" + fingerprint([principal.model_dump(), operation_key])[:32]
         replay = await self.repository.replay(principal, decision_ref, request_digest)
         if replay is not None:
@@ -291,6 +294,7 @@ class AttentionIntelligence:
             qualifications=qualifications,
             qualification_shared_scope=qualification_shared_scope,
             qualification_partitions=qualification_partitions,
+            qualification_mechanical_coverage=qualification_mechanical_coverage,
         )
         await revalidate()
         await self.repository.commit(principal, context, decision)

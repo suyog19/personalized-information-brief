@@ -1179,3 +1179,30 @@ No publication-gate override or automatic suppression of this objection is propo
 The architecture's nine approved principles remain intact. **STOP is enforced at
 the unmet calibration prerequisite, before spending on a pilot that lacks calibrated
 independent assurance.**
+
+
+## Final bounded contract alignment ? engineering readiness
+
+Supersedes the prior STOP only within the owner's explicit bounded correction.
+Mechanical and semantic responsibilities are separated as recorded in the
+[authoritative architecture](../architecture/cluster4-attention-intelligence-v0.1.md#final-bounded-mechanicalsemantic-alignment-16-october-2026).
+Existing 32 scenarios/acceptance expectations remain unchanged. C4-S23/S24/S26
+are strengthened with whitespace-positive and negation/punctuation/foreign-source
+negative cases, shared scope floors and a misleading predicate split that is
+mechanically VALID but independently vetoed. Observable evidence is exact spans,
+source digest, explicit gap offsets, full reviewer input and withheld disposition;
+a VALID result must never establish semantic independence or turn REJECT into ACCEPT.
+
+Gate A focused amendment: architecture can represent valid selected communication,
+shared/global retention, deferred-only scope, inseparability/withholding and semantic
+veto after mechanical validation. No unresolved architecture/security/retention change;
+engineering readiness passes subject to affected checks. This is not semantic readiness
+or acceptance. Five source-calibration v0.3 cases retain v0.2 source/proposal/expected
+verdicts, adding only trusted mechanical results and new operation identities. Prior
+false rejection and attribution-defective calibration inputs/results remain immutable.
+After local checks: freeze all changed components and calibration inputs, run five cases,
+then exactly one pilot only if all calibration results match with complete review coverage.
+Both matched A/B/C sequences remain conditional on actual pilot publication, exposure
+and commitment verification. Any recurring mechanical/semantic disagreement stops
+paid expansion without another correction cycle. Original cumulative USD10 ceiling,
+starting USD2.665636 settled / USD0 unresolved; no separate allowance or reserve release.

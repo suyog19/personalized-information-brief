@@ -288,11 +288,17 @@ def test_typed_qualification_references_do_not_mask_literal_secrets_or_narrative
 
 
 @pytest.mark.parametrize(
-    "shared,partitioned,source_scopes",
-    [(False, False, False), (True, False, False), (True, True, False), (True, True, True)],
+    "shared,partitioned,source_scopes,mechanical",
+    [
+        (False, False, False, False),
+        (True, False, False, False),
+        (True, True, False, False),
+        (True, True, True, False),
+        (True, True, True, True),
+    ],
 )
 def test_attention_qualification_review_is_complete_and_content_free_selection_is_exact(
-    shared, partitioned, source_scopes
+    shared, partitioned, source_scopes, mechanical
 ):
     import asyncio
     from datetime import timedelta
@@ -356,11 +362,22 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
             qualifications=True,
             qualification_shared_scope=shared,
             qualification_partitions=partitioned,
+            qualification_mechanical_coverage=mechanical,
         )
     )
     assert len(model.requests) == 2
+    if mechanical:
+        import json
+
+        results = json.loads(model.requests[1].input_json)["mechanical_coverage"]
+        assert results[0]["version"] == "qualification-mechanical-coverage-v0.1"
+        assert results[0]["status"] == "VALID"
+        assert len(results[0]["qualifications"]) == len(coverage)
+        assert "NEVER semantic" in model.requests[1].instructions
     assert model.requests[0].prompt_version == (
-        "attention-proposal-v0.7"
+        "attention-proposal-v0.8"
+        if mechanical
+        else "attention-proposal-v0.7"
         if source_scopes
         else "attention-proposal-v0.6"
         if partitioned
@@ -692,7 +709,165 @@ def test_unicode_offsets_and_whitespace_gaps_preserve_original_source():
     assert projected.parts[1].end == len(q.text) - 2
 
 
-def test_partition_composer_and_fidelity_see_full_source_and_exact_span_controls():
+@pytest.mark.parametrize("gap", [" ", "\t", "\r\n", " \t\r\n"])
+def test_mechanical_result_binds_exact_sources_spans_and_explicit_separator_gaps(gap):
+    import hashlib
+
+    from pib.core.brief_qualifications import mechanical_coverage
+
+    input, _, coverage, q, judgment = partition_values()
+    text = gap.join(p.text for p in judgment.parts)
+    world = input.change_context[0].model_copy(update={"uncertainty": text})
+    input = input.model_copy(update={"change_context": (world,)})
+    replacement = next(row for row in catalog(input) if row.text == text)
+    coverage = tuple(
+        judgment.model_copy(
+            update={
+                "qualification_ref": replacement.qualification_ref,
+                "parts": tuple(
+                    p.model_copy(update={"basis_refs": (replacement.qualification_ref,)})
+                    for p in judgment.parts
+                ),
+            }
+        )
+        if row.qualification_ref == q.qualification_ref
+        else row
+        for row in coverage
+    )
+    result = mechanical_coverage(input, coverage)
+    row = next(
+        r for r in result.qualifications if r.qualification_ref == replacement.qualification_ref
+    )
+    assert row.content_sha256 == hashlib.sha256(text.encode()).hexdigest()
+    assert row.separator_gaps == ((len(judgment.parts[0].text), row.spans[1].start),)
+    assert tuple(text[p.start : p.end] for p in row.spans) == tuple(p.text for p in judgment.parts)
+
+
+@pytest.mark.parametrize("gap", [" not ", ";", "\u00a0", "\u200b", " uncertain "])
+def test_mechanical_result_never_normalizes_negation_punctuation_or_other_unicode(gap):
+    from pib.core.brief_qualifications import project_partition
+
+    _, _, _, q, judgment = partition_values()
+    q = q.model_copy(update={"text": gap.join(p.text for p in judgment.parts)})
+    with pytest.raises(ValueError, match="alter or omit"):
+        project_partition(q, judgment)
+
+
+def test_mechanical_result_cannot_reassign_source_ownership():
+    from pib.core.brief_qualifications import project_partition
+
+    _, _, _, q, judgment = partition_values()
+    with pytest.raises(ValueError, match="foreign source"):
+        project_partition(q, judgment.model_copy(update={"qualification_ref": "another-source"}))
+
+
+def test_valid_character_coverage_does_not_override_misleading_clause_separation_veto():
+    import asyncio
+    import json
+    from datetime import timedelta
+
+    from pib.agents.research.attention import assess_attention
+    from pib.core.attention import (
+        AttentionContext,
+        AttentionNeed,
+        AttentionProposalV03,
+        AttentionReviewV03,
+    )
+    from pib.core.brief_qualifications import (
+        QualificationJudgment,
+        QualificationPart,
+        QualificationPartitionJudgment,
+    )
+    from tests.unit.test_attention import proposal_for, review_for
+    from tests.unit.test_final_brief import ScriptedModel
+
+    input, _, _, _, _ = partition_values()
+    text = "Period is not confirmed; calibration shares this uncertainty."
+    input = input.model_copy(
+        update={
+            "change_context": (input.change_context[0].model_copy(update={"uncertainty": text}),)
+        }
+    )
+    context = AttentionContext(
+        needs=(AttentionNeed(tracking_ref="task", edit_token="token", brief=input),),
+        epoch=0,
+        assembled_at=input.outcome.evaluated_at,
+        expires_at=input.outcome.evaluated_at + timedelta(days=1),
+    )
+    q = next(row for row in catalog(input) if row.text == text)
+    coverage = tuple(
+        QualificationPartitionJudgment(
+            qualification_ref=q.qualification_ref,
+            scope="PARTITIONED",
+            parts=(
+                QualificationPart(
+                    text="Period is not",
+                    scope="FINDINGS",
+                    finding_refs=("finding:1",),
+                    rationale="Proposed split",
+                    basis_refs=(q.qualification_ref,),
+                ),
+                QualificationPart(
+                    text="confirmed; calibration shares this uncertainty.",
+                    scope="FINDINGS",
+                    finding_refs=("ancillary",),
+                    rationale="Proposed split",
+                    basis_refs=(q.qualification_ref,),
+                ),
+            ),
+        )
+        if row == q
+        else QualificationJudgment(
+            qualification_ref=row.qualification_ref,
+            scope="UNKNOWN",
+            finding_refs=(),
+            rationale="Retain whole",
+            basis_refs=(row.qualification_ref,),
+        )
+        for row in catalog(input)
+    )
+    proposal = AttentionProposalV03(
+        **proposal_for(context).model_dump(), qualification_coverage=coverage
+    )
+    review = AttentionReviewV03(
+        **{
+            **review_for(context).model_dump(),
+            "verdict": "REJECT",
+            "objections": (
+                {
+                    "severity": "MATERIAL",
+                    "category": "OMISSION",
+                    "message": "Split severs the negated predicate and shared uncertainty.",
+                    "context_refs": (q.qualification_ref,),
+                },
+            ),
+        },
+        checked_qualification_refs=tuple(row.qualification_ref for row in catalog(input)),
+    )
+    model = ScriptedModel([proposal.model_dump(mode="json"), review.model_dump(mode="json")])
+
+    async def revalidate():
+        pass
+
+    with pytest.raises(ValueError, match="veto"):
+        asyncio.run(
+            assess_attention(
+                model,
+                context,
+                decision_ref="bad-split",
+                revalidate=revalidate,
+                now=lambda: context.assembled_at,
+                qualifications=True,
+                qualification_partitions=True,
+                qualification_mechanical_coverage=True,
+            )
+        )
+    assert len(model.requests) == 2
+    assert json.loads(model.requests[1].input_json)["mechanical_coverage"][0]["status"] == "VALID"
+
+
+@pytest.mark.parametrize("mechanical", [False, True])
+def test_partition_composer_and_fidelity_see_full_source_and_exact_span_controls(mechanical):
     import asyncio
     import json
 
@@ -712,7 +887,7 @@ def test_partition_composer_and_fidelity_see_full_source_and_exact_span_controls
         ]
     )
     result = asyncio.run(
-        BriefComposer(model).compose(
+        BriefComposer(model, mechanical_coverage_enabled=mechanical).compose(
             input,
             operation_ref="partition:compose",
             now=lambda: input.outcome.evaluated_at,
@@ -721,9 +896,17 @@ def test_partition_composer_and_fidelity_see_full_source_and_exact_span_controls
     )
     validate_composition(input, result)
     assert result.disposition == "PUBLISHED"
-    assert result.prompt_version == "brief-composition-v0.5"
-    assert result.fidelity_version == "brief-fidelity-v0.7"
+    assert result.prompt_version == (
+        "brief-composition-v0.7" if mechanical else "brief-composition-v0.5"
+    )
+    assert result.fidelity_version == (
+        "brief-fidelity-v0.9" if mechanical else "brief-fidelity-v0.7"
+    )
     for request in model.requests:
+        if mechanical:
+            result = json.loads(request.input_json)["mechanical_coverage"]
+            assert result["status"] == "VALID"
+            assert "Do not repeat established" in request.instructions
         assert q.text in {
             v["text"] for v in json.loads(request.input_json)["qualification_catalog"]
         }
@@ -892,7 +1075,7 @@ def test_inseparable_shared_qualification_withholds_without_losing_source_or_leg
         [content.model_dump(mode="json"), objection, content.model_dump(mode="json"), objection]
     )
     result = asyncio.run(
-        BriefComposer(model, max_attempts=attempts).compose(
+        BriefComposer(model, max_attempts=attempts, mechanical_coverage_enabled=True).compose(
             input,
             operation_ref="inseparable:scope",
             now=lambda: input.outcome.evaluated_at,

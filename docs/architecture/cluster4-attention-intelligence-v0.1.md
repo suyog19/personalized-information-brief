@@ -466,3 +466,45 @@ unknown/global qualifications, inseparable withholding and legacy all-findings.
 After one stable verification/freeze, run one recovery pilot. Recurrence of this
 semantic failure class stops paid execution and automatic correction; matched
 longitudinal evaluation is conditional on actual publication/state-transition success.
+
+
+## Final bounded mechanical/semantic alignment (16 October 2026)
+
+Owner-authorized correction to the controlled recovery false rejection; the nine
+approved principles and publication authority above remain unchanged. The shared
+PII-owned definition is `qualification-mechanical-coverage-v0.1` in
+`core/brief_qualifications.py`, consumed by Research/provenance v0.3, Attention
+proposal v0.8/review v0.7 and selective Brief composition v0.7/fidelity v0.9.
+Research and its independent review preserve complete factual qualifications;
+they do not authorize downstream partitions. Their guidance uses this same
+mechanical definition. Legacy unselected/all-findings publication is unchanged.
+
+Spans are ordered, non-overlapping, zero-based half-open Unicode code-point offsets
+into the exact source identified by qualification_ref and UTF-8 content_sha256.
+Only omitted ASCII SPACE (U+0020), TAB (U+0009), CR (U+000D) and LF (U+000A)
+separators are permitted. Other Unicode whitespace, punctuation, words, negation
+and uncertainty cannot be normalized away or omitted. Original source text is
+retained. Explicit permitted gap offsets, complete spans and source digests form
+the versioned VALID mechanical result. This reuses the existing span projection
+and applicability/provenance controls; it adds no persisted category/table/migration.
+
+Trusted application code validates every source, coverage row, span and binding
+scope floor BEFORE invoking independent Attention review, and computes the same
+result for selected composition/fidelity. Invalid structural coverage fails closed;
+VALID means exact mechanical coverage, not correct semantic ownership. Reviewers
+receive full original context plus this result and judge applicability, shared/global
+conditions, misleading splits, material omissions, negation and canonical obligations.
+No review verdict is rewritten; all material objections and REJECTs still veto.
+Inseparable selected/deferred meaning still requires a legitimate alternative,
+reassessment or withholding. This contract changes neither factual authority nor
+consent, retention, publication eligibility or the legacy all-findings invariant.
+
+New admissions use capability validation v0.9 and explicitly attributed prompts.
+Existing prompt versions and saved evaluations remain available unchanged; no
+historical case expectation is edited. Coverage results remain private model/runtime
+input evidence with existing retention, not new duplicated narrative storage.
+The source digest reuses the existing typed content_sha256 privacy treatment.
+
+Complexity review: one existing mechanical validator/projection and one small typed
+result, reused across boundaries; no additional agent, scheduler, framework or
+semantic classification engine. Semantic applicability remains independently judged.

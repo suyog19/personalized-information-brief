@@ -253,7 +253,7 @@ def test_identity_veto_cannot_receive_semantic_omission_retry(judgment):
     assert not research_revision_allowed(result, revisions=0, remaining_actions=10)
 
 
-@pytest.mark.parametrize("version", ["v0.1", "v0.2"])
+@pytest.mark.parametrize("version", ["v0.1", "v0.2", "v0.3"])
 def test_qualification_authorship_versions_preserve_material_caveats_and_stage_boundary(version):
     from pib.agents.research.agent import ResearchReviewer
 
@@ -275,7 +275,7 @@ def test_qualification_authorship_versions_preserve_material_caveats_and_stage_b
     )
     request = model.calls[0][0]
     assert request.prompt_version.endswith("-qualification-provenance-" + version)
-    assert ("Operational decisions" in request.instructions) == (version == "v0.2")
+    assert ("Operational decisions" in request.instructions) == (version in {"v0.2", "v0.3"})
     assert "Preserve every material uncertainty" in request.instructions
     reviewer = Model(wire)
     run(
@@ -293,7 +293,7 @@ def test_qualification_authorship_versions_preserve_material_caveats_and_stage_b
     )
     request = reviewer.calls[0][0]
     assert request.prompt_version.endswith("-qualification-provenance-" + version)
-    assert ("Operational decisions" in request.instructions) == (version == "v0.2")
+    assert ("Operational decisions" in request.instructions) == (version in {"v0.2", "v0.3"})
     assert (
         "retain it and permit later withholding" in request.instructions
         if version == "v0.2"

@@ -126,9 +126,9 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                 {
                     "attention": "v0.1",
                     "attention-review": "v0.1",
-                    "attention-qualifications": "v0.8",
-                    "attention-qualification-prompt": "attention-proposal-v0.7",
-                    "attention-qualification-review-prompt": "attention-review-v0.6",
+                    "attention-qualifications": "v0.9",
+                    "attention-qualification-prompt": "attention-proposal-v0.8",
+                    "attention-qualification-review-prompt": "attention-review-v0.7",
                     "attention-proposal-prompt": ATTENTION_PROMPT_VERSION,
                     "attention-review-prompt": ATTENTION_REVIEW_PROMPT_VERSION,
                     "world-attention-boundary": "v0.1",
@@ -707,14 +707,17 @@ class ResearchExecution:
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
         agent = ResearchAgent(
-            qualification_provenance_version="v0.2"
+            qualification_provenance_version="v0.3"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.9"
+            else "v0.2"
             if record.snapshot.versions.capability_versions.get("attention-qualifications")
             == "v0.8"
             else "v0.1",
             qualification_provenance=record.snapshot.versions.capability_versions.get(
                 "attention-qualifications"
             )
-            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8"},
+            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
             world_attention_boundary=(
                 record.snapshot.versions.capability_versions.get("world-attention-boundary")
                 == "v0.1"
@@ -1006,14 +1009,17 @@ class ResearchExecution:
             history=context.history,
             historical_context=context.historical_context,
             original_dialogue=context.original_dialogue,
-            qualification_provenance_version="v0.2"
+            qualification_provenance_version="v0.3"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.9"
+            else "v0.2"
             if record.snapshot.versions.capability_versions.get("attention-qualifications")
             == "v0.8"
             else "v0.1",
             qualification_provenance=record.snapshot.versions.capability_versions.get(
                 "attention-qualifications"
             )
-            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8"},
+            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
             attention_selection_available=(
                 record.snapshot.versions.capability_versions.get("attention-research-boundary")
                 == "v0.1"
@@ -1120,7 +1126,7 @@ class ResearchExecution:
                     qualifications=record.snapshot.versions.capability_versions.get(
                         "attention-qualifications"
                     )
-                    in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8"},
+                    in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
                     qualification_shared_scope=record.snapshot.versions.capability_versions.get(
                         "attention-qualification-prompt"
                     )
@@ -1128,15 +1134,20 @@ class ResearchExecution:
                         "attention-proposal-v0.5",
                         "attention-proposal-v0.6",
                         "attention-proposal-v0.7",
+                        "attention-proposal-v0.8",
                     },
                     qualification_partitions=record.snapshot.versions.capability_versions.get(
                         "attention-qualifications"
                     )
-                    in {"v0.6", "v0.7", "v0.8"},
+                    in {"v0.6", "v0.7", "v0.8", "v0.9"},
+                    qualification_mechanical_coverage=record.snapshot.versions.capability_versions.get(
+                        "attention-qualifications"
+                    )
+                    == "v0.9",
                     qualification_source_scopes=record.snapshot.versions.capability_versions.get(
                         "attention-qualifications"
                     )
-                    in {"v0.7", "v0.8"},
+                    in {"v0.7", "v0.8", "v0.9"},
                 )
                 selection = attention_selection(need, attention_decision)
             except Exception:
@@ -1173,7 +1184,13 @@ class ResearchExecution:
                     data={
                         "approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
-                        "prompt_version": "brief-composition-v0.6"
+                        "prompt_version": "brief-composition-v0.7"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get(
+                            "attention-qualifications"
+                        )
+                        == "v0.9"
+                        else "brief-composition-v0.6"
                         if selection and selection.qualification_catalog_version
                         else "brief-composition-v0.5"
                         if selection and selection.version == "brief-selection-v0.3"
@@ -1184,7 +1201,13 @@ class ResearchExecution:
                         else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": "brief-fidelity-v0.8"
+                        "fidelity_version": "brief-fidelity-v0.9"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get(
+                            "attention-qualifications"
+                        )
+                        == "v0.9"
+                        else "brief-fidelity-v0.8"
                         if selection and selection.qualification_catalog_version
                         else "brief-fidelity-v0.7"
                         if selection and selection.version == "brief-selection-v0.3"
@@ -1203,6 +1226,10 @@ class ResearchExecution:
                     model,
                     max_output_tokens=min(5000, record.limits.max_output_tokens),
                     max_attempts=self.composition_attempts,
+                    mechanical_coverage_enabled=record.snapshot.versions.capability_versions.get(
+                        "attention-qualifications"
+                    )
+                    == "v0.9",
                 ).compose(
                     composition_input(intent, completion, sources),
                     operation_ref=action_ref + ":brief",

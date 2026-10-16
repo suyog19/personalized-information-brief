@@ -65,15 +65,73 @@ class QualificationPartitionCoverage(Contract):
     parts: tuple[QualificationSpan, ...] = Field(min_length=2, max_length=8)
 
 
+MECHANICAL_COVERAGE_VERSION: Literal["qualification-mechanical-coverage-v0.1"] = (
+    "qualification-mechanical-coverage-v0.1"
+)
+MECHANICAL_COVERAGE_GUIDANCE = """
+Authoritative qualification-mechanical-coverage-v0.1: spans are zero-based,
+half-open Python Unicode code-point offsets into the exact qualification source.
+Each span preserves the exact source substring, in order, without normalization.
+Only gaps composed entirely of ASCII SPACE, TAB, CR or LF are permitted; these
+separator characters carry no qualification wording. No other character may be
+omitted, rewritten, reordered or duplicated. A validated mechanical_coverage result
+establishes only this source coverage and structural provenance, NEVER semantic
+independence, correct ownership/applicability, permission or publication eligibility.
+Independent reviewers must assess full-source meaning, negation, shared predicates,
+uncertainty, misleading clause separation, omitted conditions and user obligations.
+Do not repeat established character-coverage checks or reject permitted separator
+gaps as lost meaning. Reject any genuine semantic defect even with VALID coverage.
+"""
+_SEPARATORS = " \t\r\n"
+
+
+class MechanicalQualificationCoverage(Contract):
+    qualification_ref: Reference
+    content_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    source_length: int = Field(ge=1)
+    spans: tuple[QualificationSpan, ...]
+    separator_gaps: tuple[tuple[int, int], ...]
+
+
+class MechanicalCoverageResult(Contract):
+    version: Literal["qualification-mechanical-coverage-v0.1"] = MECHANICAL_COVERAGE_VERSION
+    status: Literal["VALID"] = "VALID"
+    qualifications: tuple[MechanicalQualificationCoverage, ...]
+
+
+def _validate_spans(text: str, parts: tuple[QualificationSpan, ...]) -> tuple[tuple[int, int], ...]:
+    cursor = 0
+    gaps = []
+    for part in parts:
+        if (
+            not cursor <= part.start < part.end <= len(text)
+            or text[cursor : part.start].strip(_SEPARATORS)
+            or not text[part.start : part.end].strip(_SEPARATORS)
+        ):
+            raise ValueError("qualification spans overlap, omit or exceed source")
+        if cursor < part.start:
+            gaps.append((cursor, part.start))
+        cursor = part.end
+    if text[cursor:].strip(_SEPARATORS):
+        raise ValueError("qualification spans omit source text")
+    if cursor < len(text):
+        gaps.append((cursor, len(text)))
+    return tuple(gaps)
+
+
 def project_partition(
     qualification: Qualification, judgment: QualificationPartitionJudgment
 ) -> QualificationPartitionCoverage:
+    if judgment.qualification_ref != qualification.qualification_ref:
+        raise ValueError("qualification partition has foreign source reference")
     cursor = 0
     spans = []
     for part in judgment.parts:
-        while cursor < len(qualification.text) and qualification.text[cursor].isspace():
+        while cursor < len(qualification.text) and qualification.text[cursor] in _SEPARATORS:
             cursor += 1
-        if part.text != part.text.strip() or not qualification.text.startswith(part.text, cursor):
+        if part.text != part.text.strip(_SEPARATORS) or not qualification.text.startswith(
+            part.text, cursor
+        ):
             raise ValueError("qualification parts alter or omit source text")
         spans.append(
             QualificationSpan(
@@ -84,7 +142,7 @@ def project_partition(
             )
         )
         cursor += len(part.text)
-    if qualification.text[cursor:].strip():
+    if qualification.text[cursor:].strip(_SEPARATORS):
         raise ValueError("qualification parts omit source text")
     return QualificationPartitionCoverage(
         qualification_ref=judgment.qualification_ref, scope="PARTITIONED", parts=tuple(spans)
@@ -200,17 +258,7 @@ def validate_coverage(
             projected = (
                 project_partition(q, c) if isinstance(c, QualificationPartitionJudgment) else c
             )
-            cursor = 0
-            for part in projected.parts:
-                if (
-                    not cursor <= part.start < part.end <= len(q.text)
-                    or q.text[cursor : part.start].strip()
-                    or not q.text[part.start : part.end].strip()
-                ):
-                    raise ValueError("qualification spans overlap, omit or exceed source")
-                cursor = part.end
-            if q.text[cursor:].strip():
-                raise ValueError("qualification spans omit source text")
+            _validate_spans(q.text, projected.parts)
             # Reuse the same applicability and provenance checks for every part.
             for index, part in enumerate(projected.parts):
                 fields = dict(
@@ -264,6 +312,48 @@ def validate_coverage(
             )
             if not set(item.basis_refs) <= known:
                 raise ValueError("qualification rationale cites foreign basis")
+
+
+def mechanical_coverage(
+    input: BriefInput,
+    coverage: tuple[
+        QualificationCoverage | QualificationPartitionCoverage | QualificationPartitionJudgment, ...
+    ],
+    *,
+    authorized_context_refs: frozenset[str] = frozenset(),
+    catalog_version: CatalogVersion = "qualification-catalog-v0.2",
+) -> MechanicalCoverageResult:
+    """Trusted code produces this result before independent semantic judgment."""
+    validate_coverage(
+        input,
+        coverage,
+        authorized_context_refs=authorized_context_refs,
+        catalog_version=catalog_version,
+    )
+    rows = {q.qualification_ref: q for q in catalog(input, version=catalog_version)}
+    results = []
+    for item in coverage:
+        q = rows[item.qualification_ref]
+        if isinstance(item, QualificationPartitionJudgment):
+            spans = project_partition(q, item).parts
+        elif isinstance(item, QualificationPartitionCoverage):
+            spans = item.parts
+        else:
+            spans = (
+                QualificationSpan(
+                    start=0, end=len(q.text), scope=item.scope, finding_refs=item.finding_refs
+                ),
+            )
+        results.append(
+            MechanicalQualificationCoverage(
+                qualification_ref=q.qualification_ref,
+                content_sha256=hashlib.sha256(q.text.encode("utf-8")).hexdigest(),
+                source_length=len(q.text),
+                spans=spans,
+                separator_gaps=_validate_spans(q.text, spans),
+            )
+        )
+    return MechanicalCoverageResult(qualifications=tuple(results))
 
 
 def retained_qualifications(

@@ -31,6 +31,7 @@ from pib.agents.research.skills import (
     WORLD_SYNTHESIS_INSTRUCTIONS_V02,
     WORLD_SYNTHESIS_VERSION,
 )
+from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.research import SourceObservation, SupportStatus
@@ -111,7 +112,7 @@ class ResearchAgent:
         world_synthesis_version: Literal["v0.2", "v0.3"] = WORLD_SYNTHESIS_VERSION,
         world_attention_boundary: bool = False,
         qualification_provenance: bool = False,
-        qualification_provenance_version: Literal["v0.1", "v0.2"] = "v0.1",
+        qualification_provenance_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.1",
     ) -> None:
         if max_output_tokens < 1:
             raise ValueError("positive model output limit required")
@@ -158,7 +159,9 @@ class ResearchAgent:
                 + (WORLD_ATTENTION_BOUNDARY_GUIDANCE if self._world_attention_boundary else "")
                 + (
                     (
-                        QUALIFICATION_PROVENANCE_GUIDANCE_V02
+                        QUALIFICATION_PROVENANCE_GUIDANCE_V02 + MECHANICAL_COVERAGE_GUIDANCE
+                        if self._qualification_provenance_version == "v0.3"
+                        else QUALIFICATION_PROVENANCE_GUIDANCE_V02
                         if self._qualification_provenance_version == "v0.2"
                         else QUALIFICATION_PROVENANCE_GUIDANCE
                     )
@@ -256,7 +259,7 @@ class ResearchReviewer:
         continuity_review: bool = False,
         attention_selection_available: bool = False,
         qualification_provenance: bool = False,
-        qualification_provenance_version: Literal["v0.1", "v0.2"] = "v0.1",
+        qualification_provenance_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.1",
         continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
@@ -315,7 +318,9 @@ class ResearchReviewer:
                 + (ATTENTION_RESEARCH_REVIEW_GUIDANCE if attention_selection_available else "")
                 + (
                     (
-                        QUALIFICATION_PROVENANCE_GUIDANCE_V02
+                        QUALIFICATION_PROVENANCE_GUIDANCE_V02 + MECHANICAL_COVERAGE_GUIDANCE
+                        if qualification_provenance_version == "v0.3"
+                        else QUALIFICATION_PROVENANCE_GUIDANCE_V02
                         if qualification_provenance_version == "v0.2"
                         else QUALIFICATION_PROVENANCE_GUIDANCE
                     )

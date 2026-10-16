@@ -15,11 +15,16 @@ from pib.core.attention import (
     AttentionReview,
     AttentionReviewV02,
     AttentionReviewV03,
+    attention_basis_refs,
     attention_refs,
     fingerprint,
     validate_attention,
 )
-from pib.core.brief_qualifications import catalog
+from pib.core.brief_qualifications import (
+    MECHANICAL_COVERAGE_GUIDANCE,
+    catalog,
+    mechanical_coverage,
+)
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
@@ -216,6 +221,7 @@ async def assess_attention(
     qualifications: bool = False,
     qualification_shared_scope: bool = False,
     qualification_partitions: bool = False,
+    qualification_mechanical_coverage: bool = False,
 ) -> AttentionDecision:
     context = AttentionContext.model_validate_json(context.model_dump_json())
     if max_output_tokens < 1:
@@ -226,6 +232,8 @@ async def assess_attention(
         raise ValueError("source-scope catalog requires qualification partitions")
     if qualification_partitions and not qualifications:
         raise ValueError("qualification partitions require qualification coverage")
+    if qualification_mechanical_coverage and not qualification_partitions:
+        raise ValueError("mechanical coverage requires qualification partitions")
     if not context.complete or now() >= context.expires_at:
         raise ValueError("attention context unavailable")
     if contains_research_secret_or_payment_data(context.model_dump(mode="json")):
@@ -264,9 +272,12 @@ async def assess_attention(
                 else ""
             )
             + (PARTITION_GUIDANCE if qualification_partitions else "")
-            + (SOURCE_SCOPE_GUIDANCE if context.qualification_catalog_version else ""),
+            + (SOURCE_SCOPE_GUIDANCE if context.qualification_catalog_version else "")
+            + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
             input_json=json.dumps(payload),
-            prompt_version="attention-proposal-v0.7"
+            prompt_version="attention-proposal-v0.8"
+            if qualification_mechanical_coverage
+            else "attention-proposal-v0.7"
             if context.qualification_catalog_version
             else "attention-proposal-v0.6"
             if qualification_partitions
@@ -286,7 +297,14 @@ async def assess_attention(
     )
     await revalidate()
     proposal = proposal_type.model_validate(proposed.output)
-    review_input = {"full_context": payload, "proposal": proposal.model_dump(mode="json")}
+    review_input: dict[str, object] = {
+        "full_context": payload,
+        "proposal": proposal.model_dump(mode="json"),
+    }
+    if qualification_mechanical_coverage:
+        if not isinstance(proposal, AttentionProposalV03):
+            raise ValueError("mechanical coverage requires partition proposal")
+        review_input["mechanical_coverage"] = attention_mechanical_coverage(context, proposal)
     if len(json.dumps(review_input).encode()) > 192000:
         raise ValueError("attention independent review input exceeds byte bound")
     reviewed = await model.generate(
@@ -295,9 +313,12 @@ async def assess_attention(
             instructions=ATTENTION_REVIEW_INSTRUCTIONS
             + (QUALIFICATION_REVIEW_GUIDANCE if qualifications else "")
             + (PARTITION_REVIEW_GUIDANCE if qualification_partitions else "")
-            + (SOURCE_SCOPE_GUIDANCE if context.qualification_catalog_version else ""),
+            + (SOURCE_SCOPE_GUIDANCE if context.qualification_catalog_version else "")
+            + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
             input_json=json.dumps(review_input),
-            prompt_version="attention-review-v0.6"
+            prompt_version="attention-review-v0.7"
+            if qualification_mechanical_coverage
+            else "attention-review-v0.6"
             if context.qualification_catalog_version
             else "attention-review-v0.5"
             if qualification_partitions
@@ -344,3 +365,37 @@ async def assess_attention(
         decided_at=decided,
         personalized=any(n.advisory and n.advisory.get("narratives") for n in context.needs),
     )
+
+
+def attention_mechanical_coverage(
+    context: AttentionContext, proposal: AttentionProposalV03
+) -> list[dict[str, object]]:
+    """One source-bound validation result per need; no semantic verdict implied."""
+    all_refs = attention_basis_refs(context, qualifications=True)
+    known = {
+        q.qualification_ref
+        for n in context.needs
+        for q in catalog(
+            n.brief, version=context.qualification_catalog_version or "qualification-catalog-v0.2"
+        )
+    }
+    coverage = proposal.qualification_coverage
+    if len(coverage) != len(known) or {c.qualification_ref for c in coverage} != known:
+        raise ValueError("qualification coverage incomplete, duplicate or foreign")
+    results = []
+    for need in context.needs:
+        refs = {
+            q.qualification_ref
+            for q in catalog(
+                need.brief,
+                version=context.qualification_catalog_version or "qualification-catalog-v0.2",
+            )
+        }
+        result = mechanical_coverage(
+            need.brief,
+            tuple(c for c in coverage if c.qualification_ref in refs),
+            authorized_context_refs=frozenset(all_refs),
+            catalog_version=context.qualification_catalog_version or "qualification-catalog-v0.2",
+        )
+        results.append({"need_ref": need.need_ref, **result.model_dump(mode="json")})
+    return results

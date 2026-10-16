@@ -6,7 +6,7 @@ from datetime import datetime
 
 from pydantic import ValidationError
 
-from pib.core.brief_qualifications import catalog
+from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE, catalog, mechanical_coverage
 from pib.core.brief_selection import BriefSelection, validate_selection
 from pib.core.final_brief import (
     BRIEF_SCHEMA,
@@ -99,7 +99,12 @@ hides a selected or global condition. Unknown scope requires retention/withholdi
 
 class BriefComposer:
     def __init__(
-        self, model: ModelPort, *, max_output_tokens: int = 5000, max_attempts: int = 2
+        self,
+        model: ModelPort,
+        *,
+        max_output_tokens: int = 5000,
+        max_attempts: int = 2,
+        mechanical_coverage_enabled: bool = False,
     ) -> None:
         if not 1 <= max_output_tokens <= 5000:
             raise ValueError("composition output bound must be 1..5000")
@@ -107,6 +112,7 @@ class BriefComposer:
             raise ValueError("composition attempts must be 1 or 2")
         self.model, self.max_output_tokens = model, max_output_tokens
         self.max_attempts = max_attempts
+        self.mechanical_coverage_enabled = mechanical_coverage_enabled
 
     async def compose(
         self,
@@ -182,6 +188,22 @@ qualification makes communication ineligible, independent fidelity must withhold
             compose_prompt = "brief-composition-v0.6"
             fidelity_version = "brief-fidelity-v0.8"
             composition_instructions += SOURCE_SCOPE_FIDELITY_GUIDANCE
+        if (
+            self.mechanical_coverage_enabled
+            and selection is not None
+            and selection.version == "brief-selection-v0.3"
+        ):
+            if selection.qualification_coverage is None:
+                raise ValueError("mechanical coverage requires qualification coverage")
+            selection_payload["mechanical_coverage"] = mechanical_coverage(
+                input,
+                selection.qualification_coverage,
+                catalog_version=selection.qualification_catalog_version
+                or "qualification-catalog-v0.2",
+            ).model_dump(mode="json")
+            compose_prompt = "brief-composition-v0.7"
+            fidelity_version = "brief-fidelity-v0.9"
+            composition_instructions += MECHANICAL_COVERAGE_GUIDANCE
         attempts: list[CompositionAttempt] = []
         feedback: list[str] = []
         for revision in range(self.max_attempts):
@@ -246,6 +268,11 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                         + (
                             SOURCE_SCOPE_FIDELITY_GUIDANCE
                             if selection is not None and selection.qualification_catalog_version
+                            else ""
+                        )
+                        + (
+                            MECHANICAL_COVERAGE_GUIDANCE
+                            if "mechanical_coverage" in selection_payload
                             else ""
                         )
                         + world_guidance

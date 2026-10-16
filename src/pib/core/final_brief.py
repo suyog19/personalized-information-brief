@@ -99,6 +99,7 @@ class BriefFidelityReview(FidelityResponse):
         "brief-fidelity-v0.6",
         "brief-fidelity-v0.7",
         "brief-fidelity-v0.8",
+        "brief-fidelity-v0.9",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
@@ -126,6 +127,7 @@ class BriefComposition(Contract):
         "brief-composition-v0.4",
         "brief-composition-v0.5",
         "brief-composition-v0.6",
+        "brief-composition-v0.7",
     ] = COMPOSER_PROMPT
     schema_version: Literal[
         "final-brief-content-v0.1",
@@ -142,6 +144,7 @@ class BriefComposition(Contract):
         "brief-fidelity-v0.6",
         "brief-fidelity-v0.7",
         "brief-fidelity-v0.8",
+        "brief-fidelity-v0.9",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -383,6 +386,9 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
         if input.change_context is not None
         else COMPOSER_PROMPT
     )
+    if partitioned and composition.prompt_version == "brief-composition-v0.7":
+        active_prompt = "brief-composition-v0.7"
+        active_fidelity = "brief-fidelity-v0.9"
     if composition.prompt_version != active_prompt:
         raise ValueError("composition prompt version is not active for this input")
     if composition.schema_version != (

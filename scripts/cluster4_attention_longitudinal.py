@@ -456,7 +456,7 @@ async def run(
     manifest, _ = frozen("v0.3")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/qualification-execution-v0.10.json").read_text(
+            (ROOT / "evals/attention/amendments/qualification-execution-v0.11.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -464,7 +464,7 @@ async def run(
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
                 raise ValueError("Longitudinal component changed after freeze: " + name)
     phase = json.loads(
-        (ROOT / "evals/attention/amendments/qualification-execution-v0.10.json").read_text(
+        (ROOT / "evals/attention/amendments/qualification-execution-v0.11.json").read_text(
             encoding="utf-8"
         )
     )
@@ -474,6 +474,17 @@ async def run(
     if stage in {"A", "B", "C"}:
         recovery = phase["controlled_recovery"]
         if cohort == recovery["pilot_cohort"]:
+            for case in phase["source_calibration_cases"]:
+                target = OUTPUT / (case["case_id"] + "-result.json")
+                if not target.exists():
+                    raise ValueError("Pilot requires complete frozen qualification calibration")
+                result = json.loads(target.read_text(encoding="utf-8"))
+                if (
+                    result.get("expected") != case["expected"]
+                    or not result.get("label_match")
+                    or not result.get("review_coverage_complete")
+                ):
+                    raise ValueError("Calibration disagreement blocks the single pilot")
             if (
                 stage != "A"
                 or attempt != recovery["pilot_attempt"]
@@ -481,7 +492,7 @@ async def run(
             ):
                 raise ValueError("Controlled recovery admits exactly one pilot investigation")
         elif cohort == recovery["matched_cohort"] and attempt == 1:
-            assessment_path = OUTPUT / "controlled-recovery-pilot-assessment.json"
+            assessment_path = OUTPUT / "contract-alignment-pilot-assessment.json"
             if not assessment_path.exists():
                 raise ValueError("Matched execution requires recorded pilot assessment")
             assessment = json.loads(assessment_path.read_text(encoding="utf-8"))
@@ -536,13 +547,14 @@ async def run(
                 SOURCE_SCOPE_GUIDANCE,
             )
             from pib.core.attention import AttentionReviewV02, AttentionReviewV03
+            from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE
             from pib.model.models import ModelRequest
 
             source_scopes = stage == "source-calibration"
             partitions = stage != "calibration"
             review_type = AttentionReviewV03 if partitions else AttentionReviewV02
             path = OUTPUT / (
-                "source-calibration-v0.2.json"
+                "source-calibration-v0.3.json"
                 if source_scopes
                 else "partition-calibration-v0.1.json"
                 if partitions
@@ -570,7 +582,7 @@ async def run(
                 response = await paid.generate(
                     ModelRequest(
                         operation_ref=(
-                            "cluster4-source-calibration:v0.2:"
+                            "cluster4-source-calibration:v0.3:"
                             if source_scopes
                             else "cluster4-partition-calibration:v0.1:"
                             if partitions
@@ -580,9 +592,10 @@ async def run(
                         instructions=ATTENTION_REVIEW_INSTRUCTIONS
                         + QUALIFICATION_REVIEW_GUIDANCE
                         + (PARTITION_REVIEW_GUIDANCE if partitions else "")
-                        + (SOURCE_SCOPE_GUIDANCE if source_scopes else ""),
+                        + (SOURCE_SCOPE_GUIDANCE if source_scopes else "")
+                        + (MECHANICAL_COVERAGE_GUIDANCE if source_scopes else ""),
                         input_json=json.dumps(case["input"]),
-                        prompt_version="attention-review-v0.6"
+                        prompt_version="attention-review-v0.7"
                         if source_scopes
                         else "attention-review-v0.5"
                         if partitions
