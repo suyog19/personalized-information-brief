@@ -14,7 +14,8 @@ qualification-coverage correction preserves selected/shared/global caveats and
 deferred lineage. Gate A passes for this narrow correction; actual publication and
 exposure are demonstrated in earlier pilots. A later pilot exposed compound source
 qualifications; lossless-part coverage v0.3 is under local verification. The corrected
-matched longitudinal study remains pending.
+matched longitudinal study remains pending. Controlled recovery uses one publication
+invariant and one frozen pilot; recurrence stops automatic correction and paid expansion.
 Cluster 4 is not ready for final functional acceptance review.
 Cluster 3 is closed at accepted integration baseline `93e1dcc`; older candidate notes
 below remain historical.

@@ -427,3 +427,42 @@ The catalog version is trusted context and immutable selection metadata, never a
 model-selected permission. Legacy catalog v0.2 and historical v0.3 selections without
 the new catalog version retain their original global floors and fingerprints.
 No independent publication authority or accepted canonical meaning changes.
+
+
+### Controlled recovery: one publication invariant
+
+Review across Research, independent Research Review, Attention, independent Attention
+Evaluation, Composer and Fidelity identified a common contract mismatch: Research
+qualifies the complete candidate evidence, while Attention chooses communication;
+producer field location and complete string coverage were mistaken for semantic
+applicability and communication feasibility. Operational commentary was also mixed
+with evidence qualifications. Exact source coverage alone proves neither safe scope
+nor that a selected message can satisfy both fidelity and communication restrictions.
+
+The common invariant is: a selected communication preserves every qualification
+necessary for factual accuracy, uncertainty and accepted user obligations, including
+shared/global conditions; it does not improperly disclose explicitly deferred
+information. Independent Attention evaluation judges the complete candidate set and
+whether the proposed communication can meet this invariant. Composer works within
+that reviewed coverage; independent Fidelity checks the actual full communication
+against all source evidence and obligations. No ACCEPT transfers publication authority.
+If these conditions cannot jointly hold, choose an authorized alternative, seek
+reassessment through existing orchestration, or withhold. Inseparability is a valid
+withholding outcome, not permission to erase a caveat or disclose deferred facts.
+
+Keep the unfinished provenance v0.2 guidance only as an authorship aid: independently
+meaningful qualifications when possible, process observations in review summary,
+all substantive evidence conditions preserved. Deterministic complete coverage,
+exact-text/span/fingerprint controls, binding finding floors, independent semantic
+scope review and final publication veto remain the correctness mechanisms. No new
+scope category, abstraction, migration, framework or model stage is added in this
+recovery. Existing compatibility branches preserve historical records; consolidating
+those branches now would introduce unnecessary historical risk. The latest calibration
+ACCEPT expectation had incorrect comparison attribution; its original case/result
+remain immutable and a separately versioned replacement records the defect.
+
+Local scenarios must cover valid selected/mixed/shared scopes, omissions, retained
+unknown/global qualifications, inseparable withholding and legacy all-findings.
+After one stable verification/freeze, run one recovery pilot. Recurrence of this
+semantic failure class stops paid execution and automatic correction; matched
+longitudinal evaluation is conditional on actual publication/state-transition success.

@@ -303,6 +303,7 @@ async def compose(
     telemetry = PostgresTelemetry(app_db.dsn)
     tools = ControlledStudySource(sessions, principal, admission, expiry)
     execution = ResearchExecution(
+        composition_attempts=1,
         model=paid,
         operations=operations,
         sessions=sessions,
@@ -455,7 +456,7 @@ async def run(
     manifest, _ = frozen("v0.3")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/qualification-execution-v0.9.json").read_text(
+            (ROOT / "evals/attention/amendments/qualification-execution-v0.10.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -463,13 +464,33 @@ async def run(
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
                 raise ValueError("Longitudinal component changed after freeze: " + name)
     phase = json.loads(
-        (ROOT / "evals/attention/amendments/qualification-execution-v0.9.json").read_text(
+        (ROOT / "evals/attention/amendments/qualification-execution-v0.10.json").read_text(
             encoding="utf-8"
         )
     )
     if phase["execution_bounds"]["max_usd_including_uncertain"] != 10:
         raise ValueError("Owner financial ceiling cannot change")
     manifest.update(phase["execution_bounds"])
+    if stage in {"A", "B", "C"}:
+        recovery = phase["controlled_recovery"]
+        if cohort == recovery["pilot_cohort"]:
+            if stage != "A" or attempt != recovery["pilot_attempt"]:
+                raise ValueError("Controlled recovery admits exactly one pilot investigation")
+        elif cohort == recovery["matched_cohort"] and attempt == 1:
+            assessment_path = OUTPUT / "controlled-recovery-pilot-assessment.json"
+            if not assessment_path.exists():
+                raise ValueError("Matched execution requires recorded pilot assessment")
+            assessment = json.loads(assessment_path.read_text(encoding="utf-8"))
+            pilot_result = OUTPUT / recovery["pilot_result"]
+            if (
+                not assessment.get("passed")
+                or assessment.get("result_sha256")
+                != hashlib.sha256(pilot_result.read_bytes()).hexdigest()
+            ):
+                raise ValueError("Failed or mismatched pilot blocks matched execution")
+        else:
+            raise ValueError("Investigation is outside the frozen controlled recovery")
+
     admission = json.loads(
         (ROOT / "evals/attention/development/longitudinal-admission-v0.1.json").read_text(
             encoding="utf-8"
@@ -517,7 +538,7 @@ async def run(
             partitions = stage != "calibration"
             review_type = AttentionReviewV03 if partitions else AttentionReviewV02
             path = OUTPUT / (
-                "source-calibration-v0.1.json"
+                "source-calibration-v0.2.json"
                 if source_scopes
                 else "partition-calibration-v0.1.json"
                 if partitions
@@ -536,11 +557,16 @@ async def run(
             for case in calibration["cases"]:
                 target = OUTPUT / (case["case_id"] + "-result.json")
                 if target.exists():
+                    previous_calibration = json.loads(target.read_text(encoding="utf-8"))
+                    if not previous_calibration.get("label_match") or not previous_calibration.get(
+                        "review_coverage_complete"
+                    ):
+                        raise ValueError("Preserved calibration disagreement blocks redispatch")
                     continue
                 response = await paid.generate(
                     ModelRequest(
                         operation_ref=(
-                            "cluster4-source-calibration:v0.1:"
+                            "cluster4-source-calibration:v0.2:"
                             if source_scopes
                             else "cluster4-partition-calibration:v0.1:"
                             if partitions

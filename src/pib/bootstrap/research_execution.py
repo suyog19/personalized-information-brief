@@ -126,7 +126,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                 {
                     "attention": "v0.1",
                     "attention-review": "v0.1",
-                    "attention-qualifications": "v0.7",
+                    "attention-qualifications": "v0.8",
                     "attention-qualification-prompt": "attention-proposal-v0.7",
                     "attention-qualification-review-prompt": "attention-review-v0.6",
                     "attention-proposal-prompt": ATTENTION_PROMPT_VERSION,
@@ -349,6 +349,7 @@ class ResearchExecution:
         telemetry: TelemetryPort,
         tracking: TrackingRepository | None = None,
         history: ConversationHistoryPort | None = None,
+        composition_attempts: int = 2,
     ) -> None:
         self.model, self.operations, self.sessions, self.artifacts = (
             model,
@@ -362,6 +363,9 @@ class ResearchExecution:
             tools,
             telemetry,
         )
+        if type(composition_attempts) is not int or composition_attempts not in {1, 2}:
+            raise ValueError("composition attempts must be 1 or 2")
+        self.composition_attempts = composition_attempts
         self.tracking, self.history = tracking, history
         self.research_history: ResearchHistoryPort | None = None
         self.world_knowledge: WorldKnowledge | None = None
@@ -703,10 +707,14 @@ class ResearchExecution:
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
         agent = ResearchAgent(
+            qualification_provenance_version="v0.2"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.8"
+            else "v0.1",
             qualification_provenance=record.snapshot.versions.capability_versions.get(
                 "attention-qualifications"
             )
-            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7"},
+            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8"},
             world_attention_boundary=(
                 record.snapshot.versions.capability_versions.get("world-attention-boundary")
                 == "v0.1"
@@ -987,7 +995,8 @@ class ResearchExecution:
             ),
         )
         review = await ResearchReviewer(
-            model=model, max_output_tokens=min(5000, record.limits.max_output_tokens)
+            model=model,
+            max_output_tokens=min(5000, record.limits.max_output_tokens),
         ).review(
             intent,
             proposal,
@@ -997,10 +1006,14 @@ class ResearchExecution:
             history=context.history,
             historical_context=context.historical_context,
             original_dialogue=context.original_dialogue,
+            qualification_provenance_version="v0.2"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.8"
+            else "v0.1",
             qualification_provenance=record.snapshot.versions.capability_versions.get(
                 "attention-qualifications"
             )
-            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7"},
+            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8"},
             attention_selection_available=(
                 record.snapshot.versions.capability_versions.get("attention-research-boundary")
                 == "v0.1"
@@ -1107,7 +1120,7 @@ class ResearchExecution:
                     qualifications=record.snapshot.versions.capability_versions.get(
                         "attention-qualifications"
                     )
-                    in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7"},
+                    in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8"},
                     qualification_shared_scope=record.snapshot.versions.capability_versions.get(
                         "attention-qualification-prompt"
                     )
@@ -1119,11 +1132,11 @@ class ResearchExecution:
                     qualification_partitions=record.snapshot.versions.capability_versions.get(
                         "attention-qualifications"
                     )
-                    in {"v0.6", "v0.7"},
+                    in {"v0.6", "v0.7", "v0.8"},
                     qualification_source_scopes=record.snapshot.versions.capability_versions.get(
                         "attention-qualifications"
                     )
-                    == "v0.7",
+                    in {"v0.7", "v0.8"},
                 )
                 selection = attention_selection(need, attention_decision)
             except Exception:
@@ -1187,7 +1200,9 @@ class ResearchExecution:
             )
             try:
                 composition = await BriefComposer(
-                    model, max_output_tokens=min(5000, record.limits.max_output_tokens)
+                    model,
+                    max_output_tokens=min(5000, record.limits.max_output_tokens),
+                    max_attempts=self.composition_attempts,
                 ).compose(
                     composition_input(intent, completion, sources),
                     operation_ref=action_ref + ":brief",

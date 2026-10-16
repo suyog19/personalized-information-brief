@@ -251,3 +251,51 @@ def test_identity_veto_cannot_receive_semantic_omission_retry(judgment):
     checks = (result.continuity_checks[0].model_copy(update={"judgment": judgment}),)
     result = result.model_copy(update={"continuity_checks": checks})
     assert not research_revision_allowed(result, revisions=0, remaining_actions=10)
+
+
+@pytest.mark.parametrize("version", ["v0.1", "v0.2"])
+def test_qualification_authorship_versions_preserve_material_caveats_and_stage_boundary(version):
+    from pib.agents.research.agent import ResearchReviewer
+
+    _, proposal, observations, wire = values()
+    data = proposal.model_dump(mode="json")
+    # The synthesis response contains proposed updates; consulted history is input,
+    # not provider-owned output. Persisted WorldProposal is a different contract.
+    data["world_knowledge"] = {"updates": data["world_knowledge"]["updates"]}
+    model = Model(data)
+    research_input = context(
+        world_knowledge_available=True,
+        world_context=proposal.world_knowledge.context,
+        observations=observations,
+    ).model_copy(update={"intent": values()[0], "observed_at": proposal.outcome.evaluated_at})
+    run(
+        ResearchAgent(
+            model=model, qualification_provenance=True, qualification_provenance_version=version
+        ).propose(research_input, operation_ref="qualification:author")
+    )
+    request = model.calls[0][0]
+    assert request.prompt_version.endswith("-qualification-provenance-" + version)
+    assert ("Operational decisions" in request.instructions) == (version == "v0.2")
+    assert "Preserve every material uncertainty" in request.instructions
+    reviewer = Model(wire)
+    run(
+        ResearchReviewer(model=reviewer).review(
+            values()[0],
+            proposal,
+            observations,
+            operation_ref="qualification:review",
+            assessed_at=proposal.outcome.evaluated_at,
+            continuity_review=True,
+            continuity_review_version="v0.7",
+            qualification_provenance=True,
+            qualification_provenance_version=version,
+        )
+    )
+    request = reviewer.calls[0][0]
+    assert request.prompt_version.endswith("-qualification-provenance-" + version)
+    assert ("Operational decisions" in request.instructions) == (version == "v0.2")
+    assert (
+        "retain it and permit later withholding" in request.instructions
+        if version == "v0.2"
+        else "retain it globally" in request.instructions
+    )

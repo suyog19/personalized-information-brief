@@ -455,3 +455,24 @@ This is provenance, not permission to omit findings from the complete research
 candidate set or to alter source truth. Later Attention and fidelity reviews remain
 independent vetoes. Do not store user communication policy as factual qualification.
 """
+
+
+QUALIFICATION_PROVENANCE_GUIDANCE_V02 = (
+    QUALIFICATION_PROVENANCE_GUIDANCE
+    + """
+Qualification authorship clarity v0.2:
+When authoring qualifications, use independently meaningful statements with explicit
+applicability where evidence permits. Keep separate limitations separate rather
+than joining unrelated finding-specific conditions under one shared predicate.
+Preserve true shared/global conditions and all source meaning. Do not rewrite an
+inspected quote or omit uncertainty to make a later selection easier. If a caveat
+cannot safely be separated, retain it and permit later withholding.
+Operational decisions (whether a World revision is proposed or which later gates
+apply) belong in action rationale/review summary. They are not by themselves
+material evidence limitations. Preserve every associated substantive evidence
+qualification on its actual findings/assessments, or globally where appropriate.
+Review caveats record additional substantive evidence limitations; review summary
+records process/stage observations. Do not delete a material caveat or assume that
+communicating a candidate is authorized merely because research is accepted.
+"""
+)

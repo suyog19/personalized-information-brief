@@ -98,10 +98,15 @@ hides a selected or global condition. Unknown scope requires retention/withholdi
 
 
 class BriefComposer:
-    def __init__(self, model: ModelPort, *, max_output_tokens: int = 5000) -> None:
+    def __init__(
+        self, model: ModelPort, *, max_output_tokens: int = 5000, max_attempts: int = 2
+    ) -> None:
         if not 1 <= max_output_tokens <= 5000:
             raise ValueError("composition output bound must be 1..5000")
+        if type(max_attempts) is not int or max_attempts not in {1, 2}:
+            raise ValueError("composition attempts must be 1 or 2")
         self.model, self.max_output_tokens = model, max_output_tokens
+        self.max_attempts = max_attempts
 
     async def compose(
         self,
@@ -179,7 +184,7 @@ qualification makes communication ineligible, independent fidelity must withhold
             composition_instructions += SOURCE_SCOPE_FIDELITY_GUIDANCE
         attempts: list[CompositionAttempt] = []
         feedback: list[str] = []
-        for revision in range(2):
+        for revision in range(self.max_attempts):
             ref = f"{operation_ref}:compose:{revision}"
             content = None
             provider = model = None

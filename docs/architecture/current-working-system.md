@@ -21,7 +21,10 @@ associations; fulfilment requires actual published finding coverage and the exac
 outcome version. Optional deferral
 continuation reuses its identity while fresh binding occurrences remain distinct.
 Real-model/DEV semantic acceptance and
-independent cross-boundary merge review remain separate pending gates.
+independent cross-boundary merge review remain separate pending gates. Controlled
+recovery retains the existing coverage machinery and one publication invariant;
+Research qualification authorship guidance is advisory to independent scope/fidelity
+controls. One frozen pilot gates any matched longitudinal expansion.
 
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional

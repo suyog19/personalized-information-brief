@@ -1047,3 +1047,56 @@ The generic typed-reference correction is included in new verification. All fail
 logs remain; neither focused results nor earlier complete sweeps stand in for a
 current complete pass. Spending remains USD2.603816/10, with zero unresolved exposure;
 source-aware paid execution is not yet dispatched.
+
+
+## Owner-bounded controlled recovery, 16 October 2026
+
+Underlying cross-contract diagnosis and common publication invariant are recorded in
+an appended decision in the authoritative ADR. Research owns complete supported
+candidates/evidence qualifications, Attention owns independently reviewed communication
+scope/feasibility, Composer represents selected communication, and independent Fidelity
+checks actual content against full evidence and obligations. Source location, exact
+coverage and internal ACCEPT do not establish safe semantic scope or feasibility.
+Inseparable necessary qualifications may require an authorized alternative or withholding.
+No new category, abstraction, migration, framework, agent or review stage is added.
+Historical compatibility branches are retained to preserve immutable evidence.
+
+Keep provenance v0.2 as an authorship aid, with unchanged deterministic coverage,
+source/version integrity, explicit obligations and independent vetoes. It separates
+process comments from substantive qualifications without deleting evidence limitations.
+The two unfinished tests now supply WorldResearchSynthesis output (updates), not a
+persisted WorldProposal (version/context); their source contracts were not relaxed.
+Focused qualification/reconciliation/selection/legacy suites: **99 passed in 1.57s**.
+FAST/static: **1,327 passed in 14.44s**, unchanged two legacy serialization warnings;
+Ruff/format/mypy PASS (197 production modules plus operator).
+
+| Existing capability/scenario boundary | Controlled verification / required evidence | Status |
+| --- | --- | --- |
+| BRF-06, USR-07; S14/S17/S23/S24/S26 | Positive, mixed review/outcome, shared/global/unknown coverage; exact parts and binding floors; material omissions fail | Focused unit PASS |
+| BRF-06, QLT-03; inseparable shared scope | Necessary caveat retained; independent material fidelity veto produces WITHHELD; no erased source or leaked publication | GLOBAL/UNKNOWN parameter tests PASS; one-attempt case proves no second model call |
+| Cluster 1 legacy publication | All-findings remains exact; historical catalog and prompt paths preserved | Focused legacy tests PASS; complete final regression pending |
+| QLT-03/04; calibration attribution | Prior source-case ACCEPT expectation was defective: period method also qualified comparison; compound no-update caveat scope was unsafe | Original case/expectation/failed result retained; source-calibration v0.2 has an exact-input REJECT replacement and separately authored valid alternatives |
+| BRF-07, scoped USR-10; actual publication/continuity | Research through independent gates, actual brief/exposure and publication-backed commitments | One new frozen pilot only; pending |
+| QLT-03/04; matched longitudinal behavior | Fresh matched-v6 A/B/C both conditions, only after recorded successful pilot assessment | Conditional, not run |
+
+Five replacement calibration inputs are separately authored Development fixtures.
+Two valid variants retain every substantive source qualification while leaving
+operational commentary in process context; observations and accepted need are
+unchanged. One sends only the primary finding, another includes the supported
+qualified comparison. Negative cases omit selected/shared or true global scope;
+the fifth preserves the exact old defective input with corrected versioned REJECT
+classification. No old expectation/corpus/result is overwritten; no Holdout access.
+
+Execution boundary: one pilot (matched-v5 personalized A attempt 3), one composition
+attempt, no automatic new pilot/correction after failure. A failed/mismatched pilot
+assessment blocks matched execution. Study dispatch remains frozen and cumulative
+USD10 inclusive; at admission **162 completed calls, USD2.638272, zero unresolved**.
+Five calibration calls and at most ten pilot calls precede conditional six investigations.
+The original 240-call/1.4M-input/220k-output bounds and every ledger entry remain.
+Current official provider docs reconfirm USD2 input/USD0.20 cached input/USD10 output
+per million, cache writes USD2.50 disabled, Standard service and structured output;
+request bound <=272K avoids the long-context premium. Alias remains unpinned.
+Pricing source: https://developers.openai.com/api/docs/models/gpt-6-sol
+No paid execution before affected integration and one complete stable-revision
+regression pass. On recurrence, stop and report the common cause, architectural
+implications and smallest viable alternatives for owner review; no automatic retuning.

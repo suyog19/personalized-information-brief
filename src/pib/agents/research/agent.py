@@ -16,6 +16,7 @@ from pib.agents.research.skills import (
     DECISION_INSTRUCTIONS,
     PROMPT_VERSION,
     QUALIFICATION_PROVENANCE_GUIDANCE,
+    QUALIFICATION_PROVENANCE_GUIDANCE_V02,
     REVIEW_INSTRUCTIONS,
     REVIEW_VERSION,
     SCHEMA_VERSION,
@@ -110,6 +111,7 @@ class ResearchAgent:
         world_synthesis_version: Literal["v0.2", "v0.3"] = WORLD_SYNTHESIS_VERSION,
         world_attention_boundary: bool = False,
         qualification_provenance: bool = False,
+        qualification_provenance_version: Literal["v0.1", "v0.2"] = "v0.1",
     ) -> None:
         if max_output_tokens < 1:
             raise ValueError("positive model output limit required")
@@ -118,6 +120,7 @@ class ResearchAgent:
         self._world_synthesis_version = world_synthesis_version
         self._world_attention_boundary = world_attention_boundary
         self._qualification_provenance = qualification_provenance
+        self._qualification_provenance_version = qualification_provenance_version
 
     async def decide(self, input: ResearchInput, *, operation_ref: str) -> ResearchDecision:
         input = ResearchInput.model_validate_json(input.model_dump_json())
@@ -153,14 +156,26 @@ class ResearchAgent:
                     else WORLD_SYNTHESIS_INSTRUCTIONS_V02
                 )
                 + (WORLD_ATTENTION_BOUNDARY_GUIDANCE if self._world_attention_boundary else "")
-                + (QUALIFICATION_PROVENANCE_GUIDANCE if self._qualification_provenance else "")
+                + (
+                    (
+                        QUALIFICATION_PROVENANCE_GUIDANCE_V02
+                        if self._qualification_provenance_version == "v0.2"
+                        else QUALIFICATION_PROVENANCE_GUIDANCE
+                    )
+                    if self._qualification_provenance
+                    else ""
+                )
                 if world_synthesis
                 else SYNTHESIS_INSTRUCTIONS,
                 input_json=input.model_dump_json(),
                 prompt_version=(
                     f"world-synthesis-{self._world_synthesis_version}-{PROMPT_VERSION}"
                     + ("-attention-boundary-v0.1" if self._world_attention_boundary else "")
-                    + ("-qualification-provenance-v0.1" if self._qualification_provenance else "")
+                    + (
+                        f"-qualification-provenance-{self._qualification_provenance_version}"
+                        if self._qualification_provenance
+                        else ""
+                    )
                 )
                 if world_synthesis
                 else f"synthesis-{PROMPT_VERSION}",
@@ -241,6 +256,7 @@ class ResearchReviewer:
         continuity_review: bool = False,
         attention_selection_available: bool = False,
         qualification_provenance: bool = False,
+        qualification_provenance_version: Literal["v0.1", "v0.2"] = "v0.1",
         continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
@@ -297,7 +313,15 @@ class ResearchReviewer:
                     else ""
                 )
                 + (ATTENTION_RESEARCH_REVIEW_GUIDANCE if attention_selection_available else "")
-                + (QUALIFICATION_PROVENANCE_GUIDANCE if qualification_provenance else ""),
+                + (
+                    (
+                        QUALIFICATION_PROVENANCE_GUIDANCE_V02
+                        if qualification_provenance_version == "v0.2"
+                        else QUALIFICATION_PROVENANCE_GUIDANCE
+                    )
+                    if qualification_provenance
+                    else ""
+                ),
                 input_json=json.dumps(
                     {
                         "intent": intent.model_dump(mode="json"),
@@ -324,7 +348,11 @@ class ResearchReviewer:
                 ),
                 prompt_version=criteria
                 + ("-attention-boundary-v0.1" if attention_selection_available else "")
-                + ("-qualification-provenance-v0.1" if qualification_provenance else ""),
+                + (
+                    f"-qualification-provenance-{qualification_provenance_version}"
+                    if qualification_provenance
+                    else ""
+                ),
                 output_schema_version=criteria,
                 max_output_tokens=self._max_output_tokens,
             ),

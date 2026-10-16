@@ -829,3 +829,78 @@ def test_source_catalog_attributes_mixed_caveats_without_rewriting_legacy_scope(
         and result.fidelity_version == "brief-fidelity-v0.8"
     )
     validate_composition(input, result)
+
+
+@pytest.mark.parametrize("scope,attempts", [("GLOBAL", 1), ("UNKNOWN", 2)])
+def test_inseparable_shared_qualification_withholds_without_losing_source_or_legacy(
+    scope, attempts
+):
+    import asyncio
+
+    from pib.agents.brief_composer import BriefComposer
+    from pib.core.brief_qualifications import catalog_fingerprint
+    from pib.core.final_brief import validate_selected_content
+    from tests.unit.test_final_brief import ScriptedModel
+
+    input, content, coverage = values(shared=True)
+    text = "The period and calibration estimates share an unverified confidence bound."
+    input = input.model_copy(update={"review_caveats": (*input.review_caveats, text)})
+    coverage = tuple(
+        QualificationCoverage(
+            qualification_ref=q.qualification_ref,
+            scope=scope if q.text == text else "FINDINGS" if q.minimum_finding_refs else "UNKNOWN",
+            finding_refs=() if q.text == text else q.minimum_finding_refs,
+        )
+        for q in catalog(input, version="qualification-catalog-v0.3")
+    )
+    selection = selection_for(input, coverage).model_copy(
+        update={
+            "version": "brief-selection-v0.3",
+            "qualification_catalog_version": "qualification-catalog-v0.3",
+            "qualification_fingerprint": catalog_fingerprint(
+                input, version="qualification-catalog-v0.3"
+            ),
+        }
+    )
+    content = selected_content(input, content, coverage, "qualification-catalog-v0.3")
+    assert text in content.limitations
+    with pytest.raises(ValueError, match="omits material limitations"):
+        validate_selected_content(
+            input,
+            content.model_copy(
+                update={"limitations": tuple(v for v in content.limitations if v != text)}
+            ),
+            selection,
+        )
+    # Coverage is not evidence that a communication is feasible. A full-source
+    # independent veto must survive even a structurally complete selection.
+    objection = {
+        "verdict": "REJECT",
+        "summary": "Inseparable qualification discloses user-deferred information.",
+        "objections": [
+            {
+                "severity": "MATERIAL",
+                "category": "PRESENTATION",
+                "message": "The shared qualification necessarily discloses the deferred detail.",
+                "context_refs": [
+                    next(q.qualification_ref for q in catalog(input) if q.text == text)
+                ],
+            }
+        ],
+    }
+    model = ScriptedModel(
+        [content.model_dump(mode="json"), objection, content.model_dump(mode="json"), objection]
+    )
+    result = asyncio.run(
+        BriefComposer(model, max_attempts=attempts).compose(
+            input,
+            operation_ref="inseparable:scope",
+            now=lambda: input.outcome.evaluated_at,
+            selection=selection,
+        )
+    )
+    assert result.disposition == "WITHHELD"
+    assert len(result.attempts) == attempts
+    assert len(model.requests) == attempts * 2
+    assert all(a.fidelity and a.fidelity.verdict == "REJECT" for a in result.attempts)
+    assert text in {q.text for q in catalog(input)}

@@ -10,7 +10,8 @@ stays traceable, and legacy all-findings behavior remains intact. **Gate A passe
 for the narrow correction; actual publication/exposure is demonstrated. Corrected
 a later compound-qualification gap requires lossless-part coverage, currently under
 local verification. Matched longitudinal evaluation and final functional acceptance
-remain pending.**
+remain pending. Controlled recovery requires one stable regression and one pilot;
+recurring qualification failure stops further automatic correction.**
 The [single capability/scenario/evidence record](../implementation/cluster4-readiness-v0.1.md#funded-development-semantic-evaluation-16-october-2026)
 separates measured calibration, failed pilots, pending matched longitudinal
 conditions, local regressions and financial accounting. USD 10 is authorized for
