@@ -643,7 +643,12 @@ def test_scheduled_admission_does_not_consume_the_on_demand_identity():
 def test_failed_attention_retest_needs_explicit_corrected_component_and_settlement(defect):
     async def exercise():
         service, record, _, _, sessions, _, _, _ = service_fixture()
-        service.program = service.program.model_copy(update={"attention_approval_ref": "fixture"})
+        service.program = service.program.model_copy(
+            update={
+                "attention_approval_ref": "fixture",
+                "brief_composition_approval_ref": "fixture",
+            }
+        )
         service.versions = service.versions.model_copy(
             update={
                 "capability_versions": {
