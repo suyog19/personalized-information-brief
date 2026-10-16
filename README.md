@@ -4,7 +4,7 @@
 [Attention Intelligence decision record](docs/architecture/cluster4-attention-intelligence-v0.1.md)
 preserves the nine owner-approved principles. One bounded holistic skill and independent
 review reuse the existing Runtime, orchestration, personal/World context, Brief Composer,
-publication and Inbox paths. Migrations 0027/0028/0029 add private dependency-bound artifacts and
+publication and Inbox paths. Migrations 0027/0028/0029/0030 add private dependency-bound artifacts and
 content-free continuity controls; the legacy all-findings path remains unchanged.
 Enablement requires a new immutable approved programme with `attention_approval_ref`
 and final-composition approval. Nothing here authorizes paid execution or deployment.

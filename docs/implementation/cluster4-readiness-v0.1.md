@@ -1100,3 +1100,12 @@ Pricing source: https://developers.openai.com/api/docs/models/gpt-6-sol
 No paid execution before affected integration and one complete stable-revision
 regression pass. On recurrence, stop and report the common cause, architectural
 implications and smallest viable alternatives for owner review; no automatic retuning.
+
+
+Controlled recovery production code `951b234`: affected native PostgreSQL collection
+**58 passed in 218.13s** on a newly created empty owned database. No production code
+changed afterward; the remaining dispatcher change fences the single allowed pilot
+condition. Dapr and the one final stable-revision complete regression are separate
+pending evidence. Provider pricing/structured-output support was rechecked against
+the official model page before any new paid dispatch. Current spend remains
+USD2.638272, 162 completed calls and zero active/uncertain reservations.

@@ -474,7 +474,11 @@ async def run(
     if stage in {"A", "B", "C"}:
         recovery = phase["controlled_recovery"]
         if cohort == recovery["pilot_cohort"]:
-            if stage != "A" or attempt != recovery["pilot_attempt"]:
+            if (
+                stage != "A"
+                or attempt != recovery["pilot_attempt"]
+                or condition != recovery["pilot_condition"]
+            ):
                 raise ValueError("Controlled recovery admits exactly one pilot investigation")
         elif cohort == recovery["matched_cohort"] and attempt == 1:
             assessment_path = OUTPUT / "controlled-recovery-pilot-assessment.json"
