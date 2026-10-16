@@ -26,7 +26,7 @@ from pib.identity.models import AuthorizationRequest, Principal
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.schema import schema_hash
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "local-dev-private/cluster4-semantic-20261016"
 MANIFEST = ROOT / "evals/attention/manifest.json"
 

@@ -9,9 +9,9 @@ import pytest
 
 from pib.core.attention import AttentionReview
 from pib.core.errors import PortError
-from pib.evaluation import attention_study as study
 from pib.identity.models import Principal
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
+from scripts import cluster4_attention_study as study
 
 
 def request(ref="unpaid"):
@@ -98,3 +98,46 @@ def test_total_token_bound_denies_before_provider(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="token allowance"):
         asyncio.run(model.generate(request(), AttentionReview))
     assert provider.calls == 0
+
+
+@pytest.mark.parametrize(
+    "bad_url", ["https://elsewhere.example/", "https://cedar.example/study/other"]
+)
+def test_longitudinal_fixture_denies_any_unadmitted_source(bad_url):
+    from datetime import UTC, datetime, timedelta
+
+    from pib.tools.models import ToolRequest
+    from scripts.cluster4_attention_longitudinal import ControlledStudySource
+
+    source = ControlledStudySource(
+        None,
+        Principal(user_id="synthetic"),
+        {"source_url": "https://cedar.example/study/c1"},
+        datetime.now(UTC) + timedelta(hours=1),
+    )
+    with pytest.raises(ValueError, match="not authorized"):
+        asyncio.run(
+            source.execute(
+                ToolRequest(
+                    operation_ref="unpaid",
+                    tool_name="research.inspect",
+                    tool_version="v0.1",
+                    arguments={"url": bad_url},
+                )
+            )
+        )
+
+
+def test_longitudinal_fixture_expiry_blocks_post_call_evidence_reuse():
+    from datetime import UTC, datetime, timedelta
+
+    from scripts.cluster4_attention_longitudinal import ControlledStudySource
+
+    sessions = SimpleNamespace(live_record=AsyncMock(), permits=AsyncMock(return_value=[]))
+    principal = Principal(user_id="synthetic")
+    source = ControlledStudySource(
+        sessions, principal, {}, datetime.now(UTC) - timedelta(seconds=1)
+    )
+    with pytest.raises(ValueError, match="authority unavailable"):
+        asyncio.run(source.revalidate_evidence(principal, "unpaid"))
+    sessions.live_record.assert_not_called()

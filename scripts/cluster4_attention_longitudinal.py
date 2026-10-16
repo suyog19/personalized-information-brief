@@ -49,7 +49,6 @@ from pib.bootstrap.local_knowledge_setup import initialize
 from pib.bootstrap.research import ResearchConfiguration, install_program
 from pib.bootstrap.research_execution import ResearchExecution, research_versions
 from pib.core.attention import AttentionFeedback
-from pib.evaluation.attention_study import OUTPUT, ROOT, StudyModel, frozen, save_once
 from pib.evaluation.research_live_study import operator_lock
 from pib.identity.models import AuthorizationDecision, AuthorizationRequest, Principal
 from pib.persistence.models import ConversationEvidence
@@ -59,6 +58,7 @@ from pib.runtime.models import ResourceLimits, RunStatus
 from pib.runtime.policy import fingerprint
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.research import InspectionResult, SourceRightsGrant
+from scripts.cluster4_attention_study import OUTPUT, ROOT, StudyModel, frozen, save_once
 
 
 class ControlledStudySource:
@@ -451,7 +451,7 @@ async def run(condition: str, stage: str, dispatch: bool) -> None:
     manifest, _ = frozen("v0.2")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/longitudinal-execution-v0.1.json").read_text()
+            (ROOT / "evals/attention/amendments/longitudinal-execution-v0.2.json").read_text()
         )
         for name, digest in freeze["component_sha256"].items():
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
