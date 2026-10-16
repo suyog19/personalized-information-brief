@@ -170,12 +170,15 @@ class AttentionIntelligence:
         max_output_tokens: int = 4096,
         qualifications: bool = False,
         qualification_shared_scope: bool = False,
+        qualification_partitions: bool = False,
     ) -> AttentionDecision:
         """Trusted orchestration only. Model must be the existing budgeted durable gateway."""
         if any(n.advisory is not None for n in needs):
             raise ValueError("personal context must originate in the authorized port")
         if qualification_shared_scope and not qualifications:
             raise ValueError("shared qualification policy requires qualification coverage")
+        if qualification_partitions and not qualifications:
+            raise ValueError("qualification partitions require qualification coverage")
         await self._authorize(principal, needs)
         request_digest = fingerprint(
             [
@@ -188,6 +191,10 @@ class AttentionIntelligence:
             request_digest = fingerprint([request_digest, "attention-qualifications-v0.1"])
         if qualification_shared_scope:
             request_digest = fingerprint([request_digest, "attention-qualification-shared-v0.1"])
+        if qualification_partitions:
+            request_digest = fingerprint(
+                [request_digest, "attention-qualification-partitions-v0.1"]
+            )
         decision_ref = "atd_" + fingerprint([principal.model_dump(), operation_key])[:32]
         replay = await self.repository.replay(principal, decision_ref, request_digest)
         if replay is not None:
@@ -275,6 +282,7 @@ class AttentionIntelligence:
             max_output_tokens=max_output_tokens,
             qualifications=qualifications,
             qualification_shared_scope=qualification_shared_scope,
+            qualification_partitions=qualification_partitions,
         )
         await revalidate()
         await self.repository.commit(principal, context, decision)

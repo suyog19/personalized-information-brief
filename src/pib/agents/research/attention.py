@@ -11,8 +11,10 @@ from pib.core.attention import (
     AttentionDecision,
     AttentionProposal,
     AttentionProposalV02,
+    AttentionProposalV03,
     AttentionReview,
     AttentionReviewV02,
+    AttentionReviewV03,
     attention_refs,
     fingerprint,
     validate_attention,
@@ -130,6 +132,31 @@ preserves the qualification; allow legitimate evidence-supported alternate scope
 An ACCEPT cannot waive deterministic coverage or final independent fidelity.
 """
 
+PARTITION_GUIDANCE = """
+Qualification coverage v0.3 additionally permits PARTITIONED coverage when a source
+paragraph contains independently applicable qualifications. Supply 2-8 exact trimmed
+source substrings in original order, covering ALL non-whitespace source characters.
+Do not rewrite, summarize, duplicate or drop any source text. Each part has its own
+scope, finding_refs, rationale and basis_refs. Every part inherits the original
+minimum_finding_refs and global_required constraints. Retain shared predicates,
+negation, comparisons and uncertainty with every claim they qualify. A contiguous
+split alone does not establish semantic independence. Never split to hide a caveat.
+If safe applicability cannot be established, use whole GLOBAL/UNKNOWN coverage or
+withhold. Whole-source coverage remains valid; no particular partition is required.
+"""
+PARTITION_REVIEW_GUIDANCE = """
+For PARTITIONED coverage, independently inspect each exact part in the FULL source
+paragraph and evidence. Reject a split that separates negation, a shared predicate,
+comparison, uncertainty or any material condition from the selected claim, even
+when every source character is accounted for. Check each part's inherited scope
+floor. Allow different safe partitions and conservative whole UNKNOWN coverage.
+Check each parent qualification_ref once; parts do not create factual evidence.
+"""
+QUALIFICATION_GUIDANCE_V06 = QUALIFICATION_GUIDANCE_V05.replace(
+    "Do not split, rewrite or erase the\noriginal qualification to obtain publication.",
+    "Do not rewrite or erase source text. Use lossless parts only as specified below.",
+)
+
 
 def semantic_attention_input(
     context: AttentionContext, *, qualifications: bool = False
@@ -172,19 +199,34 @@ async def assess_attention(
     max_output_tokens: int = 4096,
     qualifications: bool = False,
     qualification_shared_scope: bool = False,
+    qualification_partitions: bool = False,
 ) -> AttentionDecision:
     context = AttentionContext.model_validate_json(context.model_dump_json())
     if max_output_tokens < 1:
         raise ValueError("attention output budget invalid")
     if qualification_shared_scope and not qualifications:
         raise ValueError("shared qualification policy requires qualification coverage")
+    if qualification_partitions and not qualifications:
+        raise ValueError("qualification partitions require qualification coverage")
     if not context.complete or now() >= context.expires_at:
         raise ValueError("attention context unavailable")
     if contains_research_secret_or_payment_data(context.model_dump(mode="json")):
         raise ValueError("attention technical privacy denied")
     payload = semantic_attention_input(context, qualifications=qualifications)
-    proposal_type = AttentionProposalV02 if qualifications else AttentionProposal
-    review_type = AttentionReviewV02 if qualifications else AttentionReview
+    proposal_type = (
+        AttentionProposalV03
+        if qualification_partitions
+        else AttentionProposalV02
+        if qualifications
+        else AttentionProposal
+    )
+    review_type = (
+        AttentionReviewV03
+        if qualification_partitions
+        else AttentionReviewV02
+        if qualifications
+        else AttentionReview
+    )
     if len(json.dumps(payload).encode()) > 192000:
         raise ValueError("attention semantic projection exceeds byte bound")
     await revalidate()
@@ -194,20 +236,29 @@ async def assess_attention(
             instructions=ATTENTION_INSTRUCTIONS
             + (
                 (
-                    QUALIFICATION_GUIDANCE_V05
+                    QUALIFICATION_GUIDANCE_V06
+                    if qualification_partitions
+                    else QUALIFICATION_GUIDANCE_V05
                     if qualification_shared_scope
                     else QUALIFICATION_GUIDANCE
                 )
                 if qualifications
                 else ""
-            ),
+            )
+            + (PARTITION_GUIDANCE if qualification_partitions else ""),
             input_json=json.dumps(payload),
-            prompt_version="attention-proposal-v0.5"
+            prompt_version="attention-proposal-v0.6"
+            if qualification_partitions
+            else "attention-proposal-v0.5"
             if qualification_shared_scope
             else "attention-proposal-v0.4"
             if qualifications
             else ATTENTION_PROMPT_VERSION,
-            output_schema_version="attention-v0.2" if qualifications else ATTENTION_VERSION,
+            output_schema_version="attention-v0.3"
+            if qualification_partitions
+            else "attention-v0.2"
+            if qualifications
+            else ATTENTION_VERSION,
             max_output_tokens=min(5000 if qualifications else 4096, max_output_tokens),
         ),
         proposal_type,
@@ -221,12 +272,17 @@ async def assess_attention(
         ModelRequest(
             operation_ref=decision_ref + ":review",
             instructions=ATTENTION_REVIEW_INSTRUCTIONS
-            + (QUALIFICATION_REVIEW_GUIDANCE if qualifications else ""),
+            + (QUALIFICATION_REVIEW_GUIDANCE if qualifications else "")
+            + (PARTITION_REVIEW_GUIDANCE if qualification_partitions else ""),
             input_json=json.dumps(review_input),
-            prompt_version="attention-review-v0.4"
+            prompt_version="attention-review-v0.5"
+            if qualification_partitions
+            else "attention-review-v0.4"
             if qualifications
             else ATTENTION_REVIEW_PROMPT_VERSION,
-            output_schema_version="attention-review-v0.2"
+            output_schema_version="attention-review-v0.3"
+            if qualification_partitions
+            else "attention-review-v0.2"
             if qualifications
             else ATTENTION_REVIEW_VERSION,
             max_output_tokens=min(3500, max_output_tokens),
@@ -238,8 +294,16 @@ async def assess_attention(
     decided = now()
     validate_attention(context, proposal, review, decided)
     return AttentionDecision(
-        version="attention-v0.2" if qualifications else ATTENTION_VERSION,
-        review_version="attention-review-v0.2" if qualifications else ATTENTION_REVIEW_VERSION,
+        version="attention-v0.3"
+        if qualification_partitions
+        else "attention-v0.2"
+        if qualifications
+        else ATTENTION_VERSION,
+        review_version="attention-review-v0.3"
+        if qualification_partitions
+        else "attention-review-v0.2"
+        if qualifications
+        else ATTENTION_REVIEW_VERSION,
         decision_ref=decision_ref,
         context_fingerprint=context.fingerprint,
         review_fingerprint=fingerprint(

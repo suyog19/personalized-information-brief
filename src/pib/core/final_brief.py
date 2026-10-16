@@ -6,7 +6,12 @@ from typing import Final, Literal
 
 from pydantic import AwareDatetime, Field
 
-from pib.core.brief_qualifications import catalog, catalog_fingerprint, retained_qualifications
+from pib.core.brief_qualifications import (
+    catalog,
+    catalog_fingerprint,
+    deferred_partition_texts,
+    retained_qualifications,
+)
 from pib.core.brief_selection import BriefSelection, validate_selection
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.intent import IntentSemanticPayload
@@ -92,6 +97,7 @@ class BriefFidelityReview(FidelityResponse):
         "brief-fidelity-v0.4",
         "brief-fidelity-v0.5",
         "brief-fidelity-v0.6",
+        "brief-fidelity-v0.7",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
@@ -117,9 +123,13 @@ class BriefComposition(Contract):
         "brief-composition-v0.2",
         "brief-composition-v0.3",
         "brief-composition-v0.4",
+        "brief-composition-v0.5",
     ] = COMPOSER_PROMPT
     schema_version: Literal[
-        "final-brief-content-v0.1", "selected-brief-content-v0.1", "selected-brief-content-v0.2"
+        "final-brief-content-v0.1",
+        "selected-brief-content-v0.1",
+        "selected-brief-content-v0.2",
+        "selected-brief-content-v0.3",
     ] = BRIEF_SCHEMA
     fidelity_version: Literal[
         "brief-fidelity-v0.1",
@@ -128,6 +138,7 @@ class BriefComposition(Contract):
         "brief-fidelity-v0.4",
         "brief-fidelity-v0.5",
         "brief-fidelity-v0.6",
+        "brief-fidelity-v0.7",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -199,11 +210,18 @@ def validate_selected_content(
             },
         }
     )
-    if selection.version == "brief-selection-v0.2":
+    if selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}:
         qualifications = required_qualifications(input, selection)
         _validate_content(selected, content, qualifications)
         kept = qualifications[0] | qualifications[1]
         deferred = {q.text for q in catalog(input)} - kept
+        if selection.qualification_coverage is not None:
+            deferred.update(
+                deferred_partition_texts(
+                    input, selection.qualification_coverage, selection.selected_refs
+                )
+                - kept
+            )
         if deferred.intersection((*content.uncertainties, *content.limitations)):
             raise ValueError("selected brief communicates a deferred qualification")
         return
@@ -225,7 +243,7 @@ def validate_fidelity_references(
         raise ValueError("fidelity rejection lacks a cited objection")
     known = (
         {q.qualification_ref for q in catalog(input)}
-        if selection and selection.version == "brief-selection-v0.2"
+        if selection and selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}
         else set()
     )
     known.update({input.intent.canonical_ref, input.outcome.outcome_ref})
@@ -239,7 +257,7 @@ def validate_fidelity_references(
 def required_qualifications(
     input: BriefInput, selection: BriefSelection | None = None
 ) -> tuple[set[str], set[str], set[str]]:
-    if selection and selection.version == "brief-selection-v0.2":
+    if selection and selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}:
         validate_selection(input.outcome, selection)
         if selection.qualification_fingerprint != catalog_fingerprint(input):
             raise ValueError("selection qualification catalog stale")
@@ -321,12 +339,18 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     else:
         validate_selected_content(input, last.content, composition.selection)
     review = last.fidelity
-    qualified = (
+    qualified = composition.selection is not None and composition.selection.version in {
+        "brief-selection-v0.2",
+        "brief-selection-v0.3",
+    }
+    partitioned = (
         composition.selection is not None
-        and composition.selection.version == "brief-selection-v0.2"
+        and composition.selection.version == "brief-selection-v0.3"
     )
     active_fidelity = (
-        "brief-fidelity-v0.6"
+        "brief-fidelity-v0.7"
+        if partitioned
+        else "brief-fidelity-v0.6"
         if qualified
         else "brief-fidelity-v0.5"
         if composition.selection is not None
@@ -335,7 +359,9 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
         else FIDELITY_VERSION
     )
     active_prompt = (
-        "brief-composition-v0.4"
+        "brief-composition-v0.5"
+        if partitioned
+        else "brief-composition-v0.4"
         if qualified
         else "brief-composition-v0.3"
         if composition.selection is not None
@@ -346,7 +372,9 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     if composition.prompt_version != active_prompt:
         raise ValueError("composition prompt version is not active for this input")
     if composition.schema_version != (
-        "selected-brief-content-v0.2"
+        "selected-brief-content-v0.3"
+        if partitioned
+        else "selected-brief-content-v0.2"
         if qualified
         else "selected-brief-content-v0.1"
         if composition.selection

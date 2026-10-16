@@ -285,8 +285,10 @@ def test_typed_qualification_references_do_not_mask_literal_secrets_or_narrative
         assert denied({field: "api_key=sk-abcdefghijklmnopqrstuvwxyz"})
 
 
-@pytest.mark.parametrize("shared", [False, True])
-def test_attention_qualification_review_is_complete_and_content_free_selection_is_exact(shared):
+@pytest.mark.parametrize("shared,partitioned", [(False, False), (True, False), (True, True)])
+def test_attention_qualification_review_is_complete_and_content_free_selection_is_exact(
+    shared, partitioned
+):
     import asyncio
     from datetime import timedelta
 
@@ -295,7 +297,9 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
         AttentionContext,
         AttentionNeed,
         AttentionProposalV02,
+        AttentionProposalV03,
         AttentionReviewV02,
+        AttentionReviewV03,
         attention_refs,
         attention_selection,
         validate_attention,
@@ -321,8 +325,10 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
         ).model_dump(mode="json")
         for c in coverage
     ]
-    proposal = AttentionProposalV02.model_validate(proposal)
-    review = AttentionReviewV02(
+    proposal = (AttentionProposalV03 if partitioned else AttentionProposalV02).model_validate(
+        proposal
+    )
+    review = (AttentionReviewV03 if partitioned else AttentionReviewV02)(
         **review_for(context).model_dump(),
         checked_qualification_refs=tuple(q.qualification_ref for q in catalog(input)),
     )
@@ -340,16 +346,27 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
             revalidate=check,
             qualifications=True,
             qualification_shared_scope=shared,
+            qualification_partitions=partitioned,
         )
     )
     assert len(model.requests) == 2
     assert model.requests[0].prompt_version == (
-        "attention-proposal-v0.5" if shared else "attention-proposal-v0.4"
+        "attention-proposal-v0.6"
+        if partitioned
+        else "attention-proposal-v0.5"
+        if shared
+        else "attention-proposal-v0.4"
     )
     assert ("Read every clause" in model.requests[0].instructions) == shared
-    assert decision.version == "attention-v0.2"
+    assert decision.version == ("attention-v0.3" if partitioned else "attention-v0.2")
+    from pib.core.attention import AttentionDecision, validate_attention_decision
+
+    restored = AttentionDecision.model_validate_json(decision.model_dump_json())
+    assert type(restored.proposal) is type(proposal)
+    assert type(restored.review) is type(review)
+    validate_attention_decision(context, restored)
     selected = attention_selection(need, decision)
-    assert selected.version == "brief-selection-v0.2"
+    assert selected.version == ("brief-selection-v0.3" if partitioned else "brief-selection-v0.2")
     assert "rationale" not in selected.model_dump_json()
     assert "private-task" not in model.requests[0].input_json
     assert set(review.checked_refs) == attention_refs(context)
@@ -482,3 +499,221 @@ def test_qualification_basis_permits_authorized_context_but_not_personal_or_fore
             validate_attention(context, proposal, review, context.assembled_at)
     else:
         validate_attention(context, proposal, review, context.assembled_at)
+
+
+# A World paragraph has no deterministic finding floor. Its complete original text
+# remains evidence, while private judgments project only exact spans to controls.
+def partition_values():
+    from pib.core.brief_qualifications import (
+        QualificationPart,
+        QualificationPartitionJudgment,
+        project_partition,
+    )
+    from tests.unit.test_world import update
+
+    input, content, _ = values()
+    texts = ("Period uncertainty is ?2 days.", "Calibration remains preliminary.")
+    world = update(uncertainty=" ".join(texts))
+    input = input.model_copy(update={"change_context": (world,)})
+    rows = catalog(input)
+    compound = next(q for q in rows if q.text == world.uncertainty)
+    judgment = QualificationPartitionJudgment(
+        qualification_ref=compound.qualification_ref,
+        scope="PARTITIONED",
+        parts=tuple(
+            QualificationPart(
+                text=text,
+                scope="FINDINGS",
+                finding_refs=(ref,),
+                rationale="Independent clause with exact source provenance.",
+                basis_refs=(compound.qualification_ref,),
+            )
+            for text, ref in zip(texts, ("finding:1", "ancillary"), strict=True)
+        ),
+    )
+    coverage = tuple(
+        project_partition(q, judgment)
+        if q == compound
+        else QualificationCoverage(
+            qualification_ref=q.qualification_ref,
+            scope="GLOBAL"
+            if q.global_required
+            else "FINDINGS"
+            if q.minimum_finding_refs
+            else "UNKNOWN",
+            finding_refs=() if q.global_required else q.minimum_finding_refs,
+        )
+        for q in rows
+    )
+    return input, content, coverage, compound, judgment
+
+
+def test_partition_selected_parts_are_exact_and_deferred_parts_remain_traceable():
+    from pib.core.final_brief import validate_selected_content
+
+    input, content, coverage, compound, judgment = partition_values()
+    uncertainties, _, _ = retained_qualifications(input, coverage, {"finding:1"})
+    assert judgment.parts[0].text in uncertainties
+    assert judgment.parts[1].text not in uncertainties
+    assert compound.text in {q.text for q in catalog(input)}
+    # All selected parts restore the exact original paragraph.
+    assert compound.text in retained_qualifications(input, coverage, {"finding:1", "ancillary"})[0]
+    selection = selection_for(input, coverage).model_copy(
+        update={"version": "brief-selection-v0.3"}
+    )
+    content = selected_content(input, content, coverage)
+    validate_selected_content(input, content, selection)
+    assert "rationale" not in selection.model_dump_json()
+    assert judgment.parts[0].text not in selection.model_dump_json()
+    for leak in (judgment.parts[1].text, compound.text):
+        with pytest.raises(ValueError, match="deferred"):
+            validate_selected_content(
+                input,
+                content.model_copy(update={"uncertainties": (*content.uncertainties, leak)}),
+                selection,
+            )
+    with pytest.raises(ValueError, match="require selection v0.3"):
+        validate_selected_content(
+            input, content, selection.model_copy(update={"version": "brief-selection-v0.2"})
+        )
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "missing",
+        "altered",
+        "reordered",
+        "duplicate",
+        "gap",
+        "overlap",
+        "out_of_bounds",
+        "foreign_basis",
+    ],
+)
+def test_partition_cannot_hide_or_fabricate_source_characters(defect):
+    from pib.core.brief_qualifications import project_partition
+
+    input, _, coverage, compound, judgment = partition_values()
+    if defect in {"gap", "overlap", "out_of_bounds"}:
+        row = next(c for c in coverage if c.scope == "PARTITIONED")
+        part = row.parts[1].model_copy(
+            update={
+                "start": row.parts[1].start + 1
+                if defect == "gap"
+                else 0
+                if defect == "overlap"
+                else len(compound.text) + 1
+            }
+        )
+        changed = row.model_copy(update={"parts": (row.parts[0], part)})
+    else:
+        parts = judgment.parts
+        if defect == "missing":
+            parts = (parts[0],)
+        if defect == "altered":
+            parts = (parts[0].model_copy(update={"text": "Period is certain."}), parts[1])
+        if defect == "reordered":
+            parts = tuple(reversed(parts))
+        if defect == "duplicate":
+            parts = (parts[0], parts[0])
+        if defect == "foreign_basis":
+            parts = (parts[0].model_copy(update={"basis_refs": ("unadmitted",)}), parts[1])
+        changed = judgment.model_copy(update={"parts": parts})
+        if defect != "foreign_basis":
+            with pytest.raises(ValueError):
+                project_partition(compound, changed)
+            return
+    with pytest.raises(ValueError):
+        validate_coverage(
+            input,
+            tuple(
+                changed if c.qualification_ref == compound.qualification_ref else c
+                for c in coverage
+            ),
+        )
+
+
+@pytest.mark.parametrize("floor", ["global", "finding", "shared"])
+def test_every_partition_inherits_original_binding_scope(floor):
+    from pib.core.brief_qualifications import QualificationPartitionJudgment
+
+    input, _, _, _, judgment = partition_values()
+    text = " ".join(p.text for p in judgment.parts)
+    if floor == "global":
+        input = input.model_copy(
+            update={"outcome": input.outcome.model_copy(update={"limitations": (text,)})}
+        )
+    else:
+        findings = tuple(
+            f.model_copy(update={"uncertainty": text}) if i == 0 or floor == "shared" else f
+            for i, f in enumerate(input.outcome.findings)
+        )
+        input = input.model_copy(
+            update={"outcome": input.outcome.model_copy(update={"findings": findings})}
+        )
+    rows = catalog(input)
+    target = next(q for q in rows if q.text == text)
+    changed = QualificationPartitionJudgment.model_validate(
+        {**judgment.model_dump(), "qualification_ref": target.qualification_ref}
+    )
+    coverage = tuple(
+        changed
+        if q == target
+        else QualificationCoverage(
+            qualification_ref=q.qualification_ref, scope="UNKNOWN", finding_refs=()
+        )
+        for q in rows
+    )
+    with pytest.raises(ValueError, match="protected applicability"):
+        validate_coverage(input, coverage)
+
+
+def test_unicode_offsets_and_whitespace_gaps_preserve_original_source():
+    from pib.core.brief_qualifications import project_partition
+
+    input, _, _, q, judgment = partition_values()
+    q = q.model_copy(
+        update={"text": "  " + judgment.parts[0].text + "\n\t" + judgment.parts[1].text + "  "}
+    )
+    projected = project_partition(q, judgment)
+    assert q.text[projected.parts[0].start : projected.parts[0].end] == judgment.parts[0].text
+    assert projected.parts[1].end == len(q.text) - 2
+
+
+def test_partition_composer_and_fidelity_see_full_source_and_exact_span_controls():
+    import asyncio
+    import json
+
+    from pib.agents.brief_composer import BriefComposer
+    from pib.core.final_brief import validate_composition
+    from tests.unit.test_final_brief import ScriptedModel
+
+    input, content, coverage, q, _ = partition_values()
+    selection = selection_for(input, coverage).model_copy(
+        update={"version": "brief-selection-v0.3"}
+    )
+    content = selected_content(input, content, coverage)
+    model = ScriptedModel(
+        [
+            content.model_dump(mode="json"),
+            {"verdict": "ACCEPT", "summary": "Fixture only", "objections": []},
+        ]
+    )
+    result = asyncio.run(
+        BriefComposer(model).compose(
+            input,
+            operation_ref="partition:compose",
+            now=lambda: input.outcome.evaluated_at,
+            selection=selection,
+        )
+    )
+    validate_composition(input, result)
+    assert result.disposition == "PUBLISHED"
+    assert result.prompt_version == "brief-composition-v0.5"
+    assert result.fidelity_version == "brief-fidelity-v0.7"
+    for request in model.requests:
+        assert q.text in {
+            v["text"] for v in json.loads(request.input_json)["qualification_catalog"]
+        }
+        assert "negation" in request.instructions

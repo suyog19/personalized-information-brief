@@ -74,6 +74,18 @@ research, and publication does not grant permission to overwrite knowledge or hi
 """
 
 
+PARTITION_FIDELITY_GUIDANCE = """
+Lossless qualification partitions retain full source paragraphs in the catalog;
+start/end are exact Python character offsets into that original text. Review every
+selected part in its full source context. Required arrays contain exact retained
+parts, or the original whole text when all parts are retained. Never omit negation,
+shared predicates, comparisons or material conditions by accepting a misleading
+split. Reject unsafe scope even if Attention accepted it. Deferred parts remain
+traceable, not publishable. Unknown applicability must be retained or publication
+withheld. A source substring is provenance, not proof of semantic independence.
+"""
+
+
 class BriefComposer:
     def __init__(self, model: ModelPort, *, max_output_tokens: int = 5000) -> None:
         if not 1 <= max_output_tokens <= 5000:
@@ -114,10 +126,22 @@ class BriefComposer:
                 "Never imply these dispositions erase a requirement or prove no change.",
             )
             selection_payload = {"selection_coverage": selection.model_dump(mode="json")}
-            if selection.version == "brief-selection-v0.2":
-                compose_prompt = "brief-composition-v0.4"
-                fidelity_version = "brief-fidelity-v0.6"
-                schema_version = "selected-brief-content-v0.2"
+            if selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}:
+                compose_prompt = (
+                    "brief-composition-v0.5"
+                    if selection.version == "brief-selection-v0.3"
+                    else "brief-composition-v0.4"
+                )
+                fidelity_version = (
+                    "brief-fidelity-v0.7"
+                    if selection.version == "brief-selection-v0.3"
+                    else "brief-fidelity-v0.6"
+                )
+                schema_version = (
+                    "selected-brief-content-v0.3"
+                    if selection.version == "brief-selection-v0.3"
+                    else "selected-brief-content-v0.2"
+                )
                 selection_payload["qualification_catalog"] = [
                     q.model_dump(mode="json") for q in catalog(input)
                 ]
@@ -131,6 +155,8 @@ title, explanation, summary or meta-commentary about what was deferred. Do not e
 global caveats, unknown applicability or unresolved requirements. If the retained
 qualification makes communication ineligible, independent fidelity must withhold.
 """
+        if selection is not None and selection.version == "brief-selection-v0.3":
+            composition_instructions += PARTITION_FIDELITY_GUIDANCE
         attempts: list[CompositionAttempt] = []
         feedback: list[str] = []
         for revision in range(2):
@@ -182,7 +208,14 @@ material qualifiers, or any deferred detail leaked in any prose. Do not reject s
 for a justified deferred-only qualification covered by the exact reviewed selection.
 Objections may cite exact qualification_ref identifiers as well as original evidence.
 """
-                            if selection is not None and selection.version == "brief-selection-v0.2"
+                            if selection is not None
+                            and selection.version
+                            in {"brief-selection-v0.2", "brief-selection-v0.3"}
+                            else ""
+                        )
+                        + (
+                            PARTITION_FIDELITY_GUIDANCE
+                            if selection is not None and selection.version == "brief-selection-v0.3"
                             else ""
                         )
                         + world_guidance

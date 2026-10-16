@@ -4,11 +4,15 @@
 [architecture decisions](../architecture/cluster4-attention-intelligence-v0.1.md)
 remain unchanged. Real-model calibration and integrated pilots found defects;
 bounded citation, prompt and settled-recovery corrections retain original failures.
-A critical selected-qualification contract conflict safely withheld publication.
-**Gate A is reopened / FAIL for that unresolved gap; Cluster 4 is not ready for final
-functional acceptance review.** The legacy all-findings invariant remains intact.
+The owner-authorized versioned qualification correction addresses the representation
+gap: selected/shared/global qualifications remain binding, deferred-only material
+stays traceable, and legacy all-findings behavior remains intact. **Gate A passes
+for the narrow correction; actual publication/exposure is demonstrated. Corrected
+a later compound-qualification gap requires lossless-part coverage, currently under
+local verification. Matched longitudinal evaluation and final functional acceptance
+remain pending.**
 The [single capability/scenario/evidence record](../implementation/cluster4-readiness-v0.1.md#funded-development-semantic-evaluation-16-october-2026)
-separates measured calibration, failed pilots, unexecuted matched longitudinal
+separates measured calibration, failed pilots, pending matched longitudinal
 conditions, local regressions and financial accounting. USD 10 is authorized for
 this study only; no hosted CI, paid search, push, merge or deployment. No formal
 acceptance or personalization benefit is claimed. Cluster 3 remains owner-closed at

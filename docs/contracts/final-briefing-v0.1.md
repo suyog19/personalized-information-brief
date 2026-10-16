@@ -159,3 +159,18 @@ selected communication against that same full input and committed coverage.
 Neither grants publication authority. Legacy all-findings and selection v0.1 retain
 their original qualification checks. See the authoritative Cluster 4 ADR and
 readiness matrix for the owner-authorized narrow correction and evidence.
+
+
+### Lossless qualification parts (opt-in v0.3)
+
+Newly admitted Attention coverage v0.3 may partition a source qualification into
+exact ordered substrings. Every non-whitespace source character remains covered;
+every part inherits the original binding applicability floor. Private judgments
+carry copied text and reasons; immutable selection carries only parent refs,
+fingerprint, character spans and scope. Source history is unchanged. All retained
+parts reconstruct the original whole qualification; selective retention uses exact
+source substrings. Shared conditions and negation must remain with every affected
+claim. Losslessness alone is insufficient: independent Attention review and final
+fidelity inspect full source context and veto unsafe splits. Unknown scope retains
+the whole qualification or withholds publication. Composer v0.5/fidelity v0.7 apply
+only to the explicit v0.3 path; historical and all-findings paths remain unchanged.

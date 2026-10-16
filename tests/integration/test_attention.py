@@ -258,13 +258,21 @@ async def prepared(personal=False, principal=None):
     )
 
 
-async def evaluate(parts, model=None, operation_key="first", need=None, qualifications=False):
+async def evaluate(
+    parts,
+    model=None,
+    operation_key="first",
+    need=None,
+    qualifications=False,
+    qualification_partitions=False,
+):
     values, _, launch, _, _, repository, service, original, gateway, _ = parts
     return await service.evaluate(
         values[1],
         (need or original,),
         model=model or gateway,
         qualifications=qualifications,
+        qualification_partitions=qualification_partitions,
         operation_key=operation_key,
         runtime_run_ref=launch.start.agent_run_id,
         expires_at=await repository.deadline(values[1], values[5].run_ref),
@@ -351,8 +359,12 @@ def test_real_runtime_decision_replay_then_atomic_publication_exposure_and_fulfi
     run(exercise())
 
 
-@pytest.mark.parametrize("qualifications", [False, True])
-def test_consent_change_during_provider_work_prevents_review_commit_and_replay(qualifications):
+@pytest.mark.parametrize(
+    "qualifications,qualification_partitions", [(False, False), (True, False), (True, True)]
+)
+def test_consent_change_during_provider_work_prevents_review_commit_and_replay(
+    qualifications, qualification_partitions
+):
     async def exercise():
         parts = await prepared(personal=True)
         owner, knowledge = parts[0][1], parts[-1]
@@ -362,10 +374,20 @@ def test_consent_change_during_provider_work_prevents_review_commit_and_replay(q
 
         model = FixtureModel(on_proposal=withdraw)
         with pytest.raises(ValueError, match="snapshot stale"):
-            await evaluate(parts, model, qualifications=qualifications)
+            await evaluate(
+                parts,
+                model,
+                qualifications=qualifications,
+                qualification_partitions=qualification_partitions,
+            )
         assert len(model.calls) == 1
         with pytest.raises(ValueError, match="dependencies unavailable"):
-            await evaluate(parts, FixtureModel(), qualifications=qualifications)
+            await evaluate(
+                parts,
+                FixtureModel(),
+                qualifications=qualifications,
+                qualification_partitions=qualification_partitions,
+            )
         async with parts[0][0].transaction() as cx:
             count = await (
                 await cx.execute(
@@ -378,13 +400,18 @@ def test_consent_change_during_provider_work_prevents_review_commit_and_replay(q
     run(exercise())
 
 
-@pytest.mark.parametrize("qualifications", [False, True])
+@pytest.mark.parametrize(
+    "qualifications,qualification_partitions", [(False, False), (True, False), (True, True)]
+)
 def test_deletion_purges_private_and_runtime_copies_without_destroying_control_receipts(
     qualifications,
+    qualification_partitions,
 ):
     async def exercise():
         parts = await prepared(personal=True)
-        decision = await evaluate(parts, qualifications=qualifications)
+        decision = await evaluate(
+            parts, qualifications=qualifications, qualification_partitions=qualification_partitions
+        )
         values, _, _, _, _, repository, _, _, gateway, knowledge = parts
         db, owner = values[:2]
         await knowledge.clear_all(owner)
@@ -1152,7 +1179,8 @@ def test_publication_of_old_outcome_cannot_fulfil_a_revised_outcomes_commitments
     run(exercise())
 
 
-def test_qualification_v02_persists_selection_publication_exposure_and_deferred_trace():
+@pytest.mark.parametrize("partitioned", [False, True])
+def test_qualification_v02_persists_selection_publication_exposure_and_deferred_trace(partitioned):
     from pib.agents.brief_composer import BriefComposer
     from pib.core.final_brief import required_qualifications
     from tests.unit.test_final_brief import ScriptedModel
@@ -1162,8 +1190,9 @@ def test_qualification_v02_persists_selection_publication_exposure_and_deferred_
         values, sessions, launch, intent, completion, repository, service, need, gateway, _ = parts
         db, owner, _, _, record, admission, _, source, _ = values
         original = completion.proposal
+        compound = "Primary error remains bounded. Primary method remains uncertain."
         first = original.outcome.findings[0].model_copy(
-            update={"uncertainty": "Primary estimate is qualified."}
+            update={"uncertainty": compound if partitioned else "Primary estimate is qualified."}
         )
         second = first.model_copy(
             update={"finding_ref": "finding:ancillary", "uncertainty": "Ancillary-only limitation."}
@@ -1215,6 +1244,42 @@ def test_qualification_v02_persists_selection_publication_exposure_and_deferred_
                         else c
                         for i, c in enumerate(candidates)
                     )
+                    if partitioned:
+                        from pib.core.brief_qualifications import QualificationPartitionJudgment
+
+                        coverage = tuple(
+                            QualificationPartitionJudgment.model_validate(
+                                {
+                                    "qualification_ref": q.qualification_ref,
+                                    "scope": "PARTITIONED",
+                                    "parts": [
+                                        {
+                                            "text": text,
+                                            "scope": "FINDINGS",
+                                            "finding_refs": [ref],
+                                            "rationale": "Unpaid independent clause fixture.",
+                                            "basis_refs": [q.qualification_ref],
+                                        }
+                                        for text, ref in (
+                                            ("Primary error remains bounded.", first.finding_ref),
+                                            (
+                                                "Primary method remains uncertain.",
+                                                first.finding_ref,
+                                            ),
+                                        )
+                                    ],
+                                }
+                            )
+                            if next(
+                                v
+                                for v in json.loads(request.input_json)["qualification_catalog"]
+                                if v["qualification_ref"] == q.qualification_ref
+                            )["text"]
+                            == compound
+                            else q
+                            for q in output.qualification_coverage
+                        )
+                        output = output.model_copy(update={"qualification_coverage": coverage})
                     response = response.model_copy(
                         update={
                             "output": output.model_copy(
@@ -1233,8 +1298,9 @@ def test_qualification_v02_persists_selection_publication_exposure_and_deferred_
             runtime_run_ref=launch.start.agent_run_id,
             expires_at=await repository.deadline(owner, admission.run_ref),
             qualifications=True,
+            qualification_partitions=partitioned,
         )
-        assert decision.version == "attention-v0.2"
+        assert decision.version == ("attention-v0.3" if partitioned else "attention-v0.2")
         selection = attention_selection(need, decision)
         uncertainty, limitations, unmet = required_qualifications(need.brief, selection)
         from pib.core.final_brief import FinalBriefContent
@@ -1248,6 +1314,8 @@ def test_qualification_v02_persists_selection_publication_exposure_and_deferred_
             unresolved_requirements=tuple(sorted(unmet)),
         )
         assert "Ancillary-only limitation." not in content.uncertainties
+        if partitioned:
+            assert compound in content.uncertainties
         model = ScriptedModel(
             [
                 content.model_dump(mode="json"),

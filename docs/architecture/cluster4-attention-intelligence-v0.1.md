@@ -378,3 +378,32 @@ rationales inherit existing generation/consent/purge fences. Immutable selection
 contains only scope/reference controls, not qualification text or personal context.
 Focused engineering challenge and exact readiness evidence are in the existing
 readiness matrix; independent human cross-boundary merge review remains pending.
+
+### Compound qualifications: lossless partition correction
+
+The preserved execution-v0.7 pilot exposed a remaining critical representation
+gap: one World uncertainty string contained separate period and calibration
+qualifications. Whole-string coverage required a deferred detail in the selected
+brief; independent fidelity correctly withheld both attempts. No publication or
+exposure occurred. Source strings are not necessarily atomic qualifications.
+
+The minimum correction is opt-in coverage v0.3 with an optional lossless partition
+of a source qualification, within the same holistic proposal and independent review.
+The proposer copies exact ordered substrings and attributes each part. Deterministic
+validation requires complete non-whitespace source coverage, no altered/duplicated/
+overlapping text, and inherited applicability floors for every part. Global source
+qualifications cannot be narrowed. Shared predicates must cover all affected claims;
+ambiguous scope stays UNKNOWN or the whole qualification is retained/withheld.
+
+Independent review examines the full original paragraph and every part, including
+negation, shared predicates and deferred omissions. Reference validity and lossless
+copying do not establish semantic independence. Final fidelity still checks the
+actual selected communication against full evidence. No automatic text splitting,
+World-record restructuring, additional agent, semantic stage or model call is added.
+
+Private part text/reasons inherit D1 consent, dependency and purge controls. Immutable
+selection stores only original qualification refs, source fingerprint, character
+spans and scopes. The original source remains unchanged and deferred parts remain
+traceable. Legacy all-findings, v0.1 and whole-qualification v0.2 remain exact.
+An append-only guard extension will admit the explicit v0.3 decision/review pair.
+This changes no canonical meaning, publication authority, IAM or retention rule.

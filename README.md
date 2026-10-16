@@ -4,14 +4,17 @@
 [Attention Intelligence decision record](docs/architecture/cluster4-attention-intelligence-v0.1.md)
 preserves the nine owner-approved principles. One bounded holistic skill and independent
 review reuse the existing Runtime, orchestration, personal/World context, Brief Composer,
-publication and Inbox paths. Migration 0027 adds private dependency-bound artifacts and
+publication and Inbox paths. Migrations 0027/0028/0029 add private dependency-bound artifacts and
 content-free continuity controls; the legacy all-findings path remains unchanged.
 Enablement requires a new immutable approved programme with `attention_approval_ref`
 and final-composition approval. Nothing here authorizes paid execution or deployment.
 See the [scenario, capability and verification record](docs/implementation/cluster4-readiness-v0.1.md),
-including funded Development results and preserved failures. The real-model pilot
-exposed a critical qualification-coverage conflict: Gate A is reopened, publication
-was safely withheld, and the matched longitudinal study remains incomplete.
+including funded Development results and preserved failures. The owner-authorized
+qualification-coverage correction preserves selected/shared/global caveats and
+deferred lineage. Gate A passes for this narrow correction; actual publication and
+exposure are demonstrated in earlier pilots. A later pilot exposed compound source
+qualifications; lossless-part coverage v0.3 is under local verification. The corrected
+matched longitudinal study remains pending.
 Cluster 4 is not ready for final functional acceptance review.
 Cluster 3 is closed at accepted integration baseline `93e1dcc`; older candidate notes
 below remain historical.

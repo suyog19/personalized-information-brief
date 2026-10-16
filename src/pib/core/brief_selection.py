@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from pib.core.brief_qualifications import QualificationCoverage
+from pib.core.brief_qualifications import QualificationCoverage, QualificationPartitionCoverage
 from pib.core.research import ResearchOutcome
 from pib.core.types import Contract, Reference
 
@@ -18,7 +18,9 @@ class FindingCoverage(Contract):
 
 
 class BriefSelection(Contract):
-    version: Literal["brief-selection-v0.1", "brief-selection-v0.2"] = "brief-selection-v0.1"
+    version: Literal["brief-selection-v0.1", "brief-selection-v0.2", "brief-selection-v0.3"] = (
+        "brief-selection-v0.1"
+    )
     decision_ref: Reference
     context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     outcome_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -29,9 +31,9 @@ class BriefSelection(Contract):
     qualification_fingerprint: str | None = Field(
         default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
     )
-    qualification_coverage: tuple[QualificationCoverage, ...] | None = Field(
-        default=None, max_length=120, exclude_if=lambda value: value is None
-    )
+    qualification_coverage: (
+        tuple[QualificationPartitionCoverage | QualificationCoverage, ...] | None
+    ) = Field(default=None, max_length=120, exclude_if=lambda value: value is None)
 
     @property
     def selected_refs(self) -> set[str]:
@@ -49,7 +51,7 @@ def validate_selection(outcome: ResearchOutcome, selection: BriefSelection) -> N
             allow_nan=False,
         ).encode()
     ).hexdigest()
-    if (selection.version == "brief-selection-v0.2") != (
+    if (selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}) != (
         selection.qualification_fingerprint is not None
         and selection.qualification_coverage is not None
     ):
@@ -59,6 +61,11 @@ def validate_selection(outcome: ResearchOutcome, selection: BriefSelection) -> N
         or selection.qualification_coverage is not None
     ):
         raise ValueError("legacy selection cannot carry new qualification authority")
+    if selection.version != "brief-selection-v0.3" and any(
+        isinstance(q, QualificationPartitionCoverage)
+        for q in selection.qualification_coverage or ()
+    ):
+        raise ValueError("lossless qualification partitions require selection v0.3")
     refs = {f.finding_ref for f in outcome.findings}
     if selection.outcome_fingerprint != digest:
         raise ValueError("selection evaluated outcome stale")

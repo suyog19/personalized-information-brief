@@ -3,12 +3,19 @@
 **Cluster 4 candidate, 16 October 2026:** [Attention Intelligence](cluster4-attention-intelligence-v0.1.md)
 is one reusable application capability on the existing Runtime, research,
 personalization, World Knowledge, independent assurance and briefing/publication
-paths. Historical Gate A passed after owner reconciliation and engineering review;
-its real-model recheck now FAILS on an unresolved selected-qualification contract
-gap. Publication was withheld; the approved architecture and legacy invariant remain
-intact. See the [funded evidence](../implementation/cluster4-readiness-v0.1.md#funded-development-semantic-evaluation-16-october-2026).
+paths. The owner-authorized correction addresses the qualification representation
+gap without changing the nine decisions or legacy all-findings behavior. Gate A
+passes for the narrow correction; actual selected publication/exposure is demonstrated,
+while corrected matched longitudinal evaluation is pending. Original withheld runs
+remain evidence. See the [funded evidence](../implementation/cluster4-readiness-v0.1.md).
 Migration 0027 separates private derivations from content-free continuity controls;
-versioned selection preserves the legacy all-findings path. The existing lifespan
+0028 adds qualification-aware decision admission; append-only 0029 admits lossless
+parts in v0.3 without adding tables or changing authority. Earlier pilots published
+selectively; compound source qualifications exposed a further gap now under local
+verification. Opt-in selection v0.2 covers
+every qualification, preserves known/shared/global applicability and retains unknown
+scope or withholds. Independent Attention review assesses full-context omissions;
+independent final fidelity assesses selected communication. The existing lifespan
 sweep performs unpaid attention maintenance. Exposure uses opaque publication
 associations; fulfilment requires actual published finding coverage and the exact evaluated
 outcome version. Optional deferral

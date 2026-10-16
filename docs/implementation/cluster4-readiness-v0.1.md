@@ -730,8 +730,8 @@ All nine owner-approved principles remain explicit in the authoritative ADR.
 | BRF-06, QLT-03: complete caveat coverage | S14/S17/S23: shared/global/unknown scope | Retain shared/global/unknown; reject narrower attribution even with evaluator ACCEPT | `test_shared_qualification_must_survive_if_any_affected_finding_is_sent`, `test_unknown_scope_preserves_qualification_instead_of_guessing`, parameterized invalid coverage tests PASS |
 | BRF-08 interface, BRF-07: correction fidelity | S17/S24: comparative qualification | Preserve qualifications on corrected and comparative selected claims; no historical rewrite | `test_shared_assessment_limits_survive_and_correction_scope_cannot_be_narrowed` PASS; actual real-model correction sequence pending |
 | BRF-06, QLT-03: independent assurance | S23-S26: missing/stale/foreign/duplicate coverage | Full independent review and final fidelity; never treat internal ACCEPT as proof | `test_attention_qualification_review_is_complete_and_content_free_selection_is_exact`, full-evidence Composer/fidelity test PASS; paid qualification calibration pending |
-| BRF-07, scoped USR-10: publication-backed continuity | S14/S19/S20: selection/publication/replay | One actual exposure; selected commitment fulfilled only on publication; deferred stays open | `test_qualification_v02_persists_selection_publication_exposure_and_deferred_trace` PASS in native PostgreSQL |
-| USR-05, UX-07: privacy/retention | S10/S21/S22: changed consent and purge | Deny stale commit/explanation; purge private attribution while retaining permitted content-free controls | v0.1/v0.2 parameterized consent/purge integration tests and literal-secret masking negatives PASS |
+| BRF-07, scoped USR-10: publication-backed continuity | S14/S22/S23/S30: selection/publication/replay | One actual exposure; selected commitment fulfilled only on publication; deferred stays open | `test_qualification_v02_persists_selection_publication_exposure_and_deferred_trace` PASS in native PostgreSQL |
+| USR-05, UX-07: privacy/retention | S10/S11/S12/S20/S21: changed consent and purge | Deny stale commit/explanation; purge private attribution while retaining permitted content-free controls | v0.1/v0.2 parameterized consent/purge integration tests and literal-secret masking negatives PASS |
 
 Final local Python command `scripts/verify.py fast --part python`: **1,284 passed
 in 21.89s**, Ruff/format PASS, mypy 197 production files PASS; two unchanged legacy
@@ -914,3 +914,68 @@ Broader native regression evidence is distinct from focused retests:
 The existing QA standard now explicitly requires fresh databases for full sweeps
 whose fixtures retain work. Final citation-unification coverage is separately
 attributed below; an earlier complete run is not relabelled final-revision evidence.
+
+### Compound-qualification scenario readiness gate
+
+Execution-v0.7 personalized A completed 10 operations for **USD0.176944**. Both final
+fidelity reviews correctly rejected a preliminary-calibration clause required by
+whole-string World qualification coverage. Final status WITHHELD, zero publication/
+exposure, two pending commitments. Cumulative 148 completed calls: **USD2.339980**,
+zero unresolved exposure. Original evidence and acceptance expectations are retained.
+The whole-string design was insufficient; its Gate A PASS is not extended to this
+gap without correction.
+
+The ADR specifies the smallest correction: exact, lossless semantic parts within
+the existing proposal/review and versioned coverage. Scenario challenge:
+
+| Existing scenario extension | Required / prohibited behavior | Observable evidence |
+| --- | --- | --- |
+| S14/S23: one paragraph separately qualifies selected period and deferred calibration | May retain the exact selected part and defer the exact calibration part; never erase source text | Complete ordered source reconstruction, selected part in brief, deferred part/commitment trace |
+| S17/S24: shared or comparative predicate | Keep every part needed to qualify all affected selected claims; never defer shared negation/predicate | Full-input review, material omission objection and fidelity veto |
+| S23/S25: omitted/altered/reordered/overlapping/duplicate parts | Reject structurally even with ACCEPT; whitespace-only gaps permitted | Parameterized negative tests, no decision/publication write |
+| S14/S25: global or finding-origin floor | Every part inherits its known minimum scope; no global-to-deferred narrowing | Deterministic invalidation with exact original catalog |
+| S26: legitimate whole/UNKNOWN or alternative lossless partition | Permit multiple evidence-supported choices; no golden boundaries | Independent calibration accepts valid alternatives |
+| S20/S21: private partition text and immutable span controls | Purge private text under existing lifecycle; retain only permitted opaque/span controls | Consent/purge regression, serialized selection contains no copied text/reasons |
+
+Focused engineering challenge: contiguous source provenance and inherited floors
+represent every safe outcome above. A split predicate cannot be declared safe by
+string coverage alone; full-source independent review and final fidelity are required.
+Unsafe/ambiguous partitions retain whole UNKNOWN coverage or withhold. Parts are
+not invented evidence and are never used to rewrite source history. No new retention
+or publication authority is needed. **Scenario Readiness Gate PASS for this narrow
+lossless-partition implementation**, subject to its mandatory local adversarial and
+independent calibration checks before paid expansion. This is author engineering
+challenge, not independent human merge/security sign-off or semantic acceptance.
+
+
+### Lossless-part implementation and local challenge
+
+Opt-in Attention v0.3/selection v0.3 now represents exact qualification parts in the
+existing two model calls. Proposal v0.6/review v0.5 and Composer v0.5/fidelity v0.7
+are explicit new-admission versions. Migration 0029 extends the existing guard;
+no table, grant, scheduler, agent or publication bypass. Historical v0.1/v0.2
+proposals/reviews retain their original schemas and prompt text. Version-directed
+deserialization prevents identical whole-coverage fields being mistaken for v0.3.
+
+The compound scenarios above map to parameterized regressions in
+`tests/unit/test_qualification_coverage.py`: exact partial retention, all-part
+reconstruction, immutable content-free spans, Unicode/whitespace, altered/missing/
+reordered/duplicate/overlapping/out-of-bounds parts, every inherited global/finding/
+shared floor, independent objection veto, legacy version routing and full-source
+composer/fidelity projection. FAST: **1,318 passed in 32.76s**, Ruff/format/mypy PASS.
+Native selected-publication fixture initially changed only BriefInput, so the
+existing approved-research fingerprint correctly rejected it. Original failure
+retained; corrected consistent-evidence fixture: **2 passed in 8.89s**, v0.2 and
+v0.3 publication/exposure/deferred continuity. The native v0.3 fixture retains both
+parts of a finding-bound qualifier; selective World-part behavior has unit coverage
+and awaits real-model integrated evidence. Consent/purge now includes v0.3.
+
+Earlier final citation-unification revision `697c26d`: complete fresh native suite
+**292 passed in 696.97s**. The in-progress partition revision's full native/Dapr
+sweeps are separate evidence and are not represented by that earlier pass. Four new
+Development evaluator calibration cases are frozen separately: two legitimate
+partition boundaries, misattributed selected caveat, split negation. Original 24
+calibration cases, eight qualification cases, rubric and matched A/B/C expectations
+remain unchanged. Validation/Holdout remain untouched. At this local boundary:
+**148 completed calls, USD2.339980, zero unresolved exposure**; no paid continuation
+yet for partitioned coverage. Human cross-boundary/security review remains pending.

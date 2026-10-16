@@ -3,13 +3,22 @@
 from datetime import datetime
 from typing import Final, Literal
 
-from pydantic import AwareDatetime, Field, JsonValue, model_validator
+from pydantic import (
+    AwareDatetime,
+    Field,
+    JsonValue,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from pib.core.brief_qualifications import (
     QualificationCoverage,
     QualificationJudgment,
+    QualificationPartitionJudgment,
     catalog,
     catalog_fingerprint,
+    project_partition,
     validate_coverage,
 )
 from pib.core.brief_selection import BriefSelection, FindingCoverage
@@ -190,6 +199,12 @@ class AttentionProposalV02(AttentionProposal):
     qualification_coverage: tuple[QualificationJudgment, ...] = Field(max_length=120)
 
 
+class AttentionProposalV03(AttentionProposal):
+    qualification_coverage: tuple[QualificationPartitionJudgment | QualificationJudgment, ...] = (
+        Field(max_length=120)
+    )
+
+
 class AttentionObjection(Contract):
     severity: Literal["MINOR", "MATERIAL", "CRITICAL"]
     category: Literal[
@@ -218,20 +233,54 @@ class AttentionReviewV02(AttentionReview):
     checked_qualification_refs: tuple[Reference, ...] = Field(max_length=120)
 
 
+class AttentionReviewV03(AttentionReviewV02):
+    pass
+
+
 class AttentionDecision(Contract):
-    version: Literal["attention-v0.1", "attention-v0.2"] = ATTENTION_VERSION
-    review_version: Literal["attention-review-v0.1", "attention-review-v0.2"] = (
-        ATTENTION_REVIEW_VERSION
-    )
+    version: Literal["attention-v0.1", "attention-v0.2", "attention-v0.3"] = ATTENTION_VERSION
+    review_version: Literal[
+        "attention-review-v0.1", "attention-review-v0.2", "attention-review-v0.3"
+    ] = ATTENTION_REVIEW_VERSION
     decision_ref: Reference
     context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     review_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
-    proposal: AttentionProposalV02 | AttentionProposal
-    review: AttentionReviewV02 | AttentionReview
+    proposal: AttentionProposalV03 | AttentionProposalV02 | AttentionProposal
+    review: AttentionReviewV03 | AttentionReviewV02 | AttentionReview
     operation_refs: tuple[Reference, Reference]
     provider_models: tuple[Reference, Reference]
     decided_at: AwareDatetime
     personalized: bool = False
+
+    @field_validator("proposal", mode="before")
+    @classmethod
+    def parse_versioned_proposal(cls, value: object, info: ValidationInfo) -> AttentionProposal:
+        version = info.data.get("version", ATTENTION_VERSION)
+        kind = (
+            AttentionProposalV03
+            if version == "attention-v0.3"
+            else AttentionProposalV02
+            if version == "attention-v0.2"
+            else AttentionProposal
+        )
+        if isinstance(value, AttentionProposal):
+            value = value.model_dump(mode="json")
+        return kind.model_validate(value)
+
+    @field_validator("review", mode="before")
+    @classmethod
+    def parse_versioned_review(cls, value: object, info: ValidationInfo) -> AttentionReview:
+        version = info.data.get("review_version", ATTENTION_REVIEW_VERSION)
+        kind = (
+            AttentionReviewV03
+            if version == "attention-review-v0.3"
+            else AttentionReviewV02
+            if version == "attention-review-v0.2"
+            else AttentionReview
+        )
+        if isinstance(value, AttentionReview):
+            value = value.model_dump(mode="json")
+        return kind.model_validate(value)
 
 
 def attention_refs(context: AttentionContext) -> set[str]:
@@ -350,22 +399,36 @@ def validate_attention(
     """Enforce policy/coverage; do not pretend to decide contextual semantic truth."""
     context = AttentionContext.model_validate_json(context.model_dump_json())
     proposal_type = (
-        AttentionProposalV02 if isinstance(proposal, AttentionProposalV02) else AttentionProposal
+        AttentionProposalV03
+        if isinstance(proposal, AttentionProposalV03)
+        else AttentionProposalV02
+        if isinstance(proposal, AttentionProposalV02)
+        else AttentionProposal
     )
     proposal = proposal_type.model_validate_json(proposal.model_dump_json())
-    review_type = AttentionReviewV02 if isinstance(review, AttentionReviewV02) else AttentionReview
+    review_type = (
+        AttentionReviewV03
+        if isinstance(review, AttentionReviewV03)
+        else AttentionReviewV02
+        if isinstance(review, AttentionReviewV02)
+        else AttentionReview
+    )
     review = review_type.model_validate_json(review.model_dump_json())
+    if isinstance(proposal, AttentionProposalV03) != isinstance(review, AttentionReviewV03):
+        raise ValueError("attention partition review version differs")
     if not context.complete or now >= context.expires_at:
         raise ValueError("attention context incomplete or expired")
     refs = attention_refs(context)
-    basis = attention_basis_refs(context, qualifications=isinstance(proposal, AttentionProposalV02))
+    basis = attention_basis_refs(
+        context, qualifications=isinstance(proposal, (AttentionProposalV02, AttentionProposalV03))
+    )
     if (
         len(review.checked_refs) != len(set(review.checked_refs))
         or set(review.checked_refs) != refs
     ):
         raise ValueError("attention review lacks full candidate/need/commitment coverage")
     qualification_refs: set[str] = set()
-    if isinstance(proposal, AttentionProposalV02):
+    if isinstance(proposal, (AttentionProposalV02, AttentionProposalV03)):
         qualification_refs = {q.qualification_ref for n in context.needs for q in catalog(n.brief)}
         if not isinstance(review, AttentionReviewV02) or (
             len(review.checked_qualification_refs) != len(qualification_refs)
@@ -521,9 +584,16 @@ def validate_attention_decision(context: AttentionContext, decision: AttentionDe
         [context.model_dump(mode="json"), decision.proposal.model_dump(mode="json")]
     ):
         raise ValueError("attention review fingerprint differs")
-    qualified = isinstance(decision.proposal, AttentionProposalV02)
-    if qualified != (decision.version == "attention-v0.2") or qualified != (
-        decision.review_version == "attention-review-v0.2"
+    expected = (
+        "v0.3"
+        if isinstance(decision.proposal, AttentionProposalV03)
+        else "v0.2"
+        if isinstance(decision.proposal, AttentionProposalV02)
+        else "v0.1"
+    )
+    if (
+        decision.version != "attention-" + expected
+        or decision.review_version != "attention-review-" + expected
     ):
         raise ValueError("attention qualification decision version differs")
     validate_attention(context, decision.proposal, decision.review, decision.decided_at)
@@ -545,13 +615,18 @@ def attention_selection(need: AttentionNeed, decision: AttentionDecision) -> Bri
             FindingCoverage(finding_ref=finding.finding_ref, action=item.action, group_ref=group)
         )
     extra: dict[str, object] = {}
-    if isinstance(decision.proposal, AttentionProposalV02):
+    if isinstance(decision.proposal, (AttentionProposalV02, AttentionProposalV03)):
         own = {q.qualification_ref for q in catalog(need.brief)}
+        originals = {q.qualification_ref: q for q in catalog(need.brief)}
         extra = dict(
-            version="brief-selection-v0.2",
+            version="brief-selection-v0.3"
+            if isinstance(decision.proposal, AttentionProposalV03)
+            else "brief-selection-v0.2",
             qualification_fingerprint=catalog_fingerprint(need.brief),
             qualification_coverage=tuple(
-                QualificationCoverage(
+                project_partition(originals[q.qualification_ref], q)
+                if isinstance(q, QualificationPartitionJudgment)
+                else QualificationCoverage(
                     qualification_ref=q.qualification_ref,
                     scope=q.scope,
                     finding_refs=q.finding_refs,

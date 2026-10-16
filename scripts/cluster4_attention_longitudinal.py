@@ -455,7 +455,7 @@ async def run(
     manifest, _ = frozen("v0.3")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/qualification-execution-v0.7.json").read_text(
+            (ROOT / "evals/attention/amendments/qualification-execution-v0.8.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -463,7 +463,7 @@ async def run(
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
                 raise ValueError("Longitudinal component changed after freeze: " + name)
     phase = json.loads(
-        (ROOT / "evals/attention/amendments/qualification-execution-v0.7.json").read_text(
+        (ROOT / "evals/attention/amendments/qualification-execution-v0.8.json").read_text(
             encoding="utf-8"
         )
     )
@@ -503,16 +503,26 @@ async def run(
     )
     paid = StudyModel(provider, principal, iam, manifest)
     try:
-        if stage == "calibration":
+        if stage in {"calibration", "partition-calibration"}:
             from pib.agents.research.attention import (
                 ATTENTION_REVIEW_INSTRUCTIONS,
+                PARTITION_REVIEW_GUIDANCE,
                 QUALIFICATION_REVIEW_GUIDANCE,
             )
-            from pib.core.attention import AttentionReviewV02
+            from pib.core.attention import AttentionReviewV02, AttentionReviewV03
             from pib.model.models import ModelRequest
 
-            path = OUTPUT / "qualification-calibration-v0.1.json"
-            if hashlib.sha256(path.read_bytes()).hexdigest() != phase["calibration_sha256"]:
+            partitions = stage == "partition-calibration"
+            review_type = AttentionReviewV03 if partitions else AttentionReviewV02
+            path = OUTPUT / (
+                "partition-calibration-v0.1.json"
+                if partitions
+                else "qualification-calibration-v0.1.json"
+            )
+            calibration_digest = phase[
+                "partition_calibration_sha256" if partitions else "calibration_sha256"
+            ]
+            if hashlib.sha256(path.read_bytes()).hexdigest() != calibration_digest:
                 raise ValueError("Frozen qualification calibration changed")
             calibration = json.loads(path.read_text(encoding="utf-8"))
             for case in calibration["cases"]:
@@ -521,16 +531,27 @@ async def run(
                     continue
                 response = await paid.generate(
                     ModelRequest(
-                        operation_ref="cluster4-qualification-calibration:v0.1:" + case["case_id"],
-                        instructions=ATTENTION_REVIEW_INSTRUCTIONS + QUALIFICATION_REVIEW_GUIDANCE,
+                        operation_ref=(
+                            "cluster4-partition-calibration:v0.1:"
+                            if partitions
+                            else "cluster4-qualification-calibration:v0.1:"
+                        )
+                        + case["case_id"],
+                        instructions=ATTENTION_REVIEW_INSTRUCTIONS
+                        + QUALIFICATION_REVIEW_GUIDANCE
+                        + (PARTITION_REVIEW_GUIDANCE if partitions else ""),
                         input_json=json.dumps(case["input"]),
-                        prompt_version="attention-review-v0.4",
-                        output_schema_version="attention-review-v0.2",
+                        prompt_version="attention-review-v0.5"
+                        if partitions
+                        else "attention-review-v0.4",
+                        output_schema_version="attention-review-v0.3"
+                        if partitions
+                        else "attention-review-v0.2",
                         max_output_tokens=3500,
                     ),
-                    AttentionReviewV02,
+                    review_type,
                 )
-                review = AttentionReviewV02.model_validate(response.output)
+                review = review_type.model_validate(response.output)
                 effective = review.verdict == "ACCEPT" and all(
                     o.severity == "MINOR" for o in review.objections
                 )
@@ -700,11 +721,21 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--condition", choices=("personalized", "baseline"), required=True)
     parser.add_argument(
-        "--stage", choices=("prepare", "calibration", "A", "B", "C", "withdraw"), required=True
+        "--stage",
+        choices=("prepare", "calibration", "partition-calibration", "A", "B", "C", "withdraw"),
+        required=True,
     )
     parser.add_argument(
         "--cohort",
-        choices=("pilot", "matched", "matched-v2", "matched-v3", "matched-v4", "matched-v5"),
+        choices=(
+            "pilot",
+            "matched",
+            "matched-v2",
+            "matched-v3",
+            "matched-v4",
+            "matched-v5",
+            "matched-v6",
+        ),
         default="pilot",
     )
     parser.add_argument("--dispatch", action="store_true")

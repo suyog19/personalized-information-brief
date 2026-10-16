@@ -123,8 +123,8 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 event = next(
                     e for e in diagnostics["events"] if e["kind"] == "brief.composition.started"
                 )
-                assert event["data"]["prompt_version"] == "brief-composition-v0.4"
-                assert event["data"]["fidelity_version"] == "brief-fidelity-v0.6"
+                assert event["data"]["prompt_version"] == "brief-composition-v0.5"
+                assert event["data"]["fidelity_version"] == "brief-fidelity-v0.7"
                 assert (
                     detail["attention"]["personalization_influence"]
                     == "No personal narrative was used."

@@ -38,6 +38,59 @@ class QualificationJudgment(QualificationCoverage):
     basis_refs: tuple[Reference, ...] = Field(min_length=1, max_length=40)
 
 
+class QualificationPart(Contract):
+    text: str = Field(min_length=1, max_length=8000)
+    scope: Literal["FINDINGS", "GLOBAL", "UNKNOWN"]
+    finding_refs: tuple[Reference, ...] = Field(max_length=30)
+    rationale: str = Field(min_length=1, max_length=1500)
+    basis_refs: tuple[Reference, ...] = Field(min_length=1, max_length=40)
+
+
+class QualificationPartitionJudgment(Contract):
+    qualification_ref: Reference
+    scope: Literal["PARTITIONED"]
+    parts: tuple[QualificationPart, ...] = Field(min_length=2, max_length=8)
+
+
+class QualificationSpan(Contract):
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+    scope: Literal["FINDINGS", "GLOBAL", "UNKNOWN"]
+    finding_refs: tuple[Reference, ...] = Field(max_length=30)
+
+
+class QualificationPartitionCoverage(Contract):
+    qualification_ref: Reference
+    scope: Literal["PARTITIONED"]
+    parts: tuple[QualificationSpan, ...] = Field(min_length=2, max_length=8)
+
+
+def project_partition(
+    qualification: Qualification, judgment: QualificationPartitionJudgment
+) -> QualificationPartitionCoverage:
+    cursor = 0
+    spans = []
+    for part in judgment.parts:
+        while cursor < len(qualification.text) and qualification.text[cursor].isspace():
+            cursor += 1
+        if part.text != part.text.strip() or not qualification.text.startswith(part.text, cursor):
+            raise ValueError("qualification parts alter or omit source text")
+        spans.append(
+            QualificationSpan(
+                start=cursor,
+                end=cursor + len(part.text),
+                scope=part.scope,
+                finding_refs=part.finding_refs,
+            )
+        )
+        cursor += len(part.text)
+    if qualification.text[cursor:].strip():
+        raise ValueError("qualification parts omit source text")
+    return QualificationPartitionCoverage(
+        qualification_ref=judgment.qualification_ref, scope="PARTITIONED", parts=tuple(spans)
+    )
+
+
 def catalog(input: BriefInput) -> tuple[Qualification, ...]:
     rows: dict[tuple[str, str], Qualification] = {}
 
@@ -106,7 +159,9 @@ def catalog_fingerprint(input: BriefInput) -> str:
 
 def validate_coverage(
     input: BriefInput,
-    coverage: tuple[QualificationCoverage, ...],
+    coverage: tuple[
+        QualificationCoverage | QualificationPartitionCoverage | QualificationPartitionJudgment, ...
+    ],
     *,
     authorized_context_refs: frozenset[str] = frozenset(),
 ) -> None:
@@ -116,23 +171,62 @@ def validate_coverage(
     ):
         raise ValueError("qualification coverage incomplete, duplicate or foreign")
     finding_refs = {f.finding_ref for f in input.outcome.findings}
+    checks: list[tuple[Qualification, QualificationCoverage]] = []
     for c in coverage:
         q = qualifications[c.qualification_ref]
+        if isinstance(c, (QualificationPartitionJudgment, QualificationPartitionCoverage)):
+            projected = (
+                project_partition(q, c) if isinstance(c, QualificationPartitionJudgment) else c
+            )
+            cursor = 0
+            for part in projected.parts:
+                if (
+                    not cursor <= part.start < part.end <= len(q.text)
+                    or q.text[cursor : part.start].strip()
+                    or not q.text[part.start : part.end].strip()
+                ):
+                    raise ValueError("qualification spans overlap, omit or exceed source")
+                cursor = part.end
+            if q.text[cursor:].strip():
+                raise ValueError("qualification spans omit source text")
+            # Reuse the same applicability and provenance checks for every part.
+            for index, part in enumerate(projected.parts):
+                fields = dict(
+                    qualification_ref=c.qualification_ref,
+                    scope=part.scope,
+                    finding_refs=part.finding_refs,
+                )
+                replacement: QualificationCoverage
+                if isinstance(c, QualificationPartitionJudgment):
+                    original = c.parts[index]
+                    replacement = QualificationJudgment.model_validate(
+                        {
+                            **fields,
+                            "rationale": original.rationale,
+                            "basis_refs": original.basis_refs,
+                        }
+                    )
+                else:
+                    replacement = QualificationCoverage.model_validate(fields)
+                checks.append((q, replacement))
+            continue
+        checks.append((q, c))
+    for q, item in checks:
         if (
-            len(c.finding_refs) != len(set(c.finding_refs))
-            or not set(c.finding_refs) <= finding_refs
+            len(item.finding_refs) != len(set(item.finding_refs))
+            or not set(item.finding_refs) <= finding_refs
         ):
             raise ValueError("qualification has foreign or duplicate finding scope")
-        if c.scope == "FINDINGS":
+        if item.scope == "FINDINGS":
             if (
-                not c.finding_refs
+                not item.finding_refs
                 or q.global_required
-                or not set(q.minimum_finding_refs) <= set(c.finding_refs)
+                or not set(q.minimum_finding_refs) <= set(item.finding_refs)
             ):
                 raise ValueError("qualification narrows protected applicability")
-        elif c.finding_refs:
+        elif item.finding_refs:
             raise ValueError("global/unknown qualification cannot assert selective scope")
-        if isinstance(c, QualificationJudgment):
+        if isinstance(item, QualificationJudgment):
             known = (
                 set(q.origin_refs)
                 | set(q.minimum_finding_refs)
@@ -146,23 +240,49 @@ def validate_coverage(
                 | set(qualifications)
                 | authorized_context_refs
             )
-            if not set(c.basis_refs) <= known:
+            if not set(item.basis_refs) <= known:
                 raise ValueError("qualification rationale cites foreign basis")
 
 
 def retained_qualifications(
-    input: BriefInput, coverage: tuple[QualificationCoverage, ...], selected: set[str]
+    input: BriefInput,
+    coverage: tuple[QualificationCoverage | QualificationPartitionCoverage, ...],
+    selected: set[str],
 ) -> tuple[set[str], set[str], set[str]]:
     validate_coverage(input, coverage)
     by_ref = {c.qualification_ref: c for c in coverage}
-    retained = [
-        q
-        for q in catalog(input)
-        if by_ref[q.qualification_ref].scope != "FINDINGS"
-        or selected.intersection(by_ref[q.qualification_ref].finding_refs)
-    ]
+    retained = []
+    for q in catalog(input):
+        row = by_ref[q.qualification_ref]
+        if isinstance(row, QualificationPartitionCoverage):
+            parts = [
+                p
+                for p in row.parts
+                if p.scope != "FINDINGS" or selected.intersection(p.finding_refs)
+            ]
+            if len(parts) == len(row.parts):
+                retained.append((q.kind, q.text))
+            else:
+                retained.extend((q.kind, q.text[p.start : p.end]) for p in parts)
+        elif row.scope != "FINDINGS" or selected.intersection(row.finding_refs):
+            retained.append((q.kind, q.text))
     return (
-        {q.text for q in retained if q.kind == "UNCERTAINTY"},
-        {q.text for q in retained if q.kind == "LIMITATION"},
+        {text for kind, text in retained if kind == "UNCERTAINTY"},
+        {text for kind, text in retained if kind == "LIMITATION"},
         set(input.outcome.unmet_requirements),
     )
+
+
+def deferred_partition_texts(
+    input: BriefInput,
+    coverage: tuple[QualificationCoverage | QualificationPartitionCoverage, ...],
+    selected: set[str],
+) -> set[str]:
+    by_ref = {q.qualification_ref: q for q in catalog(input)}
+    return {
+        by_ref[row.qualification_ref].text[p.start : p.end]
+        for row in coverage
+        if isinstance(row, QualificationPartitionCoverage)
+        for p in row.parts
+        if p.scope == "FINDINGS" and not selected.intersection(p.finding_refs)
+    }

@@ -139,3 +139,13 @@ independent ACCEPT/material-objection veto and admission guards. Adversarial tes
 cover foreign/stale/narrow coverage, privacy literals, v0.2 consent races and private
 artifact purge. This is an engineering security challenge, not independent human
 security sign-off or provider/backup-erasure evidence. Those limits remain.
+
+
+The lossless-part correction inherits the same boundary. Copied parts and semantic
+reasons stay private; immutable controls retain only parent refs, original catalog
+fingerprint, offsets and scope. Each part inherits source/global/finding floors.
+No text splitting grants factual, communication or retention authority. Append-only
+0029 extends exact version pairing; v0.2 cannot carry partition authority. Full-source
+independent attention and fidelity remain required. v0.3 consent/purge and publication
+regressions are required before paid continuation. This author challenge does not
+replace independent cross-boundary security review or establish backup erasure.
