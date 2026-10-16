@@ -508,3 +508,14 @@ The source digest reuses the existing typed content_sha256 privacy treatment.
 Complexity review: one existing mechanical validator/projection and one small typed
 result, reused across boundaries; no additional agent, scheduler, framework or
 semantic classification engine. Semantic applicability remains independently judged.
+
+
+Final bounded execution outcome: five-case Development calibration passed (two valid
+alternatives accepted, three material scope defects rejected). The single frozen pilot
+passed mechanical/Attention review, then Composer returned no selected finding and
+was deterministically withheld before independent briefing Fidelity. No publication,
+exposure or fulfilment; matched sequences gated. This corrects the demonstrated
+whitespace false rejection but does not establish consistent communicability of scoped
+source fragments across roles. Exact source coverage and semantic rendering feasibility
+remain distinct; no new architecture decision, publication relaxation or automatic
+correction is inferred. See the scenario/matrix record for evidence and owner-review alternatives.

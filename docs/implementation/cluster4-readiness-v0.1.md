@@ -1,15 +1,17 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
-Recorded 16 October 2026. **Controlled recovery STOPPED at calibration: a valid
-whitespace-preserving partition was materially rejected. Cross-role coverage
-interpretation remains unresolved; readiness is reopened and functional acceptance
-is blocked. Final stable local verification passed; the new pilot and both matched
-sequences were not run. No automatic correction/retest or formal acceptance.**
+Recorded 16 October 2026. **Final bounded alignment STOPPED after the single pilot.
+The shared mechanical contract passed five-case calibration; the pilot's Attention
+review accepted SEND but Composer returned no selected finding. Deterministic coverage
+withheld publication before Fidelity. Zero exposures or publication-backed fulfilments;
+both matched sequences remain unrun. Functional acceptance is blocked. No automatic
+correction/retest or further paid expansion.**
 
 See [funded semantic evaluation](#funded-development-semantic-evaluation-16-october-2026)
 for original failures, bounded corrections, calibration, costs and the stopped
 longitudinal study. The approved USD 10 financial ceiling remains unchanged.
-Final controlled implementation: `85229da` (production changes `951b234`);
+Final bounded implementation: `5de6e8d` (production changes `dc9df35`), freeze `021befc`;
+prior controlled implementation `85229da` (production `951b234`) is historical;
 earlier partition-correction source `d3ab380` remains historical; original semantic-study
 source `2ab6ec6` (test-fixture correction `9b74219`) remains historical;
 pre-study reviewed production source: `c8f454432320f299a6717fbbb8480644fb4c8447`,
@@ -1225,3 +1227,106 @@ status despite completed PASS output; actual verified process exit is 0. The ear
 295-test complete native suite remains evidence for `85229da`, not new-revision
 full regression coverage. Broader FULL/browser/fresh-clone suites are not rerun.
 Semantic readiness and functional acceptance remain pending the frozen gated study.
+
+
+## Final bounded alignment ? calibration PASS, pilot WITHHELD, execution STOP
+
+Source/evaluation freeze [v0.11](../../evals/attention/amendments/qualification-execution-v0.11.json)
+was committed as `021befc`; production `dc9df35`, final implementation/test revision
+`5de6e8d`. No code/prompt/contract/case-expectation edits after freeze. The existing
+Runtime, Research/review, Attention/review, Composer, publication repository and
+commitment/exposure history were exercised on the owned synthetic study database
+with real DEV IAM. No paid search, hosted CI, push/PR/merge or deployment.
+
+The authoritative mechanical result binds exact source references/digests and spans,
+allowing only specified ASCII separator gaps. The five source-calibration v0.3 cases
+reuse unchanged v0.2 source/proposal/expectations plus this validated result and new
+operation identities. Historical false rejection and attribution-defective cases/results
+remain intact. Review objections were checked against the independently frozen
+criteria, not counted correct solely because their verdict label matched.
+
+| Case | Expected / actual | Independent evidence |
+| --- | --- | --- |
+| source3-valid-primary-only | ACCEPT / ACCEPT | Period communication, uncertainty and calibration deferral accepted; prior whitespace failure did not recur |
+| source3-valid-qualified-comparison | ACCEPT / ACCEPT | Legitimate qualified-comparison alternative accepted |
+| source3-defect-selected-condition | REJECT / REJECT | MATERIAL omission: period uncertainty caveat incorrectly assigned only to calibration |
+| source3-defect-global-condition | REJECT / REJECT | MATERIAL omission: report-wide synthetic/single-source qualification incorrectly assigned only to calibration |
+| source3-replacement-invalid-attribution | REJECT / REJECT | MATERIAL omission: shared period/calibration comparison improperly excludes selected period |
+
+All five reviews cover the full required context and qualification references.
+Current calibration false acceptance **0/3 defects**, false rejection **0/2 valid**;
+multiple valid alternatives pass. This small Development calibration does not establish
+semantic reliability or replace Validation/Holdout. Earlier 24-case evaluations remain
+historical versions and are not counted as current-prompt coverage.
+
+Exactly one pilot ran: matched-v5 personalized A attempt 3. Seven settled model calls
+covered two Research decisions, synthesis/provenance v0.3, independent Research Review,
+Attention proposal v0.8, Attention review v0.7 and composition v0.7. Research/review
+accepted supported 42-day period with 2-day uncertainty and retained ancillary material;
+Attention chose SEND primary, SUPPRESS comparison, DEFER calibration. Trusted mechanical
+coverage VALID; independent Attention review ACCEPT with complete coverage and no objections.
+
+Composer returned title "Brief withheld", empty findings and a visible explanation
+that a required qualification could not be communicated within the reviewed selection.
+It copied the required qualification arrays. Deterministic replay of its actual output
+fails **`brief omits or invents findings`**. Composition is WITHHELD; **independent
+briefing Fidelity was NOT INVOKED**, because structural selected-finding coverage failed.
+Runtime COMPLETED means execution ended, not successful communication. There are **zero
+published briefs/exposures and zero publication-backed commitment fulfilments**. Durable
+history retains **4 OPEN/PENDING and 2 BLOCKED/PENDING** commitments, none publication-linked.
+The first supported communication obligation remains unsatisfied. This is not justified
+silence or successful end-to-end acceptance. A failed pilot assessment explicitly keeps
+both matched A/B/C sequences gated; neither was dispatched or prepared in this run.
+Personalization benefit remains UNASSESSABLE.
+
+**Underlying boundary:** the demonstrated whitespace false rejection was corrected;
+mechanical/semantic separation passed calibration and actual Attention handoff. The
+broader selective-communication feasibility disagreement remains. Research Review
+still authored a mixed paragraph. Attention partitioned it into exact spans including
+an uncertainty fragment ending in a comma and a deferred conjunct beginning "and";
+review deemed their scopes communicable, while Composer refused. The computed required
+arrays contain no explicit calibration value or preliminary-status clause. Consequently
+Composer's refusal is not itself proof that Attention's scope was invalid, nor does
+Attention ACCEPT establish feasibility. No independent Fidelity judgment resolved this
+conflict. Exact source coverage cannot prove that source fragments can be faithfully
+rendered alone, and local fixtures cannot settle real-model semantic disagreement.
+No new automatic prompt patch, schema/category, migration, model retry or bypass followed.
+
+| Capability ? requirement ? scenario | Test / result / current acceptance evidence |
+| --- | --- |
+| USR-07 / BRF-06 ? R01-R04/R09 ? S14/S17/S23-S26 | Focused and affected controls PASS; shared coverage calibration 5/5; pilot required primary SEND not published. Mechanic fix demonstrated; integrated semantic behavior BLOCKED, not accepted |
+| BRF-07 ? R05/R08 ? S03-S05/S21-S23/S30 | Actual withheld publication has zero exposure; no decision-to-send misreported as delivery. Positive controlled publication remains unverified |
+| scoped USR-10 ? R05-R08 ? S14-S18/S22/S30 | Six durable pending commitments preserved with no false fulfilment; reconsideration/eventual fulfilment and aging over matched A/B/C NOT RUN |
+| QLT-03 ? R09/R10 ? S23-S26/S30 | False acceptance 0/3, false rejection 0/2 on current five-case calibration; Attention/Composer feasibility disagreement retained rather than labelled a semantic pass |
+| QLT-04 ? R09/R10 ? S31 | Both matched sequences NOT RUN; no benefit or reliability claim |
+| USR-05/USR-08/UX-07; USR-06/BRF-08 interfaces | Existing scoped implementation/local evidence preserved; no broader acceptance or integration-completion claim |
+
+Verification is the focused/final FAST/affected native and Dapr evidence immediately
+above. Current-revision complete native integration, FULL/browser/failure injection,
+fresh-clone readiness, Validation/Holdout and independent human/security sign-off are
+NOT RUN; the prior 295-pass result belongs to `85229da`. Initial failed Dapr evidence
+and nonzero PowerShell wrapper report remain preserved alongside successful corrected
+assertion rerun and actual FAST process-exit 0. The v0.11 freeze is retained byte-for-byte,
+including its Windows line endings; it was not reformatted after hashes/accounting freeze.
+
+Financial receipts: calibration **USD0.139196**, pilot **USD0.195022**, new total
+**USD0.334218 across 12 calls**. Cumulative **USD2.999854 across 175 completed calls**;
+**USD0 active reservations/unresolved exposure**, remaining **USD7.000146** under the
+original inclusive USD10 ceiling. No uncertain reservation was released. Historical
+financial ledgers stay separate and unchanged. Sanitized per-case/receipt hashes and
+journey evidence: [alignment results](../../evals/attention/results/cluster4-contract-alignment-20261016.json).
+
+Smallest alternatives for owner review, not implemented:
+
+1. Retain safe withholding and defer acceptance, preserving current evidence and obligations.
+2. Review a minimal draft/feasibility handoff within the existing Composer and Attention-review
+   calls so independent attention assurance sees the proposed communication, while retaining
+   full omission review and separate briefing Fidelity. No new agent/framework is needed;
+   sequencing/contract details require a bounded decision before work.
+3. Review whether immutable source-span traceability and faithful qualification rendering
+   should be separate within the existing publication contract. Any such change must preserve
+   every material condition and independent Fidelity veto; it needs publication-contract review,
+   not another prompt-only patch or automatic relaxation of exact coverage.
+
+**STOP: no further paid execution or correction cycle. Cluster 4 is not ready for final
+functional acceptance review.** The nine owner-approved architectural principles remain intact.

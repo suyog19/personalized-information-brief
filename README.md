@@ -1,9 +1,11 @@
 # Personalized Information Brief (PIB)
 
-**Controlled Cluster 4 recovery stopped (16 October):** final local verification passed;
-independent calibration falsely rejected a permitted whitespace-only partition.
-Implementation `85229da`; USD2.665636 spent, zero unresolved exposure. The new pilot
-and matched sequences were not run; functional acceptance remains blocked. See the
+**Cluster 4 bounded alignment stopped after pilot (16 October):** exact mechanical
+coverage is now shared and five-case calibration passed (2 valid / 3 defective).
+The single pilot withheld publication after Composer omitted the selected finding;
+zero exposures or fulfilments. Implementation `5de6e8d`, freeze `021befc`;
+USD2.999854 spent, zero unresolved exposure. Matched sequences remain unrun;
+functional acceptance is blocked. See the
 [evidence record](docs/implementation/cluster4-readiness-v0.1.md).
 
 **Cluster 4 development candidate (16 October):** the
