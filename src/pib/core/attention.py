@@ -326,9 +326,15 @@ def validate_attention(
             validate_coverage(
                 need.brief,
                 tuple(q for q in proposal.qualification_coverage if q.qualification_ref in own),
-                authorized_evidence_refs=frozenset(
-                    {w.update.identity_ref for w in context.committed_world}
+                # Citation permission is not factual authority. Policy and lineage
+                # refs can explain scope; personal narratives cannot supply it.
+                authorized_context_refs=frozenset(
+                    refs
+                    | admitted_refs
+                    | {n.brief.intent.canonical_ref for n in context.needs}
+                    | {w.update.identity_ref for w in context.committed_world}
                     | {e.brief_ref for e in context.exposures}
+                    | {f.feedback_ref for f in context.feedback}
                 ),
             )
     elif isinstance(review, AttentionReviewV02):

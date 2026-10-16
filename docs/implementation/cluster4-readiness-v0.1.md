@@ -846,3 +846,31 @@ Fresh `matched-v3` databases again keep both histories clean. At this boundary:
 passed in 20.79s**, static checks PASS; separate operator mypy PASS. Latest affected
 native PostgreSQL suite **83 passed in 201.18s**. Dapr evidence is recorded below
 when complete; this is not a new full native regression sweep.
+
+### Citation permission versus factual authority
+
+Matched-v3 personalized A completed 6 calls for **USD0.137662**. The independent
+review ACCEPTED; deterministic validation vetoed a qualification's citation to
+CanonicalIntent alongside its actual Research-review origin. The scope was GLOBAL,
+and the rationale correctly explained a procedural review qualification. The
+original outputs replay unpaid and pass after correcting this reference-integrity
+error. No publication/exposure occurred in that failed run.
+
+The root failure class was conflating permitted contextual citations with factual
+authority. Exact admitted policy/need/candidate/commitment/feedback/publication
+lineage can explain a judgment without establishing a fact. The generic allowlist
+now admits those exact authorized references, while personal narrative identifiers
+and foreign references remain excluded qualification bases. Known applicability
+floors, exact complete coverage, independent semantic review, factual fidelity and
+all authorization/consent fences remain binding. References cannot grant factual
+authority or promote proposed World updates into committed revisions.
+
+Execution v0.6 freezes this correction (validation capability v0.4), preserving
+active proposal v0.5/review v0.4 and original expectations. `matched-v4` histories
+are empty in both conditions. **124 completed calls, USD1.892656, zero unresolved
+exposure** at this boundary. Explicit operational headroom is now 190 calls,
+1M input/160k output tokens; the USD10 inclusive ceiling and every prior ledger
+entry/reservation are unchanged. No uncertain reservation was released. Final FAST
+**1,298 passed in 23.50s**, static checks PASS, operator mypy PASS. A full native
+sweep started at `d0c089b`; final correction coverage will be attributed separately
+instead of presenting an earlier source run as final-revision evidence.

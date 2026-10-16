@@ -108,7 +108,7 @@ def validate_coverage(
     input: BriefInput,
     coverage: tuple[QualificationCoverage, ...],
     *,
-    authorized_evidence_refs: frozenset[str] = frozenset(),
+    authorized_context_refs: frozenset[str] = frozenset(),
 ) -> None:
     qualifications = {q.qualification_ref: q for q in catalog(input)}
     if len(coverage) != len(qualifications) or {c.qualification_ref for c in coverage} != set(
@@ -142,8 +142,9 @@ def validate_coverage(
                 | {a.assessment_ref for a in input.assessments}
                 | {w.identity_ref for w in input.change_context or ()}
                 | {input.outcome.outcome_ref, input.outcome.run_ref, input.research_review_ref}
+                | {input.intent.canonical_ref}
                 | set(qualifications)
-                | authorized_evidence_refs
+                | authorized_context_refs
             )
             if not set(c.basis_refs) <= known:
                 raise ValueError("qualification rationale cites foreign basis")

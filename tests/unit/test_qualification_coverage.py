@@ -374,9 +374,21 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
 
 
 @pytest.mark.parametrize(
-    "source", ["observation", "world", "outcome", "review", "qualification", "foreign", "personal"]
+    "source",
+    [
+        "observation",
+        "world",
+        "outcome",
+        "review",
+        "qualification",
+        "intent",
+        "need",
+        "candidate",
+        "foreign",
+        "personal",
+    ],
 )
-def test_qualification_basis_accepts_only_authorized_factual_context(source):
+def test_qualification_basis_permits_authorized_context_but_not_personal_or_foreign_refs(source):
     from datetime import timedelta
 
     from pib.core.attention import (
@@ -420,6 +432,9 @@ def test_qualification_basis_accepts_only_authorized_factual_context(source):
         "outcome": input.outcome.outcome_ref,
         "review": input.research_review_ref,
         "qualification": catalog(input)[-1].qualification_ref,
+        "intent": input.intent.canonical_ref,
+        "need": context.needs[0].need_ref,
+        "candidate": next(iter(context.candidates)),
         "foreign": "not-authorized-world",
         "personal": "untrusted-personal-preference",
     }[source]
