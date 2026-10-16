@@ -1,5 +1,12 @@
 # PIB development status
 
+**Cluster 3 final B semantic result, 16 October:** A's accepted evaluation was
+preserved. Fresh B retrieved and reused its durable relationship, independently QUALIFY
+with no issues, fidelity ACCEPT, and published/read back a faithful no-update briefing.
+No World revision or duplicate Event was introduced. The [prepared WLD-01?08 owner record](../implementation/cluster3-capability-traceability-v0.1.md#owner-acceptance-record-prepared-16-october-2026)
+records exact identities, scope and accounting. Latest-head CI and owner acceptance
+remain separate; no acceptance or merge is recorded here.
+
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional
 agent retrieval is skipped. A remains successful retained evidence; B-only readiness and

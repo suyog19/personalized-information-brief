@@ -1,5 +1,74 @@
 # Cluster 3 capability traceability
 
+## Owner-acceptance record prepared, 16 October 2026
+
+**Owner decision: PENDING. No cluster acceptance or merge is recorded.** This section
+supersedes earlier readiness recommendations below; historical failures and frozen
+expectations remain evidence, not retroactive passes. Semantic source revision:
+`2c354b5e7e941f463178a8c3df64b4a14164454e`; the subsequent acceptance-record commit
+changes documentation only. [PR #88](https://github.com/suyog19/personalized-information-brief/pull/88)
+targets `sj-integrated`. Require the existing latest-head Foundation gate and
+onboarding check; authoritative [CI status is on the PR](https://github.com/suyog19/personalized-information-brief/pull/88/checks),
+not the older green branch revision. No FULL or automatic paid rerun is proposed.
+
+A remains owner-designated successful evaluation evidence, not rerun:
+`res_bb538222da1bc94b755bd814c27541f2`, World relationship
+`wld_24aee7437898b7b60ade2df92b0a21fa@1`, independently QUALIFY with no issues,
+fidelity ACCEPT, briefing `brf_a49579884cc209a07b71494ef740a8fe` published/read back.
+B alone ran at the semantic source revision above:
+`res_79125d9584ff65976442ec7bbc3bc42e`. Normal authorized admission retrieved the
+relationship, its exact Signal endpoints and existing Event from persisted World state;
+the same four revisions reached researcher and independent evaluator. B explicitly
+used the retained relationship to justify no update. Independent review v0.7 returned
+QUALIFY, no issues, NO_UPDATE_NEEDED for both Signals; fidelity v0.4 ACCEPT.
+Briefing `brf_843ce32376e71de15f86c6e116b0f342` was published at
+2026-10-16T03:55:43.933693Z and passed authorized readback. No World revision was added.
+
+Preserved exact identities: original Signal `wld_27935ccc2dcc8a8777725cf6eb35784b@1`,
+historical duplicate `wld_b2c6d37914ddfdbc81c3c3587d18fbdc@1`, Event
+`wld_4d1aaa2cc46ef7aa4fca5a2e6f821c69@1`, still PART_OF the historical duplicate.
+The relationship and all old brief snapshots, source-run lineage, financial ledgers,
+unresolved reservations and owner integrity-file bytes are unchanged. Research
+findings and the published brief distinguish T1 repetition from later-world evidence,
+and retain the unestablished full-reopening/later-access question. A truthful ongoing
+need remains PARTIAL; this does not claim a fabricated full reopening.
+
+| Capability | Implemented / demonstrated functional behavior | Semantic support | Remaining development-stage limit |
+| --- | --- | --- | --- |
+| WLD-01 Persist evidence-backed claims independent of individual runs | Immutable owner-scoped World revisions, source dependencies and atomic commits; A's exact relationship survives and is consumed by B | A relationship independently qualified and published; B confirms it already exists | Controlled Development material; no global sharing claim |
+| WLD-02 Retrieve authorized reusable factual knowledge | Normal admission selects exact linked relationships, endpoints and Events even if optional agent retrieval is skipped; IAM/rights and cumulative bounds retained | B researcher and evaluator receive the same four persisted revisions; authorized briefing readback succeeds | Bounded selection: 12 revisions / 50,000 bytes; overflow fails closed |
+| WLD-03 Reconcile facts and contradictions across runs | Qualified reversible relationship captures shared situation without merging/deleting identities; exact lineage preserved | A assesses the relational finding; B reuses it rather than re-establishing it | Broad contradiction/identity accuracy is not claimed; deterministic negative veto cases retained |
+| WLD-04 Recheck aged, disputed or superseded facts | Freshness/status filters and live source/rights revalidation remain; B reinspects the current authorized bulletin | Current report is separately assessed from retained historical interpretations | This study is current reinspection, not a new paid aged/disputed scenario |
+| WLD-05 Recognize distinct developments across source publications | Separate Signal/Event/relationship records and independently assessed identity; no duplicate Signal or Event in A/B | B identifies repeated T1 coverage and unchanged retained Event history | Historical duplicate remains intentionally retained; broad precision is unmeasured |
+| WLD-06 Track corrections, revisions, cancellations and reversals | Append-only revisions/lifecycle controls, exact endpoints, reversible relationships and immutable publication; continuity can need no Signal revision | B correctly uses original/duplicate reconciliation with both Signals and Event still @1 | Correction/cancellation/reversal controls have fixture evidence; this focused study demonstrates reconciliation/reuse |
+| WLD-07 Separate material world change from duplicated coverage | Independent material veto; distinguish knowledge reconciliation, repeated coverage, no-update and unknown later state | A relationship is a knowledge change; B appropriately proposes no update for represented T1 facts | No conclusion that access remained unchanged after T1; that remains unknown |
+| WLD-08 Distinguish effective, observation and processing times | Qualified study/effective times, source observations, recording times and temporal retrieval remain separate | Both published accounts preserve T0/T1 attribution versus October 16 inspection/recording and unknown completion instant | Synthetic time-scoped evidence; no present-day bridge-status claim |
+
+Focused unpaid readiness: 11 unit/no-update cases, seven real-PostgreSQL cases and
+19 relevant legacy compatibility cases passed; changed-source Ruff/format, mypy and
+repository links passed. Cases cover duplicate veto, genuinely distinct relationship,
+missing/denied context, complete reviewer context including historical endpoints and
+monetary token-envelope planning. Existing tests/failures and frozen corpus are not
+rewritten. These fixtures establish control paths; A/B supply the focused real-model
+semantic evidence under real DEV IAM, governed Runtime and owner-authorized synthetic
+source tooling. No sealed Holdout was accessed or broader production certification claimed.
+
+Fresh B: six model calls / USD 0.176928 settled, zero new unresolved exposure.
+Cumulative model settlement USD 1.572912; prior unresolved exposure USD 0.859514 stays
+held (including the prior undispatched reviewer reservation). The full existing USD 1
+CI allowance is conservatively held, including the one newly authorized USD 0.25
+incremental run: total conservative exposure USD 3.432426, under the original USD 5
+ceiling. Runner charges are estimates until billing; keep unused allowance and unknown
+exposure reserved. Source/program/brief rights still expire 2026-10-16 23:59 UTC;
+no retention renewal is implied. Private raw responses, ledgers, exact readbacks and
+checksums are retained locally, not committed.
+
+Prepared recommendation: the agreed development-stage functional evidence supports
+owner acceptance once the required latest-head CI gate passes. Existing independent
+review/cross-boundary merge obligations remain; neither this record nor scripted tests
+substitute for the owner's decision. The authoritative capability workbook is not
+promoted to accepted/Complete by this preparation.
+
 ## Final acceptance assessment, 15 October 2026
 
 All eight capabilities have implemented engineering/control-path behavior; none
