@@ -541,3 +541,14 @@ source derivatives follow existing source/retention controls and do not copy per
 Attention explanations. New typed fingerprint/reference fields use the existing opaque
 identity privacy rule; literal credentials/payment data remain rejected. See the
 [versioned final briefing extension](../contracts/final-briefing-v0.1.md#approved-rendering-ownership-boundary-opt-in-v01-16-october-2026).
+
+
+Rendering v0.12 execution outcome: the original valid selection now renders and
+passes independent Fidelity. A separate authored inseparable-condition calibration
+incorrectly disclosed deferred calibration information in a shared qualification and
+explanation; Fidelity ACCEPT treated absence of a standalone calibration finding as
+sufficient. Calibration stopped; pilot/matched sequences did not run. This reinforces
+approved principle 1: qualification applicability does not grant communication permission,
+and permission applies to every output field. The existing UNRENDERABLE contract can
+represent the conflict; no further architecture change or automatic correction is
+approved or inferred. Source contracts/expectations remain frozen; see the matrix record.

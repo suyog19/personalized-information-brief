@@ -1,11 +1,11 @@
 # Current working PIB system (development baseline)
 
-**Cluster 4 bounded alignment stopped after pilot (16 October):** exact mechanical
-coverage is now shared and five-case calibration passed (2 valid / 3 defective).
-The single pilot withheld publication after Composer omitted the selected finding;
-zero exposures or fulfilments. Implementation `5de6e8d`, freeze `021befc`;
-USD2.999854 spent, zero unresolved exposure. Matched sequences remain unrun;
-functional acceptance is blocked. See the
+**Cluster 4 rendering correction stopped at calibration (16 October):** the previously
+withheld valid selection now renders and passes Fidelity. The inseparable-conflict
+case instead disclosed deferred calibration information in qualification/explanation;
+Fidelity accepted it. Pilot/matched sequences were not run. Implementation `fbebbf8`,
+freeze `30cd716`; USD3.075182 spent, zero unresolved exposure. Functional acceptance
+remains blocked. See the
 [evidence record](../implementation/cluster4-readiness-v0.1.md).
 
 **Cluster 4 candidate, 16 October 2026:** [Attention Intelligence](cluster4-attention-intelligence-v0.1.md)

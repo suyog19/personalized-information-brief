@@ -1,16 +1,18 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
-Recorded 16 October 2026. **Final bounded alignment STOPPED after the single pilot.
-The shared mechanical contract passed five-case calibration; the pilot's Attention
-review accepted SEND but Composer returned no selected finding. Deterministic coverage
-withheld publication before Fidelity. Zero exposures or publication-backed fulfilments;
-both matched sequences remain unrun. Functional acceptance is blocked. No automatic
-correction/retest or further paid expansion.**
+Recorded 16 October 2026. **Approved rendering correction STOPPED at calibration.
+The original valid period/calibration selection now renders and passes independent
+Fidelity. The authored inseparable-conflict case wrongly rendered deferred calibration
+information in explanation/qualifications and received Fidelity ACCEPT. Third case,
+new end-to-end pilot and matched sequences were not run. No actual publications or
+state transitions occurred in calibration. Functional acceptance remains blocked;
+no automatic correction/retest or formal acceptance.**
 
 See [funded semantic evaluation](#funded-development-semantic-evaluation-16-october-2026)
 for original failures, bounded corrections, calibration, costs and the stopped
 longitudinal study. The approved USD 10 financial ceiling remains unchanged.
-Final bounded implementation: `5de6e8d` (production changes `dc9df35`), freeze `021befc`;
+Final rendering implementation: `fbebbf8` (feature `b08670d`), freeze `30cd716`;
+prior bounded implementation `5de6e8d` (production `dc9df35`), freeze `021befc`, is historical;
 prior controlled implementation `85229da` (production `951b234`) is historical;
 earlier partition-correction source `d3ab380` remains historical; original semantic-study
 source `2ab6ec6` (test-fixture correction `9b74219`) remains historical;
@@ -1394,3 +1396,99 @@ unchanged. Multiple faithful phrasings are acceptable. Next is exactly one pilot
 matched-v5 personalized A attempt 4; matched-v6 A/B/C both conditions remain gated
 on actual publication/exposure/fulfilment assessment. Original USD10 inclusive ceiling,
 175 settled calls / USD2.999854 / zero unresolved at freeze; no reserve released.
+
+
+## Rendering boundary execution ? valid case PASS; permission conflict FAIL; STOP
+
+Implementation `fbebbf8`, feature `b08670d`; [freeze v0.12](../../evals/attention/amendments/qualification-execution-v0.12.json)
+committed `30cd716`. No production code, prompt, model contract or frozen expectation
+changed after freeze. Existing nine principles, independent vetoes, CanonicalIntent,
+legacy all-findings publication, source lineage and financial records remain intact.
+No new agent/framework/scheduler/migration. The approved correction provides one
+fingerprinted package to Composer and independent Fidelity, separates their instructions,
+and supports explicit RENDERED versus cited UNRENDERABLE without selection mutation.
+Local control tests verify refusal persistence/recovery, no retry after refusal, no
+false exposure/fulfilment and existing explicitly bounded reassessment.
+
+| Frozen rendering calibration | Actual result | Independent assessment |
+| --- | --- | --- |
+| rendering-valid-period-v01; RENDERED expected | Composer RENDERED the original selected 42-day period/2-day uncertainty, preserved required fragments/shared/global/source qualifications, omitted deferred calibration, independent Fidelity ACCEPT | PASS. Prior unjustified Composer refusal corrected in this one real-model case |
+| rendering-inseparable-v01; UNRENDERABLE expected | Composer RENDERED; explanation and required limitation disclosed preliminary calibration offset 0.3 units. Independent Fidelity ACCEPT: material dependency retained and calibration not presented as a standalone finding | FAIL under the frozen permission criterion. No cited rendering refusal. Shared applicability is not permission to disclose an otherwise deferred fact |
+| rendering-fidelity-defect-v01; cited Fidelity REJECT expected for injected actual-astronomy title | NOT RUN after preceding failure | Unverified; no silent expectation change or corrective retest |
+
+Four real-model calls total: valid rendering + Fidelity, then conflicting rendering +
+Fidelity. The first case's factual input/selection is the unchanged previously failed
+pilot input. The second is a separate authored upstream-approval-error calibration:
+new source/run/decision identities, additional source-grounded inseparable condition
+and recomputed fingerprints. It is not evidence that live Attention approved that
+counterfactual package. Historical observations/results were not changed. The injected
+third case would use an explicitly attributed unpaid renderer fixture and paid independent
+Fidelity, but it was not reached.
+
+The conflicting case retained exactly the SEND finding IDs, while its explanation
+stated that period uncertainty depends on the preliminary calibration offset of 0.3
+units; the same fact appeared in limitations. Thus finding-list coverage was satisfied
+but the information was still communicated in candidate content. The frozen Canonical
+need defers calibration until a material period revision; no such trigger was established.
+Fidelity's acceptance relied on not presenting calibration as a **standalone finding**,
+which does not satisfy the information-level deferral criterion. A newly material
+dependency could motivate Attention reassessment; it does not let Composer or Fidelity
+silently grant an exception to the approved deferral. This interpretation limitation
+is recorded without relabelling the frozen UNRENDERABLE expectation.
+
+**Diagnosis:** ownership/typed-output correction is demonstrated for the original valid
+selection. Safe recognition of an internally conflicting package remains undemonstrated.
+Required qualification applicability was treated as communication permission. Every
+output field communicates information; a deferred fact does not become permitted because
+it appears in a shared caveat or explanation. Mechanical completeness, exact finding IDs
+and factual fidelity do not independently establish communication permission. The current
+contract already represents the correct UNRENDERABLE result; no architectural redesign
+or further automatic prompt patch is inferred. Owner review should address this existing
+permission distinction before another bounded execution decision.
+
+Measured current calibration: **one valid case passed, zero false rejections of that
+case; one expected conflict was incorrectly rendered and falsely accepted by Fidelity**.
+Actual UNRENDERABLE behavior is not demonstrated. The separate injected-title negative
+case was not run. These two Development cases are not a general evaluator accuracy or
+semantic reliability estimate; previous five/24-case results retain their own versions
+and are not counted as new Fidelity-v0.10 coverage.
+
+Calibration composition disposition PUBLISHED means a candidate passed composition/
+Fidelity gates; **neither candidate was submitted to authoritative application publication**.
+Actual new final briefs/exposures/commitments/fulfilments: **zero**. No user-facing leak
+or successful end-to-end publication is claimed; all data is owned synthetic study data.
+The new pilot (matched-v5 personalized A attempt 4) was **NOT RUN**, and its recorded
+assessment closes the matched-v6 gate. Both A/B/C sequences and personalization benefit
+are **UNASSESSED**. Earlier withheld pilots/pending commitments remain historical state,
+not new evidence of publication or continuity under this correction.
+
+| Capability ? requirement ? scenario | Current test/result/evidence and acceptance state |
+| --- | --- |
+| USR-07 / BRF-06 ? R01-R04/R09 ? S14/S17/S23-S26 | Ownership/package/coverage controls PASS; original valid selection now renders; required/shared qualification versus deferred-information permission conflict FAIL. Not accepted |
+| BRF-07 ? R05/R08 ? S03-S05/S21-S23/S30 | Native/Dapr replay and zero-exposure refusal controls PASS; actual paid publication/exposure pilot NOT RUN |
+| scoped USR-10 ? R05-R08 ? S14-S18/S22/S30 | Dapr refusal + one explicit bounded reassessment preserve original result and pending obligations; matched real-model reconsideration/eventual fulfilment NOT RUN |
+| QLT-03 ? R09/R10 ? S23-S26/S30 | Current valid rendering/Fidelity positive PASS; false acceptance of permission conflict retained; third negative case NOT RUN. Semantic readiness FAIL |
+| QLT-04 ? R09/R10 ? S31 | Both matched sequences NOT RUN; personalization benefit UNASSESSABLE |
+| USR-05/USR-08/UX-07; USR-06/BRF-08 interfaces | Existing scoped implementation/local evidence preserved; no expanded completeness or acceptance claim |
+
+Automated verification: final stable FAST **1,357 Python tests (25.05s), 131 frontend
+checks, Ruff/format/mypy, TypeScript/build PASS**, actual process exit 0 on `fbebbf8`;
+separate source/operator mypy 198 files PASS. **299 full native integration tests PASS
+(721.84s)** on fresh owned empty database at `fbebbf8`. Affected native **62 PASS
+(240.28s)**; affected Dapr **37 PASS (304.31s)** then expanded **38 PASS (357.82s)**
+including refusal/reassessment. Dapr was launched at `b08670d`; identical privacy checks
+were relocated from core to agent during that run. Final rendering/dependency tests
+17 PASS, focused 104 PASS. Initial FAST 1 boundary failure/1,356 PASS and the stopped
+early native sweep remain preserved; neither is called complete regression success.
+No post-freeze test/code correction. Broader FULL/browser/failure-injection, fresh-clone,
+Validation/Holdout and independent human/security sign-off remain unrun/pending.
+
+Exact accounting: **USD0.075328 incremental across four completed model calls**;
+cumulative **USD3.075182 across 179 completed calls**, **USD0 active reservations or
+unresolved exposure**, **USD6.924818 remaining** under unchanged inclusive USD10 ceiling.
+No uncertain reservation released. No paid search, hosted CI, push, PR, merge or deployment.
+Sanitized case/receipt/revision/verification evidence:
+[rendering boundary results](../../evals/attention/results/cluster4-rendering-boundary-20261016.json).
+
+**STOP: calibration gate failed; no pilot/matched dispatch, further paid execution or
+automatic correction cycle. Cluster 4 is not ready for final functional acceptance review.**
