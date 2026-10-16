@@ -1,0 +1,32 @@
+{
+  "version": "longitudinal-execution-v0.1",
+  "parent_revision": "49c75c97168666e4aff942c7a22dc8efcec4523a",
+  "model": "gpt-6-sol",
+  "conditions": [
+    "personalized",
+    "baseline"
+  ],
+  "stages": [
+    "A",
+    "B",
+    "C"
+  ],
+  "transport": "existing RuntimeService.advance durable activity; Dapr transport not exercised in paid study",
+  "preconditions": "Authored synthetic accepted CanonicalIntent and explicit advisory, admitted with real DEV IAM. No Agent1 formation/learner study. Owned fixture tool; no HTTP source acquisition or paid search. PostgreSQL application role and existing restore fence.",
+  "criteria": "Frozen admission and cluster4-rubric-v0.1; independently inspect supported facts, proposal/review, committed World revisions, coverage, publication, exposure, commitments. Alternative justified outcomes allowed.",
+  "budget": "Shared original USD10 inclusive ceiling,100calls,600000input,60000output; no uncertain reservation release.",
+  "component_sha256": {
+    "src/pib/evaluation/attention_longitudinal.py": "acdcbc1cf72f7d75a36cf04a39d707b7198a0fe28b699ec65a71d6aca10619d4",
+    "src/pib/evaluation/attention_study.py": "c25572f3a8869af1189cdbce7c9d962881fc66ebe6989c290144c867400f859b",
+    "src/pib/bootstrap/research_execution.py": "ef2b66883f7ba541c289a04460812f0f1fd178e74644b192326fbd90f7fce1f2",
+    "src/pib/agents/research/attention.py": "ca889033ede0909afb1b8fa45865dd5547fe456da1edbfa1152bfe8a3ea07074",
+    "src/pib/core/attention.py": "eab9ab849135fad0b874e1ef8ceeac1303e77f16e8b947aa540376c4ce5f3b6b",
+    "src/pib/agents/brief_composer.py": "a89399f36c1907caebb33a898ad1e6939fceb10aa7eba63e255bd29a86ec7601",
+    "src/pib/agents/research/agent.py": "c4e6c9b67a5f20bf4cead9f854b99de64919d2c237303fcfc9ed0651fd9934c6",
+    "src/pib/agents/research/fulfilment.py": "b2670e75c5c6677083776109d8c73b2fffbe35bf3ec4dcdd4e237bb3021c2e89",
+    "src/pib/agents/research/models.py": "e3c69f4a40ea36afa4f684e7fa8a0a9fd419acf5534d3d93660721fc7bbccf16",
+    "src/pib/agents/research/skills.py": "75478baf5c4ae388d959d7b39bfa129ec8fedb6289f38ade08f4efc2752c1176",
+    "src/pib/agents/research/__init__.py": "3665d2130badff31ef7b212d536e367780e4ff2dbf019d3a4ca90185f3e506c4",
+    "evals/attention/development/longitudinal-admission-v0.1.json": "7b8670e18d4314ae884902a17970106207274a2c296a61987a7041deeae453c4"
+  }
+}
