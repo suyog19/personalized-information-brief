@@ -1206,3 +1206,22 @@ Both matched A/B/C sequences remain conditional on actual pilot publication, exp
 and commitment verification. Any recurring mechanical/semantic disagreement stops
 paid expansion without another correction cycle. Original cumulative USD10 ceiling,
 starting USD2.665636 settled / USD0 unresolved; no separate allowance or reserve release.
+
+
+Final alignment Gate A amendment: **PASS for bounded engineering execution** on
+implementation `5de6e8d` (production `dc9df35`). Focused engineering review verified
+that caller-supplied certificates cannot authorize publication: trusted code recomputes
+coverage, independent review sees full sources, semantic REJECT remains a veto, and
+legacy all-findings paths retain their existing contracts. No new retention/security
+authority or architecture boundary. Independent human sign-off remains pending.
+113 focused tests PASS (2.52s); final FAST actual process exit 0: 1,341 Python tests
+(22.87s), 131 frontend tests, Ruff/format/mypy, TypeScript/build PASS; operator mypy
+198 files PASS. Affected native PostgreSQL 58 PASS (227.05s) on the alignment
+worktree; final PostgreSQL/Dapr 33 PASS (247.16s) on `5de6e8d`. Initial Dapr 30 PASS/
+3 FAIL retained: two obsolete version assertions corrected; one unchanged World
+launch HTTP503 did not recur. No production retry/gate relaxation was added. FAST
+was repeated once to verify process exit after a nonzero PowerShell stderr wrapper
+status despite completed PASS output; actual verified process exit is 0. The earlier
+295-test complete native suite remains evidence for `85229da`, not new-revision
+full regression coverage. Broader FULL/browser/fresh-clone suites are not rerun.
+Semantic readiness and functional acceptance remain pending the frozen gated study.
