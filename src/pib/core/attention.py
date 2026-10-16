@@ -272,6 +272,16 @@ def validate_attention(
     objection_refs.update(n.brief.outcome.outcome_ref for n in context.needs)
     objection_refs.update(o.observation_ref for n in context.needs for o in n.brief.observations)
     objection_refs.update(w.update.identity_ref for w in context.committed_world)
+    historical_refs = {e.brief_ref for e in context.exposures} | {
+        f.feedback_ref for f in context.feedback
+    }
+    objection_refs.update(historical_refs)
+    for need in context.needs:
+        narratives = (need.advisory or {}).get("narratives", [])
+        if isinstance(narratives, list):
+            objection_refs.update(
+                str(item["id"]) for item in narratives if isinstance(item, dict) and "id" in item
+            )
     for objection in review.objections:
         if not set(objection.context_refs).issubset(objection_refs):
             raise ValueError("attention review has foreign citations")
@@ -297,6 +307,7 @@ def validate_attention(
         | {w.update.identity_ref for w in context.committed_world}
     )
     basis.update(o.observation_ref for n in context.needs for o in n.brief.observations)
+    basis.update(historical_refs)
     for resolution in proposal.commitments:
         previous = next(
             c for c in context.commitments if c.commitment_ref == resolution.commitment_ref

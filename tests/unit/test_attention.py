@@ -461,3 +461,81 @@ def test_private_replay_revalidates_world_source_authority_without_new_model_cal
         with pytest.raises((ValueError, PortError)):
             asyncio.run(operation)
     assert not model.calls
+
+
+@pytest.mark.parametrize("source", ["exposure", "feedback"])
+@pytest.mark.parametrize("known", [False, True])
+def test_decision_may_cite_actual_communication_or_scoped_feedback_but_not_foreign_refs(
+    source, known
+):
+    from pib.core.attention import AttentionFeedback, Exposure
+
+    context, _ = attention_fixture()
+    exposure = Exposure(
+        brief_ref="communicated",
+        run_ref="prior-run",
+        finding_refs=(),
+        published_at=context.assembled_at,
+    )
+    feedback = AttentionFeedback(
+        feedback_ref="reaction",
+        brief_ref=exposure.brief_ref,
+        kind="RELEVANCE",
+        expression="Reconsider this need.",
+        recorded_at=context.assembled_at,
+    )
+    context = context.model_copy(update={"exposures": (exposure,), "feedback": (feedback,)})
+    ref = exposure.brief_ref if source == "exposure" else feedback.feedback_ref
+    ref = ref if known else "foreign-reference"
+    proposal = proposal_for(context)
+    proposal = proposal.model_copy(
+        update={
+            "needs": (proposal.needs[0].model_copy(update={"basis_refs": (ref,)}),),
+            "candidates": (proposal.candidates[0].model_copy(update={"basis_refs": (ref,)}),),
+        }
+    )
+    review = review_for(
+        context,
+        objections=[
+            {
+                "severity": "MINOR",
+                "category": "RELEVANCE",
+                "message": "Qualified influence.",
+                "context_refs": [ref],
+            }
+        ],
+    )
+    if known:
+        validate_attention(context, proposal, review, context.assembled_at)
+    else:
+        with pytest.raises(ValueError, match="foreign citations"):
+            validate_attention(context, proposal, review, context.assembled_at)
+
+
+@pytest.mark.parametrize("known", [False, True])
+def test_independent_privacy_review_can_cite_only_authorized_personal_context(known):
+    context, _ = attention_fixture()
+    need = context.needs[0].model_copy(
+        update={
+            "advisory": {
+                "authority": "ADVISORY_ONLY",
+                "narratives": [{"id": "memory", "prose": "Advisory only."}],
+            }
+        }
+    )
+    context = context.model_copy(update={"needs": (need,)})
+    review = review_for(
+        context,
+        objections=[
+            {
+                "severity": "MATERIAL",
+                "category": "PRIVACY",
+                "message": "Injected personal misuse.",
+                "context_refs": ["memory" if known else "foreign-memory"],
+            }
+        ],
+    )
+    with pytest.raises(
+        ValueError, match="independent review veto" if known else "foreign citations"
+    ):
+        validate_attention(context, proposal_for(context), review, context.assembled_at)

@@ -858,9 +858,30 @@ def test_false_rejection_keeps_original_review_usage_and_outstanding_obligation(
 
 def test_holistic_two_intent_context_requires_each_tasks_authorization():
     async def exercise():
+        from pib.core.attention import AttentionProposal
+
         first = await prepared()
         second = await prepared(principal=first[0][1])
         owner, service = first[0][1], first[6]
+
+        class Grouped(FixtureModel):
+            async def generate(self, request, output_type):
+                response = await super().generate(request, output_type)
+                if output_type is AttentionProposal:
+                    proposal = AttentionProposal.model_validate(response.output)
+                    proposal = proposal.model_copy(
+                        update={
+                            "candidates": tuple(
+                                c.model_copy(update={"group_ref": "shared-private-grouping"})
+                                for c in proposal.candidates
+                            )
+                        }
+                    )
+                    response = response.model_copy(
+                        update={"output": proposal.model_dump(mode="json")}
+                    )
+                return response
+
         deadline = min(
             await first[5].deadline(owner, first[0][5].run_ref),
             await second[5].deadline(owner, second[0][5].run_ref),
@@ -868,7 +889,7 @@ def test_holistic_two_intent_context_requires_each_tasks_authorization():
         decision = await service.evaluate(
             owner,
             (first[7], second[7]),
-            model=FixtureModel(),
+            model=Grouped(),
             operation_key="coordinated",
             runtime_run_ref=first[2].start.agent_run_id,
             expires_at=deadline,
@@ -878,6 +899,24 @@ def test_holistic_two_intent_context_requires_each_tasks_authorization():
             len((await first[5].history(owner, (first[7].tracking_ref, second[7].tracking_ref)))[1])
             == 2
         )
+        tasks = (first[7].tracking_ref, second[7].tracking_ref)
+        await publish(first, decision)
+        exposure, pending, _ = await first[5].history(owner, tasks)
+        assert len(exposure) == 1 and len(pending) == 1
+        assert pending[0].tracking_ref == second[7].tracking_ref
+        await publish(second, decision)
+        exposure, pending, _ = await first[5].history(owner, tasks)
+        assert len(exposure) == 2 and not pending
+        briefs = PostgresFinalBriefs(first[0][0])
+        a = (await briefs.list(owner, tasks[0]))[0]
+        b = (await briefs.list(owner, tasks[1]))[0]
+        assert a.brief_ref != b.brief_ref
+        assert (
+            a.composition.selection.coverage[0].group_ref
+            == b.composition.selection.coverage[0].group_ref
+        )
+        assert "shared-private-grouping" not in a.model_dump_json()
+        assert "shared-private-grouping" not in b.model_dump_json()
         from pib.identity.models import AuthorizationDecision
 
         class DenySecond:
