@@ -874,3 +874,43 @@ entry/reservation are unchanged. No uncertain reservation was released. Final FA
 **1,298 passed in 23.50s**, static checks PASS, operator mypy PASS. A full native
 sweep started at `d0c089b`; final correction coverage will be attributed separately
 instead of presenting an earlier source run as final-revision evidence.
+
+### Shared citation set and integration-isolation findings
+
+Matched-v4 personalized A completed 8 operations for **USD0.142348**, published one
+brief/exposure, fulfilled its selected period commitment and retained one open
+calibration commitment. It preserved 42 +/- 2 days and omitted the calibration
+offset. Shared/global qualifications remained present. Published limitations also
+contained procedural Research-review wording and verbose compound uncertainty;
+this is a recorded presentation-quality limitation, not hidden by the fidelity
+ACCEPT. Original publication and all qualifications remain immutable.
+
+Matched-v4 baseline A completed 6 operations for **USD0.128032**, then failed before
+composition: a candidate cited actual qualification-catalog IDs, but the candidate
+lane's separate allowlist omitted them. Independent review ACCEPT was not the
+failure. Exact outputs replay successfully unpaid after unifying reference handling.
+All need/candidate/qualification judgments and review citations now share the
+same exact admitted context set; personal narrative IDs remain restricted to their
+dedicated influence fields. Typed World source/run/review lineage, actual exposure
+associations and admitted source identities are context, never automatic factual
+authority. Forged references still fail in every lane; semantic applicability and
+independent fidelity remain unchanged. Newly admitted validation is v0.5.
+
+Execution v0.7 retains the original semantic prompts/schemas/criteria and starts
+fresh `matched-v5` histories for both conditions. At its boundary: **138 completed
+calls, USD2.163036, zero unresolved exposure**. Operational bounds are explicitly
+210 calls/1.2M input/180k output tokens, retaining the unchanged USD10 inclusive
+ceiling and every prior ledger entry. No uncertain reservation release. FAST:
+**1,303 passed in 31.63s**, static checks PASS; operator mypy PASS.
+
+Broader native regression evidence is distinct from focused retests:
+
+| Full collection and source boundary | Result / diagnosis |
+| --- | --- |
+| `pytest tests/integration -q --tb=short -p no:cacheprovider`, starting `d0c089b` | **292 passed in 618.54s** |
+| Same full collection, `484318b`, reused task regression database | **290 passed, 2 failed in 664.58s**. `test_durable_presentations_concurrent_claim_fencing_and_disposable_state` at line 58 and `test_collection_revision_and_removal_races_preserve_durable_linkage` at line 214 assumed their new work was in the first global batch. Accumulated test state had 120 unprojected working records and 132 pending removals; both production discovery queries intentionally cap at 100. This is test-resource contamination, not a reason to widen production limits. Original failed log retained |
+| Same complete 292-case collection, `484318b`, newly created empty `pii_c4_qa_*` database in the owned task container | **292 passed in 665.75s**, including both previously failing tests. No production query or expectation changed |
+
+The existing QA standard now explicitly requires fresh databases for full sweeps
+whose fixtures retain work. Final citation-unification coverage is separately
+attributed below; an earlier complete run is not relabelled final-revision evidence.

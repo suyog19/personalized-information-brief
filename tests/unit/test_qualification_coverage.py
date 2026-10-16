@@ -371,6 +371,20 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
     )
     with pytest.raises(ValueError, match="veto"):
         validate_attention(context, proposal, false_accept, context.assembled_at)
+    # A catalog ID is valid context in every judgment lane, not only coverage.
+    for lane in ("needs", "candidates"):
+        original = getattr(proposal, lane)
+        changed = original[0].model_copy(update={"basis_refs": (coverage[0].qualification_ref,)})
+        with_catalog_basis = proposal.model_copy(update={lane: (changed, *original[1:])})
+        validate_attention(context, with_catalog_basis, review, context.assembled_at)
+        forged = changed.model_copy(update={"basis_refs": ("unadmitted-qualification",)})
+        with pytest.raises(ValueError, match="foreign basis"):
+            validate_attention(
+                context,
+                proposal.model_copy(update={lane: (forged, *original[1:])}),
+                review,
+                context.assembled_at,
+            )
 
 
 @pytest.mark.parametrize(
@@ -378,6 +392,11 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
     [
         "observation",
         "world",
+        "world_observation",
+        "world_run",
+        "world_review",
+        "source_url",
+        "operation",
         "outcome",
         "review",
         "qualification",
@@ -429,6 +448,11 @@ def test_qualification_basis_permits_authorized_context_but_not_personal_or_fore
     basis = {
         "observation": input.observations[0].observation_ref,
         "world": world.update.identity_ref,
+        "world_observation": world.sources[0].observation_ref,
+        "world_run": world.run_ref,
+        "world_review": world.review_ref,
+        "source_url": str(input.observations[0].source_url),
+        "operation": input.observations[0].tool_operation_ref,
         "outcome": input.outcome.outcome_ref,
         "review": input.research_review_ref,
         "qualification": catalog(input)[-1].qualification_ref,

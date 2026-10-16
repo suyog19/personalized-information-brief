@@ -16,7 +16,7 @@ from pib.core.brief_selection import BriefSelection, FindingCoverage
 from pib.core.final_brief import BriefInput
 from pib.core.final_brief import fingerprint as fingerprint
 from pib.core.types import Contract, Reference
-from pib.core.world import WorldRevision
+from pib.core.world import WorldRevision, WorldUpdate
 
 ATTENTION_VERSION: Final = "attention-v0.1"
 ATTENTION_REVIEW_VERSION: Final = "attention-review-v0.1"
@@ -270,6 +270,80 @@ def effective_attention_policy(
     return need.communication, need.protected
 
 
+def attention_basis_refs(context: AttentionContext, *, qualifications: bool = False) -> set[str]:
+    """Exact visible context identities, never evidence or publication authority.
+
+    All judgment lanes share this set. Personal narrative IDs have dedicated
+    influence fields and are deliberately excluded; owner/edit controls are hidden.
+    """
+    result = attention_refs(context)
+
+    def world_refs(update: WorldUpdate) -> None:
+        result.add(update.identity_ref)
+        result.update(update.evidence_refs)
+        result.update(link.target_ref for link in update.links)
+
+    for need in context.needs:
+        brief = need.brief
+        result.update(
+            (
+                brief.intent.canonical_ref,
+                brief.outcome.outcome_ref,
+                brief.outcome.run_ref,
+                brief.research_review_ref,
+            )
+        )
+        result.update(f.finding_ref for f in brief.outcome.findings)
+        for assessment in brief.assessments:
+            result.update((assessment.assessment_ref, assessment.observation_ref))
+            result.update(assessment.competing_observation_refs)
+        for observation in brief.observations:
+            result.update(
+                (
+                    observation.observation_ref,
+                    observation.tool_operation_ref,
+                    str(observation.source_url),
+                )
+            )
+            if observation.source_origin_ref:
+                result.add(observation.source_origin_ref)
+        for update in brief.change_context or ():
+            world_refs(update)
+        pending: list[object] = [brief.requirements.model_dump(mode="json")]
+        while pending:
+            value = pending.pop()
+            if isinstance(value, dict):
+                result.update(ref for ref in value.get("evidence_refs", []) if isinstance(ref, str))
+                pending.extend(value.values())
+            elif isinstance(value, list):
+                pending.extend(value)
+        if qualifications:
+            result.update(q.qualification_ref for q in catalog(brief))
+    for revision in context.committed_world:
+        world_refs(revision.update)
+        result.update((revision.run_ref, revision.review_ref))
+        result.update(revision.source_run_refs)
+        for source in revision.sources:
+            result.update((source.observation_ref, source.origin_ref, str(source.source_url)))
+    for exposure in context.exposures:
+        result.update((exposure.brief_ref, exposure.run_ref))
+        result.update(exposure.finding_refs)
+    for commitment in context.commitments:
+        result.update(
+            (
+                commitment.commitment_ref,
+                commitment.candidate_ref,
+                commitment.decision_ref,
+                commitment.canonical_ref,
+            )
+        )
+        if commitment.publication_ref:
+            result.add(commitment.publication_ref)
+    for feedback in context.feedback:
+        result.update((feedback.feedback_ref, feedback.brief_ref))
+    return result
+
+
 def validate_attention(
     context: AttentionContext, proposal: AttentionProposal, review: AttentionReview, now: datetime
 ) -> None:
@@ -284,25 +358,7 @@ def validate_attention(
     if not context.complete or now >= context.expires_at:
         raise ValueError("attention context incomplete or expired")
     refs = attention_refs(context)
-    # Semantic outputs may cite the exact evidence/provenance IDs visible in
-    # their admitted input, not only the application's opaque candidate aliases.
-    admitted_refs: set[str] = set()
-    for need in context.needs:
-        admitted_refs.update((need.brief.outcome.outcome_ref, need.brief.research_review_ref))
-        admitted_refs.update(f.finding_ref for f in need.brief.outcome.findings)
-        admitted_refs.update(a.assessment_ref for a in need.brief.assessments)
-        # A cited proposed revision is context, not proof of commitment or evidence.
-        admitted_refs.update(w.identity_ref for w in need.brief.change_context or ())
-        pending: list[object] = [need.brief.requirements.model_dump(mode="json")]
-        while pending:
-            value = pending.pop()
-            if isinstance(value, dict):
-                admitted_refs.update(
-                    ref for ref in value.get("evidence_refs", []) if isinstance(ref, str)
-                )
-                pending.extend(value.values())
-            elif isinstance(value, list):
-                pending.extend(value)
+    basis = attention_basis_refs(context, qualifications=isinstance(proposal, AttentionProposalV02))
     if (
         len(review.checked_refs) != len(set(review.checked_refs))
         or set(review.checked_refs) != refs
@@ -328,30 +384,11 @@ def validate_attention(
                 tuple(q for q in proposal.qualification_coverage if q.qualification_ref in own),
                 # Citation permission is not factual authority. Policy and lineage
                 # refs can explain scope; personal narratives cannot supply it.
-                authorized_context_refs=frozenset(
-                    refs
-                    | admitted_refs
-                    | {n.brief.intent.canonical_ref for n in context.needs}
-                    | {w.update.identity_ref for w in context.committed_world}
-                    | {e.brief_ref for e in context.exposures}
-                    | {f.feedback_ref for f in context.feedback}
-                ),
+                authorized_context_refs=frozenset(basis),
             )
     elif isinstance(review, AttentionReviewV02):
         raise ValueError("attention qualification review without proposal")
-    objection_refs = (
-        qualification_refs
-        | refs
-        | admitted_refs
-        | {n.brief.intent.canonical_ref for n in context.needs}
-    )
-    objection_refs.update(n.brief.outcome.outcome_ref for n in context.needs)
-    objection_refs.update(o.observation_ref for n in context.needs for o in n.brief.observations)
-    objection_refs.update(w.update.identity_ref for w in context.committed_world)
-    historical_refs = {e.brief_ref for e in context.exposures} | {
-        f.feedback_ref for f in context.feedback
-    }
-    objection_refs.update(historical_refs)
+    objection_refs = set(basis)
     for need in context.needs:
         narratives = (need.advisory or {}).get("narratives", [])
         if isinstance(narratives, list):
@@ -377,14 +414,6 @@ def validate_attention(
         c.commitment_ref for c in proposal.commitments
     } != {c.commitment_ref for c in context.commitments}:
         raise ValueError("attention commitment reconsideration omitted")
-    basis = (
-        refs
-        | admitted_refs
-        | {n.brief.intent.canonical_ref for n in context.needs}
-        | {w.update.identity_ref for w in context.committed_world}
-    )
-    basis.update(o.observation_ref for n in context.needs for o in n.brief.observations)
-    basis.update(historical_refs)
     for resolution in proposal.commitments:
         previous = next(
             c for c in context.commitments if c.commitment_ref == resolution.commitment_ref

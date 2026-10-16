@@ -55,6 +55,12 @@ fault recovery and failed publication with disposable local PostgreSQL/Dapr reso
 Exercise the browser only where product behavior changes. Run local FAST and targeted
 integration first; apply the existing CI policy for broader checks and hosted costs.
 
+Use a fresh database for a full native integration sweep when fixtures retain work
+records. Isolation from shared DEV alone does not isolate successive test runs:
+accumulated test work can exhaust a bounded discovery batch. Preserve contaminated
+run failures, rerun the full affected collection on fresh resources, and never widen
+production queue limits or discard study history to obtain a passing test.
+
 Fix general failure classes, never scenario IDs or evaluator answers. Record failed
 tests and skipped prerequisites. Check fresh-clone readiness separately from a warm
 developer environment. Update existing contributor/product/architecture guidance
