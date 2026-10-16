@@ -1,5 +1,12 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**Reconciliation follow-up:** new World admissions use synthesis v0.3 and
+revision policy v0.1; no new migration or service is required. Use the focused
+reconciliation tests in the [policy](../contracts/world-no-update-semantics-v0.1.md#bounded-researcher-correction-16-october-2026).
+Do not reuse the historical first-material study latch for a future explicitly
+authorized bounded correction; preserve all original evidence and reservations.
+No paid call, hosted CI or broad regression is needed for this unpaid correction.
+
 **No-update clarification:** new World admissions pin review policy v0.7 and use
 append-only migration 0026, with the unchanged v0.6 output fields. Historical pins
 remain versioned. The [focused unpaid assessment](../implementation/cluster3-no-update-assessment-2026-10-16.md)

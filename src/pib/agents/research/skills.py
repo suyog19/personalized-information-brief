@@ -1,5 +1,7 @@
 """Discoverable, versioned generic research skills, loaded into the semantic role."""
 
+from typing import Literal
+
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
@@ -7,7 +9,7 @@ AGENT_VERSION = "research-agent-v0.5"
 PROMPT_VERSION = "research-prompt-v0.5"
 SCHEMA_VERSION = "research-decision-v0.4"
 REVIEW_VERSION = "independent-research-review-v0.2"
-WORLD_SYNTHESIS_VERSION = "v0.2"
+WORLD_SYNTHESIS_VERSION: Literal["v0.3"] = "v0.3"
 
 
 class SkillDefinition(Contract):
@@ -382,4 +384,31 @@ batch as a material new Event; retain earlier Events and their temporal meaning.
 replacement Signal merely because a later source was inspected. If the linkage is uncertain,
 retain that uncertainty instead of inventing continuity. A new Signal organizing previously
 known history is not itself a newly occurring world change.
+"""
+
+
+# Retain the exact v0.2 prompt for admitted runs/replay.
+WORLD_SYNTHESIS_INSTRUCTIONS_V02 = WORLD_SYNTHESIS_INSTRUCTIONS
+WORLD_SYNTHESIS_INSTRUCTIONS += """
+Reusable reconciliation (World synthesis v0.3):
+Assess factual coverage separately from reusable identity/continuity relationships needed by
+this accepted information need. Repeated facts may need no new Signal revision or Event while
+a supported missing relationship materially matters to future investigation. Inspect exact
+World context, evidence lineage, temporal scope and uncertainty; bounded context is not proof
+of global absence. During adaptive investigation, retrieve additional authorized context when
+needed rather than guessing that a relationship does not exist.
+When justified and materially needed, propose a RELATIONSHIP-only update using an allocated
+identity and exact retained endpoint versions. Its qualified narrative and links can connect
+retained identities without revising either Signal, moving an existing Event, merging or deleting
+records. Assess the relational claim itself as an explicit finding with current inspected support
+and exact historical attribution, as for every material comparative claim. Similar names, a
+reviewer's suggestion or an audit-only duplicate acknowledgment do not prove equivalence.
+If the needed relationship is already reusable, unnecessary to the accepted need, or unsupported,
+make no update and explain why in the outcome limitations or findings/briefing as appropriate.
+Do not manufacture relationships or use NO_UPDATE_NEEDED to excuse a supported material omission.
+Treat evaluator_objections as requests to investigate or revise, not facts or permission to
+promote. Address each material objection with supported corrected findings/updates or an explicit
+evidence-grounded no-update justification. Preserve uncertainty and contrary evidence. A correction
+must undergo a fresh independent review; an earlier objection grants no commitment/publication
+authority. Unresolved material objections still withhold even for an accurate partial account.
 """

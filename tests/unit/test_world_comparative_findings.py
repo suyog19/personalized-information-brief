@@ -20,7 +20,9 @@ def update(**changes):
     return world_update(
         **{
             "title": "Qualified reservoir report",
-            "uncertainty": "Controlled report; effective instant and present water level unverified.",
+            "uncertainty": (
+                "Controlled report; effective instant and present water level unverified."
+            ),
             "applicability": "Reservoir Vale controlled scenario only.",
             "reason": "Retain the bounded operator report and exact provenance.",
             **changes,
@@ -105,7 +107,7 @@ def test_comparative_finding_reaches_reviewer_with_exact_history_and_current_sup
     )
     actual = asyncio.run(ResearchAgent(model=researcher).propose(input, operation_ref="op:compare"))
     request = researcher.calls[0][0]
-    assert request.prompt_version == "world-synthesis-v0.2-research-prompt-v0.5"
+    assert request.prompt_version == "world-synthesis-v0.3-research-prompt-v0.5"
     assert request.output_schema_version == "research-world-synthesis-v0.1"
     assert actual.outcome.findings[0].claim == actual.assessments[0].claim
     assert actual.briefing.findings[0].text == actual.outcome.findings[0].claim

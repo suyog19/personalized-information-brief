@@ -24,6 +24,7 @@ from pib.agents.research.skills import (
     WORLD_OMISSION_REVIEW_INSTRUCTIONS,
     WORLD_REVIEW_INSTRUCTIONS,
     WORLD_SYNTHESIS_INSTRUCTIONS,
+    WORLD_SYNTHESIS_INSTRUCTIONS_V02,
     WORLD_SYNTHESIS_VERSION,
 )
 from pib.core.canonicalization import CanonicalIntent
@@ -98,11 +99,18 @@ def project_declared_publication(
 
 
 class ResearchAgent:
-    def __init__(self, *, model: ModelPort, max_output_tokens: int = 7000) -> None:
+    def __init__(
+        self,
+        *,
+        model: ModelPort,
+        max_output_tokens: int = 7000,
+        world_synthesis_version: Literal["v0.2", "v0.3"] = WORLD_SYNTHESIS_VERSION,
+    ) -> None:
         if max_output_tokens < 1:
             raise ValueError("positive model output limit required")
         self._model = model
         self._max_output_tokens = max_output_tokens
+        self._world_synthesis_version = world_synthesis_version
 
     async def decide(self, input: ResearchInput, *, operation_ref: str) -> ResearchDecision:
         input = ResearchInput.model_validate_json(input.model_dump_json())
@@ -132,11 +140,15 @@ class ResearchAgent:
         response = await self._model.generate(
             ModelRequest(
                 operation_ref=operation_ref,
-                instructions=WORLD_SYNTHESIS_INSTRUCTIONS
+                instructions=(
+                    WORLD_SYNTHESIS_INSTRUCTIONS
+                    if self._world_synthesis_version == "v0.3"
+                    else WORLD_SYNTHESIS_INSTRUCTIONS_V02
+                )
                 if world_synthesis
                 else SYNTHESIS_INSTRUCTIONS,
                 input_json=input.model_dump_json(),
-                prompt_version=f"world-synthesis-{WORLD_SYNTHESIS_VERSION}-{PROMPT_VERSION}"
+                prompt_version=f"world-synthesis-{self._world_synthesis_version}-{PROMPT_VERSION}"
                 if world_synthesis
                 else f"synthesis-{PROMPT_VERSION}",
                 output_schema_version="research-world-synthesis-v0.1"

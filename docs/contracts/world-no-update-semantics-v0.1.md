@@ -86,3 +86,84 @@ responsibility without revising either historical Signal. The actual run did not
 produce such a relationship or a final published briefing.
 
 See the [unpaid assessment and verification](../implementation/cluster3-no-update-assessment-2026-10-16.md).
+
+
+## Bounded researcher correction, 16 October 2026
+
+World synthesis **v0.3** now gives the researcher the same distinction between
+represented factual repetition and materially needed reusable reconciliation.
+It permits a supported RELATIONSHIP-only proposal with exact endpoints, current
+inspected support and explicit historical attribution, or a justified no update.
+The relational claim itself must be an assessed finding; a review objection is
+not evidence. No mandatory update, new agent, destructive merge or evaluator
+relaxation is introduced. The exact v0.2 synthesis prompt remains available to
+pinned runs; new admissions pin v0.3. Reviewer v0.7 and the v0.6 wire schema stay
+unchanged. No migration is needed.
+
+The actual v0.7 run `res_f5166bf2ee73cf0d229eb2e3528ebdfa` returned null updates.
+Its reviewer correctly cited MATERIAL `missing_reconciliation`, while finding no
+need to rewrite the time-scoped Signals or duplicate the Event. The researcher
+had v0.2 synthesis guidance, without the v0.7 distinction given to its reviewer;
+this instruction asymmetry is an observed generic gap, not proof of the model's
+private reasoning. The application already checkpointed `review_attempts = 1`
+and the objection for an adaptive follow-up. The private paid-study supervisor's
+first-material latch then cancelled it. That authorized historical stop was obeyed;
+its result, veto, ledgers and frozen expectations remain unchanged.
+
+Research revision policy **v0.1** narrows the existing single-correction path. A
+WITHHELD proposal with a MATERIAL issue can receive one adaptive correction only
+when all issues use known repairable semantic categories: `missing_reconciliation`,
+`missing_factual_change`, `missing_recognition`, `coverage`, `support` or
+`unsupported_inference`. Unknown categories, CRITICAL issues, DUPLICATE/UNRESOLVED
+identity vetoes, or safety/integrity concerns do not qualify. This explicit list
+controls correction admission only; it never establishes semantic truth. Existing
+remaining-action, per-operation, run and aggregate budget checks still apply.
+Actual authorization, privacy, evidence-integrity, retention, concurrency and
+financial failures propagate as hard failures, never semantic retries.
+
+The existing durable Runtime checkpoints the correction counter, exact consulted
+context and objection; a new logical step admits adaptive investigation/synthesis
+with distinct durable operation identities. No rejected first proposal is finished,
+committed or composed. The corrected proposal requires a fresh independently bound
+review of its exact findings, updates, observations and authorized context. The old
+review cannot approve a changed proposal. Persistent material rejection finishes
+WITHHELD without a second correction, World commitment or final composition.
+Independent fidelity and application/SQL publication gates remain mandatory after
+an eligible review. A legitimate no-update proposal passes through those same gates.
+
+Focused unpaid verification: 43 unit cases across reconciliation revision,
+no-update semantics, comparative findings and original-dialogue execution; two
+new isolated PostgreSQL cases cover fresh-review commitment and persistent veto.
+These scripted tests establish control paths, not new real-model semantic success.
+Five existing synthesis binding cases also passed; Ruff lint/format, mypy and
+repository links passed. Cluster 3 owner acceptance remains pending.
+
+## Minimal future end-to-end validation plan (not execution authorization)
+
+Use one fresh governed investigation of the existing accepted need and authorized
+original Signal, retained duplicate, Event and source. First verify current real
+DEV IAM, source rights/retention and conservative accounting; never renew expired
+rights or release old reservations implicitly. Pin synthesis v0.3, review v0.7 and
+revision v0.1. Reserve an explicitly approved envelope for at most nine model
+attempts: two source/finish decisions, synthesis and review; at most one additional
+decision/synthesis/review correction; composition and final fidelity. Each dispatch
+still requires its ordinary reservation; a cap is not a guarantee of completion.
+
+At the first fully validated review checkpoint, allow the existing in-run correction
+only when `research_revision_allowed` permits it and the approved envelope has
+headroom. A supervisor must not cancel every raw MATERIAL response before this
+checkpoint. Security/privacy/authorization/evidence-integrity/financial violations,
+nonrepairable or unresolved identity vetoes, operational errors and ambiguous charges
+still stop dispatch immediately. After the single correction, any remaining material
+objection stops paid execution. Never manufacture an update or silently rerun a run.
+
+If the investigation passes commitment, independent fidelity, faithful publication
+and authorized readback, and establishes or identifies a suitable durable authorized
+relationship, perform one subsequent investigation (at most seven additional model
+attempts) to retrieve and actually use it through the World capability. Verify exact
+endpoints, unchanged historical Event attribution, source lineage and researcher/
+evaluator context equality. Repeated facts may correctly produce no update. Require
+independent research review, fidelity and authorized published readback again. If
+extra investigation would exceed these bounds, stop and report the incomplete
+requirement. This two-investigation, at-most-16-attempt plan needs a fresh explicit
+cost ceiling and authorization; no paid call or hosted CI is authorized here.

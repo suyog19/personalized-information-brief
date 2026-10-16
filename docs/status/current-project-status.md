@@ -1,5 +1,13 @@
 # PIB development status
 
+**Latest Cluster 3 result and unpaid correction, 16 October:** v0.7 correctly
+rejected a missing reusable relationship. The study supervisor cancelled an
+already checkpointed correction opportunity. Synthesis v0.3 now addresses the
+researcher/reviewer guidance gap; the existing single-correction path admits only
+known repairable semantic issues, with fresh review and unchanged vetoes.
+[Root cause, focused evidence and unexecuted validation plan](../contracts/world-no-update-semantics-v0.1.md#bounded-researcher-correction-16-october-2026).
+No paid calls/hosted CI ran for this correction; owner acceptance remains pending.
+
 **No-update assessment, 16 October:** the latest T1 facts were already represented.
 The duplicate judgment was stored in review history, but not as a reusable World
 relationship. Absence of an original-Signal revision alone does not prove a material

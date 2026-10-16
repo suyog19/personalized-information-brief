@@ -41,6 +41,7 @@ from pib.core.fulfilment import (
     FULFILMENT_VERSION,
     fulfilment_capabilities,
 )
+from pib.core.research_review import RESEARCH_REVISION_VERSION, research_revision_allowed
 from pib.core.types import VersionEnvelope
 from pib.core.world import (
     WORLD_CONTEXT_VERSION,
@@ -120,6 +121,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "search": "v0.1",
             "inspection": "v0.1",
             "research-storage": "v0.1",
+            "research-revision": RESEARCH_REVISION_VERSION,
             "platform-iam": "v0.2",
             **(
                 {
@@ -674,7 +676,15 @@ class ResearchExecution:
                 ),
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
-        agent = ResearchAgent(model=model, max_output_tokens=record.limits.max_output_tokens)
+        agent = ResearchAgent(
+            model=model,
+            max_output_tokens=record.limits.max_output_tokens,
+            world_synthesis_version=(
+                "v0.3"
+                if record.snapshot.versions.capability_versions.get("world-synthesis") == "v0.3"
+                else "v0.2"
+            ),
+        )
         decision = await agent.decide(context, operation_ref=action_ref + ":decide")
         await self.sessions.event(
             principal,
@@ -984,10 +994,8 @@ class ResearchExecution:
                 ),
             ),
         )
-        if (
-            review.publication_disposition == "WITHHELD"
-            and int(state["review_attempts"]) < 1
-            and remaining > 1
+        if research_revision_allowed(
+            review, revisions=int(state["review_attempts"]), remaining_actions=remaining
         ):
             state["review_attempts"] = int(state["review_attempts"]) + 1
             state["objections"] = [

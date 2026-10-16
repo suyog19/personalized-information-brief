@@ -137,6 +137,41 @@ class IndependentResearchReview(ResearchReviewResponse):
         return self
 
 
+# Explicit semantic categories; unknown or safety/integrity concerns fail closed.
+RESEARCH_REVISION_VERSION = "v0.1"
+REPAIRABLE_RESEARCH_ISSUES = frozenset(
+    {
+        "missing_reconciliation",
+        "missing_factual_change",
+        "missing_recognition",
+        "coverage",
+        "support",
+        "unsupported_inference",
+    }
+)
+
+
+def research_revision_allowed(
+    review: IndependentResearchReview, *, revisions: int, remaining_actions: int
+) -> bool:
+    """One semantic correction, never an approval or a retry of a failed operation."""
+    return (
+        review.publication_disposition == "WITHHELD"
+        and revisions == 0
+        and remaining_actions > 1
+        and bool(review.issues)
+        and any(issue.severity == "MATERIAL" for issue in review.issues)
+        and all(
+            issue.severity != "CRITICAL" and issue.category in REPAIRABLE_RESEARCH_ISSUES
+            for issue in review.issues
+        )
+        and not any(
+            check.judgment in {"DUPLICATE", "UNRESOLVED"}
+            for check in review.continuity_checks or ()
+        )
+    )
+
+
 def review_history_fingerprint(context: tuple[HistoricalResearchContext, ...]) -> str:
     if len(context) > 3:
         raise ValueError("independent historical review context exceeds bounds")

@@ -1,5 +1,11 @@
 # Current working PIB system (development baseline)
 
+**Bounded reconciliation correction:** new admissions pin World synthesis v0.3
+and research revision policy v0.1. The existing adaptive Runtime allows one
+repairable semantic correction; rejected proposals never gain commitment or
+publication authority. Review v0.7 and all independent gates remain unchanged.
+[Details](../contracts/world-no-update-semantics-v0.1.md#bounded-researcher-correction-16-october-2026).
+
 **No-update policy v0.7:** independent review distinguishes factual coverage from
 materially needed reusable identity reconciliation. Existing exact-endpoint World
 RELATIONSHIP updates can capture that knowledge without Signal/Event revisions;

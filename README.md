@@ -1,5 +1,11 @@
 # Personalized Information Brief (PIB)
 
+**Reconciliation correction (16 October):** World synthesis v0.3 distinguishes
+represented facts from materially needed reusable relationships. The existing
+Runtime permits one bounded semantic correction and fresh independent review;
+safety and persistent material vetoes remain stops. [Policy and unpaid verification](docs/contracts/world-no-update-semantics-v0.1.md#bounded-researcher-correction-16-october-2026).
+No new semantic acceptance or paid execution is claimed.
+
 **No-update clarification (16 October):** factual repetition does not require a Signal
 revision. [Review policy v0.7](docs/contracts/world-no-update-semantics-v0.1.md)
 separately assesses materially needed reusable reconciliation. This unpaid correction
