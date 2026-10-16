@@ -266,7 +266,8 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
         <p>{value.research.publication.reason}</p>
         <h2>Final brief composition and fidelity</h2>
         {!value.research.composition ? <p>No completed final composition receipt is available. Recorded activity shows any initiation or failure.</p> : <>
-          <p role="status">{value.research.composition.disposition.toLowerCase()}</p>
+          <p role="status">{value.research.final_brief_status === 'WITHHELD' ? 'Publication withheld' : value.research.composition.disposition.toLowerCase()}</p>
+          {value.research.knowledge_commit === 'CONFLICT' && <p>This is a retained composition attempt, not a published brief. World reconciliation is required.</p>}
           <p className="note">Composer {value.research.composition.composer_version} · Prompt {value.research.composition.prompt_version} · Schema {value.research.composition.schema_version} · Fidelity {value.research.composition.fidelity_version}</p>
           <ol>{value.research.composition.attempts.map(attempt => <li key={attempt.operation_ref}>
             <p>Attempt {attempt.attempt + 1} · {attempt.provider} / {attempt.model}</p>
@@ -281,6 +282,10 @@ export function ResearchWorkbench({ token, id, etag, onExpired, onBack }: {
             {attempt.content != null && <details><summary>Persisted composition</summary><pre>{JSON.stringify(attempt.content, null, 2)}</pre></details>}
           </li>)}</ol>
         </>}
+        {value.research.knowledge_proposal != null && <details><summary>Knowledge reconciliation and provenance</summary>
+          <p>Commit: {value.research.knowledge_commit || 'Not committed'}</p>
+          <pre>{JSON.stringify(value.research.knowledge_proposal, null, 2)}</pre>
+        </details>}
         {!!value.research.final_publications?.length && <><h3>Published brief history</h3><ul>{value.research.final_publications.map(item =>
           <li key={item.brief_id}>{item.title} · {item.brief_id} · intent version {item.need_version} · {new Date(item.published_at).toLocaleString()} · {item.current_need ? 'current need' : 'historical need'}</li>)}</ul></>}
       </>}

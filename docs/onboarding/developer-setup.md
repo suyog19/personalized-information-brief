@@ -1,5 +1,54 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**Relationship-aware continuity admission (16 October):** new admissions retrieve
+relevant retained relationships and Event history under normal IAM/rights even when optional
+agent retrieval is skipped. A remains successful retained evidence; B-only readiness and
+explicit token planning are described in the [contract](../contracts/world-no-update-semantics-v0.1.md#relationship-aware-admission-and-b-only-readiness-16-october-2026).
+Independent review and no-update semantics remain unchanged; no owner acceptance is implied.
+
+**Reconciliation follow-up:** new World admissions use synthesis v0.3 and
+revision policy v0.1; no new migration or service is required. Use the focused
+reconciliation tests in the [policy](../contracts/world-no-update-semantics-v0.1.md#bounded-researcher-correction-16-october-2026).
+Do not reuse the historical first-material study latch for a future explicitly
+authorized bounded correction; preserve all original evidence and reservations.
+No paid call, hosted CI or broad regression is needed for this unpaid correction.
+
+**No-update clarification:** new World admissions pin review policy v0.7 and use
+append-only migration 0026, with the unchanged v0.6 output fields. Historical pins
+remain versioned. The [focused unpaid assessment](../implementation/cluster3-no-update-assessment-2026-10-16.md)
+requires no paid calls, hosted CI or broad rerun.
+
+**16 October 2026 - continuity contract correction:** new World-enabled programs
+pin review v0.6 and require append-only migration 0025. Apply it only to an explicitly
+owned disposable evaluation/test database for this correction. Use the focused
+commands in the [verification report](../implementation/cluster3-signal-continuity-correction-2026-10-16.md);
+no broad rerun, hosted CI or paid dispatch is required or authorized. Preserve old
+review pins, original evidence and unsettled reservations. The prepared one-case
+continuation requires fresh owner scope/budget and current IAM/rights checks before
+execution. Earlier candidate notes below are historical.
+
+Final Cluster 3 continuation also stopped on provider output truncation. The
+new World synthesis wire version has unpaid verification only; do not reuse an
+old programme/version or reset an unsettled operation to probe it. Further paid
+execution requires explicit continuation authorization and accounting resolution.
+
+Cluster 3 is an implementation candidate with a documented semantic acceptance
+blocker. Use Python 3.11 and
+`python scripts/verify.py fast`; `python -m pib.evaluation.world inspect` admits only
+the synthetic Development corpus and never calls a provider. Run storage/Runtime
+verification with the existing `scripts/test-local-dev.ps1 -FullRuntime` helper and
+an independently named disposable test database. Apply migration 0022 only in that
+authorized disposable environment during development. Existing DEV/personal data
+must remain untouched. A new approved ResearchProgram must explicitly carry
+`world_knowledge_approval_ref` before live knowledge-aware execution can be enabled;
+that reference alone does not grant a budget, provider acceptance or IAM permission.
+See the [contract](../contracts/world-knowledge-v0.1.md) and
+[bounded evaluation plan](../implementation/cluster3-paid-evaluation-proposal-v0.1.md)
+and [actual delivery/testing results](../implementation/cluster3-delivery-report-v0.1.md).
+Paid testing stopped after a material reconciliation objection; neither the existing
+budget nor schema acceptance constitutes functional acceptance or permission to resume
+the affected test. The local inspector and synthetic fixtures remain unpaid.
+
 Cluster 1's [local closure report](../implementation/cluster1-closure-report-v0.1.md)
 distinguishes unpaid synthetic HTTP/PG/Dapr tests from populated real DEV IAM
 acceptance. Fidelity v0.3 needs separate model verification approval; do not reuse

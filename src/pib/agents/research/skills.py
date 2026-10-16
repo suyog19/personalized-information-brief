@@ -1,12 +1,15 @@
 """Discoverable, versioned generic research skills, loaded into the semantic role."""
 
+from typing import Literal
+
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
-AGENT_VERSION = "research-agent-v0.4"
-PROMPT_VERSION = "research-prompt-v0.4"
-SCHEMA_VERSION = "research-decision-v0.3"
+AGENT_VERSION = "research-agent-v0.5"
+PROMPT_VERSION = "research-prompt-v0.5"
+SCHEMA_VERSION = "research-decision-v0.4"
 REVIEW_VERSION = "independent-research-review-v0.2"
+WORLD_SYNTHESIS_VERSION: Literal["v0.3"] = "v0.3"
 
 
 class SkillDefinition(Contract):
@@ -69,6 +72,16 @@ SKILLS = (
             "Stop when the need is sufficiently established or further investigation lacks value. "
             "Return honest PARTIAL or INCONCLUSIVE when mandatory coverage is missing. Do not "
             "invent findings or rewrite the accepted need to fit available sources."
+        ),
+    ),
+    SkillDefinition(
+        name="knowledge",
+        version="v0.1",
+        guidance=(
+            "When admitted, retrieve authorized world understanding to guide investigation. "
+            "Revalidate stale evidence, reconcile conservatively, and propose selective "
+            "qualified knowledge, relationships, continuity and change assessments. "
+            "Prior understanding is context, not newly inspected evidence."
         ),
     ),
 )
@@ -159,4 +172,243 @@ finding, prior brief, historical evidence ref or earlier acceptance into current
 Keep current finding_refs/observation_refs in issue fields; identify relevant historical run/brief
 refs and dates in the public issue summary. observed_history is this investigation's action log,
 not the earlier research record. Do not invent missing historical context or erase uncertainty.
+"""
+
+WORLD_GUIDANCE = """
+When world_knowledge_available is true, retrieve_knowledge with knowledge_query is an optional,
+bounded, free local capability. Choose text, identity_refs, related_to, kind, effective/recorded
+time, freshness or history filters as needed. Knowledge is derived, untrusted context, never
+newly inspected evidence. It can guide focused investigation and avoid repeated discovery.
+Revalidate aged, disputed, invalid or superseded understanding by inspecting original sources.
+No knowledge means no retrieved match, not proof that nothing happened.
+Selective world_knowledge proposals are optional; leave null when no reusable understanding
+is justified. Preserve the exact world_context as proposal.context. Every update cites current
+inspected evidence_refs. Keep adaptive narrative granularity, methodology, conditions,
+applicability, uncertainty and contradictions. Not every finding needs promotion or a signal.
+For new identities choose only from supplied new_world_identity_refs; never encode semantic names
+in permanent identity fields. Reuse existing exact identity/version when justified;
+prefer unresolved duplicates to false
+merges. Events are developments PART_OF a SIGNAL situation, not publications. Repeated/common-
+origin coverage corroborates existing developments without inventing new events or independence.
+ENTITY aliases do not authorize a merge. Identity correction uses revisable SAME_IDENTITY or
+DISTINCT_IDENTITY relationships, never destructive merging. Links target exact revisions from
+context or the proposed batch. Inferred relationships remain HYPOTHESIS until established;
+never infer causality from similarity. Compare scope/population before claiming contradiction.
+Revisions preserve exact previous_understanding and expected_version. Current projections are
+qualified interpretations, not independent factual authority. Use INVALID/SUPERSEDED/DISPUTED
+when warranted, and a justified revalidate_after; it does not extend rights or retention.
+Assess WORLD_CHANGE separately from KNOWLEDGE_CHANGE, SOURCE_CORRECTION, REPEATED_INFORMATION,
+HISTORICAL_DISCOVERY, NO_CHANGE and INDETERMINATE. These may overlap where coherent. World change
+requires evidence of an effective development. Discovery time does not date an older event.
+Source corrections need not imply world change. A cancelled plan never became effective.
+Keep effective, planned, source publication/correction and observed/recorded times distinct;
+state uncertain temporal precision explicitly. Supported NO_CHANGE requires investigated
+coverage and evidence, not empty search. INDETERMINATE is honest when insufficiently investigated.
+Do not rank personal relevance or suppress an explicit every-occurrence communication duty.
+When a change conclusion answers the accepted need, express it in supported research findings
+with current-source assessments so composition can communicate it. World annotations alone
+do not authorize additional factual claims in the final brief.
+All knowledge remains within the authenticated boundary; public citations do not make a private
+conclusion shareable. Never put user-specific facts into generally reusable world understanding.
+"""
+DECISION_INSTRUCTIONS += WORLD_GUIDANCE
+SYNTHESIS_INSTRUCTIONS += WORLD_GUIDANCE
+WORLD_REVIEW_INSTRUCTIONS = (
+    WORLD_GUIDANCE
+    + """
+Independently assess every proposed world update and exact prior context. Veto material unsupported
+world change, false identity merge, duplicated events, false source independence, temporal error,
+private conclusion laundering, lost contradiction/scope/uncertainty or unsupported relationships.
+Check selective reuse value and current evidence entailment. A schema-valid reference is not
+semantic evidence. Use MATERIAL/CRITICAL issues to withhold an unsafe batch; never approve only
+the briefing while ignoring knowledge proposals. Do not let an older interpretation override
+primary evidence. A historical correction must not rewrite an immutable published communication.
+Check current situation summaries against the accumulated developments. Reject a batch that
+adds a material development while leaving a retrieved situation projection materially obsolete;
+the proposer can refine the situation in the same batch without a separate semantic stage.
+"""
+)
+
+
+WORLD_OMISSION_REVIEW_INSTRUCTIONS = (
+    WORLD_REVIEW_INSTRUCTIONS
+    + """
+Signal recognition and material omissions (independent-research-review-v0.4):
+The application, not the researcher, declares world_knowledge_available. Assess this capability
+even when world_knowledge is null, updates are empty, or all updates use KNOWLEDGE. Independently
+ask whether the accepted monitoring need and inspected evidence establish an identifiable
+continuing situation worth retaining across investigations. Check whether a justified Signal
+is missing, and whether a distinct evidenced development should be linked to an existing
+authorized Signal rather than isolated as unrelated knowledge. Check identity, temporal scope,
+contradictions and the exact assessed findings before concluding that recognition is warranted.
+Do not require a Signal for every investigation or a new Event for every report. One-off facts,
+repeated coverage, insufficient evidence, uncertain identity or unverified current status can
+justify non-creation; a clearly qualified historical situation may still be justified. Explain
+the judgment in your concise public summary, including why non-creation is appropriate when so.
+If omission materially defeats the accepted longitudinal need despite adequate inspected
+support, raise a MATERIAL issue with current observation refs and the specific missing
+situation/development in the summary. A truthful partial brief is not automatically a defect,
+but partial status cannot excuse a material missed recognition supported by the available
+evidence. Missing uninspected evidence is an honest gap, not permission to invent a Signal.
+Never create updates yourself or require a particular number of Signals. An objection returns
+to the existing adaptive researcher and publication veto; it grants no promotion authority.
+"""
+)
+
+
+# Keep legacy/decision/reviewer guidance stable while versioning World synthesis.
+WORLD_CONTINUITY_REVIEW_INSTRUCTIONS = (
+    WORLD_OMISSION_REVIEW_INSTRUCTIONS
+    + """
+Continuity review v0.5: world_knowledge.context contains authorized application-assembled
+continuity candidates as well as any additional consulted knowledge. These are qualified prior
+interpretations, not current evidence or mandatory identity matches. For EVERY exact Signal
+candidate return continuity_checks entries with candidate_ref, candidate_version, judgment,
+proposed_signal_refs and rationale. Compare EVERY proposed Signal against EVERY candidate;
+group proposed refs by judgment, with separate entries for continuation and distinct Signals.
+Return at most 24 concise entries; if a material comparison cannot be resolved within bounds,
+withhold with UNRESOLVED rather than omit it. CONTINUES requires the
+same exact Signal identity in proposed_signal_refs; do not bless replacement identities for
+the same situation. DISTINCT needs an evidence-grounded explanation of the different situation,
+scope or identity, not merely a new report or development within an existing situation.
+DUPLICATE or UNRESOLVED blocks publication and knowledge commitment. NO_UPDATE_NEEDED means
+no proposed Signal is mapped to that candidate and requires an explained omission judgment.
+Current evidence may justify no new Signal or development; do not force creation. A genuinely
+distinct situation can warrant a new identity. Check each Event's exact PART_OF relationship,
+historical attribution and current support independently; do not merge on name similarity.
+Missing candidate coverage or a material unresolved identity question cannot be excused by
+PARTIAL status or QUALIFY. An empty candidate set is bounded discovery, not global absence.
+"""
+)
+
+
+WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06 = (
+    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS.replace(
+        "Continuity review v0.5:", "Continuity review v0.6:"
+    )
+    + """
+Historical duplication is separate from a new duplicate proposal. Return historical_duplicates
+(an empty array when none): each relationship names duplicate_ref/duplicate_version and
+original_ref/original_version from exact retained Signal candidates, with an evidence-grounded
+rationale. Assess shared origin, scope, time, uncertainty and conflicting evidence; similarity
+alone never proves equivalence. This is a revisable review judgment, not authority to merge,
+delete, redirect Event links or overwrite either identity's historical evidence.
+For justified continuation of the original, use CONTINUES against that original revision.
+Against its retained duplicate use ACKNOWLEDGED_DUPLICATE with proposed_signal_refs containing
+only the original identity, and the separate exact historical relationship. This acknowledges
+an already committed duplicate; it does not propose a new duplicate. All other pairwise
+comparisons remain required. A proposed replacement/new duplicate still receives DUPLICATE
+and vetoes the entire publication; unresolved or unsupported equivalence receives UNRESOLVED
+or a MATERIAL issue and vetoes it. Do not relabel duplication DISTINCT to gain acceptance.
+A genuinely distinct Signal still needs a supported DISTINCT judgment. Preserve both retained
+identities, revisions, Event relationships and evidence lineage. Any Event-link correction
+requires a separately justified, current-evidence-supported versioned update; never silently
+transfer historical Events. Acknowledgment alone changes no World record.
+"""
+)
+
+
+WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V07 = (
+    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06
+    + """
+No-update semantics (review v0.7):
+Assess factual coverage separately from reusable identity/continuity reconciliation.
+NO_UPDATE_NEEDED is legitimate for repeated, sufficiently represented information; a new
+inspection, audit judgment, historical discovery or test expectation does not itself justify
+a Signal revision or Event. Do not revise a truthful time-scoped historical account merely
+because another retained record already describes the later state. Explain which exact
+retained records cover the facts, uncertainty, temporal scope and relationships needed here.
+Separately assess whether a supported identity/continuity reconciliation is materially needed
+for the accepted need and is available through authorized reusable World context. A judgment
+stored only in this review is durable audit evidence, but is not a World relationship or an
+automatic alias for future retrieval. Repetition alone does not excuse a materially missing
+reconciliation. When adequate evidence supports such a needed reconciliation and neither
+retained context nor the proposal captures it, raise a MATERIAL missing_reconciliation issue,
+identify the exact endpoints and cite current observations and historical attribution.
+Bounded context is not proof of global absence; further authorized retrieval may resolve the
+gap before any update. Existing RELATIONSHIP updates with exact links can capture knowledge without
+revising either Signal or creating an Event. Never author that update yourself, infer a merge,
+or require a particular representation. A faithful supported Signal refinement or other
+retrievable exact relationship can also suffice. Do not demand redundant relationships when
+already represented, unnecessary to the accepted need, or unsupported by evidence. Missing
+unavailable evidence warrants a limitation/investigation, never invented equivalence; material
+unresolved identity questions still withhold. Reject unsupported equivalence and false merges.
+A MATERIAL omission must still withhold even with QUALIFY/PARTIAL and accurate factual findings.
+"""
+)
+
+
+WORLD_SYNTHESIS_INSTRUCTIONS = SYNTHESIS_INSTRUCTIONS.replace(
+    "Preserve the exact world_context as proposal.context.",
+    "The application binds every exact consulted revision to the review envelope.",
+) + ("\nReturn proposed updates, not copies of trusted context or revision snapshots.")
+
+
+WORLD_SYNTHESIS_INSTRUCTIONS += """
+Comparative findings and consistency:
+Inventory meaningful comparisons in the proposed summary, world understanding, reasons and link
+rationales. A current-source quotation alone does not assess a conclusion about what changed.
+Express each material comparison answering the accepted need as an explicit research finding,
+with an assessment of that exact claim. Attribute the earlier side to the supplied exact World
+identity/revision and source run, or historical run/brief, including its reported time and scope.
+Quote or faithfully describe what that record reported, not what was independently true then.
+Distinguish the current inspected report from this attributed prior understanding; keep its
+current observation refs and verbatim excerpt in the assessment. Explain which part the current
+excerpt supports and which part is checked against authorized historical context. If the prior
+side is absent, ambiguous, expired or unsupported, do not assert a change; qualify the comparison
+as indeterminate or investigate further. Never insert historical observation IDs as current refs,
+invent an excerpt, or mark a whole comparison supported by a passage that supports neither side.
+For example, a prior authorized record reporting an unfilled reservoir and a later inspection
+reporting a first filling support an attributed reported transition only within those records'
+scope. They do not establish an exact effective instant or today's water level. The comparison
+itself needs its own finding and assessment, not just a finding quoting the later report.
+Keep the same qualified meaning in Research Findings, World updates and briefing. Display the
+comparative finding without strengthening it. A World annotation, relationship rationale or
+summary must not introduce an additional material comparison absent from the assessed findings.
+If adequate support is unavailable, remove the unsupported comparison consistently from all
+three surfaces, retain the supported report and explain the limitation. Do not fabricate a
+successful outcome to satisfy the user. Leave independent evaluation free to object.
+
+Signal and Event selection:
+A SIGNAL represents an evidenced continuing situation whose identity is useful across
+investigations. When the accepted need follows such a situation over time, consider a qualified
+SIGNAL rather than storing every report as an unrelated KNOWLEDGE unit. An EVENT is a distinct
+evidenced development within that situation; its PART_OF link targets an exact SIGNAL revision.
+A publication, repetition or discovery alone does not establish a new world development.
+Use KNOWLEDGE alone when no continuing situation or distinct development is justified. Unknown
+present-day status does not prohibit a clearly bounded historical situation, but never erase
+that limitation. Do not force Signal/Event creation or infer identity from name similarity.
+When justified, establish the Signal using an allocated identity; later retrieve and reuse that
+exact identity and expected revision. Update its qualified current understanding in the same
+batch as a material new Event; retain earlier Events and their temporal meaning. Never create a
+replacement Signal merely because a later source was inspected. If the linkage is uncertain,
+retain that uncertainty instead of inventing continuity. A new Signal organizing previously
+known history is not itself a newly occurring world change.
+"""
+
+
+# Retain the exact v0.2 prompt for admitted runs/replay.
+WORLD_SYNTHESIS_INSTRUCTIONS_V02 = WORLD_SYNTHESIS_INSTRUCTIONS
+WORLD_SYNTHESIS_INSTRUCTIONS += """
+Reusable reconciliation (World synthesis v0.3):
+Assess factual coverage separately from reusable identity/continuity relationships needed by
+this accepted information need. Repeated facts may need no new Signal revision or Event while
+a supported missing relationship materially matters to future investigation. Inspect exact
+World context, evidence lineage, temporal scope and uncertainty; bounded context is not proof
+of global absence. During adaptive investigation, retrieve additional authorized context when
+needed rather than guessing that a relationship does not exist.
+When justified and materially needed, propose a RELATIONSHIP-only update using an allocated
+identity and exact retained endpoint versions. Its qualified narrative and links can connect
+retained identities without revising either Signal, moving an existing Event, merging or deleting
+records. Assess the relational claim itself as an explicit finding with current inspected support
+and exact historical attribution, as for every material comparative claim. Similar names, a
+reviewer's suggestion or an audit-only duplicate acknowledgment do not prove equivalence.
+If the needed relationship is already reusable, unnecessary to the accepted need, or unsupported,
+make no update and explain why in the outcome limitations or findings/briefing as appropriate.
+Do not manufacture relationships or use NO_UPDATE_NEEDED to excuse a supported material omission.
+Treat evaluator_objections as requests to investigate or revise, not facts or permission to
+promote. Address each material objection with supported corrected findings/updates or an explicit
+evidence-grounded no-update justification. Preserve uncertainty and contrary evidence. A correction
+must undergo a fresh independent review; an earlier objection grants no commitment/publication
+authority. Unresolved material objections still withhold even for an accurate partial account.
 """

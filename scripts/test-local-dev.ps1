@@ -1,6 +1,7 @@
 # Isolated real PostgreSQL/Dapr boundary tests; no model/API credentials supplied.
 param(
     [switch]$FullRuntime, [switch]$Workbench, [switch]$IntegratedResearch, [switch]$FinalBriefing,
+    [switch]$WorldKnowledge,
     [ValidatePattern('^pii_[a-z0-9_]+_tests(?:_[a-z0-9]+)?$')]
     [string]$TestDatabase = 'pii_local_tests',
     [string]$TestImage = 'pii-runtime:local-dev'
@@ -48,7 +49,9 @@ try {
         Start-Sleep -Seconds 1
     }
     if (-not $ready) { throw 'Test sidecar did not become ready.' }
-    $testCommand = if ($FinalBriefing) {
+    $testCommand = if ($WorldKnowledge) {
+        'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration/test_world_knowledge.py tests/integration/test_final_briefs.py tests/integration/test_integrated_research_storage.py tests/integration/test_research_budget_freeze.py tests/integration/test_research_storage.py tests/runtime/test_final_brief_workflow.py tests/runtime/test_recurring_fulfilment_workflow.py -q -p no:cacheprovider'
+    } elseif ($FinalBriefing) {
         'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration/test_final_briefs.py tests/runtime/test_final_brief_workflow.py -q -p no:cacheprovider'
     } elseif ($IntegratedResearch) {
         'python -m pip install --quiet pytest==9.0.2 jsonschema==4.26.0 && python -m pytest tests/integration/test_integrated_research_storage.py tests/integration/test_research_budget_freeze.py tests/integration/test_research_migration_compatibility.py tests/integration/test_research_financial_status.py tests/runtime/test_integrated_research_workflow.py -q -p no:cacheprovider'
@@ -84,3 +87,6 @@ try {
         & docker stop $sidecar 2>$null | Out-Null
     } finally { $ErrorActionPreference = $previousErrorAction }
 }
+# The --rm runner may already be gone during best-effort cleanup. Its native exit
+# status must not replace the successful pytest result; failures above still throw.
+exit 0

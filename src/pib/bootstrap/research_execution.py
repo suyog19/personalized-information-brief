@@ -17,11 +17,18 @@ from pib.agents.research.models import (
     ResearchInspectionWindow,
     ResearchSourceScope,
 )
-from pib.agents.research.skills import AGENT_VERSION, PROMPT_VERSION, REVIEW_VERSION, SCHEMA_VERSION
+from pib.agents.research.skills import (
+    AGENT_VERSION,
+    PROMPT_VERSION,
+    REVIEW_VERSION,
+    SCHEMA_VERSION,
+    WORLD_SYNTHESIS_VERSION,
+)
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
 from pib.application.research_history import ResearchHistoryPort
 from pib.application.workbench import ConversationHistoryPort
+from pib.application.world import WorldKnowledge, WorldResearchTool
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
     COMPOSER_VERSION,
@@ -34,7 +41,15 @@ from pib.core.fulfilment import (
     FULFILMENT_VERSION,
     fulfilment_capabilities,
 )
+from pib.core.research_review import RESEARCH_REVISION_VERSION, research_revision_allowed
 from pib.core.types import VersionEnvelope
+from pib.core.world import (
+    WORLD_CONTEXT_VERSION,
+    WORLD_RETRIEVAL_VERSION,
+    WorldRevision,
+    allocated_world_refs,
+    merge_world_context,
+)
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
 from pib.memory.research_privacy import (
@@ -71,7 +86,8 @@ RESEARCH_DEFINITION = AGENT_VERSION
 
 
 def timeline_summary(text: str) -> str:
-    return text if len(text) <= 2000 else text[:1986] + " … [truncated]"
+    marker = " \u2026 [truncated]"
+    return text if len(text) <= 2000 else text[: 2000 - len(marker)] + marker
 
 
 def timeline_data(data: dict[str, Any]) -> dict[str, Any]:
@@ -106,7 +122,23 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "search": "v0.1",
             "inspection": "v0.1",
             "research-storage": "v0.1",
+            "research-revision": RESEARCH_REVISION_VERSION,
             "platform-iam": "v0.2",
+            **(
+                {
+                    "world-knowledge": "v0.1",
+                    "world-retrieval": WORLD_RETRIEVAL_VERSION,
+                    "world-context": WORLD_CONTEXT_VERSION,
+                    "world-synthesis": WORLD_SYNTHESIS_VERSION,
+                    "world-publication": "v0.2",
+                    "world-review": "v0.7",
+                    "world-continuity": "v0.1",
+                    "world-relationships": "v0.1",
+                    "world-brief-fidelity": "v0.4",
+                }
+                if program.world_knowledge_approval_ref
+                else {}
+            ),
             **(
                 {
                     "fulfilment": FULFILMENT_VERSION,
@@ -144,6 +176,7 @@ class ResearchSessionRepository(Protocol):
     ) -> ResearchEvent: ...
     async def observations(self, principal: Principal, run_ref: str) -> Any: ...
     async def completion(self, principal: Principal, run_ref: str) -> ResearchCompletion | None: ...
+    async def world_commit_status(self, principal: Principal, run_ref: str) -> str | None: ...
     async def store_source(
         self, principal: Principal, run_ref: str, observation: Any, permit: SourcePermit
     ) -> None: ...
@@ -313,6 +346,7 @@ class ResearchExecution:
         )
         self.tracking, self.history = tracking, history
         self.research_history: ResearchHistoryPort | None = None
+        self.world_knowledge: WorldKnowledge | None = None
 
     async def _dialogue(
         self, launch: ResearchLaunch
@@ -373,6 +407,30 @@ class ResearchExecution:
             if self.research_history
             else ()
         )
+        continuity: dict[str, Any] = {}
+        if request.versions.capability_versions.get("world-continuity") == "v0.1":
+            if self.world_knowledge is None:
+                raise ValueError("admitted continuity capability unavailable")
+            intent = await self.canonical.get_version(
+                request.principal,
+                str(launch.start.input["conversation_id"]),
+                launch.admission.intent.canonical_version,
+            )
+            if intent is None or intent.canonical_ref != launch.admission.intent.canonical_ref:
+                raise ValueError("continuity canonical unavailable")
+            candidates, epoch = await self.world_knowledge.assemble_continuity(
+                request.principal,
+                run_ref,
+                tuple(x.run_ref for x in historical),
+                intent.semantic_payload.goal.text if intent.semantic_payload.goal else "",
+                include_relationships=(
+                    request.versions.capability_versions.get("world-relationships") == "v0.1"
+                ),
+            )
+            continuity = {
+                "world_context": [x.model_dump(mode="json") for x in candidates],
+                "continuity_epoch": epoch,
+            }
         return Intake(
             conversation_id="research-conversation:" + run_ref,
             evidence=ConversationEvidence(
@@ -385,6 +443,7 @@ class ResearchExecution:
                 role="research_command",
             ),
             working_state={
+                **continuity,
                 "run_ref": run_ref,
                 "iteration": 0,
                 "review_attempts": 0,
@@ -432,6 +491,27 @@ class ResearchExecution:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_DIALOGUE_EXPIRED_OR_CHANGED")
 
         async def context_check() -> None:
+            if record.snapshot.versions.capability_versions.get("world-continuity") == "v0.1":
+                if self.world_knowledge is None or type(working.get("continuity_epoch")) is not int:
+                    raise ValueError("continuity assembly receipt missing")
+                expected_epoch = working["continuity_epoch"]
+                if await self.sessions.world_commit_status(principal, run_ref) == "COMMITTED":
+                    own = await self.sessions.completion(principal, run_ref)
+                    if own and own.proposal.world_knowledge:
+                        expected_epoch += len(own.proposal.world_knowledge.updates)
+                if expected_epoch != await self.world_knowledge.repository.continuity_epoch(
+                    principal
+                ):
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "WORLD_CONTINUITY_CHANGED")
+            if self.world_knowledge:
+                await self.world_knowledge.revalidate_run(principal, run_ref)
+            world_context = tuple(
+                WorldRevision.model_validate(x) for x in working.get("world_context", [])
+            )
+            if world_context:
+                if self.world_knowledge is None:
+                    raise ValueError("world capability unavailable")
+                await self.world_knowledge.revalidate(principal, world_context)
             current_dialogue, _, _ = await self._dialogue(launch)
             if fingerprint(
                 [turn.model_dump(mode="json") for turn in current_dialogue]
@@ -504,6 +584,16 @@ class ResearchExecution:
         )
         discovery_available, source_scopes = self.tools.catalog()
         context = ResearchInput(
+            new_world_identity_refs=allocated_world_refs(run_ref)
+            if launch.program.world_knowledge_approval_ref
+            else (),
+            world_knowledge_available=(
+                self.world_knowledge is not None
+                and launch.program.world_knowledge_approval_ref is not None
+            ),
+            world_context=tuple(
+                WorldRevision.model_validate(x) for x in working.get("world_context", [])
+            ),
             intent=intent,
             run_ref=run_ref,
             historical_context=(
@@ -591,7 +681,15 @@ class ResearchExecution:
                 ),
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
-        agent = ResearchAgent(model=model, max_output_tokens=record.limits.max_output_tokens)
+        agent = ResearchAgent(
+            model=model,
+            max_output_tokens=record.limits.max_output_tokens,
+            world_synthesis_version=(
+                "v0.3"
+                if record.snapshot.versions.capability_versions.get("world-synthesis") == "v0.3"
+                else "v0.2"
+            ),
+        )
         decision = await agent.decide(context, operation_ref=action_ref + ":decide")
         await self.sessions.event(
             principal,
@@ -614,6 +712,64 @@ class ResearchExecution:
         state: dict[str, Any] = dict(record.working_state)
         state["iteration"] = int(state["iteration"]) + 1
         next_history = list(history)
+        if decision.action == "retrieve_knowledge":
+            if self.world_knowledge is None or decision.knowledge_query is None:
+                raise ValueError("world capability unavailable")
+            await context_check()
+            provider = WorldResearchTool(self.world_knowledge, principal, run_ref)
+            response = await RuntimeTool(
+                provider=provider,
+                repository=operations,
+                authorization=self.authorization,
+                gate=gate,
+                principal=principal,
+                agent_run_id=record.snapshot.agent_run_id,
+                versions=record.snapshot.versions,
+                policy=ToolPolicy(max_cost_usd=0, timeout_seconds=30),
+                telemetry=self.telemetry,
+                revalidate=provider.revalidate,
+            ).execute(
+                ToolRequest(
+                    operation_ref=tool_operation_ref(action_ref, "research.retrieve_knowledge"),
+                    tool_name="research.retrieve_knowledge",
+                    tool_version=WORLD_RETRIEVAL_VERSION,
+                    information_boundary="OWNER",
+                    arguments=decision.knowledge_query.model_dump(mode="json"),
+                )
+            )
+            values = response.content["revisions"]
+            if not isinstance(values, list):
+                raise ValueError("world receipt invalid")
+            try:
+                consulted = merge_world_context(
+                    context.world_context, tuple(WorldRevision.model_validate(x) for x in values)
+                )
+            except ValueError:
+                raise fail(
+                    ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_CONTEXT_BOUND_OR_CHANGED"
+                ) from None
+            state["world_context"] = [item.model_dump(mode="json") for item in consulted]
+            next_history.append(
+                ResearchHistoryItem(
+                    action_ref=action_ref,
+                    action="retrieve_knowledge",
+                    summary=decision.summary,
+                )
+            )
+            state["history"] = [x.model_dump(mode="json") for x in next_history[-40:]]
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=action_ref + ":knowledge",
+                    actor="knowledge",
+                    kind="knowledge.retrieved",
+                    summary="Retrieved authorized prior understanding for investigation.",
+                    occurred_at=utc_now(),
+                    data={"revision_count": len(values)},
+                ),
+            )
+            return StepResult(working_state=state)
         if decision.action in {"search", "inspect"}:
             await context_check()
             if (
@@ -814,6 +970,16 @@ class ResearchExecution:
             original_dialogue=context.original_dialogue,
             dialogue_status=context.dialogue_status,
             dialogue_limitations=context.dialogue_limitations,
+            world_knowledge_available=context.world_knowledge_available,
+            continuity_review=record.snapshot.versions.capability_versions.get("world-review")
+            in {"v0.5", "v0.6", "v0.7"},
+            continuity_review_version=(
+                "v0.7"
+                if record.snapshot.versions.capability_versions.get("world-review") == "v0.7"
+                else "v0.6"
+                if record.snapshot.versions.capability_versions.get("world-review") == "v0.6"
+                else "v0.5"
+            ),
         )
         await self.sessions.event(
             principal,
@@ -833,10 +999,8 @@ class ResearchExecution:
                 ),
             ),
         )
-        if (
-            review.publication_disposition == "WITHHELD"
-            and int(state["review_attempts"]) < 1
-            and remaining > 1
+        if research_revision_allowed(
+            review, revisions=int(state["review_attempts"]), remaining_actions=remaining
         ):
             state["review_attempts"] = int(state["review_attempts"]) + 1
             state["objections"] = [
@@ -894,8 +1058,12 @@ class ResearchExecution:
                     data={
                         "approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
-                        "prompt_version": "brief-composition-v0.1",
-                        "fidelity_version": FIDELITY_VERSION,
+                        "prompt_version": "brief-composition-v0.2"
+                        if proposal.world_knowledge is not None
+                        else "brief-composition-v0.1",
+                        "fidelity_version": "brief-fidelity-v0.4"
+                        if proposal.world_knowledge is not None
+                        else FIDELITY_VERSION,
                     },
                 ),
             )

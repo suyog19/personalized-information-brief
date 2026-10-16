@@ -9,6 +9,7 @@ from pib.agents.research.models import (
     ResearchDialogueTurn,
     ResearchHistoryItem,
     ResearchInput,
+    WorldResearchSynthesis,
 )
 from pib.agents.research.skills import (
     DECISION_INSTRUCTIONS,
@@ -17,6 +18,14 @@ from pib.agents.research.skills import (
     REVIEW_VERSION,
     SCHEMA_VERSION,
     SYNTHESIS_INSTRUCTIONS,
+    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS,
+    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06,
+    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V07,
+    WORLD_OMISSION_REVIEW_INSTRUCTIONS,
+    WORLD_REVIEW_INSTRUCTIONS,
+    WORLD_SYNTHESIS_INSTRUCTIONS,
+    WORLD_SYNTHESIS_INSTRUCTIONS_V02,
+    WORLD_SYNTHESIS_VERSION,
 )
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.fulfilment import HistoricalResearchContext
@@ -24,12 +33,15 @@ from pib.core.research import SourceObservation, SupportStatus
 from pib.core.research_review import (
     IndependentResearchReview,
     ResearchReviewResponse,
+    WorldResearchReviewResponse,
+    WorldResearchReviewResponseV06,
     review_disposition,
     review_fingerprint,
     review_history_fingerprint,
     validate_publication_review,
     validate_research_proposal,
 )
+from pib.core.world import WorldProposal
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 from pib.persistence.research import ResearchPublication
@@ -87,11 +99,18 @@ def project_declared_publication(
 
 
 class ResearchAgent:
-    def __init__(self, *, model: ModelPort, max_output_tokens: int = 7000) -> None:
+    def __init__(
+        self,
+        *,
+        model: ModelPort,
+        max_output_tokens: int = 7000,
+        world_synthesis_version: Literal["v0.2", "v0.3"] = WORLD_SYNTHESIS_VERSION,
+    ) -> None:
         if max_output_tokens < 1:
             raise ValueError("positive model output limit required")
         self._model = model
         self._max_output_tokens = max_output_tokens
+        self._world_synthesis_version = world_synthesis_version
 
     async def decide(self, input: ResearchInput, *, operation_ref: str) -> ResearchDecision:
         input = ResearchInput.model_validate_json(input.model_dump_json())
@@ -107,6 +126,8 @@ class ResearchAgent:
             ResearchDecision,
         )
         decision = ResearchDecision.model_validate(response.output)
+        if decision.action == "retrieve_knowledge" and not input.world_knowledge_available:
+            raise ValueError("world knowledge is not an admitted capability")
         if decision.action == "search" and not input.discovery_available:
             raise ValueError("discovery is not an admitted capability")
         if input.remaining_actions == 0 and decision.action != "finish":
@@ -115,18 +136,45 @@ class ResearchAgent:
 
     async def propose(self, input: ResearchInput, *, operation_ref: str) -> ResearchPublication:
         input = ResearchInput.model_validate_json(input.model_dump_json())
+        world_synthesis = input.world_knowledge_available
         response = await self._model.generate(
             ModelRequest(
                 operation_ref=operation_ref,
-                instructions=SYNTHESIS_INSTRUCTIONS,
+                instructions=(
+                    WORLD_SYNTHESIS_INSTRUCTIONS
+                    if self._world_synthesis_version == "v0.3"
+                    else WORLD_SYNTHESIS_INSTRUCTIONS_V02
+                )
+                if world_synthesis
+                else SYNTHESIS_INSTRUCTIONS,
                 input_json=input.model_dump_json(),
-                prompt_version=f"synthesis-{PROMPT_VERSION}",
-                output_schema_version="research-publication-v0.1",
+                prompt_version=f"world-synthesis-{self._world_synthesis_version}-{PROMPT_VERSION}"
+                if world_synthesis
+                else f"synthesis-{PROMPT_VERSION}",
+                output_schema_version="research-world-synthesis-v0.1"
+                if world_synthesis
+                else "research-publication-v0.2",
                 max_output_tokens=self._max_output_tokens,
             ),
-            ResearchPublication,
+            WorldResearchSynthesis if world_synthesis else ResearchPublication,
         )
-        proposal = ResearchPublication.model_validate(response.output)
+        if world_synthesis:
+            synthesized = WorldResearchSynthesis.model_validate(response.output)
+            proposal = ResearchPublication(
+                world_knowledge=WorldProposal(
+                    updates=synthesized.world_knowledge.updates
+                    if synthesized.world_knowledge is not None
+                    else (),
+                    context=input.world_context,
+                )
+                if synthesized.world_knowledge is not None or input.world_context
+                else None,
+                outcome=synthesized.outcome,
+                briefing=synthesized.briefing,
+                assessments=synthesized.assessments,
+            )
+        else:
+            proposal = ResearchPublication.model_validate(response.output)
         if proposal.outcome.run_ref != input.run_ref:
             raise ValueError("proposal run mismatch")
         if (
@@ -134,6 +182,21 @@ class ResearchAgent:
             or proposal.briefing.observed_through != input.observed_at
         ):
             raise ValueError("proposal observation time mismatch")
+        if input.world_context and proposal.world_knowledge is None:
+            # Bind consumed context for independent review without requiring promotion.
+            proposal = proposal.model_copy(
+                update={"world_knowledge": WorldProposal(updates=(), context=input.world_context)}
+            )
+        if proposal.world_knowledge is not None:
+            if any(
+                u.expected_version == 0 and u.identity_ref not in input.new_world_identity_refs
+                for u in proposal.world_knowledge.updates
+            ):
+                raise ValueError("new world identity was not allocated by the application")
+            if not input.world_knowledge_available:
+                raise ValueError("world knowledge promotion is not admitted")
+            if proposal.world_knowledge.context != input.world_context:
+                raise ValueError("knowledge proposal must preserve exact retrieved context")
         proposal = project_declared_publication(proposal, input.observations)
         validate_research_proposal(input.intent, proposal, input.observations)
         return proposal
@@ -161,6 +224,9 @@ class ResearchReviewer:
         original_dialogue: tuple[ResearchDialogueTurn, ...] = (),
         dialogue_status: Literal["PARTIAL", "UNAVAILABLE"] = "UNAVAILABLE",
         dialogue_limitations: tuple[str, ...] = (),
+        world_knowledge_available: bool = False,
+        continuity_review: bool = False,
+        continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
         historical_context = tuple(
@@ -178,10 +244,43 @@ class ResearchReviewer:
             raise ValueError("independent review dialogue metadata exceeds bounds")
         if any(not item.strip() or len(item) > 8000 for item in dialogue_limitations):
             raise ValueError("independent review dialogue limitation invalid")
+        criteria = (
+            f"independent-research-review-{continuity_review_version}"
+            if continuity_review
+            else "independent-research-review-v0.4"
+            if world_knowledge_available
+            else "independent-research-review-v0.3"
+            if proposal.world_knowledge
+            else REVIEW_VERSION
+        )
+        response_type = (
+            (
+                WorldResearchReviewResponseV06
+                if continuity_review_version in {"v0.6", "v0.7"}
+                else WorldResearchReviewResponse
+            )
+            if continuity_review
+            else ResearchReviewResponse
+        )
         response = await self._model.generate(
             ModelRequest(
                 operation_ref=operation_ref,
-                instructions=REVIEW_INSTRUCTIONS,
+                instructions=REVIEW_INSTRUCTIONS
+                + (
+                    (
+                        WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V07
+                        if continuity_review_version == "v0.7"
+                        else WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06
+                        if continuity_review_version == "v0.6"
+                        else WORLD_CONTINUITY_REVIEW_INSTRUCTIONS
+                    )
+                    if continuity_review
+                    else WORLD_OMISSION_REVIEW_INSTRUCTIONS
+                    if world_knowledge_available
+                    else WORLD_REVIEW_INSTRUCTIONS
+                    if proposal.world_knowledge
+                    else ""
+                ),
                 input_json=json.dumps(
                     {
                         "intent": intent.model_dump(mode="json"),
@@ -196,15 +295,18 @@ class ResearchReviewer:
                         ],
                         "dialogue_status": dialogue_status,
                         "dialogue_limitations": list(dialogue_limitations),
+                        **(
+                            {"world_knowledge_available": True} if world_knowledge_available else {}
+                        ),
                     }
                 ),
-                prompt_version=REVIEW_VERSION,
-                output_schema_version=REVIEW_VERSION,
+                prompt_version=criteria,
+                output_schema_version=criteria,
                 max_output_tokens=self._max_output_tokens,
             ),
-            ResearchReviewResponse,
+            response_type,
         )
-        output = ResearchReviewResponse.model_validate(response.output)
+        output = response_type.model_validate(response.output)
         if not {item.action_ref for item in output.checkpoints}.issubset(
             {item.action_ref for item in history}
         ):
@@ -212,18 +314,28 @@ class ResearchReviewer:
         review = IndependentResearchReview(
             **output.model_dump(),
             assessment_ref=operation_ref,
-            assessment_version=REVIEW_VERSION,
+            assessment_version=criteria,
             historical_context_fingerprint=historical_fingerprint,
             input_fingerprint=review_fingerprint(
                 intent,
                 proposal,
                 observations,
                 historical_context_fingerprint=historical_fingerprint,
+                world_knowledge_available=world_knowledge_available,
+                continuity_review=continuity_review,
+                continuity_review_version=continuity_review_version,
             ),
             assessed_at=assessed_at,
             publication_disposition=review_disposition(proposal, output),
         )
         validate_publication_review(
-            intent, proposal, observations, review, historical_context=historical_context
+            intent,
+            proposal,
+            observations,
+            review,
+            historical_context=historical_context,
+            world_knowledge_available=world_knowledge_available,
+            continuity_review=continuity_review,
+            continuity_review_version=continuity_review_version,
         )
         return review

@@ -1,5 +1,50 @@
 # Current working PIB system (development baseline)
 
+**Relationship-aware continuity admission (16 October):** new admissions retrieve
+relevant retained relationships and Event history under normal IAM/rights even when optional
+agent retrieval is skipped. A remains successful retained evidence; B-only readiness and
+explicit token planning are described in the [contract](../contracts/world-no-update-semantics-v0.1.md#relationship-aware-admission-and-b-only-readiness-16-october-2026).
+Independent review and no-update semantics remain unchanged; no owner acceptance is implied.
+
+**Bounded reconciliation correction:** new admissions pin World synthesis v0.3
+and research revision policy v0.1. The existing adaptive Runtime allows one
+repairable semantic correction; rejected proposals never gain commitment or
+publication authority. Review v0.7 and all independent gates remain unchanged.
+[Details](../contracts/world-no-update-semantics-v0.1.md#bounded-researcher-correction-16-october-2026).
+
+**No-update policy v0.7:** independent review distinguishes factual coverage from
+materially needed reusable identity reconciliation. Existing exact-endpoint World
+RELATIONSHIP updates can capture that knowledge without Signal/Event revisions;
+review audit judgments are never automatically promoted. The v0.6 response shape
+is unchanged; append-only migration 0026 admits the new policy. See the
+[contract](../contracts/world-no-update-semantics-v0.1.md).
+
+**16 October 2026 candidate correction:** [continuity review v0.6](../contracts/signal-continuity-review-v0.6.md)
+records historical duplicate relationships separately from original-Signal continuation.
+Application validation and append-only migration 0025 preserve exact revisions,
+atomic commitment and independent publication vetoes. Acknowledgment never merges,
+deletes or redirects records. New World admissions pin v0.6; older pins remain
+versioned. This is an unpaid local correction, with provider/semantic acceptance
+pending; earlier candidate notes below are historical.
+
+Final continuation: World synthesis now proposes updates without echoing trusted revisions. The application binds the full exact context before independent review (`research-world-synthesis-v0.1`). This unpaid correction follows a provider-truncation stop; provider and semantic acceptance remain pending. See the Cluster 3 delivery report.
+
+**Cluster 3 candidate, 15 October 2026:** the feature branch based on `845d6a6`
+adds one owner-bounded World Knowledge capability to the existing modular
+application. [The decision](adr-world-knowledge-v0.1.md) and
+[contract](../contracts/world-knowledge-v0.1.md) describe optional durable retrieval,
+selective Research Agent proposals, independent reconciliation review, PostgreSQL
+revision/continuity storage and derived-source lifecycle propagation. Cluster 2
+history and Cluster 1 publication authorities remain distinct. Product research and
+Workbench projections expose qualified developments. This candidate has not been
+deployed, merged or accepted; earlier baseline descriptions below remain historical.
+
+Retrieval capability v0.2 ranks overlapping normalized lexical terms for natural-language
+questions, preserving exact authority/version/rights filters. Bounded testing found a
+material historical-reconciliation objection; the independent veto prevented publication.
+The [delivery report](../implementation/cluster3-delivery-report-v0.1.md) separates that
+failure, the unpaid retrieval correction, and outstanding semantic acceptance.
+
 **Baseline:** `sj-integrated` through PR #81, `9d136ab36028c94f85cb0c6f326300a88a09823a`. **Status:** implemented engineering integration; semantic quality and owner functional acceptance remain separate gates. The composer-only [Development evaluation](../implementation/cluster1-semantic-evaluation-v0.1.md) does not execute research or publish production records.
 
 The [Cluster 1 closure follow-up](../implementation/cluster1-closure-report-v0.1.md)

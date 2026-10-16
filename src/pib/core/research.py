@@ -11,6 +11,7 @@ from typing import Annotated
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.types import Contract, PositiveInt, Reference
+from pib.core.world import WorldProposal
 
 BriefText = Annotated[str, Field(min_length=1, max_length=8000, pattern=r"\S")]
 ExcerptText = Annotated[str, Field(min_length=1, max_length=12000, pattern=r"\S")]
@@ -175,6 +176,9 @@ class Briefing(Contract):
 class ResearchPublication(Contract):
     """Proposed or accepted result envelope; storage authority remains separate."""
 
+    world_knowledge: WorldProposal | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     outcome: ResearchOutcome
     briefing: Briefing
     assessments: tuple[EvidenceAssessment, ...] = Field(max_length=600)

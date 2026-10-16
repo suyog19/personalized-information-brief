@@ -1,5 +1,43 @@
 # Personalized Information Brief (PIB)
 
+**Relationship-aware continuity admission (16 October):** new admissions retrieve
+relevant retained relationships and Event history under normal IAM/rights even when optional
+agent retrieval is skipped. A remains successful retained evidence; B-only readiness and
+explicit token planning are described in the [contract](docs/contracts/world-no-update-semantics-v0.1.md#relationship-aware-admission-and-b-only-readiness-16-october-2026).
+Independent review and no-update semantics remain unchanged; no owner acceptance is implied.
+
+**Reconciliation correction (16 October):** World synthesis v0.3 distinguishes
+represented facts from materially needed reusable relationships. The existing
+Runtime permits one bounded semantic correction and fresh independent review;
+safety and persistent material vetoes remain stops. [Policy and unpaid verification](docs/contracts/world-no-update-semantics-v0.1.md#bounded-researcher-correction-16-october-2026).
+No new semantic acceptance or paid execution is claimed.
+
+**No-update clarification (16 October):** factual repetition does not require a Signal
+revision. [Review policy v0.7](docs/contracts/world-no-update-semantics-v0.1.md)
+separately assesses materially needed reusable reconciliation. This unpaid correction
+adds no acceptance claim or paid testing authorization.
+
+**16 October 2026 - Cluster 3 correction:** [Signal continuity review v0.6](docs/contracts/signal-continuity-review-v0.6.md)
+can continue an original Signal while separately acknowledging a retained duplicate.
+Unpaid verification and a single prepared continuation are recorded in the
+[correction report](docs/implementation/cluster3-signal-continuity-correction-2026-10-16.md).
+No paid continuation, merge, deployment or functional acceptance is implied.
+Earlier candidate notes below are retained history.
+
+The final authorized continuation retrieved prior knowledge but stopped on provider output truncation before review. An unpaid versioned synthesis correction is verified locally; its provider compatibility, longitudinal semantic acceptance and real DEV demonstration remain pending.
+
+**Cluster 3 implementation candidate:** owner-bounded World Knowledge, adaptive
+retrieval, revision/continuity and qualified change assessments are being prepared
+on `feat/cluster3-world-knowledge` from `845d6a6`. This is not an integrated or
+owner-accepted release. See the [capability mapping](docs/implementation/cluster3-capability-traceability-v0.1.md)
+and [contract](docs/contracts/world-knowledge-v0.1.md). Migration 0022 extends the
+existing evidence lifecycle; no deployment is authorized. Four provider schemas
+passed bounded testing, but a material longitudinal reconciliation objection blocks
+functional acceptance. The generic retrieval correction has unpaid verification;
+see the [delivery report](docs/implementation/cluster3-delivery-report-v0.1.md).
+Independent review and semantic acceptance remain separate gates. Existing programmes
+do not automatically enable World Knowledge.
+
 **Cluster 2 owner acceptance — 15 October 2026:** all eight recurring-fulfilment
 capabilities are formally accepted for development-stage scope, with documented
 evidence limits and the owner check/review exception. PR #86 is merged into

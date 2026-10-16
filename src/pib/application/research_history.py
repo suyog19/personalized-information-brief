@@ -98,6 +98,11 @@ class ResearchHistory:
                     for p in await self.research.sessions.permits(principal, ref)
                 }
                 outcome = completion.proposal.outcome
+                world_conflict = (
+                    completion.proposal.world_knowledge is not None
+                    and await self.research.sessions.world_commit_status(principal, ref)
+                    != "COMMITTED"
+                )
                 briefs = []
                 if self.research.briefs is not None:
                     values = await self.research.briefs.repository.list(principal, identity)
@@ -113,7 +118,21 @@ class ResearchHistory:
                     observed_at=outcome.evaluated_at,
                     findings=outcome.findings[:20],
                     unresolved_questions=outcome.unmet_requirements,
-                    limitations=tuple((*outcome.limitations, *outcome.unmet_requirements))[:40],
+                    limitations=tuple(
+                        (
+                            *(
+                                (
+                                    "Historical uncommitted interpretation: "
+                                    "World reconciliation failed; "
+                                    "not authoritative current understanding.",
+                                )
+                                if world_conflict
+                                else ()
+                            ),
+                            *outcome.limitations,
+                            *outcome.unmet_requirements,
+                        )
+                    )[:40],
                     evidence_refs=tuple(s.observation_ref for s in sources),
                     observation_times=tuple(s.retrieved_at for s in sources),
                     source_attribution=tuple(
@@ -131,7 +150,9 @@ class ResearchHistory:
                     published_briefs=tuple(
                         json.dumps(b.content.model_dump(mode="json")) for b in briefs
                     ),
-                    status=str(outcome.assessment) + ":" + completion.disposition,
+                    status=str(outcome.assessment)
+                    + ":"
+                    + ("UNCOMMITTED_WORLD_CONFLICT" if world_conflict else completion.disposition),
                 )
                 if len(item.model_dump_json().encode()) <= 24000:
                     result.append(item)

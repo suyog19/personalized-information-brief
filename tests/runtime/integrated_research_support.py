@@ -14,6 +14,8 @@ from pathlib import Path
 
 from psycopg.types.json import Jsonb
 
+from pib.agents.research.models import WorldResearchSynthesis
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).parent))
 from support import TestAuthorization, TestModel  # noqa: E402
@@ -26,17 +28,23 @@ from pib.adapters.postgres.runtime import PostgresRuntimeRepository  # noqa: E40
 from pib.adapters.postgres.telemetry import PostgresTelemetry  # noqa: E402
 from pib.adapters.postgres.tracking import PostgresTrackingRepository  # noqa: E402
 from pib.adapters.postgres.workbench import PostgresConversationHistory  # noqa: E402
+from pib.adapters.postgres.world import PostgresWorldRepository
 from pib.agents.research.models import ResearchDecision, ResearchSourceScope  # noqa: E402
 from pib.application.orchestration.service import ApplicationOrchestrator  # noqa: E402
 from pib.application.research_history import ResearchHistory
 from pib.application.services.briefs import BriefApplicationService  # noqa: E402
 from pib.application.services.research import ResearchApplicationService  # noqa: E402
+from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions  # noqa: E402
 from pib.bootstrap.research_execution import ResearchExecution, research_versions  # noqa: E402
 from pib.core.final_brief import FidelityResponse, FinalBriefContent  # noqa: E402
 from pib.core.fulfilment import FulfilmentProposal
 from pib.core.research import SourceObservation  # noqa: E402
-from pib.core.research_review import ResearchReviewResponse  # noqa: E402
+from pib.core.research_review import (  # noqa: E402
+    ResearchReviewResponse,
+    WorldResearchReviewResponse,
+    WorldResearchReviewResponseV06,
+)
 from pib.identity.models import AuthorizationDecision  # noqa: E402
 from pib.model.models import ModelResponse, ModelUsage  # noqa: E402
 from pib.persistence.research import ResearchPublication  # noqa: E402
@@ -189,12 +197,19 @@ class ResearchModel(TestModel):
                 model="test",
                 usage=ModelUsage(input_tokens=80, output_tokens=50, cost_usd=0.00066),
             )
-        if output_type not in {ResearchDecision, ResearchPublication, ResearchReviewResponse}:
+        if output_type not in {
+            ResearchDecision,
+            ResearchPublication,
+            WorldResearchSynthesis,
+            ResearchReviewResponse,
+            WorldResearchReviewResponse,
+            WorldResearchReviewResponseV06,
+        }:
             return await super().generate(request, output_type)
         value = json.loads(request.input_json)
         run_ref = value.get("run_ref") or value["proposal"]["outcome"]["run_ref"]
         await count_call(self.database, output_type.__name__, request.operation_ref, run_ref)
-        if output_type in {ResearchDecision, ResearchPublication}:
+        if output_type in {ResearchDecision, ResearchPublication, WorldResearchSynthesis}:
             # Production context must carry retained evidence, not only the
             # accepted canonical artifact. All HTTP fixtures begin with a user turn.
             assert value["dialogue_status"] == "PARTIAL"
@@ -212,6 +227,24 @@ class ResearchModel(TestModel):
                     "summary": "Read independently admitted original source",
                     "url": "https://source.example/measurement",
                 }
+            elif self.brief_mode == "world-recurring" and not value["history"]:
+                output = {
+                    "action": "retrieve_knowledge",
+                    "skill": "knowledge",
+                    "summary": "Consult prior measurement understanding",
+                    "knowledge_query": {"kinds": ["SIGNAL"], "text": "Measured result"},
+                }
+            elif (
+                self.brief_mode == "world-recurring"
+                and value.get("world_context")
+                and sum(item["action"] == "retrieve_knowledge" for item in value["history"]) == 1
+            ):
+                output = {
+                    "action": "retrieve_knowledge",
+                    "skill": "knowledge",
+                    "summary": "Check another topic without dropping prior consulted understanding",
+                    "knowledge_query": {"text": "unmatchedbathymetry"},
+                }
             elif not value["history"]:
                 output = {
                     "action": "search",
@@ -228,10 +261,17 @@ class ResearchModel(TestModel):
                 }
             else:
                 output = {"action": "finish", "skill": "synthesis", "summary": "Stop honestly"}
-        elif output_type is ResearchPublication:
+        elif output_type in {ResearchPublication, WorldResearchSynthesis}:
             output = self.proposal(value, request.operation_ref)
+            if output_type is WorldResearchSynthesis and output.get("world_knowledge"):
+                output["world_knowledge"] = {"updates": output["world_knowledge"]["updates"]}
         else:
-            assert output_type is ResearchReviewResponse and "historical_context" in value
+            assert output_type in {
+                ResearchReviewResponse,
+                WorldResearchReviewResponse,
+                WorldResearchReviewResponseV06,
+            }
+            assert "historical_context" in value
             issues = []
             if self.mode == "veto":
                 issues = [
@@ -255,6 +295,21 @@ class ResearchModel(TestModel):
                 ],
                 "caveats": ["Synthetic provider is not semantic-quality evidence"],
             }
+            if output_type in {WorldResearchReviewResponse, WorldResearchReviewResponseV06}:
+                batch = value["proposal"].get("world_knowledge") or {}
+                output["continuity_checks"] = [
+                    {
+                        "candidate_ref": c["update"]["identity_ref"],
+                        "candidate_version": c["revision"],
+                        "judgment": "CONTINUES",
+                        "proposed_signal_refs": [c["update"]["identity_ref"]],
+                        "rationale": "Synthetic exact-identity corroboration fixture.",
+                    }
+                    for c in batch.get("context", [])
+                    if c["update"]["kind"] == "SIGNAL"
+                ]
+            if output_type is WorldResearchReviewResponseV06:
+                output["historical_duplicates"] = []
         return ModelResponse(
             output=output_type.model_validate(output).model_dump(mode="json"),
             provider="test",
@@ -302,7 +357,31 @@ class ResearchModel(TestModel):
                 }
             ]
         assessment = "INCONCLUSIVE" if not findings else "PARTIAL" if incomplete else "SUFFICIENT"
+        knowledge = None
+        if self.brief_mode in {"world", "world-recurring"}:
+            from tests.unit.test_world import update
+
+            context = value["world_context"]
+            prior = context[0] if context else None
+            revision = update(
+                identity_ref=prior["update"]["identity_ref"]
+                if prior
+                else value["new_world_identity_refs"][0],
+                kind="SIGNAL",
+                evidence_refs=[observations[0]["observation_ref"]],
+                understanding="Measured result 42.",
+                uncertainty="Fixture measurement only.",
+                applicability="Synthetic measurement fixture only.",
+                expected_version=prior["revision"] if prior else 0,
+                evolution="CORROBORATE" if prior else "ESTABLISH",
+                previous_understanding=prior["update"]["understanding"] if prior else None,
+                change_kinds=["REPEATED_INFORMATION", "NO_CHANGE"]
+                if prior
+                else ["KNOWLEDGE_CHANGE"],
+            )
+            knowledge = {"updates": [revision.model_dump(mode="json")], "context": context}
         return {
+            **({"world_knowledge": knowledge} if knowledge else {}),
             "outcome": {
                 "outcome_ref": "outcome:" + suffix,
                 "run_ref": value["run_ref"],
@@ -441,7 +520,12 @@ def application(dsn, mode="supported"):
         provider_rights_ref="synthetic-discovery",
         source_policy_ref="synthetic-source",
         brief_composition_approval_ref="UNPAID_FIXTURE_ONLY" if mode.startswith("brief-") else None,
-        recurring_approval_ref="UNPAID_RECURRING_FIXTURE" if mode == "brief-recurring" else None,
+        recurring_approval_ref="UNPAID_RECURRING_FIXTURE"
+        if mode in {"brief-recurring", "brief-world-recurring"}
+        else None,
+        world_knowledge_approval_ref="UNPAID_WORLD_FIXTURE"
+        if mode in {"brief-world", "brief-world-recurring"}
+        else None,
         limits=ResourceLimits(
             max_steps=16,
             max_model_calls=16,
@@ -496,6 +580,11 @@ def application(dsn, mode="supported"):
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
+    if mode in {"brief-world", "brief-world-recurring"}:
+        execution.world_knowledge = research.world_knowledge = WorldKnowledge(
+            PostgresWorldRepository(database), authorization, tools
+        )
+        research.briefs.world_knowledge = research.world_knowledge
     return app, research, program
 
 

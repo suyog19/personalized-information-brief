@@ -55,9 +55,42 @@ function BriefingSources({ run }: { run: ResearchView }) {
   </section>
 }
 
+const changeLabels: Record<string, string> = {
+  WORLD_CHANGE: 'A real-world development', KNOWLEDGE_CHANGE: 'Our understanding changed',
+  SOURCE_CORRECTION: 'A source corrected its report', REPEATED_INFORMATION: 'Repeated reporting',
+  HISTORICAL_DISCOVERY: 'An earlier event discovered later', NO_CHANGE: 'No change substantiated',
+  INDETERMINATE: 'Insufficient evidence to determine change',
+}
+
+export function Developments({ run }: { run: ResearchView }) {
+  if (run.status === 'COMPLETED' && run.knowledge_commit === 'CONFLICT') return <section aria-label="What changed"><h3>Reconciliation required</h3>
+    <p>Research is retained. Updating reusable understanding needs reconciliation with another investigation. The rejected interpretation is not current understanding; no final brief was published.</p>
+  </section>
+  if (run.status !== 'COMPLETED' || run.knowledge_commit !== 'COMMITTED' || !run.publication.eligible || !run.developments?.length) return null
+  return <section aria-label="What changed"><h3>What changed</h3>
+    {run.developments.map((item, index) => <article key={index}>
+      <h4>{item.title}</h4>
+      {!!item.changes.length && <p>{item.changes.map(change => changeLabels[change] || 'Qualified assessment').join('. ')}</p>}
+      {item.previous && <><strong>Previously understood</strong><SafeResearchSummaryText text={item.previous} run={run} /></>}
+      {item.understanding_status === 'INVALID' && <p>Prior conclusion invalidated</p>}
+      {item.understanding_status === 'SUPERSEDED' && <p>Superseded understanding</p>}
+      {item.understanding_status === 'DISPUTED' && <p>Conflicting evidence remains</p>}
+      <strong>Understanding recorded by this investigation</strong><SafeResearchSummaryText text={item.recorded || item.current || 'Interpretation unavailable'} run={run} />
+      <SafeResearchSummaryText text={item.explanation} run={run} />
+      <p className="note">{item.uncertainty}</p><p className="note">Applies to: {item.applicability}</p>
+      <p>{item.time.qualification}</p>
+      {item.time.effective_from && <p>Effective from {new Date(item.time.effective_from).toLocaleString()}</p>}
+      {item.time.planned_for && <p>{item.time.state === 'CANCELLED' ? 'Cancelled plan for' : 'Planned for'} {new Date(item.time.planned_for).toLocaleString()}</p>}
+      <p className="note">Investigated through {new Date(item.observed_at).toLocaleString()}.</p>
+      <SourceReferences run={run} refs={item.evidence_refs} />
+    </article>)}
+  </section>
+}
+
 export function ResearchSummary({ run }: { run: ResearchView }) {
   const completed = run.status === 'COMPLETED'
   const published = completed && run.publication.eligible && run.publication.disposition === 'PUBLISHED'
+    && run.knowledge_commit !== 'CONFLICT' && run.knowledge_commit !== 'WITHHELD'
   const deliverable = published && !!run.outcome && !!run.briefing
   const limitations = completed ? [...new Set([...(run.outcome?.limitations || []), ...(run.briefing?.limitations || [])])] : []
   return <div className="research-summary">
@@ -71,6 +104,7 @@ export function ResearchSummary({ run }: { run: ResearchView }) {
     {run.status === 'REVOKED' && <p>Access to this research has been revoked.</p>}
     {run.status === 'COMPLETED' && !published && <p>Result withheld. {run.publication.reason}</p>}
     {published && !deliverable && <p>The retained briefing is unavailable. Refresh research to check the saved result.</p>}
+    <Developments run={run} />
     {deliverable && run.briefing && <>
       <h3>{run.briefing.title}</h3><SafeResearchSummaryText text={run.briefing.summary} run={run} />
       <ol className="research-findings">{run.briefing.findings.map(finding => <li key={finding.finding_ref}>

@@ -216,3 +216,49 @@ def test_semantic_assessment_respects_the_admitted_output_limit(limit, expected)
     proposal = run(assess_fulfilment(model, "{}", "fixture-assessment", max_output_tokens=limit))
     assert proposal.assessment == "BLOCKED"
     assert model.calls[0][0].max_output_tokens == expected
+
+
+@pytest.mark.parametrize("launch_ready,rejected", [(False, False), (True, False), (True, True)])
+def test_diagnostics_wait_for_durable_launch_without_suppressing_read_veto(launch_ready, rejected):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from pib.application.fulfilment import FulfilmentService
+    from pib.application.models import ProductError
+    from pib.identity.models import Principal
+    from tests.presentation_support import run
+
+    owner = Principal(user_id="fixture:diagnostic-owner")
+    occurrence = {
+        "run_ref": "research:admitting",
+        "status": "DISPATCHING",
+        "occurrence_ref": "occurrence:fixture",
+        "due_at": "fixture",
+        "decision": "Admission in progress",
+    }
+    history = {
+        "occurrences": [occurrence],
+        "next_cursor": None,
+        "versions": [],
+        "transitions": [],
+        "plans": [],
+    }
+    repository = SimpleNamespace(
+        current=AsyncMock(return_value=None), history=AsyncMock(return_value=history)
+    )
+    research = SimpleNamespace(
+        briefs=None,
+        sessions=SimpleNamespace(launch=AsyncMock(return_value=object() if launch_ready else None)),
+        read=AsyncMock(return_value={"run_id": occurrence["run_ref"]}),
+    )
+    service = FulfilmentService(repository, None, None, None, research)
+    service.owned = AsyncMock(return_value=SimpleNamespace(edit_token="edit:fixture"))
+    if rejected:
+        research.read.side_effect = ProductError("NOT_FOUND")
+        with pytest.raises(ProductError, match="NOT_FOUND"):
+            run(service.read(owner, "tracking:fixture", diagnostics=True))
+    else:
+        result = run(service.read(owner, "tracking:fixture", diagnostics=True))
+        assert result["history"] == [occurrence]
+        assert len(result["executions"]) == int(launch_ready)
+    assert research.read.await_count == int(launch_ready)

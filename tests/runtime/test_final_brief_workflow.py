@@ -29,6 +29,7 @@ pytestmark = pytest.mark.skipif(
         "revision",
         "failed",
         "research-veto",
+        "world",
     ],
 )
 def test_durable_final_composition_history_and_withholding(research_worker, mode):
@@ -93,7 +94,19 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                         e["kind"] == "brief.composition.started" for e in diagnostics["events"]
                     )
                 return
-            assert view["status"] == "COMPLETED", view
+            assert view["status"] == "COMPLETED", {
+                "status": view["status"],
+                "error": view.get("error"),
+                "runtime_error": diagnostics.get("runtime_error"),
+            }
+            if mode == "world":
+                assert view["knowledge_commit"] == "COMMITTED"
+                assert view["developments"][0]["current"] == "Measured result 42."
+                assert diagnostics["knowledge_proposal"]["updates"]
+                assert (
+                    diagnostics["evaluation"]["criteria_version"]
+                    == "independent-research-review-v0.7"
+                )
             briefs = listing.json()["briefs"]
             assert len(briefs) == 1
             brief_id = briefs[0]["brief_id"]
@@ -115,6 +128,54 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 ).json()["run_id"] == ref
                 assert (
                     len((await client.get(path + "/briefs", headers=headers)).json()["briefs"]) == 1
+                )
+            if mode == "world":
+                rerun = await client.post(
+                    path + "/research", headers=write_headers, json={"rerun_of": ref}
+                )
+                assert rerun.status_code == 202, rerun.json()
+                second_ref = rerun.json()["run_id"]
+                assert second_ref != ref
+                async with asyncio.timeout(60):
+                    while True:
+                        second = (
+                            await client.get(path + "/research/" + second_ref, headers=headers)
+                        ).json()
+                        if second["status"] in {"COMPLETED", "FAILED"}:
+                            break
+                        await asyncio.sleep(0.2)
+                assert second["status"] == "COMPLETED", second
+                assert second["knowledge_commit"] == "COMMITTED"
+                assert second["developments"][0]["changes"] == ["REPEATED_INFORMATION", "NO_CHANGE"]
+                assert second["developments"][0]["previous"] == "Measured result 42."
+                second_record = await research.sessions.runtime_record(principal, second_ref)
+                lookups = [
+                    x
+                    for x in second_record.working_state["history"]
+                    if x["action"] == "retrieve_knowledge"
+                ]
+                # The researcher deliberately skips optional World retrieval.
+                # Application continuity assembly must still supply the prior Signal.
+                assert lookups == []
+                assert len(second_record.working_state["world_context"]) == 1
+                assert (
+                    second_record.working_state["world_context"][0]["update"]["understanding"]
+                    == "Measured result 42."
+                )
+                before_replay = second_record.working_state["world_context"]
+                assert (
+                    await client.post(
+                        path + "/research", headers=write_headers, json={"rerun_of": ref}
+                    )
+                ).json()["run_id"] == second_ref
+                assert (
+                    await research.sessions.runtime_record(principal, second_ref)
+                ).working_state["world_context"] == before_replay
+                assert (await client.get(route, headers=headers)).json()["content"] == detail[
+                    "content"
+                ]
+                assert (
+                    len((await client.get(path + "/briefs", headers=headers)).json()["briefs"]) == 2
                 )
             changed = await client.post(
                 path + "/changes", headers=write_headers, json={"message": "direct updated"}

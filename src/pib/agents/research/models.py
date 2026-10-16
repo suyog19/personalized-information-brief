@@ -6,10 +6,17 @@ from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.fulfilment import HistoricalResearchContext
-from pib.core.research import BriefText, SourceObservation
+from pib.core.research import (
+    Briefing,
+    BriefText,
+    EvidenceAssessment,
+    ResearchOutcome,
+    SourceObservation,
+)
 from pib.core.types import Contract, Reference
+from pib.core.world import WorldIdentity, WorldQuery, WorldRevision, WorldUpdate
 
-ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synthesis"]
+ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synthesis", "knowledge"]
 
 
 class ResearchCandidate(Contract):
@@ -21,7 +28,7 @@ class ResearchCandidate(Contract):
 
 class ResearchHistoryItem(Contract):
     action_ref: Reference
-    action: Literal["search", "inspect", "finish", "review", "error"]
+    action: Literal["search", "inspect", "retrieve_knowledge", "finish", "review", "error"]
     summary: BriefText
     observation_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
 
@@ -59,6 +66,9 @@ class ResearchSourceScope(Contract):
 
 
 class ResearchInput(Contract):
+    new_world_identity_refs: tuple[WorldIdentity, ...] = Field(default=(), max_length=12)
+    world_knowledge_available: bool = False
+    world_context: tuple[WorldRevision, ...] = Field(default=(), max_length=12)
     intent: CanonicalIntent
     run_ref: Reference
     historical_context: tuple[HistoricalResearchContext, ...] = Field(default=(), max_length=3)
@@ -87,7 +97,8 @@ class ResearchInput(Contract):
 
 
 class ResearchDecision(Contract):
-    action: Literal["search", "inspect", "finish"]
+    action: Literal["search", "inspect", "retrieve_knowledge", "finish"]
+    knowledge_query: WorldQuery | None = None
     skill: ResearchSkill
     summary: BriefText
     gaps: tuple[BriefText, ...] = Field(default=(), max_length=20)
@@ -98,6 +109,18 @@ class ResearchDecision(Contract):
 
     @model_validator(mode="after")
     def action_arguments(self) -> "ResearchDecision":
+        if self.action == "retrieve_knowledge":
+            if (
+                self.knowledge_query is None
+                or self.query
+                or self.url
+                or self.offset
+                or self.section
+            ):
+                raise ValueError("knowledge retrieval needs only a bounded knowledge query")
+            return self
+        if self.knowledge_query is not None:
+            raise ValueError("knowledge query only applies to retrieval")
         if self.action == "search":
             if not self.query or self.url is not None or self.offset or self.section:
                 raise ValueError("search needs only a query")
@@ -107,3 +130,18 @@ class ResearchDecision(Contract):
         elif self.query is not None or self.url is not None or self.offset or self.section:
             raise ValueError("finish cannot execute a tool")
         return self
+
+
+class WorldSynthesisUpdates(Contract):
+    """Model proposes changes; trusted consulted revisions are never model output."""
+
+    updates: tuple[WorldUpdate, ...] = Field(default=(), max_length=12)
+
+
+class WorldResearchSynthesis(Contract):
+    """World synthesis wire contract v0.1; application binds the review envelope."""
+
+    world_knowledge: WorldSynthesisUpdates | None = None
+    outcome: ResearchOutcome
+    briefing: Briefing
+    assessments: tuple[EvidenceAssessment, ...] = Field(max_length=600)

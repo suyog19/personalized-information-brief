@@ -529,7 +529,13 @@ class FulfilmentService:
             executions = []
             if self.research:
                 for occurrence in history["occurrences"][:20]:
-                    if occurrence.get("run_ref"):
+                    # Admission can persist research_runs before its launch is durable.
+                    # Keep the occurrence visible while executable diagnostics wait.
+                    if (
+                        occurrence.get("run_ref")
+                        and await self.research.sessions.launch(principal, occurrence["run_ref"])
+                        is not None
+                    ):
                         executions.append(
                             await self.research.read(
                                 principal, identity, occurrence["run_ref"], diagnostics=True

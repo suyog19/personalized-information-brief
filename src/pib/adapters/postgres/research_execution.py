@@ -13,6 +13,7 @@ from pib.adapters.postgres.research import (
     retained_run,
     storage_record,
 )
+from pib.adapters.postgres.world import commit_world
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import BriefComposition
@@ -36,6 +37,17 @@ from pib.runtime.records import AgentRunRecord
 
 
 class PostgresResearchSessions:
+    async def world_commit_status(self, principal: Principal, run_ref: str) -> str | None:
+        async with self.database.transaction() as cx:
+            await retained_run(cx, owner_scope(principal), run_ref)
+            row = await (
+                await cx.execute(
+                    "SELECT status FROM pii.world_commits WHERE owner_scope=%s AND run_ref=%s",
+                    (owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+        return str(row["status"]) if row else None
+
     async def history_candidates(
         self, principal: Principal, identity: str, excluding: str
     ) -> tuple[str, ...]:
@@ -414,6 +426,10 @@ class PostgresResearchSessions:
         body, scope = completion.model_dump(mode="json"), owner_scope(principal)
         digest = fingerprint(body)
         async with self.database.transaction() as cx:
+            if completion.proposal.world_knowledge:
+                await cx.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (scope + ":world",)
+                )
             row = await locked_run(cx, scope, run_ref)
             runtime = await (
                 await cx.execute(
@@ -426,16 +442,76 @@ class PostgresResearchSessions:
                 if runtime
                 else None
             )
+            working = runtime["record"].get("working_state", {}) if runtime else {}
+            capabilities = (
+                runtime["record"]
+                .get("snapshot", {})
+                .get("versions", {})
+                .get("capability_versions", {})
+                if runtime
+                else {}
+            )
+            continuity_enabled = capabilities.get("world-continuity") == "v0.1"
+            if (
+                completion.review.assessment_version
+                in {
+                    "independent-research-review-v0.5",
+                    "independent-research-review-v0.6",
+                    "independent-research-review-v0.7",
+                }
+                and not continuity_enabled
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_CONTINUITY_NOT_ADMITTED")
+            if continuity_enabled and (
+                type(working.get("continuity_epoch")) is not int or "world_context" not in working
+            ):
+                raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_CONTINUITY_NOT_ASSEMBLED")
+            if "world_context" in working or capabilities.get("world-context") == "v0.2":
+                consulted = working.get("world_context", [])
+                reviewed = (
+                    [
+                        item.model_dump(mode="json")
+                        for item in completion.proposal.world_knowledge.context
+                    ]
+                    if completion.proposal.world_knowledge
+                    else []
+                )
+                if consulted != reviewed:
+                    raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_REVIEW_CONTEXT_MISMATCH")
             current_review = (
                 runtime["record"].get("snapshot", {}).get("versions", {}).get("semantic_policy")
                 if runtime
                 else None
             )
+            expected_review = (
+                (
+                    "independent-research-review-v0.7"
+                    if capabilities.get("world-review") == "v0.7"
+                    else "independent-research-review-v0.6"
+                    if capabilities.get("world-review") == "v0.6"
+                    else "independent-research-review-v0.5"
+                )
+                if continuity_enabled
+                else "independent-research-review-v0.4"
+                if capabilities.get("world-review") == "v0.4"
+                else "independent-research-review-v0.3"
+                if completion.proposal.world_knowledge
+                else current_review
+            )
             if (
-                current_review == "independent-research-review-v0.2"
-                and completion.review.assessment_version != current_review
+                current_review
+                in {"independent-research-review-v0.2", "independent-research-review-v0.3"}
+                and completion.review.assessment_version != expected_review
             ) or (
-                completion.review.assessment_version == "independent-research-review-v0.2"
+                completion.review.assessment_version
+                in {
+                    "independent-research-review-v0.2",
+                    "independent-research-review-v0.3",
+                    "independent-research-review-v0.4",
+                    "independent-research-review-v0.5",
+                    "independent-research-review-v0.6",
+                    "independent-research-review-v0.7",
+                }
                 and completion.review.historical_context_fingerprint != expected_history
             ):
                 raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_REVIEW_HISTORY_MISMATCH")
@@ -454,7 +530,17 @@ class PostgresResearchSessions:
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SOURCE_RIGHTS_EXPIRED")
             commit_sources = tuple(SourceObservation.model_validate(s["body"]) for s in source_rows)
             validate_publication_review(
-                intent, completion.proposal, commit_sources, completion.review
+                intent,
+                completion.proposal,
+                commit_sources,
+                completion.review,
+                world_knowledge_available=capabilities.get("world-review") == "v0.4",
+                continuity_review=continuity_enabled,
+                continuity_review_version="v0.7"
+                if capabilities.get("world-review") == "v0.7"
+                else "v0.6"
+                if capabilities.get("world-review") == "v0.6"
+                else "v0.5",
             )
             prior = await (
                 await cx.execute(
@@ -481,11 +567,18 @@ class PostgresResearchSessions:
                 "INSERT INTO pii.research_completions VALUES(%s,%s,%s,%s)",
                 (scope, run_ref, digest, Jsonb(body)),
             )
+            world_status = await commit_world(
+                cx,
+                scope,
+                run_ref,
+                completion,
+                continuity_epoch=working["continuity_epoch"] if continuity_enabled else None,
+            )
             if composition is not None:
                 await store_final_brief(
                     cx, scope, run_ref, intent, completion, commit_sources, composition
                 )
-            if disposition != "WITHHELD":
+            if disposition != "WITHHELD" and world_status not in {"CONFLICT", "WITHHELD"}:
                 publication = completion.proposal.model_dump(mode="json")
                 await cx.execute(
                     "INSERT INTO pii.research_publications VALUES(%s,%s,%s)",

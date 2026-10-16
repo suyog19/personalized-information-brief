@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import os
+from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from typing import Literal
 
@@ -17,6 +18,7 @@ from pib.adapters.postgres.research_execution import PostgresResearchSessions
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.workbench import PostgresConversationHistory
+from pib.adapters.postgres.world import PostgresWorldRepository
 from pib.adapters.research_tools.http import (
     ResearchToolProvider,
     SourceDenied,
@@ -27,6 +29,7 @@ from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.research_history import ResearchHistory
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.services.research import ResearchApplicationService
+from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import DurableApplication
 from pib.bootstrap.research_execution import ResearchExecution, research_versions
 from pib.core.errors import ErrorCategory, PortError
@@ -293,6 +296,12 @@ def compose_research(application: DurableApplication) -> ResearchApplicationServ
     )
 
     execution.research_history = ResearchHistory(service, sessions)
+    if configuration.program.world_knowledge_approval_ref is not None:
+        execution.world_knowledge = service.world_knowledge = WorldKnowledge(
+            PostgresWorldRepository(application.database), application.service.authorization, tools
+        )
+    if service.briefs:
+        service.briefs.world_knowledge = service.world_knowledge
     return service
 
 
@@ -364,3 +373,24 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def validate_research_token_plan(program: ResearchProgram) -> int:
+    """Check a tariff-accounted plan can reserve any operation within its USD envelope.
+
+    Call before installing a plan that intends cost, rather than a smaller token cap,
+    to be its funding boundary. This never changes limits or releases reservations.
+    Assumes usage is charged at the programme's undiscounted input/output tariffs.
+    """
+    rates = [
+        Decimal(str(program.input_token_price_usd)),
+        Decimal(str(program.output_token_price_usd)),
+    ]
+    budget = min(
+        Decimal(str(program.limits.max_cost_usd)),
+        Decimal(str(program.approved_budget_usd)) - Decimal(str(program.uat_reserve_usd)),
+    )
+    bound = int((budget / min(rates)).to_integral_value(rounding=ROUND_CEILING))
+    if program.limits.max_total_tokens < bound:
+        raise ValueError("research token envelope cannot cover its conservative monetary plan")
+    return bound

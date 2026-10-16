@@ -1,5 +1,72 @@
 # PIB development status
 
+
+Final Cluster 3 CI closure: owner authorized one additional push-triggered
+Foundation/Onboarding cycle for the verified `5a011b5` corrections, within USD 0.25
+incremental exposure inside the existing reserves. No model evaluation is repeated.
+The [formal owner record](../implementation/cluster3-capability-traceability-v0.1.md#final-ci-closure-candidate)
+uses the required latest-head PR checks for the final integration condition. Earlier
+CI outcomes below remain historical evidence. Owner acceptance and merge remain pending.
+
+
+Latest Cluster 3 integration outcome (16 October 2026): **NOT READY for owner acceptance**.
+B's qualified reuse/no-update and faithful publication remain successful; A was not rerun.
+The additional authorized Foundation run at `44a65a5` failed three integration cases
+(401 passed), while onboarding, fast web and 1,167 fast Python cases passed. Local
+freshness-fixture and pre-launch diagnostics corrections pass five focused PostgreSQL
+and three diagnostic cases, but are unpushed/unverified by hosted CI; both authorized
+CI attempts are consumed. No third attempt, model rerun, acceptance or merge was started.
+See the [prepared acceptance evidence](../implementation/cluster3-capability-traceability-v0.1.md#owner-acceptance-record-prepared-16-october-2026).
+
+**Cluster 3 final B semantic result, 16 October:** A's accepted evaluation was
+preserved. Fresh B retrieved and reused its durable relationship, independently QUALIFY
+with no issues, fidelity ACCEPT, and published/read back a faithful no-update briefing.
+No World revision or duplicate Event was introduced. The [prepared WLD-01?08 owner record](../implementation/cluster3-capability-traceability-v0.1.md#owner-acceptance-record-prepared-16-october-2026)
+records exact identities, scope and accounting. Latest-head CI and owner acceptance
+remain separate; no acceptance or merge is recorded here.
+
+**Relationship-aware continuity admission (16 October):** new admissions retrieve
+relevant retained relationships and Event history under normal IAM/rights even when optional
+agent retrieval is skipped. A remains successful retained evidence; B-only readiness and
+explicit token planning are described in the [contract](../contracts/world-no-update-semantics-v0.1.md#relationship-aware-admission-and-b-only-readiness-16-october-2026).
+Independent review and no-update semantics remain unchanged; no owner acceptance is implied.
+
+**Latest Cluster 3 result and unpaid correction, 16 October:** v0.7 correctly
+rejected a missing reusable relationship. The study supervisor cancelled an
+already checkpointed correction opportunity. Synthesis v0.3 now addresses the
+researcher/reviewer guidance gap; the existing single-correction path admits only
+known repairable semantic issues, with fresh review and unchanged vetoes.
+[Root cause, focused evidence and unexecuted validation plan](../contracts/world-no-update-semantics-v0.1.md#bounded-researcher-correction-16-october-2026).
+No paid calls/hosted CI ran for this correction; owner acceptance remains pending.
+
+**No-update assessment, 16 October:** the latest T1 facts were already represented.
+The duplicate judgment was stored in review history, but not as a reusable World
+relationship. Absence of an original-Signal revision alone does not prove a material
+semantic omission. [Assessment and focused verification](../implementation/cluster3-no-update-assessment-2026-10-16.md)
+preserve the frozen case failure and all ledgers; no acceptance is promoted.
+
+**Latest Cluster 3 correction, 16 October 2026:** review v0.6 separates original
+continuation from acknowledgment of a retained duplicate. New duplicate/unresolved
+identity and independent material objections retain the publication veto. See the
+[unpaid correction report](../implementation/cluster3-signal-continuity-correction-2026-10-16.md).
+One minimal continuation is prepared only; provider and semantic acceptance remain
+pending. Earlier continuation summaries below are historical; no acceptance is promoted.
+
+Final authorized continuation, 15 October: four model attempts; A:2 retrieved prior knowledge, then provider truncation stopped execution before review or publication. The unpaid synthesis wire correction has pending provider acceptance. No paid retry, normal DEV demonstration or latest-head hosted CI has run; see the delivery report for costs and blockers.
+
+Cluster 3 candidate, 15 October 2026: World Knowledge and meaningful-change
+implementation is on `feat/cluster3-world-knowledge`, based on integration revision
+`845d6a6`. [Traceability](../implementation/cluster3-capability-traceability-v0.1.md)
+covers WLD-01–08 and bounded adjacent scope. No capability workbook status is promoted.
+Four provider schemas and the candidate's optimized hosted CI passed bounded testing.
+One real-model accumulation occurrence completed; a subsequent material historical
+reconciliation objection stopped paid testing. Retrieval v0.2 corrects the generic
+long-query recall defect with unpaid PostgreSQL evidence; semantic reconciliation
+and Signal continuity remain acceptance blockers. See [PR #88](https://github.com/suyog19/personalized-information-brief/pull/88)
+and the [delivery report](../implementation/cluster3-delivery-report-v0.1.md).
+Independent cross-boundary review and owner functional acceptance remain pending.
+Cross-user/global WLD-09 sharing remains deferred. No deployment is authorized.
+
 **Cluster 2 owner acceptance (15 October 2026):** all eight Cluster 2 capabilities
 are accepted for development-stage functional scope. The owner approved PR #86
 HEAD `eb3d2e2` and the documented check/human-review exception. PR #86 is merged

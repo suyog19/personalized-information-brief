@@ -40,6 +40,29 @@ def test_identity_fields_never_exempt_actual_card_or_credential_assignment():
     assert contains_research_secret_or_payment_data({"password=secret": "innocuous"})
 
 
+@pytest.mark.parametrize(
+    "field",
+    [
+        "identity_ref",
+        "identity_refs",
+        "candidate_ref",
+        "proposed_signal_refs",
+        "target_ref",
+        "source_run_refs",
+        "new_world_identity_refs",
+        "origin_ref",
+    ],
+)
+def test_world_reference_fields_preserve_opaque_metadata_but_still_scan_secrets(field):
+    value = "wld_" + HASH[:32]
+    assert not contains_research_secret_or_payment_data({field: [value]})
+    for secret in ("Card 4111 1111 1111 1111", "api_key=" + HASH):
+        assert contains_research_secret_or_payment_data({field: [secret]})
+    assert contains_research_secret_or_payment_data({"understanding": HASH})
+    assert contains_research_secret_or_payment_data({"previous_understanding": HASH})
+    assert contains_research_secret_or_payment_data({"rationale": HASH})
+
+
 def test_typed_reference_lists_keep_context_but_unknown_lists_do_not():
     assert not contains_research_secret_or_payment_data({"observation_refs": ["obs:" + HASH]})
     assert not contains_research_secret_or_payment_data({"evidence_refs": ["evidence:" + HASH]})
