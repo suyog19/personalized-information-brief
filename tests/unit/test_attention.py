@@ -539,3 +539,30 @@ def test_independent_privacy_review_can_cite_only_authorized_personal_context(kn
         ValueError, match="independent review veto" if known else "foreign citations"
     ):
         validate_attention(context, proposal_for(context), review, context.assembled_at)
+
+
+@pytest.mark.parametrize("kind", ["finding", "assessment", "outcome", "review", "requirement"])
+@pytest.mark.parametrize("known", [False, True])
+def test_basis_citation_closure_includes_all_admitted_evidence_and_provenance(kind, known):
+    context, _ = attention_fixture()
+    brief = context.needs[0].brief
+    refs = {
+        "finding": brief.outcome.findings[0].finding_ref,
+        "assessment": brief.assessments[0].assessment_ref,
+        "outcome": brief.outcome.outcome_ref,
+        "review": brief.research_review_ref,
+        "requirement": brief.requirements.goal.evidence_refs[0],
+    }
+    ref = refs[kind] if known else "foreign-evidence"
+    proposal = proposal_for(context)
+    proposal = proposal.model_copy(
+        update={
+            "needs": (proposal.needs[0].model_copy(update={"basis_refs": (ref,)}),),
+            "candidates": (proposal.candidates[0].model_copy(update={"basis_refs": (ref,)}),),
+        }
+    )
+    if known:
+        validate_attention(context, proposal, review_for(context), context.assembled_at)
+    else:
+        with pytest.raises(ValueError, match="foreign basis"):
+            validate_attention(context, proposal, review_for(context), context.assembled_at)

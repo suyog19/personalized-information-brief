@@ -200,7 +200,7 @@ class StudyModel:
             raise
 
 
-async def execute(stage: str, limit: int) -> None:
+async def execute(stage: str, limit: int, pilot_attempt: int = 1) -> None:
     manifest, corpus = frozen()
     if os.environ.get("AWS_PROFILE") != "pii-dev-workload":
         raise ValueError("Own authorized workload profile required")
@@ -224,14 +224,14 @@ async def execute(stage: str, limit: int) -> None:
             decision = await assess_attention(
                 model,
                 AttentionContext.model_validate(corpus["pilot_context"]),
-                decision_ref="cluster4-study-pilot",
+                decision_ref="cluster4-study-pilot"
+                if pilot_attempt == 1
+                else f"cluster4-study-pilot:attempt:{pilot_attempt}",
                 revalidate=model.check,
                 now=lambda: datetime.now(UTC),
             )
             save_once(OUTPUT / "pilot-result.json", decision.model_dump(mode="json"))
-            print(
-                "Pilot completed: exact schemas, real IAM and persistent accounting."
-            )
+            print("Pilot completed: exact schemas, real IAM and persistent accounting.")
         else:
             if not (OUTPUT / "pilot-result.json").exists():
                 raise ValueError("Successful bounded pilot required before expansion")
@@ -285,6 +285,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", choices=("pilot", "calibration"), default="pilot")
     parser.add_argument("--limit", type=int, default=4)
+    parser.add_argument("--pilot-attempt", type=int, choices=(1, 2, 3), default=1)
     parser.add_argument("--dispatch", action="store_true")
     args = parser.parse_args()
     manifest, corpus = frozen()
@@ -305,7 +306,7 @@ def main() -> None:
     from pib.evaluation.research_live_study import operator_lock
 
     with operator_lock(OUTPUT):
-        asyncio.run(execute(args.stage, args.limit))
+        asyncio.run(execute(args.stage, args.limit, args.pilot_attempt))
 
 
 if __name__ == "__main__":

@@ -263,12 +263,29 @@ def validate_attention(
     if not context.complete or now >= context.expires_at:
         raise ValueError("attention context incomplete or expired")
     refs = attention_refs(context)
+    # Semantic outputs may cite the exact evidence/provenance IDs visible in
+    # their admitted input, not only the application's opaque candidate aliases.
+    admitted_refs: set[str] = set()
+    for need in context.needs:
+        admitted_refs.update((need.brief.outcome.outcome_ref, need.brief.research_review_ref))
+        admitted_refs.update(f.finding_ref for f in need.brief.outcome.findings)
+        admitted_refs.update(a.assessment_ref for a in need.brief.assessments)
+        pending: list[object] = [need.brief.requirements.model_dump(mode="json")]
+        while pending:
+            value = pending.pop()
+            if isinstance(value, dict):
+                admitted_refs.update(
+                    ref for ref in value.get("evidence_refs", []) if isinstance(ref, str)
+                )
+                pending.extend(value.values())
+            elif isinstance(value, list):
+                pending.extend(value)
     if (
         len(review.checked_refs) != len(set(review.checked_refs))
         or set(review.checked_refs) != refs
     ):
         raise ValueError("attention review lacks full candidate/need/commitment coverage")
-    objection_refs = refs | {n.brief.intent.canonical_ref for n in context.needs}
+    objection_refs = refs | admitted_refs | {n.brief.intent.canonical_ref for n in context.needs}
     objection_refs.update(n.brief.outcome.outcome_ref for n in context.needs)
     objection_refs.update(o.observation_ref for n in context.needs for o in n.brief.observations)
     objection_refs.update(w.update.identity_ref for w in context.committed_world)
@@ -303,6 +320,7 @@ def validate_attention(
         raise ValueError("attention commitment reconsideration omitted")
     basis = (
         refs
+        | admitted_refs
         | {n.brief.intent.canonical_ref for n in context.needs}
         | {w.update.identity_ref for w in context.committed_world}
     )
