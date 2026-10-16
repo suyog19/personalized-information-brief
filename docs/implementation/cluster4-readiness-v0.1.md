@@ -748,3 +748,38 @@ legacy schema compatibility, private-versus-immutable attribution, independent
 coverage and new-version database guard requirements. Append-only migration 0028
 preserves existing authority. No independent human merge/security approval is
 claimed. No capability is formally accepted; workbook statuses remain untouched.
+
+### Corrected-scope Development calibration and first repeat pilot
+
+Frozen `qualification-execution-v0.1` introduces eight separate Development
+qualification calibration cases, preserving original 24-case expectations and A/B/C
+admission. Results: **4/4 valid alternatives ACCEPT; 4/4 defective proposals REJECT;
+0 observed false acceptance and 0 observed false rejection; all exact review
+coverage checks pass**. The injected defects were missing qualification coverage,
+selected qualification assigned only to deferred material, narrowed global caveat
+and incomplete context. Conservative GLOBAL/UNKNOWN and shared selected scopes
+were accepted. Several defective-case reviews add secondary scope objections that
+overstate resulting communication loss when a retained qualification would still
+appear; these are not counted as additional verified detections. Small Development
+samples do not establish evaluator reliability or Validation/Holdout acceptance.
+
+Calibration: 8 completed operations, **USD0.206320**. A5 then completed 6 operations
+for **USD0.165500** and failed closed before composition/publication: qualification
+provenance cited an authorized committed World revision, but the new validator's
+allowlist admitted only local origin/finding refs. The exact paid proposal/review
+was replayed unpaid to reproduce the rejection, then passes after the generic
+authorized-factual-reference correction. Four new parameterized tests accept
+authorized World/observation refs and reject foreign/personal refs. The original
+failure, receipts and v0.1 freeze remain unchanged. No publication, exposure or
+commitment fulfilment is asserted for A5.
+
+`qualification-execution-v0.2` freezes the bounded correction and attributes
+qualification validation capability v0.2. Semantic schemas/prompts/expectations
+are unchanged; no tuning against Holdout or reviewer answers. FAST after correction:
+**1,288 passed in 24.98s**, Ruff/format/mypy PASS, operator mypy PASS. Prior corrected
+Dapr suite: **30 passed in 272.43s**; an initial run had 28 passes and two stale
+prompt-version assertions, preserved before correction. New affected suites are
+recorded separately below when complete. Current 98 completed operations cost
+**USD1.297306**, unresolved exposure zero; USD10 cumulative ceiling is unchanged.
+The operational 170-call/800k-input/120k-output limits preserve all original ledger
+entries and are explicit admission bounds, not additional financial authority.

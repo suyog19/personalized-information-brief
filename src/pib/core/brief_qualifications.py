@@ -104,7 +104,12 @@ def catalog_fingerprint(input: BriefInput) -> str:
     ).hexdigest()
 
 
-def validate_coverage(input: BriefInput, coverage: tuple[QualificationCoverage, ...]) -> None:
+def validate_coverage(
+    input: BriefInput,
+    coverage: tuple[QualificationCoverage, ...],
+    *,
+    authorized_evidence_refs: frozenset[str] = frozenset(),
+) -> None:
     qualifications = {q.qualification_ref: q for q in catalog(input)}
     if len(coverage) != len(qualifications) or {c.qualification_ref for c in coverage} != set(
         qualifications
@@ -133,6 +138,10 @@ def validate_coverage(input: BriefInput, coverage: tuple[QualificationCoverage, 
                 | set(q.minimum_finding_refs)
                 | {q.qualification_ref}
                 | finding_refs
+                | {o.observation_ref for o in input.observations}
+                | {a.assessment_ref for a in input.assessments}
+                | {w.identity_ref for w in input.change_context or ()}
+                | authorized_evidence_refs
             )
             if not set(c.basis_refs) <= known:
                 raise ValueError("qualification rationale cites foreign basis")

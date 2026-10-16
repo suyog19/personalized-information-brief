@@ -126,7 +126,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                 {
                     "attention": "v0.1",
                     "attention-review": "v0.1",
-                    "attention-qualifications": "v0.1",
+                    "attention-qualifications": "v0.2",
                     "attention-qualification-prompt": "attention-proposal-v0.4",
                     "attention-qualification-review-prompt": "attention-review-v0.4",
                     "attention-proposal-prompt": ATTENTION_PROMPT_VERSION,
@@ -706,7 +706,7 @@ class ResearchExecution:
             qualification_provenance=record.snapshot.versions.capability_versions.get(
                 "attention-qualifications"
             )
-            == "v0.1",
+            in {"v0.1", "v0.2"},
             world_attention_boundary=(
                 record.snapshot.versions.capability_versions.get("world-attention-boundary")
                 == "v0.1"
@@ -1000,7 +1000,7 @@ class ResearchExecution:
             qualification_provenance=record.snapshot.versions.capability_versions.get(
                 "attention-qualifications"
             )
-            == "v0.1",
+            in {"v0.1", "v0.2"},
             attention_selection_available=(
                 record.snapshot.versions.capability_versions.get("attention-research-boundary")
                 == "v0.1"
@@ -1107,7 +1107,7 @@ class ResearchExecution:
                     qualifications=record.snapshot.versions.capability_versions.get(
                         "attention-qualifications"
                     )
-                    == "v0.1",
+                    in {"v0.1", "v0.2"},
                 )
                 selection = attention_selection(need, attention_decision)
             except Exception:

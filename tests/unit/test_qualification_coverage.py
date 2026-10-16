@@ -340,3 +340,55 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
     )
     with pytest.raises(ValueError, match="veto"):
         validate_attention(context, proposal, false_accept, context.assembled_at)
+
+
+@pytest.mark.parametrize("source", ["observation", "world", "foreign", "personal"])
+def test_qualification_basis_accepts_only_authorized_factual_context(source):
+    from datetime import timedelta
+
+    from pib.core.attention import (
+        AttentionContext,
+        AttentionNeed,
+        AttentionProposalV02,
+        AttentionReviewV02,
+        validate_attention,
+    )
+    from pib.core.brief_qualifications import QualificationJudgment
+    from tests.unit.test_attention import proposal_for, review_for
+    from tests.unit.test_world_review_remediation import record
+
+    input, _, coverage = values()
+    world = record(0)
+    context = AttentionContext(
+        needs=(AttentionNeed(tracking_ref="task", edit_token="token", brief=input),),
+        committed_world=(world,),
+        epoch=0,
+        assembled_at=input.outcome.evaluated_at,
+        expires_at=input.outcome.evaluated_at + timedelta(days=1),
+    )
+    basis = {
+        "observation": input.observations[0].observation_ref,
+        "world": world.update.identity_ref,
+        "foreign": "not-authorized-world",
+        "personal": "untrusted-personal-preference",
+    }[source]
+    proposal = AttentionProposalV02(
+        **proposal_for(context).model_dump(),
+        qualification_coverage=tuple(
+            QualificationJudgment(
+                **c.model_dump(),
+                rationale="Evidence establishes applicability.",
+                basis_refs=(basis,),
+            )
+            for c in coverage
+        ),
+    )
+    review = AttentionReviewV02(
+        **review_for(context).model_dump(),
+        checked_qualification_refs=tuple(q.qualification_ref for q in catalog(input)),
+    )
+    if source in {"foreign", "personal"}:
+        with pytest.raises(ValueError, match="foreign basis"):
+            validate_attention(context, proposal, review, context.assembled_at)
+    else:
+        validate_attention(context, proposal, review, context.assembled_at)
