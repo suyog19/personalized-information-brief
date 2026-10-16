@@ -288,6 +288,8 @@ qualification makes communication ineligible, independent fidelity must withhold
                     if result.package_fingerprint != package["package_fingerprint"]:
                         raise ValueError("rendering response package mismatch")
                     if isinstance(result, RenderingConflict):
+                        if contains_research_secret_or_payment_data(result.model_dump(mode="json")):
+                            raise ValueError("rendering conflict violates technical privacy")
                         assert selection is not None
                         validate_rendering_conflict(input, selection, result)
                         conflict = result

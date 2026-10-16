@@ -130,10 +130,6 @@ def rendering_package(input: BriefInput, selection: BriefSelection) -> dict[str,
 def validate_rendering_conflict(
     input: BriefInput, selection: BriefSelection, conflict: RenderingConflict
 ) -> None:
-    from pib.memory.research_privacy import contains_research_secret_or_payment_data
-
-    if contains_research_secret_or_payment_data(conflict.model_dump(mode="json")):
-        raise ValueError("rendering conflict violates technical privacy")
     if conflict.package_fingerprint != rendering_package(input, selection)["package_fingerprint"]:
         raise ValueError("rendering conflict package mismatch")
     known = {input.intent.canonical_ref, input.outcome.outcome_ref}
