@@ -1,5 +1,12 @@
 # World Knowledge capability v0.1
 
+### No-update and reusable reconciliation: review v0.7 (16 October 2026)
+
+[The no-update clarification](world-no-update-semantics-v0.1.md) separates repeated
+facts from materially missing reusable relationships. It requires no Signal revision
+merely for repetition or audit acknowledgment. New independent review policy v0.7
+uses v0.6 output fields; migration 0026 preserves earlier guards and data.
+
 ### Historical duplicate acknowledgment: review v0.6 (16 October 2026)
 
 The [v0.6 continuity correction](signal-continuity-review-v0.6.md) separates exact

@@ -20,6 +20,7 @@ from pib.agents.research.skills import (
     SYNTHESIS_INSTRUCTIONS,
     WORLD_CONTINUITY_REVIEW_INSTRUCTIONS,
     WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06,
+    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V07,
     WORLD_OMISSION_REVIEW_INSTRUCTIONS,
     WORLD_REVIEW_INSTRUCTIONS,
     WORLD_SYNTHESIS_INSTRUCTIONS,
@@ -213,7 +214,7 @@ class ResearchReviewer:
         dialogue_limitations: tuple[str, ...] = (),
         world_knowledge_available: bool = False,
         continuity_review: bool = False,
-        continuity_review_version: Literal["v0.5", "v0.6"] = "v0.5",
+        continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
         historical_context = tuple(
@@ -243,7 +244,7 @@ class ResearchReviewer:
         response_type = (
             (
                 WorldResearchReviewResponseV06
-                if continuity_review_version == "v0.6"
+                if continuity_review_version in {"v0.6", "v0.7"}
                 else WorldResearchReviewResponse
             )
             if continuity_review
@@ -255,7 +256,9 @@ class ResearchReviewer:
                 instructions=REVIEW_INSTRUCTIONS
                 + (
                     (
-                        WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06
+                        WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V07
+                        if continuity_review_version == "v0.7"
+                        else WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06
                         if continuity_review_version == "v0.6"
                         else WORLD_CONTINUITY_REVIEW_INSTRUCTIONS
                     )

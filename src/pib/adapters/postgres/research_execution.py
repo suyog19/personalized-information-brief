@@ -454,7 +454,11 @@ class PostgresResearchSessions:
             continuity_enabled = capabilities.get("world-continuity") == "v0.1"
             if (
                 completion.review.assessment_version
-                in {"independent-research-review-v0.5", "independent-research-review-v0.6"}
+                in {
+                    "independent-research-review-v0.5",
+                    "independent-research-review-v0.6",
+                    "independent-research-review-v0.7",
+                }
                 and not continuity_enabled
             ):
                 raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_CONTINUITY_NOT_ADMITTED")
@@ -481,7 +485,9 @@ class PostgresResearchSessions:
             )
             expected_review = (
                 (
-                    "independent-research-review-v0.6"
+                    "independent-research-review-v0.7"
+                    if capabilities.get("world-review") == "v0.7"
+                    else "independent-research-review-v0.6"
                     if capabilities.get("world-review") == "v0.6"
                     else "independent-research-review-v0.5"
                 )
@@ -504,6 +510,7 @@ class PostgresResearchSessions:
                     "independent-research-review-v0.4",
                     "independent-research-review-v0.5",
                     "independent-research-review-v0.6",
+                    "independent-research-review-v0.7",
                 }
                 and completion.review.historical_context_fingerprint != expected_history
             ):
@@ -529,7 +536,9 @@ class PostgresResearchSessions:
                 completion.review,
                 world_knowledge_available=capabilities.get("world-review") == "v0.4",
                 continuity_review=continuity_enabled,
-                continuity_review_version="v0.6"
+                continuity_review_version="v0.7"
+                if capabilities.get("world-review") == "v0.7"
+                else "v0.6"
                 if capabilities.get("world-review") == "v0.6"
                 else "v0.5",
             )

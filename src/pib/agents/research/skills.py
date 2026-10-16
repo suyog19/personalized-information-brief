@@ -306,6 +306,36 @@ transfer historical Events. Acknowledgment alone changes no World record.
 )
 
 
+WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V07 = (
+    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06
+    + """
+No-update semantics (review v0.7):
+Assess factual coverage separately from reusable identity/continuity reconciliation.
+NO_UPDATE_NEEDED is legitimate for repeated, sufficiently represented information; a new
+inspection, audit judgment, historical discovery or test expectation does not itself justify
+a Signal revision or Event. Do not revise a truthful time-scoped historical account merely
+because another retained record already describes the later state. Explain which exact
+retained records cover the facts, uncertainty, temporal scope and relationships needed here.
+Separately assess whether a supported identity/continuity reconciliation is materially needed
+for the accepted need and is available through authorized reusable World context. A judgment
+stored only in this review is durable audit evidence, but is not a World relationship or an
+automatic alias for future retrieval. Repetition alone does not excuse a materially missing
+reconciliation. When adequate evidence supports such a needed reconciliation and neither
+retained context nor the proposal captures it, raise a MATERIAL missing_reconciliation issue,
+identify the exact endpoints and cite current observations and historical attribution.
+Bounded context is not proof of global absence; further authorized retrieval may resolve the
+gap before any update. Existing RELATIONSHIP updates with exact links can capture knowledge without
+revising either Signal or creating an Event. Never author that update yourself, infer a merge,
+or require a particular representation. A faithful supported Signal refinement or other
+retrievable exact relationship can also suffice. Do not demand redundant relationships when
+already represented, unnecessary to the accepted need, or unsupported by evidence. Missing
+unavailable evidence warrants a limitation/investigation, never invented equivalence; material
+unresolved identity questions still withhold. Reject unsupported equivalence and false merges.
+A MATERIAL omission must still withhold even with QUALIFY/PARTIAL and accurate factual findings.
+"""
+)
+
+
 WORLD_SYNTHESIS_INSTRUCTIONS = SYNTHESIS_INSTRUCTIONS.replace(
     "Preserve the exact world_context as proposal.context.",
     "The application binds every exact consulted revision to the review envelope.",

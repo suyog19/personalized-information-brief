@@ -55,7 +55,7 @@ async def retained():
     return values, records
 
 
-async def continuation(judgment="ACKNOWLEDGED_DUPLICATE", issue=False):
+async def continuation(judgment="ACKNOWLEDGED_DUPLICATE", issue=False, version="v0.6"):
     first, records = await retained()
     original = next(r for r in records if r.update.title == "Original")
     duplicate = next(r for r in records if r.update.title == "Duplicate")
@@ -63,7 +63,7 @@ async def continuation(judgment="ACKNOWLEDGED_DUPLICATE", issue=False):
         first[1], context=records, updates=()
     )
     epoch = await repo.continuity_epoch(values[1])
-    await pin(values, records, epoch, version="v0.6")
+    await pin(values, records, epoch, version=version)
     proposed = original.update.model_copy(
         update={
             "expected_version": 1,
@@ -122,7 +122,7 @@ async def continuation(judgment="ACKNOWLEDGED_DUPLICATE", issue=False):
         assessed_at=proposal.outcome.evaluated_at,
         world_knowledge_available=True,
         continuity_review=True,
-        continuity_review_version="v0.6",
+        continuity_review_version=version,
     )
     return (
         values,
@@ -237,6 +237,106 @@ def test_database_guard_rejects_invalid_acknowledgment_even_if_application_gate_
         with pytest.raises(psycopg.errors.RaiseException, match="world .*requires"):
             await sessions.finish(values[1], values[5].run_ref, intent, bad)
         assert await sessions.completion(values[1], values[5].run_ref) is None
+        assert await repo.find(values[1], WorldQuery(include_history=True)) == before
+
+    run(exercise())
+
+
+def test_v07_review_commits_with_unchanged_v06_wire_shape():
+    async def exercise():
+        values, sessions, intent, completion, repo, before = await continuation(version="v0.7")
+        await sessions.finish(values[1], values[5].run_ref, intent, completion)
+        assert await sessions.world_commit_status(values[1], values[5].run_ref) == "COMMITTED"
+        after = await repo.find(values[1], WorldQuery(include_history=True))
+        assert all(record in after for record in before)
+        assert completion.review.assessment_version == "independent-research-review-v0.7"
+
+    run(exercise())
+
+
+def test_relationship_only_reconciliation_is_retrievable_without_signal_or_event_revision():
+    from pib.core.world import allocated_world_refs
+
+    async def exercise():
+        values, sessions, intent, completion, repo, before = await continuation(version="v0.7")
+        original = next(r for r in before if r.update.title == "Original")
+        duplicate = next(r for r in before if r.update.title == "Duplicate")
+        relation = update(
+            kind="RELATIONSHIP",
+            identity_ref=allocated_world_refs(values[5].run_ref)[0],
+            evidence_refs=[values[7].observation_ref],
+            understanding="Qualified common-situation reconciliation of two retained identities.",
+            links=[
+                {
+                    "target_ref": r.update.identity_ref,
+                    "target_version": r.revision,
+                    "relation": "RELATED",
+                    "status": "EVIDENCED",
+                    "rationale": "Exact endpoint of independently reviewed relationship.",
+                }
+                for r in (original, duplicate)
+            ],
+        )
+        proposal = completion.proposal.model_copy(
+            update={"world_knowledge": WorldProposal(updates=(relation,), context=before)}
+        )
+        checks = [
+            {**c.model_dump(), "judgment": "NO_UPDATE_NEEDED", "proposed_signal_refs": []}
+            for c in completion.review.continuity_checks
+        ]
+        review = await ResearchReviewer(
+            model=Model(
+                {
+                    "verdict": "ACCEPT",
+                    "summary": "Scripted supported relationship, no factual repetition update.",
+                    "continuity_checks": checks,
+                    "historical_duplicates": [
+                        d.model_dump() for d in completion.review.historical_duplicates
+                    ],
+                }
+            )
+        ).review(
+            intent,
+            proposal,
+            (values[7],),
+            operation_ref="fixture:relationship-review",
+            assessed_at=proposal.outcome.evaluated_at,
+            continuity_review=True,
+            continuity_review_version="v0.7",
+        )
+        await sessions.finish(
+            values[1],
+            values[5].run_ref,
+            intent,
+            completion.model_copy(
+                update={
+                    "proposal": proposal,
+                    "review": review,
+                    "disposition": review.publication_disposition,
+                }
+            ),
+        )
+        query = WorldQuery(related_to=original.update.identity_ref, kinds=("RELATIONSHIP",))
+        found = await repo.find(values[1], query)
+        assert len(found) == 1 and found[0].update == relation
+        after = await repo.find(values[1], WorldQuery(include_history=True))
+        assert all(record in after for record in before)
+        assert [r.revision for r in after if r.update.kind in {"SIGNAL", "EVENT"}] == [1, 1, 1]
+
+    run(exercise())
+
+
+@pytest.mark.parametrize(
+    "judgment,issue",
+    [("DUPLICATE", False), ("UNRESOLVED", False), ("ACKNOWLEDGED_DUPLICATE", True)],
+)
+def test_v07_preserves_whole_batch_identity_and_material_objection_vetoes(judgment, issue):
+    async def exercise():
+        values, sessions, intent, completion, repo, before = await continuation(
+            judgment=judgment, issue=issue, version="v0.7"
+        )
+        await sessions.finish(values[1], values[5].run_ref, intent, completion)
+        assert await sessions.world_commit_status(values[1], values[5].run_ref) == "WITHHELD"
         assert await repo.find(values[1], WorldQuery(include_history=True)) == before
 
     run(exercise())

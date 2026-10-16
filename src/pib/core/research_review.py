@@ -95,6 +95,7 @@ class IndependentResearchReview(ResearchReviewResponse):
         "independent-research-review-v0.4",
         "independent-research-review-v0.5",
         "independent-research-review-v0.6",
+        "independent-research-review-v0.7",
     ]
     continuity_checks: tuple[ContinuityCheckV06, ...] | None = Field(
         default=None, max_length=24, exclude_if=lambda value: value is None
@@ -116,10 +117,17 @@ class IndependentResearchReview(ResearchReviewResponse):
             raise ValueError("review version differs from historical-context binding")
         if (
             self.assessment_version
-            in {"independent-research-review-v0.5", "independent-research-review-v0.6"}
+            in {
+                "independent-research-review-v0.5",
+                "independent-research-review-v0.6",
+                "independent-research-review-v0.7",
+            }
         ) != (self.continuity_checks is not None):
             raise ValueError("review version differs from continuity binding")
-        v06 = self.assessment_version == "independent-research-review-v0.6"
+        v06 = self.assessment_version in {
+            "independent-research-review-v0.6",
+            "independent-research-review-v0.7",
+        }
         if v06 != (self.historical_duplicates is not None):
             raise ValueError("review version differs from historical-duplicate binding")
         if not v06 and any(
@@ -166,7 +174,7 @@ def review_fingerprint(
     historical_context_fingerprint: str | None = None,
     world_knowledge_available: bool = False,
     continuity_review: bool = False,
-    continuity_review_version: Literal["v0.5", "v0.6"] = "v0.5",
+    continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
 ) -> str:
     payload = {
         "intent": intent.model_dump(mode="json"),
@@ -257,7 +265,7 @@ def validate_publication_review(
     historical_context: tuple[HistoricalResearchContext, ...] | None = None,
     world_knowledge_available: bool = False,
     continuity_review: bool = False,
-    continuity_review_version: Literal["v0.5", "v0.6"] = "v0.5",
+    continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
 ) -> PublicationDisposition:
     validate_research_proposal(intent, proposal, observations)
     if (
@@ -276,6 +284,7 @@ def validate_publication_review(
         "independent-research-review-v0.4",
         "independent-research-review-v0.5",
         "independent-research-review-v0.6",
+        "independent-research-review-v0.7",
     }:
         raise ValueError("knowledge proposal needs independent knowledge criteria")
     review = IndependentResearchReview.model_validate_json(review.model_dump_json())
@@ -290,8 +299,14 @@ def validate_publication_review(
         historical_context_fingerprint=review.historical_context_fingerprint,
         world_knowledge_available=review.assessment_version == "independent-research-review-v0.4",
         continuity_review=review.assessment_version
-        in {"independent-research-review-v0.5", "independent-research-review-v0.6"},
-        continuity_review_version="v0.6"
+        in {
+            "independent-research-review-v0.5",
+            "independent-research-review-v0.6",
+            "independent-research-review-v0.7",
+        },
+        continuity_review_version="v0.7"
+        if review.assessment_version == "independent-research-review-v0.7"
+        else "v0.6"
         if review.assessment_version == "independent-research-review-v0.6"
         else "v0.5",
     ):
@@ -301,6 +316,7 @@ def validate_publication_review(
     if review.assessment_version in {
         "independent-research-review-v0.5",
         "independent-research-review-v0.6",
+        "independent-research-review-v0.7",
     }:
         validate_continuity_checks(proposal, review)
     known_findings = {item.finding_ref for item in proposal.outcome.findings}

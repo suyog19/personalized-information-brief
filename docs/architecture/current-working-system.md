@@ -1,5 +1,12 @@
 # Current working PIB system (development baseline)
 
+**No-update policy v0.7:** independent review distinguishes factual coverage from
+materially needed reusable identity reconciliation. Existing exact-endpoint World
+RELATIONSHIP updates can capture that knowledge without Signal/Event revisions;
+review audit judgments are never automatically promoted. The v0.6 response shape
+is unchanged; append-only migration 0026 admits the new policy. See the
+[contract](../contracts/world-no-update-semantics-v0.1.md).
+
 **16 October 2026 candidate correction:** [continuity review v0.6](../contracts/signal-continuity-review-v0.6.md)
 records historical duplicate relationships separately from original-Signal continuation.
 Application validation and append-only migration 0025 preserve exact revisions,

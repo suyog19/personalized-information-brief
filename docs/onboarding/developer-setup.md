@@ -1,5 +1,10 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**No-update clarification:** new World admissions pin review policy v0.7 and use
+append-only migration 0026, with the unchanged v0.6 output fields. Historical pins
+remain versioned. The [focused unpaid assessment](../implementation/cluster3-no-update-assessment-2026-10-16.md)
+requires no paid calls, hosted CI or broad rerun.
+
 **16 October 2026 - continuity contract correction:** new World-enabled programs
 pin review v0.6 and require append-only migration 0025. Apply it only to an explicitly
 owned disposable evaluation/test database for this correction. Use the focused

@@ -1,5 +1,11 @@
 # PIB development status
 
+**No-update assessment, 16 October:** the latest T1 facts were already represented.
+The duplicate judgment was stored in review history, but not as a reusable World
+relationship. Absence of an original-Signal revision alone does not prove a material
+semantic omission. [Assessment and focused verification](../implementation/cluster3-no-update-assessment-2026-10-16.md)
+preserve the frozen case failure and all ledgers; no acceptance is promoted.
+
 **Latest Cluster 3 correction, 16 October 2026:** review v0.6 separates original
 continuation from acknowledgment of a retained duplicate. New duplicate/unresolved
 identity and independent material objections retain the publication veto. See the

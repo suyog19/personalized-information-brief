@@ -1,5 +1,10 @@
 # Personalized Information Brief (PIB)
 
+**No-update clarification (16 October):** factual repetition does not require a Signal
+revision. [Review policy v0.7](docs/contracts/world-no-update-semantics-v0.1.md)
+separately assesses materially needed reusable reconciliation. This unpaid correction
+adds no acceptance claim or paid testing authorization.
+
 **16 October 2026 - Cluster 3 correction:** [Signal continuity review v0.6](docs/contracts/signal-continuity-review-v0.6.md)
 can continue an original Signal while separately acknowledging a retained duplicate.
 Unpaid verification and a single prepared continuation are recorded in the

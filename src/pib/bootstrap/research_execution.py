@@ -128,7 +128,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                     "world-context": WORLD_CONTEXT_VERSION,
                     "world-synthesis": WORLD_SYNTHESIS_VERSION,
                     "world-publication": "v0.2",
-                    "world-review": "v0.6",
+                    "world-review": "v0.7",
                     "world-continuity": "v0.1",
                     "world-brief-fidelity": "v0.4",
                 }
@@ -957,9 +957,11 @@ class ResearchExecution:
             dialogue_limitations=context.dialogue_limitations,
             world_knowledge_available=context.world_knowledge_available,
             continuity_review=record.snapshot.versions.capability_versions.get("world-review")
-            in {"v0.5", "v0.6"},
+            in {"v0.5", "v0.6", "v0.7"},
             continuity_review_version=(
-                "v0.6"
+                "v0.7"
+                if record.snapshot.versions.capability_versions.get("world-review") == "v0.7"
+                else "v0.6"
                 if record.snapshot.versions.capability_versions.get("world-review") == "v0.6"
                 else "v0.5"
             ),
