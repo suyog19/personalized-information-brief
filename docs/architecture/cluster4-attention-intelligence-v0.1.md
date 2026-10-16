@@ -586,3 +586,15 @@ or service is introduced; all nine approved principles remain intact.
 Residual limitation: selected claims and required qualifications are upstream semantic
 judgments, not automatically safe snippets. Context minimization reduces accidental
 leakage but cannot prove semantic nondisclosure. Independent assurance remains essential.
+
+
+### Disclosure-safety execution status
+
+The v0.2 attempt is **BLOCKED**, not an accepted semantic completion. Frozen v0.13
+calibration safely refused a prohibited calibration dependency but falsely refused
+valid source provenance in the approved period selection. Independent Fidelity and
+real-model publication/continuity were not reached. See the
+[closure assessment](../implementation/cluster4-readiness-v0.1.md#final-disclosure-safety-closure-assessment-16-october-2026).
+No automatic correction follows. Qualification permission versus legitimate supporting
+provenance remains unresolved; the nine principles and owner-approved ownership,
+independent veto and application publication authority remain intact.
