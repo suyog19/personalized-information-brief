@@ -53,13 +53,17 @@ class WorldKnowledge:
         query: WorldQuery,
         *,
         require_complete: bool = False,
+        related_to_refs: tuple[str, ...] = (),
     ) -> tuple[WorldRevision, ...]:
         query = WorldQuery.model_validate_json(query.model_dump_json())
         # One ranked snapshot, bounded overfetch plus one internal exhaustion sentinel.
         # Neither denied candidates nor candidate-window metadata leave this capability.
         async with asyncio.timeout(30):
             items = await self.repository.find(
-                principal, query, candidate_limit=self.MAX_CANDIDATES + 1
+                principal,
+                query,
+                candidate_limit=self.MAX_CANDIDATES + 1,
+                **({"related_to_refs": related_to_refs} if related_to_refs else {}),
             )
             allowed = []
             checks = 0
@@ -96,7 +100,13 @@ class WorldKnowledge:
             return result
 
     async def assemble_continuity(
-        self, principal: Principal, run_ref: str, prior_runs: tuple[str, ...], goal: str
+        self,
+        principal: Principal,
+        run_ref: str,
+        prior_runs: tuple[str, ...],
+        goal: str,
+        *,
+        include_relationships: bool = False,
     ) -> tuple[tuple[WorldRevision, ...], int]:
         """Select candidates, never infer semantic identity or create knowledge."""
         if len(prior_runs) > 3:
@@ -104,12 +114,20 @@ class WorldKnowledge:
         async with asyncio.timeout(60):
             epoch = await self.repository.continuity_epoch(principal)
             await self._check_runs(principal, prior_runs)
-            identities = await self.repository.continuity_identities(principal, prior_runs)
+            identities = await self.repository.continuity_identities(
+                principal,
+                prior_runs,
+                **({"include_relationships": True} if include_relationships else {}),
+            )
             direct = (
                 await self.retrieve(
                     principal,
                     run_ref,
-                    WorldQuery(identity_refs=identities, kinds=("SIGNAL", "EVENT"), limit=12),
+                    WorldQuery(
+                        identity_refs=identities,
+                        kinds=() if include_relationships else ("SIGNAL", "EVENT"),
+                        limit=12,
+                    ),
                     require_complete=True,
                 )
                 if identities
@@ -131,6 +149,43 @@ class WorldKnowledge:
             )
             try:
                 context = merge_world_context(direct, discovered)
+                if include_relationships and context:
+                    # Exact graph adjacency selects candidates, never semantic equivalence.
+                    relations = await self.retrieve(
+                        principal,
+                        run_ref,
+                        WorldQuery(kinds=("RELATIONSHIP", "EVENT"), limit=12),
+                        require_complete=True,
+                        related_to_refs=tuple(x.update.identity_ref for x in context),
+                    )
+                    context = merge_world_context(context, relations)
+                    known = {(x.update.identity_ref, x.revision) for x in context}
+                    needed = {
+                        (link.target_ref, link.target_version)
+                        for item in relations
+                        for link in item.update.links
+                    } - known
+                    if needed:
+                        endpoints = await self.retrieve(
+                            principal,
+                            run_ref,
+                            WorldQuery(
+                                identity_refs=tuple(sorted({ref for ref, _ in needed})),
+                                include_history=True,
+                                limit=12,
+                            ),
+                            require_complete=True,
+                        )
+                        if not needed.issubset(
+                            {(x.update.identity_ref, x.revision) for x in endpoints}
+                        ):
+                            raise fail(
+                                ErrorCategory.AUTHORIZATION_DENIED,
+                                "WORLD_RELATIONSHIP_ENDPOINT_UNAVAILABLE",
+                            )
+                        # Preserve every consulted revision, including current and linked history.
+                        context = merge_world_context(context, endpoints)
+
             except ValueError:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "WORLD_CONTINUITY_BOUND") from None
             if epoch != await self.repository.continuity_epoch(principal):

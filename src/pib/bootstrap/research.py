@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import os
+from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 from typing import Literal
 
@@ -372,3 +373,24 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def validate_research_token_plan(program: ResearchProgram) -> int:
+    """Check a tariff-accounted plan can reserve any operation within its USD envelope.
+
+    Call before installing a plan that intends cost, rather than a smaller token cap,
+    to be its funding boundary. This never changes limits or releases reservations.
+    Assumes usage is charged at the programme's undiscounted input/output tariffs.
+    """
+    rates = [
+        Decimal(str(program.input_token_price_usd)),
+        Decimal(str(program.output_token_price_usd)),
+    ]
+    budget = min(
+        Decimal(str(program.limits.max_cost_usd)),
+        Decimal(str(program.approved_budget_usd)) - Decimal(str(program.uat_reserve_usd)),
+    )
+    bound = int((budget / min(rates)).to_integral_value(rounding=ROUND_CEILING))
+    if program.limits.max_total_tokens < bound:
+        raise ValueError("research token envelope cannot cover its conservative monetary plan")
+    return bound

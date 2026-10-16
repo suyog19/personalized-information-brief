@@ -1,5 +1,11 @@
 # Personalized Information Brief (PIB)
 
+**Relationship-aware continuity admission (16 October):** new admissions retrieve
+relevant retained relationships and Event history under normal IAM/rights even when optional
+agent retrieval is skipped. A remains successful retained evidence; B-only readiness and
+explicit token planning are described in the [contract](docs/contracts/world-no-update-semantics-v0.1.md#relationship-aware-admission-and-b-only-readiness-16-october-2026).
+Independent review and no-update semantics remain unchanged; no owner acceptance is implied.
+
 **Reconciliation correction (16 October):** World synthesis v0.3 distinguishes
 represented facts from materially needed reusable relationships. The existing
 Runtime permits one bounded semantic correction and fresh independent review;

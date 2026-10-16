@@ -1,5 +1,11 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**Relationship-aware continuity admission (16 October):** new admissions retrieve
+relevant retained relationships and Event history under normal IAM/rights even when optional
+agent retrieval is skipped. A remains successful retained evidence; B-only readiness and
+explicit token planning are described in the [contract](../contracts/world-no-update-semantics-v0.1.md#relationship-aware-admission-and-b-only-readiness-16-october-2026).
+Independent review and no-update semantics remain unchanged; no owner acceptance is implied.
+
 **Reconciliation follow-up:** new World admissions use synthesis v0.3 and
 revision policy v0.1; no new migration or service is required. Use the focused
 reconciliation tests in the [policy](../contracts/world-no-update-semantics-v0.1.md#bounded-researcher-correction-16-october-2026).

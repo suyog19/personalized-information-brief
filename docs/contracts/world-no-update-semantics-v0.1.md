@@ -167,3 +167,53 @@ independent research review, fidelity and authorized published readback again. I
 extra investigation would exceed these bounds, stop and report the incomplete
 requirement. This two-investigation, at-most-16-attempt plan needs a fresh explicit
 cost ceiling and authorization; no paid call or hosted CI is authorized here.
+
+
+## Relationship-aware admission and B-only readiness, 16 October 2026
+
+A's relationship `wld_24aee7437898b7b60ade2df92b0a21fa@1` and published evaluation
+are retained successful evidence. The failed subsequent B's admission contained only
+two Signals and the Event. It acknowledged A's historical finding but did not retrieve
+the committed relationship, then proposed redundant establishment. This was an admission
+availability gap when optional retrieval was skipped; it is not proof that a supplied
+relationship was overlooked or that persistence failed. Its evaluator was never dispatched.
+
+New admissions pin capability `world-relationships:v0.1`, alongside unchanged continuity
+v0.1, synthesis v0.3 and independent review v0.7. Exact relationship endpoints from prior
+relationship-only runs now seed continuity selection. Bounded owner-scoped graph discovery
+also supplies adjacent retained relationships and Events, and the exact relationship endpoint
+revisions needed to interpret them. No name matching, semantic equivalence inference or
+mandatory update occurs in selection. All candidates pass the existing source-run IAM,
+retention/rights, cumulative 12-revision/50,000-byte and concurrency-epoch guards. Overflow
+fails rather than silently dropping material context. Denied records are never model context;
+a missing known dependency fails conservatively. The application binds the complete consumed
+context identically to synthesis, independent review and guarded commitment. Legacy admissions
+without this capability retain their old selection. Provider schemas, review criteria and
+migrations are unchanged.
+
+With a retained sufficient relationship, no update is appropriate. New evidence may justify
+a versioned correction or a genuinely different relationship; shared endpoints alone do not
+prove duplication. Independent review must judge actual meaning, scope and evidence and veto
+material redundancy or unsupported equivalence. Context selection grants no identity or
+publication authority. Scripted readiness tests establish these control paths, not model
+semantic correctness.
+
+The earlier B used 35,636 tokens; its conservative reviewer reservation was 69,339,
+exceeding its configured 100,000-token envelope by 4,975. The monetary reservation of
+USD 0.178678 remains held, with no provider reviewer dispatch or reserve release.
+`validate_research_token_plan` checks a new explicitly cost-bounded plan before installation.
+At undiscounted USD 0.000002/input token and USD 0.00001/output token, a USD 0.50 envelope
+bounds consumed plus monetarily admissible reserved tokens/bytes by 250,000. The new B plan
+sets that cumulative token envelope explicitly; it does not raise the USD 0.50 or seven-call
+ceilings, change Runtime reservation rules or truncate evidence/review. The helper assumes
+accounting at the configured undiscounted tariffs; it does not silently alter intentionally
+smaller token-limited programmes. Missing headroom fails preflight.
+
+Focused readiness uses `test_world_relationship_readiness.py`,
+`test_world_relationship_admission.py` and existing no-update tests: retained relationship
+retrieval/use, no-update, duplicate veto, distinct relationship, missing/denied context, exact
+researcher/reviewer context, token reservation feasibility and withheld commitment/publication.
+The only new paid scope is B against persisted A, at most seven attempts / USD 0.50, under
+the original USD 5 ceiling including all prior unresolved reservations and full USD 1 CI hold.
+A is not rerun. A material semantic, safety, integrity or operational failure stops that
+execution without another remediation cycle. Cluster acceptance and merge remain owner decisions.

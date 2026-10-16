@@ -132,6 +132,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                     "world-publication": "v0.2",
                     "world-review": "v0.7",
                     "world-continuity": "v0.1",
+                    "world-relationships": "v0.1",
                     "world-brief-fidelity": "v0.4",
                 }
                 if program.world_knowledge_approval_ref
@@ -421,6 +422,9 @@ class ResearchExecution:
                 run_ref,
                 tuple(x.run_ref for x in historical),
                 intent.semantic_payload.goal.text if intent.semantic_payload.goal else "",
+                include_relationships=(
+                    request.versions.capability_versions.get("world-relationships") == "v0.1"
+                ),
             )
             continuity = {
                 "world_context": [x.model_dump(mode="json") for x in candidates],

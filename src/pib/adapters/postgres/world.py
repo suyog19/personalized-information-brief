@@ -225,7 +225,11 @@ class PostgresWorldRepository:
         return int(row["revision"]) if row else 0
 
     async def continuity_identities(
-        self, principal: Principal, source_runs: tuple[str, ...]
+        self,
+        principal: Principal,
+        source_runs: tuple[str, ...],
+        *,
+        include_relationships: bool = False,
     ) -> tuple[str, ...]:
         if len(source_runs) > 3:
             raise ValueError("continuity history exceeds bound")
@@ -242,6 +246,9 @@ class PostgresWorldRepository:
             update = WorldRevision.model_validate(row["body"]).update
             if update.kind == "SIGNAL":
                 identities.add(update.identity_ref)
+            if include_relationships and update.kind == "RELATIONSHIP":
+                identities.add(update.identity_ref)
+                identities.update(link.target_ref for link in update.links)
             if update.kind == "EVENT":
                 identities.add(update.identity_ref)
                 identities.update(
@@ -255,11 +262,18 @@ class PostgresWorldRepository:
         self.database = database
 
     async def find(
-        self, principal: Principal, query: WorldQuery, *, candidate_limit: int | None = None
+        self,
+        principal: Principal,
+        query: WorldQuery,
+        *,
+        candidate_limit: int | None = None,
+        related_to_refs: tuple[str, ...] = (),
     ) -> tuple[WorldRevision, ...]:
         query = WorldQuery.model_validate_json(query.model_dump_json())
         if candidate_limit is not None and not 1 <= candidate_limit <= 65:
             raise ValueError("world candidate window exceeds bound")
+        if len(related_to_refs) > 12:
+            raise ValueError("relationship seed context exceeds bound")
         scope = owner_scope(principal)
         async with self.database.transaction() as cx:
             rows = await (
@@ -289,6 +303,9 @@ class PostgresWorldRepository:
                     "AND (%s::text[]='{}' OR kind=ANY(%s)) "
                     "AND (%s::text IS NULL OR EXISTS(SELECT 1 FROM "
                     "jsonb_array_elements(w.body->'update'->'links') l WHERE l->>'target_ref'=%s)) "
+                    "AND (%s::text[]='{}' OR EXISTS(SELECT 1 FROM "
+                    "jsonb_array_elements(w.body->'update'->'links') l "
+                    "WHERE l->>'target_ref'=ANY(%s))) "
                     "AND (NOT %s OR ((w.body->'update'->>'revalidate_after')::timestamptz>now() "
                     "AND w.body->'update'->>'status'='CURRENT')) "
                     "AND (%s::timestamptz IS NULL OR "
@@ -314,6 +331,8 @@ class PostgresWorldRepository:
                         list(query.kinds),
                         query.related_to,
                         query.related_to,
+                        list(related_to_refs),
+                        list(related_to_refs),
                         query.require_fresh,
                         query.effective_at,
                         query.effective_at,

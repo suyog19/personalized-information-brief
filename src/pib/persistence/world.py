@@ -9,10 +9,19 @@ from pib.identity.models import Principal
 class WorldRepository(Protocol):
     async def continuity_epoch(self, principal: Principal) -> int: ...
     async def continuity_identities(
-        self, principal: Principal, source_runs: tuple[str, ...]
+        self,
+        principal: Principal,
+        source_runs: tuple[str, ...],
+        *,
+        include_relationships: bool = False,
     ) -> tuple[str, ...]: ...
     async def find(
-        self, principal: Principal, query: WorldQuery, *, candidate_limit: int | None = None
+        self,
+        principal: Principal,
+        query: WorldQuery,
+        *,
+        candidate_limit: int | None = None,
+        related_to_refs: tuple[str, ...] = (),
     ) -> tuple[WorldRevision, ...]: ...
     async def validate_context(
         self, principal: Principal, context: tuple[WorldRevision, ...]

@@ -1,5 +1,11 @@
 # PIB development status
 
+**Relationship-aware continuity admission (16 October):** new admissions retrieve
+relevant retained relationships and Event history under normal IAM/rights even when optional
+agent retrieval is skipped. A remains successful retained evidence; B-only readiness and
+explicit token planning are described in the [contract](../contracts/world-no-update-semantics-v0.1.md#relationship-aware-admission-and-b-only-readiness-16-october-2026).
+Independent review and no-update semantics remain unchanged; no owner acceptance is implied.
+
 **Latest Cluster 3 result and unpaid correction, 16 October:** v0.7 correctly
 rejected a missing reusable relationship. The study supervisor cancelled an
 already checkpointed correction opportunity. Synthesis v0.3 now addresses the

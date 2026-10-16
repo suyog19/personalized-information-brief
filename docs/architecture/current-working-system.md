@@ -1,5 +1,11 @@
 # Current working PIB system (development baseline)
 
+**Relationship-aware continuity admission (16 October):** new admissions retrieve
+relevant retained relationships and Event history under normal IAM/rights even when optional
+agent retrieval is skipped. A remains successful retained evidence; B-only readiness and
+explicit token planning are described in the [contract](../contracts/world-no-update-semantics-v0.1.md#relationship-aware-admission-and-b-only-readiness-16-october-2026).
+Independent review and no-update semantics remain unchanged; no owner acceptance is implied.
+
 **Bounded reconciliation correction:** new admissions pin World synthesis v0.3
 and research revision policy v0.1. The existing adaptive Runtime allows one
 repairable semantic correction; rejected proposals never gain commitment or
