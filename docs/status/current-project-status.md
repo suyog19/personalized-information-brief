@@ -1,5 +1,15 @@
 # PIB development status
 
+**Cluster 4 readiness, 16 October 2026:** the feature-branch
+[architecture proposal](../architecture/cluster4-attention-intelligence-v0.1.md) and
+[scenario/traceability record](../implementation/cluster4-readiness-v0.1.md) reconcile
+the accepted `93e1dcc` baseline and capability workbook. Gate A is **NOT READY**:
+private attention derivation deletion/retention needs an explicit owner/security
+decision, and independent architecture challenge is pending. No production Cluster 4
+behavior, capability acceptance, paid evaluation, push or hosted CI is claimed.
+Older Cluster 3 candidate notes below are historical; the current owner instruction
+and accepted workbook establish Cluster 3 closure.
+
 
 Final Cluster 3 CI closure: owner authorized one additional push-triggered
 Foundation/Onboarding cycle for the verified `5a011b5` corrections, within USD 0.25
