@@ -100,6 +100,16 @@ def test_total_token_bound_denies_before_provider(tmp_path, monkeypatch):
     assert provider.calls == 0
 
 
+def test_short_context_tariff_bound_denies_without_reserving_or_dispatching(tmp_path, monkeypatch):
+    model, provider, _ = configured(tmp_path, monkeypatch)
+    before = model.path.read_bytes()
+    oversized = request().model_copy(update={"input_json": json.dumps({"text": "x" * 272_000})})
+    with pytest.raises(ValueError, match="tariff bound"):
+        asyncio.run(model.generate(oversized, AttentionReview))
+    assert provider.calls == 0
+    assert model.path.read_bytes() == before
+
+
 @pytest.mark.parametrize(
     "bad_url", ["https://elsewhere.example/", "https://cedar.example/study/other"]
 )

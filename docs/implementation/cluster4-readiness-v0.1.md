@@ -814,3 +814,35 @@ Earlier histories are preserved separately. Cumulative **112 completed operation
 USD1.618636, zero unresolved exposure** before further paid dispatch. FAST is now
 **1,290 passed in 20.04s**, static checks and separate operator mypy PASS. Gate A
 remains representational readiness, not proof of semantic acceptance.
+
+### Full provenance and historical prompt routing correction
+
+Matched-v2 personalized A completed 6 calls for **USD0.136358**. Independent
+Attention review ACCEPTED the improved shared-scope proposal; deterministic
+validation rejected its exact authorized outcome reference. This was an additional
+reference-control false veto, not evaluator false rejection. Exact paid outputs
+again reproduced and then passed validation unpaid. The generic allowlist covers
+the full evaluated factual provenance: catalog/origin/finding/assessment/observation,
+outcome/run/review, proposed World context, authorized committed World and actual
+publication references. Foreign references and authorized personal narratives are
+still prohibited qualification bases. Reference validity never establishes truth
+or promotes a proposed update to committed World knowledge.
+
+An engineering version-integrity challenge also found unconditional new guidance
+would affect older qualification admissions. Corrected routing binds shared-scope
+guidance to the recorded proposal version; original v0.4 and current v0.5 guidance
+are verified byte-identical to their respective historical commits. Idempotency
+digests distinguish the explicit opt-in. New admissions attribute qualification
+validation v0.3. Tests exercise both prompt paths and full factual/advisory reference
+boundaries. Existing all-findings behavior and publication authority are unchanged.
+
+Execution freezes v0.4/v0.5 preserve every earlier record. v0.4 dispatched no paid
+operations; v0.5 adds a pre-dispatch per-request byte/schema token upper bound of
+272,000 to stay within the verified short-context tariff. Its dedicated unpaid
+test proves refusal creates neither reservation nor provider dispatch. Original
+frozen semantic expectations, review v0.4 and active proposal v0.5 are unchanged.
+Fresh `matched-v3` databases again keep both histories clean. At this boundary:
+**118 completed calls, USD1.754994, no unresolved exposure**. Final FAST **1,295
+passed in 20.79s**, static checks PASS; separate operator mypy PASS. Latest affected
+native PostgreSQL suite **83 passed in 201.18s**. Dapr evidence is recorded below
+when complete; this is not a new full native regression sweep.

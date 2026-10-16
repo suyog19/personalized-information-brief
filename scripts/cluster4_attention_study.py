@@ -186,6 +186,8 @@ class StudyModel:
             + len(json.dumps(structured_schema(output_type)).encode())
             + 1024
         )
+        if incoming_bound > 272_000:
+            raise ValueError("Standard short-context tariff bound exceeded; no paid dispatch")
         if sum(
             c.get("input_tokens", 0) for c in ledger["calls"]
         ) + incoming_bound > self.manifest.get("max_input_tokens", 600_000) or sum(

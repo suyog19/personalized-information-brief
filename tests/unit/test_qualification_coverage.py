@@ -285,7 +285,8 @@ def test_typed_qualification_references_do_not_mask_literal_secrets_or_narrative
         assert denied({field: "api_key=sk-abcdefghijklmnopqrstuvwxyz"})
 
 
-def test_attention_qualification_review_is_complete_and_content_free_selection_is_exact():
+@pytest.mark.parametrize("shared", [False, True])
+def test_attention_qualification_review_is_complete_and_content_free_selection_is_exact(shared):
     import asyncio
     from datetime import timedelta
 
@@ -338,9 +339,14 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
             now=lambda: context.assembled_at,
             revalidate=check,
             qualifications=True,
+            qualification_shared_scope=shared,
         )
     )
     assert len(model.requests) == 2
+    assert model.requests[0].prompt_version == (
+        "attention-proposal-v0.5" if shared else "attention-proposal-v0.4"
+    )
+    assert ("Read every clause" in model.requests[0].instructions) == shared
     assert decision.version == "attention-v0.2"
     selected = attention_selection(need, decision)
     assert selected.version == "brief-selection-v0.2"
@@ -367,7 +373,9 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
         validate_attention(context, proposal, false_accept, context.assembled_at)
 
 
-@pytest.mark.parametrize("source", ["observation", "world", "foreign", "personal"])
+@pytest.mark.parametrize(
+    "source", ["observation", "world", "outcome", "review", "qualification", "foreign", "personal"]
+)
 def test_qualification_basis_accepts_only_authorized_factual_context(source):
     from datetime import timedelta
 
@@ -385,7 +393,22 @@ def test_qualification_basis_accepts_only_authorized_factual_context(source):
     input, _, coverage = values()
     world = record(0)
     context = AttentionContext(
-        needs=(AttentionNeed(tracking_ref="task", edit_token="token", brief=input),),
+        needs=(
+            AttentionNeed(
+                tracking_ref="task",
+                edit_token="token",
+                brief=input,
+                advisory={
+                    "authority": "ADVISORY_ONLY",
+                    "narratives": [
+                        {
+                            "id": "untrusted-personal-preference",
+                            "prose": "I prefer shorter caveats.",
+                        }
+                    ],
+                },
+            ),
+        ),
         committed_world=(world,),
         epoch=0,
         assembled_at=input.outcome.evaluated_at,
@@ -394,6 +417,9 @@ def test_qualification_basis_accepts_only_authorized_factual_context(source):
     basis = {
         "observation": input.observations[0].observation_ref,
         "world": world.update.identity_ref,
+        "outcome": input.outcome.outcome_ref,
+        "review": input.research_review_ref,
+        "qualification": catalog(input)[-1].qualification_ref,
         "foreign": "not-authorized-world",
         "personal": "untrusted-personal-preference",
     }[source]

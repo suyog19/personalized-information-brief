@@ -141,6 +141,8 @@ def validate_coverage(
                 | {o.observation_ref for o in input.observations}
                 | {a.assessment_ref for a in input.assessments}
                 | {w.identity_ref for w in input.change_context or ()}
+                | {input.outcome.outcome_ref, input.outcome.run_ref, input.research_review_ref}
+                | set(qualifications)
                 | authorized_evidence_refs
             )
             if not set(c.basis_refs) <= known:

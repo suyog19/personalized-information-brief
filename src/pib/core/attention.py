@@ -327,7 +327,8 @@ def validate_attention(
                 need.brief,
                 tuple(q for q in proposal.qualification_coverage if q.qualification_ref in own),
                 authorized_evidence_refs=frozenset(
-                    w.update.identity_ref for w in context.committed_world
+                    {w.update.identity_ref for w in context.committed_world}
+                    | {e.brief_ref for e in context.exposures}
                 ),
             )
     elif isinstance(review, AttentionReviewV02):

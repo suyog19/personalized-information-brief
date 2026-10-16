@@ -89,6 +89,17 @@ an ACCEPT label cannot override such objections. This review grants no permissio
 to publish or change canonical facts. Return only the specified structured review."""
 
 
+SHARED_QUALIFICATION_GUIDANCE = (
+    "An origin attached to one World record does not make its wording exclusive to that\n"
+    """record's finding. Read every clause: report-wide simulation/non-real-world status,
+publication-date uncertainty and other shared clauses apply to every affected
+finding. For compound wording, cover the union of applicable findings or choose
+GLOBAL/UNKNOWN and retain the whole qualification; never defer a shared clause
+because another clause concerns a deferred finding. Existing overlapping caveats
+do not justify an inaccurate exclusive scope. Do not split, rewrite or erase the
+original qualification to obtain publication.
+"""
+)
 QUALIFICATION_GUIDANCE = """
 Qualification coverage v0.2: classify EVERY qualification_catalog row exactly once
 in qualification_coverage. Scope FINDINGS lists ALL findings the qualification
@@ -99,19 +110,14 @@ and stays required in any communication. World qualification scope starts unknow
 use FINDINGS only when the full evidence establishes safe applicability. If unsure,
 use UNKNOWN, preserve it or withhold rather than guess. Rationale and basis_refs
 must explain evidence-based applicability, never user preference or convenience.
-An origin attached to one World record does not make its wording exclusive to that
-record's finding. Read every clause: report-wide simulation/non-real-world status,
-publication-date uncertainty and other shared clauses apply to every affected
-finding. For compound wording, cover the union of applicable findings or choose
-GLOBAL/UNKNOWN and retain the whole qualification; never defer a shared clause
-because another clause concerns a deferred finding. Existing overlapping caveats
-do not justify an inaccurate exclusive scope. Do not split, rewrite or erase the
-original qualification to obtain publication.
 Deferred-only qualifications remain traceable but need not be communicated; any
 qualification applying to a SEND finding is preserved. Do not erase uncertainty,
 shared qualifications, global caveats, contradictions, prior/corrected comparisons
 or unmet requirements to achieve deferral. Qualification scope is not factual evidence.
 """
+QUALIFICATION_GUIDANCE_V05 = QUALIFICATION_GUIDANCE.replace(
+    "Deferred-only qualifications", SHARED_QUALIFICATION_GUIDANCE + "Deferred-only qualifications"
+)
 QUALIFICATION_REVIEW_GUIDANCE = """
 Independently assess each qualification against FULL original research, not just the
 proposed scopes. Return checked_qualification_refs covering every catalog row exactly
@@ -165,10 +171,13 @@ async def assess_attention(
     now: Callable[[], datetime],
     max_output_tokens: int = 4096,
     qualifications: bool = False,
+    qualification_shared_scope: bool = False,
 ) -> AttentionDecision:
     context = AttentionContext.model_validate_json(context.model_dump_json())
     if max_output_tokens < 1:
         raise ValueError("attention output budget invalid")
+    if qualification_shared_scope and not qualifications:
+        raise ValueError("shared qualification policy requires qualification coverage")
     if not context.complete or now() >= context.expires_at:
         raise ValueError("attention context unavailable")
     if contains_research_secret_or_payment_data(context.model_dump(mode="json")):
@@ -183,9 +192,19 @@ async def assess_attention(
         ModelRequest(
             operation_ref=decision_ref + ":propose",
             instructions=ATTENTION_INSTRUCTIONS
-            + (QUALIFICATION_GUIDANCE if qualifications else ""),
+            + (
+                (
+                    QUALIFICATION_GUIDANCE_V05
+                    if qualification_shared_scope
+                    else QUALIFICATION_GUIDANCE
+                )
+                if qualifications
+                else ""
+            ),
             input_json=json.dumps(payload),
             prompt_version="attention-proposal-v0.5"
+            if qualification_shared_scope
+            else "attention-proposal-v0.4"
             if qualifications
             else ATTENTION_PROMPT_VERSION,
             output_schema_version="attention-v0.2" if qualifications else ATTENTION_VERSION,

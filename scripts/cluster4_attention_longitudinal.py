@@ -455,7 +455,7 @@ async def run(
     manifest, _ = frozen("v0.3")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/qualification-execution-v0.3.json").read_text(
+            (ROOT / "evals/attention/amendments/qualification-execution-v0.5.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -463,7 +463,7 @@ async def run(
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
                 raise ValueError("Longitudinal component changed after freeze: " + name)
     phase = json.loads(
-        (ROOT / "evals/attention/amendments/qualification-execution-v0.3.json").read_text(
+        (ROOT / "evals/attention/amendments/qualification-execution-v0.5.json").read_text(
             encoding="utf-8"
         )
     )
@@ -702,7 +702,9 @@ def main() -> None:
     parser.add_argument(
         "--stage", choices=("prepare", "calibration", "A", "B", "C", "withdraw"), required=True
     )
-    parser.add_argument("--cohort", choices=("pilot", "matched", "matched-v2"), default="pilot")
+    parser.add_argument(
+        "--cohort", choices=("pilot", "matched", "matched-v2", "matched-v3"), default="pilot"
+    )
     parser.add_argument("--dispatch", action="store_true")
     parser.add_argument("--attempt", type=int, choices=(1, 2, 3, 4, 5, 6), default=1)
     args = parser.parse_args()
