@@ -1,0 +1,267 @@
+"""One attention application capability; no scheduler, learner or publication authority."""
+
+import json
+from collections.abc import Callable
+from datetime import datetime
+from typing import Protocol
+
+from pib.agents.research.attention import assess_attention
+from pib.application.models import TrackingRecord
+from pib.core.attention import (
+    AttentionCommitment,
+    AttentionContext,
+    AttentionDecision,
+    AttentionFeedback,
+    AttentionNeed,
+    Exposure,
+    fingerprint,
+)
+from pib.core.world import WorldRevision
+from pib.identity.models import AuthorizationRequest, Principal
+from pib.identity.ports import AuthorizationPort
+from pib.memory.personalization import AdvisoryContext, PersonalizationPort
+from pib.model.ports import ModelPort
+from pib.persistence.research_execution import utc_now
+
+
+class AttentionRepository(Protocol):
+    async def pending_records(self, after: str) -> tuple[TrackingRecord, ...]: ...
+    async def reconcile(
+        self, principal: Principal, tracking_ref: str, *, permitted: bool = True
+    ) -> None: ...
+    async def private(
+        self, principal: Principal, decision_ref: str
+    ) -> tuple[AttentionDecision, tuple[tuple[str, str], ...]] | None: ...
+    async def deadline(self, principal: Principal, run_ref: str) -> datetime: ...
+    async def epoch(self, principal: Principal) -> int: ...
+    async def replay(
+        self, principal: Principal, decision_ref: str, request_fingerprint: str
+    ) -> AttentionDecision | None: ...
+    async def history(
+        self, principal: Principal, tracking_refs: tuple[str, ...]
+    ) -> tuple[
+        tuple[Exposure, ...], tuple[AttentionCommitment, ...], tuple[AttentionFeedback, ...]
+    ]: ...
+    async def prepare(
+        self,
+        principal: Principal,
+        context: AttentionContext,
+        decision_ref: str,
+        request_fingerprint: str,
+        runtime_run_ref: str,
+    ) -> None: ...
+    async def revalidate(self, principal: Principal, decision_ref: str) -> None: ...
+    async def commit(
+        self, principal: Principal, context: AttentionContext, decision: AttentionDecision
+    ) -> None: ...
+    async def feedback(self, principal: Principal, feedback: AttentionFeedback) -> None: ...
+
+
+class AttentionRights(Protocol):
+    async def revalidate_evidence(self, principal: Principal, run_ref: str) -> None: ...
+
+
+class AuthorizedWorldContext(Protocol):
+    async def revalidate(
+        self, principal: Principal, context: tuple[WorldRevision, ...]
+    ) -> None: ...
+
+
+class AttentionIntelligence:
+    def __init__(
+        self,
+        repository: AttentionRepository,
+        authorization: AuthorizationPort,
+        rights: AttentionRights,
+        *,
+        personalization: PersonalizationPort | None = None,
+        world: AuthorizedWorldContext | None = None,
+        now: Callable[[], datetime] = utc_now,
+    ) -> None:
+        self.repository, self.authorization, self.rights = repository, authorization, rights
+        self.personalization, self.world, self.now = personalization, world, now
+        self.cursor = ""
+
+    async def sweep(self) -> None:
+        """Bounded unpaid maintenance on the existing lifespan sweep; never admits model work."""
+        records = await self.repository.pending_records(self.cursor)
+        if not records and self.cursor:
+            records = await self.repository.pending_records("")
+        self.cursor = records[-1].id if records else ""
+        for record in records:
+            decision = await self.authorization.authorize(
+                AuthorizationRequest(
+                    principal=record.start.principal,
+                    action="pii.context.read",
+                    resource_ref=record.id,
+                )
+            )
+            await self.repository.reconcile(
+                record.start.principal, record.id, permitted=decision.allowed
+            )
+
+    async def explain(
+        self, principal: Principal, tracking_ref: str, decision_ref: str
+    ) -> dict[str, str] | None:
+        private = await self.repository.private(principal, decision_ref)
+        if private is None:
+            return None
+        decision, dependencies = private
+        if tracking_ref not in {t for t, _ in dependencies}:
+            raise ValueError("attention explanation task differs")
+        for task, run in dependencies:
+            permitted = await self.authorization.authorize(
+                AuthorizationRequest(
+                    principal=principal,
+                    action="pii.context.read",
+                    resource_ref=task,
+                )
+            )
+            if not permitted.allowed:
+                return None
+            await self.rights.revalidate_evidence(principal, run)
+            if decision.personalized:
+                if self.personalization is None:
+                    return None
+                current = await self.personalization.retrieve(principal, task, "relevance")
+                if current.outcome not in {
+                    "AVAILABLE",
+                    "EMPTY",
+                } or not await self.personalization.revalidate(principal, current):
+                    return None
+        await self.repository.revalidate(principal, decision_ref)
+        need_refs = {
+            "atn_" + fingerprint([run, task])[:32]
+            for task, run in dependencies
+            if task == tracking_ref
+        }
+        judgment = next(n for n in decision.proposal.needs if n.need_ref in need_refs)
+        return {
+            "importance": judgment.importance,
+            "urgency": judgment.urgency,
+            "priority": judgment.priority,
+            "rationale": judgment.rationale,
+            "personalization_influence": judgment.personalization_influence,
+        }
+
+    async def _authorize(self, principal: Principal, needs: tuple[AttentionNeed, ...]) -> None:
+        for need in needs:
+            allowed = await self.authorization.authorize(
+                AuthorizationRequest(
+                    principal=principal,
+                    action="pii.context.read",
+                    resource_ref=need.tracking_ref,
+                )
+            )
+            if not allowed.allowed:
+                raise ValueError("attention context authorization denied")
+            await self.rights.revalidate_evidence(principal, need.brief.outcome.run_ref)
+
+    async def evaluate(
+        self,
+        principal: Principal,
+        needs: tuple[AttentionNeed, ...],
+        *,
+        model: ModelPort,
+        operation_key: str,
+        runtime_run_ref: str,
+        expires_at: datetime,
+        committed_world: tuple[WorldRevision, ...] = (),
+        max_output_tokens: int = 4096,
+    ) -> AttentionDecision:
+        """Trusted orchestration only. Model must be the existing budgeted durable gateway."""
+        if any(n.advisory is not None for n in needs):
+            raise ValueError("personal context must originate in the authorized port")
+        await self._authorize(principal, needs)
+        request_digest = fingerprint(
+            [
+                [n.model_dump(mode="json") for n in needs],
+                [w.model_dump(mode="json") for w in committed_world],
+                expires_at.isoformat(),
+            ]
+        )
+        decision_ref = "atd_" + fingerprint([principal.model_dump(), operation_key])[:32]
+        replay = await self.repository.replay(principal, decision_ref, request_digest)
+        if replay is not None:
+            if replay.personalized:
+                if self.personalization is None:
+                    raise ValueError("personalization capability unavailable for private replay")
+                for need in needs:
+                    current = await self.personalization.retrieve(
+                        principal, need.tracking_ref, "relevance"
+                    )
+                    if current.outcome not in {
+                        "AVAILABLE",
+                        "EMPTY",
+                    } or not await self.personalization.revalidate(principal, current):
+                        raise ValueError("private attention replay authorization unavailable")
+            await self.repository.revalidate(principal, decision_ref)
+            return replay
+        for need in needs:
+            await self.repository.reconcile(principal, need.tracking_ref)
+        personal: list[AdvisoryContext] = []
+        admitted = []
+        for need in needs:
+            advisory_context = (
+                await self.personalization.retrieve(principal, need.tracking_ref, "relevance")
+                if self.personalization
+                else None
+            )
+            if advisory_context:
+                personal.append(advisory_context)
+            admitted.append(
+                AttentionNeed.model_validate(
+                    {
+                        **need.model_dump(),
+                        "advisory": json.loads(json.dumps(advisory_context.model_payload()))
+                        if advisory_context
+                        else None,
+                    }
+                )
+            )
+        history_epoch = await self.repository.epoch(principal)
+        exposures, commitments, feedback = await self.repository.history(
+            principal, tuple(n.tracking_ref for n in needs)
+        )
+        if await self.repository.epoch(principal) != history_epoch:
+            raise ValueError("attention history changed during assembly")
+        # No silent clipping: model construction rejects exhausted bounds.
+        context = AttentionContext(
+            needs=tuple(admitted),
+            committed_world=committed_world,
+            exposures=exposures,
+            commitments=commitments,
+            feedback=feedback,
+            epoch=history_epoch,
+            assembled_at=max(n.brief.outcome.evaluated_at for n in needs),
+            expires_at=expires_at,
+            # Publication is known, completeness of what the user knows is not.
+            exposure_complete=False,
+        )
+        await self.repository.prepare(
+            principal, context, decision_ref, request_digest, runtime_run_ref
+        )
+
+        async def revalidate() -> None:
+            await self._authorize(principal, context.needs)
+            if self.personalization:
+                for item in personal:
+                    if not await self.personalization.revalidate(principal, item):
+                        raise ValueError("attention personalization snapshot stale")
+            if committed_world:
+                if self.world is None:
+                    raise ValueError("attention committed world capability unavailable")
+                await self.world.revalidate(principal, committed_world)
+            await self.repository.revalidate(principal, decision_ref)
+
+        decision = await assess_attention(
+            model,
+            context,
+            decision_ref=decision_ref,
+            revalidate=revalidate,
+            now=self.now,
+            max_output_tokens=max_output_tokens,
+        )
+        await revalidate()
+        await self.repository.commit(principal, context, decision)
+        return decision

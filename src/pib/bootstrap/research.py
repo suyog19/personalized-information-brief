@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 from pydantic import Field
 
 from pib.adapters.openai.scoped_model import ScopedOpenAIModel
+from pib.adapters.postgres.attention import PostgresAttentionRepository
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
@@ -25,6 +26,7 @@ from pib.adapters.research_tools.http import (
     create_research_tool_provider,
 )
 from pib.agents.research.models import ResearchSourceScope
+from pib.application.attention import AttentionIntelligence
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.research_history import ResearchHistory
 from pib.application.services.briefs import BriefApplicationService
@@ -35,6 +37,7 @@ from pib.bootstrap.research_execution import ResearchExecution, research_version
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
+from pib.memory.personalization import PersonalizationPort
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
 from pib.persistence.final_briefs import PublishedBrief
 from pib.persistence.research_execution import ResearchProgram, utc_now
@@ -203,7 +206,9 @@ class AuthorizedResearchTools:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_RIGHTS_REVOKED") from None
 
 
-def compose_research(application: DurableApplication) -> ResearchApplicationService | None:
+def compose_research(
+    application: DurableApplication, *, personalization: PersonalizationPort | None = None
+) -> ResearchApplicationService | None:
     path_value = os.environ.get("PIB_RESEARCH_CONFIGURATION")
     if not path_value or os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":
         return None
@@ -302,6 +307,16 @@ def compose_research(application: DurableApplication) -> ResearchApplicationServ
         )
     if service.briefs:
         service.briefs.world_knowledge = service.world_knowledge
+    if configuration.program.attention_approval_ref is not None:
+        execution.attention = service.attention = AttentionIntelligence(
+            PostgresAttentionRepository(application.database),
+            application.service.authorization,
+            tools,
+            personalization=personalization,
+            world=service.world_knowledge,
+        )
+        if service.briefs:
+            service.briefs.attention = service.attention
     return service
 
 

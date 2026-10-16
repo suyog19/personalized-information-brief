@@ -30,6 +30,8 @@ pytestmark = pytest.mark.skipif(
         "failed",
         "research-veto",
         "world",
+        "attention",
+        "attention-world",
     ],
 )
 def test_durable_final_composition_history_and_withholding(research_worker, mode):
@@ -99,7 +101,7 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 "error": view.get("error"),
                 "runtime_error": diagnostics.get("runtime_error"),
             }
-            if mode == "world":
+            if mode in {"world", "attention-world"}:
                 assert view["knowledge_commit"] == "COMMITTED"
                 assert view["developments"][0]["current"] == "Measured result 42."
                 assert diagnostics["knowledge_proposal"]["updates"]
@@ -117,6 +119,27 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             assert len(diagnostics["composition"]["attempts"]) == (2 if mode == "revision" else 1)
             route = path + "/briefs/" + brief_id
             detail = (await client.get(route, headers=headers)).json()
+            if mode in {"attention", "attention-world"}:
+                assert (
+                    detail["attention"]["personalization_influence"]
+                    == "No personal narrative was used."
+                )
+                assert detail["feedback_available"]
+                feedback = {
+                    "idempotency_key": "same-feedback",
+                    "kind": "RELEVANCE",
+                    "expression": "This measurement helped answer my question.",
+                    "scope": "BRIEF",
+                }
+                for _ in range(2):
+                    response = await client.post(
+                        route + "/feedback", headers=headers, json=feedback
+                    )
+                    assert response.status_code == 200, response.json()
+                feedback["expression"] = "Changed payload must conflict."
+                assert (
+                    await client.post(route + "/feedback", headers=headers, json=feedback)
+                ).status_code != 200
             assert detail["content"]["title"] == "Synthetic final brief"
             assert "composition" not in detail
             assert (
@@ -129,7 +152,7 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 assert (
                     len((await client.get(path + "/briefs", headers=headers)).json()["briefs"]) == 1
                 )
-            if mode == "world":
+            if mode in {"world", "attention-world"}:
                 rerun = await client.post(
                     path + "/research", headers=write_headers, json={"rerun_of": ref}
                 )

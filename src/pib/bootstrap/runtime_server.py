@@ -64,7 +64,12 @@ def product_api(
     knowledge: KnowledgeProduct | None = None,
 ) -> ProductAPI:
     canonical = PostgresCanonicalIntentRepository(application.database)
-    research = compose_research(application)
+    from pib.application.personalization import AuthorizedPersonalization
+
+    research = compose_research(
+        application,
+        personalization=AuthorizedPersonalization(knowledge.capability) if knowledge else None,
+    )
     monitoring = FulfilmentService(
         PostgresMonitoring(application.database),
         PostgresTrackingRepository(application.database),

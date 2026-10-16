@@ -2,9 +2,11 @@
 
 from typing import Any, Protocol
 
+from pib.application.attention import AttentionIntelligence
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.ports import TrackingRepository
 from pib.application.world import WorldKnowledge
+from pib.core.attention import AttentionFeedback
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
@@ -50,6 +52,7 @@ def brief_projection(brief: PublishedBrief, record: TrackingRecord) -> dict[str,
 
 class BriefApplicationService:
     world_knowledge: WorldKnowledge | None = None
+    attention: AttentionIntelligence | None = None
 
     def __init__(
         self,
@@ -117,7 +120,24 @@ class BriefApplicationService:
         if not await self._live(principal, brief):
             raise ProductError("NOT_FOUND")
         view = brief_projection(brief, record)
+        if self.attention and not sources_only:
+            view["feedback_available"] = True
+            view["attention"] = (
+                await self.attention.explain(
+                    principal, identity, brief.composition.selection.decision_ref
+                )
+                if brief.composition.selection
+                else None
+            )
         return {"brief_id": brief.brief_ref, "sources": view["sources"]} if sources_only else view
+
+    async def feedback(
+        self, principal: Principal, identity: str, brief_ref: str, feedback: AttentionFeedback
+    ) -> None:
+        if self.attention is None or feedback.brief_ref != brief_ref:
+            raise ProductError("UNAVAILABLE")
+        await self.read(principal, identity, brief_ref)
+        await self.attention.repository.feedback(principal, feedback)
 
     async def diagnostic_history(
         self, principal: Principal, identity: str

@@ -92,6 +92,20 @@ class ResearchModel(TestModel):
                 self.mode = "veto"
 
     async def generate(self, request, output_type):
+        from pib.core.attention import AttentionProposal, AttentionReview
+
+        if output_type in {AttentionProposal, AttentionReview}:
+            from tests.integration.test_attention import FixtureModel
+
+            value = json.loads(request.input_json)
+            context = value["full_context"] if output_type is AttentionReview else value
+            await count_call(
+                self.database,
+                output_type.__name__,
+                request.operation_ref,
+                context["needs"][0]["brief"]["outcome"]["run_ref"],
+            )
+            return await FixtureModel().generate(request, output_type)
         if output_type is FulfilmentProposal:
             value = json.loads(request.input_json)
             catalogue = value["fulfilment_capability_catalogue"]
@@ -358,7 +372,7 @@ class ResearchModel(TestModel):
             ]
         assessment = "INCONCLUSIVE" if not findings else "PARTIAL" if incomplete else "SUFFICIENT"
         knowledge = None
-        if self.brief_mode in {"world", "world-recurring"}:
+        if self.brief_mode in {"world", "world-recurring", "attention-world"}:
             from tests.unit.test_world import update
 
             context = value["world_context"]
@@ -520,11 +534,14 @@ def application(dsn, mode="supported"):
         provider_rights_ref="synthetic-discovery",
         source_policy_ref="synthetic-source",
         brief_composition_approval_ref="UNPAID_FIXTURE_ONLY" if mode.startswith("brief-") else None,
+        attention_approval_ref="UNPAID_ATTENTION_FIXTURE"
+        if mode in {"brief-attention", "brief-attention-world"}
+        else None,
         recurring_approval_ref="UNPAID_RECURRING_FIXTURE"
         if mode in {"brief-recurring", "brief-world-recurring"}
         else None,
         world_knowledge_approval_ref="UNPAID_WORLD_FIXTURE"
-        if mode in {"brief-world", "brief-world-recurring"}
+        if mode in {"brief-world", "brief-world-recurring", "brief-attention-world"}
         else None,
         limits=ResourceLimits(
             max_steps=16,
@@ -580,11 +597,21 @@ def application(dsn, mode="supported"):
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
-    if mode in {"brief-world", "brief-world-recurring"}:
+    if mode in {"brief-attention", "brief-attention-world"}:
+        from pib.adapters.postgres.attention import PostgresAttentionRepository
+        from pib.application.attention import AttentionIntelligence
+
+        execution.attention = research.attention = AttentionIntelligence(
+            PostgresAttentionRepository(database), authorization, tools
+        )
+        research.briefs.attention = research.attention
+    if mode in {"brief-world", "brief-world-recurring", "brief-attention-world"}:
         execution.world_knowledge = research.world_knowledge = WorldKnowledge(
             PostgresWorldRepository(database), authorization, tools
         )
         research.briefs.world_knowledge = research.world_knowledge
+        if research.attention:
+            research.attention.world = research.world_knowledge
     return app, research, program
 
 

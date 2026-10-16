@@ -471,6 +471,9 @@ class FulfilmentService:
                     )
                 continue
 
+        if self.research and self.research.attention:
+            await self.research.attention.sweep()
+
     async def read(
         self,
         principal: Principal,

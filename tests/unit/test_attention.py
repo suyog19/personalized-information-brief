@@ -1,0 +1,310 @@
+"""Attention control/calibration fixtures. These do not establish model semantic quality."""
+
+import asyncio
+import json
+from datetime import timedelta
+
+import pytest
+
+from pib.agents.research.attention import assess_attention, semantic_attention_input
+from pib.core.attention import (
+    AttentionContext,
+    AttentionNeed,
+    AttentionProposal,
+    AttentionReview,
+    attention_refs,
+    attention_selection,
+    candidate_ref,
+    validate_attention,
+)
+from pib.core.final_brief import validate_content
+from pib.model.models import ModelResponse, ModelUsage
+from tests.unit.test_final_brief import fixture
+
+
+def attention_fixture(**changes):
+    brief, content = fixture()
+    need = AttentionNeed(
+        tracking_ref="tracking-fixture", edit_token="version-token", brief=brief, **changes
+    )
+    context = AttentionContext(
+        needs=(need,),
+        epoch=0,
+        assembled_at=brief.outcome.evaluated_at,
+        expires_at=brief.outcome.evaluated_at + timedelta(days=1),
+    )
+    return context, content
+
+
+def proposal_for(context, action="SEND", communication="SEND"):
+    return AttentionProposal(
+        summary="Judge the complete need and its unresolved obligations together.",
+        needs=tuple(
+            {
+                "need_ref": n.need_ref,
+                "reconsider_at": context.assembled_at + timedelta(hours=1)
+                if communication == "BLOCKED"
+                else None,
+                "communication": communication,
+                "importance": "The requested measurement answers this information need.",
+                "urgency": "No unsupported immediate deadline is inferred.",
+                "priority": "Preserve binding communication before advisory ranking.",
+                "rationale": "Evaluated evidence supports qualified communication.",
+                "personalization_influence": "No personal narrative was used.",
+                "basis_refs": [n.need_ref],
+            }
+            for n in context.needs
+        ),
+        candidates=tuple(
+            {
+                "candidate_ref": ref,
+                "action": action,
+                "world_novelty": "UNKNOWN",
+                "knowledge_novelty": "UNKNOWN",
+                "user_novelty": "UNKNOWN",
+                "rationale": "Novelty remains qualified independently of publication.",
+                "basis_refs": [ref],
+                "reconsider_at": context.assembled_at + timedelta(hours=1)
+                if action in {"DEFER", "BLOCK", "RESEARCH"}
+                else None,
+            }
+            for ref in context.candidates
+        ),
+        commitments=tuple(
+            {
+                "commitment_ref": c.commitment_ref,
+                "action": "RECONSIDER",
+                "rationale": "Keep the unresolved obligation visible.",
+                "reconsider_at": context.assembled_at + timedelta(hours=1),
+            }
+            for c in context.commitments
+        ),
+    )
+
+
+def review_for(context, **changes):
+    return AttentionReview.model_validate(
+        {
+            "verdict": "ACCEPT",
+            "summary": "Fixed contract fixture, not semantic judgment.",
+            "checked_refs": sorted(attention_refs(context)),
+            "objections": [],
+            **changes,
+        }
+    )
+
+
+class FixedAttentionModel:
+    def __init__(self, context=None, proposal=None, review=None):
+        self.context, self.proposal, self.review = context, proposal, review
+        self.calls = []
+
+    async def generate(self, request, output_type):
+        self.calls.append(request)
+        if self.context is None:
+            data = json.loads(request.input_json)
+            # Runtime fixtures can supply a preconstructed context through a factory.
+            raise AssertionError(f"Missing fixture context for {data.keys()}")
+        output = self.proposal or proposal_for(self.context)
+        if output_type is AttentionReview:
+            output = self.review or review_for(self.context)
+        return ModelResponse(
+            output=output.model_dump(mode="json"),
+            provider="fixture",
+            model="fixed-unpaid",
+            usage=ModelUsage(),
+        )
+
+
+def test_holistic_two_calls_and_input_identity_minimization():
+    context, _ = attention_fixture()
+    model = FixedAttentionModel(context)
+    checks = []
+
+    async def check():
+        checks.append(True)
+
+    decision = asyncio.run(
+        assess_attention(
+            model,
+            context,
+            decision_ref="atd_fixture",
+            revalidate=check,
+            now=lambda: context.assembled_at,
+        )
+    )
+    assert len(model.calls) == 2 and len(checks) == 3
+    assert model.calls[0].prompt_version == "attention-v0.1"
+    assert model.calls[1].prompt_version == "attention-review-v0.1"
+    assert "tracking-fixture" not in model.calls[0].input_json
+    assert "version-token" not in model.calls[0].input_json
+    assert "epoch" not in json.loads(model.calls[0].input_json)
+    assert attention_selection(context.needs[0], decision).selected_refs == {"finding:1"}
+
+
+@pytest.mark.parametrize("action", ["DEFER", "SUPPRESS", "RESEARCH", "BLOCK"])
+def test_protected_findings_cannot_be_filtered_even_with_accept(action):
+    context, _ = attention_fixture()
+    with pytest.raises(ValueError):
+        validate_attention(
+            context, proposal_for(context, action), review_for(context), context.assembled_at
+        )
+
+
+@pytest.mark.parametrize("communication", ["SILENT", "BLOCKED"])
+def test_every_occurrence_obligation_survives_low_relevance(communication):
+    context, _ = attention_fixture(communication="REQUIRED")
+    with pytest.raises(ValueError, match="required occurrence"):
+        validate_attention(
+            context,
+            proposal_for(context, communication=communication),
+            review_for(context),
+            context.assembled_at,
+        )
+
+
+@pytest.mark.parametrize("action", ["DEFER", "SUPPRESS", "RESEARCH"])
+def test_valid_optional_alternatives_are_representable(action):
+    context, _ = attention_fixture(communication="OPTIONAL", protected_finding_refs=())
+    validate_attention(
+        context, proposal_for(context, action, "SILENT"), review_for(context), context.assembled_at
+    )
+
+
+def test_permission_cannot_be_granted_by_model_or_obligation():
+    context, _ = attention_fixture(permitted=False, communication="REQUIRED")
+    with pytest.raises(ValueError, match="permission"):
+        validate_attention(
+            context, proposal_for(context), review_for(context), context.assembled_at
+        )
+    validate_attention(
+        context,
+        proposal_for(context, "BLOCK", "BLOCKED"),
+        review_for(context),
+        context.assembled_at,
+    )
+
+
+@pytest.mark.parametrize(
+    "category",
+    [
+        "OBLIGATION",
+        "OMISSION",
+        "NOVELTY",
+        "URGENCY",
+        "CONSOLIDATION",
+        "PRIVACY",
+        "DEFERRAL",
+        "CONTEXT",
+    ],
+)
+@pytest.mark.parametrize("verdict", ["ACCEPT", "REJECT"])
+def test_calibration_defect_objections_veto_even_false_accept(category, verdict):
+    context, _ = attention_fixture()
+    review = review_for(
+        context,
+        verdict=verdict,
+        objections=[
+            {
+                "severity": "MATERIAL",
+                "category": category,
+                "message": "Injected material defect.",
+                "context_refs": [next(iter(context.candidates))],
+            }
+        ],
+    )
+    with pytest.raises(ValueError, match="veto"):
+        validate_attention(context, proposal_for(context), review, context.assembled_at)
+
+
+@pytest.mark.parametrize("refs", [[], ["foreign"], ["foreign", "foreign"]])
+def test_missing_foreign_or_duplicate_evaluator_coverage_rejected(refs):
+    context, _ = attention_fixture()
+    with pytest.raises(ValueError, match="coverage"):
+        validate_attention(
+            context,
+            proposal_for(context),
+            review_for(context, checked_refs=refs),
+            context.assembled_at,
+        )
+
+
+def test_incomplete_context_cannot_authorize_silence():
+    context, _ = attention_fixture(communication="OPTIONAL", protected_finding_refs=())
+    context = context.model_copy(update={"complete": False})
+    with pytest.raises(ValueError, match="incomplete"):
+        validate_attention(
+            context,
+            proposal_for(context, "SUPPRESS", "SILENT"),
+            review_for(context),
+            context.assembled_at,
+        )
+
+
+@pytest.mark.parametrize("novelty", ["NEW", "KNOWN", "CHANGED"])
+def test_unknown_exposure_is_neither_seen_nor_unseen(novelty):
+    context, _ = attention_fixture()
+    proposal = proposal_for(context)
+    changed = proposal.model_copy(
+        update={
+            "candidates": (proposal.candidates[0].model_copy(update={"user_novelty": novelty}),)
+        }
+    )
+    with pytest.raises(ValueError, match="exposure"):
+        validate_attention(context, changed, review_for(context), context.assembled_at)
+
+
+def test_missing_candidate_cannot_be_hidden_from_review():
+    context, _ = attention_fixture()
+    proposal = proposal_for(context).model_copy(update={"candidates": ()})
+    with pytest.raises(ValueError, match="candidate coverage"):
+        validate_attention(context, proposal, review_for(context), context.assembled_at)
+
+
+def test_attention_does_not_change_legacy_all_findings_validator():
+    context, content = attention_fixture()
+    validate_content(context.needs[0].brief, content)
+    with pytest.raises(ValueError, match="omits"):
+        validate_content(context.needs[0].brief, content.model_copy(update={"findings": ()}))
+
+
+def test_source_text_and_personal_context_have_distinct_authority():
+    context, _ = attention_fixture()
+    payload = semantic_attention_input(context)
+    assert "candidate_index" in payload
+    assert context.needs[0].advisory is None
+    assert candidate_ref("one-run", "finding:1") != candidate_ref("other-run", "finding:1")
+
+
+@pytest.mark.parametrize("action", ["SUPPRESS", "DEFER", "RESEARCH"])
+def test_reviewed_canonical_policy_interpretation_can_authorize_legitimate_silence(action):
+    context, _ = attention_fixture()
+    proposal = proposal_for(context, action, "SILENT")
+    judgment = proposal.needs[0].model_copy(
+        update={
+            "policy_status": "ASSESSED",
+            "communication_obligation": "OPTIONAL",
+            "policy_basis_refs": (context.needs[0].brief.intent.canonical_ref,),
+        }
+    )
+    proposal = proposal.model_copy(update={"needs": (judgment,)})
+    validate_attention(context, proposal, review_for(context), context.assembled_at)
+
+
+def test_semantic_policy_cannot_relax_previously_accepted_required_control():
+    context, _ = attention_fixture(communication="REQUIRED")
+    proposal = proposal_for(context, "SUPPRESS", "SILENT")
+    judgment = proposal.needs[0].model_copy(
+        update={
+            "policy_status": "ASSESSED",
+            "communication_obligation": "OPTIONAL",
+            "policy_basis_refs": (context.needs[0].brief.intent.canonical_ref,),
+        }
+    )
+    with pytest.raises(ValueError, match="required occurrence"):
+        validate_attention(
+            context,
+            proposal.model_copy(update={"needs": (judgment,)}),
+            review_for(context),
+            context.assembled_at,
+        )

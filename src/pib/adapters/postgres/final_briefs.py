@@ -4,11 +4,17 @@ from typing import Any
 
 from psycopg.types.json import Jsonb
 
+from pib.adapters.postgres.attention import attention_published, validate_persisted_selection
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.research import Connection, locked_run, retained_run
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
-from pib.core.final_brief import BriefComposition, composition_input, validate_composition
+from pib.core.final_brief import (
+    BriefComposition,
+    composition_fingerprint,
+    composition_input,
+    validate_composition,
+)
 from pib.core.research import SourceObservation
 from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
@@ -30,8 +36,10 @@ async def store_final_brief(
     row = await locked_run(cx, scope, run_ref)
     composition = BriefComposition.model_validate_json(composition.model_dump_json())
     input = composition_input(intent, completion, sources)
-    if composition.input_fingerprint != fingerprint(input.model_dump(mode="json")):
+    if composition.input_fingerprint != composition_fingerprint(input, composition.selection):
         raise ValueError("composition has mismatched approved research")
+    if composition.selection is not None:
+        await validate_persisted_selection(cx, scope, run_ref, composition.selection)
     if contains_research_secret_or_payment_data(composition.model_dump(mode="json")):
         raise fail(ErrorCategory.INVALID_OPERATION, "BRIEF_PRIVACY_DENIED")
     digest = fingerprint(composition.model_dump(mode="json"))
@@ -168,6 +176,8 @@ async def store_final_brief(
             deadline,
         ),
     )
+
+    await attention_published(cx, scope, run_ref, brief.brief_ref)
 
 
 class PostgresFinalBriefs:

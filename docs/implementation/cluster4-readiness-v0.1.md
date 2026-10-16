@@ -1,7 +1,7 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
-Recorded 16 October 2026. **NOT READY at Gate A; no Cluster 4 implementation or
-functional acceptance is claimed.** This is the single traceability/evidence record
+Recorded 16 October 2026. **Gate A PASS for unpaid implementation after owner-directed reconciliation.
+Implementation/semantic/formal acceptance remain separate.** This is the single traceability/evidence record
 for the [proposed architecture](../architecture/cluster4-attention-intelligence-v0.1.md),
 using the [capability QA standard](../development/capability-development-qa-standard.md).
 Do not interpret planned test names as files that already exist.
@@ -138,19 +138,21 @@ architecture review or security sign-off.
 | Pre-commit async consent check has a race | Atomic generation/lifecycle fence in the commit transaction | S12/S22; implementation/race tests pending |
 | Small bounds could silently omit an outstanding obligation | Explicit incomplete-context outcome; no affected omission decision from incomplete inputs | S13/S28; proposed, not demonstrated |
 | Decision commit could fabricate exposure on composition/publication failure | Publication transaction owns exposure and fulfilment association | S23; fault-injection tests pending |
-| Stored personal rationale can survive knowledge deletion through review or Runtime copy | D1 proposes private derived-artifact dependency/invalidation/purge amendment | **UNRESOLVED protected lifecycle decision**; S19/S20 |
+| Stored personal rationale can survive knowledge deletion through review or Runtime copy | D1 proposes private derived-artifact dependency/invalidation/purge amendment | D1 RESOLVED within agreed privacy direction; implementation tests required; S19/S20 |
 | Internal ACCEPT could hide omissions or reject legitimate alternatives | Full candidate/coverage reviewer input plus distinct semantic calibration | S24–26; deterministic and semantic testing pending |
 
-Gate result: **NOT READY**, 16 October 2026. Critical scenario coverage is drafted;
-the architecture can describe acceptable outcomes but cannot yet claim an approved
-lifecycle for private personal derivations. D1 needs the owner/relevant security
-decision described in the architecture. Independent challenge remains pending across
-the existing five lanes, particularly Relevance/Personalization, Evidence/Evaluation
-and Product/Platform. No reviewer/sign-off has been fabricated.
+Gate result: **PASS for unpaid implementation**, 16 October 2026, following the
+owner continuation: all nine principles are explicit authoritative inputs, the
+architecture was reconciled, and D1 is resolved by private dependency-bound artifacts,
+current-generation access fences and existing privileged purge authority. See the
+[engineering security review](cluster4-security-review-v0.1.md). The scenario-driven
+adversarial challenge is author-executed, with identity/method disclosed; it is not
+independent human sign-off. Independent five-lane/cross-boundary merge review remains
+required. No critical design conflict requires changing the owner-approved decisions.
 
-Gate B production implementation does not start before these conditions are resolved.
-No capability status is promoted. This is the mandatory safety/architecture boundary,
-not a request to approve ordinary file/test implementation details.
+Gate A readiness authorizes implementation, not a claim that controls already work.
+No capability acceptance, paid run, deployment or merge is authorized by this gate.
+Earlier NOT READY evidence remains in commit `6174a6b`.
 
 ## Gate C calibration protocol (prepared, not executed)
 

@@ -24,11 +24,13 @@ from pib.agents.research.skills import (
     SCHEMA_VERSION,
     WORLD_SYNTHESIS_VERSION,
 )
+from pib.application.attention import AttentionIntelligence
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
 from pib.application.research_history import ResearchHistoryPort
 from pib.application.workbench import ConversationHistoryPort
 from pib.application.world import WorldKnowledge, WorldResearchTool
+from pib.core.attention import AttentionNeed, attention_selection
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
     COMPOSER_VERSION,
@@ -119,6 +121,11 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
         runtime="pii-runtime-v0.1",
         runtime_configuration=fingerprint(program.model_dump(mode="json")),
         capability_versions={
+            **(
+                {"attention": "v0.1", "attention-review": "v0.1"}
+                if program.attention_approval_ref
+                else {}
+            ),
             "search": "v0.1",
             "inspection": "v0.1",
             "research-storage": "v0.1",
@@ -347,6 +354,7 @@ class ResearchExecution:
         self.tracking, self.history = tracking, history
         self.research_history: ResearchHistoryPort | None = None
         self.world_knowledge: WorldKnowledge | None = None
+        self.attention: AttentionIntelligence | None = None
 
     async def _dialogue(
         self, launch: ResearchLaunch
@@ -579,7 +587,9 @@ class ResearchExecution:
             min(
                 maximum_actions - int(working["iteration"]),
                 record.limits.max_tool_calls - record.snapshot.usage.tool_calls,
-                record.limits.max_model_calls - record.snapshot.usage.model_calls - 3,
+                record.limits.max_model_calls
+                - record.snapshot.usage.model_calls
+                - (5 if launch.program.attention_approval_ref else 3),
             ),
         )
         discovery_available, source_scopes = self.tools.catalog()
@@ -1042,9 +1052,54 @@ class ResearchExecution:
             proposal=proposal, review=review, disposition=review.publication_disposition
         )
         composition = None
+        selection = None
+        if launch.program.attention_approval_ref and completion.disposition != "WITHHELD":
+            if self.attention is None:
+                raise ValueError("approved attention capability unavailable")
+            deadline = await self.attention.repository.deadline(principal, run_ref)
+            need = AttentionNeed(
+                tracking_ref=launch.admission.tracking_ref,
+                edit_token=launch.admission.expected_edit_token,
+                brief=composition_input(intent, completion, sources),
+                occurrence_ref=str(launch.start.input["execution_key"])
+                if launch.start.input.get("execution_key")
+                else None,
+            )
+            try:
+                attention_decision = await self.attention.evaluate(
+                    principal,
+                    (need,),
+                    model=model,
+                    operation_key=run_ref + ":attention",
+                    runtime_run_ref=record.snapshot.agent_run_id,
+                    expires_at=deadline,
+                    committed_world=tuple(
+                        WorldRevision.model_validate(x) for x in working.get("world_context", [])
+                    ),
+                    max_output_tokens=record.limits.max_output_tokens,
+                )
+                selection = attention_selection(need, attention_decision)
+            except Exception:
+                await self.tools.revalidate_evidence(principal, run_ref)
+                await context_check()
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":attention-failed",
+                        actor="attention",
+                        kind="attention.failed",
+                        summary="Attention failed; research retained without a final brief.",
+                        occurred_at=completion.review.assessed_at,
+                    ),
+                )
+                await self.sessions.finish(principal, run_ref, intent, completion)
+                raise
+
         if (
             launch.program.brief_composition_approval_ref is not None
             and completion.disposition != "WITHHELD"
+            and (selection is None or selection.communicate)
         ):
             await self.sessions.event(
                 principal,
@@ -1074,6 +1129,7 @@ class ResearchExecution:
                     composition_input(intent, completion, sources),
                     operation_ref=action_ref + ":brief",
                     now=utc_now,
+                    **({"selection": selection} if selection is not None else {}),
                 )
             except Exception:
                 # Persist a truthful failure without swallowing uncertain charges.

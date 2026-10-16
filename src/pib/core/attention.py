@@ -1,0 +1,427 @@
+"""Attention v0.1: semantic judgments are proposals, never publication authority."""
+
+from datetime import datetime
+from typing import Final, Literal
+
+from pydantic import AwareDatetime, Field, JsonValue, model_validator
+
+from pib.core.brief_selection import BriefSelection, FindingCoverage
+from pib.core.final_brief import BriefInput
+from pib.core.final_brief import fingerprint as fingerprint
+from pib.core.types import Contract, Reference
+from pib.core.world import WorldRevision
+
+ATTENTION_VERSION: Final = "attention-v0.1"
+ATTENTION_REVIEW_VERSION: Final = "attention-review-v0.1"
+Action = Literal["SEND", "DEFER", "SUPPRESS", "RESEARCH", "BLOCK"]
+Novelty = Literal["NEW", "KNOWN", "CHANGED", "UNKNOWN"]
+
+
+def candidate_ref(run_ref: str, finding_ref: str) -> str:
+    return "atc_" + fingerprint([run_ref, finding_ref])[:32]
+
+
+class AttentionNeed(Contract):
+    """Only trusted application admission supplies policy, never model output.
+
+    Missing accepted communication policy uses conservative legacy protection.
+    The semantic need and all qualifications remain available to independent review.
+    """
+
+    tracking_ref: Reference
+    edit_token: Reference
+    brief: BriefInput
+    occurrence_ref: Reference | None = None
+    communication: Literal["REQUIRED", "OPTIONAL", "UNRESOLVED"] = "UNRESOLVED"
+    permitted: bool = True
+    protected_finding_refs: tuple[Reference, ...] | None = None
+    advisory: dict[str, JsonValue] | None = None
+
+    @property
+    def need_ref(self) -> str:
+        return "atn_" + fingerprint([self.brief.outcome.run_ref, self.tracking_ref])[:32]
+
+    @property
+    def protected(self) -> set[str]:
+        findings = {f.finding_ref for f in self.brief.outcome.findings}
+        return findings if self.protected_finding_refs is None else set(self.protected_finding_refs)
+
+    @model_validator(mode="after")
+    def coherent(self) -> "AttentionNeed":
+        if not self.protected.issubset({f.finding_ref for f in self.brief.outcome.findings}):
+            raise ValueError("attention protection references unknown finding")
+        if self.communication == "UNRESOLVED" and self.protected_finding_refs is not None:
+            raise ValueError("unresolved communication policy cannot relax legacy coverage")
+        if self.advisory and self.advisory.get("authority") != "ADVISORY_ONLY":
+            raise ValueError("personal context must be advisory")
+        return self
+
+
+class Exposure(Contract):
+    brief_ref: Reference
+    run_ref: Reference
+    finding_refs: tuple[Reference, ...] = Field(max_length=30)
+    published_at: AwareDatetime
+    # A publication association never asserts reading or comprehension.
+
+
+class AttentionCommitment(Contract):
+    commitment_ref: Reference
+    tracking_ref: Reference
+    canonical_ref: Reference
+    canonical_version: int = Field(ge=1)
+    edit_token: Reference
+    candidate_ref: Reference
+    decision_ref: Reference
+    version: int = Field(ge=1)
+    state: Literal["OPEN", "BLOCKED", "FULFILLED", "CANCELLED", "SUPERSEDED", "EXPIRED"]
+    reconsider_at: AwareDatetime
+    expires_at: AwareDatetime
+    resolution: Literal[
+        "PENDING", "PUBLISHED", "USER_CANCELLED", "VERSION_CHANGED", "RIGHTS_LOST", "EXPIRED"
+    ] = "PENDING"
+    publication_ref: Reference | None = None
+
+
+class AttentionFeedback(Contract):
+    feedback_ref: Reference
+    brief_ref: Reference
+    kind: Literal["RELEVANCE", "USEFULNESS", "CORRECTNESS"]
+    expression: str = Field(min_length=1, max_length=2000)
+    scope: Literal["BRIEF", "INTENT"] = "BRIEF"
+    recorded_at: AwareDatetime
+
+
+class AttentionContext(Contract):
+    version: Literal["attention-v0.1"] = ATTENTION_VERSION
+    needs: tuple[AttentionNeed, ...] = Field(min_length=1, max_length=3)
+    committed_world: tuple[WorldRevision, ...] = Field(default=(), max_length=12)
+    exposures: tuple[Exposure, ...] = Field(default=(), max_length=60)
+    exposure_complete: bool = False
+    commitments: tuple[AttentionCommitment, ...] = Field(default=(), max_length=20)
+    feedback: tuple[AttentionFeedback, ...] = Field(default=(), max_length=20)
+    complete: bool = True
+    epoch: int = Field(ge=0)
+    assembled_at: AwareDatetime
+    expires_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def bounded(self) -> "AttentionContext":
+        refs = [need.need_ref for need in self.needs]
+        if len(refs) != len(set(refs)):
+            raise ValueError("duplicate attention need")
+        if sum(len(n.brief.outcome.findings) for n in self.needs) > 30:
+            raise ValueError("attention candidate bound exceeded")
+        if self.expires_at <= self.assembled_at:
+            raise ValueError("attention context expired")
+        if any(w.expires_at < self.expires_at for w in self.committed_world):
+            raise ValueError("attention outlives committed world context")
+        if len(self.model_dump_json().encode()) > 192000:
+            raise ValueError("attention input exceeds byte bound")
+        return self
+
+    @property
+    def fingerprint(self) -> str:
+        return fingerprint(self.model_dump(mode="json"))
+
+    @property
+    def candidates(self) -> dict[str, tuple[AttentionNeed, str]]:
+        return {
+            candidate_ref(n.brief.outcome.run_ref, f.finding_ref): (n, f.finding_ref)
+            for n in self.needs
+            for f in n.brief.outcome.findings
+        }
+
+
+class NeedAttention(Contract):
+    need_ref: Reference
+    communication: Literal["SEND", "SILENT", "BLOCKED"]
+    importance: str = Field(min_length=1, max_length=2000)
+    urgency: str = Field(min_length=1, max_length=2000)
+    priority: str = Field(min_length=1, max_length=2000)
+    rationale: str = Field(min_length=1, max_length=2000)
+    personalization_influence: str = Field(min_length=1, max_length=2000)
+    personalization_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
+    basis_refs: tuple[Reference, ...] = Field(min_length=1, max_length=30)
+    reconsider_at: AwareDatetime | None = None
+    policy_status: Literal["UNCHANGED", "ASSESSED"] = "UNCHANGED"
+    communication_obligation: Literal["REQUIRED", "OPTIONAL", "UNRESOLVED"] = "UNRESOLVED"
+    protected_finding_refs: tuple[Reference, ...] = Field(default=(), max_length=30)
+    policy_basis_refs: tuple[Reference, ...] = Field(default=(), max_length=30)
+
+
+class CandidateAttention(Contract):
+    candidate_ref: Reference
+    action: Action
+    world_novelty: Novelty
+    knowledge_novelty: Novelty
+    user_novelty: Novelty
+    rationale: str = Field(min_length=1, max_length=2000)
+    basis_refs: tuple[Reference, ...] = Field(min_length=1, max_length=30)
+    group_ref: Reference | None = None
+    reconsider_at: AwareDatetime | None = None
+    correction_of: Reference | None = None
+    user_knowledge_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
+
+
+class CommitmentResolution(Contract):
+    commitment_ref: Reference
+    action: Literal["RECONSIDER", "CANCEL", "SUPERSEDE"]
+    rationale: str = Field(min_length=1, max_length=2000)
+    replacement_candidate_ref: Reference | None = None
+    reconsider_at: AwareDatetime
+
+
+class AttentionProposal(Contract):
+    summary: str = Field(min_length=1, max_length=4000)
+    needs: tuple[NeedAttention, ...] = Field(min_length=1, max_length=3)
+    candidates: tuple[CandidateAttention, ...] = Field(max_length=30)
+    commitments: tuple[CommitmentResolution, ...] = Field(max_length=20)
+
+
+class AttentionObjection(Contract):
+    severity: Literal["MINOR", "MATERIAL", "CRITICAL"]
+    category: Literal[
+        "OBLIGATION",
+        "OMISSION",
+        "NOVELTY",
+        "URGENCY",
+        "CONSOLIDATION",
+        "PRIVACY",
+        "DEFERRAL",
+        "CONTEXT",
+        "RELEVANCE",
+    ]
+    message: str = Field(min_length=1, max_length=2000)
+    context_refs: tuple[Reference, ...] = Field(min_length=1, max_length=30)
+
+
+class AttentionReview(Contract):
+    verdict: Literal["ACCEPT", "REJECT"]
+    summary: str = Field(min_length=1, max_length=4000)
+    checked_refs: tuple[Reference, ...] = Field(max_length=80)
+    objections: tuple[AttentionObjection, ...] = Field(max_length=30)
+
+
+class AttentionDecision(Contract):
+    version: Literal["attention-v0.1"] = ATTENTION_VERSION
+    review_version: Literal["attention-review-v0.1"] = ATTENTION_REVIEW_VERSION
+    decision_ref: Reference
+    context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    review_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    proposal: AttentionProposal
+    review: AttentionReview
+    operation_refs: tuple[Reference, Reference]
+    provider_models: tuple[Reference, Reference]
+    decided_at: AwareDatetime
+    personalized: bool = False
+
+
+def attention_refs(context: AttentionContext) -> set[str]:
+    return {
+        *(n.need_ref for n in context.needs),
+        *context.candidates,
+        *(c.commitment_ref for c in context.commitments),
+    }
+
+
+def effective_attention_policy(
+    need: AttentionNeed, judgment: NeedAttention
+) -> tuple[str, set[str]]:
+    """Reviewed operational interpretation cannot relax already accepted controls.
+
+    Natural-language interpretation is semantic work, not keyword policy code.
+    Missing/unresolved assessment retains conservative legacy protection.
+    """
+    if judgment.policy_status == "ASSESSED":
+        if not judgment.policy_basis_refs or set(judgment.policy_basis_refs) != {
+            need.brief.intent.canonical_ref
+        }:
+            raise ValueError("attention policy lacks exact canonical basis")
+        findings = {f.finding_ref for f in need.brief.outcome.findings}
+        if not set(judgment.protected_finding_refs).issubset(findings):
+            raise ValueError("attention policy protects unknown finding")
+        if judgment.communication_obligation != "UNRESOLVED" and need.communication == "UNRESOLVED":
+            return judgment.communication_obligation, set(judgment.protected_finding_refs)
+        return need.communication, need.protected | set(judgment.protected_finding_refs)
+    if (
+        judgment.policy_basis_refs
+        or judgment.protected_finding_refs
+        or judgment.communication_obligation != "UNRESOLVED"
+    ):
+        raise ValueError("unchanged attention policy contains a new assessment")
+    return need.communication, need.protected
+
+
+def validate_attention(
+    context: AttentionContext, proposal: AttentionProposal, review: AttentionReview, now: datetime
+) -> None:
+    """Enforce policy/coverage; do not pretend to decide contextual semantic truth."""
+    context = AttentionContext.model_validate_json(context.model_dump_json())
+    proposal = AttentionProposal.model_validate_json(proposal.model_dump_json())
+    review = AttentionReview.model_validate_json(review.model_dump_json())
+    if not context.complete or now >= context.expires_at:
+        raise ValueError("attention context incomplete or expired")
+    refs = attention_refs(context)
+    if (
+        len(review.checked_refs) != len(set(review.checked_refs))
+        or set(review.checked_refs) != refs
+    ):
+        raise ValueError("attention review lacks full candidate/need/commitment coverage")
+    objection_refs = refs | {n.brief.intent.canonical_ref for n in context.needs}
+    objection_refs.update(n.brief.outcome.outcome_ref for n in context.needs)
+    objection_refs.update(o.observation_ref for n in context.needs for o in n.brief.observations)
+    objection_refs.update(w.update.identity_ref for w in context.committed_world)
+    for objection in review.objections:
+        if not set(objection.context_refs).issubset(objection_refs):
+            raise ValueError("attention review has foreign citations")
+    if review.verdict != "ACCEPT" or any(o.severity != "MINOR" for o in review.objections):
+        raise ValueError("attention independent review veto")
+    need_map = {n.need_ref: n for n in context.needs}
+    if len(proposal.needs) != len(need_map) or {n.need_ref for n in proposal.needs} != set(
+        need_map
+    ):
+        raise ValueError("attention need coverage differs")
+    candidates = context.candidates
+    if len(proposal.candidates) != len(candidates) or {
+        c.candidate_ref for c in proposal.candidates
+    } != set(candidates):
+        raise ValueError("attention candidate coverage differs")
+    if len(proposal.commitments) != len(context.commitments) or {
+        c.commitment_ref for c in proposal.commitments
+    } != {c.commitment_ref for c in context.commitments}:
+        raise ValueError("attention commitment reconsideration omitted")
+    basis = (
+        refs
+        | {n.brief.intent.canonical_ref for n in context.needs}
+        | {w.update.identity_ref for w in context.committed_world}
+    )
+    basis.update(o.observation_ref for n in context.needs for o in n.brief.observations)
+    for resolution in proposal.commitments:
+        if resolution.action != "RECONSIDER":
+            raise ValueError("model cannot cancel or supersede an outstanding obligation")
+        if not now < resolution.reconsider_at <= context.expires_at:
+            raise ValueError("commitment reconsideration lacks a future bound")
+        if resolution.replacement_candidate_ref:
+            previous = next(
+                c for c in context.commitments if c.commitment_ref == resolution.commitment_ref
+            )
+            replacement = candidates.get(resolution.replacement_candidate_ref)
+            if replacement is None or replacement[0].tracking_ref != previous.tracking_ref:
+                raise ValueError("commitment replacement crosses intent boundary")
+            action = next(
+                c.action
+                for c in proposal.candidates
+                if c.candidate_ref == resolution.replacement_candidate_ref
+            )
+            if action == "SUPPRESS":
+                raise ValueError("commitment cannot be resolved by suppression")
+    for n in proposal.needs:
+        need = need_map[n.need_ref]
+        obligation, _ = effective_attention_policy(need, n)
+        narratives = (need.advisory or {}).get("narratives", [])
+        personal_refs = (
+            {str(item["id"]) for item in narratives if isinstance(item, dict) and "id" in item}
+            if isinstance(narratives, list)
+            else set()
+        )
+        if not set(n.personalization_refs).issubset(personal_refs):
+            raise ValueError("attention influence cites unauthorized personal context")
+        if not set(n.basis_refs).issubset(basis):
+            raise ValueError("attention need has foreign basis")
+        if not need.permitted and n.communication != "BLOCKED":
+            raise ValueError("attention communication permission denied")
+        if n.communication == "BLOCKED" and (
+            n.reconsider_at is None or not now < n.reconsider_at <= context.expires_at
+        ):
+            raise ValueError("blocked obligation lacks bounded reconsideration")
+        if need.permitted and obligation != "OPTIONAL" and n.communication != "SEND":
+            raise ValueError("attention suppresses required occurrence")
+        if (
+            n.communication == "SEND"
+            and need.brief.outcome.findings
+            and not any(
+                c.action == "SEND" and candidates[c.candidate_ref][0].need_ref == need.need_ref
+                for c in proposal.candidates
+            )
+        ):
+            raise ValueError("attention communication has no selected findings")
+    communicates = {n.need_ref: n.communication for n in proposal.needs}
+    for item in proposal.candidates:
+        need, finding = candidates[item.candidate_ref]
+        _, protected = effective_attention_policy(
+            need, next(n for n in proposal.needs if n.need_ref == need.need_ref)
+        )
+        if not set(item.basis_refs).issubset(basis):
+            raise ValueError("attention candidate has foreign basis")
+        if not need.permitted and item.action != "BLOCK":
+            raise ValueError("attention candidate permission denied")
+        if need.permitted and finding in protected and item.action != "SEND":
+            raise ValueError("attention suppresses protected finding")
+        if item.action == "SEND" and communicates[need.need_ref] != "SEND":
+            raise ValueError("attention send contradicts need disposition")
+        if item.action in {"DEFER", "RESEARCH", "BLOCK"} and (
+            item.reconsider_at is None or not now < item.reconsider_at <= context.expires_at
+        ):
+            raise ValueError("attention deferral lacks bounded reconsideration")
+        narratives = (need.advisory or {}).get("narratives", [])
+        personal_refs = (
+            {str(n["id"]) for n in narratives if isinstance(n, dict) and "id" in n}
+            if isinstance(narratives, list)
+            else set()
+        )
+        if not set(item.user_knowledge_refs).issubset(personal_refs):
+            raise ValueError("user novelty cites unauthorized knowledge")
+        if (
+            item.user_novelty != "UNKNOWN"
+            and not context.exposure_complete
+            and not item.user_knowledge_refs
+        ):
+            raise ValueError("unknown exposure cannot establish user novelty")
+        if item.correction_of and item.correction_of not in {
+            e.brief_ref for e in context.exposures
+        }:
+            raise ValueError("attention correction references unexposed publication")
+
+
+def validate_attention_decision(context: AttentionContext, decision: AttentionDecision) -> None:
+    decision = AttentionDecision.model_validate_json(decision.model_dump_json())
+    if decision.personalized != any(
+        n.advisory and n.advisory.get("narratives") for n in context.needs
+    ):
+        raise ValueError("attention personal dependency attribution differs")
+    if (
+        decision.context_fingerprint != context.fingerprint
+        or decision.decided_at < context.assembled_at
+    ):
+        raise ValueError("attention decision context stale")
+    if decision.review_fingerprint != fingerprint(
+        [context.model_dump(mode="json"), decision.proposal.model_dump(mode="json")]
+    ):
+        raise ValueError("attention review fingerprint differs")
+    validate_attention(context, decision.proposal, decision.review, decision.decided_at)
+
+
+def attention_selection(need: AttentionNeed, decision: AttentionDecision) -> BriefSelection:
+    by_ref = {c.candidate_ref: c for c in decision.proposal.candidates}
+    judgment = next(n for n in decision.proposal.needs if n.need_ref == need.need_ref)
+    _, protected = effective_attention_policy(need, judgment)
+    coverage = []
+    for finding in need.brief.outcome.findings:
+        item = by_ref[candidate_ref(need.brief.outcome.run_ref, finding.finding_ref)]
+        group = (
+            "atg_" + fingerprint([decision.decision_ref, item.group_ref])[:32]
+            if item.group_ref
+            else None
+        )
+        coverage.append(
+            FindingCoverage(finding_ref=finding.finding_ref, action=item.action, group_ref=group)
+        )
+    return BriefSelection(
+        decision_ref=decision.decision_ref,
+        context_fingerprint=decision.context_fingerprint,
+        outcome_fingerprint=fingerprint(need.brief.outcome.model_dump(mode="json")),
+        communicate=judgment.communication == "SEND",
+        protected_finding_refs=tuple(sorted(protected)) if need.permitted else (),
+        coverage=tuple(coverage),
+    )

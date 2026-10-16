@@ -36,9 +36,14 @@ class ResearchProgram(Contract):
     world_knowledge_approval_ref: str | None = Field(
         default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
     )
+    attention_approval_ref: str | None = Field(
+        default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def coherent(self) -> "ResearchProgram":
+        if self.attention_approval_ref and self.brief_composition_approval_ref is None:
+            raise ValueError("attention requires approved final communication scope")
         if self.uat_reserve_usd >= self.approved_budget_usd:
             raise ValueError("UAT reserve must leave a development allowance")
         if self.limits.max_attempts != 1 or self.limits.max_tool_calls < 1:

@@ -5,6 +5,7 @@ from typing import Any
 
 from psycopg.types.json import Jsonb
 
+from pib.adapters.postgres.attention import validate_persisted_selection
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.final_briefs import store_final_brief
 from pib.adapters.postgres.research import (
@@ -426,6 +427,8 @@ class PostgresResearchSessions:
         body, scope = completion.model_dump(mode="json"), owner_scope(principal)
         digest = fingerprint(body)
         async with self.database.transaction() as cx:
+            if composition is not None and composition.selection is not None:
+                await validate_persisted_selection(cx, scope, run_ref, composition.selection)
             if completion.proposal.world_knowledge:
                 await cx.execute(
                     "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (scope + ":world",)

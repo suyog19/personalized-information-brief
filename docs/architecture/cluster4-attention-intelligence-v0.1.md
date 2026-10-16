@@ -1,7 +1,11 @@
-# Cluster 4 Attention Intelligence: proposed architecture and readiness decision
+# Cluster 4 Attention Intelligence: architectural decision record v0.1
 
-16 October 2026. **Gate A: NOT READY. Design proposal only; no production behavior
-or accepted contract is changed.** Baseline `93e1dccb66772be5122b151e8422c211e39e8514`,
+16 October 2026. **Owner-approved Cluster 4 design direction.** This is the
+authoritative Cluster 4 architectural decision record, subordinate to repository-wide
+security, core invariants and accepted contracts. The earlier NOT READY record is
+retained in Git; the owner's continuation resolves D1 in the privacy-preserving
+direction below. Implementation/evaluation acceptance remains separate.
+Baseline `93e1dccb66772be5122b151e8422c211e39e8514`,
 fetched from `origin/sj-integrated`; feature branch `feat/cluster4-attention-intelligence`.
 PR #88 merge is `45bf09d`; `93e1dcc` synchronizes accepted WLD-01–WLD-08 workbook rows.
 The owner's current instruction establishes Cluster 3 closure. Older candidate/pending
@@ -20,6 +24,43 @@ Governing sources: [core invariants](core-invariants.md),
 [final briefing](../contracts/final-briefing-v0.1.md).
 The [scenario/matrix record](../implementation/cluster4-readiness-v0.1.md)
 applies the [QA standard](../development/capability-development-qa-standard.md).
+
+## Nine owner-approved principles and corresponding decisions
+
+These are authoritative design inputs from the original assignment, not proposals
+for reconsideration. Scenarios validate and strengthen their implementation.
+
+| Agreed principle | Architecture decision |
+| --- | --- |
+| 1. Importance, communication obligation and communication permission are distinct. | Semantic importance never grants permission or cancels an obligation. Application policy independently enforces explicit communication requirements and current permission. A blocked obligation stays outstanding. |
+| 2. World novelty, knowledge novelty and user novelty are distinct. | Preserve three qualified judgments tied to exact committed World revisions and actual exposure; observation freshness and new URLs prove neither world change nor user comprehension. |
+| 3. Importance, urgency and attention priority require contextual semantic judgment. | Use one bounded holistic semantic proposal with narrative reasons/source references; no numerical scoring engine, per-dimension model pipeline or keyword importance rules. |
+| 4. Attention is coordinated across authorized intents without weakening their individual obligations. | Admit each intent under its own access/context/communication boundary; group only within their authorized intersection, retaining exact per-intent and occurrence coverage. |
+| 5. Feedback supports scoped reassessment; durable learning remains governed by User Understanding. | Capture original feedback and target/scope; use it to reconsider decisions. Never mutate user knowledge, canonical meaning or World facts through the attention capability. |
+| 6. Consequential decisions require risk-sensitive assurance, including scrutiny of omissions. | Independent assurance sees the complete bounded candidates, obligations, incomplete context and omissions. Material objections veto; absent evidence/assurance blocks consequential filtering rather than weakening publication gates. |
+| 7. Decisions must be explainable, attributable and revisable. | Bind judgments/reviews to exact context/version fingerprints and runtime attribution. Preserve decision transitions and privately governed explanations; reconsider via a new version, not rewriting history. |
+| 8. Attention intelligence reasons holistically over information needs rather than only ranking isolated findings. | One context reasons over needs, competing priorities, coverage, exposure, commitments and scoped feedback; individual dispositions retain their relationship to the overall need. |
+| 9. Attention continuity ensures justified deferrals and outstanding obligations are reconsidered or explicitly resolved. | Durable commitments have bounded reconsideration, explicit terminal reasons and publication-backed fulfilment; reuse existing orchestration/lifecycle sweeps, including crash/aging/rights-loss recovery. |
+
+CanonicalIntent is authoritative; preferences never change factual truth; explicit
+requirements bind while inferred interests are advisory. Communication never proves
+reading/comprehension. Silence is valid only when justified and permitted.
+
+One cohesive, reusable Attention Intelligence capability remains inside the modular
+application. Reuse existing agents, ModelPort, Runtime, independent evaluation,
+orchestration, PostgreSQL lifecycle, Brief Composer/fidelity and Inbox. No new agent,
+scoring system, scheduler, framework, microservice or service boundary is approved.
+
+### Reconciliation of the earlier draft
+
+The earlier draft omitted an explicit complete list of the nine principles and
+incorrectly presented approved direction as an open proposal. Corrected here. D1
+is an implementation dependency/purge design within the agreed privacy direction,
+not a request for a new retention exception. Separate private personal derivations
+from factual immutable history. Independent assurance is a reusable evaluator
+capability, not a new agent or publication authority. Separate per-intent coverage
+is a lineage constraint, not permission to replace holistic coordination with isolated
+rankings. Conservative fallback must preserve obligations and never silently filter.
 
 ## Scope reconciliation
 
@@ -67,7 +108,7 @@ judgments; unknown exposure is not proof of novelty or prior comprehension. Cand
 may be grouped into information needs; each constituent still has explicit coverage.
 Preference affects judgment/presentation only, never evidence, certainty or constraints.
 
-### Logical contracts (proposed v0.1, not accepted wire schemas)
+### Logical contracts (implementation version v0.1)
 
 | Contract | Minimum contents and authority |
 | --- | --- |
@@ -77,7 +118,7 @@ Preference affects judgment/presentation only, never evidence, certainty or cons
 | Outstanding commitment | Opaque identity; original obligation/candidate/intent/version refs; current decision/version; state; earliest reconsideration and expiry; disposition reason ref; fulfilment publication refs or explicit resolution; immutable transitions; no full brief/World/personal narrative copy |
 | Communication/exposure association | Authoritative final brief/publication ID, exact included finding/World revision refs, per-intent/occurrence/decision/coverage refs and publication time; delivery acknowledgement only if a real delivery record exists; no read/comprehension flag |
 
-Private proposal/review narratives require the D1 lifecycle decision below. Do not put
+Private proposal/review narratives follow the resolved D1 lifecycle below. Do not put
 personal prose into permanent identities, telemetry, financial ledgers or replay barriers.
 No new storage table is mandated for each logical contract. Persist control-only
 commitment/association records separately from content-bearing semantic artifacts.
@@ -89,12 +130,16 @@ Retrieve advisory context through `PersonalizationPort` with purpose `relevance`
 learning controls do not substitute for personalization controls. Retrieve separately
 for each participating task, and only coordinate information explicitly authorized
 for the common attention/communication boundary. Same owner alone is insufficient.
-No platform IAM permission is added by this proposal.
+No platform IAM permission is added by this capability.
+
+Implementation consumes the authorized `WorldKnowledge.revalidate` interface, not
+only a raw revision repository. Global concurrency epochs stay outside semantic model
+inputs. Existing personal projections are normalized to JSON without losing provenance.
 
 Initial limits: at most 3 intents, 30 evaluated findings total, 12 committed World
 revisions, 20 outstanding commitments and 20 feedback entries per operation, 192 KB
 total serialized semantic input. Reuse tighter existing per-source limits (including
-12 narratives/16,000 characters by default). Bounds are implementation proposals,
+12 narratives/16,000 characters by default). Bounds are implementation decisions,
 not user-need limits. Never silently discard overflow obligations/candidates. Return
 explicit incomplete-context/blocked assessment, retaining due commitments; application
 may reconsider a bounded subset only when excluded obligations cannot be affected.
@@ -127,6 +172,15 @@ conflict, retain an explicitly blocked outstanding obligation and reason; do not
 or mark it fulfilled. NEEDS_RESEARCH requests the existing orchestration interface with
 scope/unknowns/budget references; it is not evidence or permission to start paid research.
 
+The same holistic proposal may supply an operational interpretation of canonical
+communication clauses, cited to the exact accepted canonical reference. Independent
+review checks that interpretation and its protected-finding coverage against the
+full requirements, including conditional/prohibitive clauses. Application validation
+adopts the reviewed projection only where no accepted typed policy already binds;
+it can never relax an accepted REQUIRED policy or protected set. Unresolved meaning
+retains conservative legacy coverage. This is operational interpretation, not a
+CanonicalIntent edit, a keyword engine or a separate mandatory model stage.
+
 ### Versioned selection/coverage extension
 
 Preserve `FinalBriefContent`/`validate_content` v0.1 all-findings behavior and all
@@ -151,12 +205,19 @@ lineage. This deliberately avoids inventing a multi-owner or multi-tracking fina
 brief. It supports coordinated decisions without a new output format; semantic
 consolidation is not permission to drop an individual occurrence's communication.
 
+Long-lived control records store opaque candidate/group IDs and selection
+fingerprints; model-authored finding references may themselves contain meaning and
+remain only in source-governed/private artifacts or existing final snapshots. Group
+labels are hashed into common communication associations without merging facts.
+
 ### Continuity, publication and recovery
 
 Commitments use OPEN, BLOCKED, FULFILLED, CANCELLED, SUPERSEDED and EXPIRED states with
 versioned append-only transitions. Deferral retains importance and an explicit due
-time/condition. Existing sweeps select due commitments before starting new attention
-work. Aging can trigger reconsideration but never invent urgency or expire an unmet
+time/condition. The existing lifespan sweep selects up to 25 pending tracking records, including
+one-shot needs, and performs unpaid lifecycle/time/permission reconsideration.
+Semantic renewal happens in admitted research/Runtime work; absent that authority,
+a due commitment is explicitly BLOCKED/PENDING and is never labelled fulfilled. Aging can trigger reconsideration but never invent urgency or expire an unmet
 binding obligation as fulfilled. Expiry records unresolved outcome/reason. Corrections,
 feedback, changed context and resumed monitoring can trigger reconsideration through
 existing orchestration, without authorizing new paid work.
@@ -181,7 +242,7 @@ is idempotent. Reassessment is narrow by default; durable learning still require
 the existing User Understanding authorization and learner. Feedback cannot mutate
 facts, canonical requirements, source evidence or old published snapshots.
 
-## Critical unresolved decision D1: personal derivation lifecycle
+## Resolved D1: personal derivation lifecycle
 
 **Evidence of the gap:** `AuthorizedPersonalization` revalidates a task/generation,
 and `AuthorizedKnowledgeCapability.revalidate` checks current permissions and snapshot.
@@ -199,7 +260,7 @@ the retention/deletion treatment of a new durable, personally derived attention
 explanation or review. Merely omitting the input narrative does not ensure the output
 does not reveal it. A pre-commit generation check does not solve post-commit deletion.
 
-**Proposed resolution, requiring owner and relevant security review:** keep personalized
+**Decision, confirmed by the owner continuation:** keep personalized
 reasoning/explanations/reviews out of immutable final content; store them as separate
 private derived artifacts with exact knowledge-generation/task/source dependencies.
 Logically deny these artifacts immediately on knowledge deletion/clear, task removal,
@@ -217,22 +278,24 @@ Re-enablement never resurrects deleted artifacts. Published factual prose must r
 based only on evaluated findings; a model leaking personal context into it is a material
 fidelity/privacy failure, not an authorized historical retention exception.
 
-This adds a new derived-artifact deletion propagation path, so it cannot be quietly
-declared an already-approved retention contract. Confirm this specific amendment and
-obtain the relevant security review under AGENTS.md before production implementation.
-No blanket permission to amend existing history, IAM, retention periods or backups is
-requested. Backup/provider erasure guarantees remain unestablished.
+This implements deletion propagation for the new private artifact family within
+existing owner-scoped retention authority. It grants no new deletion caller, IAM
+permission, retention exception or historical rewrite. Backup/provider erasure
+remains unestablished. The [security review](../implementation/cluster4-security-review-v0.1.md)
+records the design controls and verification obligations; independent cross-lane
+merge review remains required and is not asserted by an author review.
 
 ## Challenge and gate result
 
-Author adversarial inspection used scenarios C4-S01–C4-S32 in the readiness record.
-It found D1; additional hazards (atomic consent fencing, obligation overflow, incomplete
-context, occurrence coverage, commit-versus-exposure, nonpersonalized stale fallback)
-are addressed in the proposed design above but remain unimplemented/unverified.
-This is **author self-challenge, not independent review**. A separate architecture
-challenge across Relevance/Personalization, Evidence/Evaluation and Platform is pending.
+The scenario-led adversarial design review in the readiness/security records checks
+all nine decisions against C4-S01?C4-S32. D1 is resolved by dependency-bound private
+artifacts, current-generation read fences and controlled purge; no personal narrative
+is copied into final content or retained control identities. Other strengthened
+controls cover atomic consent fencing, obligation overflow, incomplete context,
+occurrence coverage, commit-versus-exposure and stale-personalization fallback.
 
-Gate A is **NOT READY** because D1 has no approved lifecycle resolution and independent
-challenge has not been completed. Scenario coverage alone cannot turn that into PASS.
-After the decision/review, update the gate record and proceed with one cohesive
-implementation and tests; do not start charge-bearing evaluation or CI under this record.
+Gate A: **PASS for unpaid implementation**, after owner reconciliation and the
+recorded engineering security/scenario challenge. This is architectural readiness,
+not semantic acceptance, security certification or independent human merge sign-off.
+Implementation tests must establish each control. No paid model/search/CI execution,
+production deployment or merge is authorized by this result.

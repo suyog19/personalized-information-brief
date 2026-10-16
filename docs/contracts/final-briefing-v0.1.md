@@ -1,5 +1,36 @@
 # Final briefing contract v0.1
 
+## Cluster 4 opt-in selection extension, 16 October 2026
+
+The owner-approved [Attention Intelligence record](../architecture/cluster4-attention-intelligence-v0.1.md)
+adds `brief-selection-v0.1`, `selected-brief-content-v0.1`, composition prompt v0.3 and
+independent fidelity v0.5 for the separately admitted attention path. Original
+`FinalBriefContent`/`validate_content` all-findings semantics, default serialization,
+legacy fingerprints and historical records are preserved.
+
+Selection exhaustively covers the full evaluated outcome. Every finding is sent,
+explicitly deferred, suppressed, blocked or awaiting bounded research; protected
+findings and required occurrences cannot be silently filtered. Group associations
+are opaque communication references, never factual identity merges. Missing or
+unresolved policy retains conservative full coverage. Canonical communication meaning
+is interpreted in the holistic proposal and separately reviewed against the complete
+accepted need; application controls cannot relax an already accepted binding policy.
+
+Selected composition receives the full evaluated research plus content-free selection,
+never personal narratives, attention rationale or private review prose. It preserves
+all material qualifications and unresolved requirements, including those associated
+with omitted findings. Independent attention omission review and independent final
+fidelity remain distinct vetoes. Application persistence verifies the exact committed
+selection fingerprint and current dependencies in the publication transaction.
+Only successful authoritative publication creates exposure/fulfilment; silence,
+decisions, composition failure and transaction rollback do not.
+
+Private personally derived explanations/reviews follow D1 generation/source/task
+invalidation and the existing privileged purge. Factual final snapshots keep their
+accepted immutable history/read/source-rights lifecycle. No original briefing contract,
+independent publication authority or retention exception is weakened by this extension.
+Provider compatibility and real-model semantic acceptance remain separate pending gates.
+
 14 October local follow-up: the separately versioned
 [fidelity v0.3 clarification](final-briefing-fidelity-v0.3.md) specifies the
 research-sufficiency/composition-fidelity boundary. Original v0.1/v0.2 semantics

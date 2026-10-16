@@ -1,10 +1,13 @@
 # Current working PIB system (development baseline)
 
-**Cluster 4 design, 16 October 2026:** [Attention Intelligence](cluster4-attention-intelligence-v0.1.md)
-is a proposed cohesive application capability reusing the existing Runtime, research,
-personalization, World Knowledge and publication paths. Its Scenario Readiness Gate
-is **NOT READY**, with a private derived-artifact lifecycle decision and independent
-challenge outstanding. No production behavior is added by the design record.
+**Cluster 4 candidate, 16 October 2026:** [Attention Intelligence](cluster4-attention-intelligence-v0.1.md)
+is one reusable application capability on the existing Runtime, research,
+personalization, World Knowledge, independent assurance and briefing/publication
+paths. Gate A passed after owner reconciliation and the engineering security review.
+Migration 0027 separates private derivations from content-free continuity controls;
+versioned selection preserves the legacy all-findings path. The existing lifespan
+sweep performs unpaid attention maintenance. Real-model/DEV semantic acceptance and
+independent cross-boundary merge review remain separate pending gates.
 
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional

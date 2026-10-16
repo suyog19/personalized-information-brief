@@ -2,6 +2,7 @@
 
 from typing import Any, Protocol
 
+from pib.application.attention import AttentionIntelligence
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.ports import TrackingRepository
@@ -80,6 +81,7 @@ class BriefDiagnostics(Protocol):
 
 class ResearchApplicationService:
     world_knowledge: WorldKnowledge | None = None
+    attention: AttentionIntelligence | None = None
 
     def __init__(
         self,

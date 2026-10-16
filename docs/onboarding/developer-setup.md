@@ -1,5 +1,19 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**Cluster 4 candidate:** follow the
+[decision record](../architecture/cluster4-attention-intelligence-v0.1.md) and
+[capability QA standard](../development/capability-development-qa-standard.md).
+Use Python 3.11 and disposable local databases. Migration 0027 preserves existing
+history and extends the existing privileged lifecycle for private attention artifacts.
+An existing programme cannot be edited to add attention: install a separately approved
+immutable programme with `attention_approval_ref` and `brief_composition_approval_ref`.
+The optional knowledge capability supplies authorized advisory context; absence permits
+nonpersonalized operation. The existing lifespan sweep performs unpaid commitment
+maintenance; semantic reconsideration uses admitted research/Runtime work, without
+a new scheduler or automatic paid refresh. Focused fixtures:
+`powershell -File scripts/test-local-dev.ps1 -Attention -TestDatabase pii_attention_tests`.
+This runs synthetic models/IAM only; it does not establish DEV or semantic acceptance.
+
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional
 agent retrieval is skipped. A remains successful retained evidence; B-only readiness and

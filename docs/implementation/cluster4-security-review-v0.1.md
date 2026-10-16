@@ -1,0 +1,66 @@
+# Cluster 4 engineering security and scenario review
+
+16 October 2026. Reviewer: implementation author, performing an adversarial design
+inspection before code. This is not an independent human security certification or
+substitute for the five-lane/cross-boundary review before merge. The owner explicitly
+directed resolution of D1 within the agreed privacy-preserving architecture and
+continuation into unpaid implementation. No new retention authority is requested.
+
+The [decision record](../architecture/cluster4-attention-intelligence-v0.1.md)
+explicitly preserves all nine owner-approved principles. The independent evaluator
+is an existing reusable semantic capability, not a new agent/service or publication
+authority. [Scenarios](cluster4-readiness-v0.1.md) predate production implementation.
+
+| Attack/failure challenged | Required implementation control | Design disposition |
+| --- | --- | --- |
+| Personal rationale survives deletion or replay | Private dependency-bound body; generation/consent/restore checks on dispatch, commit and read; controlled body/Runtime-result purge; permanent non-content replay receipt | D1 resolved without editing factual final history |
+| Knowledge or source revoked during model work | Revalidate before/after dispatch; lock generation and lifecycle at commit; failed stale result has no publication authority | Required, race-test obligation |
+| Private context leaks between intents of same owner | Per-task authorization, consent and common-boundary eligibility; no Principal in semantic input | Required; owner equality is insufficient |
+| Model suppresses required occurrence or counterevidence | Explicit application-bound policy and exhaustive selection coverage; unresolved policy conservatively protects all findings; full-input independent omission review | Required; no keyword obligation inference |
+| Proposer/reviewer grants permission | Deterministic controls enforce permission independently of importance; material objections veto ACCEPT; exact references and fingerprints required | Existing authority preserved |
+| Incomplete context appears to justify silence | Explicit incomplete-context block; no silent clipping or novelty assertion from absent exposure | Required |
+| Decision or failed publication counted as exposure | Publication-backed association in existing transaction; no inferred reading; failed publication leaves commitments outstanding | Required |
+| Changed request or deleted result replay | Exact operation/context fingerprints, unique immutable control receipt; content removal does not reset accounting or admit a new paid retry | Required |
+| Personal learning mutates shared facts | Feedback is private original expression with narrow scope; attention has no learner/World/canonical write interface | Existing authority preserved |
+| New content escapes retention | Earliest contributing deadline, owner/task/version/source/generation dependencies, existing privileged lifecycle role only; no new grant to callers | Required; append-only migration review |
+
+Result: no unresolved architectural conflict with the nine owner decisions after
+D1 correction. Gate A may proceed to unpaid implementation. This is a design
+inspection; implementation verification and independent pre-merge review remain
+explicit obligations. Never promote an untested control to a security guarantee.
+
+Planned evidence: parameterized negative contract tests, PostgreSQL generation/race
+and purge tests, final-publication rollback/replay tests, malformed evaluator cases,
+and unchanged legacy brief/history behavior. Append actual commands/results after
+implementation; do not overwrite failures or claim real-model calibration from fixtures.
+
+## Implementation challenge and corrections
+
+The engineering review exercised the actual storage and publication boundaries,
+not just successful proposals. It found and corrected these general failure classes:
+
+- Permanent control records cannot retain model-authored finding/group labels;
+  they now contain opaque candidate/group IDs and selection fingerprints.
+- Existing personal-context provenance tuples require JSON normalization at the
+  new strict JSON boundary; source provenance and original narrative text survive.
+- Hexadecimal identifiers can contain Luhn-valid digit runs; the existing typed
+  reference treatment now recognizes attention fields while literal card values,
+  credential assignments and narrative text remain guarded.
+- Attention consumes authorized World revalidation, including current IAM/rights,
+  rather than only database revision validation. Internal owner-wide epochs are
+  excluded from model input. Epoch checks bracket historical-context assembly.
+- The existing NOLOGIN lifecycle role needs narrowly scoped access to the new
+  control tables for tracking-expiry trigger propagation. No role membership,
+  external caller, platform IAM action, retention period or purge bypass is added.
+- Private body/Runtime-result removal preserves decision/accounting receipts and
+  factual final history. A late provider acknowledgement can settle usage but cannot
+  restore a revoked private output. Historical brief feedback uses retained-final
+  read authority; it does not reactivate research or silently generalize feedback.
+- One-shot as well as recurring outstanding controls are maintained by the existing
+  lifespan sweep. That maintenance admits no paid operations; due semantic work
+  without execution authority stays explicitly blocked and reconsiderable.
+
+The verification record retains failed attempts and subsequent corrections. Local
+synthetic passes establish enforcement and recovery, not evaluator semantic accuracy,
+real IAM acceptance, backup erasure or independent human sign-off. All five existing
+review lanes and the relevant security/migration review remain required before merge.

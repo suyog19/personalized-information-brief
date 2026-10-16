@@ -1,0 +1,52 @@
+"""Content-free, versioned coverage for attention-selected briefing. Legacy stays intact."""
+
+import hashlib
+import json
+from typing import Literal
+
+from pydantic import Field
+
+from pib.core.research import ResearchOutcome
+from pib.core.types import Contract, Reference
+
+
+class FindingCoverage(Contract):
+    finding_ref: Reference
+    action: Literal["SEND", "DEFER", "SUPPRESS", "RESEARCH", "BLOCK"]
+    group_ref: Reference | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class BriefSelection(Contract):
+    version: Literal["brief-selection-v0.1"] = "brief-selection-v0.1"
+    decision_ref: Reference
+    context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    outcome_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    communicate: bool
+    coverage: tuple[FindingCoverage, ...] = Field(max_length=30)
+    protected_finding_refs: tuple[Reference, ...] = Field(max_length=30)
+
+    @property
+    def selected_refs(self) -> set[str]:
+        return {c.finding_ref for c in self.coverage if c.action == "SEND"}
+
+
+def validate_selection(outcome: ResearchOutcome, selection: BriefSelection) -> None:
+    selection = BriefSelection.model_validate_json(selection.model_dump_json())
+    digest = hashlib.sha256(
+        json.dumps(
+            outcome.model_dump(mode="json"),
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode()
+    ).hexdigest()
+    refs = {f.finding_ref for f in outcome.findings}
+    if selection.outcome_fingerprint != digest:
+        raise ValueError("selection evaluated outcome stale")
+    if len(selection.coverage) != len(refs) or {c.finding_ref for c in selection.coverage} != refs:
+        raise ValueError("selection does not exhaustively cover evaluated findings")
+    if not set(selection.protected_finding_refs).issubset(selection.selected_refs):
+        raise ValueError("selection omits protected finding")
+    if not selection.communicate and selection.selected_refs:
+        raise ValueError("selection contradicts communication disposition")

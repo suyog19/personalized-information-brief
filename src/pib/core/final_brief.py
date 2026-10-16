@@ -6,6 +6,7 @@ from typing import Final, Literal
 
 from pydantic import AwareDatetime, Field
 
+from pib.core.brief_selection import BriefSelection, validate_selection
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.intent import IntentSemanticPayload
 from pib.core.research import (
@@ -84,7 +85,11 @@ class FidelityResponse(Contract):
 class BriefFidelityReview(FidelityResponse):
     review_ref: Reference
     version: Literal[
-        "brief-fidelity-v0.1", "brief-fidelity-v0.2", "brief-fidelity-v0.3", "brief-fidelity-v0.4"
+        "brief-fidelity-v0.1",
+        "brief-fidelity-v0.2",
+        "brief-fidelity-v0.3",
+        "brief-fidelity-v0.4",
+        "brief-fidelity-v0.5",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
@@ -103,11 +108,20 @@ class CompositionAttempt(Contract):
 
 
 class BriefComposition(Contract):
+    selection: BriefSelection | None = Field(default=None, exclude_if=lambda value: value is None)
     composer_version: Literal["brief-composer-v0.1"] = COMPOSER_VERSION
-    prompt_version: Literal["brief-composition-v0.1", "brief-composition-v0.2"] = COMPOSER_PROMPT
-    schema_version: Literal["final-brief-content-v0.1"] = BRIEF_SCHEMA
+    prompt_version: Literal[
+        "brief-composition-v0.1", "brief-composition-v0.2", "brief-composition-v0.3"
+    ] = COMPOSER_PROMPT
+    schema_version: Literal["final-brief-content-v0.1", "selected-brief-content-v0.1"] = (
+        BRIEF_SCHEMA
+    )
     fidelity_version: Literal[
-        "brief-fidelity-v0.1", "brief-fidelity-v0.2", "brief-fidelity-v0.3", "brief-fidelity-v0.4"
+        "brief-fidelity-v0.1",
+        "brief-fidelity-v0.2",
+        "brief-fidelity-v0.3",
+        "brief-fidelity-v0.4",
+        "brief-fidelity-v0.5",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -143,8 +157,51 @@ def composition_input(
     )
 
 
-def fidelity_fingerprint(input: BriefInput, content: FinalBriefContent) -> str:
-    return fingerprint([input.model_dump(mode="json"), content.model_dump(mode="json")])
+def fidelity_fingerprint(
+    input: BriefInput, content: FinalBriefContent, selection: BriefSelection | None = None
+) -> str:
+    values = [input.model_dump(mode="json"), content.model_dump(mode="json")]
+    if selection is not None:
+        values.append(selection.model_dump(mode="json"))
+    return fingerprint(values)
+
+
+def composition_fingerprint(input: BriefInput, selection: BriefSelection | None = None) -> str:
+    return (
+        fingerprint(input.model_dump(mode="json"))
+        if selection is None
+        else fingerprint([input.model_dump(mode="json"), selection.model_dump(mode="json")])
+    )
+
+
+def validate_selected_content(
+    input: BriefInput, content: FinalBriefContent, selection: BriefSelection
+) -> None:
+    validate_selection(input.outcome, selection)
+    if not selection.communicate:
+        raise ValueError("selection does not permit communication")
+    # This is a separate versioned coverage path. The legacy validator remains
+    # unchanged and still requires all findings of its entire evaluated input.
+    selected = BriefInput.model_validate(
+        {
+            **input.model_dump(),
+            "outcome": {
+                **input.outcome.model_dump(),
+                "findings": tuple(
+                    f for f in input.outcome.findings if f.finding_ref in selection.selected_refs
+                ),
+            },
+        }
+    )
+    validate_content(selected, content)
+    # Even omitted candidates cannot erase material qualifications/unmet needs.
+    uncertainties, limitations, unmet = required_qualifications(input)
+    if (
+        not uncertainties.issubset(content.uncertainties)
+        or not limitations.issubset(content.limitations)
+        or set(content.unresolved_requirements) != unmet
+    ):
+        raise ValueError("selected brief omits complete-input qualifications")
 
 
 def validate_fidelity_references(input: BriefInput, response: FidelityResponse) -> None:
@@ -213,28 +270,43 @@ def validate_content(input: BriefInput, content: FinalBriefContent) -> None:
 
 def validate_composition(input: BriefInput, composition: BriefComposition) -> FinalBriefContent:
     composition = BriefComposition.model_validate_json(composition.model_dump_json())
-    if composition.input_fingerprint != fingerprint(input.model_dump(mode="json")):
+    if composition.input_fingerprint != composition_fingerprint(input, composition.selection):
         raise ValueError("composition input is stale")
     if [item.attempt for item in composition.attempts] != list(range(len(composition.attempts))):
         raise ValueError("composition attempts are not contiguous")
     last = composition.attempts[-1]
     if composition.disposition != "PUBLISHED" or last.content is None or last.fidelity is None:
         raise ValueError("composition withheld")
-    validate_content(input, last.content)
+    if composition.selection is None:
+        validate_content(input, last.content)
+    else:
+        validate_selected_content(input, last.content, composition.selection)
     review = last.fidelity
     active_fidelity = (
-        "brief-fidelity-v0.4" if input.change_context is not None else FIDELITY_VERSION
+        "brief-fidelity-v0.5"
+        if composition.selection is not None
+        else "brief-fidelity-v0.4"
+        if input.change_context is not None
+        else FIDELITY_VERSION
     )
     active_prompt = (
-        "brief-composition-v0.2" if input.change_context is not None else COMPOSER_PROMPT
+        "brief-composition-v0.3"
+        if composition.selection is not None
+        else "brief-composition-v0.2"
+        if input.change_context is not None
+        else COMPOSER_PROMPT
     )
     if composition.prompt_version != active_prompt:
         raise ValueError("composition prompt version is not active for this input")
+    if composition.schema_version != (
+        "selected-brief-content-v0.1" if composition.selection else BRIEF_SCHEMA
+    ):
+        raise ValueError("composition schema version does not match selection path")
     if composition.fidelity_version != active_fidelity or review.version != active_fidelity:
         raise ValueError("fidelity version is not active for new publication")
     validate_fidelity_references(input, review)
     if (
-        review.input_fingerprint != fidelity_fingerprint(input, last.content)
+        review.input_fingerprint != fidelity_fingerprint(input, last.content, composition.selection)
         or review.reviewed_at < input.outcome.evaluated_at
         or review.verdict != "ACCEPT"
         or any(item.severity != "MINOR" for item in review.objections)

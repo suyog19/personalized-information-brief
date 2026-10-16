@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, request } from './api'
 import { safeSourceUrl } from './research-api'
+import { BriefFeedback } from './BriefFeedback'
 
 export type BriefHeader = {
   brief_id: string; title: string; published_at: string; evidence_cutoff: string
@@ -9,6 +10,8 @@ export type BriefHeader = {
 }
 type Block = { text: string; finding_refs: string[] }
 export type FinalBrief = BriefHeader & {
+  feedback_available?: boolean
+  attention?: { importance: string; urgency: string; priority: string; rationale: string; personalization_influence: string } | null
   content: {
     title: string; summary: Block; explanation: Block[]
     findings: { finding_ref: string; text: string; citation_observation_refs: string[] }[]
@@ -43,6 +46,11 @@ export function BriefContent({ brief }: { brief: FinalBrief }) {
     {!brief.current_need && <p className="note">This brief answers an earlier version of this information need.</p>}
     <h3>{brief.content.title}</h3>
     <p><time dateTime={brief.published_at}>Published {new Date(brief.published_at).toLocaleString()}</time></p>
+    {brief.attention && <details><summary>Why this brief was prioritized</summary>
+      <p className="utterance">{brief.attention.rationale}</p>
+      <p className="utterance">{brief.attention.personalization_influence}</p>
+      <p className="utterance">{brief.attention.urgency}</p>
+    </details>}
     {block(brief.content.summary)}
     {!!brief.content.findings.length && <section aria-label="What we found"><h4>What we found</h4>
       <ol className="research-findings">{brief.content.findings.map(item => <li key={item.finding_ref}>
@@ -144,7 +152,9 @@ export function BriefInbox({ token, id, refreshKey, onExpired }: {
             </li>)}</ol></details>}
         </>}
         {page.next_cursor && <button className="quiet" disabled={loadingMore} onClick={() => void more()}>Show older briefs</button>}
-        {selected && (brief ? <BriefContent brief={brief} /> : <p role="status">Loading selected brief…</p>)}
+        {selected && (brief ? <><BriefContent brief={brief} />
+          {brief.feedback_available && <BriefFeedback key={brief.brief_id} token={token} trackingId={id}
+            briefId={brief.brief_id} onExpired={onExpired} />}</> : <p role="status">Loading selected brief…</p>)}
       </>}
   </section>
 }
