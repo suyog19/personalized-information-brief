@@ -24,6 +24,7 @@ from pib.core.research import (
     EvidenceAssessment,
     ResearchOutcome,
     SourceObservation,
+    SupportStatus,
     validate_briefing_references,
 )
 from pib.core.research_review import ResearchCompletion, validate_publication_review
@@ -139,7 +140,11 @@ def rendering_package(
                     "finding_ref": f.finding_ref,
                     "claim": f.claim,
                     "citation_observation_refs": sorted(
-                        {assessments[a].observation_ref for a in f.assessment_refs}
+                        {
+                            assessments[a].observation_ref
+                            for a in f.assessment_refs
+                            if assessments[a].support == SupportStatus.SUPPORTED
+                        }
                     ),
                 }
                 for f in selected

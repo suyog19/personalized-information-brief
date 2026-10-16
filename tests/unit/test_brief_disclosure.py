@@ -9,6 +9,7 @@ from pib.agents.brief_composer import BriefComposer
 from pib.core.final_brief import (
     BriefBlock,
     composer_rendering_context,
+    fingerprint,
     rendering_package,
     validate_composition,
 )
@@ -53,6 +54,47 @@ def test_selected_context_excludes_deferred_evidence_but_fidelity_retains_it():
     assert result.fidelity_version == "brief-fidelity-v0.11"
     # Legacy package remains byte-for-byte the established logical contract.
     assert composer_rendering_context(legacy) == legacy
+
+
+@pytest.mark.parametrize("support", ["DISPUTED", "INSUFFICIENT"])
+def test_projection_only_offers_supported_citations(support):
+    from pib.core.research import SupportStatus
+
+    input, selection, _, _ = period_case()
+    original = input.outcome.findings[0]
+    assessment = input.assessments[0].model_copy(
+        update={
+            "assessment_ref": "assessment:counter",
+            "observation_ref": "observation:counter",
+            "support": SupportStatus(support),
+            "limitations": (),
+        }
+    )
+    observation = input.observations[0].model_copy(
+        update={"observation_ref": "observation:counter"}
+    )
+    finding = original.model_copy(
+        update={
+            "assessment_refs": (*original.assessment_refs, assessment.assessment_ref),
+        }
+    )
+    outcome = input.outcome.model_copy(update={"findings": (finding, *input.outcome.findings[1:])})
+    input = input.model_copy(
+        update={
+            "outcome": outcome,
+            "assessments": (*input.assessments, assessment),
+            "observations": (*input.observations, observation),
+        }
+    )
+    selection = selection.model_copy(
+        update={"outcome_fingerprint": fingerprint(outcome.model_dump(mode="json"))}
+    )
+    package = rendering_package(input, selection, version=VERSION)
+    refs = package["authorized_rendering_context"]["selected_findings"][0][
+        "citation_observation_refs"
+    ]
+    assert refs and "observation:counter" not in refs
+    assert "observation:counter" in json.dumps(package["approved_research"])
 
 
 @pytest.mark.parametrize(
