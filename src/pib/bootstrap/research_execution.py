@@ -86,7 +86,8 @@ RESEARCH_DEFINITION = AGENT_VERSION
 
 
 def timeline_summary(text: str) -> str:
-    return text if len(text) <= 2000 else text[:1986] + " â€¦ [truncated]"
+    marker = " \u2026 [truncated]"
+    return text if len(text) <= 2000 else text[: 2000 - len(marker)] + marker
 
 
 def timeline_data(data: dict[str, Any]) -> dict[str, Any]:

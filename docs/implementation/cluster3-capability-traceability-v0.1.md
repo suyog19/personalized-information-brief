@@ -5,11 +5,15 @@
 **Owner decision: PENDING. No cluster acceptance or merge is recorded.** This section
 supersedes earlier readiness recommendations below; historical failures and frozen
 expectations remain evidence, not retroactive passes. Semantic source revision:
-`2c354b5e7e941f463178a8c3df64b4a14164454e`; the subsequent acceptance-record commit
-changes documentation only. [PR #88](https://github.com/suyog19/personalized-information-brief/pull/88)
+`2c354b5e7e941f463178a8c3df64b4a14164454e`; the acceptance record was committed separately. The later mechanical CI correction
+only restores the bounded diagnostic truncation marker; researcher/evaluator meaning,
+evidence, admission and financial policies remain unchanged. [PR #88](https://github.com/suyog19/personalized-information-brief/pull/88)
 targets `sj-integrated`. Require the existing latest-head Foundation gate and
 onboarding check; authoritative [CI status is on the PR](https://github.com/suyog19/personalized-information-brief/pull/88/checks),
-not the older green branch revision. No FULL or automatic paid rerun is proposed.
+not the older green branch revision. No FULL or automatic paid rerun is proposed. The first optimized pair passed onboarding
+and web but stopped in Fast Python (two long-summary projection failures, 1,165 passes);
+integration was not run. The encoding fix passes eight focused local cases plus lint/format
+and mypy. This failure remains retained; latest-head hosted verification is still required.
 
 A remains owner-designated successful evaluation evidence, not rerun:
 `res_bb538222da1bc94b755bd814c27541f2`, World relationship
