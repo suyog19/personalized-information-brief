@@ -64,3 +64,14 @@ The verification record retains failed attempts and subsequent corrections. Loca
 synthetic passes establish enforcement and recovery, not evaluator semantic accuracy,
 real IAM acceptance, backup erasure or independent human sign-off. All five existing
 review lanes and the relevant security/migration review remain required before merge.
+
+## Verified implementation evidence
+
+Production source `8b98bff6ea1ac8e710d57cbc0a83aa7b61aa0c5c` has passing
+29-case disposable PostgreSQL attention/final/lifecycle coverage, including the
+privileged expiry regression, actual personal-output removal, consent races and
+publication rollback/recovery. The subsequent Python check passes 1,229 cases,
+including positive and negative correction-target/user-knowledge reference closure.
+The [single evidence matrix](cluster4-readiness-v0.1.md) records exact commands,
+integration/browser/build evidence, retained failures and unrun semantic/security
+acceptance. No new independent human sign-off is asserted by these results.

@@ -308,3 +308,63 @@ def test_semantic_policy_cannot_relax_previously_accepted_required_control():
             review_for(context),
             context.assembled_at,
         )
+
+
+@pytest.mark.parametrize("known", [False, True])
+def test_correction_target_must_be_an_authoritative_exposure(known):
+    from pib.core.attention import Exposure
+
+    context, _ = attention_fixture()
+    exposure = Exposure(
+        brief_ref="previous-publication",
+        run_ref="previous-run",
+        finding_refs=("prior-finding",),
+        published_at=context.assembled_at,
+    )
+    if known:
+        context = context.model_copy(update={"exposures": (exposure,)})
+    proposal = proposal_for(context)
+    proposal = proposal.model_copy(
+        update={
+            "candidates": (
+                proposal.candidates[0].model_copy(update={"correction_of": exposure.brief_ref}),
+            )
+        }
+    )
+    if known:
+        validate_attention(context, proposal, review_for(context), context.assembled_at)
+    else:
+        with pytest.raises(ValueError, match="unexposed publication"):
+            validate_attention(context, proposal, review_for(context), context.assembled_at)
+
+
+@pytest.mark.parametrize("authorized", [False, True])
+def test_explicit_authorized_user_knowledge_is_distinct_from_unknown_exposure(authorized):
+    context, _ = attention_fixture()
+    need = context.needs[0].model_copy(
+        update={
+            "advisory": {
+                "authority": "ADVISORY_ONLY",
+                "outcome": "AVAILABLE",
+                "generation": 1,
+                "narratives": [
+                    {"id": "knowledge:1", "prose": "The user explicitly knows this result."}
+                ],
+            }
+        }
+    )
+    context = context.model_copy(update={"needs": (need,)})
+    proposal = proposal_for(context)
+    candidate = proposal.candidates[0].model_copy(
+        update={
+            "user_novelty": "KNOWN",
+            "user_knowledge_refs": ("knowledge:1" if authorized else "foreign-knowledge",),
+        }
+    )
+    proposal = proposal.model_copy(update={"candidates": (candidate,)})
+    if authorized:
+        validate_attention(context, proposal, review_for(context), context.assembled_at)
+        assert candidate.world_novelty == candidate.knowledge_novelty == "UNKNOWN"
+    else:
+        with pytest.raises(ValueError, match="unauthorized knowledge"):
+            validate_attention(context, proposal, review_for(context), context.assembled_at)
