@@ -1,5 +1,11 @@
 # PIB development status
 
+**Controlled Cluster 4 recovery stopped (16 October):** final local verification passed;
+independent calibration falsely rejected a permitted whitespace-only partition.
+Implementation `85229da`; USD2.665636 spent, zero unresolved exposure. The new pilot
+and matched sequences were not run; functional acceptance remains blocked. See the
+[evidence record](../implementation/cluster4-readiness-v0.1.md).
+
 **Cluster 4 funded Development study, 16 October 2026:** the nine approved
 [architecture decisions](../architecture/cluster4-attention-intelligence-v0.1.md)
 remain unchanged. Real-model calibration and integrated pilots found defects;

@@ -1,5 +1,11 @@
 # Current working PIB system (development baseline)
 
+**Controlled Cluster 4 recovery stopped (16 October):** final local verification passed;
+independent calibration falsely rejected a permitted whitespace-only partition.
+Implementation `85229da`; USD2.665636 spent, zero unresolved exposure. The new pilot
+and matched sequences were not run; functional acceptance remains blocked. See the
+[evidence record](../implementation/cluster4-readiness-v0.1.md).
+
 **Cluster 4 candidate, 16 October 2026:** [Attention Intelligence](cluster4-attention-intelligence-v0.1.md)
 is one reusable application capability on the existing Runtime, research,
 personalization, World Knowledge, independent assurance and briefing/publication

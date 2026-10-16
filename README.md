@@ -1,5 +1,11 @@
 # Personalized Information Brief (PIB)
 
+**Controlled Cluster 4 recovery stopped (16 October):** final local verification passed;
+independent calibration falsely rejected a permitted whitespace-only partition.
+Implementation `85229da`; USD2.665636 spent, zero unresolved exposure. The new pilot
+and matched sequences were not run; functional acceptance remains blocked. See the
+[evidence record](docs/implementation/cluster4-readiness-v0.1.md).
+
 **Cluster 4 development candidate (16 October):** the
 [Attention Intelligence decision record](docs/architecture/cluster4-attention-intelligence-v0.1.md)
 preserves the nine owner-approved principles. One bounded holistic skill and independent

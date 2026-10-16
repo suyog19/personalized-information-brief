@@ -1,15 +1,16 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
-Recorded 16 October 2026. **Current Gate A: PASS for the owner-authorized
-qualification correction, including lossless parts and inherited scope floors.
-The original funded-pilot FAIL and all failures remain recorded below. Local
-implementation is verified; corrected real-model end-to-end acceptance is pending.
-No formal acceptance.**
+Recorded 16 October 2026. **Controlled recovery STOPPED at calibration: a valid
+whitespace-preserving partition was materially rejected. Cross-role coverage
+interpretation remains unresolved; readiness is reopened and functional acceptance
+is blocked. Final stable local verification passed; the new pilot and both matched
+sequences were not run. No automatic correction/retest or formal acceptance.**
 
 See [funded semantic evaluation](#funded-development-semantic-evaluation-16-october-2026)
 for original failures, bounded corrections, calibration, costs and the stopped
 longitudinal study. The approved USD 10 financial ceiling remains unchanged.
-Latest partition-correction production source: `d3ab380`; original semantic-study
+Final controlled implementation: `85229da` (production changes `951b234`);
+earlier partition-correction source `d3ab380` remains historical; original semantic-study
 source `2ab6ec6` (test-fixture correction `9b74219`) remains historical;
 pre-study reviewed production source: `c8f454432320f299a6717fbbb8480644fb4c8447`,
 `feat/cluster4-attention-intelligence`; no push or deployment. This is the single traceability/evidence record
@@ -1109,3 +1110,72 @@ condition. Dapr and the one final stable-revision complete regression are separa
 pending evidence. Provider pricing/structured-output support was rechecked against
 the official model page before any new paid dispatch. Current spend remains
 USD2.638272, 162 completed calls and zero active/uncertain reservations.
+
+
+### Controlled recovery outcome: STOP, no additional repair loop
+
+Frozen execution v0.10, implementation **85229da**, completed its one final local
+verification pass: Ruff/format/mypy PASS (197 production modules; operator separately
+checked), **1,327 Python tests in 19.97s**, **131 frontend tests in 9 files**, TypeScript
+and frontend build PASS; affected native PostgreSQL **58 passed in 218.13s**;
+PostgreSQL/Dapr **33 passed in 280.14s**; full native integration on a fresh empty
+owned database **295 passed in 652.90s**. The two unfinished synthesis tests use valid
+inputs and pass. Earlier failed/interrupted sweeps remain historical evidence, not
+relabelled successes. This is complete FAST/native collection evidence plus the
+affected Dapr suite, not a fresh-clone or broader browser/failure-injection FULL run.
+
+The first of five frozen source-calibration v0.2 cases expected ACCEPT and received
+REJECT with one MATERIAL/OMISSION objection: the trimmed clauses omit the separator
+space after a semicolon. Independent review otherwise found their scopes consistent
+with the goal and confirmed full candidate/qualification review coverage. Deterministic
+contracts explicitly permit whitespace-only gaps, and joining the exact proposed
+parts with one space reproduces the source byte-for-byte. This is a **confirmed
+false rejection**, not another attribution-defective case. Original expected ACCEPT,
+input, receipt and objection remain unchanged. Current-version measured false rejection:
+**1/1 valid case reviewed**; no negative case was run, so false acceptance is
+**unmeasured**, not zero. The remaining four calibration cases are NOT RUN.
+
+The common cause remains inconsistent interpretation of mechanical source coverage
+and semantic preservation across roles. Proposer and deterministic coverage define
+losslessness over non-whitespace characters; independent review treated harmless
+separator whitespace as lost material meaning. Exact coverage is a deterministic
+responsibility; semantic applicability, shared/global conditions and factual/user
+obligations require independent judgment. The unified invariant and local controls
+are implemented, but consistent real-model application is **not demonstrated**.
+Calibration readiness failed, so no end-to-end pilot was started and no matched
+sequence was dispatched. No new publication, exposure or commitment was created by
+this controlled paid run. Personalization benefit remains UNASSESSABLE. No further
+code/prompt/expectation changes or paid corrective run were initiated after failure.
+
+| Capability / requirement / scenario | Final controlled evidence | Acceptance state |
+| --- | --- | --- |
+| USR-07, BRF-06; R01-R04; S14/S17/S23/S24/S26 | Positive/mixed/shared/global/unknown/inseparable local controls PASS; current real-model qualification review falsely rejects harmless whitespace | Locally verified; semantic readiness FAIL; not accepted |
+| QLT-03; R09/R10; S23-S26 | One confirmed false rejection with complete checked-ref coverage; four frozen cases unrun; older-version calibration results retained separately | Current calibration FAIL; no current false-acceptance rate or reliability claim |
+| BRF-07, scoped USR-10; R05-R08; S14-S18/S22/S30 | Local publication/exposure/commitment tests PASS; corrected paid pilot NOT RUN because calibration gate closed | End-to-end controlled demonstration pending; not accepted |
+| QLT-04; R09/R10; S31 | Both matched A/B/C sequences NOT RUN | Benefit UNASSESSABLE; not accepted |
+| USR-05/USR-08/UX-07 and USR-06/BRF-08 interfaces | Existing authorized-context, feedback, explanation, research/correction interfaces retained; no expanded acceptance claim | Prior scoped local evidence only; no complete integration-capability claim |
+
+**Exact expenditure:** one new settled model call **USD0.027364**; cumulative
+**USD2.665636 across 163 completed calls**, zero active reservations/unresolved
+exposure; remaining **USD7.334364** under the unchanged inclusive USD10 ceiling.
+No uncertain reservation released. Historical expenditure/exposure stays separate.
+No paid search, hosted CI, push, PR, merge or deployment. Development only;
+Validation/Holdout untouched; independent human/security and formal acceptance remain
+pending. Sanitized per-case, revision, verification, receipt-hash and financial evidence:
+[controlled-recovery result](../../evals/attention/results/cluster4-controlled-recovery-20261016.json).
+
+Owner-review alternatives, **not implemented or dispatched**:
+
+1. Smallest focused correction: use the same explicit non-whitespace coverage
+   definition across proposer/reviewer and perform existing deterministic coverage
+   validation before semantic review. Independent review still assesses full-source
+   meaning, applicability, omissions and obligations; every adverse verdict still
+   vetoes publication. No new category, migration or framework is necessary. A new
+   bounded frozen execution decision is needed before resuming.
+2. Retain conservative withholding and defer functional acceptance; keep the current
+   safeguards/evidence and stop further paid evaluation.
+
+No publication-gate override or automatic suppression of this objection is proposed.
+The architecture's nine approved principles remain intact. **STOP is enforced at
+the unmet calibration prerequisite, before spending on a pilot that lacks calibrated
+independent assurance.**
