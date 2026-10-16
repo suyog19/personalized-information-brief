@@ -21,6 +21,9 @@ class BriefSelection(Contract):
     version: Literal["brief-selection-v0.1", "brief-selection-v0.2", "brief-selection-v0.3"] = (
         "brief-selection-v0.1"
     )
+    qualification_catalog_version: Literal["qualification-catalog-v0.3"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     decision_ref: Reference
     context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     outcome_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -61,6 +64,11 @@ def validate_selection(outcome: ResearchOutcome, selection: BriefSelection) -> N
         or selection.qualification_coverage is not None
     ):
         raise ValueError("legacy selection cannot carry new qualification authority")
+    if (
+        selection.qualification_catalog_version is not None
+        and selection.version != "brief-selection-v0.3"
+    ):
+        raise ValueError("source-scope catalog requires selection v0.3")
     if selection.version != "brief-selection-v0.3" and any(
         isinstance(q, QualificationPartitionCoverage)
         for q in selection.qualification_coverage or ()

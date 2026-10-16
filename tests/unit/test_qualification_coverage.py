@@ -163,8 +163,10 @@ def selection_for(input, coverage):
     )
 
 
-def selected_content(input, content, coverage):
-    uncertainty, limitations, unmet = retained_qualifications(input, coverage, {"finding:1"})
+def selected_content(input, content, coverage, catalog_version="qualification-catalog-v0.2"):
+    uncertainty, limitations, unmet = retained_qualifications(
+        input, coverage, {"finding:1"}, catalog_version=catalog_version
+    )
     return content.model_copy(
         update={
             "uncertainties": tuple(sorted(uncertainty)),
@@ -285,9 +287,12 @@ def test_typed_qualification_references_do_not_mask_literal_secrets_or_narrative
         assert denied({field: "api_key=sk-abcdefghijklmnopqrstuvwxyz"})
 
 
-@pytest.mark.parametrize("shared,partitioned", [(False, False), (True, False), (True, True)])
+@pytest.mark.parametrize(
+    "shared,partitioned,source_scopes",
+    [(False, False, False), (True, False, False), (True, True, False), (True, True, True)],
+)
 def test_attention_qualification_review_is_complete_and_content_free_selection_is_exact(
-    shared, partitioned
+    shared, partitioned, source_scopes
 ):
     import asyncio
     from datetime import timedelta
@@ -316,6 +321,10 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
         assembled_at=input.outcome.evaluated_at,
         expires_at=input.outcome.evaluated_at + timedelta(days=1),
     )
+    if source_scopes:
+        context = context.model_copy(
+            update={"qualification_catalog_version": "qualification-catalog-v0.3"}
+        )
     proposal = proposal_for(context).model_dump(mode="json")
     proposal["qualification_coverage"] = [
         QualificationJudgment(
@@ -351,7 +360,9 @@ def test_attention_qualification_review_is_complete_and_content_free_selection_i
     )
     assert len(model.requests) == 2
     assert model.requests[0].prompt_version == (
-        "attention-proposal-v0.6"
+        "attention-proposal-v0.7"
+        if source_scopes
+        else "attention-proposal-v0.6"
         if partitioned
         else "attention-proposal-v0.5"
         if shared
@@ -717,3 +728,104 @@ def test_partition_composer_and_fidelity_see_full_source_and_exact_span_controls
             v["text"] for v in json.loads(request.input_json)["qualification_catalog"]
         }
         assert "negation" in request.instructions
+
+
+@pytest.mark.parametrize("origin", ["review", "outcome"])
+def test_source_catalog_attributes_mixed_caveats_without_rewriting_legacy_scope(origin):
+    import asyncio
+
+    from pib.agents.brief_composer import BriefComposer
+    from pib.core.brief_qualifications import (
+        QualificationPart,
+        QualificationPartitionJudgment,
+        catalog_fingerprint,
+        project_partition,
+    )
+    from pib.core.final_brief import validate_composition, validate_selected_content
+    from tests.unit.test_final_brief import ScriptedModel
+
+    input, content, _ = values()
+    texts = ("Primary method remains uncertain.", "Calibration remains preliminary.")
+    text = " ".join(texts)
+    if origin == "review":
+        input = input.model_copy(update={"review_caveats": (*input.review_caveats, text)})
+    else:
+        input = input.model_copy(
+            update={
+                "outcome": input.outcome.model_copy(
+                    update={"limitations": (*input.outcome.limitations, text)}
+                )
+            }
+        )
+    rows = catalog(input, version="qualification-catalog-v0.3")
+    q = next(q for q in rows if q.text == text)
+    assert not q.global_required
+    assert next(q for q in catalog(input) if q.text == text).global_required
+    judgment = QualificationPartitionJudgment(
+        qualification_ref=q.qualification_ref,
+        scope="PARTITIONED",
+        parts=tuple(
+            QualificationPart(
+                text=text,
+                scope="FINDINGS",
+                finding_refs=(ref,),
+                rationale="Exact independent caveat.",
+                basis_refs=(q.qualification_ref,),
+            )
+            for text, ref in zip(texts, ("finding:1", "ancillary"), strict=True)
+        ),
+    )
+    coverage = tuple(
+        project_partition(q, judgment)
+        if v == q
+        else QualificationCoverage(
+            qualification_ref=v.qualification_ref,
+            scope="FINDINGS" if v.minimum_finding_refs else "UNKNOWN",
+            finding_refs=v.minimum_finding_refs,
+        )
+        for v in rows
+    )
+    with pytest.raises(ValueError, match="protected applicability"):
+        validate_coverage(input, coverage)
+    validate_coverage(input, coverage, catalog_version="qualification-catalog-v0.3")
+    selection = selection_for(input, coverage).model_copy(
+        update={
+            "version": "brief-selection-v0.3",
+            "qualification_catalog_version": "qualification-catalog-v0.3",
+            "qualification_fingerprint": catalog_fingerprint(
+                input, version="qualification-catalog-v0.3"
+            ),
+        }
+    )
+    content = selected_content(input, content, coverage, "qualification-catalog-v0.3")
+    validate_selected_content(input, content, selection)
+    assert texts[0] in content.limitations and texts[1] not in content.limitations
+    assert "Controlled simulation only." in content.limitations
+    with pytest.raises(ValueError, match="catalog stale"):
+        validate_selected_content(
+            input, content, selection.model_copy(update={"qualification_catalog_version": None})
+        )
+    with pytest.raises(ValueError, match="requires selection v0.3"):
+        validate_selected_content(
+            input, content, selection.model_copy(update={"version": "brief-selection-v0.2"})
+        )
+    model = ScriptedModel(
+        [
+            content.model_dump(mode="json"),
+            {"verdict": "ACCEPT", "summary": "Fixture only", "objections": []},
+        ]
+    )
+    result = asyncio.run(
+        BriefComposer(model).compose(
+            input,
+            operation_ref="source-scopes:compose",
+            now=lambda: input.outcome.evaluated_at,
+            selection=selection,
+        )
+    )
+    assert result.disposition == "PUBLISHED"
+    assert (
+        result.prompt_version == "brief-composition-v0.6"
+        and result.fidelity_version == "brief-fidelity-v0.8"
+    )
+    validate_composition(input, result)

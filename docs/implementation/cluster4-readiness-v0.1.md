@@ -1004,3 +1004,46 @@ production expiry controls are unchanged. Both failures remain in the original
 log. Affected Attention native regression: **23 passed in 80.21s**. Corrected
 PostgreSQL/Dapr suite: **33 passed in 346.69s**. A fresh complete 295-case native
 sweep includes the test-only expiry correction; its result remains pending.
+
+
+### Source-location scope correction readiness
+
+Frozen v0.8 recovery A: nine operations, **USD0.190794**, Runtime COMPLETED,
+WITHHELD, zero publication/exposure, four active pending commitments including prior
+failed history. The independent Attention review accepted a SEND whose unavoidable
+global caveats disclosed deferred calibration and a suppressed comparison. Final
+fidelity correctly REJECTed; the bounded second composition failed its mandatory
+qualification checks. This is an Attention false acceptance of communication
+feasibility, not a publication. Original receipts and frozen expectations remain.
+Cumulative **161 completed calls, USD2.603816, zero unresolved exposure**.
+
+Critical gap: unstructured outcome/review qualification location was being treated
+as global semantic applicability. The ADR now specifies an explicit opt-in source
+catalog version; legacy floors/fingerprints remain exact. S14/S17/S23/S24/S26 extend
+the existing scenario catalog: independently scoped mixed review caveats may retain
+the period clause and defer calibration; real global/simulation caveats must survive;
+shared negation cannot be hidden; unknown scope preserves/withholds; forged catalog
+versions or source-free selections fail. Required observable evidence: versioned
+context/selection, full-source independent review, exact retained parts, publication
+and deferred trace. Forbidden: producer-location shortcuts, dropping true global
+caveats, erasing source history or relaxing legacy behavior. **Gate A PASS for this
+narrow source-catalog correction**, with local adversarial and new separate
+calibration required before paid continuation. Previous failure remains evidence;
+this is author engineering challenge, not independent human sign-off.
+
+
+Source-catalog local checks: **1,323 FAST tests passed in 29.05s** with unchanged
+legacy warnings; static checks PASS (197 production modules plus operator). New
+unit regressions cover mixed review/outcome clauses, selected/deferred retention,
+true global caveat retention, catalog/version tampering, exact old fingerprints
+and routing, and source-aware composition/fidelity. A targeted integration attempt
+caught three test-helper keyword errors before consent callbacks; the helper was
+corrected, without changing production consent checks, and reruns are pending.
+The preceding full sweep recorded **294 passed/1 failed in 796.47s**, failing at
+Research completion privacy validation in historical-relationship seeding. Missing
+opaque handling for accepted typed `duplicate_ref`/`original_ref` is reproduced
+without randomness; literal cards, credentials and narrative hex remain denied.
+The generic typed-reference correction is included in new verification. All failed
+logs remain; neither focused results nor earlier complete sweeps stand in for a
+current complete pass. Spending remains USD2.603816/10, with zero unresolved exposure;
+source-aware paid execution is not yet dispatched.

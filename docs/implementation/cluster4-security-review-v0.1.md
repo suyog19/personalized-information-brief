@@ -149,3 +149,15 @@ No text splitting grants factual, communication or retention authority. Append-o
 independent attention and fidelity remain required. v0.3 consent/purge and publication
 regressions are required before paid continuation. This author challenge does not
 replace independent cross-boundary security review or establish backup erasure.
+
+
+The source-catalog correction records a trusted version in context/decision/selection;
+models cannot select it. Unknown unstructured review/outcome scope stays protected;
+independent full-source attribution replaces a producer-location assumption, never
+an authorization, factual-evidence or publication veto. Finding floors and unmet
+requirements remain unchanged. Append-only 0030 rejects catalog metadata outside
+the explicit v0.3 path. Existing literal-payment/credential detection remains active;
+`duplicate_ref` and `original_ref` now use the same known opaque-hex rule as other
+accepted typed identities. Adversarial tests reproduce this generic false positive
+and retain literal-card/credential/narrative rejection. No arbitrary narrative
+masking, new principal, grant, deletion or retention authority is added.

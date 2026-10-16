@@ -273,6 +273,7 @@ async def evaluate(
         model=model or gateway,
         qualifications=qualifications,
         qualification_partitions=qualification_partitions,
+        qualification_source_scopes=qualification_partitions,
         operation_key=operation_key,
         runtime_run_ref=launch.start.agent_run_id,
         expires_at=await repository.deadline(values[1], values[5].run_ref),
@@ -1299,6 +1300,7 @@ def test_qualification_v02_persists_selection_publication_exposure_and_deferred_
             expires_at=await repository.deadline(owner, admission.run_ref),
             qualifications=True,
             qualification_partitions=partitioned,
+            qualification_source_scopes=partitioned,
         )
         assert decision.version == ("attention-v0.3" if partitioned else "attention-v0.2")
         selection = attention_selection(need, decision)

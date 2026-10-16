@@ -98,6 +98,7 @@ class BriefFidelityReview(FidelityResponse):
         "brief-fidelity-v0.5",
         "brief-fidelity-v0.6",
         "brief-fidelity-v0.7",
+        "brief-fidelity-v0.8",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
@@ -124,6 +125,7 @@ class BriefComposition(Contract):
         "brief-composition-v0.3",
         "brief-composition-v0.4",
         "brief-composition-v0.5",
+        "brief-composition-v0.6",
     ] = COMPOSER_PROMPT
     schema_version: Literal[
         "final-brief-content-v0.1",
@@ -139,6 +141,7 @@ class BriefComposition(Contract):
         "brief-fidelity-v0.5",
         "brief-fidelity-v0.6",
         "brief-fidelity-v0.7",
+        "brief-fidelity-v0.8",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -218,7 +221,9 @@ def validate_selected_content(
         if selection.qualification_coverage is not None:
             deferred.update(
                 deferred_partition_texts(
-                    input, selection.qualification_coverage, selection.selected_refs
+                    input,
+                    selection.qualification_coverage,
+                    selection.selected_refs,
                 )
                 - kept
             )
@@ -259,11 +264,16 @@ def required_qualifications(
 ) -> tuple[set[str], set[str], set[str]]:
     if selection and selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}:
         validate_selection(input.outcome, selection)
-        if selection.qualification_fingerprint != catalog_fingerprint(input):
+        if selection.qualification_fingerprint != catalog_fingerprint(
+            input, version=selection.qualification_catalog_version or "qualification-catalog-v0.2"
+        ):
             raise ValueError("selection qualification catalog stale")
         assert selection.qualification_coverage is not None
         return retained_qualifications(
-            input, selection.qualification_coverage, selection.selected_refs
+            input,
+            selection.qualification_coverage,
+            selection.selected_refs,
+            catalog_version=selection.qualification_catalog_version or "qualification-catalog-v0.2",
         )
     uncertainty = {item.uncertainty for item in input.outcome.findings if item.uncertainty}
     limitations = set(input.outcome.limitations) | set(input.review_caveats)
@@ -348,7 +358,9 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
         and composition.selection.version == "brief-selection-v0.3"
     )
     active_fidelity = (
-        "brief-fidelity-v0.7"
+        "brief-fidelity-v0.8"
+        if composition.selection and composition.selection.qualification_catalog_version
+        else "brief-fidelity-v0.7"
         if partitioned
         else "brief-fidelity-v0.6"
         if qualified
@@ -359,7 +371,9 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
         else FIDELITY_VERSION
     )
     active_prompt = (
-        "brief-composition-v0.5"
+        "brief-composition-v0.6"
+        if composition.selection and composition.selection.qualification_catalog_version
+        else "brief-composition-v0.5"
         if partitioned
         else "brief-composition-v0.4"
         if qualified

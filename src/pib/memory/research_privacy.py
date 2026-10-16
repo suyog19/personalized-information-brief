@@ -46,6 +46,8 @@ _IDENTITIES = frozenset(
         "identity_ref",
         "identity_refs",
         "candidate_ref",
+        "duplicate_ref",
+        "original_ref",
         "qualification_ref",
         "qualification_fingerprint",
         "origin_refs",

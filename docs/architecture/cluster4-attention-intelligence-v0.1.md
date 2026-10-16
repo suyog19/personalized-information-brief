@@ -407,3 +407,23 @@ spans and scopes. The original source remains unchanged and deferred parts remai
 traceable. Legacy all-findings, v0.1 and whole-qualification v0.2 remain exact.
 An append-only guard extension will admit the explicit v0.3 decision/review pair.
 This changes no canonical meaning, publication authority, IAM or retention rule.
+
+
+### Qualification source location does not establish global meaning
+
+The preserved v0.8 recovery pilot caught the same representation gap in independently
+reviewed Research caveats and outcome limitations, not just World paragraphs.
+Treating every such string as a hard global scope forced deferred calibration and
+a suppressed comparison into the selected brief. Final fidelity correctly rejected;
+no publication/exposure occurred. Source location is provenance, not semantic scope.
+
+The smallest correction explicitly versions the source catalog: opt-in
+`qualification-catalog-v0.3` treats unstructured outcome/review strings as unknown
+applicability to be independently attributed, including lossless parts. Genuine
+study-wide/global caveats must still be retained. Finding/assessment minimum floors,
+all unmet requirements and explicit communication obligations remain deterministic.
+Unknown or unsafe applicability retains the whole caveat or withholds publication.
+The catalog version is trusted context and immutable selection metadata, never a
+model-selected permission. Legacy catalog v0.2 and historical v0.3 selections without
+the new catalog version retain their original global floors and fingerprints.
+No independent publication authority or accepted canonical meaning changes.

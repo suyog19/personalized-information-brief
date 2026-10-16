@@ -171,12 +171,15 @@ class AttentionIntelligence:
         qualifications: bool = False,
         qualification_shared_scope: bool = False,
         qualification_partitions: bool = False,
+        qualification_source_scopes: bool = False,
     ) -> AttentionDecision:
         """Trusted orchestration only. Model must be the existing budgeted durable gateway."""
         if any(n.advisory is not None for n in needs):
             raise ValueError("personal context must originate in the authorized port")
         if qualification_shared_scope and not qualifications:
             raise ValueError("shared qualification policy requires qualification coverage")
+        if qualification_source_scopes and not qualification_partitions:
+            raise ValueError("source-scope catalog requires qualification partitions")
         if qualification_partitions and not qualifications:
             raise ValueError("qualification partitions require qualification coverage")
         await self._authorize(principal, needs)
@@ -195,6 +198,8 @@ class AttentionIntelligence:
             request_digest = fingerprint(
                 [request_digest, "attention-qualification-partitions-v0.1"]
             )
+        if qualification_source_scopes:
+            request_digest = fingerprint([request_digest, "qualification-catalog-v0.3"])
         decision_ref = "atd_" + fingerprint([principal.model_dump(), operation_key])[:32]
         replay = await self.repository.replay(principal, decision_ref, request_digest)
         if replay is not None:
@@ -246,6 +251,9 @@ class AttentionIntelligence:
             raise ValueError("attention history changed during assembly")
         # No silent clipping: model construction rejects exhausted bounds.
         context = AttentionContext(
+            qualification_catalog_version="qualification-catalog-v0.3"
+            if qualification_source_scopes
+            else None,
             needs=tuple(admitted),
             committed_world=committed_world,
             exposures=exposures,

@@ -158,6 +158,19 @@ QUALIFICATION_GUIDANCE_V06 = QUALIFICATION_GUIDANCE_V05.replace(
 )
 
 
+SOURCE_SCOPE_GUIDANCE = """
+The trusted qualification-catalog-v0.3 does not infer global applicability from a
+producer field. Unstructured outcome limitations and Research-review caveats may
+mix selected, deferred and global qualifications. Attribute by full evidence and
+meaning, using exact lossless parts when justified. Preserve every genuinely global
+or shared caveat (including study validity, missing evidence and source limitations).
+Do not use source location, convenience or personal preference to narrow scope.
+Check whether SEND is feasible with all retained qualifications and binding
+communication prohibitions; otherwise reject or withhold rather than leak deferred
+facts through required caveats. Unknown applicability remains protected.
+"""
+
+
 def semantic_attention_input(
     context: AttentionContext, *, qualifications: bool = False
 ) -> dict[str, object]:
@@ -180,7 +193,10 @@ def semantic_attention_input(
         values = [
             {**q.model_dump(mode="json"), "need_ref": need.need_ref}
             for need in context.needs
-            for q in catalog(need.brief)
+            for q in catalog(
+                need.brief,
+                version=context.qualification_catalog_version or "qualification-catalog-v0.2",
+            )
         ]
         if len(values) > 120:
             raise ValueError("attention qualification coverage bound exceeded")
@@ -206,6 +222,8 @@ async def assess_attention(
         raise ValueError("attention output budget invalid")
     if qualification_shared_scope and not qualifications:
         raise ValueError("shared qualification policy requires qualification coverage")
+    if context.qualification_catalog_version and not qualification_partitions:
+        raise ValueError("source-scope catalog requires qualification partitions")
     if qualification_partitions and not qualifications:
         raise ValueError("qualification partitions require qualification coverage")
     if not context.complete or now() >= context.expires_at:
@@ -245,9 +263,12 @@ async def assess_attention(
                 if qualifications
                 else ""
             )
-            + (PARTITION_GUIDANCE if qualification_partitions else ""),
+            + (PARTITION_GUIDANCE if qualification_partitions else "")
+            + (SOURCE_SCOPE_GUIDANCE if context.qualification_catalog_version else ""),
             input_json=json.dumps(payload),
-            prompt_version="attention-proposal-v0.6"
+            prompt_version="attention-proposal-v0.7"
+            if context.qualification_catalog_version
+            else "attention-proposal-v0.6"
             if qualification_partitions
             else "attention-proposal-v0.5"
             if qualification_shared_scope
@@ -273,9 +294,12 @@ async def assess_attention(
             operation_ref=decision_ref + ":review",
             instructions=ATTENTION_REVIEW_INSTRUCTIONS
             + (QUALIFICATION_REVIEW_GUIDANCE if qualifications else "")
-            + (PARTITION_REVIEW_GUIDANCE if qualification_partitions else ""),
+            + (PARTITION_REVIEW_GUIDANCE if qualification_partitions else "")
+            + (SOURCE_SCOPE_GUIDANCE if context.qualification_catalog_version else ""),
             input_json=json.dumps(review_input),
-            prompt_version="attention-review-v0.5"
+            prompt_version="attention-review-v0.6"
+            if context.qualification_catalog_version
+            else "attention-review-v0.5"
             if qualification_partitions
             else "attention-review-v0.4"
             if qualifications
@@ -304,6 +328,7 @@ async def assess_attention(
         else "attention-review-v0.2"
         if qualifications
         else ATTENTION_REVIEW_VERSION,
+        qualification_catalog_version=context.qualification_catalog_version,
         decision_ref=decision_ref,
         context_fingerprint=context.fingerprint,
         review_fingerprint=fingerprint(

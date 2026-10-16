@@ -91,3 +91,16 @@ def test_calculated_metric_fraction_is_not_card_prose(field):
     assert contains_research_secret_or_payment_data({field: 4111111111111111.0})
     assert contains_research_secret_or_payment_data({field: "api_key=secret"})
     assert contains_research_secret_or_payment_data({"unknown": value})
+
+
+@pytest.mark.parametrize("field", ["duplicate_ref", "original_ref"])
+def test_historical_duplicate_typed_ids_do_not_become_payment_data(field):
+    from pib.memory.research_privacy import contains_research_secret_or_payment_data as denied
+
+    # Valid card digits inside an opaque 32-character identity must not be read as
+    # narrative payment data. Literal cards and credentials remain rejected.
+    opaque = "wld_" + "abcdef" + "4111111111111111" + "abcdefabcd"
+    assert not denied({field: opaque})
+    assert denied({field: "4111111111111111"})
+    assert denied({field: "api_key=sk-abcdefghijklmnopqrstuvwxyz"})
+    assert denied({"summary": opaque})

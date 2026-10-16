@@ -109,6 +109,9 @@ class AttentionFeedback(Contract):
 
 
 class AttentionContext(Contract):
+    qualification_catalog_version: Literal["qualification-catalog-v0.3"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     version: Literal["attention-v0.1"] = ATTENTION_VERSION
     needs: tuple[AttentionNeed, ...] = Field(min_length=1, max_length=3)
     committed_world: tuple[WorldRevision, ...] = Field(default=(), max_length=12)
@@ -238,6 +241,9 @@ class AttentionReviewV03(AttentionReviewV02):
 
 
 class AttentionDecision(Contract):
+    qualification_catalog_version: Literal["qualification-catalog-v0.3"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     version: Literal["attention-v0.1", "attention-v0.2", "attention-v0.3"] = ATTENTION_VERSION
     review_version: Literal[
         "attention-review-v0.1", "attention-review-v0.2", "attention-review-v0.3"
@@ -427,9 +433,18 @@ def validate_attention(
         or set(review.checked_refs) != refs
     ):
         raise ValueError("attention review lacks full candidate/need/commitment coverage")
+    if context.qualification_catalog_version is not None and not isinstance(
+        proposal, AttentionProposalV03
+    ):
+        raise ValueError("source-scope catalog requires attention v0.3")
+    catalog_version = context.qualification_catalog_version or "qualification-catalog-v0.2"
     qualification_refs: set[str] = set()
     if isinstance(proposal, (AttentionProposalV02, AttentionProposalV03)):
-        qualification_refs = {q.qualification_ref for n in context.needs for q in catalog(n.brief)}
+        qualification_refs = {
+            q.qualification_ref
+            for n in context.needs
+            for q in catalog(n.brief, version=catalog_version)
+        }
         if not isinstance(review, AttentionReviewV02) or (
             len(review.checked_qualification_refs) != len(qualification_refs)
             or set(review.checked_qualification_refs) != qualification_refs
@@ -441,13 +456,14 @@ def validate_attention(
         ):
             raise ValueError("attention qualification proposal incomplete")
         for need in context.needs:
-            own = {q.qualification_ref for q in catalog(need.brief)}
+            own = {q.qualification_ref for q in catalog(need.brief, version=catalog_version)}
             validate_coverage(
                 need.brief,
                 tuple(q for q in proposal.qualification_coverage if q.qualification_ref in own),
                 # Citation permission is not factual authority. Policy and lineage
                 # refs can explain scope; personal narratives cannot supply it.
                 authorized_context_refs=frozenset(basis),
+                catalog_version=catalog_version,
             )
     elif isinstance(review, AttentionReviewV02):
         raise ValueError("attention qualification review without proposal")
@@ -584,6 +600,8 @@ def validate_attention_decision(context: AttentionContext, decision: AttentionDe
         [context.model_dump(mode="json"), decision.proposal.model_dump(mode="json")]
     ):
         raise ValueError("attention review fingerprint differs")
+    if decision.qualification_catalog_version != context.qualification_catalog_version:
+        raise ValueError("attention source catalog version differs")
     expected = (
         "v0.3"
         if isinstance(decision.proposal, AttentionProposalV03)
@@ -616,13 +634,15 @@ def attention_selection(need: AttentionNeed, decision: AttentionDecision) -> Bri
         )
     extra: dict[str, object] = {}
     if isinstance(decision.proposal, (AttentionProposalV02, AttentionProposalV03)):
-        own = {q.qualification_ref for q in catalog(need.brief)}
-        originals = {q.qualification_ref: q for q in catalog(need.brief)}
+        catalog_version = decision.qualification_catalog_version or "qualification-catalog-v0.2"
+        own = {q.qualification_ref for q in catalog(need.brief, version=catalog_version)}
+        originals = {q.qualification_ref: q for q in catalog(need.brief, version=catalog_version)}
         extra = dict(
             version="brief-selection-v0.3"
             if isinstance(decision.proposal, AttentionProposalV03)
             else "brief-selection-v0.2",
-            qualification_fingerprint=catalog_fingerprint(need.brief),
+            qualification_fingerprint=catalog_fingerprint(need.brief, version=catalog_version),
+            qualification_catalog_version=decision.qualification_catalog_version,
             qualification_coverage=tuple(
                 project_partition(originals[q.qualification_ref], q)
                 if isinstance(q, QualificationPartitionJudgment)

@@ -91,7 +91,14 @@ def project_partition(
     )
 
 
-def catalog(input: BriefInput) -> tuple[Qualification, ...]:
+CatalogVersion = Literal["qualification-catalog-v0.2", "qualification-catalog-v0.3"]
+
+
+def catalog(
+    input: BriefInput, *, version: CatalogVersion = "qualification-catalog-v0.2"
+) -> tuple[Qualification, ...]:
+    if version not in {"qualification-catalog-v0.2", "qualification-catalog-v0.3"}:
+        raise ValueError("unsupported qualification catalog version")
     rows: dict[tuple[str, str], Qualification] = {}
 
     def add(
@@ -134,9 +141,21 @@ def catalog(input: BriefInput) -> tuple[Qualification, ...]:
         for text in assessment.limitations:
             add("LIMITATION", text, assessment.assessment_ref, refs)
     for text in input.outcome.limitations:
-        add("LIMITATION", text, input.outcome.outcome_ref, set(), True)
+        add(
+            "LIMITATION",
+            text,
+            input.outcome.outcome_ref,
+            set(),
+            version == "qualification-catalog-v0.2",
+        )
     for text in input.review_caveats:
-        add("LIMITATION", text, input.research_review_ref, set(), True)
+        add(
+            "LIMITATION",
+            text,
+            input.research_review_ref,
+            set(),
+            version == "qualification-catalog-v0.2",
+        )
     for update in input.change_context or ():
         add("UNCERTAINTY", update.uncertainty, update.identity_ref, set())
         for text in (update.applicability, update.temporal.qualification):
@@ -146,10 +165,12 @@ def catalog(input: BriefInput) -> tuple[Qualification, ...]:
     return tuple(row for _, row in sorted(rows.items()))
 
 
-def catalog_fingerprint(input: BriefInput) -> str:
+def catalog_fingerprint(
+    input: BriefInput, *, version: CatalogVersion = "qualification-catalog-v0.2"
+) -> str:
     return hashlib.sha256(
         json.dumps(
-            [q.model_dump(mode="json") for q in catalog(input)],
+            [q.model_dump(mode="json") for q in catalog(input, version=version)],
             ensure_ascii=False,
             sort_keys=True,
             separators=(",", ":"),
@@ -164,8 +185,9 @@ def validate_coverage(
     ],
     *,
     authorized_context_refs: frozenset[str] = frozenset(),
+    catalog_version: CatalogVersion = "qualification-catalog-v0.2",
 ) -> None:
-    qualifications = {q.qualification_ref: q for q in catalog(input)}
+    qualifications = {q.qualification_ref: q for q in catalog(input, version=catalog_version)}
     if len(coverage) != len(qualifications) or {c.qualification_ref for c in coverage} != set(
         qualifications
     ):
@@ -248,11 +270,13 @@ def retained_qualifications(
     input: BriefInput,
     coverage: tuple[QualificationCoverage | QualificationPartitionCoverage, ...],
     selected: set[str],
+    *,
+    catalog_version: CatalogVersion = "qualification-catalog-v0.2",
 ) -> tuple[set[str], set[str], set[str]]:
-    validate_coverage(input, coverage)
+    validate_coverage(input, coverage, catalog_version=catalog_version)
     by_ref = {c.qualification_ref: c for c in coverage}
     retained = []
-    for q in catalog(input):
+    for q in catalog(input, version=catalog_version):
         row = by_ref[q.qualification_ref]
         if isinstance(row, QualificationPartitionCoverage):
             parts = [

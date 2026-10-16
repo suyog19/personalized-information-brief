@@ -174,3 +174,15 @@ claim. Losslessness alone is insufficient: independent Attention review and fina
 fidelity inspect full source context and veto unsafe splits. Unknown scope retains
 the whole qualification or withholds publication. Composer v0.5/fidelity v0.7 apply
 only to the explicit v0.3 path; historical and all-findings paths remain unchanged.
+
+
+`qualification-catalog-v0.3` explicitly versions source-scope interpretation for
+new Attention admissions. Unstructured outcome/review strings are attributed by
+meaning, not presumed globally applicable from their field. Every true global or
+selected/shared caveat remains mandatory, independently reviewed against full
+source; unresolved scope retains/withholds. Finding/assessment scope floors and
+all unmet requirements remain protected. The trusted catalog version is recorded
+in context, decision and selection; source fingerprint and exact publication
+matching enforce it. Earlier catalogs/selection snapshots retain their original
+floors and fingerprints. Composer v0.6/fidelity v0.8 apply only to this catalog;
+this changes neither canonical requirements nor publication authority.

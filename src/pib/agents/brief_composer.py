@@ -86,6 +86,17 @@ withheld. A source substring is provenance, not proof of semantic independence.
 """
 
 
+SOURCE_SCOPE_FIDELITY_GUIDANCE = """
+qualification-catalog-v0.3 treats source-field location as provenance, not semantic
+applicability. A Research caveat or outcome limitation may qualify one finding,
+several findings, or the whole brief. Independently check meaning against full
+source context. Preserve true global caveats and every material condition on the
+selected communication. Do not force deferred-only material into the brief merely
+because its source field is a review caveat/limitation; do not accept a scope that
+hides a selected or global condition. Unknown scope requires retention/withholding.
+"""
+
+
 class BriefComposer:
     def __init__(self, model: ModelPort, *, max_output_tokens: int = 5000) -> None:
         if not 1 <= max_output_tokens <= 5000:
@@ -143,7 +154,12 @@ class BriefComposer:
                     else "selected-brief-content-v0.2"
                 )
                 selection_payload["qualification_catalog"] = [
-                    q.model_dump(mode="json") for q in catalog(input)
+                    q.model_dump(mode="json")
+                    for q in catalog(
+                        input,
+                        version=selection.qualification_catalog_version
+                        or "qualification-catalog-v0.2",
+                    )
                 ]
                 composition_instructions += """
 Qualification coverage is versioned and independently reviewed. approved_research is
@@ -157,6 +173,10 @@ qualification makes communication ineligible, independent fidelity must withhold
 """
         if selection is not None and selection.version == "brief-selection-v0.3":
             composition_instructions += PARTITION_FIDELITY_GUIDANCE
+        if selection is not None and selection.qualification_catalog_version:
+            compose_prompt = "brief-composition-v0.6"
+            fidelity_version = "brief-fidelity-v0.8"
+            composition_instructions += SOURCE_SCOPE_FIDELITY_GUIDANCE
         attempts: list[CompositionAttempt] = []
         feedback: list[str] = []
         for revision in range(2):
@@ -216,6 +236,11 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                         + (
                             PARTITION_FIDELITY_GUIDANCE
                             if selection is not None and selection.version == "brief-selection-v0.3"
+                            else ""
+                        )
+                        + (
+                            SOURCE_SCOPE_FIDELITY_GUIDANCE
+                            if selection is not None and selection.qualification_catalog_version
                             else ""
                         )
                         + world_guidance
