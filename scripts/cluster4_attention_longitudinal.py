@@ -232,7 +232,7 @@ async def compose(
 ) -> tuple[
     ResearchApplicationService, RuntimeService, ControlledStudySource, PostgresRuntimeRepository
 ]:
-    prepared = json.loads((directory / "prepared.json").read_text())
+    prepared = json.loads((directory / "prepared.json").read_text(encoding="utf-8"))
     expiry = datetime.fromisoformat(prepared["expires_at"])
     if expiry <= utc_now() or prepared["owner_hash"] != fingerprint(
         principal.model_dump(mode="json")
@@ -241,7 +241,7 @@ async def compose(
     sessions = PostgresResearchSessions(app_db)
     canonical = PostgresCanonicalIntentRepository(app_db)
     tracking = PostgresTrackingRepository(app_db)
-    authority = json.loads((directory / "knowledge-authority.json").read_text())
+    authority = json.loads((directory / "knowledge-authority.json").read_text(encoding="utf-8"))
     knowledge = AuthorizedKnowledgeCapability(
         UserUnderstandingService(PostgresUserKnowledgeRepository(app_db)),
         iam,
@@ -294,7 +294,9 @@ async def compose(
     config_path = directory / "research-configuration.json"
     if not config_path.exists():
         save_once(config_path, configuration.model_dump(mode="json"))
-    elif json.loads(config_path.read_text()) != configuration.model_dump(mode="json"):
+    elif json.loads(config_path.read_text(encoding="utf-8")) != configuration.model_dump(
+        mode="json"
+    ):
         raise ValueError("Immutable study programme changed")
     versions = research_versions(program)
     operations = PostgresRuntimeRepository(app_db, versions)
@@ -447,21 +449,27 @@ async def accepted_need(
     return record
 
 
-async def run(condition: str, stage: str, dispatch: bool) -> None:
+async def run(condition: str, stage: str, dispatch: bool, attempt: int = 1) -> None:
     manifest, _ = frozen("v0.2")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/longitudinal-execution-v0.2.json").read_text()
+            (ROOT / "evals/attention/amendments/longitudinal-execution-v0.3.json").read_text(
+                encoding="utf-8"
+            )
         )
         for name, digest in freeze["component_sha256"].items():
             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
                 raise ValueError("Longitudinal component changed after freeze: " + name)
     admission = json.loads(
-        (ROOT / "evals/attention/development/longitudinal-admission-v0.1.json").read_text()
+        (ROOT / "evals/attention/development/longitudinal-admission-v0.1.json").read_text(
+            encoding="utf-8"
+        )
     )
     configuration = json.loads((OUTPUT / "runtime-dsn.json").read_text(encoding="utf-8-sig"))
     principal = Principal(
-        user_id=(ROOT / "local-dev-private/research/dev-owner-subject.txt").read_text().strip()
+        user_id=(ROOT / "local-dev-private/research/dev-owner-subject.txt")
+        .read_text(encoding="utf-8")
+        .strip()
     )
     iam = PlatformIAM("https://api-dev.suyogjoshi.com", "ap-south-1")
     await authorize(iam, principal, "pii.research.execute", "cluster4-semantic-evaluation")
@@ -492,7 +500,7 @@ async def run(condition: str, stage: str, dispatch: bool) -> None:
         await install_program(
             admin,
             ResearchConfiguration.model_validate(
-                json.loads((directory / "research-configuration.json").read_text())
+                json.loads((directory / "research-configuration.json").read_text(encoding="utf-8"))
             ),
         )
         accepted_path = directory / "accepted-need.json"
@@ -503,7 +511,7 @@ async def run(condition: str, stage: str, dispatch: bool) -> None:
                 research, runtime, app_db, principal, iam, admission, directory
             )
         else:
-            accepted = json.loads(accepted_path.read_text())
+            accepted = json.loads(accepted_path.read_text(encoding="utf-8"))
             record = await research.tracking.get(principal, accepted["tracking_ref"])
         if stage == "withdraw":
             await authorize(iam, principal, "pii.knowledge.manage", "knowledge:owner")
@@ -526,19 +534,28 @@ async def run(condition: str, stage: str, dispatch: bool) -> None:
                 },
             )
             return
-        if (directory / (stage + "-result.json")).exists():
+        suffix = "" if attempt == 1 else "-attempt-2"
+        if (directory / (stage + suffix + "-result.json")).exists():
             raise ValueError("Completed investigation cannot be repeated")
         tools.text = admission["sources"][stage]
         prior = None
+        if stage == "A" and attempt == 2:
+            prior = (
+                json.loads((directory / "A-result.json").read_text(encoding="utf-8"))["run_ref"]
+                if (directory / "A-result.json").exists()
+                else None
+            )
         if stage != "A":
             previous = json.loads(
-                (directory / (("A" if stage == "B" else "B") + "-result.json")).read_text()
+                (directory / (("A" if stage == "B" else "B") + suffix + "-result.json")).read_text(
+                    encoding="utf-8"
+                )
             )
             prior = previous["run_ref"]
         launch = await research.start(principal, record.id, record.edit_token, rerun_of=prior)
         ref = launch["run_id"]
         save_once(
-            directory / (stage + "-launch.json"),
+            directory / (stage + suffix + "-launch.json"),
             {"run_ref": ref, "source_sha256": hashlib.sha256(tools.text.encode()).hexdigest()},
         )
         stored = await research.sessions.launch(principal, ref)
@@ -558,7 +575,7 @@ async def run(condition: str, stage: str, dispatch: bool) -> None:
             for b in listing["briefs"]
         ]
         save_once(
-            directory / (stage + "-result.json"),
+            directory / (stage + suffix + "-result.json"),
             {
                 "run_ref": ref,
                 "runtime": runtime_record.model_dump(mode="json"),
@@ -603,10 +620,11 @@ def main() -> None:
     parser.add_argument("--condition", choices=("personalized", "baseline"), required=True)
     parser.add_argument("--stage", choices=("prepare", "A", "B", "C", "withdraw"), required=True)
     parser.add_argument("--dispatch", action="store_true")
+    parser.add_argument("--attempt", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     with operator_lock(OUTPUT):
         with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
-            runner.run(run(args.condition, args.stage, args.dispatch))
+            runner.run(run(args.condition, args.stage, args.dispatch, args.attempt))
 
 
 if __name__ == "__main__":

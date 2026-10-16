@@ -43,7 +43,9 @@ def frozen(control_revision: str = "v0.1") -> tuple[dict[str, Any], dict[str, An
 
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if control_revision == "v0.2":
-        amendment = json.loads((ROOT / "evals/attention/amendments/control-v0.2.json").read_text())
+        amendment = json.loads(
+            (ROOT / "evals/attention/amendments/control-v0.2.json").read_text(encoding="utf-8")
+        )
         if amendment["parent_manifest_sha256"] != hashlib.sha256(MANIFEST.read_bytes()).hexdigest():
             raise ValueError("Study amendment parent differs")
         manifest = {**manifest, **amendment["control_versions"]}
@@ -67,7 +69,9 @@ def frozen(control_revision: str = "v0.1") -> tuple[dict[str, Any], dict[str, An
         if schema_hash(cls) != manifest["schemas"][cls.__name__]:
             raise ValueError("Study schema changed")
     corpus = json.loads(
-        (ROOT / "evals/attention/development/cluster4-semantic-v0.1.json").read_text()
+        (ROOT / "evals/attention/development/cluster4-semantic-v0.1.json").read_text(
+            encoding="utf-8"
+        )
     )
     return manifest, corpus
 
@@ -145,7 +149,7 @@ class StudyModel:
                 },
             )
             save_once(marker, {"approval_ref": manifest["approval_ref"]})
-        ledger = json.loads(self.path.read_text())
+        ledger = json.loads(self.path.read_text(encoding="utf-8"))
         if (ledger["approval_ref"], ledger["max_usd"], ledger["max_calls"]) != (
             manifest["approval_ref"],
             10,
@@ -170,7 +174,7 @@ class StudyModel:
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         await self.check()
-        ledger = json.loads(self.path.read_text())
+        ledger = json.loads(self.path.read_text(encoding="utf-8"))
         # A byte is a conservative token upper bound. Include the exact wire schema.
         from pib.model.schema import structured_schema
 
@@ -215,9 +219,13 @@ async def execute(
     manifest, corpus = frozen(control_revision)
     if os.environ.get("AWS_PROFILE") != "pii-dev-workload":
         raise ValueError("Own authorized workload profile required")
-    subject = (ROOT / "local-dev-private/research/dev-owner-subject.txt").read_text().strip()
+    subject = (
+        (ROOT / "local-dev-private/research/dev-owner-subject.txt")
+        .read_text(encoding="utf-8")
+        .strip()
+    )
     principal = Principal(user_id=subject)
-    authority = json.loads((OUTPUT / "preflight-iam.json").read_text())
+    authority = json.loads((OUTPUT / "preflight-iam.json").read_text(encoding="utf-8"))
     if authority["owner_hash"] != fingerprint(principal.model_dump(mode="json")):
         raise ValueError("Configured actual owner differs from admission")
     provider = OpenAIModelAdapter(

@@ -122,7 +122,11 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
         runtime_configuration=fingerprint(program.model_dump(mode="json")),
         capability_versions={
             **(
-                {"attention": "v0.1", "attention-review": "v0.1"}
+                {
+                    "attention": "v0.1",
+                    "attention-review": "v0.1",
+                    "world-attention-boundary": "v0.1",
+                }
                 if program.attention_approval_ref
                 else {}
             ),
@@ -692,6 +696,10 @@ class ResearchExecution:
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
         agent = ResearchAgent(
+            world_attention_boundary=(
+                record.snapshot.versions.capability_versions.get("world-attention-boundary")
+                == "v0.1"
+            ),
             model=model,
             max_output_tokens=record.limits.max_output_tokens,
             world_synthesis_version=(

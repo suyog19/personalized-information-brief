@@ -412,3 +412,15 @@ evidence-grounded no-update justification. Preserve uncertainty and contrary evi
 must undergo a fresh independent review; an earlier objection grants no commitment/publication
 authority. Unresolved material objections still withhold even for an accurate partial account.
 """
+
+
+WORLD_ATTENTION_BOUNDARY_GUIDANCE = """
+Factual World / attention boundary v0.1:
+World understanding, uncertainty, applicability and evidence describe the supported external
+subject only. Never embed a user's communication rules, preferences, deferral instructions,
+publication obligations or attention commitments into factual World understanding. These rules
+remain authoritative in CanonicalIntent and the separate Attention capability. Retain supported
+ancillary facts and uncertainty without turning a decision about communicating them into evidence.
+Research findings must cover the admitted information need; a communication deferral does not
+justify omitting supported candidate information before independent review and attention selection.
+"""

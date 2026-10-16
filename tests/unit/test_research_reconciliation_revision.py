@@ -36,6 +36,17 @@ def test_world_synthesis_v03_guides_reconciliation_without_mandatory_mutation():
     assert "RELATIONSHIP-only update" in request.instructions
     assert "already reusable, unnecessary" in request.instructions
     assert "reviewer's suggestion" in request.instructions
+    boundary = Model(data)
+    run(
+        ResearchAgent(model=boundary, world_attention_boundary=True).propose(
+            input, operation_ref="propose:attention-boundary"
+        )
+    )
+    request = boundary.calls[0][0]
+    assert request.prompt_version.endswith("-attention-boundary-v0.1")
+    assert "Never embed a user's communication rules" in request.instructions
+    assert "does not" in request.instructions
+    assert "Factual World / attention boundary" not in model.calls[0][0].instructions
     legacy = Model(data)
     run(
         ResearchAgent(model=legacy, world_synthesis_version="v0.2").propose(

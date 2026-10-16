@@ -18,6 +18,7 @@ from pib.agents.research.skills import (
     REVIEW_VERSION,
     SCHEMA_VERSION,
     SYNTHESIS_INSTRUCTIONS,
+    WORLD_ATTENTION_BOUNDARY_GUIDANCE,
     WORLD_CONTINUITY_REVIEW_INSTRUCTIONS,
     WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06,
     WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V07,
@@ -105,12 +106,14 @@ class ResearchAgent:
         model: ModelPort,
         max_output_tokens: int = 7000,
         world_synthesis_version: Literal["v0.2", "v0.3"] = WORLD_SYNTHESIS_VERSION,
+        world_attention_boundary: bool = False,
     ) -> None:
         if max_output_tokens < 1:
             raise ValueError("positive model output limit required")
         self._model = model
         self._max_output_tokens = max_output_tokens
         self._world_synthesis_version = world_synthesis_version
+        self._world_attention_boundary = world_attention_boundary
 
     async def decide(self, input: ResearchInput, *, operation_ref: str) -> ResearchDecision:
         input = ResearchInput.model_validate_json(input.model_dump_json())
@@ -145,10 +148,14 @@ class ResearchAgent:
                     if self._world_synthesis_version == "v0.3"
                     else WORLD_SYNTHESIS_INSTRUCTIONS_V02
                 )
+                + (WORLD_ATTENTION_BOUNDARY_GUIDANCE if self._world_attention_boundary else "")
                 if world_synthesis
                 else SYNTHESIS_INSTRUCTIONS,
                 input_json=input.model_dump_json(),
-                prompt_version=f"world-synthesis-{self._world_synthesis_version}-{PROMPT_VERSION}"
+                prompt_version=(
+                    f"world-synthesis-{self._world_synthesis_version}-{PROMPT_VERSION}"
+                    + ("-attention-boundary-v0.1" if self._world_attention_boundary else "")
+                )
                 if world_synthesis
                 else f"synthesis-{PROMPT_VERSION}",
                 output_schema_version="research-world-synthesis-v0.1"
