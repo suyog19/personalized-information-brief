@@ -8,6 +8,7 @@ from pydantic import BaseModel, ValidationError
 
 from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import ResearchAgent, ResearchReviewer
+from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
 from pib.agents.research.fulfilment import assess_fulfilment
 from pib.agents.research.models import (
     ResearchCandidate,
@@ -125,6 +126,8 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                 {
                     "attention": "v0.1",
                     "attention-review": "v0.1",
+                    "attention-proposal-prompt": ATTENTION_PROMPT_VERSION,
+                    "attention-review-prompt": ATTENTION_REVIEW_PROMPT_VERSION,
                     "world-attention-boundary": "v0.1",
                     "attention-research-boundary": "v0.1",
                 }

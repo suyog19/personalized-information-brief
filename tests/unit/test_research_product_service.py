@@ -637,3 +637,46 @@ def test_scheduled_admission_does_not_consume_the_on_demand_identity():
         assert len(orchestrator.calls) == 2
 
     run(exercise())
+
+
+@pytest.mark.parametrize("defect", [None, "unsettled", "unchanged", "unapproved", "irrelevant"])
+def test_failed_attention_retest_needs_explicit_corrected_component_and_settlement(defect):
+    async def exercise():
+        service, record, _, _, sessions, _, _, _ = service_fixture()
+        service.program = service.program.model_copy(update={"attention_approval_ref": "fixture"})
+        service.versions = service.versions.model_copy(
+            update={
+                "capability_versions": {
+                    **service.versions.capability_versions,
+                    "attention": "v0.1",
+                    "attention-proposal-prompt": "v0.2",
+                }
+            }
+        )
+        original = await service.start(OWNER, record.id, record.edit_token)
+        sessions.runtime.snapshot.status = "FAILED"
+        sessions.runtime.snapshot.error = ControlError(
+            category=ErrorCategory.INVALID_OPERATION, code="RESEARCH_OUTPUT_INVALID"
+        )
+        if defect != "unchanged":
+            service.versions = service.versions.model_copy(
+                update={
+                    "capability_versions": {
+                        **service.versions.capability_versions,
+                        (
+                            "irrelevant" if defect == "irrelevant" else "attention-proposal-prompt"
+                        ): "v0.3",
+                    }
+                }
+            )
+        if defect == "unsettled":
+            sessions.finance = sessions.finance.model_copy(
+                update={"exact_settlement_complete": False}
+            )
+        if defect == "unapproved":
+            service.program = service.program.model_copy(update={"attention_approval_ref": None})
+        assert (await service.read(OWNER, record.id, original["run_id"]))["rerun_eligible"] == (
+            defect is None
+        )
+
+    run(exercise())

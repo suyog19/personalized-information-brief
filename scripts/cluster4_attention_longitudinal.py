@@ -453,7 +453,7 @@ async def run(condition: str, stage: str, dispatch: bool, attempt: int = 1) -> N
     manifest, _ = frozen("v0.3")
     if stage not in {"prepare"}:
         freeze = json.loads(
-            (ROOT / "evals/attention/amendments/longitudinal-execution-v0.5.json").read_text(
+            (ROOT / "evals/attention/amendments/longitudinal-execution-v0.6.json").read_text(
                 encoding="utf-8"
             )
         )

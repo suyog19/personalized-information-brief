@@ -128,6 +128,22 @@ class ResearchApplicationService:
                 before.capability_versions.get("platform-iam")
                 != after.capability_versions.get("platform-iam")
             )
+        if (
+            self.program.attention_approval_ref
+            and before.capability_versions.get("attention")
+            and after.capability_versions.get("attention")
+            and any(
+                after.capability_versions.get(key)
+                and before.capability_versions.get(key) != after.capability_versions.get(key)
+                for key in (
+                    "attention-proposal-prompt",
+                    "attention-review-prompt",
+                    "world-attention-boundary",
+                    "attention-research-boundary",
+                )
+            )
+        ):
+            return True
         return (before.prompt, before.schema_version, before.semantic_policy) != (
             after.prompt,
             after.schema_version,
