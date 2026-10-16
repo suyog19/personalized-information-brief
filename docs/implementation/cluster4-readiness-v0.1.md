@@ -1,13 +1,16 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
-Recorded 16 October 2026. **Current Gate A: REOPENED / FAIL (critical gap unresolved) after the funded
-Development pilot exposed a selected-qualification contract conflict. Historical
-Gate A PASS for unpaid implementation is retained below. No formal acceptance.**
+Recorded 16 October 2026. **Current Gate A: PASS for the owner-authorized
+qualification correction, including lossless parts and inherited scope floors.
+The original funded-pilot FAIL and all failures remain recorded below. Local
+implementation is verified; corrected real-model end-to-end acceptance is pending.
+No formal acceptance.**
 
 See [funded semantic evaluation](#funded-development-semantic-evaluation-16-october-2026)
 for original failures, bounded corrections, calibration, costs and the stopped
 longitudinal study. The approved USD 10 financial ceiling remains unchanged.
-Latest semantic-study production source: `2ab6ec6` (test-fixture correction `9b74219`);
+Latest partition-correction production source: `d3ab380`; original semantic-study
+source `2ab6ec6` (test-fixture correction `9b74219`) remains historical;
 pre-study reviewed production source: `c8f454432320f299a6717fbbb8480644fb4c8447`,
 `feat/cluster4-attention-intelligence`; no push or deployment. This is the single traceability/evidence record
 for the [authoritative architecture](../architecture/cluster4-attention-intelligence-v0.1.md),
@@ -130,14 +133,14 @@ fixture plumbing, calibration, longitudinal demonstration and acceptance remain 
 | Workbook capability | Requirement | Scenarios | Actual test / evidence | Implemented and locally verified scope |
 | --- | --- | --- | --- | --- |
 | USR-07 | R01/R02/R04 | S01-S04, S07, S11-S13, S19, S27-S29 | U; P `test_holistic_two_intent_context_requires_each_tasks_authorization`; L | Bounded narrative judgment/proposal and independent-review contracts; Development pilot/calibration evidence below; broad relevance/urgency reliability remains unestablished. Funded study: Development judgments partially observed; full contextual reliability unverified. |
-| BRF-06 | R02/R03/R04/R09 | S01-S13, S17, S24-S29 | U policy/coverage/grouping/qualification negatives; P `test_three_investigations_defer_reconsider_publish_then_justified_silence`, required-inconclusive and required-occurrence continuation regressions; L | Send/defer/suppress/research/block, grouping associations, reviewed canonical policy projection, exhaustive versioned coverage; legacy all-findings unchanged. Funded study: FAIL: selected qualifications can force communication of deferred information. |
-| BRF-07 | R05/R08 | S03-S05, S09, S17, S21-S23, S30, S32 | P `test_real_runtime_decision_replay_then_atomic_publication_exposure_and_fulfilment`, older-composition recovery versus newer selection; L | Authorized bounded final-Inbox publication history and atomic fulfilment; no reading/comprehension or external-delivery claim. Funded study: Paid pilots verify zero false exposure under withholding; positive real-model publication unverified. |
+| BRF-06 | R02/R03/R04/R09 | S01-S13, S17, S24-S29 | U policy/coverage/grouping/qualification negatives; P `test_three_investigations_defer_reconsider_publish_then_justified_silence`, required-inconclusive and required-occurrence continuation regressions; L | Send/defer/suppress/research/block, grouping associations, reviewed canonical policy projection, exhaustive versioned coverage; legacy all-findings unchanged. Funded study: original whole-qualification FAIL retained; v0.3 exact-parts correction locally verified, four separate partition calibrations pass. Corrected publication/longitudinal pilot pending. |
+| BRF-07 | R05/R08 | S03-S05, S09, S17, S21-S23, S30, S32 | P `test_real_runtime_decision_replay_then_atomic_publication_exposure_and_fulfilment`, older-composition recovery versus newer selection; L | Authorized bounded final-Inbox publication history and atomic fulfilment; no reading/comprehension or external-delivery claim. Funded study: Paid pilots verify zero false exposure under withholding; positive publication/exposure demonstrated in earlier corrected pilots; v0.3 recovery and matched sequences pending. |
 | USR-05 | R01/R04/R08 | S10-S13, S19-S20, S28, S32 | P actual stored narratives/independent controls, consent race and deletion; U World replay authority, admitted/foreign history citations and privacy | Existing authorized advisory port consumed for relevance; no new learner or retrieval/scoring framework. Funded study: Real authorized synthetic advisory retrieved; no real private narrative or learner tested. |
 | USR-08 | R07/R08 | S18-S20, S27 | P historical feedback scope/idempotency; L HTTP feedback retry; B exact retry versus edited feedback identity | Original relevance/usefulness/correctness reactions linked to brief/scope, idempotent capture; current-version scoped reassessment, no durable learning. Funded study: Paid feedback/reassessment not reached because nothing published; local fixture evidence only. |
 | UX-07 | R02/R04/R07/R08 | S02, S10-S13, S19-S20, S31 | P private explanation withdrawal/factual history; L; B plain-text influence/feedback at two widths | Owner-visible private prioritization/influence explanation, source/consent fences, factual content remains separate. Funded study: Real private influence rationale observed; withdrawal after publication not demonstrated. |
-| USR-10 (scoped) | R05/R06/R07/R08 | S14-S18, S20-S23, S30, S32 | P three investigations, five optional deferrals with one identity, separate required occurrences, one-shot sweep, edit/race/publication recovery; U original-support expiry; L World A-to-B | Durable commitments and append-only transitions; existing sweep handles time/permission/lifecycle; semantic renewal uses admitted investigations. Broader adaptation deferred. Funded study: Three durable OPEN/PENDING commitments observed, zero publication associations; A/B/C continuity not demonstrated. |
+| USR-10 (scoped) | R05/R06/R07/R08 | S14-S18, S20-S23, S30, S32 | P three investigations, five optional deferrals with one identity, separate required occurrences, one-shot sweep, edit/race/publication recovery; U original-support expiry; L World A-to-B | Durable commitments and append-only transitions; existing sweep handles time/permission/lifecycle; semantic renewal uses admitted investigations. Broader adaptation deferred. Funded study: earlier selected pilots fulfilled published commitments and retained deferred work; v0.3 A/B/C continuity remains pending. |
 | QLT-03 | R09/R10 | S03-S06, S14-S17, S23-S26, S30 | U evaluator-contract/calibration negatives and `test_attention_evaluation.py` false-accept/reject/alternative accounting; P retained false-rejection evidence; L traces | Defect-veto and full-review-coverage controls plus annotated longitudinal measurement; Development false acceptance/rejection measured below; longitudinal missed-change rates remain unverified. Funded study: See funded per-case calibration counts and preserved false acceptance/rejection below; no formal acceptance. |
-| QLT-04 | R09/R10 | S02, S11-S13, S19, S26, S31 | U `test_attention_evaluation.py`; governed paired proposal below | Safe/unsafe/tie/unassessable paired-study accounting; matched real-model sequence stopped before execution; benefit UNASSESSABLE, no benefit claim. Funded study: Matched conditions NOT RUN after pilot contract failure; benefit UNASSESSABLE. |
+| QLT-04 | R09/R10 | S02, S11-S13, S19, S26, S31 | U `test_attention_evaluation.py`; governed paired proposal below | Safe/unsafe/tie/unassessable paired-study accounting; matched real-model sequences remain incomplete after preserved pilot defects; benefit UNASSESSABLE, no benefit claim. Corrected matched-v6 study pending. |
 | USR-06 (interface) | R01/R04/R06 | S06-S07, S13-S15, S28 | U optional RESEARCH disposition; P durable deferred continuity | Reviewed bounded research recommendation/commitment interface; no automatic personalized-research execution or complete capability claim. Funded study: Real personalized research orchestration not claimed complete; interface scope unchanged. |
 | BRF-08 (interface) | R03/R05/R06 | S17, S21, S24, S30 | U correction target reference closure; immutable-final P/L regressions | Prior actual-publication correction-target association in proposals; full correction/retraction delivery remains deferred. Funded study: Correction-after-publication paid sequence NOT RUN; interface scope unchanged. |
 
@@ -979,3 +982,25 @@ calibration cases, eight qualification cases, rubric and matched A/B/C expectati
 remain unchanged. Validation/Holdout remain untouched. At this local boundary:
 **148 completed calls, USD2.339980, zero unresolved exposure**; no paid continuation
 yet for partitioned coverage. Human cross-boundary/security review remains pending.
+
+
+Partition calibration under frozen execution v0.8: **4/4 pass**, two valid alternative
+boundaries accepted and two material defects rejected (selected qualification
+misattribution and split negation). All parent/candidate review coverage complete;
+observed false acceptance **0/2**, false rejection **0/2** in this small Development
+extension. Cost **USD0.073042**, cumulative **USD2.413022**, 152 settled calls, zero
+unresolved exposure. These four cases are separate from the original 24 and earlier
+eight qualification cases. No broader reliability inference. Original semantic
+criteria are unchanged. The recovery pilot is executing before matched expansion.
+
+
+The first partition full native sweep: **293 passed, 2 failed in 846.02s**. One
+failure was the inconsistent composition fixture already corrected above. The
+second, World source withdrawal `[expire]`, used a two-second permit and elapsed
+during descendant setup under local concurrent load: `WORLD_CONTEXT_EXPIRED`.
+The security veto was correct. Its fixture now allows 30 seconds for setup and
+waits to the actual recorded expiry deadline instead of a fixed 2.1-second sleep;
+production expiry controls are unchanged. Both failures remain in the original
+log. Affected Attention native regression: **23 passed in 80.21s**. Corrected
+PostgreSQL/Dapr suite: **33 passed in 346.69s**. A fresh complete 295-case native
+sweep includes the test-only expiry correction; its result remains pending.
