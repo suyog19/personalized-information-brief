@@ -1,5 +1,15 @@
 # PIB development status
 
+
+Latest Cluster 3 integration outcome (16 October 2026): **NOT READY for owner acceptance**.
+B's qualified reuse/no-update and faithful publication remain successful; A was not rerun.
+The additional authorized Foundation run at `44a65a5` failed three integration cases
+(401 passed), while onboarding, fast web and 1,167 fast Python cases passed. Local
+freshness-fixture and pre-launch diagnostics corrections pass five focused PostgreSQL
+and three diagnostic cases, but are unpushed/unverified by hosted CI; both authorized
+CI attempts are consumed. No third attempt, model rerun, acceptance or merge was started.
+See the [prepared acceptance evidence](../implementation/cluster3-capability-traceability-v0.1.md#owner-acceptance-record-prepared-16-october-2026).
+
 **Cluster 3 final B semantic result, 16 October:** A's accepted evaluation was
 preserved. Fresh B retrieved and reused its durable relationship, independently QUALIFY
 with no issues, fidelity ACCEPT, and published/read back a faithful no-update briefing.

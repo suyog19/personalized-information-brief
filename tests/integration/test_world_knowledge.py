@@ -24,11 +24,17 @@ from tests.integration.test_integrated_research_storage import (
     program,
 )
 from tests.integration.test_research_storage import RetentionPolicy, run
-from tests.unit.test_world import update
+from tests.unit.test_world import update as fixed_time_update
 
 pytestmark = pytest.mark.skipif(
     not os.environ.get("PIB_TEST_POSTGRES_DSN"), reason="disposable PostgreSQL required"
 )
+
+
+def update(**changes):
+    # Database freshness uses wall time; the unit fixture deliberately fixes its clock.
+    changes.setdefault("revalidate_after", datetime.now(UTC) + timedelta(days=1))
+    return fixed_time_update(**changes)
 
 
 async def prepared(principal=None, context=(), updates=None, lifetime=None, store_current=True):

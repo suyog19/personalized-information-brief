@@ -2,6 +2,23 @@
 
 ## Owner-acceptance record prepared, 16 October 2026
 
+
+**Integration closure: NOT READY.** The explicitly approved additional CI attempt at
+`44a65a5a598b52275461be8f978822165268af60` passed onboarding, web, lint/type checks and
+1,167 Python cases. [Foundation integration failed](https://github.com/suyog19/personalized-information-brief/actions/runs/38848773902)
+with 401 passes and three failures: two database freshness fixtures inherited the
+unit fixture's now-expired fixed date; recurring diagnostics observed a reserved
+research run before its launch record was durable. Browser verification was skipped.
+Local corrections make only database fixtures wall-clock relative and defer execution
+diagnostics until the authorized launch exists; read vetoes still propagate. Five
+focused PostgreSQL cases and three diagnostic positive/negative cases pass. These
+corrections are prepared locally, not hosted-verified or pushed: another push would
+trigger a third CI attempt, beyond the two attempts authorized. No semantic rerun is
+needed or performed. A/B semantic evidence below remains successful. Combined new CI
+runner estimate is USD 0.12 (20 rounded minutes), with 84,907 artifact bytes, within
+the USD 0.25 ceiling; final billing remains unresolved within the full USD 1 CI hold.
+Owner acceptance, merge and latest-correction hosted verification remain pending.
+
 **Owner decision: PENDING. No cluster acceptance or merge is recorded.** This section
 supersedes earlier readiness recommendations below; historical failures and frozen
 expectations remain evidence, not retroactive passes. Semantic source revision:
