@@ -56,6 +56,36 @@ class WorldResearchReviewResponse(ResearchReviewResponse):
     continuity_checks: tuple[ContinuityCheck, ...] = Field(max_length=24)
 
 
+class ContinuityCheckV06(Contract):
+    candidate_ref: Reference
+    candidate_version: int = Field(ge=1)
+    judgment: Literal[
+        "CONTINUES",
+        "DISTINCT",
+        "DUPLICATE",
+        "UNRESOLVED",
+        "NO_UPDATE_NEEDED",
+        "ACKNOWLEDGED_DUPLICATE",
+    ]
+    proposed_signal_refs: tuple[Reference, ...] = Field(max_length=12)
+    rationale: BriefText
+
+
+class HistoricalSignalDuplicate(Contract):
+    """Independent, revisable judgment about two retained identities; no merge authority."""
+
+    duplicate_ref: Reference
+    duplicate_version: int = Field(ge=1)
+    original_ref: Reference
+    original_version: int = Field(ge=1)
+    rationale: BriefText
+
+
+class WorldResearchReviewResponseV06(ResearchReviewResponse):
+    continuity_checks: tuple[ContinuityCheckV06, ...] = Field(max_length=24)
+    historical_duplicates: tuple[HistoricalSignalDuplicate, ...] = Field(max_length=12)
+
+
 class IndependentResearchReview(ResearchReviewResponse):
     assessment_ref: Reference
     assessment_version: Literal[
@@ -64,9 +94,13 @@ class IndependentResearchReview(ResearchReviewResponse):
         "independent-research-review-v0.3",
         "independent-research-review-v0.4",
         "independent-research-review-v0.5",
+        "independent-research-review-v0.6",
     ]
-    continuity_checks: tuple[ContinuityCheck, ...] | None = Field(
+    continuity_checks: tuple[ContinuityCheckV06, ...] | None = Field(
         default=None, max_length=24, exclude_if=lambda value: value is None
+    )
+    historical_duplicates: tuple[HistoricalSignalDuplicate, ...] | None = Field(
+        default=None, max_length=12, exclude_if=lambda value: value is None
     )
     historical_context_fingerprint: str | None = Field(
         default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
@@ -80,10 +114,18 @@ class IndependentResearchReview(ResearchReviewResponse):
         legacy = self.assessment_version == "independent-research-review-v0.1"
         if legacy != (self.historical_context_fingerprint is None):
             raise ValueError("review version differs from historical-context binding")
-        if (self.assessment_version == "independent-research-review-v0.5") != (
-            self.continuity_checks is not None
-        ):
+        if (
+            self.assessment_version
+            in {"independent-research-review-v0.5", "independent-research-review-v0.6"}
+        ) != (self.continuity_checks is not None):
             raise ValueError("review version differs from continuity binding")
+        v06 = self.assessment_version == "independent-research-review-v0.6"
+        if v06 != (self.historical_duplicates is not None):
+            raise ValueError("review version differs from historical-duplicate binding")
+        if not v06 and any(
+            c.judgment == "ACKNOWLEDGED_DUPLICATE" for c in self.continuity_checks or ()
+        ):
+            raise ValueError("legacy review cannot acknowledge historical duplicates")
         return self
 
 
@@ -124,6 +166,7 @@ def review_fingerprint(
     historical_context_fingerprint: str | None = None,
     world_knowledge_available: bool = False,
     continuity_review: bool = False,
+    continuity_review_version: Literal["v0.5", "v0.6"] = "v0.5",
 ) -> str:
     payload = {
         "intent": intent.model_dump(mode="json"),
@@ -133,7 +176,7 @@ def review_fingerprint(
     if historical_context_fingerprint is not None:
         payload["historical_context_fingerprint"] = historical_context_fingerprint
     if continuity_review:
-        payload["world_review_capability"] = "v0.5"
+        payload["world_review_capability"] = continuity_review_version
     elif world_knowledge_available:
         payload["world_review_capability"] = "v0.4"
     return hashlib.sha256(
@@ -214,6 +257,7 @@ def validate_publication_review(
     historical_context: tuple[HistoricalResearchContext, ...] | None = None,
     world_knowledge_available: bool = False,
     continuity_review: bool = False,
+    continuity_review_version: Literal["v0.5", "v0.6"] = "v0.5",
 ) -> PublicationDisposition:
     validate_research_proposal(intent, proposal, observations)
     if (
@@ -222,12 +266,16 @@ def validate_publication_review(
         and review.assessment_version != "independent-research-review-v0.4"
     ):
         raise ValueError("admitted knowledge capability needs independent omission review")
-    if continuity_review and review.assessment_version != "independent-research-review-v0.5":
+    if (
+        continuity_review
+        and review.assessment_version != f"independent-research-review-{continuity_review_version}"
+    ):
         raise ValueError("admitted continuity capability needs independent continuity review")
     if proposal.world_knowledge and review.assessment_version not in {
         "independent-research-review-v0.3",
         "independent-research-review-v0.4",
         "independent-research-review-v0.5",
+        "independent-research-review-v0.6",
     }:
         raise ValueError("knowledge proposal needs independent knowledge criteria")
     review = IndependentResearchReview.model_validate_json(review.model_dump_json())
@@ -241,12 +289,19 @@ def validate_publication_review(
         observations,
         historical_context_fingerprint=review.historical_context_fingerprint,
         world_knowledge_available=review.assessment_version == "independent-research-review-v0.4",
-        continuity_review=review.assessment_version == "independent-research-review-v0.5",
+        continuity_review=review.assessment_version
+        in {"independent-research-review-v0.5", "independent-research-review-v0.6"},
+        continuity_review_version="v0.6"
+        if review.assessment_version == "independent-research-review-v0.6"
+        else "v0.5",
     ):
         raise ValueError("independent review is stale or mismatched")
     if review.assessed_at < proposal.outcome.evaluated_at:
         raise ValueError("independent review predates proposal")
-    if review.assessment_version == "independent-research-review-v0.5":
+    if review.assessment_version in {
+        "independent-research-review-v0.5",
+        "independent-research-review-v0.6",
+    }:
         validate_continuity_checks(proposal, review)
     known_findings = {item.finding_ref for item in proposal.outcome.findings}
     known_observations = {item.observation_ref for item in observations}
@@ -276,6 +331,25 @@ def validate_continuity_checks(
     reviewed = {(c.candidate_ref, c.candidate_version) for c in checks}
     if reviewed != candidates:
         raise ValueError("independent continuity candidate coverage missing or mismatched")
+    # A relationship can only acknowledge retained Signal revisions, never a newly
+    # allocated identity. No chains, cycles, competing originals or automatic rewrites.
+    duplicates = {}
+    for relation in review.historical_duplicates or ():
+        duplicate = (relation.duplicate_ref, relation.duplicate_version)
+        original = (relation.original_ref, relation.original_version)
+        if duplicate not in candidates or original not in candidates or duplicate[0] == original[0]:
+            raise ValueError("historical duplicate needs two distinct exact retained Signals")
+        if duplicate in duplicates:
+            raise ValueError("duplicate historical relationship")
+        duplicates[duplicate] = original
+    if {key[0] for key in duplicates} & {value[0] for value in duplicates.values()}:
+        raise ValueError("historical duplicate chains or cycles are unresolved")
+    for duplicate, original in duplicates.items():
+        for check in checks:
+            is_duplicate = (check.candidate_ref, check.candidate_version) == duplicate
+            if is_duplicate and original[0] in check.proposed_signal_refs:
+                if check.judgment not in {"ACKNOWLEDGED_DUPLICATE", "UNRESOLVED", "DUPLICATE"}:
+                    raise ValueError("historical duplicate contradicts continuity comparison")
     compared: dict[tuple[str, int], set[str]] = {}
     groups = set()
     for check in checks:
@@ -287,6 +361,23 @@ def validate_continuity_checks(
         groups.add(group)
         if not refs.issubset(signals):
             raise ValueError("continuity review references unknown proposed Signal")
+        if check.judgment == "ACKNOWLEDGED_DUPLICATE":
+            acknowledged_original = duplicates.get(candidate)
+            if acknowledged_original is None or refs != {acknowledged_original[0]}:
+                raise ValueError("duplicate acknowledgment needs its exact historical relationship")
+            if world is None or not any(
+                u.identity_ref == acknowledged_original[0]
+                and u.expected_version == acknowledged_original[1]
+                for u in world.updates
+            ):
+                raise ValueError("duplicate acknowledgment needs exact original predecessor")
+            if not any(
+                (c.candidate_ref, c.candidate_version) == acknowledged_original
+                and c.judgment == "CONTINUES"
+                and set(c.proposed_signal_refs) == {acknowledged_original[0]}
+                for c in checks
+            ):
+                raise ValueError("duplicate acknowledgment requires original Signal continuation")
         if check.judgment == "CONTINUES" and refs != {check.candidate_ref}:
             raise ValueError("continuity judgment does not preserve exact Signal identity")
         if check.judgment == "NO_UPDATE_NEEDED" and refs:

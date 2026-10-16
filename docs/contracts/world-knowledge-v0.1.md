@@ -1,5 +1,18 @@
 # World Knowledge capability v0.1
 
+### Historical duplicate acknowledgment: review v0.6 (16 October 2026)
+
+The [v0.6 continuity correction](signal-continuity-review-v0.6.md) separates exact
+retained duplicate relationships from primary original-Signal continuation.
+`ACKNOWLEDGED_DUPLICATE` plus `historical_duplicates` can support justified
+continuity; new `DUPLICATE`, `UNRESOLVED` and independent material objections still
+veto publication. Both identities, revisions, Event links and source lineage remain.
+New admissions pin v0.6; historical v0.5 schemas, fingerprints and reviews remain
+intact. Append-only migration 0025 admits v0.6. Unpaid checks establish representation
+and controls only; provider/semantic acceptance remains pending. The v0.5 section
+below describes the retained earlier contract, including its corrected limitation.
+
+
 ### Continuity context and review v0.5 (15 October 2026)
 
 World continuity capability v0.1 assembles authorized candidates at research admission,

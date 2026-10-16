@@ -1,5 +1,14 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**16 October 2026 - continuity contract correction:** new World-enabled programs
+pin review v0.6 and require append-only migration 0025. Apply it only to an explicitly
+owned disposable evaluation/test database for this correction. Use the focused
+commands in the [verification report](../implementation/cluster3-signal-continuity-correction-2026-10-16.md);
+no broad rerun, hosted CI or paid dispatch is required or authorized. Preserve old
+review pins, original evidence and unsettled reservations. The prepared one-case
+continuation requires fresh owner scope/budget and current IAM/rights checks before
+execution. Earlier candidate notes below are historical.
+
 Final Cluster 3 continuation also stopped on provider output truncation. The
 new World synthesis wire version has unpaid verification only; do not reuse an
 old programme/version or reset an unsettled operation to probe it. Further paid

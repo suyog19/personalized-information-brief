@@ -105,7 +105,7 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 assert diagnostics["knowledge_proposal"]["updates"]
                 assert (
                     diagnostics["evaluation"]["criteria_version"]
-                    == "independent-research-review-v0.5"
+                    == "independent-research-review-v0.6"
                 )
             briefs = listing.json()["briefs"]
             assert len(briefs) == 1

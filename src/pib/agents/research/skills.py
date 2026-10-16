@@ -280,6 +280,32 @@ PARTIAL status or QUALIFY. An empty candidate set is bounded discovery, not glob
 )
 
 
+WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06 = (
+    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS.replace(
+        "Continuity review v0.5:", "Continuity review v0.6:"
+    )
+    + """
+Historical duplication is separate from a new duplicate proposal. Return historical_duplicates
+(an empty array when none): each relationship names duplicate_ref/duplicate_version and
+original_ref/original_version from exact retained Signal candidates, with an evidence-grounded
+rationale. Assess shared origin, scope, time, uncertainty and conflicting evidence; similarity
+alone never proves equivalence. This is a revisable review judgment, not authority to merge,
+delete, redirect Event links or overwrite either identity's historical evidence.
+For justified continuation of the original, use CONTINUES against that original revision.
+Against its retained duplicate use ACKNOWLEDGED_DUPLICATE with proposed_signal_refs containing
+only the original identity, and the separate exact historical relationship. This acknowledges
+an already committed duplicate; it does not propose a new duplicate. All other pairwise
+comparisons remain required. A proposed replacement/new duplicate still receives DUPLICATE
+and vetoes the entire publication; unresolved or unsupported equivalence receives UNRESOLVED
+or a MATERIAL issue and vetoes it. Do not relabel duplication DISTINCT to gain acceptance.
+A genuinely distinct Signal still needs a supported DISTINCT judgment. Preserve both retained
+identities, revisions, Event relationships and evidence lineage. Any Event-link correction
+requires a separately justified, current-evidence-supported versioned update; never silently
+transfer historical Events. Acknowledgment alone changes no World record.
+"""
+)
+
+
 WORLD_SYNTHESIS_INSTRUCTIONS = SYNTHESIS_INSTRUCTIONS.replace(
     "Preserve the exact world_context as proposal.context.",
     "The application binds every exact consulted revision to the review envelope.",

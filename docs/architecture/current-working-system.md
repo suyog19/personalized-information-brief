@@ -1,5 +1,13 @@
 # Current working PIB system (development baseline)
 
+**16 October 2026 candidate correction:** [continuity review v0.6](../contracts/signal-continuity-review-v0.6.md)
+records historical duplicate relationships separately from original-Signal continuation.
+Application validation and append-only migration 0025 preserve exact revisions,
+atomic commitment and independent publication vetoes. Acknowledgment never merges,
+deletes or redirects records. New World admissions pin v0.6; older pins remain
+versioned. This is an unpaid local correction, with provider/semantic acceptance
+pending; earlier candidate notes below are historical.
+
 Final continuation: World synthesis now proposes updates without echoing trusted revisions. The application binds the full exact context before independent review (`research-world-synthesis-v0.1`). This unpaid correction follows a provider-truncation stop; provider and semantic acceptance remain pending. See the Cluster 3 delivery report.
 
 **Cluster 3 candidate, 15 October 2026:** the feature branch based on `845d6a6`

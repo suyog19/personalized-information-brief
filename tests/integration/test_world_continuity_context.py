@@ -37,7 +37,7 @@ async def assembled(owner, prior_runs=(), goal="pilot"):
     return values, sessions, intent, completion, repo, context, epoch
 
 
-async def pin(values, context, epoch, *, missing=False):
+async def pin(values, context, epoch, *, missing=False, version="v0.5"):
     db = values[0]
     async with db.transaction() as cx:
         row = await (
@@ -47,7 +47,7 @@ async def pin(values, context, epoch, *, missing=False):
         ).fetchone()
         body = row["record"]
         body["snapshot"]["versions"]["capability_versions"].update(
-            {"world-continuity": "v0.1", "world-review": "v0.5"}
+            {"world-continuity": "v0.1", "world-review": version}
         )
         body["working_state"]["world_context"] = [c.model_dump(mode="json") for c in context]
         if not missing:
@@ -318,7 +318,10 @@ def test_known_event_and_its_signal_are_supplied_for_historical_deduplication():
     run(exercise())
 
 
-def test_append_only_upgrade_preserves_history_and_does_not_reapply_v4_guard(monkeypatch):
+@pytest.mark.parametrize("before_version", [23, 24])
+def test_append_only_upgrade_preserves_history_and_does_not_reapply_v4_guard(
+    monkeypatch, before_version
+):
     from pathlib import Path
 
     from pib.adapters.postgres.database import Database
@@ -329,7 +332,7 @@ def test_append_only_upgrade_preserves_history_and_does_not_reapply_v4_guard(mon
     class BeforeContinuity(Database):
         async def migrate_all(self, directory):
             for path in sorted(directory.glob("*.sql")):
-                if int(path.name.split("_", 1)[0]) <= 23:
+                if int(path.name.split("_", 1)[0]) <= before_version:
                     await self.migrate(path)
 
     async def exercise(dsn):
@@ -349,13 +352,14 @@ def test_append_only_upgrade_preserves_history_and_does_not_reapply_v4_guard(mon
                 )
             ).fetchone()
             assert "independent-research-review-v0.5" in guard["body"]
+            assert "independent-research-review-v0.6" in guard["body"]
             versions = await (
                 await cx.execute(
                     "SELECT version FROM pii.schema_migrations "
-                    "WHERE version IN (23,24) ORDER BY version"
+                    "WHERE version IN (23,24,25) ORDER BY version"
                 )
             ).fetchall()
-            assert [r["version"] for r in versions] == [23, 24]
+            assert [r["version"] for r in versions] == [23, 24, 25]
         child = await assembled(values[1])
         v, sessions, intent, completion, _, context, epoch = child
         await pin(v, context, epoch)

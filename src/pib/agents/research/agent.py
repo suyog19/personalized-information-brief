@@ -19,6 +19,7 @@ from pib.agents.research.skills import (
     SCHEMA_VERSION,
     SYNTHESIS_INSTRUCTIONS,
     WORLD_CONTINUITY_REVIEW_INSTRUCTIONS,
+    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06,
     WORLD_OMISSION_REVIEW_INSTRUCTIONS,
     WORLD_REVIEW_INSTRUCTIONS,
     WORLD_SYNTHESIS_INSTRUCTIONS,
@@ -31,6 +32,7 @@ from pib.core.research_review import (
     IndependentResearchReview,
     ResearchReviewResponse,
     WorldResearchReviewResponse,
+    WorldResearchReviewResponseV06,
     review_disposition,
     review_fingerprint,
     review_history_fingerprint,
@@ -211,6 +213,7 @@ class ResearchReviewer:
         dialogue_limitations: tuple[str, ...] = (),
         world_knowledge_available: bool = False,
         continuity_review: bool = False,
+        continuity_review_version: Literal["v0.5", "v0.6"] = "v0.5",
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
         historical_context = tuple(
@@ -229,7 +232,7 @@ class ResearchReviewer:
         if any(not item.strip() or len(item) > 8000 for item in dialogue_limitations):
             raise ValueError("independent review dialogue limitation invalid")
         criteria = (
-            "independent-research-review-v0.5"
+            f"independent-research-review-{continuity_review_version}"
             if continuity_review
             else "independent-research-review-v0.4"
             if world_knowledge_available
@@ -237,12 +240,25 @@ class ResearchReviewer:
             if proposal.world_knowledge
             else REVIEW_VERSION
         )
+        response_type = (
+            (
+                WorldResearchReviewResponseV06
+                if continuity_review_version == "v0.6"
+                else WorldResearchReviewResponse
+            )
+            if continuity_review
+            else ResearchReviewResponse
+        )
         response = await self._model.generate(
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
                 + (
-                    WORLD_CONTINUITY_REVIEW_INSTRUCTIONS
+                    (
+                        WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V06
+                        if continuity_review_version == "v0.6"
+                        else WORLD_CONTINUITY_REVIEW_INSTRUCTIONS
+                    )
                     if continuity_review
                     else WORLD_OMISSION_REVIEW_INSTRUCTIONS
                     if world_knowledge_available
@@ -273,11 +289,9 @@ class ResearchReviewer:
                 output_schema_version=criteria,
                 max_output_tokens=self._max_output_tokens,
             ),
-            WorldResearchReviewResponse if continuity_review else ResearchReviewResponse,
+            response_type,
         )
-        output = (
-            WorldResearchReviewResponse if continuity_review else ResearchReviewResponse
-        ).model_validate(response.output)
+        output = response_type.model_validate(response.output)
         if not {item.action_ref for item in output.checkpoints}.issubset(
             {item.action_ref for item in history}
         ):
@@ -294,6 +308,7 @@ class ResearchReviewer:
                 historical_context_fingerprint=historical_fingerprint,
                 world_knowledge_available=world_knowledge_available,
                 continuity_review=continuity_review,
+                continuity_review_version=continuity_review_version,
             ),
             assessed_at=assessed_at,
             publication_disposition=review_disposition(proposal, output),
@@ -306,5 +321,6 @@ class ResearchReviewer:
             historical_context=historical_context,
             world_knowledge_available=world_knowledge_available,
             continuity_review=continuity_review,
+            continuity_review_version=continuity_review_version,
         )
         return review

@@ -453,7 +453,8 @@ class PostgresResearchSessions:
             )
             continuity_enabled = capabilities.get("world-continuity") == "v0.1"
             if (
-                completion.review.assessment_version == "independent-research-review-v0.5"
+                completion.review.assessment_version
+                in {"independent-research-review-v0.5", "independent-research-review-v0.6"}
                 and not continuity_enabled
             ):
                 raise fail(ErrorCategory.INVALID_OPERATION, "WORLD_CONTINUITY_NOT_ADMITTED")
@@ -479,7 +480,11 @@ class PostgresResearchSessions:
                 else None
             )
             expected_review = (
-                "independent-research-review-v0.5"
+                (
+                    "independent-research-review-v0.6"
+                    if capabilities.get("world-review") == "v0.6"
+                    else "independent-research-review-v0.5"
+                )
                 if continuity_enabled
                 else "independent-research-review-v0.4"
                 if capabilities.get("world-review") == "v0.4"
@@ -498,6 +503,7 @@ class PostgresResearchSessions:
                     "independent-research-review-v0.3",
                     "independent-research-review-v0.4",
                     "independent-research-review-v0.5",
+                    "independent-research-review-v0.6",
                 }
                 and completion.review.historical_context_fingerprint != expected_history
             ):
@@ -523,6 +529,9 @@ class PostgresResearchSessions:
                 completion.review,
                 world_knowledge_available=capabilities.get("world-review") == "v0.4",
                 continuity_review=continuity_enabled,
+                continuity_review_version="v0.6"
+                if capabilities.get("world-review") == "v0.6"
+                else "v0.5",
             )
             prior = await (
                 await cx.execute(

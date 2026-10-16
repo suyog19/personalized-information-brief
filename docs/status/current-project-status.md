@@ -1,5 +1,12 @@
 # PIB development status
 
+**Latest Cluster 3 correction, 16 October 2026:** review v0.6 separates original
+continuation from acknowledgment of a retained duplicate. New duplicate/unresolved
+identity and independent material objections retain the publication veto. See the
+[unpaid correction report](../implementation/cluster3-signal-continuity-correction-2026-10-16.md).
+One minimal continuation is prepared only; provider and semantic acceptance remain
+pending. Earlier continuation summaries below are historical; no acceptance is promoted.
+
 Final authorized continuation, 15 October: four model attempts; A:2 retrieved prior knowledge, then provider truncation stopped execution before review or publication. The unpaid synthesis wire correction has pending provider acceptance. No paid retry, normal DEV demonstration or latest-head hosted CI has run; see the delivery report for costs and blockers.
 
 Cluster 3 candidate, 15 October 2026: World Knowledge and meaningful-change

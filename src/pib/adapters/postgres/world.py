@@ -84,6 +84,7 @@ async def commit_world(
             "independent-research-review-v0.3",
             "independent-research-review-v0.4",
             "independent-research-review-v0.5",
+            "independent-research-review-v0.6",
         }:
             raise ValueError("world knowledge lacks independent review")
         await context_rows(cx, scope, proposal.context)

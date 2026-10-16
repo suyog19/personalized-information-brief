@@ -40,7 +40,11 @@ from pib.bootstrap.research_execution import ResearchExecution, research_version
 from pib.core.final_brief import FidelityResponse, FinalBriefContent  # noqa: E402
 from pib.core.fulfilment import FulfilmentProposal
 from pib.core.research import SourceObservation  # noqa: E402
-from pib.core.research_review import ResearchReviewResponse, WorldResearchReviewResponse  # noqa: E402
+from pib.core.research_review import (  # noqa: E402
+    ResearchReviewResponse,
+    WorldResearchReviewResponse,
+    WorldResearchReviewResponseV06,
+)
 from pib.identity.models import AuthorizationDecision  # noqa: E402
 from pib.model.models import ModelResponse, ModelUsage  # noqa: E402
 from pib.persistence.research import ResearchPublication  # noqa: E402
@@ -199,6 +203,7 @@ class ResearchModel(TestModel):
             WorldResearchSynthesis,
             ResearchReviewResponse,
             WorldResearchReviewResponse,
+            WorldResearchReviewResponseV06,
         }:
             return await super().generate(request, output_type)
         value = json.loads(request.input_json)
@@ -261,7 +266,11 @@ class ResearchModel(TestModel):
             if output_type is WorldResearchSynthesis and output.get("world_knowledge"):
                 output["world_knowledge"] = {"updates": output["world_knowledge"]["updates"]}
         else:
-            assert output_type in {ResearchReviewResponse, WorldResearchReviewResponse}
+            assert output_type in {
+                ResearchReviewResponse,
+                WorldResearchReviewResponse,
+                WorldResearchReviewResponseV06,
+            }
             assert "historical_context" in value
             issues = []
             if self.mode == "veto":
@@ -286,7 +295,7 @@ class ResearchModel(TestModel):
                 ],
                 "caveats": ["Synthetic provider is not semantic-quality evidence"],
             }
-            if output_type is WorldResearchReviewResponse:
+            if output_type in {WorldResearchReviewResponse, WorldResearchReviewResponseV06}:
                 batch = value["proposal"].get("world_knowledge") or {}
                 output["continuity_checks"] = [
                     {
@@ -299,6 +308,8 @@ class ResearchModel(TestModel):
                     for c in batch.get("context", [])
                     if c["update"]["kind"] == "SIGNAL"
                 ]
+            if output_type is WorldResearchReviewResponseV06:
+                output["historical_duplicates"] = []
         return ModelResponse(
             output=output_type.model_validate(output).model_dump(mode="json"),
             provider="test",

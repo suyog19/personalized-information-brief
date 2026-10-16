@@ -1,5 +1,12 @@
 # Personalized Information Brief (PIB)
 
+**16 October 2026 - Cluster 3 correction:** [Signal continuity review v0.6](docs/contracts/signal-continuity-review-v0.6.md)
+can continue an original Signal while separately acknowledging a retained duplicate.
+Unpaid verification and a single prepared continuation are recorded in the
+[correction report](docs/implementation/cluster3-signal-continuity-correction-2026-10-16.md).
+No paid continuation, merge, deployment or functional acceptance is implied.
+Earlier candidate notes below are retained history.
+
 The final authorized continuation retrieved prior knowledge but stopped on provider output truncation before review. An unpaid versioned synthesis correction is verified locally; its provider compatibility, longitudinal semantic acceptance and real DEV demonstration remain pending.
 
 **Cluster 3 implementation candidate:** owner-bounded World Knowledge, adaptive
