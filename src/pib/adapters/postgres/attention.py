@@ -674,7 +674,8 @@ async def attention_published(cx: Connection, scope: str, run_ref: str, brief_re
     await _epoch(cx, scope)
     publication = await (
         await cx.execute(
-            "SELECT body->'content'->'findings' AS findings FROM pii.final_briefs "
+            "SELECT body->'content'->'findings' AS findings, body->'outcome' AS outcome "
+            "FROM pii.final_briefs "
             "WHERE owner_scope=%s AND run_ref=%s AND brief_ref=%s",
             (scope, run_ref, brief_ref),
         )
@@ -692,7 +693,9 @@ async def attention_published(cx: Connection, scope: str, run_ref: str, brief_re
     ).fetchall()
     for row in rows:
         controls = next((c for c in row["controls"] if c["run_ref"] == run_ref), None)
-        if controls is None:
+        if controls is None or controls["outcome_fingerprint"] != fingerprint(
+            publication["outcome"]
+        ):
             continue
         sent = {
             c["candidate_ref"]

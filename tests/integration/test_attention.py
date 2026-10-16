@@ -1092,3 +1092,29 @@ def test_historical_brief_feedback_retains_original_scope_without_execution_auth
         assert rows[0]["body"]["expression"] == feedback.expression
 
     run(exercise())
+
+
+def test_publication_of_old_outcome_cannot_fulfil_a_revised_outcomes_commitments():
+    async def exercise():
+        parts = await prepared()
+        original = await evaluate(parts, operation_key="original-outcome")
+        need = parts[7]
+        revised_outcome = need.brief.outcome.model_copy(
+            update={
+                "findings": (
+                    need.brief.outcome.findings[0].model_copy(
+                        update={"uncertainty": "The measurement requires a new qualification."}
+                    ),
+                )
+            }
+        )
+        revised = need.model_copy(
+            update={"brief": need.brief.model_copy(update={"outcome": revised_outcome})}
+        )
+        await evaluate(parts, FixtureModel(), "revised-outcome", revised)
+        await publish(parts, original)
+        exposure, pending, _ = await parts[5].history(parts[0][1], (need.tracking_ref,))
+        assert len(exposure) == 1 and len(pending) == 2
+        assert all(c.state in {"OPEN", "BLOCKED"} and c.publication_ref is None for c in pending)
+
+    run(exercise())
