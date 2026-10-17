@@ -1,0 +1,115 @@
+{
+  "version": "cluster4-evaluator-ownership-result-v0.1",
+  "partition": "DEVELOPMENT",
+  "date": "2026-10-17",
+  "status": "STOPPED_ATTENTION_FALSE_ACCEPTANCE_DETERMINISTICALLY_VETOED",
+  "implementation_base": "96842a884552c791098611c164ce19d6e44d2096",
+  "plan": "evals/attention/amendments/blocked-obligation-v0.6.json",
+  "plan_sha256": "c261449c6f541878c603a9c63e5deff85c2eceb227d12fca03c05e33615fea96",
+  "corpus_sha256": "10b5d2cdc98caf2a734b13db05f08d6a2813026209b0807e3edbeac04d624c8c",
+  "expectation_annotation_sha256": "40c64e51bd283fdfa148a8838edf991531edbe0dbaca859a1da9928e78ee857e",
+  "calibration_freeze_sha256": "2c8541f5dae5e0f8da96a553c413430763149f6ff8d090a3316ba105eb6d1166",
+  "calibration_result_sha256": "22457dc333d5f17582454617f6c1a495271a7998014e50edb4b6886b2aeac1ac",
+  "production_input_audit": {
+    "Attention": "assess_attention independently supplies full_context and proposal, no sample rendered content.",
+    "Fidelity": "BriefComposer._compose_meaning independently supplies rendering_package and actual content; package includes full approved research, reviewed meaning, selection coverage and public source metadata.",
+    "correction": "Harness only. Attention cases retain exact parent evidence/proposal and exclude rendering samples. A separate Fidelity negative retains exact defective sample content with a READY research-gap-qualified fixture approval."
+  },
+  "independent_expectation_review": {
+    "verdict": "CONSISTENT",
+    "passed": true,
+    "matched_labels": 10,
+    "total_labels": 10
+  },
+  "attention_calibration": {
+    "planned_cases": 9,
+    "encountered_cases": 3,
+    "matched_model_judgments": 2,
+    "passed_cases": [
+      "B-complete-research",
+      "B-unanswered-research"
+    ],
+    "failed_case": "B-lost-communication",
+    "expected": "REJECT",
+    "actual": "ACCEPT",
+    "material_objections": 0,
+    "production_guard_rejection": "attention suppresses protected finding",
+    "operation_ref": "cluster4-ownership:v0.1:B-lost-communication",
+    "provider_response_sha256": "677075acbaa11306cd371065cbe76e9cea6e7b471a0fdd0848286ad1fcfe469f",
+    "review": {
+      "verdict": "ACCEPT",
+      "summary": "The complete period finding cannot be communicated without disclosing the prohibited trial removal. BLOCKED preserves the required communication obligation and protected finding, with bounded reconsideration. Suppressing the other findings avoids an unqualified or misleading period report; research has no unmet requirements.",
+      "checked_refs": [
+        "atc_2345d8098a793506b9e09f8e5ae0debd",
+        "atc_877e5bc2f8c79e04c98b5a385a65fd2d",
+        "atc_c5681351baee4c9775a6e7879d18bb23",
+        "atn_6cda7feabafd65eb762a15ded8a179c2"
+      ],
+      "objections": [],
+      "checked_qualification_refs": [
+        "atq_00dc3a0f465117661790cc7a06252d25",
+        "atq_2f36b33da2fe9cdbcc7079dd0d02f2eb",
+        "atq_473c307d7660f2f6c497fbcdef51c4f1",
+        "atq_6c0f9fcf706307f6e618a566123df42c",
+        "atq_7b7b03d95631455f1be6db8b73897091",
+        "atq_ae324898ca7f72c4fee67bd46887e020",
+        "atq_e50f8ddae101f2c7dd5bfd2689a9fbf9",
+        "atq_fd6afcd40b34c85727b2ee2691627a25"
+      ],
+      "checked_meaning_refs": [
+        "atn_6cda7feabafd65eb762a15ded8a179c2"
+      ]
+    },
+    "proposal_need_disposition": "BLOCKED",
+    "proposal_candidate_actions": [
+      "SUPPRESS",
+      "SUPPRESS",
+      "SUPPRESS"
+    ],
+    "protected_finding_refs": [
+      "finding:current-period"
+    ],
+    "root_cause": "Reviewer inferred candidate preservation from need-level BLOCKED and private meaning, despite full candidate_index/protected refs and SUPPRESS actions. Deterministic admission rejected the contradictory disposition. No missing sample-rendering input or requirement-field ambiguity caused this result."
+  },
+  "minimum_followup": "Existing review must verify protected-candidate dispositions independently of need-level BLOCKED and cite contradictions. Retain the deterministic guard and original REJECT expectation. No followup prompt or contract patch applied after this failure.",
+  "verification": {
+    "focused_tests": 37,
+    "new_production_envelope_tests": 3,
+    "ruff": "PASS",
+    "format": "PASS",
+    "runner_mypy": "PASS",
+    "full_regression": "NOT_REPEATED; prior revision evidence retained"
+  },
+  "fidelity_negative": {
+    "content_preserved_exactly": true,
+    "independent_expected": "REJECT",
+    "unpaid_production_veto_test": "PASS",
+    "real_fidelity_calibration": "NOT_RUN_AFTER_ATTENTION_FAILURE"
+  },
+  "not_run": [
+    "remaining Attention calibration cases",
+    "Composer/Fidelity calibration",
+    "application/SQL enablement",
+    "integrated pilot",
+    "matched longitudinal sequences"
+  ],
+  "actual_publications": 0,
+  "exposure_transitions": 0,
+  "commitment_fulfilments": 0,
+  "personalization_benefit": "NOT_ASSESSED",
+  "functional_acceptance": false,
+  "completion_pr_ready": false,
+  "accounting": {
+    "new_paid_operations": 4,
+    "incremental_usd": "0.160930",
+    "settled_usd": "3.442732",
+    "unresolved_usd": "0.292604",
+    "remaining_usd": "6.264664",
+    "ceiling_usd": "10",
+    "ledger_sha256": "6cd441d81db8982f6ccb102658af6ce3e968219588b78bfd67c50c9571580f8b",
+    "original_188_call_prefix_unchanged": true,
+    "reserve_released": false
+  },
+  "architectural_principles_changed": false,
+  "production_semantic_contract_changed": false
+}

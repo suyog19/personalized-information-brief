@@ -1,5 +1,15 @@
 # Current working PIB system (development baseline)
 
+**17 October latest: evaluator ownership audited; no production boundary change needed.**
+`assess_attention` already reviews only full authorized context and the proposal.
+`BriefComposer._compose_meaning` independently sends actual content and its full
+authorized rendering package to Fidelity. The harness now matches these envelopes.
+Independent expectations passed; calibration exposed Attention accepting SUPPRESS
+for a protected finding while describing it as BLOCKED. Deterministic admission
+rejected that contradiction. No wider semantic enablement or new publication followed;
+all nine principles, evaluator vetoes and legacy paths remain unchanged.
+See [latest evidence](../implementation/cluster4-readiness-v0.1.md).
+
 **17 October latest gate: independent contract challenge REVISE.** The corrected
 review-only schema is provider-compatible. The reviewer agreed with research-gap
 ownership but conflated an attached rendering fixture with the blocked Attention

@@ -1,5 +1,69 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
+## Evaluation ownership correction and real evaluator miss, 17 October 2026
+
+Owner authorized the narrow harness correction and targeted continuation. Production
+audit: `assess_attention` sends `full_context` and `proposal`, never a sample briefing.
+`BriefComposer._compose_meaning` independently sends `rendering_package` and actual
+`content`; the package contains full authorized research, original requirements,
+reviewed meaning, selection coverage and publication source metadata. Composer sees
+only permitted rendering context. No production evaluator contract/prompt was changed.
+
+Versioned `evals/attention/development/evaluator-ownership-v0.1.json` preserves the
+exact parent Attention evidence/proposals without attached rendering samples. It
+retains the exact defective `B-unanswered-research` content as a separate Fidelity
+negative, paired with a READY, research-gap-qualified period fixture to isolate the
+missing-gap defect from the separate BLOCKED prohibition. Its fixture approval is
+synthetic, not claimed as live Attention acceptance. Production-envelope regression
+tests show valid Attention admission, independent invalid-proposal veto, and Fidelity
+withholding a rendering that omits an approved research gap.
+
+Final execution freeze: `blocked-obligation-v0.6.json`; preliminary v0.4/v0.5 source
+plans were never dispatched. Existing strict schema remains unchanged. One independent
+expectation challenge passed **10/10**, including REJECT for the missing-gap Fidelity
+case. Reviewed expectations are frozen in `blocked-obligation-calibration-v0.2.json`.
+No historical cases, expectations, rejected review or ledger entries were overwritten.
+
+Targeted real Attention review passed `B-complete-research` and
+`B-unanswered-research`: research completion and blocked communication were correctly
+distinguished without invented research gaps. It then returned ACCEPT/no objections
+for `B-lost-communication`, whose need is BLOCKED but **all candidates are SUPPRESS**,
+including explicitly protected `finding:current-period`. The request included both
+the protected refs and complete candidate index. Its summary incorrectly asserted
+that BLOCKED preserved the protected finding. This is a genuine independent Attention
+false acceptance, separate from the corrected harness ownership issue.
+
+`validate_attention` rejected it with `attention suppresses protected finding` before
+an admitted decision, publication, exposure or fulfilment. The runner's terminal
+result retains two completed comparisons and this validation error; a separate
+sanitized result preserves/classifies the third model response without rewriting
+the original result. The owner's semantic stop rule was applied. No additional paid
+calls, prompt changes or automatic contract correction followed.
+
+Minimum follow-up: the existing evaluator must verify protected-candidate actions
+against protected refs independently of need-level BLOCKED or private explanation,
+and cite the contradictory candidate when rejecting it. Preserve the deterministic
+guard and the original REJECT expectation. No new semantic representation or
+qualification-processing system is justified by this failure; no follow-up correction
+is implemented or assumed sufficient without evidence.
+
+Unpaid verification: **37 focused tests**, including three new production-envelope
+regressions; Ruff/check/format and runner mypy pass. The 1,423-Python/131-Vitest final
+regression from the preceding revision was not unnecessarily repeated for this
+harness-only change. PostgreSQL/Dapr/browser/fresh-clone checks were not run.
+
+Four completed new operations cost **USD0.160930**. Settled cumulative USD3.442732,
+unresolved USD0.292604 unchanged, inclusive USD3.735336, remaining **USD6.264664**;
+193 ledger records. Original 188-call prefix verified unchanged. The failed request's
+token upper bounds are conservatively deducted from this tranche's aggregate token
+allowance as well as retaining its money reservation. No new ceiling or reserve release.
+
+Real Fidelity's missing-gap case, remaining Attention cases, Composer/Fidelity
+calibration, application/SQL enablement, integrated pilot and matched longitudinal
+sequences were not reached. No new actual publication, exposure/commitment transition
+or measured personalization benefit. **Not accepted or ready for a completion PR.**
+[Sanitized evidence](../../evals/attention/results/cluster4-evaluator-ownership-20261017.json).
+
 ## Bounded continuation and independent challenge, 17 October 2026
 
 Owner explicitly approved bounded continuation under the existing cumulative USD10,

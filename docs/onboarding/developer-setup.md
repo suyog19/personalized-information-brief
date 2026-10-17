@@ -1,5 +1,10 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+Latest gate: evaluator ownership fixtures were corrected and independently reviewed,
+then Attention falsely accepted suppression of a protected finding. The deterministic
+guard rejected it. Semantic execution is stopped; do not resume a pilot, replace
+expectations or bypass the guard. The original financial reservation remains intact.
+
 The blocked-obligation clarification is locally verified but not application-enabled.
 The original unsettled reservation is retained. An explicit owner amendment permits
 bounded new operations through `LocalBudgetContinuation`, binding the exact opening

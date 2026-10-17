@@ -1,5 +1,15 @@
 # Personalized Information Brief (PIB)
 
+**17 October latest: evaluation ownership corrected; Attention false acceptance caught.**
+Production evaluator inputs were already separate. Versioned harness inputs now match
+them, preserving the defective briefing as a Fidelity negative. Independent expectation
+review passed 10/10. Attention accepted both valid blocked proposals, then falsely
+accepted suppression of a protected finding; deterministic admission rejected it.
+Paid execution stopped. No new publication, exposure/commitment transitions, pilot,
+longitudinal evidence or benefit. Settled USD3.442732; unresolved USD0.292604 retained;
+remaining USD6.264664. Not ready for a completion PR. See
+[current evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
 **17 October continuation: independent challenge returned REVISE; stopped.**
 Owner approved bounded continuation with the original USD0.292604 reservation intact
 and counted under USD10. The corrected strict schema was accepted. The independent

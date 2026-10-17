@@ -1,5 +1,18 @@
 # PIB development status
 
+**17 October latest: ownership correction verified; genuine reviewer miss stops calibration.**
+Attention production input is evidence/proposal only; Fidelity independently receives
+the actual content and full rendering package. Corrected versioned fixtures preserve
+the original proposal and defective sample. Independent expectations passed 10/10;
+two valid blocked cases passed real Attention review. The next invalid case was falsely
+accepted despite SUPPRESS on the protected candidate. The application validator vetoed
+it before admission/publication. No prompt/contract repair cycle followed. Focused
+37 tests and Ruff/format/runner mypy pass; no unnecessary complete regression rerun.
+Real Fidelity calibration, integration, pilot, matched sequences and personalization
+benefit remain unverified. Settled USD3.442732, unresolved USD0.292604 retained,
+remaining USD6.264664. Not functionally accepted or ready for completion PR review.
+[Evidence](../implementation/cluster4-readiness-v0.1.md).
+
 **17 October continuation: contract challenge REVISE; paid execution stopped.**
 The provider accepted the corrected strict schema; the independent reviewer accepted
 the research/communication distinction but treated a sample final briefing as part of

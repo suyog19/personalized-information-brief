@@ -1,5 +1,11 @@
 # Reviewed Communication Meaning v0.1
 
+17 October latest: production Attention/Fidelity envelopes are correctly separate.
+Ownership-scoped expectation review passed 10/10; subsequent Attention calibration
+accepted an invalid protected-candidate SUPPRESS disposition. The existing validator
+vetoed it. No contract or production prompt was changed after this genuine reviewer
+miss; wider integration remains gated. Earlier checkpoint descriptions follow.
+
 17 October follow-up: [Blocked obligation semantics v0.1](blocked-obligation-semantics-v0.1.md)
 clarifies research-gap versus unsent-communication ownership under opt-in review
 policy v0.5. Historical v0.4 prompts, frozen B case and failed verdict below remain
