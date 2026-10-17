@@ -138,11 +138,15 @@ not the authentic DEV IAM positive journey.
 
 Latest targeted additions: T17 PASS1/3.47s; T18 PASS1/11.21s. Focused current
 feedback/learning/research regression: 27 PASS, 222.96s before the financial gate;
-post-correction rerun is recorded in the assessment.
+post-correction rerun: 27 PASS, 244.07s on final correction source 7343dbe.
 Fresh independent clone of c130b92: clean Python3.11.17 venv, documented extras
 installed, Ruff/format/mypy and 1503 unit/evaluation PASS65.01s. Initial Windows long
 path checkout failed; clone-local core.longpaths recovered it without altering
 source or shared configuration. Original failed checkout evidence remains retained.
+That clean clone was subsequently updated to final source 7343dbe and reran the
+documented Python FAST in its installed Python3.11.17 environment: Ruff check/format
+1059 files PASS, mypy210 PASS, 1517 unit/evaluation PASS60.64s, Development corpus
+inspection PASS, exit0. No final-source PostgreSQL all-suite rerun is implied.
 
 Workbook update: USR-06 and QLT-04 now Partial; USR-08/09/10 stay Partial. Exact
 scope/limitations and evidence pointers updated. Artifact Tool authored 22 register

@@ -232,3 +232,70 @@ corrected focused collection reportedly has **27 passed**. These results are
 different evidence records and must not be summed or described as an all-green full
 suite. Latest FAST/affected integration outcomes were still being finalized at this
 append. Real semantic and functional recommendation remains **NOT READY**.
+
+## Closing checkpoint 3 evidence audit — 17 October 2026
+
+Reviewed correction source revision
+`7343dbeaee7f7eec9b1c7bc8f1fe5b69bb05e96a`, the current functional assessment and
+updated living matrix. **No unresolved Critical/Major code finding identified in
+the reviewed corrections.** Original Critical/Major findings and their targeted
+resolutions remain preserved; this is not a claim of full functional implementation
+or complete scenario coverage.
+
+The final assessment correctly distinguishes new work from reused capabilities,
+actual code from semantic proof, fixture IAM from real DEV IAM, original broad
+failure from corrected focused evidence, and guarded unsupported owner actions
+from executed lifecycle changes. All 35 families remain incomplete, C4 selective
+extensions remain BLOCKED-ON-C4, and successful prescribed positive learning is
+only fixture-established. The matrix now provides named witness selectors and
+explicit limitations, including S35's separate-resource scripted setup.
+
+Author-reported latest source evidence: Ruff/format **410 files**, mypy **210 source
+files**, unit/evaluation **1,517 passed in 45.38s** (two existing serializer warnings),
+and post-financial-correction six-module PostgreSQL rerun **27 passed in 244.07s**.
+The original broad result remains **456 passed, 1 failed, 2 skipped**, and fresh
+corrected ACL/affected results remain separate. A fresh all-suite rerun after the
+corrections was not performed. Latest independent-clone FAST was still running at
+this closing review; do not substitute the earlier c130b92 clone result for it.
+
+Reviewer independently re-ran `tests/unit/test_personalization_budget.py` on closing
+source: **13 passed in 3.00s**. Inspected the added restart test: same-process policy
+cache succeeds, a new policy instance rejects an identical settled request without
+a second provider call or ledger mutation. This honestly proves safe refusal and
+documents an availability gap, not successful post-restart longitudinal continuation.
+Normal personalized paid discovery remains deliberately DISABLED pending aggregate
+search/model accounting. Both limitations appear in the assessment/matrix.
+
+The report's preliminary “provider-compatible schemas” wording was challenged and
+corrected: all four schemas are locally validated/frozen, but only FeedbackReview
+reached the provider during the one stopped call. The other schema provider gates
+remain unverified. The byte-preserved accepted specification hash was independently
+reconfirmed unchanged. No unsupported capability status promotion was identified.
+
+**Final recommendation: NOT READY for formal Cluster 5 functional acceptance.**
+Gate C remains NOT PASS; Gate D BLOCKED; C5-BM NOT ESTABLISHED; C5-BE NOT DEMONSTRATED.
+Remaining functional/semantic/evidence gaps are completion blockers even though the
+reviewed corrective code findings are resolved. USD0.003168 settled/zero unresolved
+exposure remains the sole reported paid execution; unused authorization does not
+resume it. No owner acceptance, paid continuation, push/hosted CI, PR trigger, merge,
+deployment or main-branch change is authorized by this independent disposition.
+
+## Latest-source clone result — 17 October 2026
+
+The author supplied the completed independent-clone result for exact source
+`7343dbeaee7f7eec9b1c7bc8f1fe5b69bb05e96a`: clean checkout, documented extras,
+Python 3.11.17; `scripts/verify.py fast --part python` exited **0** with Ruff check
+PASS, formatting **1,059 files PASS**, mypy **210 files PASS**, and **1,517
+unit/evaluation tests PASS in 60.64s**, with the same two serializer warnings.
+Development corpus inspection reported 34 scenarios. This supersedes the pending
+clone-result statement for readiness evidence only; the original c130b92 fresh
+environment setup and Windows long-path failure remain separate historical records.
+Reviewer received the completed result and did not rerun another full cycle.
+
+Fresh-clone Python engineering evidence is therefore recorded for the latest source,
+while the broad PostgreSQL/Dapr nongreen record and its separate corrected focused
+reruns retain their stated scope. The author reports only the six owned disposable
+C5 service containers stopped, with databases/volumes/logs/ledgers retained and shared
+services untouched. No additional paid execution or cleanup deletion is implied.
+**Functional acceptance recommendation remains NOT READY**, for the unchanged
+semantic/longitudinal/benefit and incomplete-scenario reasons above.
