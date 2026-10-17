@@ -18,9 +18,12 @@ class FindingCoverage(Contract):
 
 
 class BriefSelection(Contract):
-    version: Literal["brief-selection-v0.1", "brief-selection-v0.2", "brief-selection-v0.3"] = (
-        "brief-selection-v0.1"
-    )
+    version: Literal[
+        "brief-selection-v0.1",
+        "brief-selection-v0.2",
+        "brief-selection-v0.3",
+        "brief-selection-v0.4",
+    ] = "brief-selection-v0.1"
     qualification_catalog_version: Literal["qualification-catalog-v0.3"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -30,6 +33,9 @@ class BriefSelection(Contract):
     communicate: bool
     coverage: tuple[FindingCoverage, ...] = Field(max_length=30)
     protected_finding_refs: tuple[Reference, ...] = Field(max_length=30)
+    meaning_fingerprint: str | None = Field(
+        default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda v: v is None
+    )
 
     qualification_fingerprint: str | None = Field(
         default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
@@ -75,11 +81,21 @@ def validate_selection(outcome: ResearchOutcome, selection: BriefSelection) -> N
     ):
         raise ValueError("lossless qualification partitions require selection v0.3")
     refs = {f.finding_ref for f in outcome.findings}
+    if (selection.version == "brief-selection-v0.4") != (selection.meaning_fingerprint is not None):
+        raise ValueError("selection communication meaning version differs")
+    if selection.version == "brief-selection-v0.4" and (
+        selection.qualification_coverage is not None
+        or selection.qualification_catalog_version is not None
+    ):
+        raise ValueError("semantic selection cannot carry fragment authority")
     if selection.outcome_fingerprint != digest:
         raise ValueError("selection evaluated outcome stale")
     if len(selection.coverage) != len(refs) or {c.finding_ref for c in selection.coverage} != refs:
         raise ValueError("selection does not exhaustively cover evaluated findings")
-    if not set(selection.protected_finding_refs).issubset(selection.selected_refs):
+    protected = selection.selected_refs
+    if selection.version == "brief-selection-v0.4" and not selection.communicate:
+        protected = {c.finding_ref for c in selection.coverage if c.action == "BLOCK"}
+    if not set(selection.protected_finding_refs).issubset(protected):
         raise ValueError("selection omits protected finding")
     if not selection.communicate and selection.selected_refs:
         raise ValueError("selection contradicts communication disposition")

@@ -12,9 +12,11 @@ from pib.core.attention import (
     AttentionProposal,
     AttentionProposalV02,
     AttentionProposalV03,
+    AttentionProposalV04,
     AttentionReview,
     AttentionReviewV02,
     AttentionReviewV03,
+    AttentionReviewV04,
     attention_basis_refs,
     attention_refs,
     fingerprint,
@@ -175,6 +177,59 @@ communication prohibitions; otherwise reject or withhold rather than leak deferr
 facts through required caveats. Unknown applicability remains protected.
 """
 
+MEANING_PROPOSAL_GUIDANCE = """
+communication-meaning-v0.1: propose one communication_meanings entry for EVERY need.
+Research remains factual authority. Do not repair or alter research/World facts.
+READY means coherent permitted communication, SILENT means justified optional silence,
+BLOCKED means a cited inability to communicate faithfully within binding permissions.
+For READY, statements cover exactly SEND findings, one complete supported meaning per
+finding, with original assessment_refs. No partial-finding communication: preserve the
+finding's material scope, certainty, limitations and necessary qualifications. Include
+essential shared/global qualifications and honest unresolved_requirements. Explain
+meaning naturally; no source-substring copying, clause partitions or wording match is
+required. basis_refs cite full evidence/qualifications/requirements; never preference
+as factual support. Distinguish permitted source provenance from prohibited separate
+facts. A qualification is not an exception to a communication prohibition.
+DEFER/SUPPRESS information must not appear through paraphrase, caveats or descriptions
+of omissions. Review source titles/URLs and required attribution too. No unsupported
+facts, stronger certainty, hidden contradictions/negative evidence or causal overclaim.
+When separation is genuinely impossible, use BLOCKED with private blocked_reason,
+empty statements, need communication BLOCKED and all protected candidates BLOCK with
+bounded reconsideration. The obligation remains outstanding. A REQUIRED occurrence
+may be blocked only for an evidenced conflict, never inconvenience or low relevance.
+Original unresolved requirements must remain honestly represented without disclosing
+prohibited details. Use multiple legitimate formulations; do not invent a conflict
+because an unrelated deferred fact exists. No private rationale belongs in READY prose.
+"""
+
+MEANING_REVIEW_GUIDANCE = """
+Independently evaluate proposed communication meaning against FULL original authorized
+evidence, requirements, caveats, omitted candidates and permission restrictions.
+Check support, scope, certainty, causal limits, contradictions, negative evidence,
+all essential qualifications, legitimate separation and every binding obligation.
+Check deferred/suppressed disclosure through paraphrases and source metadata. Valid
+IDs or Attention's rationale are not proof. Reject materially narrowed complete
+findings and unsupported synthesis. Detect falsely claimed inseparability as well as
+unsafe separation; accept legitimate alternative natural formulations without exact
+wording or fragment coverage requirements. A permitted provenance qualification is
+not automatically another prohibited finding. READY does not grant publication.
+BLOCKED must describe an actual conflict while retaining the underlying obligation.
+Return checked_meaning_refs with every need_ref once and checked_qualification_refs
+with every catalog row once. Material/critical objections veto even with ACCEPT.
+Do not rewrite CanonicalIntent, ResearchOutcome or World Knowledge. Final Fidelity
+independently reviews the actual rendering and can reject despite this acceptance.
+"""
+
+MEANING_ATTENTION_INSTRUCTIONS = (
+    ATTENTION_INSTRUCTIONS.replace(
+        "Required or unresolved effective communication requires SEND when permitted;\n"
+        "effective protected findings must SEND.",
+        "Required/protected communication must SEND when faithfully communicable; "
+        "an evidenced semantic conflict may BLOCK with an outstanding bounded obligation.",
+    )
+    + MEANING_PROPOSAL_GUIDANCE
+)
+
 
 def semantic_attention_input(
     context: AttentionContext, *, qualifications: bool = False
@@ -222,13 +277,18 @@ async def assess_attention(
     qualification_shared_scope: bool = False,
     qualification_partitions: bool = False,
     qualification_mechanical_coverage: bool = False,
+    semantic_meaning: bool = False,
 ) -> AttentionDecision:
     context = AttentionContext.model_validate_json(context.model_dump_json())
     if max_output_tokens < 1:
         raise ValueError("attention output budget invalid")
     if qualification_shared_scope and not qualifications:
         raise ValueError("shared qualification policy requires qualification coverage")
-    if context.qualification_catalog_version and not qualification_partitions:
+    if (
+        context.qualification_catalog_version
+        and not qualification_partitions
+        and not semantic_meaning
+    ):
         raise ValueError("source-scope catalog requires qualification partitions")
     if qualification_partitions and not qualifications:
         raise ValueError("qualification partitions require qualification coverage")
@@ -238,16 +298,24 @@ async def assess_attention(
         raise ValueError("attention context unavailable")
     if contains_research_secret_or_payment_data(context.model_dump(mode="json")):
         raise ValueError("attention technical privacy denied")
-    payload = semantic_attention_input(context, qualifications=qualifications)
+    if semantic_meaning and any(
+        (qualifications, qualification_partitions, qualification_mechanical_coverage)
+    ):
+        raise ValueError("semantic meaning replaces fragment qualification authority")
+    payload = semantic_attention_input(context, qualifications=qualifications or semantic_meaning)
     proposal_type = (
-        AttentionProposalV03
+        AttentionProposalV04
+        if semantic_meaning
+        else AttentionProposalV03
         if qualification_partitions
         else AttentionProposalV02
         if qualifications
         else AttentionProposal
     )
     review_type = (
-        AttentionReviewV03
+        AttentionReviewV04
+        if semantic_meaning
+        else AttentionReviewV03
         if qualification_partitions
         else AttentionReviewV02
         if qualifications
@@ -259,7 +327,9 @@ async def assess_attention(
     proposed = await model.generate(
         ModelRequest(
             operation_ref=decision_ref + ":propose",
-            instructions=ATTENTION_INSTRUCTIONS
+            instructions=(
+                MEANING_ATTENTION_INSTRUCTIONS if semantic_meaning else ATTENTION_INSTRUCTIONS
+            )
             + (
                 (
                     QUALIFICATION_GUIDANCE_V06
@@ -272,10 +342,16 @@ async def assess_attention(
                 else ""
             )
             + (PARTITION_GUIDANCE if qualification_partitions else "")
-            + (SOURCE_SCOPE_GUIDANCE if context.qualification_catalog_version else "")
+            + (
+                SOURCE_SCOPE_GUIDANCE
+                if context.qualification_catalog_version and not semantic_meaning
+                else ""
+            )
             + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
             input_json=json.dumps(payload),
-            prompt_version="attention-proposal-v0.8"
+            prompt_version="attention-proposal-v0.9"
+            if semantic_meaning
+            else "attention-proposal-v0.8"
             if qualification_mechanical_coverage
             else "attention-proposal-v0.7"
             if context.qualification_catalog_version
@@ -286,12 +362,16 @@ async def assess_attention(
             else "attention-proposal-v0.4"
             if qualifications
             else ATTENTION_PROMPT_VERSION,
-            output_schema_version="attention-v0.3"
+            output_schema_version="attention-v0.4"
+            if semantic_meaning
+            else "attention-v0.3"
             if qualification_partitions
             else "attention-v0.2"
             if qualifications
             else ATTENTION_VERSION,
-            max_output_tokens=min(5000 if qualifications else 4096, max_output_tokens),
+            max_output_tokens=min(
+                5000 if qualifications or semantic_meaning else 4096, max_output_tokens
+            ),
         ),
         proposal_type,
     )
@@ -310,13 +390,23 @@ async def assess_attention(
     reviewed = await model.generate(
         ModelRequest(
             operation_ref=decision_ref + ":review",
-            instructions=ATTENTION_REVIEW_INSTRUCTIONS
+            instructions=(
+                ATTENTION_REVIEW_INSTRUCTIONS + MEANING_REVIEW_GUIDANCE
+                if semantic_meaning
+                else ATTENTION_REVIEW_INSTRUCTIONS
+            )
             + (QUALIFICATION_REVIEW_GUIDANCE if qualifications else "")
             + (PARTITION_REVIEW_GUIDANCE if qualification_partitions else "")
-            + (SOURCE_SCOPE_GUIDANCE if context.qualification_catalog_version else "")
+            + (
+                SOURCE_SCOPE_GUIDANCE
+                if context.qualification_catalog_version and not semantic_meaning
+                else ""
+            )
             + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
             input_json=json.dumps(review_input),
-            prompt_version="attention-review-v0.7"
+            prompt_version="attention-review-v0.8"
+            if semantic_meaning
+            else "attention-review-v0.7"
             if qualification_mechanical_coverage
             else "attention-review-v0.6"
             if context.qualification_catalog_version
@@ -325,7 +415,9 @@ async def assess_attention(
             else "attention-review-v0.4"
             if qualifications
             else ATTENTION_REVIEW_PROMPT_VERSION,
-            output_schema_version="attention-review-v0.3"
+            output_schema_version="attention-review-v0.4"
+            if semantic_meaning
+            else "attention-review-v0.3"
             if qualification_partitions
             else "attention-review-v0.2"
             if qualifications
@@ -339,12 +431,16 @@ async def assess_attention(
     decided = now()
     validate_attention(context, proposal, review, decided)
     return AttentionDecision(
-        version="attention-v0.3"
+        version="attention-v0.4"
+        if semantic_meaning
+        else "attention-v0.3"
         if qualification_partitions
         else "attention-v0.2"
         if qualifications
         else ATTENTION_VERSION,
-        review_version="attention-review-v0.3"
+        review_version="attention-review-v0.4"
+        if semantic_meaning
+        else "attention-review-v0.3"
         if qualification_partitions
         else "attention-review-v0.2"
         if qualifications

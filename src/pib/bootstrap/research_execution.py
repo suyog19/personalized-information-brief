@@ -1261,7 +1261,7 @@ class ResearchExecution:
                     composition_input(intent, completion, sources),
                     operation_ref=action_ref + ":brief",
                     now=utc_now,
-                    **({"selection": selection} if selection is not None else {}),
+                    selection=selection,
                 )
             except Exception:
                 # Persist a truthful failure without swallowing uncertain charges.

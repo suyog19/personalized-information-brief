@@ -1,5 +1,10 @@
 # Cluster 4 Attention Intelligence: architectural decision record v0.1
 
+17 October 2026: owner approved the [Reviewed Communication Meaning correction](../contracts/reviewed-communication-meaning-v0.1.md).
+The versioned semantic boundary is being calibrated before application enablement.
+All nine principles below remain authoritative; the earlier qualification/rendering
+attempts and failed evidence remain historical. No functional acceptance is implied.
+
 16 October 2026. **Owner-approved Cluster 4 design direction.** This is the
 authoritative Cluster 4 architectural decision record, subordinate to repository-wide
 security, core invariants and accepted contracts. The earlier NOT READY record is

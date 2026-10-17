@@ -1,0 +1,72 @@
+# Reviewed Communication Meaning v0.1
+
+17 October 2026. Owner-approved architectural correction; **boundary implementation
+and Development calibration precede application enablement**. No functional acceptance.
+The nine Cluster 4 principles, CanonicalIntent, Research/World factual authority,
+independent vetoes, IAM, rights, retention and financial controls remain binding.
+
+## Meaning and review
+
+`AttentionProposalV04` adds one bounded `CommunicationMeaning` per admitted need,
+not another ResearchOutcome. Each READY statement represents one complete SEND
+finding with original assessment references and essential qualifications. Shared
+qualifications, supported uncertainty, contradictions, negative evidence and honest
+outstanding requirements remain part of the proposed meaning. Equivalence and
+permission are independently evaluated, never established by substring membership.
+No partial-finding exposure semantics are introduced.
+
+Research retains complete evaluated facts and limitations; Attention cannot repair
+research, rewrite canonical requirements or mutate factual World Knowledge. Attention
+owns supported, permission-aware communication partitioning. `AttentionReviewV04`
+independently checks full authorized evidence, candidates, obligations and every
+catalogued qualification, plus complete meaning coverage. It detects unsupported
+paraphrases, material omissions, prohibited disclosure, unsafe separation and false
+claims of inseparability; legitimate alternative formulations remain acceptable.
+Material/critical objections veto regardless of the ACCEPT label.
+
+READY corresponds to SEND, SILENT to justified optional silence, BLOCKED to a private
+specific semantic conflict with bounded reconsideration. Blocking a required/protected
+finding retains its obligation; it neither suppresses nor fulfils it. Protected
+candidates must BLOCK rather than disappear. Incomplete context remains fail-closed.
+
+## Rendering and independent Fidelity
+
+`brief-selection-v0.4` remains content-free, binding exact meaning fingerprint,
+outcome/context, exhaustive dispositions and protected findings. The content-bearing
+meaning lives in governed Attention artifacts and the versioned composition record.
+`brief-rendering-package-v0.3` contains full authorized evidence for Fidelity and a
+minimum Composer projection: reviewed meaning, supported citation references and
+the exact public source metadata. Private objections/rationale and deferred facts
+are excluded from Composer context. No extra model invocation is introduced.
+
+`brief-composition-v0.10` renders meaning without reselection, clause partitioning
+or exact qualification-string requirements. It returns RENDERED or cited
+UNRENDERABLE. `brief-fidelity-v0.12` independently evaluates the actual content and
+fixed public source catalog against reviewed meaning, full evidence, original
+requirements and permission boundaries. Every field and paraphrase is covered;
+upstream acceptance does not bind Fidelity. A semantic veto/refusal terminates this
+composition path without private feedback to Composer. Reassessment needs fresh
+admission/review and must not retry an uncertain charged operation.
+
+Application integration must reconstruct identical metadata from authoritative
+permits, validate exact persisted selection/meaning authority, preserve whole-finding
+publication/exposure accounting, and commit publication/fulfilment atomically.
+These obligations are not satisfied merely by boundary calibration. The existing
+database guard does not yet admit Attention v0.4. No migration or enablement is part
+of the initial boundary gate.
+
+## Compatibility and verification
+
+Legacy all-findings validation, v0.1–v0.3 selections, exact evidence quotations,
+source digests, original partitions and historical fingerprints remain intact.
+New optional fields are omitted from legacy serialization. No historical SQL or
+frozen corpus is rewritten. Source catalogues remain provenance/completeness aids,
+not proof of meaning. No new agent, scheduler, framework, ontology or research model.
+
+`tests/unit/test_communication_meaning.py` tests contracts/veto routing and alternative
+wording, not model reliability. The separately frozen Development boundary study
+uses original cumulative accounting and real DEV IAM. A semantic disagreement closes
+the gate without automatic prompt/contract correction. Only successful boundary
+calibration permits wider integration; an actual publication/exposure/commitment pilot
+must then pass before two fresh matched longitudinal sequences. Acceptance, benefit
+and reliability remain unclaimed until that evidence exists.

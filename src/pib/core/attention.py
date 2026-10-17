@@ -22,6 +22,7 @@ from pib.core.brief_qualifications import (
     validate_coverage,
 )
 from pib.core.brief_selection import BriefSelection, FindingCoverage
+from pib.core.communication_meaning import CommunicationMeaning, validate_meaning
 from pib.core.final_brief import BriefInput
 from pib.core.final_brief import fingerprint as fingerprint
 from pib.core.types import Contract, Reference
@@ -208,6 +209,10 @@ class AttentionProposalV03(AttentionProposal):
     )
 
 
+class AttentionProposalV04(AttentionProposal):
+    communication_meanings: tuple[CommunicationMeaning, ...] = Field(min_length=1, max_length=3)
+
+
 class AttentionObjection(Contract):
     severity: Literal["MINOR", "MATERIAL", "CRITICAL"]
     category: Literal[
@@ -240,19 +245,28 @@ class AttentionReviewV03(AttentionReviewV02):
     pass
 
 
+class AttentionReviewV04(AttentionReviewV02):
+    checked_meaning_refs: tuple[Reference, ...] = Field(min_length=1, max_length=3)
+
+
 class AttentionDecision(Contract):
     qualification_catalog_version: Literal["qualification-catalog-v0.3"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
-    version: Literal["attention-v0.1", "attention-v0.2", "attention-v0.3"] = ATTENTION_VERSION
+    version: Literal["attention-v0.1", "attention-v0.2", "attention-v0.3", "attention-v0.4"] = (
+        ATTENTION_VERSION
+    )
     review_version: Literal[
-        "attention-review-v0.1", "attention-review-v0.2", "attention-review-v0.3"
+        "attention-review-v0.1",
+        "attention-review-v0.2",
+        "attention-review-v0.3",
+        "attention-review-v0.4",
     ] = ATTENTION_REVIEW_VERSION
     decision_ref: Reference
     context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     review_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
-    proposal: AttentionProposalV03 | AttentionProposalV02 | AttentionProposal
-    review: AttentionReviewV03 | AttentionReviewV02 | AttentionReview
+    proposal: AttentionProposalV04 | AttentionProposalV03 | AttentionProposalV02 | AttentionProposal
+    review: AttentionReviewV04 | AttentionReviewV03 | AttentionReviewV02 | AttentionReview
     operation_refs: tuple[Reference, Reference]
     provider_models: tuple[Reference, Reference]
     decided_at: AwareDatetime
@@ -263,7 +277,9 @@ class AttentionDecision(Contract):
     def parse_versioned_proposal(cls, value: object, info: ValidationInfo) -> AttentionProposal:
         version = info.data.get("version", ATTENTION_VERSION)
         kind = (
-            AttentionProposalV03
+            AttentionProposalV04
+            if version == "attention-v0.4"
+            else AttentionProposalV03
             if version == "attention-v0.3"
             else AttentionProposalV02
             if version == "attention-v0.2"
@@ -278,7 +294,9 @@ class AttentionDecision(Contract):
     def parse_versioned_review(cls, value: object, info: ValidationInfo) -> AttentionReview:
         version = info.data.get("review_version", ATTENTION_REVIEW_VERSION)
         kind = (
-            AttentionReviewV03
+            AttentionReviewV04
+            if version == "attention-review-v0.4"
+            else AttentionReviewV03
             if version == "attention-review-v0.3"
             else AttentionReviewV02
             if version == "attention-review-v0.2"
@@ -405,7 +423,9 @@ def validate_attention(
     """Enforce policy/coverage; do not pretend to decide contextual semantic truth."""
     context = AttentionContext.model_validate_json(context.model_dump_json())
     proposal_type = (
-        AttentionProposalV03
+        AttentionProposalV04
+        if isinstance(proposal, AttentionProposalV04)
+        else AttentionProposalV03
         if isinstance(proposal, AttentionProposalV03)
         else AttentionProposalV02
         if isinstance(proposal, AttentionProposalV02)
@@ -413,28 +433,37 @@ def validate_attention(
     )
     proposal = proposal_type.model_validate_json(proposal.model_dump_json())
     review_type = (
-        AttentionReviewV03
+        AttentionReviewV04
+        if isinstance(review, AttentionReviewV04)
+        else AttentionReviewV03
         if isinstance(review, AttentionReviewV03)
         else AttentionReviewV02
         if isinstance(review, AttentionReviewV02)
         else AttentionReview
     )
     review = review_type.model_validate_json(review.model_dump_json())
+    semantic = isinstance(proposal, AttentionProposalV04)
+    if semantic != isinstance(review, AttentionReviewV04):
+        raise ValueError("attention meaning review version differs")
     if isinstance(proposal, AttentionProposalV03) != isinstance(review, AttentionReviewV03):
         raise ValueError("attention partition review version differs")
     if not context.complete or now >= context.expires_at:
         raise ValueError("attention context incomplete or expired")
     refs = attention_refs(context)
     basis = attention_basis_refs(
-        context, qualifications=isinstance(proposal, (AttentionProposalV02, AttentionProposalV03))
+        context,
+        qualifications=semantic
+        or isinstance(proposal, (AttentionProposalV02, AttentionProposalV03)),
     )
     if (
         len(review.checked_refs) != len(set(review.checked_refs))
         or set(review.checked_refs) != refs
     ):
         raise ValueError("attention review lacks full candidate/need/commitment coverage")
-    if context.qualification_catalog_version is not None and not isinstance(
-        proposal, AttentionProposalV03
+    if (
+        not semantic
+        and context.qualification_catalog_version is not None
+        and not isinstance(proposal, AttentionProposalV03)
     ):
         raise ValueError("source-scope catalog requires attention v0.3")
     catalog_version = context.qualification_catalog_version or "qualification-catalog-v0.2"
@@ -465,6 +494,42 @@ def validate_attention(
                 authorized_context_refs=frozenset(basis),
                 catalog_version=catalog_version,
             )
+    elif semantic:
+        assert isinstance(proposal, AttentionProposalV04)
+        assert isinstance(review, AttentionReviewV04)
+        needs = {n.need_ref: n for n in context.needs}
+        if (
+            len(proposal.communication_meanings) != len(needs)
+            or {m.need_ref for m in proposal.communication_meanings} != set(needs)
+            or len(review.checked_meaning_refs) != len(needs)
+            or set(review.checked_meaning_refs) != set(needs)
+        ):
+            raise ValueError("attention meaning review coverage incomplete")
+        qualification_refs = {
+            q.qualification_ref
+            for n in context.needs
+            for q in catalog(n.brief, version=catalog_version)
+        }
+        if (
+            len(review.checked_qualification_refs) != len(qualification_refs)
+            or set(review.checked_qualification_refs) != qualification_refs
+        ):
+            raise ValueError("attention meaning qualification review incomplete")
+        for meaning in proposal.communication_meanings:
+            need = needs[meaning.need_ref]
+            selected = {
+                finding
+                for ref, (n, finding) in context.candidates.items()
+                if n.need_ref == need.need_ref
+                and any(c.candidate_ref == ref and c.action == "SEND" for c in proposal.candidates)
+            }
+            validate_meaning(need.brief, meaning, selected)
+            if not set(meaning.basis_refs) <= basis:
+                raise ValueError("communication meaning has foreign basis")
+            judgment = next(n for n in proposal.needs if n.need_ref == need.need_ref)
+            expected = {"READY": "SEND", "SILENT": "SILENT", "BLOCKED": "BLOCKED"}
+            if judgment.communication != expected[meaning.status]:
+                raise ValueError("communication meaning disposition differs")
     elif isinstance(review, AttentionReviewV02):
         raise ValueError("attention qualification review without proposal")
     objection_refs = set(basis)
@@ -536,7 +601,13 @@ def validate_attention(
             n.reconsider_at is None or not now < n.reconsider_at <= context.expires_at
         ):
             raise ValueError("blocked obligation lacks bounded reconsideration")
-        if need.permitted and obligation != "OPTIONAL" and n.communication != "SEND":
+        blocked = semantic and n.communication == "BLOCKED"
+        if (
+            need.permitted
+            and obligation != "OPTIONAL"
+            and n.communication != "SEND"
+            and not blocked
+        ):
             raise ValueError("attention suppresses required occurrence")
         if (
             n.communication == "SEND"
@@ -557,7 +628,8 @@ def validate_attention(
             raise ValueError("attention candidate has foreign basis")
         if not need.permitted and item.action != "BLOCK":
             raise ValueError("attention candidate permission denied")
-        if need.permitted and finding in protected and item.action != "SEND":
+        blocked = semantic and communicates[need.need_ref] == "BLOCKED" and item.action == "BLOCK"
+        if need.permitted and finding in protected and item.action != "SEND" and not blocked:
             raise ValueError("attention suppresses protected finding")
         if item.action == "SEND" and communicates[need.need_ref] != "SEND":
             raise ValueError("attention send contradicts need disposition")
@@ -603,7 +675,9 @@ def validate_attention_decision(context: AttentionContext, decision: AttentionDe
     if decision.qualification_catalog_version != context.qualification_catalog_version:
         raise ValueError("attention source catalog version differs")
     expected = (
-        "v0.3"
+        "v0.4"
+        if isinstance(decision.proposal, AttentionProposalV04)
+        else "v0.3"
         if isinstance(decision.proposal, AttentionProposalV03)
         else "v0.2"
         if isinstance(decision.proposal, AttentionProposalV02)
@@ -633,6 +707,14 @@ def attention_selection(need: AttentionNeed, decision: AttentionDecision) -> Bri
             FindingCoverage(finding_ref=finding.finding_ref, action=item.action, group_ref=group)
         )
     extra: dict[str, object] = {}
+    if isinstance(decision.proposal, AttentionProposalV04):
+        meaning = next(
+            m for m in decision.proposal.communication_meanings if m.need_ref == need.need_ref
+        )
+        extra = dict(
+            version="brief-selection-v0.4",
+            meaning_fingerprint=fingerprint(meaning.model_dump(mode="json")),
+        )
     if isinstance(decision.proposal, (AttentionProposalV02, AttentionProposalV03)):
         catalog_version = decision.qualification_catalog_version or "qualification-catalog-v0.2"
         own = {q.qualification_ref for q in catalog(need.brief, version=catalog_version)}

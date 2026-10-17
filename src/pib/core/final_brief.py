@@ -15,6 +15,7 @@ from pib.core.brief_qualifications import (
 )
 from pib.core.brief_selection import BriefSelection, validate_selection
 from pib.core.canonicalization import CanonicalIntent
+from pib.core.communication_meaning import CommunicationMeaning, PublicationSource, validate_meaning
 from pib.core.intent import IntentSemanticPayload
 from pib.core.research import (
     Briefing,
@@ -46,6 +47,9 @@ def fingerprint(value: object) -> str:
 
 
 class BriefInput(Contract):
+    publication_sources: tuple[PublicationSource, ...] | None = Field(
+        default=None, exclude_if=lambda v: v is None, max_length=40
+    )
     change_context: tuple[WorldUpdate, ...] | None = Field(
         default=None, exclude_if=lambda value: value is None, max_length=12
     )
@@ -232,6 +236,7 @@ class BriefFidelityReview(FidelityResponse):
         "brief-fidelity-v0.9",
         "brief-fidelity-v0.10",
         "brief-fidelity-v0.11",
+        "brief-fidelity-v0.12",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     reviewed_at: AwareDatetime
@@ -253,6 +258,9 @@ class CompositionAttempt(Contract):
 
 
 class BriefComposition(Contract):
+    communication_meaning: CommunicationMeaning | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     selection: BriefSelection | None = Field(default=None, exclude_if=lambda value: value is None)
     composer_version: Literal["brief-composer-v0.1"] = COMPOSER_VERSION
     prompt_version: Literal[
@@ -265,6 +273,7 @@ class BriefComposition(Contract):
         "brief-composition-v0.7",
         "brief-composition-v0.8",
         "brief-composition-v0.9",
+        "brief-composition-v0.10",
     ] = COMPOSER_PROMPT
     schema_version: Literal[
         "final-brief-content-v0.1",
@@ -285,6 +294,7 @@ class BriefComposition(Contract):
         "brief-fidelity-v0.9",
         "brief-fidelity-v0.10",
         "brief-fidelity-v0.11",
+        "brief-fidelity-v0.12",
     ] = FIDELITY_VERSION
     input_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     attempts: tuple[CompositionAttempt, ...] = Field(min_length=1, max_length=2)
@@ -337,6 +347,57 @@ def composition_fingerprint(input: BriefInput, selection: BriefSelection | None 
     )
 
 
+def semantic_publication_sources(
+    input: BriefInput, selection: BriefSelection
+) -> tuple[PublicationSource, ...]:
+    if input.publication_sources is None:
+        raise ValueError("semantic publication requires exact source metadata")
+    by_ref = {s.observation_ref: s for s in input.publication_sources}
+    if len(by_ref) != len(input.publication_sources) or set(by_ref) != {
+        o.observation_ref for o in input.observations
+    }:
+        raise ValueError("publication source metadata closure differs")
+    for observation in input.observations:
+        source = by_ref[observation.observation_ref]
+        if (
+            source.source_url != str(observation.source_url)
+            or source.source_title != observation.source_title
+            or source.retrieved_at != observation.retrieved_at
+        ):
+            raise ValueError("publication source metadata differs from observation")
+    assessments = {a.assessment_ref: a for a in input.assessments}
+    refs = {
+        assessments[a].observation_ref
+        for f in input.outcome.findings
+        if f.finding_ref in selection.selected_refs
+        for a in f.assessment_refs
+        if assessments[a].support == SupportStatus.SUPPORTED
+    }
+    return tuple(by_ref[r] for r in sorted(refs))
+
+
+def semantic_rendering_package(
+    input: BriefInput, selection: BriefSelection, meaning: CommunicationMeaning
+) -> dict[str, object]:
+    validate_selection(input.outcome, selection)
+    if selection.version != "brief-selection-v0.4" or not selection.communicate:
+        raise ValueError("semantic rendering requires communicable selection v0.4")
+    if fingerprint(meaning.model_dump(mode="json")) != selection.meaning_fingerprint:
+        raise ValueError("reviewed communication meaning fingerprint differs")
+    validate_meaning(input, meaning, selection.selected_refs)
+    if meaning.status != "READY":
+        raise ValueError("reviewed meaning is not READY")
+    sources = semantic_publication_sources(input, selection)
+    payload = {
+        "version": "brief-rendering-package-v0.3",
+        "approved_research": input.model_dump(mode="json"),
+        "selection_coverage": selection.model_dump(mode="json"),
+        "reviewed_communication_meaning": meaning.model_dump(mode="json"),
+        "publication_sources": [s.model_dump(mode="json") for s in sources],
+    }
+    return {**payload, "package_fingerprint": fingerprint(payload)}
+
+
 def validate_selected_content(
     input: BriefInput, content: FinalBriefContent, selection: BriefSelection
 ) -> None:
@@ -356,6 +417,11 @@ def validate_selected_content(
             },
         }
     )
+    if selection.version == "brief-selection-v0.4":
+        # New semantic path: reviewers establish preserved meaning, not exact strings.
+        # Keep finding identity, complete SEND coverage and supported citation closure.
+        _validate_content(selected, content, (set(), set(), set(content.unresolved_requirements)))
+        return
     if selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}:
         qualifications = required_qualifications(input, selection)
         _validate_content(selected, content, qualifications)
@@ -391,7 +457,9 @@ def validate_fidelity_references(
         raise ValueError("fidelity rejection lacks a cited objection")
     known = (
         {q.qualification_ref for q in catalog(input)}
-        if selection and selection.version in {"brief-selection-v0.2", "brief-selection-v0.3"}
+        if selection
+        and selection.version
+        in {"brief-selection-v0.2", "brief-selection-v0.3", "brief-selection-v0.4"}
         else set()
     )
     known.update({input.intent.canonical_ref, input.outcome.outcome_ref})
@@ -494,6 +562,33 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
     else:
         validate_selected_content(input, last.content, composition.selection)
     review = last.fidelity
+    if (
+        composition.selection is not None
+        and composition.selection.version == "brief-selection-v0.4"
+    ):
+        if composition.communication_meaning is None:
+            raise ValueError("semantic composition lacks reviewed meaning")
+        semantic_rendering_package(input, composition.selection, composition.communication_meaning)
+        if (
+            composition.prompt_version != "brief-composition-v0.10"
+            or composition.schema_version != "brief-rendering-response-v0.1"
+            or composition.fidelity_version != "brief-fidelity-v0.12"
+            or review.version != "brief-fidelity-v0.12"
+        ):
+            raise ValueError("semantic composition versions differ")
+        validate_fidelity_references(input, review, composition.selection)
+        if (
+            review.input_fingerprint
+            != fidelity_fingerprint(input, last.content, composition.selection)
+            or review.reviewed_at < input.outcome.evaluated_at
+            or review.verdict != "ACCEPT"
+            or any(o.severity != "MINOR" for o in review.objections)
+            or last.withholding_reason is not None
+        ):
+            raise ValueError("independent semantic fidelity veto or mismatch")
+        return last.content
+    if composition.communication_meaning is not None:
+        raise ValueError("legacy composition cannot carry semantic authority")
     qualified = composition.selection is not None and composition.selection.version in {
         "brief-selection-v0.2",
         "brief-selection-v0.3",
