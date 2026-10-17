@@ -1,5 +1,17 @@
 # Current working PIB system (development baseline)
 
+**17 October closure boundary: historical semantic context is incomplete.**
+The reviewed-meaning selective publication path works, with separate Attention and
+Fidelity judgments and unchanged deterministic guards. However, opaque exposure and
+commitment IDs lack historical publication/finding meaning in Attention input. The
+independent A/B/C audit therefore rejects B's rationale and C's unresolved correction/
+commitment lineage. No automatic prompt repair follows. The minimum next correction
+needs owner review of bounded, currently authorized historical referent resolution;
+no change to the nine principles, durable learning or opaque audit storage is proposed.
+[Closure report](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October current gate: matched continuation stopped after baseline B.**
 The integrated reviewed-meaning path actually published in the pilot and baseline A.
 B exposed a different proposer/reviewer reference-kind miss: brief-scoped feedback

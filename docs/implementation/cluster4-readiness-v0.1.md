@@ -1,5 +1,186 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
+## Consolidated closure assessment ? 17 October 2026
+
+**BLOCKED for completion PR review and formal functional acceptance.** The scoped
+feedback reference defect is corrected and independently calibrated. Baseline A/B/C
+actually published three faithful briefings, but the independent whole-journey audit
+rejects B's selection rationale and C's historical correction/commitment associations.
+The personalized sequence was held under the stopping rule. This is a semantic-context
+contract gap, not a reason to retune prompts or implement Cluster 5.
+
+[Sanitized closure evidence](../../evals/attention/results/cluster4-closure-20261017.json)
+binds exact source revisions, frozen inputs, receipts, outcomes and financial evidence.
+All earlier cases, expectations, failed requests and ledger entries remain intact.
+
+### Implemented boundary and correction
+
+The authoritative workbook was read without modification: USR-08 row 44 is feedback
+capture; USR-09 row 45 is feedback-driven learning; USR-10 row 46 is broader longitudinal
+adaptation. Cluster 4 includes scoped reactions, immediate reassessment, exposure and
+attention continuity only. Durable preference learning, feedback generalization,
+reflection and broad strategy adaptation remain with User Understanding/Cluster 5.
+The frozen scenario already says feedback applies to the brief/information need,
+not durable global learning. It remains unchanged; no scope or expectation was lowered.
+
+`REFERENCE_OWNERSHIP_GUIDANCE` in `core/attention.py` describes existing typed-reference
+membership once for both model instructions: feedback belongs in general `basis_refs`;
+`personalization_refs` and `user_knowledge_refs` use only currently authorized narrative
+IDs. With no narratives, those fields stay empty. No learner or write-to-knowledge
+route was added. `validate_attention()` remains byte-for-byte unchanged.
+
+Production prompt versions are proposal v0.13 and Attention review v0.12, reference
+guidance v0.1; proposal/review wire v0.4 and review policy v0.6 are unchanged. Reviewed
+Meaning v0.1, selection v0.4, rendering package v0.3, Composer v0.10 and independent
+Fidelity v0.12 remain. Research/World factual authority, independent vetoes, exact
+lineage, IAM/consent/source rights, publication authority, immutable history and all
+nine principles are preserved. Legacy all-findings behavior remains intact.
+
+Correction source `94a3088`; complete-policy challenge fix `63a1d46`; calibrated freeze
+`6f5a705`; governed continuation freeze `0aa8c84`. Final application source
+**`e62c23face761a1d53860c941d21355f712faaa8`** restores original schema fingerprints:
+adding descriptions to shared fields would have invalidated legacy durable-operation
+fingerprints, so the final correction keeps the rule in explicit versioned guidance.
+Frozen v0.2/v0.3/v0.4 schema hashes are now directly regression-tested. This annotation-only
+compatibility correction changes no semantic instruction, decision enum or guard.
+
+### Targeted independent evaluation
+
+[Reference calibration](../../evals/attention/results/cluster4-reference-ownership-20261017.json):
+independent expectations and all seven Attention comparisons match: three legitimate
+formulations ACCEPT; four defects REJECT, including the unchanged original failed B
+proposal. Cases cover scoped feedback, existing authorized narratives, absent/obsolete
+narrative IDs, feedback promoted into personal-reference fields and alternative wording.
+
+The first expectation challenge agreed with the reference rule but falsely rejected
+positive fixtures because its harness omitted the existing UNCHANGED inheritance
+policy. Its failure is preserved. Version v0.2 supplied the full authoritative review
+policy; all case bodies and labels compare equal to v0.1. Production guidance was not
+retuned to obtain the pass. Earlier period/mixed-evidence Composer/Fidelity calibration
+and three Fidelity negative rejections remain evidence; they were not rerun wholesale.
+This is narrow Development evidence, not a statistical reliability claim.
+
+### Actual baseline journey and persisted outcomes
+
+The prior real-model pilot is reused, not rerun. The baseline continuation uses actual
+application admission, real DEV IAM, controlled licensed synthetic evidence, independent
+Research/Attention/Fidelity and PostgreSQL publication transactions. Accepted intent is
+an owner-approved synthetic precondition; Agent #1 formation is not evaluated here.
+
+| Stage | Actual publication and exposure | Obligation/continuity result |
+| --- | --- | --- |
+| A, retained successful run | `brf_ecbdea87a2edfaa5ff59e7516b3bc37a`: 42 days with 2-day uncertainty; exact one-finding exposure | First-period commitment publication-backed FULFILLED; calibration OPEN/PENDING |
+| B, versioned recovery of failed B | `brf_f9bfc29920ce0bf17a9758ed95f83626`: faithful qualified repeat; exact exposure | Feedback correctly in general basis, no narrative refs. Original calibration reconsidered; a calibration-comparison association also remains open. Selection rationale wrongly says first communication is outstanding |
+| C, significant correction | `brf_bd8ce41b08649d8bfb5775f09ae0bb0b`: 42 +/- 2 corrected to 24 +/- 2 days; preliminary-to-final 0.3-unit calibration accounted for; exact two-finding exposure | New findings publication-backed fulfilled, but `correction_of=null` and both earlier calibration associations remain OPEN/PENDING. Full longitudinal acceptance FAIL |
+
+The three baseline briefings each passed independent Fidelity; their factual,
+qualification and permission boundaries are demonstrated. No suppressed deadline or
+premature calibration disclosure was found. Actual exposure matches rendered findings;
+publication does not prove reading or comprehension. The older calibration commitments
+were not silently marked fulfilled. Their retained OPEN state is a continuity failure,
+not a successful resolution. Multiple IDs alone do not prove duplicate obligations;
+no claim of successful deduplication or multiple independent fulfilments is made.
+
+The original failed B remains `B-result.json`; recovery is `B-recovery-v0.1-result.json`
+with a new run linked through the existing version-aware rerun mechanism. No record,
+operation identity or financial ledger was reset. C follows the successful recovery.
+
+### Independent end-to-end challenge and stop
+
+The frozen one-call `closure-journey-audit-v0.1` saw original scenario requirements,
+all actual public briefings, actual exposure/transition records, old-to-current finding
+identity maps and the actual Attention review inputs. It returned **REVISE**: A ACCEPT,
+B REJECT, C REJECT. Its objections are supported by persisted evidence:
+
+- B treats incomplete exposure as non-fulfilment, although A's publication and
+  FULFILLED/PUBLISHED transition establish first communication. A qualified repeat
+  was an allowed alternative, but this particular rationale is not justified.
+- `Exposure` and `AttentionCommitment` carry opaque associations. `history()` returns
+  publication IDs and only open commitments; `AttentionContext.candidates` and
+  `semantic_attention_input()` index current findings only. The historic publication
+  meanings, fulfilled first-period record and older deferred finding referents needed
+  for semantic continuity are absent from the supplied complete context.
+- C explicitly says it cannot identify the earlier commitment findings. It publishes
+  the correction/calibration safely but sets no prior-publication correction target
+  and leaves both old calibration commitments pending.
+
+This distinguishes faithful rendering from justified selection and complete continuity.
+The missing semantic evidence cannot be supplied by a better reference spelling or by
+trusting another ACCEPT. No further model execution, personalized sequence, historical
+mutation or prompt-tuning loop followed. No serious disclosure or financial-control
+bypass was observed; the guard held the earlier invalid reference state.
+
+Minimum next owner-reviewed correction: resolve opaque historical publication and
+candidate references into bounded, currently authorized historical communication/finding
+meaning for Attention and its independent reviewer. Include actual publication-backed
+fulfilment, retain original qualifications and exact lineage, and revalidate the same
+owner/source/consent/retention boundaries. Keep durable controls opaque and reuse existing
+brief/research snapshots; do not duplicate ResearchOutcome, infer equivalence from text,
+create a memory/learning service, or auto-fulfil commitments. Correction associations
+and explicit publication-backed resolution must then be independently assessed.
+This contract extension has not been implemented under the semantic-conflict stop.
+
+### Feedback, personalization and evidence matrix
+
+Feedback was captured and consumed in B/C's scoped assessment without acquiring durable
+narrative authority. Before/after knowledge receipts compare equal: baseline has zero
+narratives, personalized preparation has one existing narrative; generations and prose
+hashes are unchanged, with learning disabled in both. Personalized A/B/C were **NOT RUN**
+after the baseline failure. Personalization benefit is **UNASSESSED**, not positive or
+negative evidence of Cluster 4 usefulness. No Cluster 5 functionality was required by
+the scenario or added to the implementation.
+
+| Capability / existing requirements and scenarios | Current evidence | Acceptance state |
+| --- | --- | --- |
+| USR-07 / BRF-06; R01-R04; S01-S10/S24-S26 | Narrative decisions, scoped authorization, independent review; real selective period and correction publication; existing cross-intent calibration and PostgreSQL controls retained | Implemented; baseline B rationale fails; no Complete claim |
+| BRF-07; R05; S14/S22/S23 | Actual exposure and publication-backed current-finding fulfilment; no reading/comprehension inference | Demonstrated within published cases; formal review pending |
+| USR-08; R07; S19/S30 | Original scoped feedback captured and referenced; knowledge hashes/generations unchanged | Capture/reassessment demonstrated; no durable learning |
+| USR-10 Cluster 4 subset; R06/R10; S23/S30/S31 | Deferral and reconsideration persisted; old commitments remain unresolved after C | BLOCKED for complete continuity |
+| UX-07 / USR-05; R07/R08 | Private explanations and authorized read-only knowledge consumption; consent/deletion/expiry controls verified locally | Engineering verified; paired real-model usefulness not demonstrated |
+| QLT-03 / QLT-04; R09/R10 | Targeted evaluator calibration and independent actual-outcome audit; personalized sequence held | Quality defects measured; benefit UNASSESSED |
+| USR-09 / broader USR-10 | Existing User Understanding and separately designed Cluster 5 | Excluded/deferred; no workbook completion change |
+
+### Final verification, review and financial closure
+
+- Final compatibility-stable FAST on `e62c23f`: **1,454 Python**, **131 Vitest** tests;
+  Ruff/format, mypy198, TypeScript/Vite build PASS. Command:
+  `.venv-ci/Scripts/python.exe scripts/verify.py fast`.
+- Complete isolated local PostgreSQL/Dapr helper: **439 passed, 2 skipped, 1,583.67s**.
+  `scripts/test-local-dev.ps1 -FullRuntime -TestDatabase <fresh-owned-name>` ran without
+  model credentials. Application tree matched `0aa8c84` before annotation restoration;
+  final compatibility has **90 focused passes** and the final FAST run above. No repeated
+  full PostgreSQL/Dapr sweep was needed for the schema-annotation-only correction.
+- Before paid evaluation, **38 focused PostgreSQL** consent, deletion, stale-context,
+  reference/admission, publication and continuity tests passed, plus the focused
+  Attention/personalization/meaning unit checks. Operator scripts pass explicit-package
+  mypy. Original failed commands/logs remain; missing test-path invocations are not coverage.
+- Two owned-process injection cases skipped because the Windows helper does not own
+  the required PostgreSQL/sidecar process controls. Browser rerun, fresh clone, packaging,
+  Validation, sealed Holdout and external human/cross-boundary review remain unrun.
+  Provider model is an alias; exact request/response metadata is retained privately.
+- Author adversarial source review found and corrected the schema-fingerprint regression;
+  it is not represented as independent human sign-off. Independent semantic challenge
+  rejected the actual journey. All five contributor lanes and cross-boundary review
+  remain required before merge.
+
+**260 operation records; USD5.022738 settled; USD0.292604 unresolved; USD4.684658 remaining**
+under unchanged cumulative USD10. This continuation settled USD0.791570. Reconstructing
+the original 234-record prefix reproduces its exact opening ledger hash; all original
+entries and uncertain reservation are unchanged. No new uncertain charge or reserve
+release. The approved 336-call / 2.5M-input / 450K-output limits remain intact.
+
+Remote `sj-integrated` was verified at `93e1dcc`; `main` remains `26494ee`. A local
+blocked PR-description draft is prepared; no push or PR was opened. No hosted CI,
+paid search, deployment or destructive data operation occurred. The unrelated pre-existing
+`research-poc/search-provider-atlas/microsoft/integrity.json` change remains untouched.
+
+**Recommendation: BLOCKED.** Obtain owner review of the narrow historical semantic-context
+correction before another model execution. Additional spending authority is not currently
+needed. Hosted-CI approval is a later PR-boundary requirement once functional blockers
+are resolved. Preparing the PR or passing local checks is not formal owner acceptance.
+
+Earlier checkpoints remain below as historical evidence.
+
 ## Functional recovery result: pilot succeeds, longitudinal B vetoed
 
 17 October 2026. [Frozen result](../../evals/attention/results/cluster4-semantic-functional-20261017.json).

@@ -1,5 +1,17 @@
 # PIB development status
 
+**17 October closure recommendation: BLOCKED.**
+Reference ownership is corrected; seven targeted model cases and independent
+expectations pass. Baseline A/B/C published, but the full-evidence journey audit found
+missing historical meaning: B misclassifies an already-fulfilled first communication,
+and C leaves prior correction/commitment associations unresolved. Further paid work
+and the personalized sequence stopped. No Cluster 5 learning was added. Final FAST
+1454 Python/131 Vitest passes; local PostgreSQL/Dapr 439 passed, two owned-process
+skips. Settled USD5.022738, unresolved USD0.292604, remaining USD4.684658.
+[Consolidated closure/evidence matrix](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October current: actual publication recovered; longitudinal acceptance blocked.**
 The protected SUPPRESS conflict did not recur. Pilot and matched baseline A each
 published one faithful briefing with exact exposure and selective fulfilment. Baseline

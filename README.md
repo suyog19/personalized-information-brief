@@ -1,5 +1,15 @@
 # Personalized Information Brief (PIB)
 
+**17 October closure: BLOCKED on historical semantic continuity.**
+Scoped feedback ownership is corrected and calibrated (7/7). Baseline A/B/C actually
+published faithful briefings with exact exposure, but independent journey review
+rejected B's repeated-first-communication rationale and C's missing prior-publication
+link/unresolved older calibration commitments. Attention lacks the historical meaning
+behind its opaque control IDs. Personalized execution stopped; benefit is unassessed.
+[Consolidated closure report](docs/implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October latest: pilot succeeds; matched B stopped on a separate authority-reference miss.**
 Two real-model investigations actually published faithful period briefings with exact
 exposure and publication-backed fulfilment; calibration stayed outstanding. Matched

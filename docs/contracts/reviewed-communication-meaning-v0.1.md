@@ -1,5 +1,15 @@
 # Reviewed Communication Meaning v0.1
 
+17 October closure: the reference-ownership correction passed seven targeted
+independent cases and actual B/C publication. The independent complete-journey audit
+returned REVISE because historical publication and commitment meanings are absent
+from Attention context. Correct rendering does not establish correct continuity.
+Further paid execution stopped; no history-contract extension or prompt repair was
+implemented. The nine principles and this working semantic-rendering boundary remain
+unchanged. [Consolidated closure](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 17 October implementation continuation: the owner authorized correction of the
 protected-candidate inconsistency. Shared obligation guidance and review policy v0.6
 passed the affected independent Attention calibration; Composer/Fidelity accepted

@@ -1,5 +1,16 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**17 October closure stop:** do not redispatch the frozen Cluster 4 continuation.
+Reference calibration passed and baseline B recovery/C published, but the independent
+journey audit returned REVISE over missing historical semantic context and unresolved
+continuity. Personalized A/B/C remains unrun. Preserve all old runs and ledger entries,
+including USD0.292604 uncertain exposure. Legacy schema fingerprints are restored;
+source guidance remains versioned. Owner review of the narrow historical-context
+contract correction must precede another model execution. No budget increase is
+currently needed. [Closure/evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October current execution stop:** do not redispatch the frozen functional study.
 The pilot and matched baseline A published, but baseline B failed the authoritative
 feedback/personal-narrative reference distinction despite independent ACCEPT. Original

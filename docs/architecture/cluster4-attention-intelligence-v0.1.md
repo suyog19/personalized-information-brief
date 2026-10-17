@@ -1,5 +1,14 @@
 # Cluster 4 Attention Intelligence: architectural decision record v0.1
 
+17 October closure: scoped feedback reference ownership is corrected without durable
+learning. Actual selective publications and exact exposure are demonstrated, but the
+independent baseline journey audit rejects historical obligation/correction association.
+The nine principles below remain unchanged. No new architecture or Cluster 5 scope
+was introduced; bounded historical referent resolution needs owner review before
+further execution. [Closure evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 17 October continuation: owner-authorized shared obligation semantics passed affected
 Attention calibration and independent Composer/Fidelity boundary checks. Explicit
 programme opt-in now integrates reviewed meaning with existing publication services;
