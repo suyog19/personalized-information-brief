@@ -1,5 +1,14 @@
 # PIB development status
 
+**Latest PR90 engineering recovery:** the disposable PostgreSQL role precondition is
+corrected without widening application privileges. The original partial-research
+launch 503 remains unresolved; passing local reruns do not establish its cause.
+Exact-dependency ordered verification also exposed an A6 worker-readiness deadline
+failure before its test body; no timeout change or passing reclassification is made.
+No new hosted cycle or push is authorized. See the
+[recovery record](../implementation/cluster5-ci-recovery-report-v0.1.md).
+Engineering merge remains blocked; all existing semantic limitations remain.
+
 **Cluster 5 integration continuation authorized:** exact eight-path byte-preserving
 attributes correction and separate USD0.50 one-cycle hosted CI. The local full-diff
 formatting blocker is corrected without changing frozen bytes; independent review,

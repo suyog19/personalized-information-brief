@@ -1,5 +1,11 @@
 # Cluster 5 living acceptance traceability matrix
 
+Engineering-only PR90 recovery: see the
+[CI recovery record](cluster5-ci-recovery-report-v0.1.md). Two missing-role failures
+have a confirmed local correction; the original launch 503 remains unresolved.
+No scenario is promoted by deterministic reruns or test-only diagnostics. Gate C
+NOT PASS, Gate D BLOCKED/NOT RUN, C5-BM NOT ESTABLISHED and C5-BE NOT DEMONSTRATED.
+
 ## Authorized v0.2 actual recovery - 17 October 2026
 
 Dispatch source `9f0ba83`, unchanged frozen ten-call plan, renewed USD1 approval.

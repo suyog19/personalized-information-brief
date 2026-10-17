@@ -1,5 +1,11 @@
 # Personalized Information Brief (PIB)
 
+[PR90 engineering CI recovery](docs/implementation/cluster5-ci-recovery-report-v0.1.md):
+two missing-role failures corrected locally; the original research-launch 503 remains
+unresolved, and exact-dependency verification exposed an A6 readiness-deadline failure.
+Merge and a new hosted cycle are blocked pending diagnostic continuation
+authorization. Functional acceptance remains pending; C4 stays quarantined.
+
 [Cluster 5 continuation](docs/implementation/cluster5-engineering-integration-continuation-v0.1.md):
 owner approved the exact formatting correction and one hosted CI cycle before the
 engineering merge. Functional acceptance remains pending; C4 stays quarantined.

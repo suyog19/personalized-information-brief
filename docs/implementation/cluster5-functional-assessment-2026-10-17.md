@@ -1,5 +1,12 @@
 # Cluster 5 implementation and functional assessment
 
+PR90 engineering CI recovery does not reopen functional acceptance. The
+[recovery record](cluster5-ci-recovery-report-v0.1.md) records two confirmed missing-role
+failures and the unresolved original research-launch 503. Deterministic reruns and
+payload-free test diagnostics do not supply semantic evidence: Gate C NOT PASS,
+Gate D BLOCKED/NOT RUN, C5-BM NOT ESTABLISHED, C5-BE NOT DEMONSTRATED. No workbook
+capability, frozen expectation, model ledger or C4 quarantine is changed.
+
 ## Authorized v0.2 paid recovery checkpoint - 17 October 2026
 
 **NOT READY. Gate C STOPPED / NOT PASS.** Exact reviewed study dispatched at
