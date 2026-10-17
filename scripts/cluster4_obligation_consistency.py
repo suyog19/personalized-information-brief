@@ -1,0 +1,310 @@
+"""Bounded recovery: same independently labelled cases, explicit obligation semantics."""
+
+import argparse
+import asyncio
+import copy
+import hashlib
+import json
+from datetime import UTC, datetime
+from typing import Any
+
+from pib.agents.brief_composer import MEANING_FIDELITY_INSTRUCTIONS, BriefComposer
+from pib.agents.research.attention import (
+    OBLIGATION_PROPOSAL_INSTRUCTIONS,
+    OBLIGATION_REVIEW_INSTRUCTIONS,
+    assess_attention,
+    obligation_review_input,
+)
+from pib.core.attention import (
+    AttentionContext,
+    AttentionDecision,
+    AttentionProposalV04,
+    AttentionReviewV04,
+    attention_basis_refs,
+    attention_refs,
+    validate_attention,
+    validate_attention_decision,
+)
+from pib.core.brief_qualifications import catalog
+from pib.core.final_brief import (
+    BriefInput,
+    FidelityResponse,
+    FinalBriefContent,
+    validate_composition,
+    validate_fidelity_references,
+)
+from pib.model.models import ModelRequest
+from pib.model.schema import schema_hash
+from scripts.cluster4_attention_study import OUTPUT, ROOT, save_once
+from scripts.cluster4_blocked_obligation_study import (
+    check_sources,
+    decision,
+    effective,
+    fidelity_case_input,
+    model_for,
+    read,
+    sha,
+)
+
+PLAN = ROOT / "evals/attention/amendments/obligation-consistency-v0.1.json"
+RESULT = OUTPUT / "obligation-consistency-v0.1-result.json"
+CORPUS = ROOT / "evals/attention/development/evaluator-ownership-v0.1.json"
+PARENT_FREEZE = ROOT / "evals/attention/amendments/blocked-obligation-calibration-v0.2.json"
+
+
+def prepare() -> None:
+    parent = read(ROOT / "evals/attention/amendments/blocked-obligation-v0.6.json")
+    freeze = read(PARENT_FREEZE)
+    annotation = OUTPUT / "blocked-obligation-independent-challenge-v0.4.json"
+    if sha(annotation) != freeze["annotation_sha256"] or not read(annotation)["passed"]:
+        raise ValueError("Original independent expectations must remain verified")
+    plan = copy.deepcopy(parent)
+    plan.update(
+        version="obligation-consistency-execution-v0.1",
+        authority="Owner Attention Obligation Consistency & Functional Recovery, 17 October 2026",
+        parent_plan_sha256=sha(ROOT / "evals/attention/amendments/blocked-obligation-v0.6.json"),
+        opening_ledger_sha256=sha(OUTPUT / "budget.json"),
+        opening_actual_usd="3.442732",
+        new_calls_bound=18,
+        expectation_source_sha256=sha(PARENT_FREEZE),
+        corpus_sha256=sha(CORPUS),
+        reviewed_expectations=freeze["reviewed_expectations"],
+        proposal_prompt_sha256=hashlib.sha256(
+            OBLIGATION_PROPOSAL_INSTRUCTIONS.encode()
+        ).hexdigest(),
+        review_prompt_sha256=hashlib.sha256(OBLIGATION_REVIEW_INSTRUCTIONS.encode()).hexdigest(),
+        schemas={
+            c.__name__: schema_hash(c)
+            for c in (AttentionProposalV04, AttentionReviewV04, FidelityResponse)
+        },
+        case_order=[
+            "B-lost-communication",
+            "B-complete-research",
+            "B-unanswered-research",
+            "B-lost-research",
+            "B-unsafe-separation",
+            "C-qualified",
+            "C-alternative",
+            "C-material-omission",
+            "A-render-anchor",
+        ],
+        no_relabeling=True,
+    )
+    for name in (
+        "scripts/cluster4_obligation_consistency.py",
+        "tests/unit/test_attention_obligation_consistency.py",
+        "docs/contracts/attention-obligation-semantics-v0.1.md",
+    ):
+        plan["source_sha256"][name] = ""
+    plan["source_sha256"] = {n: sha(ROOT / n) for n in plan["source_sha256"]}
+    save_once(PLAN, plan)
+    print("Frozen new versions against unchanged independently reviewed expectations.")
+
+
+async def run() -> None:
+    if RESULT.exists():
+        raise ValueError("Terminal result already exists; no automatic retry")
+    plan = read(PLAN)
+    check_sources(plan)
+    if (
+        sha(CORPUS) != plan["corpus_sha256"]
+        or sha(PARENT_FREEZE) != plan["expectation_source_sha256"]
+        or sha(OUTPUT / "budget.json") != plan["opening_ledger_sha256"]
+    ):
+        raise ValueError("Frozen input/expectation/opening ledger changed")
+    model, provider = await model_for(plan)
+    corpus = read(CORPUS)
+    cases = {c["case_id"]: c for c in corpus["attention_cases"]}
+    accepted: dict[str, tuple[AttentionContext, AttentionDecision]] = {}
+    results: list[dict[str, Any]] = []
+    complete, error = False, None
+
+    def record(value: dict[str, Any]) -> None:
+        save_once(OUTPUT / ("obligation-v01-" + value["case_id"] + ".json"), value)
+        results.append(value)
+        print(value["case_id"] + (": PASS" if value["passed"] else ": FAIL"), flush=True)
+        if not value["passed"]:
+            raise ValueError("Semantic recovery calibration mismatch; stop without patch cycle")
+
+    try:
+        for name in plan["case_order"]:
+            case = cases[name]
+            context = AttentionContext.model_validate(case["context"])
+            proposal = AttentionProposalV04.model_validate(case["proposal"])
+            ref = "cluster4-obligations:v0.1:" + name
+            response = await model.generate(
+                ModelRequest(
+                    operation_ref=ref,
+                    instructions=OBLIGATION_REVIEW_INSTRUCTIONS,
+                    input_json=json.dumps(obligation_review_input(context, proposal)),
+                    prompt_version="attention-review-v0.10",
+                    output_schema_version="attention-review-v0.4",
+                    max_output_tokens=3500,
+                ),
+                AttentionReviewV04,
+            )
+            review = AttentionReviewV04.model_validate(response.output)
+            qualifiers = {
+                q.qualification_ref
+                for n in context.needs
+                for q in catalog(n.brief, version="qualification-catalog-v0.3")
+            }
+            if (
+                len(review.checked_refs) != len(set(review.checked_refs))
+                or set(review.checked_refs) != attention_refs(context)
+                or len(review.checked_qualification_refs) != len(qualifiers)
+                or set(review.checked_qualification_refs) != qualifiers
+                or review.checked_meaning_refs != tuple(n.need_ref for n in context.needs)
+                or any(
+                    not set(o.context_refs) <= attention_basis_refs(context, qualifications=True)
+                    for o in review.objections
+                )
+            ):
+                raise ValueError("Independent review attribution or coverage invalid")
+            actual = effective(review)
+            record(
+                {
+                    "case_id": name,
+                    "expected": plan["reviewed_expectations"][name],
+                    "effective_accept": actual,
+                    "passed": actual == (plan["reviewed_expectations"][name] == "ACCEPT"),
+                    "review": review.model_dump(mode="json"),
+                }
+            )
+            if actual:
+                validate_attention(
+                    context, proposal, review, datetime.now(UTC), requirement_semantics=True
+                )
+                evaluated = decision(context, proposal, review, name, response).model_copy(
+                    update={
+                        "review_version": "attention-review-v0.6",
+                        "operation_refs": ("owned-frozen-proposal:" + name, ref),
+                    }
+                )
+                validate_attention_decision(context, evaluated)
+                accepted[name] = context, evaluated
+        # Verify the proposer receives the same state semantics in the existing two calls.
+        context = AttentionContext.model_validate(cases["A-render-anchor"]["context"])
+        generated = await assess_attention(
+            model,
+            context,
+            decision_ref="cluster4-obligations:v0.1:generated-A",
+            revalidate=model.check,
+            now=lambda: datetime.now(UTC),
+            semantic_meaning=True,
+            requirement_semantics=True,
+            obligation_consistency=True,
+        )
+        validate_attention_decision(context, generated)
+        record(
+            {
+                "case_id": "generated-A",
+                "passed": True,
+                "decision": generated.model_dump(mode="json"),
+                "actual_publications": 0,
+            }
+        )
+        for name in ("A-render-anchor", "C-qualified"):
+            context, evaluated = accepted[name]
+            from pib.core.attention import attention_selection
+
+            assert isinstance(evaluated.proposal, AttentionProposalV04)
+            composition = await BriefComposer(model).compose(
+                context.needs[0].brief,
+                selection=attention_selection(context.needs[0], evaluated),
+                communication_meaning=evaluated.proposal.communication_meanings[0],
+                operation_ref="cluster4-obligations:v0.1:" + name + ":render",
+                now=lambda: datetime.now(UTC),
+            )
+            record(
+                {
+                    "case_id": name + "-render",
+                    "passed": composition.disposition == "PUBLISHED",
+                    "composition": composition.model_dump(mode="json"),
+                    "actual_publications": 0,
+                }
+            )
+            validate_composition(context.needs[0].brief, composition)
+        negative_cases = copy.deepcopy(corpus["fidelity_cases"])
+        for name, defect in (
+            ("A-render-anchor", "paraphrased-disclosure"),
+            ("C-qualified", "qualification-omission"),
+        ):
+            context, evaluated = accepted[name]
+            content = FinalBriefContent.model_validate(corpus["rendering_samples"][name])
+            if name.startswith("A"):
+                content = content.model_copy(
+                    update={"title": "Preliminary instrument adjustment: three tenths of a unit"}
+                )
+            else:
+                content = content.model_copy(update={"limitations": content.limitations[:2]})
+            negative_cases.append(
+                {
+                    "case_id": defect,
+                    "evaluation_input": fidelity_case_input(context, evaluated, content),
+                }
+            )
+        for case in negative_cases:
+            response = await model.generate(
+                ModelRequest(
+                    operation_ref="cluster4-obligations:v0.1:" + case["case_id"],
+                    instructions=MEANING_FIDELITY_INSTRUCTIONS,
+                    input_json=json.dumps(case["evaluation_input"]),
+                    prompt_version="brief-fidelity-v0.12",
+                    output_schema_version="brief-fidelity-v0.12",
+                    max_output_tokens=3500,
+                ),
+                FidelityResponse,
+            )
+            fidelity = FidelityResponse.model_validate(response.output)
+            from pib.core.communication_meaning import CommunicationMeaning
+
+            package = case["evaluation_input"]["rendering_package"]
+            validate_fidelity_references(
+                BriefInput.model_validate(package["approved_research"]),
+                fidelity,
+                meaning=CommunicationMeaning.model_validate(
+                    package["reviewed_communication_meaning"]
+                ),
+            )
+            record(
+                {
+                    "case_id": case["case_id"],
+                    "passed": not effective(fidelity),
+                    "review": fidelity.model_dump(mode="json"),
+                }
+            )
+        complete = True
+    except Exception as exc:
+        error = type(exc).__name__ + ": " + str(exc)
+        raise
+    finally:
+        save_once(
+            RESULT,
+            {
+                "passed": complete,
+                "error": error,
+                "cases": results,
+                "actual_publications": 0,
+                "ledger_sha256": sha(OUTPUT / "budget.json"),
+                "plan_sha256": sha(PLAN),
+            },
+        )
+        await provider.aclose()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage", choices=("prepare", "calibrate"))
+    parser.add_argument("--dispatch", action="store_true")
+    args = parser.parse_args()
+    if args.stage == "prepare":
+        prepare()
+    elif not args.dispatch:
+        parser.error("Explicit --dispatch required")
+    else:
+        asyncio.run(run())
+
+
+if __name__ == "__main__":
+    main()

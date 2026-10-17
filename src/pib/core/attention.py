@@ -266,6 +266,7 @@ class AttentionDecision(Contract):
         "attention-review-v0.3",
         "attention-review-v0.4",
         "attention-review-v0.5",
+        "attention-review-v0.6",
     ] = ATTENTION_REVIEW_VERSION
     decision_ref: Reference
     context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -300,7 +301,8 @@ class AttentionDecision(Contract):
         version = info.data.get("review_version", ATTENTION_REVIEW_VERSION)
         kind = (
             AttentionReviewV04
-            if version in {"attention-review-v0.4", "attention-review-v0.5"}
+            if version
+            in {"attention-review-v0.4", "attention-review-v0.5", "attention-review-v0.6"}
             else AttentionReviewV03
             if version == "attention-review-v0.3"
             else AttentionReviewV02
@@ -698,7 +700,7 @@ def validate_attention_decision(context: AttentionContext, decision: AttentionDe
         else "v0.1"
     )
     if decision.version != "attention-" + expected or decision.review_version not in (
-        {"attention-review-v0.4", "attention-review-v0.5"}
+        {"attention-review-v0.4", "attention-review-v0.5", "attention-review-v0.6"}
         if expected == "v0.4"
         else {"attention-review-" + expected}
     ):
@@ -708,7 +710,8 @@ def validate_attention_decision(context: AttentionContext, decision: AttentionDe
         decision.proposal,
         decision.review,
         decision.decided_at,
-        requirement_semantics=decision.review_version == "attention-review-v0.5",
+        requirement_semantics=decision.review_version
+        in {"attention-review-v0.5", "attention-review-v0.6"},
     )
 
 

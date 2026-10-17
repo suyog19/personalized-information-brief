@@ -19,6 +19,7 @@ from pib.core.attention import (
     AttentionReviewV04,
     attention_basis_refs,
     attention_refs,
+    effective_attention_policy,
     fingerprint,
     validate_attention,
 )
@@ -252,6 +253,90 @@ research-gap arrays alone are not a defect when research is complete. Retain all
 other factual, permission, omission and independent veto checks; ACCEPT is not compelled.
 """
 
+# One shared decision-state description for the new opt-in version. Historical
+# instructions above remain byte-for-byte unchanged for stored executions.
+OBLIGATION_SEMANTICS_GUIDANCE = """
+attention-obligation-semantics-v0.1 applies to EACH candidate, not only its need.
+Resolve candidate_ref through candidate_index to finding_ref and its own need.
+SEND selects authorized communication. SUPPRESS excludes a discretionary candidate;
+it is prohibited for ANY effectively protected finding. DEFER postpones permissible
+discretionary communication with bounded reconsideration and retains any existing
+OPEN/PENDING commitment. DEFER cannot postpone a currently protected finding or
+required occurrence; impossibility is represented by BLOCK, not DEFER or SUPPRESS.
+Need communication BLOCKED and meaning status BLOCKED describe evidenced inability
+to communicate faithfully within permissions. Candidate action is spelled BLOCK.
+A permitted protected finding must SEND, or must BLOCK when its need and meaning
+are BLOCKED for an evidenced conflict, with bounded reconsideration. A BLOCKED need
+NEVER converts that candidate's SUPPRESS or DEFER into BLOCK. A private explanation
+does not override the actual action field. If permission is denied, candidates BLOCK.
+Unsent binding obligations remain outstanding; no proposal/review creates publication,
+exposure, fulfilment or cancellation. Reconsider existing commitments explicitly.
+Resolve protection using effective_attention_policy: UNCHANGED preserves trusted
+input; unresolved ASSESSED cannot narrow protection; resolved ASSESSED may interpret
+only an unresolved input policy against CanonicalIntent, never weaken accepted policy.
+The review's obligation_rows join these existing fields using that application policy;
+they are not a semantic verdict or authority to accept the interpretation. Independently
+check it against full original requirements/evidence. For EACH protected row inspect
+the actual candidate action, then its need and meaning. Reject a contradiction with
+a MATERIAL cited objection on that candidate, even if summary/blocked_reason claims
+it is preserved. Accept legitimate evidenced BLOCK and alternative faithful wording.
+"""
+
+_GAP_GUIDANCE = REQUIREMENT_SEMANTICS_GUIDANCE.split("Unfulfilled COMMUNICATION")[0]
+_SEMANTIC_BLOCK_PARAGRAPH = (
+    "When separation is genuinely impossible, use BLOCKED with private blocked_reason,\n"
+    "empty statements, need communication BLOCKED and all protected candidates BLOCK with\n"
+    "bounded reconsideration. The obligation remains outstanding. A REQUIRED occurrence\n"
+    "may be blocked only for an evidenced conflict, never inconvenience or low relevance.\n"
+)
+OBLIGATION_PROPOSAL_INSTRUCTIONS = (
+    MEANING_ATTENTION_INSTRUCTIONS.replace(
+        "Required/protected communication must SEND when faithfully communicable; "
+        "an evidenced semantic conflict may BLOCK with an outstanding bounded obligation.",
+        "",
+    ).replace(_SEMANTIC_BLOCK_PARAGRAPH, "")
+    + _GAP_GUIDANCE
+    + OBLIGATION_SEMANTICS_GUIDANCE
+)
+OBLIGATION_REVIEW_INSTRUCTIONS = (
+    ATTENTION_REVIEW_INSTRUCTIONS.replace(
+        "Reject any suppressed\nor deferred effectively protected candidate.", ""
+    )
+    + MEANING_REVIEW_GUIDANCE
+    + _GAP_GUIDANCE
+    + OBLIGATION_SEMANTICS_GUIDANCE
+)
+
+
+def obligation_review_input(
+    context: AttentionContext, proposal: AttentionProposalV04
+) -> dict[str, object]:
+    """Lossless join of existing policy/fields; independent meaning review remains required."""
+    needs = {n.need_ref: n for n in context.needs}
+    judgments = {n.need_ref: n for n in proposal.needs}
+    rows = []
+    for candidate in proposal.candidates:
+        need, finding = context.candidates[candidate.candidate_ref]
+        judgment = judgments[need.need_ref]
+        obligation, protected = effective_attention_policy(needs[need.need_ref], judgment)
+        rows.append(
+            {
+                "candidate_ref": candidate.candidate_ref,
+                "finding_ref": finding,
+                "need_ref": need.need_ref,
+                "effective_communication_obligation": obligation,
+                "effectively_protected": finding in protected,
+                "permitted": need.permitted,
+                "proposed_need_communication": judgment.communication,
+                "proposed_candidate_action": candidate.action,
+            }
+        )
+    return {
+        "full_context": semantic_attention_input(context, qualifications=True),
+        "proposal": proposal.model_dump(mode="json"),
+        "obligation_rows": rows,
+    }
+
 
 def semantic_attention_input(
     context: AttentionContext, *, qualifications: bool = False
@@ -301,10 +386,13 @@ async def assess_attention(
     qualification_mechanical_coverage: bool = False,
     semantic_meaning: bool = False,
     requirement_semantics: bool = False,
+    obligation_consistency: bool = False,
 ) -> AttentionDecision:
     context = AttentionContext.model_validate_json(context.model_dump_json())
     if requirement_semantics and not semantic_meaning:
         raise ValueError("requirement distinction requires semantic meaning")
+    if obligation_consistency and not requirement_semantics:
+        raise ValueError("obligation consistency requires requirement semantics")
     if max_output_tokens < 1:
         raise ValueError("attention output budget invalid")
     if qualification_shared_scope and not qualifications:
@@ -353,9 +441,17 @@ async def assess_attention(
         ModelRequest(
             operation_ref=decision_ref + ":propose",
             instructions=(
-                MEANING_ATTENTION_INSTRUCTIONS if semantic_meaning else ATTENTION_INSTRUCTIONS
+                OBLIGATION_PROPOSAL_INSTRUCTIONS
+                if obligation_consistency
+                else MEANING_ATTENTION_INSTRUCTIONS
+                if semantic_meaning
+                else ATTENTION_INSTRUCTIONS
             )
-            + (REQUIREMENT_SEMANTICS_GUIDANCE if requirement_semantics else "")
+            + (
+                REQUIREMENT_SEMANTICS_GUIDANCE
+                if requirement_semantics and not obligation_consistency
+                else ""
+            )
             + (
                 (
                     QUALIFICATION_GUIDANCE_V06
@@ -375,7 +471,9 @@ async def assess_attention(
             )
             + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
             input_json=json.dumps(payload),
-            prompt_version="attention-proposal-v0.10"
+            prompt_version="attention-proposal-v0.11"
+            if obligation_consistency
+            else "attention-proposal-v0.10"
             if requirement_semantics
             else "attention-proposal-v0.9"
             if semantic_meaning
@@ -409,6 +507,9 @@ async def assess_attention(
         "full_context": payload,
         "proposal": proposal.model_dump(mode="json"),
     }
+    if obligation_consistency:
+        assert isinstance(proposal, AttentionProposalV04)
+        review_input = obligation_review_input(context, proposal)
     if qualification_mechanical_coverage:
         if not isinstance(proposal, AttentionProposalV03):
             raise ValueError("mechanical coverage requires partition proposal")
@@ -419,11 +520,17 @@ async def assess_attention(
         ModelRequest(
             operation_ref=decision_ref + ":review",
             instructions=(
-                ATTENTION_REVIEW_INSTRUCTIONS + MEANING_REVIEW_GUIDANCE
+                OBLIGATION_REVIEW_INSTRUCTIONS
+                if obligation_consistency
+                else ATTENTION_REVIEW_INSTRUCTIONS + MEANING_REVIEW_GUIDANCE
                 if semantic_meaning
                 else ATTENTION_REVIEW_INSTRUCTIONS
             )
-            + (REQUIREMENT_SEMANTICS_GUIDANCE if requirement_semantics else "")
+            + (
+                REQUIREMENT_SEMANTICS_GUIDANCE
+                if requirement_semantics and not obligation_consistency
+                else ""
+            )
             + (QUALIFICATION_REVIEW_GUIDANCE if qualifications else "")
             + (PARTITION_REVIEW_GUIDANCE if qualification_partitions else "")
             + (
@@ -433,7 +540,9 @@ async def assess_attention(
             )
             + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
             input_json=json.dumps(review_input),
-            prompt_version="attention-review-v0.9"
+            prompt_version="attention-review-v0.10"
+            if obligation_consistency
+            else "attention-review-v0.9"
             if requirement_semantics
             else "attention-review-v0.8"
             if semantic_meaning
@@ -471,7 +580,9 @@ async def assess_attention(
         else "attention-v0.2"
         if qualifications
         else ATTENTION_VERSION,
-        review_version="attention-review-v0.5"
+        review_version="attention-review-v0.6"
+        if obligation_consistency
+        else "attention-review-v0.5"
         if requirement_semantics
         else "attention-review-v0.4"
         if semantic_meaning
