@@ -1,5 +1,14 @@
 # PIB development status
 
+**Cluster 4 semantic-meaning boundary: calibration BLOCKED (17 October).**
+Source `5333182`, freeze `4e608a1`; complete FAST passed (1,397 Python, 131 Vitest).
+Real Attention review accepted two valid formulations and rejected three deliberate
+defects, then disagreed with B's frozen ACCEPT label over empty outstanding requirements.
+This is not a confirmed model false rejection. No post-result patch/retest or wider
+enablement. Composer/Fidelity/pilot/matched sequences unrun; benefit unassessed.
+USD3.194416 cumulative, unresolved USD0, remaining USD6.805584. See
+[evidence](../implementation/cluster4-readiness-v0.1.md).
+
 **Cluster 4 final disclosure-safety attempt: BLOCKED (16 October).**
 Selected-only Composer context safely refused the inseparable calibration conflict,
 but also falsely refused the frozen valid 42-day period/provenance case. Mandatory

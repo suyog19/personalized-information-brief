@@ -5,6 +5,12 @@ and Development calibration precede application enablement**. No functional acce
 The nine Cluster 4 principles, CanonicalIntent, Research/World factual authority,
 independent vetoes, IAM, rights, retention and financial controls remain binding.
 
+Calibration status: BLOCKED after six independent reviews. Frozen B kept blocked
+obligation references but copied an empty research unmet-requirements list into
+communication unresolved_requirements. Review required explicit pending communication
+requirements there. No interpretation/fixture is amended after the result. See the
+[assessment](../implementation/cluster4-readiness-v0.1.md).
+
 ## Meaning and review
 
 `AttentionProposalV04` adds one bounded `CommunicationMeaning` per admitted need,

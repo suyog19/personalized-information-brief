@@ -1,5 +1,11 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+Reviewed Communication Meaning is a frozen Cluster 4 boundary candidate, not an
+enabled programme option. Calibration stopped before application/SQL integration.
+Do not bypass version guards or treat remaining budget as redispatch approval.
+See [current evidence](../implementation/cluster4-readiness-v0.1.md). Refresh DEV SSO
+only through your own approved account; never copy caches or credentials.
+
 **Cluster 4 candidate:** follow the
 [decision record](../architecture/cluster4-attention-intelligence-v0.1.md) and
 [capability QA standard](../development/capability-development-qa-standard.md).

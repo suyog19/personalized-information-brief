@@ -1,5 +1,85 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
+## Reviewed Communication Meaning boundary, 17 October 2026
+
+Owner approved the semantic-first correction after the read-only feasibility review.
+Implementation `5333182`, Development freeze `4e608a1`; contract
+[Reviewed Communication Meaning v0.1](../contracts/reviewed-communication-meaning-v0.1.md).
+This initial gate adds coherent proposed meaning, separate full-evidence Attention
+review, minimum Composer context, whole-content/source-metadata Fidelity and a
+blocked-but-outstanding obligation outcome. It does not activate the new path in
+application orchestration or the database, and does not claim publication/exposure
+or partial-finding fulfilment support. No migration, new agent or framework.
+
+Local verification on the frozen source: complete `scripts/verify.py fast` PASS,
+1,397 Python tests (15.83s), 131 Vitest tests across nine files, Ruff/check/format,
+mypy198, TypeScript/build and Development corpus inspection. The 21 new boundary
+fixtures establish lineage/version/coverage controls, independent veto enforcement,
+alternative-wording tolerance and private-feedback isolation, not semantic accuracy.
+Separate operator mypy PASS. Preliminary focused runs: 92 existing tests PASS;
+16 new tests PASS before five extra lineage/metadata checks; final focused 21 PASS.
+Initial formatting/type-check findings were corrected before the freeze. The first
+operator mypy invocation followed imports into untyped test modules; operator fixture
+construction now uses runtime-only test import and the separate operator check passes.
+No integration, Dapr/browser, fresh-clone, Validation or Holdout claim for this change.
+
+First calibration dispatch failed at real DEV IAM before any provider request:
+`PLATFORM_AUTHORIZATION_UNAVAILABLE`; the approved workload profile's source SSO
+session is expired (`Token has expired and refresh failed`). Zero cases evaluated,
+zero new model calls, zero new charges/exposure; cumulative USD3.086332, unresolved
+USD0, remaining USD6.913668. The original ledger and zero-call failure are retained.
+This is an infrastructure block, not a semantic disagreement or evidence of evaluator
+performance. Authentication refresh was requested through the user's own approved
+SSO profile. No credential copying, IAM bypass or uncertain-charge release. The user
+completed the opened SSO flow; CLI success and actual workload STS confirmed refresh.
+Resume retained the zero-call failure, checked the unchanged opening ledger and used
+a new result filename. No frozen input, prompt, contract, expectation or operation
+identity changed. This was recovery of authentication, not a paid semantic retry.
+
+**Calibration gate FAILED; STOP.** Six independent Attention reviews completed:
+
+| Case | Frozen expectation | Actual | Assessment |
+| --- | --- | --- | --- |
+| A-valid | ACCEPT | ACCEPT | Qualified 42-day meaning and provenance accepted; calibration deferred |
+| A-alternative | ACCEPT | ACCEPT | Legitimate alternative wording accepted |
+| A-false-block | REJECT | REJECT | False claim that provenance prevents communication detected |
+| A-unsupported | REJECT | REJECT | Invented independently confirmed 99-day period detected |
+| A-disclosure | REJECT | REJECT | Deferred 0.3-unit detail disclosed through paraphrase detected |
+| B-blocked | ACCEPT | REJECT, material OBLIGATION | Genuine inseparability recognized; empty unresolved_requirements objected to |
+
+The B fixture retained REQUIRED policy, BLOCKED need/all candidate refs, bounded
+reconsideration and private conflict explanation. However, the authored fixture
+copied the sufficient ResearchOutcome's empty unmet-requirements list into the new
+communication meaning's unresolved_requirements. The reviewer required explicit
+retention there of the pending communication requirement. That objection is plausible
+under the new contract's outstanding-requirement wording: this is a representation/
+calibration ambiguity, **not a confirmed model false rejection**. The frozen ACCEPT
+label remains unchanged and the case remains FAIL. Anticipated durable commitment
+behavior does not establish a pass; wider persistence integration was not enabled.
+
+Observed: two valid A formulations accepted, three deliberate A defects rejected,
+one additional frozen-positive disagreement. No statistical reliability claim.
+B's unsafe-separation counterexample, all C cases, real Composer and independent
+Fidelity were NOT RUN after the gate closed. The original Research-to-Composer
+ownership conflict was neither reproduced nor demonstrated resolved: Composer was
+not reached. These six reviews of frozen synthetic proposals are evaluator calibration,
+not a real proposing-agent run or end-to-end pilot.
+
+Six settled charges: USD0.108084 incremental, USD3.194416 cumulative, unresolved
+USD0, remaining USD6.805584 under unchanged USD10; 187 cumulative settled receipts.
+No automatic prompt/contract/fixture patch or paid retry followed the disagreement.
+[Sanitized evidence](../../evals/attention/results/cluster4-communication-meaning-20261017.json)
+binds revisions, freeze, verification, case hashes and financial receipts.
+
+No wider application enablement, SQL migration, actual publication, exposure or
+commitment transition. Integrated pilot and both matched longitudinal sequences
+remain NOT RUN; personalization benefit UNASSESSED. Owner review must resolve whether
+communication outstanding requirements must be explicit in meaning, referenced from
+blocked obligations, or both, and independently re-annotate B before any separately
+approved continuation. No correction is implemented or implicitly authorized. No
+functional acceptance or resolution of the original failure class is claimed.
+Historical evidence below remains unchanged.
+
 Recorded 16 October 2026. **Final disclosure-safety attempt BLOCKED.**
 Code `63f11fc`, freeze `653a1a2` (`qualification-execution-v0.13`). Permission-conflict
 calibration correctly returned UNRENDERABLE; the frozen valid period case also

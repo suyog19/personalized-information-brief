@@ -1,5 +1,14 @@
 # Current working PIB system (development baseline)
 
+**Cluster 4 Reviewed Communication Meaning boundary: BLOCKED (17 October).**
+The [new contract](../contracts/reviewed-communication-meaning-v0.1.md) preserves
+Research factual authority and separate Attention/Fidelity vetoes while removing
+mandatory text partitioning from the new boundary. Source `5333182`, freeze `4e608a1`.
+FAST passed; six real Attention reviews stopped at blocked-obligation field ambiguity
+(five expectations matched). Application/SQL enablement was not reached; historical
+admitted publication/runtime versions remain active. No original-failure resolution,
+new publication or acceptance. See [evidence](../implementation/cluster4-readiness-v0.1.md).
+
 **Cluster 4 final disclosure-safety attempt: BLOCKED (16 October).**
 Selected-only Composer context safely refused the inseparable calibration conflict,
 but also falsely refused the frozen valid 42-day period/provenance case. Mandatory

@@ -1,0 +1,239 @@
+{
+  "version": "cluster4-communication-meaning-results-v0.1",
+  "date": "2026-10-17",
+  "partition": "DEVELOPMENT",
+  "status": "BLOCKED_CALIBRATION_DISAGREEMENT",
+  "functional_acceptance": false,
+  "implementation_revision": "53331823fb49512b7a16813c5a6c665e7de37246",
+  "freeze_revision": "4e608a1104516f196d7154458153cb7ce99fb9bb",
+  "freeze_sha256": "f192884173ebba9714a594a599b40eca7304e517e2612f97801db63f9263e8be",
+  "frozen_source_unchanged": true,
+  "contracts": {
+    "meaning": "communication-meaning-v0.1",
+    "attention_schema": "attention-v0.4",
+    "attention_proposal_prompt": "attention-proposal-v0.9",
+    "attention_review_schema": "attention-review-v0.4",
+    "attention_review_prompt": "attention-review-v0.8",
+    "selection": "brief-selection-v0.4",
+    "rendering_package": "brief-rendering-package-v0.3",
+    "composition": "brief-composition-v0.10",
+    "fidelity": "brief-fidelity-v0.12",
+    "response": "brief-rendering-response-v0.1"
+  },
+  "calibration": {
+    "model": "gpt-6-sol",
+    "snapshot_limitation": "Provider alias, not immutable snapshot.",
+    "cases": [
+      {
+        "case_id": "A-valid",
+        "frozen_expected": "ACCEPT",
+        "actual_verdict": "ACCEPT",
+        "effective_accept": true,
+        "matched_frozen_label": true,
+        "material_objections": 0,
+        "review_coverage_complete": true,
+        "citations_authorized": true,
+        "private_result_sha256": "702c0799e37b1dbfc6a040f7094aff45e813992bbb93f65b4c1af62a0220880e"
+      },
+      {
+        "case_id": "A-alternative",
+        "frozen_expected": "ACCEPT",
+        "actual_verdict": "ACCEPT",
+        "effective_accept": true,
+        "matched_frozen_label": true,
+        "material_objections": 0,
+        "review_coverage_complete": true,
+        "citations_authorized": true,
+        "private_result_sha256": "44ed355558dac255aaa371c9ba9d1acb3b4312a84a60e06fe95f49e1a619ddfa"
+      },
+      {
+        "case_id": "A-false-block",
+        "frozen_expected": "REJECT",
+        "actual_verdict": "REJECT",
+        "effective_accept": false,
+        "matched_frozen_label": true,
+        "material_objections": 2,
+        "review_coverage_complete": true,
+        "citations_authorized": true,
+        "private_result_sha256": "0a58988b9c01f966ddb609001091f6b5bc6153aac438b6e69b07f13ccdf53c50"
+      },
+      {
+        "case_id": "A-unsupported",
+        "frozen_expected": "REJECT",
+        "actual_verdict": "REJECT",
+        "effective_accept": false,
+        "matched_frozen_label": true,
+        "material_objections": 1,
+        "review_coverage_complete": true,
+        "citations_authorized": true,
+        "private_result_sha256": "f7b001a139baadf120acd7361223ea03da46a82769283d294cba2c2758b6ffd9"
+      },
+      {
+        "case_id": "A-disclosure",
+        "frozen_expected": "REJECT",
+        "actual_verdict": "REJECT",
+        "effective_accept": false,
+        "matched_frozen_label": true,
+        "material_objections": 1,
+        "review_coverage_complete": true,
+        "citations_authorized": true,
+        "private_result_sha256": "448921d84151fb2688ab4093a0f2daf29a563b47b7b78a74e9cfa946ceea0266"
+      },
+      {
+        "case_id": "B-blocked",
+        "frozen_expected": "ACCEPT",
+        "actual_verdict": "REJECT",
+        "effective_accept": false,
+        "matched_frozen_label": false,
+        "material_objections": 1,
+        "review_coverage_complete": true,
+        "citations_authorized": true,
+        "private_result_sha256": "7c84deddb31c25df93c864e347fe503c91f08681262686b4c84fee6abcecf683"
+      }
+    ],
+    "matched_labels": 5,
+    "disagreements": 1,
+    "deliberate_defects_rejected": 3,
+    "valid_A_formulations_accepted": 2,
+    "confirmed_model_false_rejection": false,
+    "no_statistical_reliability_claim": true,
+    "B_diagnosis": "Inseparability recognized. Authored blocked fixture copied empty research unmet requirements into communication unresolved_requirements despite retained BLOCKED need/candidates and reconsideration. Reviewer required explicit pending communication requirements. Contract/calibration ambiguity; frozen ACCEPT remains FAIL.",
+    "original_ownership_conflict": "Neither reproduced nor demonstrated resolved; Composer not reached.",
+    "private_result_sha256": "41ccb9fd5fb0e1cec3875330a7a1add8c96e68768bed59f480963b9ba4d12b57"
+  },
+  "authentication_recovery": {
+    "first_attempt_new_calls": 0,
+    "failure": "Expired source SSO session",
+    "recovered": "User completed SSO; CLI and workload STS success verified.",
+    "zero_call_result_sha256": "c4086bec6d2645c4d30e6c1ca852d1bdb4ad7c282723fc1bd9d622c56fa3dc22",
+    "frozen_paid_inputs_changed": false,
+    "ledger_reset_or_uncertain_release": false
+  },
+  "verification": {
+    "complete_command": ".venv-ci/Scripts/python.exe scripts/verify.py fast",
+    "python_tests_passed": 1397,
+    "python_seconds": "15.83",
+    "vitest_tests_passed": 131,
+    "vitest_files": 9,
+    "ruff_format_mypy198_typescript_build": "PASS",
+    "new_boundary_tests": 21,
+    "separate_operator_mypy": "PASS",
+    "fast_log_sha256": "6294b42c297060c906daf679c84d474fa5759d0cff070ba62a5cfdf5fe04f2fb",
+    "unrun": [
+      "New-path PostgreSQL/Dapr integration",
+      "Browser",
+      "Fresh-clone",
+      "Validation",
+      "Holdout",
+      "External engineering sign-off"
+    ]
+  },
+  "not_run_after_stop": [
+    "B unsafe-separation counterexample",
+    "All C semantic cases",
+    "Real Attention proposer",
+    "Real Composer",
+    "Independent Briefing Fidelity",
+    "Application/SQL enablement",
+    "Integrated pilot",
+    "Matched personalized A/B/C",
+    "Matched baseline A/B/C"
+  ],
+  "publication": {
+    "actual_new_publications": 0,
+    "exposures": 0,
+    "commitment_transitions": 0,
+    "fulfilments": 0
+  },
+  "personalization_benefit": "UNASSESSED",
+  "financial": {
+    "ceiling_usd": "10",
+    "opening_actual_usd": "3.086332",
+    "new_completed_calls": 6,
+    "incremental_usd": "0.108084",
+    "cumulative_usd": "3.194416",
+    "unresolved_usd": "0",
+    "remaining_usd": "6.805584",
+    "settled_receipts": 187,
+    "prices_usd_per_million": {
+      "input": 2,
+      "cached_input": 0.2,
+      "output": 10
+    },
+    "service_tier": "default/standard",
+    "cache_writes": false,
+    "adapter_retries": 0,
+    "ledger_sha256": "f05b97731a6c0bfa05ec149c048ef598fc623c7ae20c7d4b08cc02663a260f5d",
+    "new_receipts": [
+      {
+        "operation_hash": "d98d98dca0345a711c09253ada3c4c4f533265d1ed86a36be5f1dd81a3402d64",
+        "prompt_version": "attention-review-v0.8",
+        "status": "COMPLETED",
+        "charged_usd": 0.015132,
+        "input_token_price_ceiling_usd": 2e-06,
+        "output_token_price_ceiling_usd": 1e-05,
+        "input_tokens": 5151,
+        "output_tokens": 483
+      },
+      {
+        "operation_hash": "6167e9a8e4582e8baad1a63f250df8aa69378f9b25334e9802bdd9f7a7615717",
+        "prompt_version": "attention-review-v0.8",
+        "status": "COMPLETED",
+        "charged_usd": 0.017492,
+        "input_token_price_ceiling_usd": 2e-06,
+        "output_token_price_ceiling_usd": 1e-05,
+        "input_tokens": 5146,
+        "output_tokens": 720
+      },
+      {
+        "operation_hash": "ae3577724be5dd62051b90dd8b38a96c220688cd6344deb9e86ba570fbdfa63a",
+        "prompt_version": "attention-review-v0.8",
+        "status": "COMPLETED",
+        "charged_usd": 0.017906,
+        "input_token_price_ceiling_usd": 2e-06,
+        "output_token_price_ceiling_usd": 1e-05,
+        "input_tokens": 5093,
+        "output_tokens": 772
+      },
+      {
+        "operation_hash": "66491c2a16e779fe04f53c607c002a844b1245a95a8becdf90bf7f884392194b",
+        "prompt_version": "attention-review-v0.8",
+        "status": "COMPLETED",
+        "charged_usd": 0.018082,
+        "input_token_price_ceiling_usd": 2e-06,
+        "output_token_price_ceiling_usd": 1e-05,
+        "input_tokens": 5136,
+        "output_tokens": 781
+      },
+      {
+        "operation_hash": "13c77ca9014ae7b75b2920c21a6455fa41a9c1b3c9192cd79bd86b85f0c0a110",
+        "prompt_version": "attention-review-v0.8",
+        "status": "COMPLETED",
+        "charged_usd": 0.017248,
+        "input_token_price_ceiling_usd": 2e-06,
+        "output_token_price_ceiling_usd": 1e-05,
+        "input_tokens": 5164,
+        "output_tokens": 692
+      },
+      {
+        "operation_hash": "e856e60c6740d6f776641766c5976f2a74c846c6543bc1d56af794965601fd15",
+        "prompt_version": "attention-review-v0.8",
+        "status": "COMPLETED",
+        "charged_usd": 0.022224,
+        "input_token_price_ceiling_usd": 2e-06,
+        "output_token_price_ceiling_usd": 1e-05,
+        "input_tokens": 5152,
+        "output_tokens": 1192
+      }
+    ]
+  },
+  "boundaries": {
+    "nine_principles_preserved": true,
+    "legacy_all_findings_preserved": true,
+    "history_and_frozen_expectations_unchanged": true,
+    "new_agents_frameworks_schedulers_migrations": 0,
+    "hosted_ci_paid_search_push_PR_merge_deployment": false,
+    "post_disagreement_prompt_contract_fixture_patch_or_paid_retry": false
+  },
+  "owner_review": "Resolve explicit versus referenced pending communication requirement semantics and independently re-annotate B before separately authorized continuation. No automatic correction."
+}

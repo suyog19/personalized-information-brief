@@ -1,5 +1,13 @@
 # Personalized Information Brief (PIB)
 
+**Cluster 4 semantic-meaning boundary: calibration BLOCKED (17 October).**
+Source `5333182`, freeze `4e608a1`; FAST passed 1,397 Python/131 frontend tests.
+Five semantic checks matched expectations; the blocked-case reviewer objected to
+missing explicit outstanding-requirement text. No automatic patch/retest or wider
+integration. Composer/Fidelity/pilot/matched sequences unrun; no acceptance.
+USD3.194416 cumulative, unresolved USD0. See the
+[current evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
 **Cluster 4 final disclosure-safety attempt: BLOCKED (16 October).**
 Selected-only Composer context safely refused the inseparable calibration conflict,
 but also falsely refused the frozen valid 42-day period/provenance case. Mandatory

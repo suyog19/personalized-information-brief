@@ -1,7 +1,8 @@
 # Cluster 4 Attention Intelligence: architectural decision record v0.1
 
 17 October 2026: owner approved the [Reviewed Communication Meaning correction](../contracts/reviewed-communication-meaning-v0.1.md).
-The versioned semantic boundary is being calibrated before application enablement.
+The versioned semantic boundary stopped at a Development blocked-obligation field
+ambiguity before application enablement; no automatic correction/retest follows.
 All nine principles below remain authoritative; the earlier qualification/rendering
 attempts and failed evidence remain historical. No functional acceptance is implied.
 
