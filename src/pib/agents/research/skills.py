@@ -5,8 +5,8 @@ from typing import Literal
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
-AGENT_VERSION = "research-agent-v0.5"
-PROMPT_VERSION = "research-prompt-v0.5"
+AGENT_VERSION = "research-agent-v0.6"
+PROMPT_VERSION = "research-prompt-v0.6"
 SCHEMA_VERSION = "research-decision-v0.4"
 REVIEW_VERSION = "independent-research-review-v0.2"
 WORLD_SYNTHESIS_VERSION: Literal["v0.3"] = "v0.3"
@@ -108,14 +108,48 @@ to discovery; frame investigations around the authorized public information need
 ownership and query admission remain deterministic boundary responsibilities.
 """
 
+MISSING_INFORMATION_GUIDANCE = """
+Missing-information fidelity v0.1:
+Assess comparative coverage against the exact accepted need: which subjects, measures,
+conditions and times can actually be compared using the inspected evidence? A supported
+finding for one subject does not establish the corresponding result for another.
+Keep distinct: a measure not reported in inspected material; material not yet inspected
+or unavailable to acquisition; contradictory or insufficient evidence; and an explicit
+source-reported negative or zero result in its tested scope. Silence in an inspected
+window does not establish silence in a whole report. An empty search or absent match is
+not verified absence. An explicit report of zero observed failures is a legitimate
+attributed finding within that study's method, population and observation period;
+it is not proof of universal safety. Do not replace such a finding with invented doubt.
+Preserve supported findings and counterevidence even when a requested comparison cannot
+be completed. Explain each material missing comparand and its actual evidence/access
+boundary; never fill it with zero, no effect, agreement, a preferred answer or prior
+knowledge. Acknowledging a gap must not invent an acquisition failure or deny available
+evidence. Do not create qualifications unrelated to the accepted need or source scope.
+Choose further relevant admitted investigation when justified by expected value and
+remaining bounds, or stop honestly. A materially unmet required comparison belongs in
+unmet_requirements with PARTIAL and useful supported findings, or INCONCLUSIVE when no
+findings are supported; an unsafe conclusion may need withholding. A bounded request
+for what specified reports state can be sufficiently answered by explicitly reporting
+that a measure is unreported. Do not force every unknown into PARTIAL or demand new
+research beyond the accepted scope. Judge sufficiency semantically, not by source count.
+Carry material qualifications into findings where needed to avoid misleading claims,
+and into outcome limitations/unmet requirements for downstream preservation. Summary
+must not imply a complete comparison, no failures or certainty that those findings
+and qualifications do not establish. Assessment-only caveats are not a substitute for
+declaring a material unmet need in the outcome. Keep the immutable intent, source
+quotes, provenance, temporal scope and World versus personal authority unchanged.
+"""
+
 DECISION_INSTRUCTIONS = (
     BASE_INSTRUCTIONS
+    + MISSING_INFORMATION_GUIDANCE
     + "\n"
     + "\n".join(f"{skill.name} ({skill.version}): {skill.guidance}" for skill in SKILLS)
 )
 
 SYNTHESIS_INSTRUCTIONS = (
     BASE_INSTRUCTIONS
+    + MISSING_INFORMATION_GUIDANCE
     + """
 Return a ResearchPublication using the existing outcome, briefing and evidence contracts.
 Copy exact canonical_ref/version and run_ref from input. Use evaluated_at/observed_through supplied

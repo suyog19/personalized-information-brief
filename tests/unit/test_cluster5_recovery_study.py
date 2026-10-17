@@ -8,12 +8,12 @@ import pytest
 
 from pib.agents.knowledge_learning.feedback import REVIEW_INSTRUCTIONS, REVIEW_VERSION
 from pib.core.feedback import FeedbackReview
+from scripts import cluster5_recovery_study as study
 from scripts.cluster5_recovery_study import (
     CORPUS,
-    MANIFEST,
     calibration_request,
-    frozen_inputs,
 )
+from tests.cluster5_freeze_support import assert_historical_freeze
 
 
 def test_original_calibration_and_accepted_scenarios_remain_byte_exact():
@@ -31,7 +31,7 @@ def test_original_calibration_and_accepted_scenarios_remain_byte_exact():
 
 
 def test_recovery_freeze_and_noninterference_with_historical_expectations():
-    assert json.loads(MANIFEST.read_text(encoding="utf-8")) == frozen_inputs()
+    assert_historical_freeze(study)
     old = json.loads(
         Path("evals/feedback-adaptation/development/calibration-v0.1.json").read_text()
     )["cases"]

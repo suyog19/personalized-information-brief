@@ -29,3 +29,8 @@
 /migrations/0034_personalized_research.sql -text whitespace=trailing-space,space-before-tab,cr-at-eol
 # Accepted Markdown includes intentional hard-break spaces; preserve imported bytes.
 /docs/implementation/cluster5-acceptance-scenarios-v0.2.md -text whitespace=-blank-at-eol
+
+# Preserve the independently reviewed missing-information study's exact CRLF bytes.
+/evals/feedback-adaptation/development/missing-information-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/missing-information-manifest-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/missing-information-review-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol

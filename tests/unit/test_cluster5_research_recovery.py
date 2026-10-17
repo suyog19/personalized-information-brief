@@ -17,6 +17,7 @@ from pib.core.research_review import (
     validate_research_proposal,
 )
 from scripts import cluster5_research_recovery as study
+from tests.cluster5_freeze_support import assert_historical_freeze
 
 
 def cases():
@@ -24,7 +25,7 @@ def cases():
 
 
 def test_frozen_recovery_is_reproducible_without_private_financial_or_provider_files():
-    assert json.loads(study.MANIFEST.read_text(encoding="utf-8")) == study.frozen_inputs()
+    assert_historical_freeze(study)
     old_path = Path("evals/feedback-adaptation/development/calibration-v0.2.json")
     assert hashlib.sha256(old_path.read_bytes()).hexdigest() == (
         "a1154d337fcf28c28237cc1852f8273de9a5ed91bac8cc5d43cbafc4784201ae"
