@@ -1,5 +1,45 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**Cluster 5 feature branch: opt-in implementation; semantic execution stopped.**
+Apply append-only migrations through 0034 on a disposable development database.
+The existing local policy module now provides separate task-purpose feedback/context
+screening and durable-learning minimization; missing task policy fails closed.
+`PIB_LOCAL_FEEDBACK_CONFIG` selects a trusted private JSON file matching
+`pib.bootstrap.feedback_execution.FeedbackConfiguration` (owner, approval reference,
+maximum events, inclusive ceiling and separate interpretation/learning ResourceLimits).
+Both semantic stages require at least two model calls for independent review. The
+ceiling reserves every possible bounded learning effect; configuration is not consent
+or IAM authority. Local learning/reflection uses the explicitly configured learning
+limits so feedback-derived refinement retains its independent critic.
+
+Normal C5 feedback or research-only personalization requires
+`PIB_LOCAL_ACCEPTANCE_LEDGER`: an existing approved, persistent, single-attempt
+allowance shared by semantic execution and the exact model-backed privacy/sanitizer
+instance. Startup validates approval, ceiling, tariffs and settled exposure; it
+does not initialize, refill or release a ledger. Normal personalized research
+currently requires `discovery_mode: DISABLED`; paid discovery is unavailable until
+search and model costs share aggregate accounting. Do not bypass this refusal.
+The reused policy cache is process-local: an identical settled policy request after
+restart fails closed without charging again. Arbitrary restart continuation is not
+established; never reset the ledger to work around it.
+
+Research continues using `PIB_RESEARCH_CONFIGURATION`; only a separately approved
+programme with `personalization_approval_ref` enables research advisory consumption.
+Do not add `communication_meaning_version` to work around Cluster 4 quarantine.
+Use the existing own-account IAM, restore reconciliation and persistent acceptance
+ledger for any real execution. Never copy sessions or reuse Cluster 4 funding.
+
+The reviewed Development calibration stopped on its first expectation mismatch;
+no further paid cases or longitudinal study may be automatically dispatched from
+that campaign. Existing source, request, response and financial evidence is retained.
+[Result audit](../implementation/cluster5-calibration-result-review-v0.1.md),
+[living matrix](../implementation/cluster5-traceability-v0.1.md).
+Hosted CI/push/PR/deployment remain separately gated. A Windows fresh checkout in a
+long local path requires repository-local `git config core.longpaths true`; retain
+any initial checkout failure and recover only the disposable clone's checkout.
+
+Earlier checkpoints follow.
+
 **Cluster 4 engineering integration candidate: semantic v0.1 execution is unavailable.**
 Legacy approved programmes omit `communication_meaning_version` and retain their
 existing execution path. A retained semantic v0.1 programme remains parseable and

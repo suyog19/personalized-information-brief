@@ -503,8 +503,22 @@ class KnowledgeLearningExecution:
                             e.source_occurred_at.isoformat() if e.source_occurred_at else None,
                         )
                         for e in evidence
-                    ),
+                    )
+                    if signal.mode == "REFLECTIVE"
+                    or any(e.source_ref.startswith("atf_") for e in evidence)
+                    else (),
                 )
+                feedback_required = any(e.source_ref.startswith("atf_") for e in evidence) or any(
+                    ref.startswith("feedback-learning:")
+                    for n in signal.current_narratives
+                    for ref in n.evidence_refs
+                )
+                if feedback_required and (
+                    record.snapshot.versions.capability_versions.get("feedback-learning-review")
+                    != "v0.1"
+                    or self.feedback_contexts is None
+                ):
+                    raise KnowledgeDenied("Feedback learning programme unavailable")
                 context_refs = tuple(
                     sorted(
                         set(signal.evidence_refs)
@@ -513,7 +527,7 @@ class KnowledgeLearningExecution:
                 )
                 contexts = (
                     await self.feedback_contexts(record.principal, context_refs)
-                    if self.feedback_contexts
+                    if feedback_required and self.feedback_contexts
                     else ()
                 )
                 if contexts:

@@ -10,6 +10,11 @@ Reference-only origin dependencies fence private outputs after revocation and de
 Research can opt into task-scoped advisory understanding without changing canonical,
 evidence, World or publication authority. Full-scope research review receives the
 same advisory snapshot; Composer does not receive personal memory.
+Normal C5 model and privacy calls share one existing persistent acceptance allowance.
+Personalized paid discovery is unavailable: normal composition requires discovery
+DISABLED until aggregate search/model accounting exists. The existing process-local
+policy cache also prevents claiming arbitrary restart continuation: a repeated settled
+policy request fails closed under the single-attempt ledger, without recharging.
 Cluster 4 semantic v0.1 remains unavailable. Functional/longitudinal acceptance has
 not been demonstrated. [Design](../implementation/cluster5-engineering-design-v0.1.md),
 [traceability](../implementation/cluster5-traceability-v0.1.md).

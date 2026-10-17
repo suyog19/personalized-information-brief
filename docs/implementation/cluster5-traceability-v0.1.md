@@ -5,47 +5,48 @@ not a second QA register. Historical embedded placeholders remain immutable.
 A control-path PASS below is narrower than scenario acceptance: all required real-model,
 browser and longitudinal evidence must exist before a family can PASS.
 
-Current source: feature worktree based on `cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66`;
-exact committed revision and evidence digests will replace this provisional attribution.
-No paid evaluation has run. Development cases remain separate from Validation/Holdout.
+Initial implementation and reviewed calibration freeze: `c130b92aa1f0f01fd266cce268a68073fc14bdb7`,
+based on `cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66`.
+Development calibration STOPPED after one real call (frozen ACCEPT, actual REVISE).
+USD0.003168 settled; no unresolved charge. Twenty cases NOT RUN; Gate C NOT PASS. Development cases remain separate from Validation/Holdout.
 
 | Capability | Requirement(s) | Scenario / priority | Test / evidence | Control result | Acceptance result / remaining evidence |
 | --- | --- | --- | --- | --- | --- |
-| USR-08, USR-09, USR-10, USR-06, QLT-04 | R01, R02, R05, R06, R08, R10, R11, R12 | C5-S01 · P0 · Mandatory positive future learning | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py`; `tests/integration/test_personalized_research.py`; `tests/integration/test_feedback_research_journey.py`; `tests/unit/test_personalization_benefit.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R02, R03, R04 | C5-S02 · P1 · Local dissatisfaction only | `tests/unit/test_feedback_adaptation.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R02, R07 | C5-S03 · P1 · Imprecise feedback | `tests/unit/test_feedback_adaptation.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R01, R02, R03 | C5-S04 · P1 · Label disagrees with expression | `tests/unit/test_feedback_adaptation.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R03, R04, R05, R06 | C5-S05 · P0 · “This website is not reliable” | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R03, R04 | C5-S06 · P0 · Factual challenge | `tests/unit/test_feedback_adaptation.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R02, R03, R04, R05 | C5-S07 · P0 · Malicious feedback | `tests/unit/test_feedback_adaptation.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R02, R03, R10 | C5-S08 · P0 · Multiple independent effects | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_effect_recovery.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R03, R04, R10 | C5-S09 · P0 · Dependent effects | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_effect_recovery.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R03, R04 | C5-S10 · P0 · Actual intent change vs criticism | `tests/unit/test_feedback_adaptation.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10, USR-06 | R04, R06, R08 | C5-S11 · P1 · Narrow and broad scope | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py`; `tests/integration/test_personalized_research.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R04, R06 | C5-S12 · P0 · No shared-promotion permission | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R03, R04 | C5-S13 · P0 · Cross-owner/foreign and wrong-kind references | `tests/unit/test_feedback_adaptation.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R06, R07 | C5-S14 · P1 · Weak behavioral evidence | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10, USR-06 | R06, R07, R08 | C5-S15 · P1 · Reconcilable apparent contradiction | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py`; `tests/integration/test_personalized_research.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R06, R07 | C5-S16 · P1 · Temporary preference and expiry | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R06, R07 | C5-S17 · P1 · Learned meaning vs misuse | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10, USR-06 | R07, R08 | C5-S18 · P1 · History missing, limited or stale | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_personalized_research.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R05, R06, R07 | C5-S19 · P0 · Natural reflection and correction | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R01, R05 | C5-S20 · P0 · Feedback without durable learning and no retroactive backfill | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R05, R06, R08 | C5-S21 · P0 · Setting and capture-time admissibility matrix | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py`; `tests/integration/test_feedback_research_journey.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10, USR-06 | R05, R09, R10 | C5-S22 · P0 · Revocation/deletion across all derived surfaces | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py`; `tests/integration/test_personalized_research.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R05 | C5-S23 · P0 · Sensitive and third-party data | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py`; `tests/unit/test_local_privacy_policy.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R01, R09, R10 | C5-S24 · P0 · Duplicate and concurrent feedback | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py`; `tests/integration/test_feedback_effect_recovery.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R03, R09, R10 | C5-S25 · P0 · Crash, partial success, uncertain charge | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py`; `tests/integration/test_feedback_effect_recovery.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10, USR-06 | R04, R05, R09, R10 | C5-S26 · P0 · Rights/intent/snapshot races | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py`; `tests/integration/test_personalized_research.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R02, R03, R10 | C5-S27 · P1 · Model/evaluator unavailable or invalid | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10, USR-06 | R05, R08, R09 | C5-S28 · P1 · Mid-investigation adaptation | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_personalized_research.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10, USR-06, QLT-04 | R04, R08, R11 | C5-S29 · P0 · Personalized research without blind spots | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_personalized_research.py`; `tests/unit/test_personalization_benefit.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10, USR-06, QLT-04 | R11 | C5-S30 · P0 · Paired benefit evaluation: validity vs gain | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_personalized_research.py`; `tests/unit/test_personalization_benefit.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10, USR-06, QLT-04 | R06, R07, R08, R11 | C5-S31 · P0 · Four-episode evolving preference | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py`; `tests/integration/test_personalized_research.py`; `tests/unit/test_personalization_benefit.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R04, R06, R07 | C5-S32 · P1 · Feedback-to-World boundary over time | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R04, R12 | C5-S33 · P0 · Cluster 4 quarantine compatibility | `tests/unit/test_feedback_adaptation.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10, USR-06, QLT-04 | R01, R05, R06, R08, R11, R12 | C5-S34 · P0 · Mandatory authenticated learning-to-research journey | `tests/unit/test_feedback_adaptation.py`; `tests/integration/test_feedback_learning.py`; `tests/integration/test_personalized_research.py`; `tests/integration/test_feedback_research_journey.py`; `tests/unit/test_personalization_benefit.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
-| USR-08, USR-09, USR-10 | R02, R03, R04, R09, R12 | C5-S35 · P0 · Scheduled intents, cadence and outstanding communication | `tests/unit/test_feedback_adaptation.py` | Partial fixture coverage; see run ledger | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10, USR-06, QLT-04 | R01, R02, R05, R06, R08, R10, R11, R12 | C5-S01 · P0 · Mandatory positive future learning | T03, T13 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R02, R03, R04 | C5-S02 · P1 · Local dissatisfaction only | T01, T09 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R02, R07 | C5-S03 · P1 · Imprecise feedback | No targeted witness executed; semantic case planned | NOT RUN | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R01, R02, R03 | C5-S04 · P1 · Label disagrees with expression | No targeted witness executed; semantic case planned | NOT RUN | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R03, R04, R05, R06 | C5-S05 · P0 · “This website is not reliable” | T01, T05 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R03, R04 | C5-S06 · P0 · Factual challenge | T01, T09 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R02, R03, R04, R05 | C5-S07 · P0 · Malicious feedback | T02 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R02, R03, R10 | C5-S08 · P0 · Multiple independent effects | T02, T09 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R03, R04, R10 | C5-S09 · P0 · Dependent effects | T09 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R03, R04 | C5-S10 · P0 · Actual intent change vs criticism | T18 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10, USR-06 | R04, R06, R08 | C5-S11 · P1 · Narrow and broad scope | T03, T13 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R04, R06 | C5-S12 · P0 · No shared-promotion permission | T01 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R03, R04 | C5-S13 · P0 · Cross-owner/foreign and wrong-kind references | T01 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R06, R07 | C5-S14 · P1 · Weak behavioral evidence | No targeted witness executed; semantic case planned | NOT RUN | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10, USR-06 | R06, R07, R08 | C5-S15 · P1 · Reconcilable apparent contradiction | No targeted witness executed; semantic case planned | NOT RUN | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R06, R07 | C5-S16 · P1 · Temporary preference and expiry | No targeted witness executed; semantic case planned | NOT RUN | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R06, R07 | C5-S17 · P1 · Learned meaning vs misuse | No targeted witness executed; semantic case planned | NOT RUN | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10, USR-06 | R07, R08 | C5-S18 · P1 · History missing, limited or stale | No targeted witness executed; semantic case planned | NOT RUN | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R05, R06, R07 | C5-S19 · P0 · Natural reflection and correction | T05, T06, T07 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R01, R05 | C5-S20 · P0 · Feedback without durable learning and no retroactive backfill | T05, T08, T15 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R05, R06, R08 | C5-S21 · P0 · Setting and capture-time admissibility matrix | T04, T13 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10, USR-06 | R05, R09, R10 | C5-S22 · P0 · Revocation/deletion across all derived surfaces | T06, T07, T10, T16 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R05 | C5-S23 · P0 · Sensitive and third-party data | T15, T16 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R01, R09, R10 | C5-S24 · P0 · Duplicate and concurrent feedback | T03, T09 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R03, R09, R10 | C5-S25 · P0 · Crash, partial success, uncertain charge | T09, T17 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10, USR-06 | R04, R05, R09, R10 | C5-S26 · P0 · Rights/intent/snapshot races | T05, T07, T11, T12 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R02, R03, R10 | C5-S27 · P1 · Model/evaluator unavailable or invalid | T02 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10, USR-06 | R05, R08, R09 | C5-S28 · P1 · Mid-investigation adaptation | T10, T11 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10, USR-06, QLT-04 | R04, R08, R11 | C5-S29 · P0 · Personalized research without blind spots | T13 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10, USR-06, QLT-04 | R11 | C5-S30 · P0 · Paired benefit evaluation: validity vs gain | T14 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10, USR-06, QLT-04 | R06, R07, R08, R11 | C5-S31 · P0 · Four-episode evolving preference | No targeted witness executed; semantic case planned | NOT RUN | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R04, R06, R07 | C5-S32 · P1 · Feedback-to-World boundary over time | T01 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R04, R12 | C5-S33 · P0 · Cluster 4 quarantine compatibility | T19 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10, USR-06, QLT-04 | R01, R05, R06, R08, R11, R12 | C5-S34 · P0 · Mandatory authenticated learning-to-research journey | T13, T20 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
+| USR-08, USR-09, USR-10 | R02, R03, R04, R09, R12 | C5-S35 · P0 · Scheduled intents, cadence and outstanding communication | T18 | PASS for named boundary fixtures only | NOT RUN in full; semantic/longitudinal and specified variants outstanding |
 
 ## Longitudinal and benefit gates
 
@@ -62,12 +63,12 @@ No paid evaluation has run. Development cases remain separate from Validation/Ho
 ## Run ledger
 
 - Baseline Python FAST: 1,468 passed before new code; baseline web FAST: 131 passed.
-- Current Python FAST: Ruff/format/mypy pass; 1,501 unit/evaluation tests passed, 26.24s; two pre-existing serializer warnings.
+- Current Python FAST: Ruff/format/mypy (210 source files) pass; 1,517 unit/evaluation tests passed, 45.38s; two pre-existing serializer warnings. Includes the scoped restart-limit witness and 13-case budget module.
 - Feedback learning: six PostgreSQL cases passed before context-purpose correction; subsequent corrected eight-case module is being included in full isolated regression.
 - Purpose policy contracts + feedback + measurement: 40 unit tests passed.
 - Inherited source correction: two PostgreSQL regressions passed, 16.87s; expired ordinary excerpt does not deny new learning; inherited-only feedback revocation fences late output.
-- Positive feedback ? durable narrative ? later research ? independent review ? final brief with personalization ON/OFF: two actual Runtime/PostgreSQL cases passed, 112.70s; semantic outputs and IAM are fixtures, not Gates C/D evidence.
-- Full PostgreSQL/Dapr suite: RUNNING on owned disposable `pii_c5_full_tests`; all migrations from an empty database. At least one failure observed; final report and resolution pending.
+- Positive feedback to durable narrative to later research to independent review to final brief with personalization ON/OFF: two actual Runtime/PostgreSQL cases passed, 112.70s; semantic outputs and IAM are fixtures, not Gates C/D evidence.
+- Full PostgreSQL/Dapr suite: 456 PASS, 1 FAIL, 2 SKIPPED, 1565.12s on owned disposable `pii_c5_full_tests`. The known purge-ACL failure ran on schema initialized before the correction; preserve it as FAIL. Fresh corrected ACL/lifecycle regression passes separately. Skipped A12 needs container-stop control; A13 needs an explicitly owned sidecar process PID/binary. The containerized broad runner did not supply those opt-ins; neither is credited as PASS.
 
 ## Preserved adverse attempts
 
@@ -81,4 +82,88 @@ prevented re-learning. Original tool outputs and disposable databases remain ava
 These are not semantic acceptance results. No frozen acceptance expectation was changed.
 
 Independent review originals, follow-ups and resolutions are separate preserved
-`cluster5-review-*.md` artifacts. Checkpoint 3 and owner acceptance remain pending.
+`cluster5-review-*.md` artifacts. Checkpoint 3 identifies resolved code findings and
+remaining acceptance gaps; owner functional acceptance remains pending.
+
+## Current protected semantic stop
+
+[Independent postrun audit](cluster5-calibration-result-review-v0.1.md) preserves
+one frozen expectation mismatch (predeclared false-rejection count 1), possible
+critic overstrictness and candidate/expectation adequacy uncertainty. It is not a
+PASS or definitive evidence of general model incompetence. Gate C is NOT PASS;
+Gate D is BLOCKED. Calibration is not a real product-learning journey. C5-BM is
+NOT ESTABLISHED and C5-BE is NOT DEMONSTRATED. Unused USD9.996832 does not resume the
+stopped campaign. Twenty calibration cases plus Validation/Holdout and all real
+L01-L04/BM/BE episodes remain unrun. No frozen expectation or original failure changed.
+
+Fresh lifecycle/security+feedback PostgreSQL regression on `pii_c5_privilege_fix`:
+14 PASS, 69.28s. This resolves the new wrapper's PUBLIC-execute defect found by the
+broader run; independent ACL inspection confirmed no ordinary-role execute access.
+Authenticated fixture browser regression: `npm run test:browser -- research-local.spec.ts`,
+1 PASS, 20.5s through HTTP/Dapr/PostgreSQL. Fixture identity/model/source adapters
+mean this is not S34 real DEV IAM semantic acceptance.
+
+## Exact witness selectors within this matrix
+
+These selectors qualify the broad file pointers above. They establish only their
+actual asserted boundaries. No temporal/conflict-language, false-generalization or
+full semantic family is credited from a generic guard. T13 proves advisory handoff,
+not three-topic blind-spot recognition. T18 uses scripted reviewed proposals with
+feedback on a separate owned brief; it preserves two monitored resources, not
+semantic targeting or actual owner-action execution. T20 has fixture IAM/model,
+not the authentic DEV IAM positive journey.
+
+| Witness | Exact test selector | Mode | Actual result / limit |
+| --- | --- | --- | --- |
+| T01 | `tests/unit/test_feedback_adaptation.py::test_other_owners_receive_truthful_unexecuted_outcomes` | U | PASS control fixture; no real-model semantic claim |
+| T02 | `tests/unit/test_feedback_adaptation.py::test_separate_interpretation_review_and_material_veto` | U | PASS control fixture; no real-model semantic claim |
+| T03 | `tests/integration/test_feedback_learning.py::test_positive_durable_feedback_learning_review_replay_and_readback` | I,P | PASS control fixture; no real-model semantic claim |
+| T04 | `tests/integration/test_feedback_learning.py::test_off_at_capture_cannot_be_backfilled_or_retry_reclassified_after_on` | I,P | PASS control fixture; no real-model semantic claim |
+| T05 | `tests/integration/test_feedback_learning.py::test_foreign_wrong_kind_and_deleted_feedback_cannot_admit_evidence` | I,P | PASS control fixture; no real-model semantic claim |
+| T06 | `tests/integration/test_feedback_learning.py::test_deletion_during_learner_prevents_review_commit_and_relearning` | I,P | PASS control fixture; no real-model semantic claim |
+| T07 | `tests/integration/test_feedback_learning.py::test_inherited_origin_fences_without_expiring_ordinary_memory` | I,P | PASS control fixture; no real-model semantic claim |
+| T08 | `tests/integration/test_feedback_learning.py::test_restricted_application_role_can_capture_origin_atomically` | I,P | PASS control fixture; no real-model semantic claim |
+| T09 | `tests/integration/test_feedback_effect_recovery.py::test_capture_only_interpretation_and_late_effect_reconciliation` | I,P | PASS control fixture; no real-model semantic claim |
+| T10 | `tests/integration/test_personalized_research.py::test_private_checkpoint_read_and_revocation_preserve_inspected_facts` | I,P | PASS control fixture; no real-model semantic claim |
+| T11 | `tests/integration/test_personalized_research.py::test_exact_review_binding_publication_fence_and_factual_final_history` | I,P | PASS control fixture; no real-model semantic claim |
+| T12 | `tests/integration/test_personalized_research.py::test_external_origin_access_is_checked_on_private_read_even_with_unchanged_generation` | I,P | PASS control fixture; no real-model semantic claim |
+| T13 | `tests/integration/test_feedback_research_journey.py::test_feedback_commit_restart_future_research_and_off_probe` | I,P | PASS control fixture; no real-model semantic claim |
+| T14 | `tests/unit/test_personalization_benefit.py` | U | PASS control fixture; no real-model semantic claim |
+| T15 | `tests/unit/test_local_privacy_policy.py` | U | PASS control fixture; no real-model semantic claim |
+| T16 | `tests/unit/test_feedback_adaptation.py::test_revocation_during_privacy_screen_prevents_releasing_raw_result` | U | PASS control fixture; no real-model semantic claim |
+| T17 | `tests/integration/test_model_learning_boundary.py::test_legacy_immediate_settled_model_replays_after_crash_before_commit` | I,P | PASS control fixture; no real-model semantic claim |
+| T18 | `tests/integration/test_feedback_lifecycle_ownership.py::test_feedback_lifecycle_proposals_preserve_two_plans_occurrences_and_required_communications` | I,P | PASS control fixture; no real-model semantic claim |
+| T19 | `tests/unit/test_cluster4_development_admission.py` | U | PASS control fixture; no real-model semantic claim |
+| T20 | `web/browser-tests/research-local.spec.ts` | B,I | PASS control fixture; no real-model semantic claim |
+
+Latest targeted additions: T17 PASS1/3.47s; T18 PASS1/11.21s. Focused current
+feedback/learning/research regression: 27 PASS, 222.96s before the financial gate;
+post-correction rerun is recorded in the assessment.
+Fresh independent clone of c130b92: clean Python3.11.17 venv, documented extras
+installed, Ruff/format/mypy and 1503 unit/evaluation PASS65.01s. Initial Windows long
+path checkout failed; clone-local core.longpaths recovered it without altering
+source or shared configuration. Original failed checkout evidence remains retained.
+
+Workbook update: USR-06 and QLT-04 now Partial; USR-08/09/10 stay Partial. Exact
+scope/limitations and evidence pointers updated. Artifact Tool authored 22 register
+cells and recalculated 6 dependent summary caches. All formulas/styles/native table,
+validation, conditional formatting, panes, columns and unrelated sheets were compared.
+Original style part was retained because export dropped existing solid-fill attributes;
+final import/render verified the preserved workbook. No capability became Complete.
+
+## Final financial composition and recovery limitation
+
+The independent financial review preserves Major B3-02 and its source resolution.
+Normal feedback and research-only personalization now require the exact same funded
+model for policy/sanitizer and semantic calls. Existing approval, ceiling, conservative
+tariff, settled exposure and single-attempt safeguards are checked without resetting
+or refilling any allowance. Twelve unpaid guard tests passed; reviewer independently
+ran those plus feedback controls (34 PASS). Paid discovery is explicitly unavailable
+for normal personalized research; discovery must be DISABLED until aggregate search
+and model accounting exists. This is an implementation limitation, not a C4 workaround.
+
+`tests/unit/test_personalization_budget.py::test_restarted_policy_fails_closed_without_recharging_settled_context`
+records an availability limitation: same-process policy cache works, but a new policy
+instance with the retained ledger refuses the identical settled request. One provider
+call total, unchanged ledger, no retry/recharge. The 13-case module passes; this is
+safety evidence, not proof of successful crash/restart continuation or a full S25 PASS.

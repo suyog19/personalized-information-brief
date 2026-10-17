@@ -1,13 +1,25 @@
 # PIB development status
 
+**Cluster 5 calibration stopped; NOT READY for functional acceptance.**
+The first real-model Development review returned REVISE against its frozen ACCEPT
+expectation. Independent audit preserves both the mismatch and uncertainty about
+candidate/expectation adequacy. Twenty cases and all real longitudinal/benefit
+studies remain unrun. Settled USD0.003168; unresolved exposure USD0; no further paid
+calls in this campaign. Unpaid engineering verification continues.
+
 **Cluster 5: implementation on a dedicated feature branch; acceptance pending.**
 Feedback interpretation, existing-learner handoff with independent proposal review,
 source-dependent privacy lifecycle, opt-in research advisory use and paired-benefit
-measurement contracts are implemented. Python FAST passes 1,501 tests; local positive
+measurement contracts are implemented. Python FAST passes 1,517 tests; local positive
 feedback-to-future-research on/off paths pass with scripted semantic outputs. These
 are control evidence. Development calibration has independent review approval but
-has not run; real semantic usefulness, longitudinal benefit and owner acceptance
-remain unproven. Full isolated PostgreSQL/Dapr regression is underway. The owner
+stopped on its first mismatch; real semantic usefulness, longitudinal benefit and owner acceptance
+remain unproven. Broad PostgreSQL/Dapr regression: 456 passed, one purge-ACL failure
+on its earlier schema, two opt-in recovery tests skipped. Fresh corrected ACL and
+focused regression pass; the original failure remains recorded. Normal personalized
+paid discovery is unavailable pending aggregate search/model accounting. Shared
+model/privacy accounting is enforced; arbitrary post-restart policy replay remains
+unestablished. The owner
 authorized at most USD10 for C5 evaluations, excluding hosted CI.
 [Living matrix](../implementation/cluster5-traceability-v0.1.md).
 

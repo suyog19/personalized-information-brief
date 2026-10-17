@@ -241,3 +241,33 @@ def test_revocation_after_interpretation_prevents_reviewer_dispatch():
             )
         )
     assert len(model.calls) == 1
+
+
+def test_revocation_during_privacy_screen_prevents_releasing_raw_result():
+    from pib.model.guarded import RevalidatingModel
+    from pib.model.models import ModelRequest
+
+    revoked = False
+
+    async def check():
+        if revoked:
+            raise KnowledgeDenied("Source revoked during independent privacy review")
+
+    async def screen(response):
+        nonlocal revoked
+        revoked = True
+
+    model = WireModel()
+    request = ModelRequest(
+        operation_ref="screen-race",
+        instructions="Synthetic request",
+        input_json="{}",
+        prompt_version="fixture",
+        output_schema_version="fixture",
+        max_output_tokens=100,
+    )
+    with pytest.raises(KnowledgeDenied, match="privacy review"):
+        asyncio.run(
+            RevalidatingModel(model, check, screen).generate(request, FeedbackInterpretation)
+        )
+    assert len(model.calls) == 1

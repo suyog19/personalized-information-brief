@@ -415,16 +415,10 @@ def main() -> None:
     output_price = float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"])
     if args.local:
         from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+        from pib.bootstrap.feedback_execution import FeedbackConfiguration
         from pib.bootstrap.local_knowledge_configuration import load_local_knowledge_configuration
         from pib.bootstrap.local_runtime import compose_local_runtime
-
-        # Trusted deployment policy module: exports privacy and sanitizer objects.
-        # No default raw-chat sanitizer and no auto-installation of a restore gate.
-        budget_path = os.environ.get("PIB_LOCAL_ACCEPTANCE_LEDGER")
-        if budget_path:
-            provider = LocalAcceptanceBudget(provider, Path(budget_path), input_price, output_price)
-        knowledge_configuration = load_local_knowledge_configuration(database, provider)
-        from pib.bootstrap.feedback_execution import FeedbackConfiguration
+        from pib.bootstrap.research import load_research_configuration
 
         feedback_path = os.environ.get("PIB_LOCAL_FEEDBACK_CONFIG")
         feedback_configuration = (
@@ -432,6 +426,31 @@ def main() -> None:
             if feedback_path
             else None
         )
+        personal_research = False
+        research_path = os.environ.get("PIB_RESEARCH_CONFIGURATION")
+        if research_path:
+            try:
+                personal_research = bool(
+                    load_research_configuration(
+                        Path(research_path)
+                    ).program.personalization_approval_ref
+                )
+            except (OSError, ValueError):
+                pass  # Existing invalid research configuration remains disabled.
+        budget_path = os.environ.get("PIB_LOCAL_ACCEPTANCE_LEDGER")
+        if feedback_configuration or personal_research:
+            if not budget_path:
+                raise ValueError("C5 requires an explicit inclusive persistent allowance")
+            provider = ScopedOpenAIModel(
+                api_key=os.environ["OPENAI_API_KEY"],
+                model=model,
+                standard_pricing=True,
+                disable_cache_writes=True,
+            )
+        if budget_path:
+            provider = LocalAcceptanceBudget(provider, Path(budget_path), input_price, output_price)
+        # Pass the exact funded provider to both independent policy and consumers.
+        knowledge_configuration = load_local_knowledge_configuration(database, provider)
         api = compose_local_runtime(
             database=database,
             model=provider,

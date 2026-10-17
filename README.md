@@ -1,10 +1,19 @@
 # Personalized Information Brief (PIB)
 
+**Cluster 5 calibration stopped; NOT READY for functional acceptance.**
+The first real-model Development review returned REVISE against its frozen ACCEPT
+expectation. Independent audit preserves both the mismatch and uncertainty about
+candidate/expectation adequacy. Twenty cases and all real longitudinal/benefit
+studies remain unrun. Settled USD0.003168; unresolved exposure USD0; no further paid
+calls in this campaign. Unpaid engineering verification continues.
+
 **Cluster 5 feature implementation and verification in progress.**
 The dedicated `feat/cluster5-feedback-adaptation` branch extends existing scoped feedback,
 User Understanding and Research with reviewed learning and advisory adaptation. It has
 not received functional acceptance. Independent design and integration reviews identified
-and resolved blocking issues; final review and governed semantic evidence remain pending.
+and resolved blocking code issues; governed semantic evidence remains pending.
+Personalized paid discovery and arbitrary post-restart policy continuation remain
+unavailable or unestablished; see the living matrix for exact limits.
 Cluster 4 semantic v0.1 quarantine remains enforced.
 [Current Cluster 5 traceability](docs/implementation/cluster5-traceability-v0.1.md).
 

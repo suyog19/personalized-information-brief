@@ -124,3 +124,85 @@ def test_model_result_is_screened_before_ledger_and_atomic_commit(kind):
 
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(exercise())
+
+
+def test_legacy_immediate_settled_model_replays_after_crash_before_commit():
+    from pib.memory.learning import LearningSignal
+    from pib.runtime.models import RunStatus
+
+    async def exercise():
+        database = Database(DSN)
+        await database.migrate_all(Path("migrations"))
+        principal = Principal(user_id="runtime-test:legacy-replay:" + uuid4().hex)
+        knowledge = PostgresUserKnowledgeRepository(database)
+        await knowledge.set_controls(principal, learning=True, personalization=True)
+        generation = await knowledge.generation(principal)
+        await PostgresLearningEvidence(database).append(
+            principal,
+            ref="e",
+            sanitized_excerpt="Synthetic permitted preference",
+            source_ref="synthetic",
+            expected_generation=generation,
+        )
+        value = output()
+        value.update(assessment="NO_CHANGE", changes=[])
+        model = FixedModel(value)
+        runtime = compose_model_learning_runtime(
+            database=database,
+            model=model,
+            provider_name="fixed",
+            model_name="fixed",
+            privacy=TestLearningPrivacy(),
+            authorization=TestAuthorization(),
+            telemetry=PostgresTelemetry(DSN),
+            restore_fence=TestRestoreFence(),
+            input_token_price_usd=0.0000004,
+            output_token_price_usd=0.0000016,
+        )
+        event = "legacy-event:" + uuid4().hex
+        start = StartRequest(
+            agent_run_id="legacy-run:" + uuid4().hex,
+            principal=principal,
+            agent_definition="knowledge-learning-v0.1",
+            idempotency_key="start",
+            input={
+                "event_ref": event,
+                "evidence_refs": ["e"],
+                "mode": "IMMEDIATE",
+                "expected_generation": generation,
+            },
+            versions=semantic_learning_versions("fixed", "fixed"),
+            limits=ResourceLimits(max_cost_usd=0.1),
+        )
+        await runtime.service.start(start)
+        record = await runtime.service.repository.get(principal, start.agent_run_id)
+        await runtime.service.repository.checkpoint(
+            record.model_copy(
+                update={
+                    "snapshot": record.snapshot.model_copy(
+                        update={"status": RunStatus.RUNNING, "revision": 1},
+                    )
+                }
+            ),
+            0,
+        )
+        record = await runtime.service.repository.get(principal, start.agent_run_id)
+        # Baseline immediate signal had no origin metadata. Settle its exact model
+        # operation, then simulate loss of the subsequent knowledge/step checkpoint.
+        old_signal = LearningSignal(
+            event, ("e",), "IMMEDIATE", generation, ("Synthetic permitted preference",)
+        )
+        assert (
+            await runtime.service.execution._learner(record, old_signal).evaluate(
+                principal,
+                old_signal,
+            )
+            == ()
+        )
+        assert model.calls == 1
+        assert await knowledge.batch_status(principal, event) is None
+        assert (await runtime.service.advance(start.agent_run_id))["status"] == "COMPLETED"
+        assert model.calls == 1
+
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+        runner.run(exercise())

@@ -22,3 +22,10 @@
 
 # Preserve the owner-approved Cluster 5 scenario artifact byte-for-byte.
 /docs/implementation/cluster5-acceptance-scenarios-v0.2.md -text
+
+# Preserve new Cluster 5 append-only SQL; recognize its existing CRLF.
+/migrations/0032_feedback_learning_origins.sql -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/migrations/0033_feedback_private_lifecycle.sql -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/migrations/0034_personalized_research.sql -text whitespace=trailing-space,space-before-tab,cr-at-eol
+# Accepted Markdown includes intentional hard-break spaces; preserve imported bytes.
+/docs/implementation/cluster5-acceptance-scenarios-v0.2.md -text whitespace=-blank-at-eol

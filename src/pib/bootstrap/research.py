@@ -35,12 +35,14 @@ from pib.application.services.research import ResearchApplicationService
 from pib.application.user_understanding import PrivacyReview
 from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import DurableApplication
+from pib.bootstrap.personalization_budget import require_personalization_budget
 from pib.bootstrap.research_execution import ResearchExecution, research_versions
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.memory.personalization import PersonalizationPort
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.model.ports import ModelPort
 from pib.persistence.final_briefs import PublishedBrief
 from pib.persistence.research_execution import ResearchProgram, utc_now
 from pib.runtime.execution import RuntimeService
@@ -232,6 +234,26 @@ def compose_research(
         or application.repository.deployed_versions.model != configuration.program.model
     ):
         return None
+    if configuration.program.personalization_approval_ref:
+        if configuration.discovery_mode != "DISABLED":
+            raise ValueError("Personalized paid discovery requires shared aggregate accounting")
+        research_model: ModelPort = require_personalization_budget(
+            application.model,
+            privacy,
+            configuration.program.personalization_approval_ref,
+            configuration.program.approved_budget_usd,
+            configuration.program.input_token_price_usd,
+            configuration.program.output_token_price_usd,
+        )
+    else:
+        # Legacy research keeps its separately funded programme; never inherit
+        # an old intent/presentation allowance or any Cluster 4 reserve.
+        research_model = ScopedOpenAIModel(
+            api_key=os.environ["OPENAI_API_KEY"],
+            model=configuration.program.model,
+            standard_pricing=True,
+            disable_cache_writes=True,
+        )
     sessions = PostgresResearchSessions(application.database)
     personal_state = PostgresPersonalResearch(application.database, personalization)
     sessions.private_context_check = personal_state.authorized_check
@@ -266,14 +288,7 @@ def compose_research(
         repository=operations,
         execution=(
             execution := ResearchExecution(
-                # Separate, newly funded research scope. Never charge an old local
-                # Intent/presentation or PR #72 allowance through a shared wrapper.
-                model=ScopedOpenAIModel(
-                    api_key=os.environ["OPENAI_API_KEY"],
-                    model=configuration.program.model,
-                    standard_pricing=True,
-                    disable_cache_writes=True,
-                ),
+                model=research_model,
                 operations=operations,
                 sessions=sessions,
                 artifacts=sessions.artifacts,

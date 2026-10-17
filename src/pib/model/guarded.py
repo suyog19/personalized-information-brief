@@ -24,4 +24,7 @@ class RevalidatingModel:
         await self.check()
         if self.screen:
             await self.screen(result)
+            # Semantic privacy screening may itself await a provider. Recheck
+            # source rights and generations before releasing text to the ledger.
+            await self.check()
         return result

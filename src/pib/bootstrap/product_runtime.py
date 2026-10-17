@@ -29,6 +29,7 @@ from pib.bootstrap.feedback_execution import (
 )
 from pib.bootstrap.feedback_learning import FeedbackLearning, FeedbackSanitizer, FeedbackSources
 from pib.bootstrap.knowledge_execution import KnowledgeLearningExecution
+from pib.bootstrap.personalization_budget import require_personalization_budget
 from pib.bootstrap.retention import RetentionHousekeeper
 from pib.bootstrap.runtime_server import RuntimeAPI, product_api
 from pib.bootstrap.user_understanding import learning_versions, semantic_learning_versions
@@ -95,6 +96,15 @@ def compose_product_runtime(
             sanitizer, FeedbackSanitizer
         ):
             raise ValueError("Feedback requires independent task-purpose privacy policy")
+        require_personalization_budget(
+            model,
+            privacy,
+            feedback_configuration.approval_ref,
+            feedback_configuration.ceiling_usd,
+            input_token_price_usd,
+            output_token_price_usd,
+            sanitizer,
+        )
         feedback_configuration.verify_ceiling()
         versions = versions.model_copy(
             update={
