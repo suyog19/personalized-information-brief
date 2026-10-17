@@ -38,6 +38,11 @@ if [ "$created" != 1 ]; then
   echo "PostgreSQL test database setup failed" >&2
   exit 1
 fi
+# Vanilla postgres has no application role. Restricted-role tests use SET ROLE;
+# migrations must see the role before applying their specific grants. No login,
+# privileged membership or blanket grants are needed in this disposable cluster.
+docker exec "$container" psql -U postgres -d pib_runtime_tests -v ON_ERROR_STOP=1 \
+  -c 'CREATE ROLE pii_app NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS'
 mkdir -p /tmp/pib-dapr
 for binary in daprd placement scheduler; do
   archive="${binary}_linux_amd64.tar.gz"
