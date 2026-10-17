@@ -1,5 +1,9 @@
 # Personalized Information Brief (PIB)
 
+[Cluster 5 engineering integration](docs/implementation/cluster5-engineering-integration-v0.1.md)
+is authorized for development only; merge awaits integrity checks and hosted-CI
+authorization. Functional acceptance remains pending.
+
 **Latest Cluster 5: authorized v0.2 recovery STOPPED; NOT READY.**
 One comparison matched; a faithful partial answer received raw ACCEPT instead of
 the frozen QUALIFY expectation, with publication still QUALIFIED. Four calls completed;

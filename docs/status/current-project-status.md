@@ -1,5 +1,12 @@
 # PIB development status
 
+**Cluster 5 engineering-only integration requested; merge pending.** Owner permits
+development integration despite functional gaps. Target matches the feature base;
+semantic/source fixes and paid evaluation are excluded. Full base-to-head onboarding
+diff check currently fails on eight frozen CRLF JSON artifacts, and hosted CI lacks
+a separate spending ceiling. No check is bypassed; no acceptance/workbook promotion.
+[Integration record](../implementation/cluster5-engineering-integration-v0.1.md).
+
 **Latest Cluster 5 checkpoint: authorized v0.2 recovery STOPPED; NOT READY.**
 Exact frozen study at `9f0ba83` completed four calls under owner USD1 approval.
 Adequate comparison matched SUFFICIENT/ACCEPT. Required missing-measurement answer
