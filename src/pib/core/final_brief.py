@@ -450,6 +450,52 @@ def validate_selected_content(
         raise ValueError("selected brief omits complete-input qualifications")
 
 
+def brief_basis_refs(brief: BriefInput, *, qualifications: bool = False) -> set[str]:
+    """References explicitly supplied by authorized research/requirements, not semantic proof."""
+    result: set[str] = set()
+
+    def world_refs(update: WorldUpdate) -> None:
+        result.add(update.identity_ref)
+        result.update(update.evidence_refs)
+        result.update(link.target_ref for link in update.links)
+
+    result.update(
+        (
+            brief.intent.canonical_ref,
+            brief.outcome.outcome_ref,
+            brief.outcome.run_ref,
+            brief.research_review_ref,
+        )
+    )
+    result.update(f.finding_ref for f in brief.outcome.findings)
+    for assessment in brief.assessments:
+        result.update((assessment.assessment_ref, assessment.observation_ref))
+        result.update(assessment.competing_observation_refs)
+    for observation in brief.observations:
+        result.update(
+            (
+                observation.observation_ref,
+                observation.tool_operation_ref,
+                str(observation.source_url),
+            )
+        )
+        if observation.source_origin_ref:
+            result.add(observation.source_origin_ref)
+    for update in brief.change_context or ():
+        world_refs(update)
+    pending: list[object] = [brief.requirements.model_dump(mode="json")]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            result.update(ref for ref in value.get("evidence_refs", []) if isinstance(ref, str))
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
+    if qualifications:
+        result.update(q.qualification_ref for q in catalog(brief))
+    return result
+
+
 def validate_fidelity_references(
     input: BriefInput,
     response: FidelityResponse,
@@ -472,18 +518,7 @@ def validate_fidelity_references(
     if meaning is not None:
         # A known policy/assessment citation is not permission or factual support.
         known.add(meaning.need_ref)
-        known.update(item.assessment_ref for item in input.assessments)
-        # Fidelity sees original requirements and the exact reviewed selection.
-        # Their supplied lineage refs are valid objection targets, never proof of
-        # semantic correctness. Legacy all-findings citation rules stay unchanged.
-        pending: list[object] = [input.requirements.model_dump(mode="json")]
-        while pending:
-            item = pending.pop()
-            if isinstance(item, dict):
-                known.update(item.get("evidence_refs", ()))
-                pending.extend(item.values())
-            elif isinstance(item, list):
-                pending.extend(item)
+        known.update(brief_basis_refs(input, qualifications=True))
         if selection is not None and selection.version == "brief-selection-v0.4":
             known.add(selection.decision_ref)
     for objection in response.objections:

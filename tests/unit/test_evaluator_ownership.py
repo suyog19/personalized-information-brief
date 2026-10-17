@@ -134,7 +134,13 @@ def test_fidelity_objections_can_cite_actual_requirement_and_selection_lineage_o
     meaning = proposal.communication_meanings[0]
     selection = attention_selection(context.needs[0], decision_for(context, proposal, review))
     expression = brief.requirements.goal.evidence_refs[0]
-    for ref in (expression, selection.decision_ref):
+    for ref in (
+        expression,
+        selection.decision_ref,
+        brief.research_review_ref,
+        brief.outcome.run_ref,
+        brief.observations[0].tool_operation_ref,
+    ):
         response = FidelityResponse(
             verdict="REJECT",
             summary="Cited requirement omission.",

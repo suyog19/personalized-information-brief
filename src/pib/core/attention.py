@@ -27,7 +27,7 @@ from pib.core.communication_meaning import (
     validate_meaning,
     validate_research_gap_presence,
 )
-from pib.core.final_brief import BriefInput
+from pib.core.final_brief import BriefInput, brief_basis_refs
 from pib.core.final_brief import fingerprint as fingerprint
 from pib.core.types import Contract, Reference
 from pib.core.world import WorldRevision, WorldUpdate
@@ -364,41 +364,7 @@ def attention_basis_refs(context: AttentionContext, *, qualifications: bool = Fa
         result.update(link.target_ref for link in update.links)
 
     for need in context.needs:
-        brief = need.brief
-        result.update(
-            (
-                brief.intent.canonical_ref,
-                brief.outcome.outcome_ref,
-                brief.outcome.run_ref,
-                brief.research_review_ref,
-            )
-        )
-        result.update(f.finding_ref for f in brief.outcome.findings)
-        for assessment in brief.assessments:
-            result.update((assessment.assessment_ref, assessment.observation_ref))
-            result.update(assessment.competing_observation_refs)
-        for observation in brief.observations:
-            result.update(
-                (
-                    observation.observation_ref,
-                    observation.tool_operation_ref,
-                    str(observation.source_url),
-                )
-            )
-            if observation.source_origin_ref:
-                result.add(observation.source_origin_ref)
-        for update in brief.change_context or ():
-            world_refs(update)
-        pending: list[object] = [brief.requirements.model_dump(mode="json")]
-        while pending:
-            value = pending.pop()
-            if isinstance(value, dict):
-                result.update(ref for ref in value.get("evidence_refs", []) if isinstance(ref, str))
-                pending.extend(value.values())
-            elif isinstance(value, list):
-                pending.extend(value)
-        if qualifications:
-            result.update(q.qualification_ref for q in catalog(brief))
+        result.update(brief_basis_refs(need.brief, qualifications=qualifications))
     for revision in context.committed_world:
         world_refs(revision.update)
         result.update((revision.run_ref, revision.review_ref))
