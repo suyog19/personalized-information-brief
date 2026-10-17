@@ -182,3 +182,20 @@ def test_fidelity_can_cite_known_policy_or_assessment_without_accepting_foreign_
     )
     with pytest.raises(ValueError, match="known input citations"):
         validate_fidelity_references(brief, foreign, meaning=proposal.communication_meanings[0])
+
+
+def test_independent_review_wire_schema_uses_the_existing_strict_contract():
+    from pib.model.schema import structured_schema
+    from scripts.cluster4_blocked_obligation_study import ContractChallenge
+
+    schema = structured_schema(ContractChallenge)
+    pending = [schema]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            if value.get("type") == "object":
+                assert value.get("additionalProperties") is False
+                assert set(value["required"]) == set(value["properties"])
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
