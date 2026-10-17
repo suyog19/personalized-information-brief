@@ -305,6 +305,8 @@ def composition_input(
     intent: CanonicalIntent,
     completion: ResearchCompletion,
     observations: tuple[SourceObservation, ...],
+    *,
+    publication_sources: tuple[PublicationSource, ...] | None = None,
 ) -> BriefInput:
     disposition = validate_publication_review(
         intent, completion.proposal, observations, completion.review
@@ -312,6 +314,7 @@ def composition_input(
     if disposition == "WITHHELD" or disposition != completion.disposition:
         raise ValueError("research is not publication eligible")
     return BriefInput(
+        publication_sources=publication_sources,
         change_context=(
             completion.proposal.world_knowledge.updates
             if completion.proposal.world_knowledge

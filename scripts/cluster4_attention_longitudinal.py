@@ -11,7 +11,7 @@ import json
 import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel
@@ -232,6 +232,8 @@ async def compose(
     paid: StudyModel,
     admission: dict[str, Any],
     directory: Path,
+    *,
+    communication_meaning_version: Literal["v0.1"] | None = None,
 ) -> tuple[
     ResearchApplicationService, RuntimeService, ControlledStudySource, PostgresRuntimeRepository
 ]:
@@ -265,6 +267,7 @@ async def compose(
         attribution_notice="Owner-approved controlled synthetic Development study.",
     )
     program = ResearchProgram(
+        communication_meaning_version=communication_meaning_version,
         program_ref="cluster4-semantic-" + condition,
         approval_ref="owner-cluster4-semantic-20261016-usd10",
         approved_budget_usd=3,

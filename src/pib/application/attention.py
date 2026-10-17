@@ -173,6 +173,7 @@ class AttentionIntelligence:
         qualification_partitions: bool = False,
         qualification_source_scopes: bool = False,
         qualification_mechanical_coverage: bool = False,
+        semantic_meaning: bool = False,
     ) -> AttentionDecision:
         """Trusted orchestration only. Model must be the existing budgeted durable gateway."""
         if any(n.advisory is not None for n in needs):
@@ -191,6 +192,14 @@ class AttentionIntelligence:
                 expires_at.isoformat(),
             ]
         )
+        if semantic_meaning:
+            request_digest = fingerprint(
+                [
+                    request_digest,
+                    "attention-meaning-v0.1",
+                    "attention-review-v0.6",
+                ]
+            )
         if qualifications:
             request_digest = fingerprint([request_digest, "attention-qualifications-v0.1"])
         if qualification_shared_scope:
@@ -255,7 +264,7 @@ class AttentionIntelligence:
         # No silent clipping: model construction rejects exhausted bounds.
         context = AttentionContext(
             qualification_catalog_version="qualification-catalog-v0.3"
-            if qualification_source_scopes
+            if qualification_source_scopes or semantic_meaning
             else None,
             needs=tuple(admitted),
             committed_world=committed_world,
@@ -295,6 +304,9 @@ class AttentionIntelligence:
             qualification_shared_scope=qualification_shared_scope,
             qualification_partitions=qualification_partitions,
             qualification_mechanical_coverage=qualification_mechanical_coverage,
+            semantic_meaning=semantic_meaning,
+            requirement_semantics=semantic_meaning,
+            obligation_consistency=semantic_meaning,
         )
         await revalidate()
         await self.repository.commit(principal, context, decision)

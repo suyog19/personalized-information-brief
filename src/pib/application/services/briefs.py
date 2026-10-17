@@ -10,7 +10,11 @@ from pib.core.attention import AttentionFeedback
 from pib.core.errors import ErrorCategory, PortError
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
-from pib.persistence.final_briefs import FinalBriefRepository, PublishedBrief
+from pib.persistence.final_briefs import (
+    FinalBriefRepository,
+    PublishedBrief,
+    publication_source_catalog,
+)
 from pib.persistence.research_execution import utc_now
 
 
@@ -19,7 +23,7 @@ class BriefReadRights(Protocol):
 
 
 def brief_projection(brief: PublishedBrief, record: TrackingRecord) -> dict[str, Any]:
-    return {
+    result = {
         "brief_id": brief.brief_ref,
         "title": brief.content.title,
         "published_at": brief.published_at.isoformat(),
@@ -48,6 +52,23 @@ def brief_projection(brief: PublishedBrief, record: TrackingRecord) -> dict[str,
             if permit.observation_ref == source.observation_ref
         ],
     }
+    selection = brief.composition.selection
+    if selection is not None and selection.version == "brief-selection-v0.4":
+        assessments = {a.assessment_ref: a for a in brief.assessments}
+        selected_sources = {
+            assessments[r].observation_ref
+            for f in brief.outcome.findings
+            if f.finding_ref in selection.selected_refs
+            for r in f.assessment_refs
+            if assessments[r].support == "SUPPORTED"
+        }
+        catalog = publication_source_catalog(brief.observations, brief.permits)
+        result["sources"] = [
+            s.model_dump(mode="json")
+            for s in sorted(catalog, key=lambda s: s.observation_ref)
+            if s.observation_ref in selected_sources
+        ]
+    return result
 
 
 class BriefApplicationService:
@@ -127,6 +148,7 @@ class BriefApplicationService:
                     principal, identity, brief.composition.selection.decision_ref
                 )
                 if brief.composition.selection
+                and brief.composition.selection.version != "brief-selection-v0.4"
                 else None
             )
         return {"brief_id": brief.brief_ref, "sources": view["sources"]} if sources_only else view
