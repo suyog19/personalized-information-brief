@@ -168,7 +168,8 @@ class ResearchApplicationService:
 
     async def available(self, principal: Principal, identity: str) -> bool:
         return (
-            self.rights.ready()
+            self.program.execution_supported
+            and self.rights.ready()
             and await self.sessions.program_ready(self.program)
             and await self._allowed(principal, "pii.research.execute", identity)
         )

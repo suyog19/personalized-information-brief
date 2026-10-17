@@ -43,6 +43,16 @@ class ResearchProgram(Contract):
         default=None, exclude_if=lambda value: value is None
     )
 
+    @property
+    def execution_supported(self) -> bool:
+        """Retain experimental artifacts without admitting the unfinished v0.1 path.
+
+        Development integration is not functional acceptance. Historical-reference
+        admission and prompt attribution must be corrected before re-enabling it.
+        This property is not a new serialized flag or a change to historic schemas.
+        """
+        return self.communication_meaning_version is None
+
     @model_validator(mode="after")
     def coherent(self) -> "ResearchProgram":
         if self.communication_meaning_version and not self.attention_approval_ref:

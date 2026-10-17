@@ -426,6 +426,7 @@ class ResearchExecution:
         if (
             launch is None
             or launch.start != request
+            or not launch.program.execution_supported
             or not await self.sessions.program_ready(launch.program)
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_LAUNCH_UNAVAILABLE")
@@ -522,7 +523,11 @@ class ResearchExecution:
         principal = record.principal
         run_ref = str(record.working_state["run_ref"])
         launch = await self.sessions.launch(principal, run_ref)
-        if launch is None or not await self.sessions.program_ready(launch.program):
+        if (
+            launch is None
+            or not launch.program.execution_supported
+            or not await self.sessions.program_ready(launch.program)
+        ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
         dialogue, _, _ = await self._dialogue(launch)
         if fingerprint([turn.model_dump(mode="json") for turn in dialogue]) != working.get(
