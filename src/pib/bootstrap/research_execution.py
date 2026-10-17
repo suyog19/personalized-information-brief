@@ -8,6 +8,7 @@ from pydantic import BaseModel, ValidationError
 
 from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import ResearchAgent, ResearchReviewer
+from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
 from pib.agents.research.fulfilment import assess_fulfilment
 from pib.agents.research.models import (
     ResearchCandidate,
@@ -24,11 +25,13 @@ from pib.agents.research.skills import (
     SCHEMA_VERSION,
     WORLD_SYNTHESIS_VERSION,
 )
+from pib.application.attention import AttentionIntelligence
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
 from pib.application.research_history import ResearchHistoryPort
 from pib.application.workbench import ConversationHistoryPort
 from pib.application.world import WorldKnowledge, WorldResearchTool
+from pib.core.attention import AttentionNeed, AttentionProposalV04, attention_selection
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import (
     COMPOSER_VERSION,
@@ -60,6 +63,7 @@ from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
 from pib.observability.ports import TelemetryPort
+from pib.persistence.final_briefs import publication_source_catalog
 from pib.persistence.models import ConversationEvidence
 from pib.persistence.ports import CanonicalIntentRepository
 from pib.persistence.research import ResearchRepository
@@ -119,6 +123,22 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
         runtime="pii-runtime-v0.1",
         runtime_configuration=fingerprint(program.model_dump(mode="json")),
         capability_versions={
+            **(
+                {
+                    "attention": "v0.1",
+                    "brief-rendering": "v0.2",
+                    "attention-review": "v0.1",
+                    "attention-qualifications": "v0.9",
+                    "attention-qualification-prompt": "attention-proposal-v0.8",
+                    "attention-qualification-review-prompt": "attention-review-v0.7",
+                    "attention-proposal-prompt": ATTENTION_PROMPT_VERSION,
+                    "attention-review-prompt": ATTENTION_REVIEW_PROMPT_VERSION,
+                    "world-attention-boundary": "v0.1",
+                    "attention-research-boundary": "v0.1",
+                }
+                if program.attention_approval_ref
+                else {}
+            ),
             "search": "v0.1",
             "inspection": "v0.1",
             "research-storage": "v0.1",
@@ -157,6 +177,20 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                 if program.brief_composition_approval_ref is not None
                 else {}
             ),
+            **(
+                {
+                    "attention": "v0.4",
+                    "attention-review": "v0.6",
+                    "attention-meaning": "v0.1",
+                    "brief-rendering": "v0.3",
+                    "attention-proposal-prompt": "attention-proposal-v0.13",
+                    "attention-review-prompt": "attention-review-v0.12",
+                    "attention-reference-ownership": "v0.1",
+                    "brief-fidelity": "brief-fidelity-v0.12",
+                }
+                if program.communication_meaning_version
+                else {}
+            ),
         },
     )
 
@@ -175,6 +209,7 @@ class ResearchSessionRepository(Protocol):
         self, principal: Principal, run_ref: str, event: ResearchEvent
     ) -> ResearchEvent: ...
     async def observations(self, principal: Principal, run_ref: str) -> Any: ...
+    async def permits(self, principal: Principal, run_ref: str) -> tuple[SourcePermit, ...]: ...
     async def completion(self, principal: Principal, run_ref: str) -> ResearchCompletion | None: ...
     async def world_commit_status(self, principal: Principal, run_ref: str) -> str | None: ...
     async def store_source(
@@ -331,6 +366,7 @@ class ResearchExecution:
         telemetry: TelemetryPort,
         tracking: TrackingRepository | None = None,
         history: ConversationHistoryPort | None = None,
+        composition_attempts: int = 2,
     ) -> None:
         self.model, self.operations, self.sessions, self.artifacts = (
             model,
@@ -344,9 +380,13 @@ class ResearchExecution:
             tools,
             telemetry,
         )
+        if type(composition_attempts) is not int or composition_attempts not in {1, 2}:
+            raise ValueError("composition attempts must be 1 or 2")
+        self.composition_attempts = composition_attempts
         self.tracking, self.history = tracking, history
         self.research_history: ResearchHistoryPort | None = None
         self.world_knowledge: WorldKnowledge | None = None
+        self.attention: AttentionIntelligence | None = None
 
     async def _dialogue(
         self, launch: ResearchLaunch
@@ -386,6 +426,7 @@ class ResearchExecution:
         if (
             launch is None
             or launch.start != request
+            or not launch.program.execution_supported
             or not await self.sessions.program_ready(launch.program)
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_LAUNCH_UNAVAILABLE")
@@ -482,7 +523,11 @@ class ResearchExecution:
         principal = record.principal
         run_ref = str(record.working_state["run_ref"])
         launch = await self.sessions.launch(principal, run_ref)
-        if launch is None or not await self.sessions.program_ready(launch.program):
+        if (
+            launch is None
+            or not launch.program.execution_supported
+            or not await self.sessions.program_ready(launch.program)
+        ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
         dialogue, _, _ = await self._dialogue(launch)
         if fingerprint([turn.model_dump(mode="json") for turn in dialogue]) != working.get(
@@ -579,7 +624,9 @@ class ResearchExecution:
             min(
                 maximum_actions - int(working["iteration"]),
                 record.limits.max_tool_calls - record.snapshot.usage.tool_calls,
-                record.limits.max_model_calls - record.snapshot.usage.model_calls - 3,
+                record.limits.max_model_calls
+                - record.snapshot.usage.model_calls
+                - (5 if launch.program.attention_approval_ref else 3),
             ),
         )
         discovery_available, source_scopes = self.tools.catalog()
@@ -682,6 +729,21 @@ class ResearchExecution:
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
         agent = ResearchAgent(
+            qualification_provenance_version="v0.3"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.9"
+            else "v0.2"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.8"
+            else "v0.1",
+            qualification_provenance=record.snapshot.versions.capability_versions.get(
+                "attention-qualifications"
+            )
+            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
+            world_attention_boundary=(
+                record.snapshot.versions.capability_versions.get("world-attention-boundary")
+                == "v0.1"
+            ),
             model=model,
             max_output_tokens=record.limits.max_output_tokens,
             world_synthesis_version=(
@@ -958,7 +1020,8 @@ class ResearchExecution:
             ),
         )
         review = await ResearchReviewer(
-            model=model, max_output_tokens=min(5000, record.limits.max_output_tokens)
+            model=model,
+            max_output_tokens=min(5000, record.limits.max_output_tokens),
         ).review(
             intent,
             proposal,
@@ -968,6 +1031,21 @@ class ResearchExecution:
             history=context.history,
             historical_context=context.historical_context,
             original_dialogue=context.original_dialogue,
+            qualification_provenance_version="v0.3"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.9"
+            else "v0.2"
+            if record.snapshot.versions.capability_versions.get("attention-qualifications")
+            == "v0.8"
+            else "v0.1",
+            qualification_provenance=record.snapshot.versions.capability_versions.get(
+                "attention-qualifications"
+            )
+            in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
+            attention_selection_available=(
+                record.snapshot.versions.capability_versions.get("attention-research-boundary")
+                == "v0.1"
+            ),
             dialogue_status=context.dialogue_status,
             dialogue_limitations=context.dialogue_limitations,
             world_knowledge_available=context.world_knowledge_available,
@@ -1042,9 +1120,101 @@ class ResearchExecution:
             proposal=proposal, review=review, disposition=review.publication_disposition
         )
         composition = None
+        selection = None
+        semantic_meaning = (
+            record.snapshot.versions.capability_versions.get("attention-meaning") == "v0.1"
+        )
+        reviewed_meaning = None
+        brief_input = None
+        if completion.disposition != "WITHHELD" and (
+            launch.program.attention_approval_ref or launch.program.brief_composition_approval_ref
+        ):
+            metadata = (
+                publication_source_catalog(sources, await self.sessions.permits(principal, run_ref))
+                if semantic_meaning
+                else None
+            )
+            brief_input = composition_input(
+                intent, completion, sources, publication_sources=metadata
+            )
+        if launch.program.attention_approval_ref and completion.disposition != "WITHHELD":
+            if self.attention is None:
+                raise ValueError("approved attention capability unavailable")
+            deadline = await self.attention.repository.deadline(principal, run_ref)
+            assert brief_input is not None
+            need = AttentionNeed(
+                tracking_ref=launch.admission.tracking_ref,
+                edit_token=launch.admission.expected_edit_token,
+                brief=brief_input,
+                occurrence_ref=str(launch.start.input["execution_key"])
+                if launch.start.input.get("execution_key")
+                else None,
+            )
+            try:
+                attention_decision = await self.attention.evaluate(
+                    principal,
+                    (need,),
+                    model=model,
+                    operation_key=run_ref + ":attention",
+                    runtime_run_ref=record.snapshot.agent_run_id,
+                    expires_at=deadline,
+                    committed_world=tuple(
+                        WorldRevision.model_validate(x) for x in working.get("world_context", [])
+                    ),
+                    max_output_tokens=record.limits.max_output_tokens,
+                    semantic_meaning=semantic_meaning,
+                    qualifications=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    in {"v0.1", "v0.2", "v0.3", "v0.4", "v0.5", "v0.6", "v0.7", "v0.8", "v0.9"},
+                    qualification_shared_scope=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get(
+                        "attention-qualification-prompt"
+                    )
+                    in {
+                        "attention-proposal-v0.5",
+                        "attention-proposal-v0.6",
+                        "attention-proposal-v0.7",
+                        "attention-proposal-v0.8",
+                    },
+                    qualification_partitions=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    in {"v0.6", "v0.7", "v0.8", "v0.9"},
+                    qualification_mechanical_coverage=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    == "v0.9",
+                    qualification_source_scopes=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    in {"v0.7", "v0.8", "v0.9"},
+                )
+                selection = attention_selection(need, attention_decision)
+                if semantic_meaning:
+                    assert isinstance(attention_decision.proposal, AttentionProposalV04)
+                    reviewed_meaning = next(
+                        m
+                        for m in attention_decision.proposal.communication_meanings
+                        if m.need_ref == need.need_ref
+                    )
+            except Exception:
+                await self.tools.revalidate_evidence(principal, run_ref)
+                await context_check()
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":attention-failed",
+                        actor="attention",
+                        kind="attention.failed",
+                        summary="Attention failed; research retained without a final brief.",
+                        occurred_at=completion.review.assessed_at,
+                    ),
+                )
+                await self.sessions.finish(principal, run_ref, intent, completion)
+                raise
+
         if (
             launch.program.brief_composition_approval_ref is not None
             and completion.disposition != "WITHHELD"
+            and (selection is None or selection.communicate)
         ):
             await self.sessions.event(
                 principal,
@@ -1058,22 +1228,88 @@ class ResearchExecution:
                     data={
                         "approval_ref": launch.program.brief_composition_approval_ref,
                         "composer_version": "brief-composer-v0.1",
-                        "prompt_version": "brief-composition-v0.2"
+                        "prompt_version": "brief-composition-v0.10"
+                        if semantic_meaning
+                        else "brief-composition-v0.9"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.2"
+                        else "brief-composition-v0.8"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.1"
+                        else "brief-composition-v0.7"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get(
+                            "attention-qualifications"
+                        )
+                        == "v0.9"
+                        else "brief-composition-v0.6"
+                        if selection and selection.qualification_catalog_version
+                        else "brief-composition-v0.5"
+                        if selection and selection.version == "brief-selection-v0.3"
+                        else "brief-composition-v0.4"
+                        if selection and selection.version == "brief-selection-v0.2"
+                        else "brief-composition-v0.3"
+                        if selection is not None
+                        else "brief-composition-v0.2"
                         if proposal.world_knowledge is not None
                         else "brief-composition-v0.1",
-                        "fidelity_version": "brief-fidelity-v0.4"
+                        "fidelity_version": "brief-fidelity-v0.12"
+                        if semantic_meaning
+                        else "brief-fidelity-v0.11"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.2"
+                        else "brief-fidelity-v0.10"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.1"
+                        else "brief-fidelity-v0.9"
+                        if selection
+                        and record.snapshot.versions.capability_versions.get(
+                            "attention-qualifications"
+                        )
+                        == "v0.9"
+                        else "brief-fidelity-v0.8"
+                        if selection and selection.qualification_catalog_version
+                        else "brief-fidelity-v0.7"
+                        if selection and selection.version == "brief-selection-v0.3"
+                        else "brief-fidelity-v0.6"
+                        if selection and selection.version == "brief-selection-v0.2"
+                        else "brief-fidelity-v0.5"
+                        if selection is not None
+                        else "brief-fidelity-v0.4"
                         if proposal.world_knowledge is not None
                         else FIDELITY_VERSION,
                     },
                 ),
             )
             try:
+                assert brief_input is not None
                 composition = await BriefComposer(
-                    model, max_output_tokens=min(5000, record.limits.max_output_tokens)
+                    model,
+                    max_output_tokens=min(5000, record.limits.max_output_tokens),
+                    max_attempts=self.composition_attempts,
+                    rendering_contract_enabled=record.snapshot.versions.capability_versions.get(
+                        "brief-rendering"
+                    )
+                    in {"v0.1", "v0.2"},
+                    rendering_package_version=(
+                        "brief-rendering-package-v0.2"
+                        if record.snapshot.versions.capability_versions.get("brief-rendering")
+                        == "v0.2"
+                        else "brief-rendering-package-v0.1"
+                    ),
+                    mechanical_coverage_enabled=not semantic_meaning
+                    and record.snapshot.versions.capability_versions.get("attention-qualifications")
+                    == "v0.9",
                 ).compose(
-                    composition_input(intent, completion, sources),
+                    brief_input,
                     operation_ref=action_ref + ":brief",
                     now=utc_now,
+                    selection=selection,
+                    communication_meaning=reviewed_meaning,
                 )
             except Exception:
                 # Persist a truthful failure without swallowing uncertain charges.
@@ -1095,12 +1331,29 @@ class ResearchExecution:
                 await context_check()
                 await self.sessions.finish(principal, run_ref, intent, completion)
                 raise
+            if composition.attempts[-1].rendering_conflict is not None:
+                conflict = composition.attempts[-1].rendering_conflict
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":rendering-conflict",
+                        actor="composer",
+                        kind="brief.rendering.unrenderable",
+                        summary="Rendering conflict preserved for bounded Attention reassessment.",
+                        occurred_at=utc_now(),
+                        data={
+                            "package_fingerprint": conflict.package_fingerprint,
+                            "affected_refs": list(conflict.affected_refs),
+                        },
+                    ),
+                )
             await self.sessions.event(
                 principal,
                 run_ref,
                 ResearchEvent(
                     event_ref=action_ref + ":composition-completed",
-                    actor="fidelity",
+                    actor="fidelity" if composition.attempts[-1].fidelity else "composer",
                     kind="brief.composition.completed",
                     summary="Fidelity gates passed; final publication is pending."
                     if composition.disposition == "PUBLISHED"

@@ -25,10 +25,13 @@ from pib.application.models import (
 from pib.application.services.research import ResearchApplicationService
 from pib.application.services.tracking import TrackingService
 from pib.application.workbench import ResearchWorkbench
+from pib.core.attention import AttentionFeedback
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied
+from pib.persistence.research_execution import utc_now
+from pib.runtime.policy import fingerprint
 
 Message = dict[str, Any]
 Receive = Callable[[], Awaitable[Message]]
@@ -117,6 +120,34 @@ class ProductAPI:
                 await self.reply(send, 200, {"research_workbench": allowed})
                 return
             diagnostics = re.fullmatch(r"/api/v1/tracking/(trk_[a-f0-9]{32})/workbench", path)
+            feedback_route = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs/(brf_[a-f0-9]{32})/feedback", path
+            )
+            if feedback_route:
+                if method != "POST" or self.research is None or self.research.briefs is None:
+                    raise ProductError("NOT_FOUND")
+                if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                    raise ProductError("INVALID_REQUEST")
+                body = await self.body(receive)
+                if set(body) != {"idempotency_key", "kind", "expression", "scope"}:
+                    raise ProductError("INVALID_REQUEST")
+                key = body.pop("idempotency_key")
+                if not isinstance(key, str) or not re.fullmatch(r"[a-zA-Z0-9-]{1,128}", key):
+                    raise ProductError("INVALID_REQUEST")
+                feedback = parse(
+                    AttentionFeedback,
+                    {
+                        **body,
+                        "feedback_ref": "atf_" + fingerprint(key)[:32],
+                        "brief_ref": feedback_route[2],
+                        "recorded_at": utc_now(),
+                    },
+                )
+                await self.research.briefs.feedback(
+                    principal, feedback_route[1], feedback_route[2], feedback
+                )
+                await self.reply(send, 200, {"recorded": True})
+                return
             brief_route = re.fullmatch(
                 r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs"
                 r"(?:/(brf_[a-f0-9]{32})(/sources)?)?",

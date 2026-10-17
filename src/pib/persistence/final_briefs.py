@@ -4,6 +4,7 @@ from typing import Literal, Protocol
 
 from pydantic import AwareDatetime, Field, model_validator
 
+from pib.core.communication_meaning import PublicationSource
 from pib.core.final_brief import BriefComposition, FinalBriefContent
 from pib.core.research import (
     CanonicalIntentLink,
@@ -14,6 +15,31 @@ from pib.core.research import (
 from pib.core.types import Contract, Reference
 from pib.identity.models import Principal
 from pib.persistence.research_execution import SourcePermit
+
+
+def publication_source_catalog(
+    observations: tuple[SourceObservation, ...], permits: tuple[SourcePermit, ...]
+) -> tuple[PublicationSource, ...]:
+    """Exact public metadata from authoritative observations and current permits."""
+    by_ref = {p.observation_ref: p for p in permits}
+    if len(by_ref) != len(permits) or set(by_ref) != {o.observation_ref for o in observations}:
+        raise ValueError("publication metadata lacks exact source permits")
+    return tuple(
+        PublicationSource(
+            observation_ref=o.observation_ref,
+            source_url=str(o.source_url),
+            source_title=o.source_title,
+            retrieved_at=o.retrieved_at,
+            attribution_notice=by_ref[o.observation_ref].attribution_notice,
+            license_url=str(by_ref[o.observation_ref].license_url)
+            if by_ref[o.observation_ref].license_url
+            else None,
+            source_mapping_url=str(by_ref[o.observation_ref].source_mapping_url)
+            if by_ref[o.observation_ref].source_mapping_url
+            else None,
+        )
+        for o in observations
+    )
 
 
 class PublishedBrief(Contract):

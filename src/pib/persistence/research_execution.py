@@ -36,9 +36,29 @@ class ResearchProgram(Contract):
     world_knowledge_approval_ref: str | None = Field(
         default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
     )
+    attention_approval_ref: str | None = Field(
+        default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
+    )
+    communication_meaning_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @property
+    def execution_supported(self) -> bool:
+        """Retain experimental artifacts without admitting the unfinished v0.1 path.
+
+        Development integration is not functional acceptance. Historical-reference
+        admission and prompt attribution must be corrected before re-enabling it.
+        This property is not a new serialized flag or a change to historic schemas.
+        """
+        return self.communication_meaning_version is None
 
     @model_validator(mode="after")
     def coherent(self) -> "ResearchProgram":
+        if self.communication_meaning_version and not self.attention_approval_ref:
+            raise ValueError("reviewed communication meaning requires approved Attention")
+        if self.attention_approval_ref and self.brief_composition_approval_ref is None:
+            raise ValueError("attention requires approved final communication scope")
         if self.uat_reserve_usd >= self.approved_budget_usd:
             raise ValueError("UAT reserve must leave a development allowance")
         if self.limits.max_attempts != 1 or self.limits.max_tool_calls < 1:

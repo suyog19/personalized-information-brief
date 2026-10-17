@@ -1,5 +1,112 @@
 # Current working PIB system (development baseline)
 
+**Cluster 4 engineering foundation: integration candidate, functional acceptance pending.**
+The nine approved architectural principles remain unchanged. Research retains factual
+authority; Attention proposes meaning; separate Attention review and Fidelity retain
+their responsibilities; the application controls publication and atomic exposure /
+commitment transitions. Reviewed-meaning v0.1 source remains present but its programme
+execution is unsupported at application and Runtime start/resume admission. This
+quarantines historical-reference and prompt-attribution defects without fallback
+publication. Rights validation and retained-history read contracts remain unchanged.
+Legacy all-findings, accepted Clusters 1?3 and existing scoped User Understanding
+remain supported. No learning/generalization infrastructure is added for Cluster 5.
+[Engineering integration record](../implementation/cluster4-engineering-integration-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October current gate: matched continuation stopped after baseline B.**
+The integrated reviewed-meaning path actually published in the pilot and baseline A.
+B exposed a different proposer/reviewer reference-kind miss: brief-scoped feedback
+was attributed through narrative-only personalization_refs. Deterministic admission
+correctly rejected it; no new publication or continuity transition followed. No guard
+was relaxed or post-result prompt repair made. Semantic-first architecture is not
+disproved, but longitudinal acceptance and personalization benefit remain blocked.
+[Evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October continuation: explicit semantic-meaning programme opt-in is integrated.**
+Research retains factual authority; Attention proposes/reviews communication meaning;
+Composer renders it and independent Fidelity retains its actual-output veto. The
+application reconstructs exact reviewed public source metadata, excludes private
+Attention rationale, and commits publication/exposure/fulfilment atomically. Legacy
+programmes and all-findings publication remain version-compatible. One actual
+real-model pilot passed; matched sequences and acceptance remain pending.
+[Evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October latest: evaluator ownership audited; no production boundary change needed.**
+`assess_attention` already reviews only full authorized context and the proposal.
+`BriefComposer._compose_meaning` independently sends actual content and its full
+authorized rendering package to Fidelity. The harness now matches these envelopes.
+Independent expectations passed; calibration exposed Attention accepting SUPPRESS
+for a protected finding while describing it as BLOCKED. Deterministic admission
+rejected that contradiction. No wider semantic enablement or new publication followed;
+all nine principles, evaluator vetoes and legacy paths remain unchanged.
+See [latest evidence](../implementation/cluster4-readiness-v0.1.md).
+
+**17 October latest gate: independent contract challenge REVISE.** The corrected
+review-only schema is provider-compatible. The reviewer agreed with research-gap
+ownership but conflated an attached rendering fixture with the blocked Attention
+proposal. No production semantic contract was revised after this result and no wider
+enablement occurred. An explicitly approved opt-in `LocalBudgetContinuation` now binds
+continuation to the frozen original ledger prefix, retains its uncertain charge in
+the same ceiling, forbids duplicate operations and stops on new uncertainty. The
+default financial stop remains unchanged. This does not grant publication authority.
+See [evidence](../implementation/cluster4-readiness-v0.1.md); earlier checkpoints follow.
+
+**17 October: [blocked-obligation semantics](../contracts/blocked-obligation-semantics-v0.1.md)
+clarified without a new representation.** Research gap arrays remain research-specific;
+canonical-bound need/candidate BLOCKED references and reconsideration retain unsent
+communication. New review policy v0.5 is opt-in; historical policy remains readable.
+Local FAST passes; independent model challenge is blocked by an unreconciled failed
+schema-request reservation. Application/SQL enablement is not complete. No new
+publication, exposure or acceptance; [evidence](../implementation/cluster4-readiness-v0.1.md).
+
+**Cluster 4 Reviewed Communication Meaning boundary: BLOCKED (17 October).**
+The [new contract](../contracts/reviewed-communication-meaning-v0.1.md) preserves
+Research factual authority and separate Attention/Fidelity vetoes while removing
+mandatory text partitioning from the new boundary. Source `5333182`, freeze `4e608a1`.
+FAST passed; six real Attention reviews stopped at blocked-obligation field ambiguity
+(five expectations matched). Application/SQL enablement was not reached; historical
+admitted publication/runtime versions remain active. No original-failure resolution,
+new publication or acceptance. See [evidence](../implementation/cluster4-readiness-v0.1.md).
+
+**Cluster 4 final disclosure-safety attempt: BLOCKED (16 October).**
+Selected-only Composer context safely refused the inseparable calibration conflict,
+but also falsely refused the frozen valid 42-day period/provenance case. Mandatory
+stop observed: no further fixes, prompt changes, paid retests, pilot or matched runs.
+Code `63f11fc`, freeze `653a1a2`; USD3.086332 cumulative, zero unresolved exposure.
+No new actual publication/exposure/commitment fulfilment was demonstrated. See the
+[evidence record](../implementation/cluster4-readiness-v0.1.md).
+
+**Cluster 4 candidate, 16 October 2026:** [Attention Intelligence](cluster4-attention-intelligence-v0.1.md)
+is one reusable application capability on the existing Runtime, research,
+personalization, World Knowledge, independent assurance and briefing/publication
+paths. The owner-authorized correction addresses the qualification representation
+gap without changing the nine decisions or legacy all-findings behavior. Gate A
+passes for the narrow correction; actual selected publication/exposure is demonstrated,
+while corrected matched longitudinal evaluation is pending. Original withheld runs
+remain evidence. See the [funded evidence](../implementation/cluster4-readiness-v0.1.md).
+Migration 0027 separates private derivations from content-free continuity controls;
+0028 adds qualification-aware decision admission; append-only 0029 admits lossless
+parts in v0.3 without adding tables or changing authority. Earlier pilots published
+selectively; compound source qualifications exposed a further gap now under local
+verification. Opt-in selection v0.2 covers
+every qualification, preserves known/shared/global applicability and retains unknown
+scope or withholds. Independent Attention review assesses full-context omissions;
+independent final fidelity assesses selected communication. The existing lifespan
+sweep performs unpaid attention maintenance. Exposure uses opaque publication
+associations; fulfilment requires actual published finding coverage and the exact evaluated
+outcome version. Optional deferral
+continuation reuses its identity while fresh binding occurrences remain distinct.
+Real-model/DEV semantic acceptance and
+independent cross-boundary merge review remain separate pending gates. Controlled
+recovery retains the existing coverage machinery and one publication invariant;
+Research qualification authorship guidance is advisory to independent scope/fidelity
+controls. One frozen pilot gates any matched longitudinal expansion.
+
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional
 agent retrieval is skipped. A remains successful retained evidence; B-only readiness and

@@ -278,3 +278,46 @@ def test_legacy_fidelity_snapshot_is_readable_but_not_new_publication_authority(
     legacy = BriefComposition.model_validate(record)
     with pytest.raises(ValueError, match="not active"):
         validate_composition(input, legacy)
+
+
+def test_selected_v01_forces_a_deferred_findings_qualification_into_communication():
+    """Reproduce the semantic-study contract gap; passing does NOT accept the behavior.
+
+    Removing a deferred finding's own qualification is forbidden by v0.1, even when
+    selection explicitly defers that finding. The legacy invariant stays unchanged
+    until a reviewed qualification-coverage contract can represent this valid outcome.
+    """
+    from pib.core.brief_selection import BriefSelection
+    from pib.core.final_brief import validate_selected_content
+
+    input, content = fixture()
+    secondary = input.outcome.findings[0].model_copy(
+        update={
+            "finding_ref": "finding:ancillary",
+            "uncertainty": "The ancillary estimate is preliminary.",
+        }
+    )
+    input = input.model_copy(
+        update={
+            "outcome": input.outcome.model_copy(
+                update={"findings": (*input.outcome.findings, secondary)}
+            )
+        }
+    )
+    selection = BriefSelection(
+        decision_ref="reviewed-selection",
+        context_fingerprint="a" * 64,
+        outcome_fingerprint=fingerprint(input.outcome.model_dump(mode="json")),
+        communicate=True,
+        protected_finding_refs=("finding:1",),
+        coverage=(
+            {"finding_ref": "finding:1", "action": "SEND"},
+            {"finding_ref": "finding:ancillary", "action": "DEFER"},
+        ),
+    )
+    with pytest.raises(ValueError, match="complete-input qualifications"):
+        validate_selected_content(input, content, selection)
+    # The control requires disclosing the deferred fact's qualification. A semantic
+    # restriction on communicating this ancillary detail cannot be satisfied here.
+    forced = content.model_copy(update={"uncertainties": (secondary.uncertainty,)})
+    validate_selected_content(input, forced, selection)

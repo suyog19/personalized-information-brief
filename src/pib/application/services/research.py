@@ -2,6 +2,7 @@
 
 from typing import Any, Protocol
 
+from pib.application.attention import AttentionIntelligence
 from pib.application.models import ProductError, TrackingRecord
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.ports import TrackingRepository
@@ -80,6 +81,7 @@ class BriefDiagnostics(Protocol):
 
 class ResearchApplicationService:
     world_knowledge: WorldKnowledge | None = None
+    attention: AttentionIntelligence | None = None
 
     def __init__(
         self,
@@ -126,6 +128,25 @@ class ResearchApplicationService:
                 before.capability_versions.get("platform-iam")
                 != after.capability_versions.get("platform-iam")
             )
+        if (
+            self.program.attention_approval_ref
+            and before.capability_versions.get("attention")
+            and after.capability_versions.get("attention")
+            and any(
+                after.capability_versions.get(key)
+                and before.capability_versions.get(key) != after.capability_versions.get(key)
+                for key in (
+                    "attention-proposal-prompt",
+                    "attention-review-prompt",
+                    "attention-qualifications",
+                    "attention-qualification-prompt",
+                    "attention-qualification-review-prompt",
+                    "world-attention-boundary",
+                    "attention-research-boundary",
+                )
+            )
+        ):
+            return True
         return (before.prompt, before.schema_version, before.semantic_policy) != (
             after.prompt,
             after.schema_version,
@@ -147,7 +168,8 @@ class ResearchApplicationService:
 
     async def available(self, principal: Principal, identity: str) -> bool:
         return (
-            self.rights.ready()
+            self.program.execution_supported
+            and self.rights.ready()
             and await self.sessions.program_ready(self.program)
             and await self._allowed(principal, "pii.research.execute", identity)
         )

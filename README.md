@@ -1,5 +1,104 @@
 # Personalized Information Brief (PIB)
 
+**Cluster 4 engineering integration approved in principle; functional acceptance pending.**
+The local candidate is reconciled with `sj-integrated`. On merge its designation is
+**integrated for development, functional acceptance pending**. Implemented Attention,
+reviewed meaning, publication, exposure and scoped-feedback capabilities are retained.
+Experimental semantic v0.1 execution is explicitly unavailable at new-start/resume
+admission until historical-reference and prompt-attribution defects are corrected.
+Legacy accepted Clusters 1?3 execution and authorized historical reads remain available.
+No Cluster 5 learning is added. Push/PR/CI/merge remain pending their authorization and
+review gates. [Integration record](docs/implementation/cluster4-engineering-integration-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October latest: pilot succeeds; matched B stopped on a separate authority-reference miss.**
+Two real-model investigations actually published faithful period briefings with exact
+exposure and publication-backed fulfilment; calibration stayed outstanding. Matched
+B cited scoped feedback as durable personalization authority; independent Attention
+accepted it, but the unchanged guard rejected admission. No new B publication or
+transition occurred. Paid execution stopped; matched correction delivery and benefit
+remain unverified. [Evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October: semantic-first pilot published; longitudinal verification underway.**
+Shared obligation guidance and independent Attention review now agree on protected
+BLOCK/SEND semantics without weakening the guard. Both evaluator boundaries passed
+affected Development calibration. The integrated real-model pilot published one
+faithful 42 +/- 2-day briefing, recorded exact exposure, fulfilled only its selected
+finding and retained calibration as an outstanding commitment. Matched sequences
+and personalization benefit remain unverified; no final functional acceptance.
+[Current evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October latest: evaluation ownership corrected; Attention false acceptance caught.**
+Production evaluator inputs were already separate. Versioned harness inputs now match
+them, preserving the defective briefing as a Fidelity negative. Independent expectation
+review passed 10/10. Attention accepted both valid blocked proposals, then falsely
+accepted suppression of a protected finding; deterministic admission rejected it.
+Paid execution stopped. No new publication, exposure/commitment transitions, pilot,
+longitudinal evidence or benefit. Settled USD3.442732; unresolved USD0.292604 retained;
+remaining USD6.264664. Not ready for a completion PR. See
+[current evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
+**17 October continuation: independent challenge returned REVISE; stopped.**
+Owner approved bounded continuation with the original USD0.292604 reservation intact
+and counted under USD10. The corrected strict schema was accepted. The independent
+review agreed that research gaps and unsent obligations differ, but evaluated an
+attached sample briefing while judging a blocked Attention proposal. Eight of nine
+case labels matched; the challenge did not pass. No calibration, integration, pilot
+or matched sequences followed. Settled USD3.281802; inclusive remaining USD6.425594.
+No functional acceptance or completion PR readiness. See
+[current evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
+The entries below retain earlier checkpoint history.
+
+**Blocked-obligation contract clarified; model continuation financially blocked (17 October).**
+Research gaps and unsent communication are distinct; exact BLOCKED references retain
+the latter without duplicate research-gap prose. Sources `863af3d`/`8bb9bbd`; FAST
+1,410 Python/131 frontend PASS. A review-only schema rejection left USD0.292604
+unsettled; no independent judgment or new calibration. Settled USD3.194416, inclusive
+remaining USD6.512980. No guard bypass, integration or acceptance. See
+[current evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
+**Cluster 4 semantic-meaning boundary: calibration BLOCKED (17 October).**
+Source `5333182`, freeze `4e608a1`; FAST passed 1,397 Python/131 frontend tests.
+Five semantic checks matched expectations; the blocked-case reviewer objected to
+missing explicit outstanding-requirement text. No automatic patch/retest or wider
+integration. Composer/Fidelity/pilot/matched sequences unrun; no acceptance.
+USD3.194416 cumulative, unresolved USD0. See the
+[current evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
+**Cluster 4 final disclosure-safety attempt: BLOCKED (16 October).**
+Selected-only Composer context safely refused the inseparable calibration conflict,
+but also falsely refused the frozen valid 42-day period/provenance case. Mandatory
+stop observed: no further fixes, prompt changes, paid retests, pilot or matched runs.
+Code `63f11fc`, freeze `653a1a2`; USD3.086332 cumulative, zero unresolved exposure.
+No new actual publication/exposure/commitment fulfilment was demonstrated. See the
+[evidence record](docs/implementation/cluster4-readiness-v0.1.md).
+
+**Cluster 4 development candidate (16 October):** the
+[Attention Intelligence decision record](docs/architecture/cluster4-attention-intelligence-v0.1.md)
+preserves the nine owner-approved principles. One bounded holistic skill and independent
+review reuse the existing Runtime, orchestration, personal/World context, Brief Composer,
+publication and Inbox paths. Migrations 0027/0028/0029/0030 add private dependency-bound artifacts and
+content-free continuity controls; the legacy all-findings path remains unchanged.
+Enablement requires a new immutable approved programme with `attention_approval_ref`
+and final-composition approval. Nothing here authorizes paid execution or deployment.
+See the [scenario, capability and verification record](docs/implementation/cluster4-readiness-v0.1.md),
+including funded Development results and preserved failures. The owner-authorized
+qualification-coverage correction preserves selected/shared/global caveats and
+deferred lineage. Gate A passes for this narrow correction; actual publication and
+exposure are demonstrated in earlier pilots. A later pilot exposed compound source
+qualifications; lossless-part coverage v0.3 is under local verification. The corrected
+matched longitudinal study remains pending. Controlled recovery uses one publication
+invariant and one frozen pilot; recurrence stops automatic correction and paid expansion.
+Cluster 4 is not ready for final functional acceptance review.
+Cluster 3 is closed at accepted integration baseline `93e1dcc`; older candidate notes
+below remain historical.
+
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional
 agent retrieval is skipped. A remains successful retained evidence; B-only readiness and

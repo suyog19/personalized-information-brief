@@ -1,0 +1,137 @@
+{
+  "version": "cluster4-closure-v0.1",
+  "partition": "DEVELOPMENT",
+  "recommendation": "BLOCKED",
+  "final_application_revision": "e62c23face761a1d53860c941d21355f712faaa8",
+  "integration_target": "sj-integrated",
+  "integration_revision": "93e1dccb66772be5122b151e8422c211e39e8514",
+  "reference_correction": {
+    "proposal_prompt": "attention-proposal-v0.13",
+    "review_prompt": "attention-review-v0.12",
+    "review_policy": "attention-review-v0.6",
+    "wire_proposal_and_review": "v0.4",
+    "reference_guidance": "v0.1",
+    "deterministic_guard_unchanged": true,
+    "legacy_v02_v03_v04_schema_hashes_preserved": true,
+    "targeted_independent_expectations": 7,
+    "targeted_calibration_matched": 7,
+    "calibration_result_sha256": "d948766d330e3ecd10b95852507b7bc0f34048ba38469186ec0d6c272c1d36c8",
+    "historical_failures_preserved": true
+  },
+  "scope": {
+    "included": [
+      "USR-08 scoped feedback capture and immediate reassessment",
+      "USR-10 Cluster4 history, exposure and attention continuity subset",
+      "Reviewed Communication Meaning and independent publication boundaries"
+    ],
+    "excluded": [
+      "USR-09 feedback-driven durable learning",
+      "broader USR-10 learned adaptation",
+      "Cluster5 reflection/generalization infrastructure"
+    ],
+    "original_scenario_is_cluster4": true,
+    "scenario_replaced": false
+  },
+  "baseline_journey": {
+    "A": {
+      "run_ref": "res_97ebd9f9b12bcccb3a1477fae6325f68",
+      "result_sha256": "d47ea17c5aacb16b533f5fab93a403f5d758eee2ef40b07aee49e99cd4fc540c",
+      "runtime_status": "COMPLETED",
+      "cumulative_publications": 1,
+      "cumulative_exposure_receipts": 1,
+      "outstanding_commitment_associations": 1,
+      "fidelity": "ACCEPT",
+      "journey_assessment": "ACCEPT",
+      "new_publication_ref": "brf_ecbdea87a2edfaa5ff59e7516b3bc37a"
+    },
+    "B": {
+      "run_ref": "res_39d62190f808594cd539b569bd92f983",
+      "result_sha256": "c40998c7982804b995cc831c5e53d44eec7334e079138045fbe7f4206d9d1e3d",
+      "runtime_status": "COMPLETED",
+      "cumulative_publications": 2,
+      "cumulative_exposure_receipts": 2,
+      "outstanding_commitment_associations": 2,
+      "fidelity": "ACCEPT",
+      "journey_assessment": "REJECT",
+      "new_publication_ref": "brf_f9bfc29920ce0bf17a9758ed95f83626"
+    },
+    "C": {
+      "run_ref": "res_738ad4c8f4741dfa754dbfa6a5ae9926",
+      "result_sha256": "5451cd5c7658cb1cab273a72c792ea16a9e8a434554bdef4f7347145096c7a44",
+      "runtime_status": "COMPLETED",
+      "cumulative_publications": 3,
+      "cumulative_exposure_receipts": 3,
+      "outstanding_commitment_associations": 2,
+      "fidelity": "ACCEPT",
+      "journey_assessment": "REJECT",
+      "new_publication_ref": "brf_bd8ce41b08649d8bfb5775f09ae0bb0b"
+    }
+  },
+  "prior_pilot_reused": true,
+  "actual_publications_in_this_continuation": 2,
+  "matched_baseline_total_actual_publications": 3,
+  "prior_pilot_actual_publications": 1,
+  "personalized_sequence": "NOT RUN after baseline continuity failure",
+  "personalization_benefit": "UNASSESSED",
+  "independent_journey_audit": {
+    "verdict": "REVISE",
+    "source_revision": "0aa8c84",
+    "inputs_sha256": "fc6d00f3d3bc75d143705db14cacf4dd4cf6129aded5668dbac9cee6e1212704",
+    "result_sha256": "d0170142354bc45751935cff5f5f0ee5097ccd16685006f18920425db33cb0e1",
+    "material_findings": [
+      "B falsely treats the already publication-fulfilled first-period obligation as outstanding",
+      "Attention inputs lack historical publication meanings and historical candidate referents",
+      "C correction_of remains null despite known prior publications",
+      "Both older calibration commitments remain OPEN/PENDING after the combined calibration publication"
+    ],
+    "hypothetical_duplication_not_assumed_from_id_count": true
+  },
+  "knowledge_boundaries": {
+    "states_unchanged": true,
+    "baseline_narrative_count": 0,
+    "personalized_existing_narrative_count": 1,
+    "learning_enabled": false,
+    "after_receipt_sha256": "9f9cf7e816f3debdaaff0cba4e4b0b34380476241662f4c1881758dbaac3176c"
+  },
+  "verification": {
+    "final_fast_revision": "e62c23f",
+    "python_passed": 1454,
+    "vitest_passed": 131,
+    "ruff_format_mypy_typescript_build": "PASS",
+    "final_fast_receipt_sha256": "3f9da8cc19a3311f4586536c2a2ee5dcea7c448f55e24f3ec8c24ea43b3906d7",
+    "postgres_dapr_passed": 439,
+    "postgres_dapr_skipped": 2,
+    "postgres_dapr_seconds": 1583.67,
+    "postgres_dapr_source": "0aa8c84 before annotation-only legacy schema restoration",
+    "postgres_dapr_receipt_sha256": "eb945991f876bc9bdb1bd5f7857538daf866580f8d5d35d218e64abab86ff9fd",
+    "focused_post_compatibility_passed": 90,
+    "focused_pre_model_postgres_passed": 38,
+    "unrun": [
+      "owned PostgreSQL-process interruption",
+      "owned Dapr-process interruption",
+      "browser rerun",
+      "fresh clone",
+      "Validation",
+      "sealed Holdout",
+      "external independent human review"
+    ]
+  },
+  "financial": {
+    "opening_settled_usd": "4.231168",
+    "incremental_settled_usd": "0.791570",
+    "settled_usd": "5.022738",
+    "unresolved_usd": "0.292604",
+    "remaining_usd": "4.684658",
+    "cumulative_ceiling_usd": "10",
+    "operation_records": 260,
+    "max_calls": 336,
+    "original_234_records_unchanged": true,
+    "new_uncertain_charges": 0,
+    "reserve_released": false,
+    "ledger_sha256": "3dd10df93dd5c45388d67bd59246f69f581a7423c8c12bf18a1d9758a44db561"
+  },
+  "formal_owner_acceptance": false,
+  "ready_for_completion_pr": false,
+  "minimum_next_decision": "Owner review of bounded, currently authorized historical communication/finding resolution for Attention and its independent evaluation. Keep opaque durable controls, rights/retention, publication-backed resolution and independent vetoes. No prompt-only patch or deterministic text equivalence.",
+  "prohibited_operations_performed": false
+}

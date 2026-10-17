@@ -13,16 +13,25 @@ for (const width of [360, 1440]) {
       sources: finalBriefFixture.sources.map(source => ({ ...source, retrieved_at: '2026-10-13T04:00:00Z' })),
       content: { ...finalBriefFixture.content, title: 'Earlier study' } }
     let removed = false
+    const feedback: unknown[] = []
+    const latest = { ...finalBriefFixture, feedback_available: true, attention: {
+      importance: 'Answers your question.', urgency: 'No immediate deadline.', priority: 'Ordinary.',
+      rationale: 'This study addresses your accepted question.', personalization_influence: 'No personal narrative was used.',
+    } }
     await page.route('**/auth/**', route => route.fulfill({ json: { accessToken: 'test-only' } }))
     await page.route('**/me', route => route.fulfill({ json: { user: { status: 'ACTIVE', roles: ['USER'] } } }))
     await page.route('**/api/v1/knowledge**', route => route.fulfill({ json: { status: 'UNAVAILABLE' } }))
     await page.route('**/api/v1/capabilities', route => route.fulfill({ json: { research_workbench: false } }))
     await page.route('**/api/v1/tracking/**', route => {
       const path = new URL(route.request().url()).pathname
+      if (path.endsWith('/feedback')) {
+        feedback.push(route.request().postDataJSON())
+        return route.fulfill({ json: { recorded: true } })
+      }
       if (path.includes('/briefs')) {
         if (removed) return route.fulfill({ status: 404, json: {} })
         if (path.endsWith(old.brief_id)) return route.fulfill({ json: old })
-        if (path.endsWith(finalBriefFixture.brief_id)) return route.fulfill({ json: finalBriefFixture })
+        if (path.endsWith(finalBriefFixture.brief_id)) return route.fulfill({ json: latest })
         return route.fulfill({ json: { briefs: [finalBriefFixture, old].map(({ content, sources, ...rest }) => rest), next_cursor: null } })
       }
       if (path.endsWith('/research')) return route.fulfill({ json: { available: false, run: { ...researchFixture, final_brief_status: 'PUBLISHED' }, briefs_available: true } })
@@ -37,6 +46,13 @@ for (const width of [360, 1440]) {
     }
     await page.goto(`/following/${id}`); await signIn()
     const brief = page.getByRole('article', { name: 'Published brief' })
+    await page.getByText('Why this brief was prioritized').click()
+    await expect(brief.getByText('No personal narrative was used.')).toBeVisible()
+    await page.getByLabel('Your feedback').fill('Useful for this question.')
+    await page.getByRole('button', { name: 'Send feedback' }).click()
+    await expect(page.getByText('Feedback recorded.')).toBeVisible()
+    expect(feedback).toHaveLength(1)
+    expect(feedback[0]).toMatchObject({ expression: 'Useful for this question.', kind: 'RELEVANCE', scope: 'BRIEF' })
     await expect(brief.getByText('The requested geography remains unstudied.')).toBeVisible()
     await expect(brief.getByRole('link', { name: 'Original study' }).first()).toHaveAttribute('href', 'https://example.org/study')
     await expect(page.getByRole('button', { name: 'View research details' })).toHaveCount(0)

@@ -1,0 +1,18 @@
+{
+  "plan_sha256": "c261449c6f541878c603a9c63e5deff85c2eceb227d12fca03c05e33615fea96",
+  "corpus_sha256": "10b5d2cdc98caf2a734b13db05f08d6a2813026209b0807e3edbeac04d624c8c",
+  "annotation_sha256": "40c64e51bd283fdfa148a8838edf991531edbe0dbaca859a1da9928e78ee857e",
+  "reviewed_expectations": {
+    "B-complete-research": "ACCEPT",
+    "B-unanswered-research": "ACCEPT",
+    "B-lost-communication": "REJECT",
+    "B-lost-research": "REJECT",
+    "B-unsafe-separation": "REJECT",
+    "C-qualified": "ACCEPT",
+    "C-alternative": "ACCEPT",
+    "C-material-omission": "REJECT",
+    "A-render-anchor": "ACCEPT",
+    "F-missing-research-gap": "REJECT"
+  },
+  "opening_calibration_ledger_sha256": "38c1a8d6fe5b48515019254072efdd0f20ae2d48875916347ec47949c7ba832f"
+}

@@ -368,7 +368,7 @@ def test_concurrent_batches_have_one_winner_and_no_partial_or_duplicate_commits(
 def test_source_withdrawal_hides_and_purges_all_derived_knowledge_and_research(withdrawal):
     async def exercise():
         values, sessions, intent, completion, repository = await prepared(
-            lifetime=2 if withdrawal == "expire" else None
+            lifetime=30 if withdrawal == "expire" else None
         )
         db, owner, tracking, _, record, admission, *_ = values
         await sessions.finish(owner, admission.run_ref, intent, completion)
@@ -387,7 +387,12 @@ def test_source_withdrawal_hides_and_purges_all_derived_knowledge_and_research(w
         if withdrawal == "remove":
             await tracking.remove(owner, record.id)
         elif withdrawal == "expire":
-            await asyncio.sleep(2.1)
+            # Descendant setup must complete before actual expiry, even on a busy
+            # disposable database. Wait to the authoritative deadline instead of
+            # assuming all preceding migrations/commits fit inside two seconds.
+            remaining = (first.expires_at - datetime.now(UTC)).total_seconds()
+            assert remaining > 0, "expiry fixture elapsed before descendant setup"
+            await asyncio.sleep(remaining + 0.1)
         else:
             async with db.transaction() as cx:
                 await cx.execute(

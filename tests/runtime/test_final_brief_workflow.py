@@ -30,6 +30,9 @@ pytestmark = pytest.mark.skipif(
         "failed",
         "research-veto",
         "world",
+        "attention",
+        "attention-world",
+        "attention-unrenderable",
     ],
 )
 def test_durable_final_composition_history_and_withholding(research_worker, mode):
@@ -78,6 +81,52 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             admin = await client.get(path + "/workbench", headers=write_headers)
             assert admin.status_code == 200, admin.json()
             diagnostics = admin.json()["research"]
+            if mode == "attention-unrenderable":
+                assert view["status"] == "COMPLETED" and view["final_brief_status"] == "WITHHELD"
+                assert listing.json()["briefs"] == []
+                composition = diagnostics["composition"]
+                attempt = composition["attempts"][0]
+                assert len(composition["attempts"]) == 1 and attempt["content"] is None
+                assert attempt["fidelity"] is None and attempt["rendering_conflict"]
+                event = next(
+                    e for e in diagnostics["events"] if e["kind"] == "brief.rendering.unrenderable"
+                )
+                assert event["actor"] == "composer"
+                assert (
+                    event["data"]["package_fingerprint"]
+                    == attempt["rendering_conflict"]["package_fingerprint"]
+                )
+                assert "conflict" not in event["data"]
+                assert research.attention is not None
+                exposures, commitments, _ = await research.attention.repository.history(
+                    principal, (created.json()["id"],)
+                )
+                assert not exposures and commitments
+                assert all(
+                    c.publication_ref is None and c.state in {"OPEN", "BLOCKED"}
+                    for c in commitments
+                )
+                # Explicit existing orchestration may admit one bounded reassessment.
+                rerun = await client.post(
+                    path + "/research", headers=write_headers, json={"rerun_of": ref}
+                )
+                assert rerun.status_code == 202 and rerun.json()["run_id"] != ref
+                second_ref = rerun.json()["run_id"]
+                async with asyncio.timeout(60):
+                    while True:
+                        second = (
+                            await client.get(path + "/research/" + second_ref, headers=headers)
+                        ).json()
+                        if second["status"] in {"COMPLETED", "FAILED"}:
+                            break
+                        await asyncio.sleep(0.2)
+                assert (
+                    second["status"] == "COMPLETED" and second["final_brief_status"] == "WITHHELD"
+                )
+                prior = await client.get(path + "/workbench?run_id=" + ref, headers=write_headers)
+                assert prior.json()["research"]["composition"] == composition
+                assert (await client.get(path + "/briefs", headers=headers)).json()["briefs"] == []
+                return
             if mode in {"reject", "failed", "research-veto"}:
                 assert listing.json()["briefs"] == []
                 if mode == "reject":
@@ -99,7 +148,7 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 "error": view.get("error"),
                 "runtime_error": diagnostics.get("runtime_error"),
             }
-            if mode == "world":
+            if mode in {"world", "attention-world"}:
                 assert view["knowledge_commit"] == "COMMITTED"
                 assert view["developments"][0]["current"] == "Measured result 42."
                 assert diagnostics["knowledge_proposal"]["updates"]
@@ -117,6 +166,32 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
             assert len(diagnostics["composition"]["attempts"]) == (2 if mode == "revision" else 1)
             route = path + "/briefs/" + brief_id
             detail = (await client.get(route, headers=headers)).json()
+            if mode in {"attention", "attention-world"}:
+                event = next(
+                    e for e in diagnostics["events"] if e["kind"] == "brief.composition.started"
+                )
+                assert event["data"]["prompt_version"] == "brief-composition-v0.9"
+                assert event["data"]["fidelity_version"] == "brief-fidelity-v0.11"
+                assert (
+                    detail["attention"]["personalization_influence"]
+                    == "No personal narrative was used."
+                )
+                assert detail["feedback_available"]
+                feedback = {
+                    "idempotency_key": "same-feedback",
+                    "kind": "RELEVANCE",
+                    "expression": "This measurement helped answer my question.",
+                    "scope": "BRIEF",
+                }
+                for _ in range(2):
+                    response = await client.post(
+                        route + "/feedback", headers=headers, json=feedback
+                    )
+                    assert response.status_code == 200, response.json()
+                feedback["expression"] = "Changed payload must conflict."
+                assert (
+                    await client.post(route + "/feedback", headers=headers, json=feedback)
+                ).status_code != 200
             assert detail["content"]["title"] == "Synthetic final brief"
             assert "composition" not in detail
             assert (
@@ -129,7 +204,7 @@ def test_durable_final_composition_history_and_withholding(research_worker, mode
                 assert (
                     len((await client.get(path + "/briefs", headers=headers)).json()["briefs"]) == 1
                 )
-            if mode == "world":
+            if mode in {"world", "attention-world"}:
                 rerun = await client.post(
                     path + "/research", headers=write_headers, json={"rerun_of": ref}
                 )

@@ -13,3 +13,9 @@
 /docs/research/search-provider-atlas/providers/parallel/07-final-capability-matrix-v0.1.md -text
 /docs/research/search-provider-atlas/providers/parallel/08-closure-and-remaining-gaps-v0.1.md -text
 /docs/research/search-provider-atlas/providers/parallel/09-operational-contracts-and-interface-gaps-v0.1.md -text
+
+# Keep frozen Cluster 4 evidence and append-only SQL byte-exact on all hosts.
+# Recognize Windows CRLF while retaining trailing-space and space-before-tab checks.
+/evals/attention/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/docs/contracts/reviewed-communication-meaning-v0.1.md -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/migrations/0028_attention_qualifications.sql -text whitespace=trailing-space,space-before-tab,cr-at-eol

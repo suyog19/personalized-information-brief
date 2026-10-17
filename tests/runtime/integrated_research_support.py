@@ -37,7 +37,7 @@ from pib.application.services.research import ResearchApplicationService  # noqa
 from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions  # noqa: E402
 from pib.bootstrap.research_execution import ResearchExecution, research_versions  # noqa: E402
-from pib.core.final_brief import FidelityResponse, FinalBriefContent  # noqa: E402
+from pib.core.final_brief import FidelityResponse, FinalBriefContent, RenderingResponse  # noqa: E402
 from pib.core.fulfilment import FulfilmentProposal
 from pib.core.research import SourceObservation  # noqa: E402
 from pib.core.research_review import (  # noqa: E402
@@ -92,6 +92,22 @@ class ResearchModel(TestModel):
                 self.mode = "veto"
 
     async def generate(self, request, output_type):
+        from pib.core.attention import AttentionProposal, AttentionReview
+
+        if issubclass(output_type, (AttentionProposal, AttentionReview)):
+            from tests.integration.test_attention import FixtureModel
+
+            value = json.loads(request.input_json)
+            context = value["full_context"] if issubclass(output_type, AttentionReview) else value
+            await count_call(
+                self.database,
+                "AttentionReview"
+                if issubclass(output_type, AttentionReview)
+                else "AttentionProposal",
+                request.operation_ref,
+                context["needs"][0]["brief"]["outcome"]["run_ref"],
+            )
+            return await FixtureModel().generate(request, output_type)
         if output_type is FulfilmentProposal:
             value = json.loads(request.input_json)
             catalogue = value["fulfilment_capability_catalogue"]
@@ -132,8 +148,43 @@ class ResearchModel(TestModel):
                 model="test",
                 usage=ModelUsage(input_tokens=10, output_tokens=10, cost_usd=0.0001),
             )
-        if output_type in {FinalBriefContent, FidelityResponse}:
+        if output_type in {FinalBriefContent, FidelityResponse, RenderingResponse}:
             value = json.loads(request.input_json)
+            package = value.get("rendering_package")
+            if package is not None:
+                value = package
+            if "authorized_rendering_context" in value and "approved_research" not in value:
+                context = value["authorized_rendering_context"]
+                findings = [
+                    {
+                        **f,
+                        "assessment_refs": [
+                            f["finding_ref"] + ":citation:" + str(i)
+                            for i, _ in enumerate(f["citation_observation_refs"])
+                        ],
+                    }
+                    for f in context["selected_findings"]
+                ]
+                value = {
+                    **context,
+                    "approved_research": {
+                        "intent": context["intent"],
+                        "outcome": {
+                            "run_ref": context["run_ref"],
+                            "outcome_ref": context["outcome_ref"],
+                            "findings": findings,
+                        },
+                        "assessments": [
+                            {
+                                "assessment_ref": f["finding_ref"] + ":citation:" + str(i),
+                                "observation_ref": ref,
+                                "support": "SUPPORTED",
+                            }
+                            for f in context["selected_findings"]
+                            for i, ref in enumerate(f["citation_observation_refs"])
+                        ],
+                    },
+                }
             input = value["approved_research"]
             await count_call(
                 self.database,
@@ -141,7 +192,7 @@ class ResearchModel(TestModel):
                 request.operation_ref,
                 input["outcome"]["run_ref"],
             )
-            if output_type is FinalBriefContent:
+            if output_type in {FinalBriefContent, RenderingResponse}:
                 findings = input["outcome"]["findings"]
                 assessments = {item["assessment_ref"]: item for item in input["assessments"]}
                 output = (
@@ -190,6 +241,23 @@ class ResearchModel(TestModel):
                     ]
                     if rejected
                     else [],
+                }
+            if output_type is RenderingResponse and self.brief_mode == "attention-unrenderable":
+                output = {
+                    "result": {
+                        "outcome": "UNRENDERABLE",
+                        "package_fingerprint": package["package_fingerprint"],
+                        "affected_refs": [input["intent"]["canonical_ref"]],
+                        "conflict": "Synthetic cited rendering conflict for reassessment plumbing.",
+                    }
+                }
+            elif output_type is RenderingResponse:
+                output = {
+                    "result": {
+                        "outcome": "RENDERED",
+                        "package_fingerprint": package["package_fingerprint"],
+                        "content": output,
+                    }
                 }
             return ModelResponse(
                 output=output,
@@ -358,7 +426,7 @@ class ResearchModel(TestModel):
             ]
         assessment = "INCONCLUSIVE" if not findings else "PARTIAL" if incomplete else "SUFFICIENT"
         knowledge = None
-        if self.brief_mode in {"world", "world-recurring"}:
+        if self.brief_mode in {"world", "world-recurring", "attention-world"}:
             from tests.unit.test_world import update
 
             context = value["world_context"]
@@ -520,11 +588,14 @@ def application(dsn, mode="supported"):
         provider_rights_ref="synthetic-discovery",
         source_policy_ref="synthetic-source",
         brief_composition_approval_ref="UNPAID_FIXTURE_ONLY" if mode.startswith("brief-") else None,
+        attention_approval_ref="UNPAID_ATTENTION_FIXTURE"
+        if mode in {"brief-attention", "brief-attention-world", "brief-attention-unrenderable"}
+        else None,
         recurring_approval_ref="UNPAID_RECURRING_FIXTURE"
         if mode in {"brief-recurring", "brief-world-recurring"}
         else None,
         world_knowledge_approval_ref="UNPAID_WORLD_FIXTURE"
-        if mode in {"brief-world", "brief-world-recurring"}
+        if mode in {"brief-world", "brief-world-recurring", "brief-attention-world"}
         else None,
         limits=ResourceLimits(
             max_steps=16,
@@ -580,11 +651,21 @@ def application(dsn, mode="supported"):
         final_briefs=PostgresFinalBriefs(database) if mode.startswith("brief-") else None,
     )
     execution.research_history = ResearchHistory(research, sessions)
-    if mode in {"brief-world", "brief-world-recurring"}:
+    if mode in {"brief-attention", "brief-attention-world", "brief-attention-unrenderable"}:
+        from pib.adapters.postgres.attention import PostgresAttentionRepository
+        from pib.application.attention import AttentionIntelligence
+
+        execution.attention = research.attention = AttentionIntelligence(
+            PostgresAttentionRepository(database), authorization, tools
+        )
+        research.briefs.attention = research.attention
+    if mode in {"brief-world", "brief-world-recurring", "brief-attention-world"}:
         execution.world_knowledge = research.world_knowledge = WorldKnowledge(
             PostgresWorldRepository(database), authorization, tools
         )
         research.briefs.world_knowledge = research.world_knowledge
+        if research.attention:
+            research.attention.world = research.world_knowledge
     return app, research, program
 
 

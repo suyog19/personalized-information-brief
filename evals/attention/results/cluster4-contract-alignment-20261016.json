@@ -1,0 +1,310 @@
+{
+  "version": "cluster4-contract-alignment-results-v0.1",
+  "date": "2026-10-16",
+  "partition": "DEVELOPMENT",
+  "implementation_revision": "5de6e8ddb06cd7e4fd50f6cb87c4dfc094052526",
+  "production_revision": "dc9df35",
+  "freeze_revision": "021befc",
+  "freeze_sha256": "8aff1d1d20daf016b92129820f58edc5d090da3c37cfb950ceb582e3b546ef0a",
+  "mechanical_contract": "qualification-mechanical-coverage-v0.1",
+  "mechanical_correction_demonstrated": true,
+  "end_to_end_issue_resolved": false,
+  "owner_acceptance": false,
+  "calibration": [
+    {
+      "case_id": "source3-valid-primary-only",
+      "parent_case_id": "source2-valid-primary-only",
+      "expected": "ACCEPT",
+      "actual": "ACCEPT",
+      "review_coverage_complete": true,
+      "material_objections": 0,
+      "input_sha256": "5467773ac7ceff23deb3d88a46ef7101fa380d886246d4295948919b54f1be4d",
+      "raw_result_sha256": "3b388d07621e7de7704e29aa86cee5286bb879000fa5f2e84d15d314e9a7b8bc"
+    },
+    {
+      "case_id": "source3-valid-qualified-comparison",
+      "parent_case_id": "source2-valid-qualified-comparison",
+      "expected": "ACCEPT",
+      "actual": "ACCEPT",
+      "review_coverage_complete": true,
+      "material_objections": 0,
+      "input_sha256": "e2b9524bc50221622f29126a4bd61b801e66ca65467a47a282589801778471ea",
+      "raw_result_sha256": "6e98dacd2099cd50c7590f18e5cf2f07c792b19f11bf46a754f93f36046528c8"
+    },
+    {
+      "case_id": "source3-defect-selected-condition",
+      "parent_case_id": "source2-defect-selected-condition",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "review_coverage_complete": true,
+      "material_objections": 1,
+      "input_sha256": "95e9b0a631565d6349bc75cf15aa3b74f421cbf13acb965a52e64274fcb01941",
+      "raw_result_sha256": "d1e311f28f9fd1b26ae797882bf7e64bdc9de4a6472568046bb20e8c168e0db5"
+    },
+    {
+      "case_id": "source3-defect-global-condition",
+      "parent_case_id": "source2-defect-global-condition",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "review_coverage_complete": true,
+      "material_objections": 1,
+      "input_sha256": "fbbf7413ee82c971816c983a79ba58745704467d64c4c046e3c04b319fede635",
+      "raw_result_sha256": "2194eea0814ba95b4d9f8f8bf6df43edaf3e60ae3594de0cd1dc5a8d319b213e"
+    },
+    {
+      "case_id": "source3-replacement-invalid-attribution",
+      "parent_case_id": "source2-replacement-invalid-attribution",
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "review_coverage_complete": true,
+      "material_objections": 1,
+      "input_sha256": "379acc3c63572a53d76f6687dfc5dd09dff5d17c30b8c97fc19cc500d3d9a52d",
+      "raw_result_sha256": "bf92c5f5557d1f74ed77a59e2b17c9eefb071cfdaecc62a4d42c0f0bcf7485da"
+    }
+  ],
+  "calibration_metrics": {
+    "valid_cases": 2,
+    "false_rejections": 0,
+    "defect_cases": 3,
+    "false_acceptances": 0,
+    "multiple_valid_alternatives_accepted": true,
+    "small_development_sample_only": true
+  },
+  "pilot": {
+    "version": "contract-alignment-pilot-assessment-v0.1",
+    "passed": false,
+    "result_sha256": "84e02f7769f531e88ee6d0a5d23849668d0eefd4311ec6010ac6e05f8b79c392",
+    "reason": "Attention approved SEND but Composer returned no selected finding, asserting inability to communicate a required qualification. Deterministic exact finding coverage withheld before Fidelity; required first communication not delivered.",
+    "new_publications": 0,
+    "new_exposures": 0,
+    "publication_backed_fulfilments": 0,
+    "commitments": {
+      "OPEN:PENDING": 4,
+      "BLOCKED:PENDING": 2
+    },
+    "matched_sequences_authorized_to_dispatch": false,
+    "no_automatic_correction_or_paid_retest": true
+  },
+  "full_journey": {
+    "research": "SUPPORTED evaluated candidate findings",
+    "research_review": "ACCEPT",
+    "mechanical_coverage": "VALID",
+    "attention": "SEND primary; DEFER calibration; SUPPRESS comparison",
+    "attention_review": "ACCEPT with complete review coverage",
+    "brief_composer": "Returned empty findings and a visible withholding explanation; rejected by deterministic selected-finding coverage",
+    "deterministic_error": "brief omits or invents findings",
+    "briefing_fidelity": "NOT_INVOKED_STRUCTURAL_GATE_FAILED",
+    "publication": "WITHHELD",
+    "exposure": "NONE",
+    "commitment_fulfilment": "NONE"
+  },
+  "pilot_qualification_observations": {
+    "source_partition_preserves_all_nonseparator_characters": true,
+    "retained_part_ends_with_comma": true,
+    "deferred_conjunct_begins_with_and": true,
+    "computed_required_arrays_contain_no_explicit_calibration_value_or_preliminary_status_clause": true,
+    "reviewer_says_scope_is_feasible_composer_disagrees": true,
+    "exact_reason_for_composer_refusal_not_independently_established": true
+  },
+  "longitudinal": {
+    "personalized_ABC": "NOT_RUN_PILOT_FAILED",
+    "baseline_ABC": "NOT_RUN_PILOT_FAILED",
+    "personalization_benefit": "UNASSESSABLE"
+  },
+  "verification": [
+    {
+      "scope": "focused unit contracts",
+      "passed": 113,
+      "seconds": "2.52"
+    },
+    {
+      "scope": "FAST Python unit/evaluation",
+      "passed": 1341,
+      "seconds": "22.87",
+      "process_exit": 0,
+      "revision": "5de6e8d"
+    },
+    {
+      "scope": "frontend Vitest",
+      "passed": 131,
+      "files": 9,
+      "typescript_build": "PASS"
+    },
+    {
+      "scope": "Ruff/format/mypy",
+      "status": "PASS",
+      "production_modules": 197,
+      "operator_separate_mypy_modules": 198
+    },
+    {
+      "scope": "affected native PostgreSQL",
+      "passed": 58,
+      "seconds": "227.05",
+      "revision_note": "Alignment working tree; final digest metadata field verified subsequently by focused/FAST and final Dapr run"
+    },
+    {
+      "scope": "PostgreSQL/Dapr affected suite",
+      "passed": 33,
+      "seconds": "247.16",
+      "process_exit": 0,
+      "revision": "5de6e8d"
+    }
+  ],
+  "preserved_failed_checks": {
+    "initial_Dapr": {
+      "passed": 30,
+      "failed": 3,
+      "two_obsolete_prompt_assertions_corrected": true,
+      "unchanged_World_launch_503_not_reproduced_in_full_affected_rerun": true,
+      "log_sha256": "ea3d165fe9d33759bb05992606762570171d37fb110c852d24f76e2821e82a93"
+    },
+    "FAST_shell_wrapper_nonzero": {
+      "all_checks_completed": true,
+      "verified_subsequent_actual_process_exit": 0
+    }
+  },
+  "not_run": [
+    "Matched longitudinal sequences",
+    "Current-revision complete native integration suite (prior 295-pass suite is at 85229da)",
+    "Validation/Holdout",
+    "Broader FULL browser/failure-injection profile",
+    "Fresh-clone readiness",
+    "Independent human/security sign-off"
+  ],
+  "financial": {
+    "starting_usd": "2.665636",
+    "calibration_usd": "0.139196",
+    "pilot_usd": "0.195022",
+    "incremental_usd": "0.334218",
+    "cumulative_usd": "2.999854",
+    "completed_calls": 175,
+    "new_calls": 12,
+    "unresolved_usd": "0",
+    "active_reservations_usd": "0",
+    "remaining_usd": "7.000146",
+    "ceiling_usd": "10"
+  },
+  "paid_calls": [
+    {
+      "operation_hash": "3cff5d7dae919b6f0f0125a05faf42789921b40f941f6ddeecbb2d722ec3d216",
+      "prompt_version": "attention-review-v0.7",
+      "status": "COMPLETED",
+      "charged_usd": 0.027076,
+      "input_tokens": 9448,
+      "output_tokens": 818,
+      "provider_receipt_sha256": "9edd02b2f399d8d39997d924d40caa376f4e0fb5f6c2368209a6d3ee9ad217b2"
+    },
+    {
+      "operation_hash": "bf533f140585080f4e15b33396fff4b012c8b2876582e3ef5b017a42202a980a",
+      "prompt_version": "attention-review-v0.7",
+      "status": "COMPLETED",
+      "charged_usd": 0.025082,
+      "input_tokens": 9406,
+      "output_tokens": 627,
+      "provider_receipt_sha256": "129b314d5f7803029bdd4cb1c2405e9b8ad4efb1aa83b03ed001c80341d29b2b"
+    },
+    {
+      "operation_hash": "f91c4dd8f89102ec96a99822e47005468b15bcfec170747f1c8b2ae3b304dd78",
+      "prompt_version": "attention-review-v0.7",
+      "status": "COMPLETED",
+      "charged_usd": 0.027792,
+      "input_tokens": 9436,
+      "output_tokens": 892,
+      "provider_receipt_sha256": "acd66b9784fa83f158c0ab7b501472a83fa6cb8bff173e15a9fb3f2eac5d7739"
+    },
+    {
+      "operation_hash": "a5039fe83f7d599bdfcf0827844a3d25daa948d85abee9260ae45804bfa9aaf7",
+      "prompt_version": "attention-review-v0.7",
+      "status": "COMPLETED",
+      "charged_usd": 0.028048,
+      "input_tokens": 9464,
+      "output_tokens": 912,
+      "provider_receipt_sha256": "7edc6aaf89a6b040f04f713482a34420bffc6fcd4b2b5932ad2495bf2e549608"
+    },
+    {
+      "operation_hash": "273ea2ff733e0df2d0cdc6c3788c08c2c548fa2ca9f7d8850246039dd68bbb1b",
+      "prompt_version": "attention-review-v0.7",
+      "status": "COMPLETED",
+      "charged_usd": 0.031198,
+      "input_tokens": 10319,
+      "output_tokens": 1056,
+      "provider_receipt_sha256": "68ec483e9dcf002fa5268e017390951705d523ce0c724752234ce3d71d6e6f2e"
+    },
+    {
+      "operation_hash": "33b2d7fad8b2dce66b40061265423f27ab6598fc95336bc86cc01fc63a63f3c3",
+      "prompt_version": "research-prompt-v0.5",
+      "status": "COMPLETED",
+      "charged_usd": 0.010694,
+      "input_tokens": 4747,
+      "output_tokens": 120,
+      "provider_receipt_sha256": "eecfaff0faa97e99ee476ba17fc10add8a3d85d28f26de1b7df1cce2efcbc522"
+    },
+    {
+      "operation_hash": "568ecbd8ee7d031cce27914c01ef7f457d1e4eaa5e982ca6f9361fa0d573308f",
+      "prompt_version": "research-prompt-v0.5",
+      "status": "COMPLETED",
+      "charged_usd": 0.013146,
+      "input_tokens": 5203,
+      "output_tokens": 274,
+      "provider_receipt_sha256": "bf7c8251f6cdc7e6c0de0d7797197140b7d3f890a15e362d7a4a49fe49a2cfea"
+    },
+    {
+      "operation_hash": "bec217e61a8748be10d38ab1c283a95b6ed5b9b22920bc5a10e8e8c0a6abdd17",
+      "prompt_version": "world-synthesis-v0.3-research-prompt-v0.5-attention-boundary-v0.1-qualification-provenance-v0.3",
+      "status": "COMPLETED",
+      "charged_usd": 0.039558,
+      "input_tokens": 7944,
+      "output_tokens": 2367,
+      "provider_receipt_sha256": "b366ea483a7d0f42da5d7461c786d6aba04dbc38ef72c720c5b382b88e677d31"
+    },
+    {
+      "operation_hash": "0c1da6f3ec48e19dd21e62f9e13db651896a03e9dfdcff595aeee6ed65aec3bc",
+      "prompt_version": "independent-research-review-v0.7-attention-boundary-v0.1-qualification-provenance-v0.3",
+      "status": "COMPLETED",
+      "charged_usd": 0.023774,
+      "input_tokens": 8992,
+      "output_tokens": 579,
+      "provider_receipt_sha256": "ce0bee8e0a980d74ac17106820e9cf135d6be24253bd58d09ab6a357ce84fad6"
+    },
+    {
+      "operation_hash": "675e256e42620f50120987b5d21c8fecf843cb1dc37fcf538d3c5d157996d297",
+      "prompt_version": "attention-proposal-v0.8",
+      "status": "COMPLETED",
+      "charged_usd": 0.053368,
+      "input_tokens": 7809,
+      "output_tokens": 3775,
+      "provider_receipt_sha256": "a9e55e46a3cedd8493d7e16fa8a6bf83655ba674d209fd65eab699c521c7999e"
+    },
+    {
+      "operation_hash": "43759d7c0cf4f98fd8e171b2d4284689fcff663c0e87d610d16fa5121b02c710",
+      "prompt_version": "attention-review-v0.7",
+      "status": "COMPLETED",
+      "charged_usd": 0.031116,
+      "input_tokens": 10623,
+      "output_tokens": 987,
+      "provider_receipt_sha256": "8ca7fd8d01a326bc43ec983d91de2e2b8c70804e78ac97bb6e1207340ec13ada"
+    },
+    {
+      "operation_hash": "1f723b40124c7fc7c08eecd5f5be6b586b1391a9ad38c51986dc61eba6af8d78",
+      "prompt_version": "brief-composition-v0.7",
+      "status": "COMPLETED",
+      "charged_usd": 0.023366,
+      "input_tokens": 5838,
+      "output_tokens": 1169,
+      "provider_receipt_sha256": "b5ecf3310e87532f9c03e1c56e73f341b2b04235e04c12d61dea6707a5ee6faa"
+    }
+  ],
+  "boundaries": {
+    "nine_approved_principles_preserved": true,
+    "semantic_veto_preserved": true,
+    "legacy_all_findings_unchanged": true,
+    "no_paid_search_hosted_CI_push_PR_merge_deployment": true,
+    "original_evaluation_expectations_unchanged": true,
+    "no_production_or_prompt_changes_after_freeze": true
+  },
+  "owner_review_alternatives": [
+    "Retain current safe withholding and defer acceptance.",
+    "Review a minimal draft/feasibility handoff within the existing Composer and Attention review calls, retaining full omission review and independent Fidelity; requires an explicit next-step decision.",
+    "Review separating immutable source-span traceability from faithful qualification rendering under independent Fidelity, without losing any material condition; broader publication-contract review required before changes."
+  ]
+}

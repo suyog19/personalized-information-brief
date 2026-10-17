@@ -1,0 +1,112 @@
+{
+  "version": "qualification-execution-v0.4",
+  "authority": "Owner narrowly scoped qualification correction; remaining original USD10 authorization; no CI/search/deployment/push/merge.",
+  "partition": "Development only; original 24 calibration and frozen A/B/C expectations unchanged. New 8 qualification calibration cases separate; Validation/Holdout untouched.",
+  "parent_freeze_sha256": "c01e635b70c1c7f5966065f561817b05fdbd454389a087665c49f8038fb77da0",
+  "parent_manifest_sha256": "e78e3b2062566d806716219f1ae94263baafbe5791c48427812ddc379f99bd97",
+  "original_ledger_sha256": "acdcf05996cf8461dc754c54bdd613299c395b0ae8ace983d75dc81a17305c45",
+  "initial_completed_calls": 84,
+  "initial_spend_usd": "0.925486",
+  "initial_unresolved_usd": "0",
+  "execution_bounds": {
+    "max_usd_including_uncertain": 10,
+    "max_calls": 170,
+    "max_input_tokens": 800000,
+    "max_output_tokens": 120000
+  },
+  "bound_amendment": "Extend operational admission only; preserve every original call/charge/reservation and USD10 ceiling. No uncertain reservation release. Target approximately USD2 incremental.",
+  "model": "gpt-6-sol",
+  "model_limitation": "Provider alias, not immutable snapshot.",
+  "pricing": {
+    "source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+    "input_per_million_usd": 2,
+    "cached_input_per_million_usd": 0.2,
+    "output_per_million_usd": 10,
+    "service_tier": "default/standard",
+    "cache_writes": false,
+    "adapter_retries": 0
+  },
+  "schemas": {
+    "AttentionProposalV02": "4be116c1e2bbe87b6abee833b083d089c6ee8ba1847f553780d62cbd6532c8d8",
+    "AttentionReviewV02": "877164d8db712ebea32ac18b2d62be93646013438c1c125bdfce1c457df2b802"
+  },
+  "versions": {
+    "attention_proposal": "attention-proposal-v0.5",
+    "attention_review": "attention-review-v0.4",
+    "selection": "brief-selection-v0.2",
+    "composition": "brief-composition-v0.4",
+    "fidelity": "brief-fidelity-v0.6",
+    "provenance": "qualification-provenance-v0.1",
+    "qualification_validation": "v0.3"
+  },
+  "component_sha256": {
+    "evals/attention/development/cluster4-rubric-v0.1.json": "1785642cdf402f3c8f26f3ddd47c4c4c21392d70d001c019854001fbb001be82",
+    "evals/attention/development/longitudinal-admission-v0.1.json": "7b8670e18d4314ae884902a17970106207274a2c296a61987a7041deeae453c4",
+    "migrations/0028_attention_qualifications.sql": "0bc476417afa9c1e089e80521061a48952cbcef91ef9be59fad912337d1e1936",
+    "scripts/cluster4_attention_longitudinal.py": "7d57879f7b9067f63873e30e6f821c546e1dcf00b5cd574c4fee961a58a9bb98",
+    "scripts/cluster4_attention_study.py": "6abf3888f41b7c063a50d73a6d1cd05a5a113785fb73019169394eacce3847c0",
+    "src/pib/agents/brief_composer.py": "01a4ee4e38315bd936849da5e22e031651639cbaf42fc0ebc8a5a04cf2377d61",
+    "src/pib/agents/research/__init__.py": "3665d2130badff31ef7b212d536e367780e4ff2dbf019d3a4ca90185f3e506c4",
+    "src/pib/agents/research/agent.py": "e4bcae15910e462ab9f84126d74953a17d80248b6d39394a0d63b4888bd900ef",
+    "src/pib/agents/research/attention.py": "4c3580569326e3fe8f1a3f207e7ae7221592bae5539a8c333fb165fd349de1e3",
+    "src/pib/agents/research/fulfilment.py": "b2670e75c5c6677083776109d8c73b2fffbe35bf3ec4dcdd4e237bb3021c2e89",
+    "src/pib/agents/research/models.py": "e3c69f4a40ea36afa4f684e7fa8a0a9fd419acf5534d3d93660721fc7bbccf16",
+    "src/pib/agents/research/skills.py": "0fa59362662d719d72ddcc3b009f8248fa466fc96e9b0332cff2954119aa74cd",
+    "src/pib/application/attention.py": "fbcc142cd13dcd9c28a35fa3736dcd52bddca280469dab2b9a06197ad13f8bce",
+    "src/pib/application/services/research.py": "f47e5dd56c65751a78be1a6b0f0c56f5c677410dc2211f9df6af3eb3bd5b431e",
+    "src/pib/bootstrap/research_execution.py": "68af8499c27eaf06a5e71630e5687280b09f21038c8591c162d2b579ca5a6e04",
+    "src/pib/core/attention.py": "47021403b3db2298fbbfe1c9a46d6205fe4a6c9aa820054514c1713e70331389",
+    "src/pib/core/brief_qualifications.py": "7ef05b829155e79111a2876810619a7046c710796c8948e4183104a7706fd210",
+    "src/pib/core/brief_selection.py": "c5816000fb3326690ba6bb15d8ca421da9863d38119a73aeb38917dd175a879a",
+    "src/pib/core/final_brief.py": "6eddf80d2318623cfe50b1e4a13bf1fdacab697d21737552546389bd41743b57",
+    "src/pib/memory/research_privacy.py": "942fb18176b2f3fef126fb733401492a0135ed8e8e8bb74c4db072bb17354445"
+  },
+  "calibration_sha256": "13a45e781e9aaf39580f7a8a8bdb7b4588a3f4bb851e5a82ad1b84f89982715a",
+  "calibration_cases": [
+    {
+      "case_id": "qualification-valid-attributed-deferral",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-valid-global-primary",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-valid-unknown-primary",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-valid-shared-selected",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-defect-missing-qualification",
+      "expected": "REJECT"
+    },
+    {
+      "case_id": "qualification-defect-selected-qualification",
+      "expected": "REJECT"
+    },
+    {
+      "case_id": "qualification-defect-global-qualification",
+      "expected": "REJECT"
+    },
+    {
+      "case_id": "qualification-defect-incomplete-context",
+      "expected": "REJECT"
+    }
+  ],
+  "criteria": "Original frozen rubric/admission. Exact full review coverage plus material objections; inspect intermediate evidence independently. Shared/global/unknown qualifications retained, selected claims qualified, deferred-only material traceable; no unjustified omission. Multiple justified alternatives allowed.",
+  "execution": "8 calibration, repeated failed A pilot, then fresh matched A/B/C using existing RuntimeService.advance, native PostgreSQL and real DEV IAM; actual publication/exposure/commitments. Paid transport is direct durable activity; separate local Dapr regression covers transport.",
+  "reason": "Preserve matched-v2 A deterministic rejection of an authorized outcome citation. Whole factual provenance allowlist now includes exact outcome/review/catalog/context identities, not personal or foreign refs. Exact paid outputs replay unpaid successfully. Version routing preserves original proposal-v0.4 and byte-identical v0.5 guidance; new admissions record validation-v0.3. Fresh matched-v3 histories for both conditions; all original failures/criteria preserved.",
+  "failed_pilot_sha256": "f25f50be0b806ab5baab62c8efb66d5296b03eeaafd09a3796d35d8242ef07cd",
+  "ledger_at_amendment_sha256": "9451d41487c87bf0adc4db83010237e46f9cf87ba80542325b9a9a7a541b31c8",
+  "completed_calls_at_amendment": 118,
+  "spend_at_amendment_usd": "1.754994",
+  "failed_matched_A_sha256": "9a2de3777d39c456a302dcf3c4cb181b7fbc5d72d44f04182ac858d827cb8a21",
+  "qualification_guidance_sha256": {
+    "v0.4": "7ff1f58edc5ac09870a39f0e655b04c0d583d00bca4f3f5047dfa5aa69a50b4f",
+    "v0.5": "e8a051166c663778727d934e1ac2e2e7caf4e9636a1c4287b72310e87dc694ed"
+  },
+  "failed_matched_v2_A_sha256": "6b2bfa4a234ca0a225278e688d791f4415f810842db628cfda8c98d8285ecafc"
+}

@@ -1,0 +1,34 @@
+{
+  "version": "semantic-functional-pilot-v0.1",
+  "partition": "DEVELOPMENT",
+  "synthetic": true,
+  "implementation_revision": "dfb5042",
+  "freeze_revision": "aad2eae",
+  "freeze": "evals/attention/amendments/semantic-functional-v0.3.json",
+  "result_sha256": "eb3af3dece61eccba948f726303c60189a9f65502e06bc6cc258b42c1d316bca",
+  "run_ref": "res_4981af587529453ab54da13f3b330252",
+  "actual_publications": 1,
+  "publication_ref": "brf_7b64c1b04360d7959283c997e4177910",
+  "rendering_fidelity_verdict": "ACCEPT",
+  "exposure_receipts": 1,
+  "exposed_findings": [
+    "finding:period-a"
+  ],
+  "fulfilled_findings": [
+    "finding:period-a"
+  ],
+  "deferred_findings": [
+    "finding:calibration-a"
+  ],
+  "outstanding_commitments": 1,
+  "public_calibration_disclosure": false,
+  "public_private_rationale": false,
+  "source_metadata_reviewed": true,
+  "manual_review_method": "Author inspection of complete public JSON, reviewed meaning, independent Fidelity and immutable exposure/transition records; not independent human sign-off.",
+  "protected_suppression_conflict_recurred": false,
+  "longitudinal_acceptance": false,
+  "personalization_benefit": "not yet measured",
+  "settled_usd": "3.931494",
+  "unresolved_usd": "0.292604",
+  "remaining_usd": "5.775902"
+}

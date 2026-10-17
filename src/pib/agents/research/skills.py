@@ -412,3 +412,67 @@ evidence-grounded no-update justification. Preserve uncertainty and contrary evi
 must undergo a fresh independent review; an earlier objection grants no commitment/publication
 authority. Unresolved material objections still withhold even for an accurate partial account.
 """
+
+
+WORLD_ATTENTION_BOUNDARY_GUIDANCE = """
+Factual World / attention boundary v0.1:
+World understanding, uncertainty, applicability and evidence describe the supported external
+subject only. Never embed a user's communication rules, preferences, deferral instructions,
+publication obligations or attention commitments into factual World understanding. These rules
+remain authoritative in CanonicalIntent and the separate Attention capability. Retain supported
+ancillary facts and uncertainty without turning a decision about communicating them into evidence.
+Research findings must cover the admitted information need; a communication deferral does not
+justify omitting supported candidate information before independent review and attention selection.
+"""
+
+
+ATTENTION_RESEARCH_REVIEW_GUIDANCE = """
+Admitted Attention selection boundary v0.1:
+This research proposal and its research briefing are an INTERMEDIATE complete candidate set,
+not a published user communication. A separately authorized Attention decision, independent
+Attention review, deterministic selection/coverage enforcement and independent Final Brief
+composition/fidelity must still pass before anything is published. Retain all independently
+supported candidate findings here, including information whose communication may be deferred.
+Do not reject solely because a candidate finding would require deferral or suppression from
+final communication; assess whether it is factually supported and within the research need.
+Do reject factual defects, user policy promoted as World truth, unsupported claims, missing
+research requirements, material omissions or misleading certainty. Do not presume selection
+will fix a research defect. Canonical communication restrictions remain binding at the later
+attention/publication gates. No permission, exposure or fulfilment is established by this review.
+"""
+
+
+QUALIFICATION_PROVENANCE_GUIDANCE = """
+Qualification provenance v0.1:
+Preserve every material uncertainty and limitation with its actual applicability.
+Finding-specific uncertainty belongs on that finding; evidence-assessment limitations
+qualify every finding using that assessment. Reserve outcome limitations and review
+caveats for genuinely global/cross-claim qualifications. Never strip, weaken, move
+or relabel a global caveat merely to enable selective communication. If applicability
+cannot be established safely, retain it globally. Ancillary-only qualifications must
+remain traceable with their evaluated findings even when communication is deferred.
+This is provenance, not permission to omit findings from the complete research
+candidate set or to alter source truth. Later Attention and fidelity reviews remain
+independent vetoes. Do not store user communication policy as factual qualification.
+"""
+
+
+QUALIFICATION_PROVENANCE_GUIDANCE_V02 = (
+    QUALIFICATION_PROVENANCE_GUIDANCE
+    + """
+Qualification authorship clarity v0.2:
+When authoring qualifications, use independently meaningful statements with explicit
+applicability where evidence permits. Keep separate limitations separate rather
+than joining unrelated finding-specific conditions under one shared predicate.
+Preserve true shared/global conditions and all source meaning. Do not rewrite an
+inspected quote or omit uncertainty to make a later selection easier. If a caveat
+cannot safely be separated, retain it and permit later withholding.
+Operational decisions (whether a World revision is proposed or which later gates
+apply) belong in action rationale/review summary. They are not by themselves
+material evidence limitations. Preserve every associated substantive evidence
+qualification on its actual findings/assessments, or globally where appropriate.
+Review caveats record additional substantive evidence limitations; review summary
+records process/stage observations. Do not delete a material caveat or assume that
+communicating a candidate is authorized merely because research is accepted.
+"""
+)

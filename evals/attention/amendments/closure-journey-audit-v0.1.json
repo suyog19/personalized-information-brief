@@ -1,0 +1,11 @@
+{
+  "version": "cluster4-journey-audit-v0.1",
+  "authority": "Owner Final Functional Completion & Closure; independent actual-outcome review within existing USD10",
+  "source_revision": "0aa8c84",
+  "inputs_sha256": "fc6d00f3d3bc75d143705db14cacf4dd4cf6129aded5668dbac9cee6e1212704",
+  "opening_ledger_sha256": "be72eff9992c50a93fb290d429ef7b9f3a623258a110b38ff96837357d57068a",
+  "max_new_calls": 1,
+  "request_sha256": "0b2969b4acd7ec9cbb9c4ec70719e1c3e93b5e7c36e74ca2c4eb33aadeaaf78c",
+  "preserve_unresolved_usd": "0.292604",
+  "no_automatic_retry": true
+}

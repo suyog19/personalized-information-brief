@@ -21,6 +21,11 @@ These lanes coordinate through shared contracts and the Application Orchestrator
 
 ## Tests and usage boundaries
 
+Use the [Capability Development & QA Standard](docs/development/capability-development-qa-standard.md)
+for scenario readiness, implementation, evaluator calibration and governed acceptance
+of new capabilities or material changes. Its evidence gates supplement the rules
+below and preserve the five review lanes; they do not grant spending or merge authority.
+
 Run deterministic lint, unit, type and frontend checks for every code change. Run isolated PostgreSQL/Dapr tests for runtime/storage changes; browser checks for UI behavior. Record skipped or externally blocked suites.
 
 Python 3.11 is the sole supported version. Use `python scripts/verify.py fast`,

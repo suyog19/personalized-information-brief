@@ -1,0 +1,32 @@
+{
+  "version": "cluster4-reference-ownership-calibration-v0.2",
+  "partition": "DEVELOPMENT",
+  "source_revision": "63a1d46",
+  "freeze_revision": "6f5a705",
+  "passed": true,
+  "independent_expectations_matched": 7,
+  "attention_comparisons": 7,
+  "accepted": [
+    "scoped feedback basis",
+    "existing authorized narrative",
+    "alternative scoped feedback wording"
+  ],
+  "rejected": [
+    "feedback in personalization_refs",
+    "feedback in user_knowledge_refs",
+    "unavailable narrative",
+    "unchanged original failed B proposal"
+  ],
+  "guard_unchanged_from": "91db5a0",
+  "guard_sha256": "2435a699256ea8ab222f9f584a00c4ebd88001af9dd849090650ebf4c90ee6ac",
+  "scope": "USR-08 capture and Cluster4 USR-10 scoped reassessment/continuity; no USR-09 durable learning",
+  "original_longitudinal_scenario_requires_cluster5": false,
+  "scenario_replaced": false,
+  "historical_case_labels_unchanged": true,
+  "prior_challenge_failure": "v0.1 omitted UNCHANGED inheritance policy in expectation-review input; rule judged consistent but positive cases falsely rejected. v0.2 supplies complete authoritative review policy. Production guidance unchanged.",
+  "result_sha256": "d948766d330e3ecd10b95852507b7bc0f34048ba38469186ec0d6c272c1d36c8",
+  "independent_expectations_sha256": "3394e315c62a20fb2c202f37922f777bad2afeb4f817bb57221bd48a0c8cb090",
+  "prior_terminal_failure_sha256": "89d9798515e3bcbf5ccf1195fb879b9710246d147b5836ba3ac544886af09c0d",
+  "actual_publications": 0,
+  "functional_acceptance": false
+}

@@ -4,15 +4,21 @@ from typing import Any
 
 from psycopg.types.json import Jsonb
 
+from pib.adapters.postgres.attention import attention_published, validate_persisted_selection
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.research import Connection, locked_run, retained_run
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
-from pib.core.final_brief import BriefComposition, composition_input, validate_composition
+from pib.core.final_brief import (
+    BriefComposition,
+    composition_fingerprint,
+    composition_input,
+    validate_composition,
+)
 from pib.core.research import SourceObservation
 from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
-from pib.persistence.final_briefs import PublishedBrief
+from pib.persistence.final_briefs import PublishedBrief, publication_source_catalog
 from pib.persistence.research_execution import ResearchCompletion, SourcePermit
 from pib.runtime.policy import fail, fingerprint
 
@@ -29,9 +35,25 @@ async def store_final_brief(
     """Called in the research completion transaction, before publication markers."""
     row = await locked_run(cx, scope, run_ref)
     composition = BriefComposition.model_validate_json(composition.model_dump_json())
-    input = composition_input(intent, completion, sources)
-    if composition.input_fingerprint != fingerprint(input.model_dump(mode="json")):
+    metadata = None
+    if (
+        composition.selection is not None
+        and composition.selection.version == "brief-selection-v0.4"
+    ):
+        rows = await (
+            await cx.execute(
+                "SELECT body FROM pii.research_source_permits WHERE owner_scope=%s AND run_ref=%s",
+                (scope, run_ref),
+            )
+        ).fetchall()
+        metadata = publication_source_catalog(
+            sources, tuple(SourcePermit.model_validate(item["body"]) for item in rows)
+        )
+    input = composition_input(intent, completion, sources, publication_sources=metadata)
+    if composition.input_fingerprint != composition_fingerprint(input, composition.selection):
         raise ValueError("composition has mismatched approved research")
+    if composition.selection is not None:
+        await validate_persisted_selection(cx, scope, run_ref, composition.selection)
     if contains_research_secret_or_payment_data(composition.model_dump(mode="json")):
         raise fail(ErrorCategory.INVALID_OPERATION, "BRIEF_PRIVACY_DENIED")
     digest = fingerprint(composition.model_dump(mode="json"))
@@ -168,6 +190,8 @@ async def store_final_brief(
             deadline,
         ),
     )
+
+    await attention_published(cx, scope, run_ref, brief.brief_ref)
 
 
 class PostgresFinalBriefs:

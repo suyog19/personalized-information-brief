@@ -1,0 +1,116 @@
+{
+  "version": "cluster4-blocked-obligation-results-v0.1",
+  "date": "2026-10-17",
+  "partition": "DEVELOPMENT",
+  "status": "CONTRACT_LOCALLY_VERIFIED_INDEPENDENT_REVIEW_FINANCIALLY_BLOCKED",
+  "functional_acceptance": false,
+  "implementation_revision": "863af3dfd10982b833ad646b055776cfdb9f936e",
+  "strict_review_schema_revision": "8bb9bbdabd209e4de42d4fe45ed045bbe5c2fabc",
+  "stable_source_matches_plan": true,
+  "interpretation": {
+    "unmet_requirements": "Unanswered research, ResearchOutcome-owned; SUFFICIENT requires empty.",
+    "unresolved_requirements": "Faithful research-gap expression in meaning/briefing, not unsent-communication accounting.",
+    "blocked_communication": "Canonical-bound need/effective obligation, exact BLOCK candidate references, private explanation and future reconsideration; durable commitment requires application persistence.",
+    "original_B": "Blocked communication references were retained and research complete; duplicate pending-communication prose was not required in the research-gap field. Original ambiguous-policy rejection and frozen ACCEPT disagreement remain unchanged; no retrospective pass."
+  },
+  "changes": {
+    "wire_shape": "Unchanged",
+    "review_policy": "attention-review-v0.5",
+    "proposal_prompt": "attention-proposal-v0.10",
+    "review_prompt": "attention-review-v0.9",
+    "deterministic_check": "Research-gap presence only; semantic completeness/paraphrase and actual blockage remain independently judged.",
+    "historical_policy": "v0.4 preserved",
+    "new_agents_frameworks_schedulers_qualification_systems_migrations": 0,
+    "new_application_enablement": false
+  },
+  "verification": {
+    "focused_passed": 119,
+    "focused_seconds": "1.32",
+    "new_tests": 13,
+    "complete_command": ".venv-ci/Scripts/python.exe scripts/verify.py fast",
+    "complete_exit": 0,
+    "python_passed": 1410,
+    "python_seconds": "15.72",
+    "vitest_passed": 131,
+    "vitest_files": 9,
+    "ruff_format_mypy198_typescript_build": "PASS",
+    "separate_operator_mypy": "PASS",
+    "preexisting_python_warnings": 2,
+    "log_sha256": "3a763dd2acd7badca61a803199458173a44b5c18d526a445768f8bab5bb0f24c",
+    "unrun": [
+      "New-path PostgreSQL/Dapr integration",
+      "Browser",
+      "Fresh-clone",
+      "Validation",
+      "Holdout",
+      "External human review"
+    ]
+  },
+  "independent_challenge": {
+    "author_expected_labels_sent": false,
+    "provider_attempts": 1,
+    "judgments_returned": 0,
+    "initial_failure": "provider_schema_rejected: review-only output used plain BaseModel rather than existing strict Contract.",
+    "correction": "Existing strict Contract; recursive unpaid additionalProperties/required-key checks pass. New operation identity and source-plan amendment retain old request/reservation.",
+    "corrected_attempt": "LOCAL_ACCEPTANCE_UNSETTLED before provider dispatch/reservation. No accounting bypass or uncertain release.",
+    "first_error_sha256": "e0dd0894fe02ff13e8e9453d5faad68aa353faec2b50f86ee26755969ee1d32a",
+    "local_barrier_error_sha256": "517ec2acfefbd238f7f50dcb511bffc01ad170830f86fbe4585dd5c290b41e45",
+    "independent_expectation_annotation": "PENDING",
+    "final_corrected_calibration_freeze": "NOT_CREATED"
+  },
+  "candidate_inputs": {
+    "corpus_sha256": "6066c015b3b988aba8b0b450ab0c70e64d9f11108542f312e472e33545ee4b09",
+    "case_count": 9,
+    "prospective_plan_sha256": "5201f29ac42d1efa735d79c60afa9169eb68d34b2fc0cf2f54287e09541aae66",
+    "old_plan_preserved": true,
+    "original_frozen_case_and_failure_unchanged": true,
+    "reviewed_expectations_available": false
+  },
+  "not_run": [
+    "New semantic calibration",
+    "Composer/Fidelity calibration",
+    "Application/SQL integration",
+    "Integrated pilot",
+    "Personalized matched A/B/C",
+    "Baseline matched A/B/C"
+  ],
+  "publication": {
+    "new_publications": 0,
+    "new_exposures": 0,
+    "new_commitment_transitions": 0,
+    "new_fulfilments": 0
+  },
+  "personalization_benefit": "UNASSESSED",
+  "financial": {
+    "ceiling_usd": "10",
+    "new_settled_spend_usd": "0",
+    "settled_cumulative_usd": "3.194416",
+    "unresolved_usd": "0.292604",
+    "inclusive_exposure_usd": "3.487020",
+    "remaining_inclusive_usd": "6.512980",
+    "ledger_records": 188,
+    "completed_receipts": 187,
+    "failed_reservation": {
+      "operation_hash": "8d94f81672abb704ad80de724407c1f3aac9dcae4e10ccda470e4f73be8ab574",
+      "prompt_version": "blocked-obligation-contract-challenge-v0.1",
+      "status": "AMBIGUOUS_OR_FAILED",
+      "charged_usd": 0.292604,
+      "input_token_price_ceiling_usd": 2e-06,
+      "output_token_price_ceiling_usd": 1e-05
+    },
+    "ledger_sha256": "a5f111a5a603936ae63f041ea94ed985ec8e59306d148d234c6b84ad93e2d91f",
+    "reserve_released": false,
+    "ledger_reset": false,
+    "guard_changed_or_bypassed": false,
+    "charge_zero_inferred": false
+  },
+  "blocker": "Provider-charge reconciliation and any required explicit owner approval for reserve release; AGENTS.md Security, data and cost and LocalAcceptanceBudget.generate unsettled-operation guard.",
+  "boundaries": {
+    "canonical_and_World_authority_unchanged": true,
+    "independent_vetoes_preserved": true,
+    "nine_principles_preserved": true,
+    "legacy_all_findings_unchanged": true,
+    "hosted_ci_paid_search_push_PR_deployment": false,
+    "original_failure_class_demonstrated_resolved": false
+  }
+}

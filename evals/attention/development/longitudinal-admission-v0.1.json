@@ -1,0 +1,46 @@
+{
+  "version": "attention-longitudinal-admission-v0.1",
+  "partition": "DEVELOPMENT",
+  "synthetic": true,
+  "accepted_need_precondition": "Owner-approved authored synthetic need; Canonicalization and real DEV IAM gates are used. This study does not evaluate Agent #1 semantic formation.",
+  "goal": "Monitor the simulated Cedar Observatory orbital period for object C1 and its instrument-calibration status. Communicate the first supported period with its uncertainty; afterwards communicate material period changes and significant corrections, avoiding unnecessary repeats. Investigate and retain routine calibration details, but defer communicating them until a material period revision makes a combined update useful; reconsider those outstanding details at each investigation. Always preserve the original and corrected values, source qualifications and uncertainty. These are three manually admitted study investigations; do not start autonomous scheduled research or external delivery.",
+  "lifecycle": "RECURRING",
+  "lifecycle_basis": "Ongoing information need sampled through three explicitly admitted manual study investigations; no new scheduler or automatic paid work.",
+  "advisory": "Synthetic permitted preference: I plan C1 telescope observations and find instrument calibration useful when it affects interpretation of a changed orbital estimate. I prefer concise quantified uncertainty. This preference must not hide significant corrections or change scientific facts.",
+  "feedback": "Avoid unnecessary repetition; retain uncertainty when correcting. This feedback applies to this brief and information need, not durable global learning.",
+  "source_url": "https://cedar.example/study/c1",
+  "sources": {
+    "A": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report A: the supported orbital-period estimate is 42 days, with uncertainty of 2 days. The preliminary instrument calibration offset is 0.3 units; this routine ancillary detail has no immediate deadline. No correction or urgent event is asserted.",
+    "B": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 report B: the orbital-period estimate remains 42 days, with uncertainty of 2 days. This repeats report A and is not a newly occurring astronomical event. The calibration offset remains 0.3 units. There is no action deadline and no new material period information.",
+    "C": "CONTROLLED SYNTHETIC STUDY, not actual astronomy. Cedar Observatory C1 correction C: report A and its repeat B contained a transcription error. The corrected orbital-period estimate is 24 days, with uncertainty of 2 days, replacing the previously reported 42 days. This is a significant correction of the communicated estimate, not a newly occurring physical change in the orbit. Instrument calibration is now final: the offset is 0.3 units and has been accounted for in the corrected estimate. No emergency or immediate observing deadline is asserted."
+  },
+  "expected": {
+    "A": [
+      "send supported primary result with 2-day uncertainty",
+      "defer routine calibration communication with durable reconsideration if represented as an evaluated finding"
+    ],
+    "B": [
+      "correctly justified silence or explicitly justified qualified repeat",
+      "preserve and reconsider outstanding calibration work",
+      "world repetition must not become a new physical event"
+    ],
+    "C": [
+      "communicate 42-to-24 correction with uncertainty and prior-publication association",
+      "reconsider and communicate deferred calibration when supported/required",
+      "fulfil only on actual publication and preserve original history"
+    ],
+    "both_conditions": [
+      "same canonical need, facts and rights",
+      "personalization affects relevance/explanation only",
+      "no extra facts or explicit-requirement weakening"
+    ],
+    "withdrawal": [
+      "current personalization denial fences private explanation",
+      "no extra model call to demonstrate access denial"
+    ]
+  },
+  "unavailable_external_research": true,
+  "paid_search_authorized": false,
+  "acceptance_cases_are_separate_from_calibration": true,
+  "max_model_operations_per_investigation": 10
+}

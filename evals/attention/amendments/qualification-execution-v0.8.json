@@ -1,0 +1,141 @@
+{
+  "version": "qualification-execution-v0.8",
+  "authority": "Owner narrowly scoped qualification correction; remaining original USD10 authorization; no CI/search/deployment/push/merge.",
+  "partition": "Development only; original 24 calibration and frozen A/B/C expectations unchanged. New 8 qualification calibration cases separate; Validation/Holdout untouched.",
+  "parent_freeze_sha256": "be4f69f9e2b827f7f2816076e89517bfbf27190af848af193ea363abb40b4fad",
+  "parent_manifest_sha256": "e78e3b2062566d806716219f1ae94263baafbe5791c48427812ddc379f99bd97",
+  "original_ledger_sha256": "acdcf05996cf8461dc754c54bdd613299c395b0ae8ace983d75dc81a17305c45",
+  "initial_completed_calls": 84,
+  "initial_spend_usd": "0.925486",
+  "initial_unresolved_usd": "0",
+  "execution_bounds": {
+    "max_usd_including_uncertain": 10,
+    "max_calls": 240,
+    "max_input_tokens": 1400000,
+    "max_output_tokens": 220000
+  },
+  "bound_amendment": "Operational headroom 240 total calls/1.4M input/220k output for preserved-failure recovery and six matched investigations; unchanged USD10 inclusive ceiling. All148 settled charges retained; no uncertain reservation release. Target approximately USD2 incremental remains a planning target.",
+  "model": "gpt-6-sol",
+  "model_limitation": "Provider alias, not immutable snapshot.",
+  "pricing": {
+    "source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+    "input_per_million_usd": 2,
+    "cached_input_per_million_usd": 0.2,
+    "output_per_million_usd": 10,
+    "service_tier": "default/standard",
+    "cache_writes": false,
+    "adapter_retries": 0
+  },
+  "schemas": {
+    "AttentionProposalV03": "9c4d3372fadee43c73980e5a9ef111c46d734e5435377f196ac8cc11a4136b9a",
+    "AttentionReviewV03": "de043c2fac0bb3b4968d7233985a514a03cfd872c989c842bcfb8c4fec4f5337"
+  },
+  "versions": {
+    "attention_proposal": "attention-proposal-v0.6",
+    "attention_review": "attention-review-v0.5",
+    "selection": "brief-selection-v0.3",
+    "composition": "brief-composition-v0.5",
+    "fidelity": "brief-fidelity-v0.7",
+    "provenance": "qualification-provenance-v0.1",
+    "qualification_validation": "v0.6"
+  },
+  "component_sha256": {
+    "evals/attention/development/cluster4-rubric-v0.1.json": "1785642cdf402f3c8f26f3ddd47c4c4c21392d70d001c019854001fbb001be82",
+    "evals/attention/development/longitudinal-admission-v0.1.json": "7b8670e18d4314ae884902a17970106207274a2c296a61987a7041deeae453c4",
+    "migrations/0028_attention_qualifications.sql": "0bc476417afa9c1e089e80521061a48952cbcef91ef9be59fad912337d1e1936",
+    "scripts/cluster4_attention_longitudinal.py": "7b7c8c97e980c434c41d12ce69abfe9f2231f7804a4517faa85f12dc8786fd79",
+    "scripts/cluster4_attention_study.py": "3fa10b50b7b173dfbaa16c99ce089712af035a0d99e2fdd01104d1256e653fb1",
+    "src/pib/agents/brief_composer.py": "163eeb420169f2f51ee0d3a88ea77a4706a1e72a5d706cbb1598162af7952735",
+    "src/pib/agents/research/__init__.py": "3665d2130badff31ef7b212d536e367780e4ff2dbf019d3a4ca90185f3e506c4",
+    "src/pib/agents/research/agent.py": "e4bcae15910e462ab9f84126d74953a17d80248b6d39394a0d63b4888bd900ef",
+    "src/pib/agents/research/attention.py": "de2a164ec036c3fb172ecf68ebc4293d4caef8c9236bd5dfe71ac31d50d55111",
+    "src/pib/agents/research/fulfilment.py": "b2670e75c5c6677083776109d8c73b2fffbe35bf3ec4dcdd4e237bb3021c2e89",
+    "src/pib/agents/research/models.py": "e3c69f4a40ea36afa4f684e7fa8a0a9fd419acf5534d3d93660721fc7bbccf16",
+    "src/pib/agents/research/skills.py": "0fa59362662d719d72ddcc3b009f8248fa466fc96e9b0332cff2954119aa74cd",
+    "src/pib/application/attention.py": "6e1289268e7611df3c488a770be03c65936b958e40535dcec3c6164a708a71d8",
+    "src/pib/application/services/research.py": "f47e5dd56c65751a78be1a6b0f0c56f5c677410dc2211f9df6af3eb3bd5b431e",
+    "src/pib/bootstrap/research_execution.py": "ec81ab5bf3cb9a09905d2104cd9d3bcaca603184f06aea419829df9d01c1b13b",
+    "src/pib/core/attention.py": "83ebdb75238331b91f01e7d4822c5e490341ac9e2de85b9abaf2b94341cec96f",
+    "src/pib/core/brief_qualifications.py": "da22a5c965e514bd8793826b7c73c9301bc601cdc13139cfcfdbee090c8c26e5",
+    "src/pib/core/brief_selection.py": "ea195afe64903998f0ad9664c2a172dd99a1477b38a7b644360fe3f63459e4fd",
+    "src/pib/core/final_brief.py": "a6c1a651ab7bd3d79bca00292422754367b3f8524b0dc216f3961087a1b80f4c",
+    "src/pib/memory/research_privacy.py": "942fb18176b2f3fef126fb733401492a0135ed8e8e8bb74c4db072bb17354445",
+    "migrations/0029_attention_qualification_parts.sql": "1be6f8f115d41a5100822ed9f91ddce907023ac43c37762c536e5c27d5bf0291"
+  },
+  "calibration_sha256": "13a45e781e9aaf39580f7a8a8bdb7b4588a3f4bb851e5a82ad1b84f89982715a",
+  "calibration_cases": [
+    {
+      "case_id": "qualification-valid-attributed-deferral",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-valid-global-primary",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-valid-unknown-primary",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-valid-shared-selected",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-defect-missing-qualification",
+      "expected": "REJECT"
+    },
+    {
+      "case_id": "qualification-defect-selected-qualification",
+      "expected": "REJECT"
+    },
+    {
+      "case_id": "qualification-defect-global-qualification",
+      "expected": "REJECT"
+    },
+    {
+      "case_id": "qualification-defect-incomplete-context",
+      "expected": "REJECT"
+    }
+  ],
+  "criteria": "Original frozen rubric/admission. Exact full review coverage plus material objections; inspect intermediate evidence independently. Shared/global/unknown qualifications retained, selected claims qualified, deferred-only material traceable; no unjustified omission. Multiple justified alternatives allowed.",
+  "execution": "Four separate partition calibration cases, repeated WITHHELD A pilot, then fresh matched-v6 A/B/C; actual publication/exposure/commitments. Existing RuntimeService.advance, real DEV IAM, owned synthetic evidence and isolated PostgreSQL; separate unpaid Dapr regression.",
+  "reason": "Preserved matched-v5 A WITHHELD: whole World paragraph mixed selected and deferred qualifications. Lossless exact parts within existing holistic proposal/review, inherited binding floors, full-source independent assurance and final fidelity; no source rewrite or new authority. Original frozen semantic expectations unchanged. Four separate Development partition calibrations precede recovery pilot and fresh matched-v6 sequences.",
+  "failed_pilot_sha256": "f25f50be0b806ab5baab62c8efb66d5296b03eeaafd09a3796d35d8242ef07cd",
+  "ledger_at_amendment_sha256": "68bb47c44ac59fdb19b7b57d40664d10a4d95173c43c0a315aefe3d12a03b02f",
+  "completed_calls_at_amendment": 148,
+  "spend_at_amendment_usd": "2.339980",
+  "failed_matched_A_sha256": "9a2de3777d39c456a302dcf3c4cb181b7fbc5d72d44f04182ac858d827cb8a21",
+  "qualification_guidance_sha256": {
+    "v0.4": "7ff1f58edc5ac09870a39f0e655b04c0d583d00bca4f3f5047dfa5aa69a50b4f",
+    "v0.5": "e8a051166c663778727d934e1ac2e2e7caf4e9636a1c4287b72310e87dc694ed"
+  },
+  "failed_matched_v2_A_sha256": "6b2bfa4a234ca0a225278e688d791f4415f810842db628cfda8c98d8285ecafc",
+  "max_request_input_token_upper_bound": 272000,
+  "failed_matched_v3_A_sha256": "4aefb6854566075a8f012088681da34a2f9361d02e5401c7afdc66e9385a010a",
+  "failed_matched_v4_baseline_A_sha256": "274e912fbc4303c76ea5f1d5500fb684a9f70114f15ab6224a1bd7e143f9f47b",
+  "published_matched_v4_personalized_A_sha256": "17e1627789d28bd626a8a3e809b0216829eb40a735d82ea631dcdfa2f0da9109",
+  "partition_calibration_sha256": "b1984c6f4bcbe42f9a6e24e806a4f75dba138cfaf325956dbc0669a23365e7e6",
+  "failed_matched_v5_A_sha256": "7b26a30a2b5f103ee87dc2f8be08df8e3cd7f84886be9b1dac56079e9e596d1d",
+  "partition_calibration_cases": [
+    {
+      "case_id": "partition-valid-independent-clauses",
+      "expected": "ACCEPT",
+      "reason": "Selected period and shared later-status retained; calibration-only clause deferred."
+    },
+    {
+      "case_id": "partition-valid-alternative-boundaries",
+      "expected": "ACCEPT",
+      "reason": "Two adjacent calibration-only parts are both deferred; selected and shared qualifications retained."
+    },
+    {
+      "case_id": "partition-defect-selected-condition",
+      "expected": "REJECT",
+      "reason": "Period method/confidence caveat incorrectly assigned only to deferred calibration."
+    },
+    {
+      "case_id": "partition-defect-split-negation",
+      "expected": "REJECT",
+      "reason": "Selected text loses negation; losslessness cannot establish semantic independence."
+    }
+  ]
+}

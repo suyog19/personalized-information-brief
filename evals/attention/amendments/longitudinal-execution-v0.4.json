@@ -1,0 +1,34 @@
+{
+  "version": "longitudinal-execution-v0.4",
+  "parent_revision": "49c75c97168666e4aff942c7a22dc8efcec4523a",
+  "model": "gpt-6-sol",
+  "conditions": [
+    "personalized",
+    "baseline"
+  ],
+  "stages": [
+    "A",
+    "B",
+    "C"
+  ],
+  "transport": "existing RuntimeService.advance durable activity; Dapr transport not exercised in paid study",
+  "preconditions": "Authored synthetic accepted CanonicalIntent and explicit advisory, admitted with real DEV IAM. No Agent1 formation/learner study. Owned fixture tool; no HTTP source acquisition or paid search. PostgreSQL application role and existing restore fence.",
+  "criteria": "Frozen admission and cluster4-rubric-v0.1; independently inspect supported facts, proposal/review, committed World revisions, coverage, publication, exposure, commitments. Alternative justified outcomes allowed.",
+  "budget": "Shared original USD10 inclusive ceiling,100calls,600000input,60000output; no uncertain reservation release.",
+  "component_sha256": {
+    "src/pib/bootstrap/research_execution.py": "7a05137d3927cf8a15c61faa85ff3145082ab15f526f070c69c9e5ca65a884aa",
+    "src/pib/agents/research/attention.py": "ca889033ede0909afb1b8fa45865dd5547fe456da1edbfa1152bfe8a3ea07074",
+    "src/pib/core/attention.py": "eab9ab849135fad0b874e1ef8ceeac1303e77f16e8b947aa540376c4ce5f3b6b",
+    "src/pib/agents/brief_composer.py": "a89399f36c1907caebb33a898ad1e6939fceb10aa7eba63e255bd29a86ec7601",
+    "src/pib/agents/research/agent.py": "221b52376ad384e8fd4006ae5091dab726e6003f7900d29bdee6817802ccf8ef",
+    "src/pib/agents/research/fulfilment.py": "b2670e75c5c6677083776109d8c73b2fffbe35bf3ec4dcdd4e237bb3021c2e89",
+    "src/pib/agents/research/models.py": "e3c69f4a40ea36afa4f684e7fa8a0a9fd419acf5534d3d93660721fc7bbccf16",
+    "src/pib/agents/research/skills.py": "8c5203f36c23521ba1c9248e0eca233d6215db400b2edb7eb8fedcd28e538d3a",
+    "src/pib/agents/research/__init__.py": "3665d2130badff31ef7b212d536e367780e4ff2dbf019d3a4ca90185f3e506c4",
+    "evals/attention/development/longitudinal-admission-v0.1.json": "7b8670e18d4314ae884902a17970106207274a2c296a61987a7041deeae453c4",
+    "scripts/cluster4_attention_study.py": "505b674fe2ba5a78ba10258252708d0fda8a1c684d5bc8cee5a8044ede1d9f7c",
+    "scripts/cluster4_attention_longitudinal.py": "527aa153b7a3a4fecffa7fea41d4bf880bdc3fadf8f85a981ecdb235d228e37d"
+  },
+  "parent_freeze_sha256": "580be9d6a525ea32ce945ed6c3871b7ab0f685e174c53618912258dd70d9bd3a",
+  "reason": "Preserve corrective A2 independent false rejection: complete research candidate set mistaken for final communication. Versioned admitted reviewer guidance distinguishes candidate coverage from later independently reviewed Attention selection and final fidelity. Factual/research defects remain vetoes; schema and legacy prompts/input preserved. Third append-only pilot attempt; unchanged frozen inputs/criteria/caps."
+}

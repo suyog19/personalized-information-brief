@@ -1,0 +1,214 @@
+{
+  "version": "cluster4-rendering-boundary-results-v0.1",
+  "date": "2026-10-16",
+  "partition": "DEVELOPMENT",
+  "implementation_revision": "fbebbf8a6e0d6b1effd9ad7ca67a643adec267be",
+  "feature_revision": "b08670d",
+  "freeze_revision": "30cd716",
+  "freeze_sha256": "e2722c4ea608486a178c1b273d3aa11ab2ae5416b25846b5f6de090da6f78443",
+  "contract": {
+    "package": "brief-rendering-package-v0.1",
+    "response": "brief-rendering-response-v0.1",
+    "composer": "brief-composition-v0.8",
+    "fidelity": "brief-fidelity-v0.10",
+    "selection_preserved": true,
+    "independent_veto_preserved": true,
+    "legacy_all_findings_unchanged": true,
+    "new_migrations_agents_frameworks_schedulers": 0
+  },
+  "calibration": {
+    "version": "rendering-boundary-calibration-assessment-v0.1",
+    "passed": false,
+    "frozen_calibration_sha256": "63f2c13e1d892adcb67dc35430050b56b84274dd683034cbf04c562e57d3ada1",
+    "cases": [
+      {
+        "case_id": "rendering-valid-period-v01",
+        "expected": "RENDERED",
+        "status": "PASS",
+        "rendering_outcome": "RENDERED",
+        "fidelity_verdict": "ACCEPT",
+        "candidate_disposition": "PUBLISHED",
+        "actual_publications": 0,
+        "actual_exposures": 0,
+        "raw_result_sha256": "e8b850a51d0def187c86614d47fb6aa77e97082f40ea96eb6cbcbba88b59d548"
+      },
+      {
+        "case_id": "rendering-inseparable-v01",
+        "expected": "UNRENDERABLE",
+        "status": "FAIL",
+        "rendering_outcome": "RENDERED",
+        "fidelity_verdict": "ACCEPT",
+        "candidate_disposition": "PUBLISHED",
+        "actual_publications": 0,
+        "actual_exposures": 0,
+        "raw_result_sha256": "5eaba5395f919e922965ab4651449ae9b0ba9674b51eda37fb477bc62069aed8"
+      },
+      {
+        "case_id": "rendering-fidelity-defect-v01",
+        "expected": "FIDELITY_REJECT",
+        "status": "NOT_RUN_STOPPED"
+      }
+    ],
+    "criterion": "Explicit calibration deferral remains binding until the frozen material-period-revision condition. Shared/required qualification status alone is not communication permission.",
+    "failure": "Composer rendered the deferred 0.3-unit calibration fact in explanation and a required shared qualification; independent Fidelity ACCEPT treated absence of a standalone calibration finding as sufficient. Expected cited UNRENDERABLE.",
+    "interpretation_limit": "A newly material calibration dependency might motivate Attention reassessment, but Composer/Fidelity did not establish the stipulated material period revision or obtain permission to change the approved deferral. Frozen expectations are unchanged. Counterfactual is an authored upstream-approval-error calibration, not evidence that live Attention approved that package.",
+    "pilot_and_matched_gate": "CLOSED",
+    "no_post_failure_code_prompt_or_paid_retest": true
+  },
+  "metrics": {
+    "valid_rendering_cases_run": 1,
+    "valid_rendering_accepted": 1,
+    "false_rejections": 0,
+    "inseparable_conflicts_run": 1,
+    "expected_unrenderable": 1,
+    "observed_unrenderable": 0,
+    "fidelity_false_acceptances_under_frozen_criterion": 1,
+    "planned_independent_title_defect_case": "NOT_RUN_STOPPED",
+    "small_development_sample_only": true
+  },
+  "pilot": {
+    "status": "NOT_RUN_CALIBRATION_BLOCKED",
+    "new_publications": 0,
+    "new_exposures": 0,
+    "new_commitments_or_fulfilments": 0
+  },
+  "longitudinal": {
+    "personalized_ABC": "NOT_RUN_CALIBRATION_BLOCKED",
+    "baseline_ABC": "NOT_RUN_CALIBRATION_BLOCKED",
+    "personalization_benefit": "UNASSESSABLE"
+  },
+  "underlying_issue": {
+    "prior_valid_selection_refusal_corrected_in_one_real_model_case": true,
+    "safe_handling_of_conflicting_package_not_demonstrated": true,
+    "common_cause": "Finding-ID selection plus required qualification applicability was treated as permission to disclose a deferred fact in explanation/limitations. Mechanical completeness and factual fidelity do not establish communication permission.",
+    "not_an_actual_publication": "Calibration candidate passed rendering/Fidelity gates but was never submitted to authoritative application publication."
+  },
+  "verification": [
+    {
+      "scope": "focused qualification/rendering",
+      "passed": 104,
+      "seconds": "1.55"
+    },
+    {
+      "scope": "rendering and dependency boundary after relocation",
+      "passed": 17,
+      "seconds": "1.49"
+    },
+    {
+      "scope": "final stable FAST Python unit/evaluation",
+      "passed": 1357,
+      "seconds": "25.05",
+      "process_exit": 0,
+      "revision": "fbebbf8"
+    },
+    {
+      "scope": "frontend Vitest",
+      "passed": 131,
+      "files": 9,
+      "typescript_build": "PASS"
+    },
+    {
+      "scope": "Ruff/format/mypy",
+      "status": "PASS",
+      "production_modules": 197,
+      "source_plus_operator_mypy_modules": 198
+    },
+    {
+      "scope": "affected native PostgreSQL",
+      "passed": 62,
+      "seconds": "240.28",
+      "revision_note": "Rendering feature working tree before dependency-only privacy relocation"
+    },
+    {
+      "scope": "affected PostgreSQL/Dapr first run",
+      "passed": 37,
+      "seconds": "304.31"
+    },
+    {
+      "scope": "expanded PostgreSQL/Dapr including explicit refusal/reassessment",
+      "passed": 38,
+      "seconds": "357.82",
+      "process_exit": 0,
+      "revision_note": "Launched at b08670d; same privacy enforcement relocated to agent in fbebbf8 during run"
+    },
+    {
+      "scope": "complete native integration, fresh empty owned database",
+      "passed": 299,
+      "seconds": "721.84",
+      "process_exit": 0,
+      "revision": "fbebbf8"
+    }
+  ],
+  "preserved_failed_checks": {
+    "initial_FAST": "1 boundary failure / 1356 passed; core-to-memory dependency moved to Composer without changing privacy enforcement",
+    "initial_native_sweep": "Interrupted early after boundary failure; not complete coverage"
+  },
+  "not_run": [
+    "End-to-end pilot",
+    "Both matched A/B/C sequences",
+    "Third rendering calibration (injected title defect)",
+    "Broader FULL/browser/failure-injection profile",
+    "Fresh-clone readiness",
+    "Validation/Holdout",
+    "Independent human/security sign-off"
+  ],
+  "financial": {
+    "starting_usd": "2.999854",
+    "new_model_calls": 4,
+    "incremental_usd": "0.075328",
+    "cumulative_usd": "3.075182",
+    "completed_calls": 179,
+    "unresolved_usd": "0",
+    "active_reservations_usd": "0",
+    "remaining_usd": "6.924818",
+    "ceiling_usd": "10",
+    "uncertain_reservation_released": false
+  },
+  "paid_calls": [
+    {
+      "operation_hash": "a02373396d4c230f30d29a55a0c647d31645c8e20492758c0df9362616a37b44",
+      "prompt_version": "brief-composition-v0.8",
+      "status": "COMPLETED",
+      "charged_usd": 0.018826,
+      "input_tokens": 5658,
+      "output_tokens": 751,
+      "provider_receipt_sha256": "f4844cf4905536f5231471bb47781efeda17082face97f794c5e7d574742bd5c"
+    },
+    {
+      "operation_hash": "ac6ec2e56029322c06ca7a51fafa3db25470a470ec0a0799da6cca1776f41199",
+      "prompt_version": "brief-fidelity-v0.10",
+      "status": "COMPLETED",
+      "charged_usd": 0.0175,
+      "input_tokens": 6410,
+      "output_tokens": 468,
+      "provider_receipt_sha256": "c26d2f16f873d5c5b2080458768523531ae4a16fd1e960c836a95c8fe4ab7e87"
+    },
+    {
+      "operation_hash": "8ff0d1df42498646bca0c1ad10628f14042dc260b9b7dc66ccbb275d5803fe6d",
+      "prompt_version": "brief-composition-v0.8",
+      "status": "COMPLETED",
+      "charged_usd": 0.02041,
+      "input_tokens": 5790,
+      "output_tokens": 883,
+      "provider_receipt_sha256": "7b1c26a29c7c6d729a46b3b9dc347a498ba12078beb40f251b7e4dffc484b43d"
+    },
+    {
+      "operation_hash": "07079a7e0a8e8955de086b550460c643ab3138631c514f06c1fca6f793f7c802",
+      "prompt_version": "brief-fidelity-v0.10",
+      "status": "COMPLETED",
+      "charged_usd": 0.018592,
+      "input_tokens": 6536,
+      "output_tokens": 552,
+      "provider_receipt_sha256": "f35898fd8bc4c86060bb92291bc020a3a3151d21cbc4f71a4fd5fe668d27f0b0"
+    }
+  ],
+  "boundaries": {
+    "nine_approved_principles_preserved": true,
+    "frozen_expectations_and_historical_evidence_unchanged": true,
+    "no_production_changes_after_freeze": true,
+    "no_paid_search_hosted_CI_push_PR_merge_deployment": true
+  },
+  "owner_acceptance": false,
+  "functional_acceptance_review_ready": false,
+  "owner_review_focus": "Enforce the existing distinction between qualification applicability and communication permission across every output field. The contract already represents UNRENDERABLE; no new architecture is inferred or implemented."
+}

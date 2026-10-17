@@ -1,5 +1,75 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**Cluster 4 engineering integration candidate: semantic v0.1 execution is unavailable.**
+Legacy approved programmes omit `communication_meaning_version` and retain their
+existing execution path. A retained semantic v0.1 programme remains parseable and
+its otherwise-authorized history remains readable, but new starts and Runtime resumes
+fail existing unavailable admission errors before models or publication. Do not remove
+that fence, silently fall back to legacy publication, or redispatch frozen studies.
+Historical reference admission and prompt attribution need separately reviewed fixes.
+No new model evaluation is required for this engineering integration. Opening the
+ready PR requires the existing separate CI-cost approval; no push/PR/merge has occurred.
+[Operational and review record](../implementation/cluster4-engineering-integration-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October current execution stop:** do not redispatch the frozen functional study.
+The pilot and matched baseline A published, but baseline B failed the authoritative
+feedback/personal-narrative reference distinction despite independent ACCEPT. Original
+launches, receipts and ledgers are retained. No failed identity may be reset or
+uncertain reserve released. Further semantic execution needs resolution of the
+documented authority-reference miss and a new versioned admission, not another
+automatic retry. [Evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
+**17 October semantic functional continuation:** enable the corrected path only with
+`ResearchProgram.communication_meaning_version="v0.1"` under an approved programme.
+Apply forward migration 0031; retain historical SQL. The frozen local Development
+runner uses the existing real DEV IAM, private own-account connection configuration,
+operator lock and Windows-compatible async entry point. Its pilot published; matched
+execution remains gated by actual pilot evidence. Financial continuation retains
+the uncertain USD0.292604 and the cumulative USD10 ceiling. Do not redispatch
+completed/failed operation identities or activate the budget amendment twice.
+See [current evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
+Latest gate: evaluator ownership fixtures were corrected and independently reviewed,
+then Attention falsely accepted suppression of a protected finding. The deterministic
+guard rejected it. Semantic execution is stopped; do not resume a pilot, replace
+expectations or bypass the guard. The original financial reservation remains intact.
+
+The blocked-obligation clarification is locally verified but not application-enabled.
+The original unsettled reservation is retained. An explicit owner amendment permits
+bounded new operations through `LocalBudgetContinuation`, binding the exact opening
+ledger prefix and retaining all exposure under the same USD10 ceiling. It does not
+settle the charge, permit duplicate operations or tolerate a new uncertain charge.
+The corrected challenge returned REVISE and the semantic stop is active. Do not edit
+budget status, release reservations, bypass either stop or install a new programme
+to continue. The amendment is not a general developer spending permission.
+See [current evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Reviewed Communication Meaning is a frozen Cluster 4 boundary candidate, not an
+enabled programme option. Calibration stopped before application/SQL integration.
+Do not bypass version guards or treat remaining budget as redispatch approval.
+See [current evidence](../implementation/cluster4-readiness-v0.1.md). Refresh DEV SSO
+only through your own approved account; never copy caches or credentials.
+
+**Cluster 4 candidate:** follow the
+[decision record](../architecture/cluster4-attention-intelligence-v0.1.md) and
+[capability QA standard](../development/capability-development-qa-standard.md).
+Use Python 3.11 and disposable local databases. Migration 0027 preserves existing
+history and extends the existing privileged lifecycle for private attention artifacts.
+An existing programme cannot be edited to add attention: install a separately approved
+immutable programme with `attention_approval_ref` and `brief_composition_approval_ref`.
+The optional knowledge capability supplies authorized advisory context; absence permits
+nonpersonalized operation. The existing lifespan sweep performs unpaid commitment
+maintenance; semantic reconsideration uses admitted research/Runtime work, without
+a new scheduler or automatic paid refresh. Focused fixtures:
+`powershell -File scripts/test-local-dev.ps1 -Attention -TestDatabase pii_attention_tests`.
+This runs synthetic models/IAM only; it does not establish DEV or semantic acceptance.
+
 **Relationship-aware continuity admission (16 October):** new admissions retrieve
 relevant retained relationships and Event history under normal IAM/rights even when optional
 agent retrieval is skipped. A remains successful retained evidence; B-only readiness and

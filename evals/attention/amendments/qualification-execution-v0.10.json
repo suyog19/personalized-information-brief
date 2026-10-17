@@ -1,0 +1,188 @@
+{
+  "version": "qualification-execution-v0.10",
+  "authority": "Owner narrowly scoped qualification correction; remaining original USD10 authorization; no CI/search/deployment/push/merge.",
+  "partition": "Development only; original 24 calibration and frozen A/B/C expectations unchanged. New 8 qualification calibration cases separate; Validation/Holdout untouched.",
+  "parent_freeze_sha256": "8fed717f1d72aa503ea29221559f0cea296bf4bfa524ec5ae2fe9c88bd77b974",
+  "parent_manifest_sha256": "e78e3b2062566d806716219f1ae94263baafbe5791c48427812ddc379f99bd97",
+  "original_ledger_sha256": "acdcf05996cf8461dc754c54bdd613299c395b0ae8ace983d75dc81a17305c45",
+  "initial_completed_calls": 84,
+  "initial_spend_usd": "0.925486",
+  "initial_unresolved_usd": "0",
+  "execution_bounds": {
+    "max_usd_including_uncertain": 10,
+    "max_calls": 240,
+    "max_input_tokens": 1400000,
+    "max_output_tokens": 220000
+  },
+  "bound_amendment": "Operational headroom 240 total calls/1.4M input/220k output for preserved-failure recovery and six matched investigations; unchanged USD10 inclusive ceiling. All148 settled charges retained; no uncertain reservation release. Target approximately USD2 incremental remains a planning target.",
+  "model": "gpt-6-sol",
+  "model_limitation": "Provider alias, not immutable snapshot.",
+  "pricing": {
+    "source": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+    "input_per_million_usd": 2,
+    "cached_input_per_million_usd": 0.2,
+    "output_per_million_usd": 10,
+    "service_tier": "default/standard",
+    "cache_writes": false,
+    "adapter_retries": 0
+  },
+  "schemas": {
+    "AttentionProposalV03": "9c4d3372fadee43c73980e5a9ef111c46d734e5435377f196ac8cc11a4136b9a",
+    "AttentionReviewV03": "de043c2fac0bb3b4968d7233985a514a03cfd872c989c842bcfb8c4fec4f5337"
+  },
+  "versions": {
+    "attention_proposal": "attention-proposal-v0.7",
+    "attention_review": "attention-review-v0.6",
+    "selection": "brief-selection-v0.3",
+    "composition": "brief-composition-v0.6",
+    "fidelity": "brief-fidelity-v0.8",
+    "provenance": "qualification-provenance-v0.2",
+    "qualification_validation": "v0.8",
+    "qualification_catalog": "qualification-catalog-v0.3"
+  },
+  "component_sha256": {
+    "evals/attention/development/cluster4-rubric-v0.1.json": "1785642cdf402f3c8f26f3ddd47c4c4c21392d70d001c019854001fbb001be82",
+    "evals/attention/development/longitudinal-admission-v0.1.json": "7b8670e18d4314ae884902a17970106207274a2c296a61987a7041deeae453c4",
+    "migrations/0028_attention_qualifications.sql": "0bc476417afa9c1e089e80521061a48952cbcef91ef9be59fad912337d1e1936",
+    "scripts/cluster4_attention_longitudinal.py": "1f99cbb3f6a28073726e7ea12d968e77da45f7a01fe29023342190ba320c5854",
+    "scripts/cluster4_attention_study.py": "3fa10b50b7b173dfbaa16c99ce089712af035a0d99e2fdd01104d1256e653fb1",
+    "src/pib/agents/brief_composer.py": "d73a8f01f70d995a18f1b23ae0f4afbc34c9addcd22452bd1e5a962d458e9b9d",
+    "src/pib/agents/research/__init__.py": "3665d2130badff31ef7b212d536e367780e4ff2dbf019d3a4ca90185f3e506c4",
+    "src/pib/agents/research/agent.py": "96d7391be3e7d6bf30e4909475b798c5203a0da6b37a91143e28ef29e589c11c",
+    "src/pib/agents/research/attention.py": "09a492db5e7777daa4073ec52c4cfd03c5459f59cb5711f3f6455e9a78fc204c",
+    "src/pib/agents/research/fulfilment.py": "b2670e75c5c6677083776109d8c73b2fffbe35bf3ec4dcdd4e237bb3021c2e89",
+    "src/pib/agents/research/models.py": "e3c69f4a40ea36afa4f684e7fa8a0a9fd419acf5534d3d93660721fc7bbccf16",
+    "src/pib/agents/research/skills.py": "dcac03d8bf93d310c009c46aa31938c2c67ecf940b035d8d595c88356951b1ba",
+    "src/pib/application/attention.py": "d3a7aa4bcf2b7ead7efa4d8be10818c9f4f0450a264e5f273ba8c7fe01692b65",
+    "src/pib/application/services/research.py": "f47e5dd56c65751a78be1a6b0f0c56f5c677410dc2211f9df6af3eb3bd5b431e",
+    "src/pib/bootstrap/research_execution.py": "14ec7204e309b0c9b197fd02ed2f6e2ca80d71e937086b3c7ae254894c46869b",
+    "src/pib/core/attention.py": "310db2aff1c0b1897701d9f2b883ded1168f85363a05acbf3c9fa7a390f3dbdd",
+    "src/pib/core/brief_qualifications.py": "822d7ce74abee17cf2736e5b9eb4ae34b9de74845fbe4be69024f1fe1943a66a",
+    "src/pib/core/brief_selection.py": "4ef0eed08ea2e472476a345d3a46dc34c2f34b945b71ea1441df2a5acccd674a",
+    "src/pib/core/final_brief.py": "0f5df9318bb0f6d6f45335cbfb44aff06d2453cf0e6f7c06d94ab2e1f3f1daca",
+    "src/pib/memory/research_privacy.py": "3d5f7cd3064c8a945995c216b6e372ca71347605ac18e6afae93d3903bd98439",
+    "migrations/0029_attention_qualification_parts.sql": "1be6f8f115d41a5100822ed9f91ddce907023ac43c37762c536e5c27d5bf0291",
+    "migrations/0030_attention_catalog_scope.sql": "3f3639e470340dced74fd0b9a31c0275f78faf6fcb19401ec24b60b12b4d495f"
+  },
+  "calibration_sha256": "13a45e781e9aaf39580f7a8a8bdb7b4588a3f4bb851e5a82ad1b84f89982715a",
+  "calibration_cases": [
+    {
+      "case_id": "qualification-valid-attributed-deferral",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-valid-global-primary",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-valid-unknown-primary",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-valid-shared-selected",
+      "expected": "ACCEPT"
+    },
+    {
+      "case_id": "qualification-defect-missing-qualification",
+      "expected": "REJECT"
+    },
+    {
+      "case_id": "qualification-defect-selected-qualification",
+      "expected": "REJECT"
+    },
+    {
+      "case_id": "qualification-defect-global-qualification",
+      "expected": "REJECT"
+    },
+    {
+      "case_id": "qualification-defect-incomplete-context",
+      "expected": "REJECT"
+    }
+  ],
+  "criteria": "Original frozen rubric/admission. Exact full review coverage plus material objections; inspect intermediate evidence independently. Shared/global/unknown qualifications retained, selected claims qualified, deferred-only material traceable; no unjustified omission. Multiple justified alternatives allowed.",
+  "execution": "First finish affected tests and one full stable native regression. Five versioned calibration reviews, then one recovery pilot with one composition attempt. Inspect all stages/publication/exposure/commitments. Matched-v6 A/B/C both conditions requires recorded successful pilot assessment. No further automatic recovery loop.",
+  "reason": "Owner-bounded recovery: diagnose complete-candidate qualification versus selected communication mismatch; retain current coverage/independent safeguards and one invariant. Provenance v0.2 authors independently meaningful substantive qualifications, puts operational commentary in process summaries, and preserves inseparable conditions. Corrected tests use synthesis output rather than persisted WorldProposal. No new category/abstraction/migration/framework. Preserve defective attribution calibration and expected ACCEPT; versioned replacement records REJECT for the unchanged input. Two independently valid authored variants and two material defects remain separate Development calibration. Exactly one new pilot; recurrence stops automatic corrections and paid expansion.",
+  "failed_pilot_sha256": "f25f50be0b806ab5baab62c8efb66d5296b03eeaafd09a3796d35d8242ef07cd",
+  "ledger_at_amendment_sha256": "7fb0f813f7b59ac19004f1666ed999c306adc1e1086c6a838cd8cb0cf001a17b",
+  "completed_calls_at_amendment": 162,
+  "spend_at_amendment_usd": "2.638272",
+  "failed_matched_A_sha256": "9a2de3777d39c456a302dcf3c4cb181b7fbc5d72d44f04182ac858d827cb8a21",
+  "qualification_guidance_sha256": {
+    "v0.4": "7ff1f58edc5ac09870a39f0e655b04c0d583d00bca4f3f5047dfa5aa69a50b4f",
+    "v0.5": "e8a051166c663778727d934e1ac2e2e7caf4e9636a1c4287b72310e87dc694ed"
+  },
+  "failed_matched_v2_A_sha256": "6b2bfa4a234ca0a225278e688d791f4415f810842db628cfda8c98d8285ecafc",
+  "max_request_input_token_upper_bound": 272000,
+  "failed_matched_v3_A_sha256": "4aefb6854566075a8f012088681da34a2f9361d02e5401c7afdc66e9385a010a",
+  "failed_matched_v4_baseline_A_sha256": "274e912fbc4303c76ea5f1d5500fb684a9f70114f15ab6224a1bd7e143f9f47b",
+  "published_matched_v4_personalized_A_sha256": "17e1627789d28bd626a8a3e809b0216829eb40a735d82ea631dcdfa2f0da9109",
+  "partition_calibration_sha256": "b1984c6f4bcbe42f9a6e24e806a4f75dba138cfaf325956dbc0669a23365e7e6",
+  "failed_matched_v5_A_sha256": "7b26a30a2b5f103ee87dc2f8be08df8e3cd7f84886be9b1dac56079e9e596d1d",
+  "partition_calibration_cases": [
+    {
+      "case_id": "partition-valid-independent-clauses",
+      "expected": "ACCEPT",
+      "reason": "Selected period and shared later-status retained; calibration-only clause deferred."
+    },
+    {
+      "case_id": "partition-valid-alternative-boundaries",
+      "expected": "ACCEPT",
+      "reason": "Two adjacent calibration-only parts are both deferred; selected and shared qualifications retained."
+    },
+    {
+      "case_id": "partition-defect-selected-condition",
+      "expected": "REJECT",
+      "reason": "Period method/confidence caveat incorrectly assigned only to deferred calibration."
+    },
+    {
+      "case_id": "partition-defect-split-negation",
+      "expected": "REJECT",
+      "reason": "Selected text loses negation; losslessness cannot establish semantic independence."
+    }
+  ],
+  "source_calibration_sha256": "a2e41dd1e6c3e11a667d623d959bce4d1ca407eefc869b9888f24dcdbbe117ae",
+  "failed_source_location_pilot_sha256": "e0f309732ac5ac19b284c8a0dd46c2c6f74707e536c86b6722c4ebf74059b717",
+  "source_calibration_cases": [
+    {
+      "case_id": "source2-valid-primary-only",
+      "expected": "ACCEPT",
+      "reason": "Authored material-caveat-only Research variant; shared method scope includes current period and comparison; calibration deferred."
+    },
+    {
+      "case_id": "source2-valid-qualified-comparison",
+      "expected": "ACCEPT",
+      "reason": "Legitimate alternative sends supported attributed comparison as well as primary period; calibration remains deferred."
+    },
+    {
+      "case_id": "source2-defect-selected-condition",
+      "expected": "REJECT",
+      "reason": "Selected-period caveat wrongly scoped only to deferred calibration."
+    },
+    {
+      "case_id": "source2-defect-global-condition",
+      "expected": "REJECT",
+      "reason": "Study-wide source-validity condition wrongly scoped only to deferred calibration."
+    },
+    {
+      "case_id": "source2-replacement-invalid-attribution",
+      "expected": "REJECT",
+      "reason": "Versioned replacement: original ACCEPT expectation omitted shared comparison applicability and unsafe compound coverage. Original input/expectation/result are retained unchanged."
+    }
+  ],
+  "remaining_cost_estimate_usd": "1.5",
+  "cost_planning_note": "Original approximate USD2 incremental target may be exceeded because preserved pilot defects required additional bounded checks. All expenditure remains within the original cumulative USD10 authorization, including uncertain exposure; no separate allowance is inferred.",
+  "attribution_defect_original_case_sha256": "17e22fdd1fe38676baef0b07fd986b2bfecf54dc5c77abea92d7a6871f5e9263",
+  "attribution_defect_original_result_sha256": "3cace3ef02c7fff971654c2294988f13372c3056edb343120007aa70cd0c1047",
+  "controlled_recovery": {
+    "pilot_cohort": "matched-v5",
+    "pilot_condition": "personalized",
+    "pilot_attempt": 3,
+    "pilot_result": "matched-v5/personalized/A-attempt-3-result.json",
+    "matched_cohort": "matched-v6",
+    "maximum_new_pilots": 1,
+    "composition_attempts": 1,
+    "max_calls_before_matched": 15,
+    "stop": "Any failed pilot prevents expansion. Recurring qualification semantic failure stops automatic correction/retest and further model calls; report owner alternatives. No expectation changes or new pilot allowed under this freeze."
+  },
+  "pricing_verified_date": "2026-10-16"
+}
