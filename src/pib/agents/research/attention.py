@@ -7,6 +7,7 @@ from datetime import datetime
 from pib.core.attention import (
     ATTENTION_REVIEW_VERSION,
     ATTENTION_VERSION,
+    REFERENCE_OWNERSHIP_GUIDANCE,
     AttentionContext,
     AttentionDecision,
     AttentionProposal,
@@ -391,12 +392,15 @@ async def assess_attention(
     semantic_meaning: bool = False,
     requirement_semantics: bool = False,
     obligation_consistency: bool = False,
+    reference_ownership: bool = False,
 ) -> AttentionDecision:
     context = AttentionContext.model_validate_json(context.model_dump_json())
     if requirement_semantics and not semantic_meaning:
         raise ValueError("requirement distinction requires semantic meaning")
     if obligation_consistency and not requirement_semantics:
         raise ValueError("obligation consistency requires requirement semantics")
+    if reference_ownership and not obligation_consistency:
+        raise ValueError("reference ownership requires obligation consistency")
     if max_output_tokens < 1:
         raise ValueError("attention output budget invalid")
     if qualification_shared_scope and not qualifications:
@@ -473,9 +477,12 @@ async def assess_attention(
                 if context.qualification_catalog_version and not semantic_meaning
                 else ""
             )
-            + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
+            + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else "")
+            + (REFERENCE_OWNERSHIP_GUIDANCE if reference_ownership else ""),
             input_json=json.dumps(payload),
-            prompt_version="attention-proposal-v0.12"
+            prompt_version="attention-proposal-v0.13"
+            if reference_ownership
+            else "attention-proposal-v0.12"
             if obligation_consistency
             else "attention-proposal-v0.10"
             if requirement_semantics
@@ -542,9 +549,12 @@ async def assess_attention(
                 if context.qualification_catalog_version and not semantic_meaning
                 else ""
             )
-            + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
+            + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else "")
+            + (REFERENCE_OWNERSHIP_GUIDANCE if reference_ownership else ""),
             input_json=json.dumps(review_input),
-            prompt_version="attention-review-v0.11"
+            prompt_version="attention-review-v0.12"
+            if reference_ownership
+            else "attention-review-v0.11"
             if obligation_consistency
             else "attention-review-v0.9"
             if requirement_semantics

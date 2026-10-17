@@ -198,6 +198,7 @@ class AttentionIntelligence:
                     request_digest,
                     "attention-meaning-v0.1",
                     "attention-review-v0.6",
+                    "attention-reference-ownership-v0.1",
                 ]
             )
         if qualifications:
@@ -307,6 +308,7 @@ class AttentionIntelligence:
             semantic_meaning=semantic_meaning,
             requirement_semantics=semantic_meaning,
             obligation_consistency=semantic_meaning,
+            reference_ownership=semantic_meaning,
         )
         await revalidate()
         await self.repository.commit(principal, context, decision)

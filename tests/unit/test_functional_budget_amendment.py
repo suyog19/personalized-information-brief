@@ -104,4 +104,4 @@ def test_functional_cli_uses_compatible_async_runner_and_does_not_implicitly_dis
     run = AsyncMock()
     monkeypatch.setattr(functional, "run", run)
     functional.main()
-    run.assert_awaited_once_with("pilot", "baseline", "prepare", False, True)
+    run.assert_awaited_once_with("pilot", "baseline", "prepare", False, True, False)

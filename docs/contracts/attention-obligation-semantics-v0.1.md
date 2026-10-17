@@ -1,5 +1,32 @@
 # Attention obligation semantics v0.1
 
+## Reference ownership clarification, 17 October 2026
+
+The owner-authorized closure correction makes the existing reference restriction
+explicit; `validate_attention()` is unchanged. `NeedAttention.personalization_refs`
+and `CandidateAttention.user_knowledge_refs` contain only currently authorized
+User Understanding narrative IDs for that need. Scoped feedback uses its existing
+`AttentionFeedback.feedback_ref` in general `basis_refs`. Publication associations,
+feedback IDs and narrative IDs do not acquire one another's authority through prose.
+With no authorized narratives, both personal-reference fields remain empty even
+when scoped feedback legitimately informs the attention assessment.
+
+The schema descriptions and opt-in shared instructions derive from the same core
+reference guidance. Production semantic executions use proposal prompt v0.13 and
+review prompt v0.12, with reference-ownership capability v0.1. Existing wire v0.4,
+review policy v0.6, rights checks, consent/retention/deletion boundaries and legacy
+prompts remain compatible. An independent reviewer must assess reference kind as
+well as semantic support; a false ACCEPT still cannot waive deterministic admission.
+
+The original frozen longitudinal scenario is within Cluster 4: its feedback explicitly
+applies to the brief and information need, not durable global learning. No scenario
+replacement or expectation relaxation is needed. The authoritative workbook defines
+USR-08 as feedback capture; only history, scoped reassessment and continuity from
+USR-10 are included here. USR-09 feedback-driven learning and broader USR-10 adaptation
+remain with User Understanding/Cluster 5. No feedback-to-narrative write is introduced.
+
+Earlier obligation correction and historical evidence follow.
+
 17 October 2026. Clarifies existing states; no CanonicalIntent, permission, obligation
 or deterministic publication policy is redefined. The nine approved principles hold.
 

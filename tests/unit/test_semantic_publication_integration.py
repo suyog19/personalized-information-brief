@@ -27,8 +27,9 @@ def test_new_program_explicitly_selects_meaning_without_changing_legacy_serializ
         "v0.6",
         "v0.3",
     )
-    assert caps["attention-proposal-prompt"] == "attention-proposal-v0.12"
-    assert caps["attention-review-prompt"] == "attention-review-v0.11"
+    assert caps["attention-proposal-prompt"] == "attention-proposal-v0.13"
+    assert caps["attention-review-prompt"] == "attention-review-v0.12"
+    assert caps["attention-reference-ownership"] == "v0.1"
     assert caps["brief-fidelity"] == "brief-fidelity-v0.12"
     with pytest.raises(ValueError, match="approved Attention"):
         ResearchProgram.model_validate(

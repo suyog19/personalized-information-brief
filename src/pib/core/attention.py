@@ -37,6 +37,30 @@ ATTENTION_REVIEW_VERSION: Final = "attention-review-v0.1"
 Action = Literal["SEND", "DEFER", "SUPPRESS", "RESEARCH", "BLOCK"]
 Novelty = Literal["NEW", "KNOWN", "CHANGED", "UNKNOWN"]
 
+PERSONALIZATION_REFERENCE_AUTHORITY = (
+    "Only IDs from this need's currently authorized advisory.narratives. "
+    "Scoped feedback IDs are not narrative IDs; cite feedback in basis_refs. "
+    "If no authorized narratives are supplied, personalization_refs must be empty."
+)
+USER_KNOWLEDGE_REFERENCE_AUTHORITY = (
+    "Only currently authorized advisory narrative IDs supporting the user-novelty judgment; "
+    "never scoped feedback IDs or publication/exposure IDs."
+)
+REFERENCE_OWNERSHIP_GUIDANCE = (
+    "\nattention-reference-ownership-v0.1: personalization_refs: "
+    + PERSONALIZATION_REFERENCE_AUTHORITY
+    + " user_knowledge_refs: "
+    + USER_KNOWLEDGE_REFERENCE_AUTHORITY
+    + " Feedback retains its supplied brief/intent scope and exact feedback_ref in general "
+    "basis_refs. It can support immediate scoped reassessment, never durable preference "
+    "learning, factual evidence or proof of user knowledge. A feedback influence explanation "
+    "does not require or permit a personalization_refs entry. Independently check each "
+    "reference against its permitted source and reject a wrong authority kind with a cited "
+    "material objection. Accept valid feedback-only reasoning with empty personal-reference "
+    "fields and faithful alternative wording. Current authorization/retention governs "
+    "narrative availability; never reconstruct unavailable, obsolete or revoked context.\n"
+)
+
 
 def candidate_ref(run_ref: str, finding_ref: str) -> str:
     return "atc_" + fingerprint([run_ref, finding_ref])[:32]
@@ -165,7 +189,9 @@ class NeedAttention(Contract):
     priority: str = Field(min_length=1, max_length=2000)
     rationale: str = Field(min_length=1, max_length=2000)
     personalization_influence: str = Field(min_length=1, max_length=2000)
-    personalization_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
+    personalization_refs: tuple[Reference, ...] = Field(
+        default=(), max_length=20, description=PERSONALIZATION_REFERENCE_AUTHORITY
+    )
     basis_refs: tuple[Reference, ...] = Field(min_length=1, max_length=30)
     reconsider_at: AwareDatetime | None = None
     policy_status: Literal["UNCHANGED", "ASSESSED"] = "UNCHANGED"
@@ -185,7 +211,9 @@ class CandidateAttention(Contract):
     group_ref: Reference | None = None
     reconsider_at: AwareDatetime | None = None
     correction_of: Reference | None = None
-    user_knowledge_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
+    user_knowledge_refs: tuple[Reference, ...] = Field(
+        default=(), max_length=20, description=USER_KNOWLEDGE_REFERENCE_AUTHORITY
+    )
 
 
 class CommitmentResolution(Contract):

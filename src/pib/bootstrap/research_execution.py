@@ -183,8 +183,9 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                     "attention-review": "v0.6",
                     "attention-meaning": "v0.1",
                     "brief-rendering": "v0.3",
-                    "attention-proposal-prompt": "attention-proposal-v0.12",
-                    "attention-review-prompt": "attention-review-v0.11",
+                    "attention-proposal-prompt": "attention-proposal-v0.13",
+                    "attention-review-prompt": "attention-review-v0.12",
+                    "attention-reference-ownership": "v0.1",
                     "brief-fidelity": "brief-fidelity-v0.12",
                 }
                 if program.communication_meaning_version

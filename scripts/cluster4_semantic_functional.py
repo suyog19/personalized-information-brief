@@ -26,16 +26,19 @@ from scripts.cluster4_attention_longitudinal import accepted_need, authorize, co
 from scripts.cluster4_attention_study import OUTPUT, ROOT, StudyModel, save_once
 from scripts.cluster4_blocked_obligation_study import check_sources, read, sha
 
-PLAN = ROOT / "evals/attention/amendments/semantic-functional-v0.3.json"
+PLAN = ROOT / "evals/attention/amendments/semantic-functional-v0.4.json"
 DIRECTORY = OUTPUT / "functional-meaning-v0.1"
 ADMISSION = ROOT / "evals/attention/development/longitudinal-admission-v0.1.json"
 BOUNDARY = OUTPUT / "obligation-boundary-validation-v0.1-result.json"
 BUDGET = ROOT / "evals/attention/amendments/functional-execution-budget-v0.1.json"
+REFERENCE_CALIBRATION = OUTPUT / "reference-ownership-v0.1-result.json"
 
 
 def freeze() -> None:
     if not read(BOUNDARY)["passed"]:
         raise ValueError("Semantic boundary not demonstrated")
+    if not read(REFERENCE_CALIBRATION)["passed"]:
+        raise ValueError("Reference ownership calibration not demonstrated")
     old = read(ROOT / "evals/attention/amendments/obligation-consistency-v0.2.json")
     budget = read(BUDGET)
     ledger = read(OUTPUT / "budget.json")
@@ -43,10 +46,10 @@ def freeze() -> None:
         raise ValueError("Approved operational amendment must be activated before freeze")
     plan = copy.deepcopy(old)
     plan.update(
-        version="semantic-functional-v0.3",
-        supersedes="semantic-functional-v0.1/v0.2; unpaid entry-point/setup failures retained",
-        authority="Owner functional recovery and operational "
-        "amendment approval, 17 October 2026; cumulative USD10 unchanged",
+        version="semantic-functional-v0.4",
+        supersedes="semantic-functional-v0.3; original pilot/A success and B failure retained",
+        authority="Owner Final Functional Completion & Closure, "
+        "17 October 2026; cumulative USD10 and operational limits unchanged",
         max_calls=budget["max_calls"],
         max_input_tokens=budget["max_input_tokens_including_unknown"]
         - budget["retained_unknown_input_bound"],
@@ -57,7 +60,9 @@ def freeze() -> None:
         boundary_sha256=sha(BOUNDARY),
         admission_sha256=sha(ADMISSION),
         pilot_condition="baseline",
-        max_new_investigations=7,
+        max_new_investigations=5,
+        reference_calibration_sha256=sha(REFERENCE_CALIBRATION),
+        previous_pilot_sha256=sha(DIRECTORY / "pilot/baseline/A-result.json"),
         no_automatic_retries=True,
         opening_ledger_sha256=sha(OUTPUT / "budget.json"),
         opening_actual_usd=str(
@@ -144,17 +149,33 @@ def activate_budget() -> None:
 
 
 async def run(
-    cohort: str, condition: str, stage: str, dispatch: bool, resume_preparation: bool = False
+    cohort: str,
+    condition: str,
+    stage: str,
+    dispatch: bool,
+    resume_preparation: bool = False,
+    recover_failed_b: bool = False,
 ) -> None:
     plan = read(PLAN)
     check_sources(plan)
     if sha(BOUNDARY) != plan["boundary_sha256"] or sha(ADMISSION) != plan["admission_sha256"]:
         raise ValueError("Frozen semantic boundary or admission changed")
+    if (
+        not read(REFERENCE_CALIBRATION)["passed"]
+        or sha(REFERENCE_CALIBRATION) != plan["reference_calibration_sha256"]
+    ):
+        raise ValueError("Frozen reference calibration differs")
+    if cohort != "matched" or (condition == "baseline" and stage not in {"B", "C"}):
+        raise ValueError("Continuation admits only remaining matched investigations")
+    if recover_failed_b != (condition == "baseline" and stage == "B"):
+        raise ValueError("Only the failed baseline B has an explicitly versioned recovery")
     if cohort == "pilot" and (
         condition != plan["pilot_condition"] or stage not in {"prepare", "A"}
     ):
         raise ValueError("Exactly one pilot investigation admitted")
     pilot_result = DIRECTORY / "pilot/baseline/A-result.json"
+    if sha(pilot_result) != plan["previous_pilot_sha256"]:
+        raise ValueError("Original actual pilot differs")
     if cohort == "matched":
         assessment = read(DIRECTORY / "pilot-assessment.json")
         if not assessment["passed"] or assessment["result_sha256"] != sha(pilot_result):
@@ -219,7 +240,8 @@ async def run(
         return
     if not dispatch:
         raise ValueError("Explicit --dispatch required for model execution")
-    if (directory / (stage + "-launch.json")).exists():
+    result_stem = "B-recovery-v0.1" if recover_failed_b else stage
+    if (directory / (result_stem + "-launch.json")).exists():
         raise ValueError("Investigation already launched; no automatic redispatch")
     config = read(config_path)
     provider = OpenAIModelAdapter(
@@ -262,6 +284,17 @@ async def run(
             if stage != "A"
             else None
         )
+        if recover_failed_b:
+            previous = read(directory / "B-result.json")
+            if (
+                previous["runtime"]["snapshot"]["status"] != "FAILED"
+                or previous["runtime"]["snapshot"]["error"]["code"] != "RESEARCH_OUTPUT_INVALID"
+            ):
+                raise ValueError("Recovery requires the retained failed investigation")
+        elif condition == "baseline" and stage == "C":
+            previous = read(directory / "B-recovery-v0.1-result.json")
+            if previous["runtime"]["snapshot"]["status"] != "COMPLETED":
+                raise ValueError("Successful recovered B required before C")
         launch = await research.start(
             principal,
             record.id,
@@ -270,7 +303,7 @@ async def run(
         )
         ref = launch["run_id"]
         save_once(
-            directory / (stage + "-launch.json"),
+            directory / (result_stem + "-launch.json"),
             {
                 "run_ref": ref,
                 "source_sha256": hashlib.sha256(tools.text.encode()).hexdigest(),
@@ -310,7 +343,7 @@ async def run(
             "transitions": [x["body"] for x in transitions],
             "ledger_sha256": sha(OUTPUT / "budget.json"),
         }
-        result_path = directory / (stage + "-result.json")
+        result_path = directory / (result_stem + "-result.json")
         save_once(result_path, result)
         if runtime_record.snapshot.status != RunStatus.COMPLETED:
             raise ValueError("Investigation failed; retain receipts and stop")
@@ -382,6 +415,7 @@ def main() -> None:
     parser.add_argument("--stage", choices=("prepare", "A", "B", "C"), default="prepare")
     parser.add_argument("--dispatch", action="store_true")
     parser.add_argument("--resume-preparation", action="store_true")
+    parser.add_argument("--recover-failed-B", action="store_true")
     args = parser.parse_args()
     if args.action == "freeze":
         freeze()
@@ -397,6 +431,7 @@ def main() -> None:
                         args.stage,
                         args.dispatch,
                         args.resume_preparation,
+                        args.recover_failed_B,
                     )
                 )
 

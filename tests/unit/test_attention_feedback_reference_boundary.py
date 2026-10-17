@@ -4,10 +4,13 @@ These unpaid controls preserve the failed live reviewer verdict; they do not
 claim that semantic evaluation has been corrected.
 """
 
+import asyncio
+
 import pytest
 
 from pib.core.attention import AttentionFeedback, validate_attention
 from tests.unit.test_communication_meaning import boundary_case
+from tests.unit.test_final_brief import ScriptedModel
 
 
 @pytest.mark.parametrize("placement", ["basis", "personalization", "user_knowledge"])
@@ -69,3 +72,43 @@ def test_authorized_narrative_can_support_personalization_without_becoming_world
         }
     )
     validate_attention(context, proposal, review, context.assembled_at, requirement_semantics=True)
+
+
+@pytest.mark.parametrize("false_rejection", [False, True])
+def test_production_reference_guidance_is_shared_and_review_veto_remains_independent(
+    false_rejection,
+):
+    from pib.agents.research.attention import assess_attention
+    from pib.core.attention import REFERENCE_OWNERSHIP_GUIDANCE, NeedAttention
+
+    context, proposal, review, _ = boundary_case("A")
+    if false_rejection:
+        review = review.model_copy(update={"verdict": "REJECT"})
+    model = ScriptedModel([proposal.model_dump(mode="json"), review.model_dump(mode="json")])
+
+    async def revalidate():
+        pass
+
+    operation = assess_attention(
+        model,
+        context,
+        decision_ref="reference-ownership",
+        revalidate=revalidate,
+        now=lambda: context.assembled_at,
+        semantic_meaning=True,
+        requirement_semantics=True,
+        obligation_consistency=True,
+        reference_ownership=True,
+    )
+    if false_rejection:
+        with pytest.raises(ValueError, match="veto"):
+            asyncio.run(operation)
+    else:
+        asyncio.run(operation)
+    assert [r.prompt_version for r in model.requests] == [
+        "attention-proposal-v0.13",
+        "attention-review-v0.12",
+    ]
+    assert all(r.instructions.count(REFERENCE_OWNERSHIP_GUIDANCE) == 1 for r in model.requests)
+    field = NeedAttention.model_json_schema()["properties"]["personalization_refs"]
+    assert "Scoped feedback IDs are not narrative IDs" in field["description"]
