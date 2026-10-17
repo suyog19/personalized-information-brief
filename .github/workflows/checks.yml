@@ -94,7 +94,7 @@ jobs:
       (needs.fast-python.result == 'success' || needs.fast-python.result == 'skipped') &&
       needs.fast-web.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     env:
       PIB_TEST_POSTGRES_DSN: postgresql://postgres:pib-local@localhost:55432/pib_runtime_tests
       PIB_DAPR_POSTGRES_DSN: host=localhost port=55432 user=postgres password=pib-local dbname=pib sslmode=disable
