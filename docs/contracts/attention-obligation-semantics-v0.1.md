@@ -35,7 +35,16 @@ The evaluator must independently review the interpretation against full canonica
 requirements/evidence and cite candidate contradictions. Deterministic guards are
 unchanged and remain final enforcement, even for an independent ACCEPT.
 
-Versions: proposal prompt v0.11, review prompt v0.10, review policy v0.6. The existing
+For ASSESSED, `policy_basis_refs` contains exactly the one canonical_ref. Original
+expression/evidence refs belong in general basis_refs, not in this authority field.
+An extra ref is rejected, never silently stripped. Phase-one real calibration passed
+all nine independent Attention comparisons; generated proposal then added an expression
+evidence ref to this field and failed strict validation before review. That attempt
+remains recorded. A reference-only clarification resumes only unfinished operations;
+successful settled reviews are retained rather than repeatedly evaluated.
+
+Versions: proposal prompt v0.12, review prompt v0.11, review policy v0.6. Phase-one
+v0.11/v0.10 source is preserved at `381042d`. The existing
 Attention proposal/review v0.4 wire shapes remain; legacy prompts/policies and frozen
 failures are preserved. No application/SQL enablement is claimed until calibration
 passes. Existing independent Fidelity remains a separate actual-content veto.

@@ -274,6 +274,10 @@ exposure, fulfilment or cancellation. Reconsider existing commitments explicitly
 Resolve protection using effective_attention_policy: UNCHANGED preserves trusted
 input; unresolved ASSESSED cannot narrow protection; resolved ASSESSED may interpret
 only an unresolved input policy against CanonicalIntent, never weaken accepted policy.
+For ASSESSED, policy_basis_refs contains EXACTLY ONE value: this need's
+brief.intent.canonical_ref. Original expression, subject, research or other evidence
+refs belong in basis_refs, never as additional policy_basis_refs. For UNCHANGED,
+policy_basis_refs is empty and unused assessment fields retain their defaults.
 The review's obligation_rows join these existing fields using that application policy;
 they are not a semantic verdict or authority to accept the interpretation. Independently
 check it against full original requirements/evidence. For EACH protected row inspect
@@ -471,7 +475,7 @@ async def assess_attention(
             )
             + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
             input_json=json.dumps(payload),
-            prompt_version="attention-proposal-v0.11"
+            prompt_version="attention-proposal-v0.12"
             if obligation_consistency
             else "attention-proposal-v0.10"
             if requirement_semantics
@@ -540,7 +544,7 @@ async def assess_attention(
             )
             + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
             input_json=json.dumps(review_input),
-            prompt_version="attention-review-v0.10"
+            prompt_version="attention-review-v0.11"
             if obligation_consistency
             else "attention-review-v0.9"
             if requirement_semantics

@@ -164,10 +164,26 @@ def test_new_proposer_and_evaluator_share_semantics_and_retain_independent_veto(
         decision = asyncio.run(operation)
         assert decision.review_version == "attention-review-v0.6"
         validate_attention_decision(context, decision)
-    assert model.requests[0].prompt_version == "attention-proposal-v0.11"
-    assert model.requests[1].prompt_version == "attention-review-v0.10"
+    assert model.requests[0].prompt_version == "attention-proposal-v0.12"
+    assert model.requests[1].prompt_version == "attention-review-v0.11"
     assert model.requests[0].instructions == OBLIGATION_PROPOSAL_INSTRUCTIONS
     assert model.requests[1].instructions == OBLIGATION_REVIEW_INSTRUCTIONS
     for request in model.requests:
         assert request.instructions.count(OBLIGATION_SEMANTICS_GUIDANCE) == 1
     assert json.loads(model.requests[1].input_json) == obligation_review_input(context, proposal)
+
+
+def test_extra_expression_reference_is_not_silently_repaired_into_policy_authority():
+    context, proposal, _, _ = boundary_case("A")
+    need = context.needs[0]
+    judgment = proposal.needs[0].model_copy(
+        update={
+            "policy_status": "ASSESSED",
+            "communication_obligation": "REQUIRED",
+            "policy_basis_refs": (need.brief.intent.canonical_ref, "expression-evidence"),
+        }
+    )
+    proposal = proposal.model_copy(update={"needs": (judgment,)})
+    with pytest.raises(ValueError, match="exact canonical basis"):
+        obligation_review_input(context, proposal)
+    assert proposal.needs[0].policy_basis_refs[-1] == "expression-evidence"

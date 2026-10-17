@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Any
 
 from pib.agents.brief_composer import MEANING_FIDELITY_INSTRUCTIONS, BriefComposer
@@ -13,7 +14,6 @@ from pib.agents.research.attention import (
     OBLIGATION_PROPOSAL_INSTRUCTIONS,
     OBLIGATION_REVIEW_INSTRUCTIONS,
     assess_attention,
-    obligation_review_input,
 )
 from pib.core.attention import (
     AttentionContext,
@@ -33,8 +33,9 @@ from pib.core.final_brief import (
     validate_composition,
     validate_fidelity_references,
 )
-from pib.model.models import ModelRequest
+from pib.model.models import ModelRequest, ModelResponse
 from pib.model.schema import schema_hash
+from pib.runtime.policy import fingerprint
 from scripts.cluster4_attention_study import OUTPUT, ROOT, save_once
 from scripts.cluster4_blocked_obligation_study import (
     check_sources,
@@ -46,8 +47,8 @@ from scripts.cluster4_blocked_obligation_study import (
     sha,
 )
 
-PLAN = ROOT / "evals/attention/amendments/obligation-consistency-v0.1.json"
-RESULT = OUTPUT / "obligation-consistency-v0.1-result.json"
+PLAN = ROOT / "evals/attention/amendments/obligation-consistency-v0.2.json"
+RESULT = OUTPUT / "obligation-consistency-v0.2-result.json"
 CORPUS = ROOT / "evals/attention/development/evaluator-ownership-v0.1.json"
 PARENT_FREEZE = ROOT / "evals/attention/amendments/blocked-obligation-calibration-v0.2.json"
 
@@ -58,14 +59,44 @@ def prepare() -> None:
     annotation = OUTPUT / "blocked-obligation-independent-challenge-v0.4.json"
     if sha(annotation) != freeze["annotation_sha256"] or not read(annotation)["passed"]:
         raise ValueError("Original independent expectations must remain verified")
+    completed_path = OUTPUT / "obligation-consistency-v0.1-result.json"
+    completed = read(completed_path)
+    expected_order = [c["case_id"] for c in completed["cases"]]
+    if (
+        len(expected_order) != 9
+        or len(set(expected_order)) != 9
+        or any(not c["passed"] for c in completed["cases"])
+    ):
+        raise ValueError("Recovery requires all nine completed Attention comparisons to pass")
+    receipts = {
+        name: sha(OUTPUT / name)
+        for c in completed["cases"]
+        for name in [fingerprint("cluster4-obligations:v0.1:" + c["case_id"]) + "-provider.json"]
+    }
     plan = copy.deepcopy(parent)
     plan.update(
-        version="obligation-consistency-execution-v0.1",
+        version="obligation-consistency-execution-v0.2",
         authority="Owner Attention Obligation Consistency & Functional Recovery, 17 October 2026",
         parent_plan_sha256=sha(ROOT / "evals/attention/amendments/blocked-obligation-v0.6.json"),
         opening_ledger_sha256=sha(OUTPUT / "budget.json"),
-        opening_actual_usd="3.442732",
-        new_calls_bound=18,
+        opening_actual_usd=str(
+            sum(
+                (
+                    Decimal(str(c["charged_usd"]))
+                    for c in read(OUTPUT / "budget.json")["calls"]
+                    if c["status"] == "COMPLETED"
+                ),
+                Decimal(0),
+            )
+        ),
+        new_calls_bound=9,
+        completed_attention_result=completed_path.name,
+        completed_attention_result_sha256=sha(completed_path),
+        completed_attention_receipts=receipts,
+        completed_attention_plan_sha256=sha(
+            ROOT / "evals/attention/amendments/obligation-consistency-v0.1.json"
+        ),
+        execution_ref_prefix="cluster4-obligations:v0.2:",
         expectation_source_sha256=sha(PARENT_FREEZE),
         corpus_sha256=sha(CORPUS),
         reviewed_expectations=freeze["reviewed_expectations"],
@@ -114,13 +145,20 @@ async def run() -> None:
         raise ValueError("Frozen input/expectation/opening ledger changed")
     model, provider = await model_for(plan)
     corpus = read(CORPUS)
+    completed_path = OUTPUT / plan["completed_attention_result"]
+    if sha(completed_path) != plan["completed_attention_result_sha256"] or any(
+        sha(OUTPUT / name) != digest
+        for name, digest in plan["completed_attention_receipts"].items()
+    ):
+        raise ValueError("Completed immutable Attention evidence changed")
+    completed = {c["case_id"]: c for c in read(completed_path)["cases"]}
     cases = {c["case_id"]: c for c in corpus["attention_cases"]}
     accepted: dict[str, tuple[AttentionContext, AttentionDecision]] = {}
     results: list[dict[str, Any]] = []
     complete, error = False, None
 
     def record(value: dict[str, Any]) -> None:
-        save_once(OUTPUT / ("obligation-v01-" + value["case_id"] + ".json"), value)
+        save_once(OUTPUT / ("obligation-v02-" + value["case_id"] + ".json"), value)
         results.append(value)
         print(value["case_id"] + (": PASS" if value["passed"] else ": FAIL"), flush=True)
         if not value["passed"]:
@@ -132,18 +170,15 @@ async def run() -> None:
             context = AttentionContext.model_validate(case["context"])
             proposal = AttentionProposalV04.model_validate(case["proposal"])
             ref = "cluster4-obligations:v0.1:" + name
-            response = await model.generate(
-                ModelRequest(
-                    operation_ref=ref,
-                    instructions=OBLIGATION_REVIEW_INSTRUCTIONS,
-                    input_json=json.dumps(obligation_review_input(context, proposal)),
-                    prompt_version="attention-review-v0.10",
-                    output_schema_version="attention-review-v0.4",
-                    max_output_tokens=3500,
-                ),
-                AttentionReviewV04,
-            )
+            # Reconstruct the same accepted decisions from settled immutable receipts;
+            # do not rerun nine successful model comparisons after a reference-only fix.
+            receipt = read(OUTPUT / (fingerprint(ref) + "-provider.json"))
+            if receipt["operation_ref"] != ref:
+                raise ValueError("Completed operation identity differs")
+            response = ModelResponse.model_validate(receipt["response"])
             review = AttentionReviewV04.model_validate(response.output)
+            if review.model_dump(mode="json") != completed[name]["review"]:
+                raise ValueError("Completed review differs from frozen comparison")
             qualifiers = {
                 q.qualification_ref
                 for n in context.needs
@@ -169,6 +204,7 @@ async def run() -> None:
                     "effective_accept": actual,
                     "passed": actual == (plan["reviewed_expectations"][name] == "ACCEPT"),
                     "review": review.model_dump(mode="json"),
+                    "reused_operation_ref": ref,
                 }
             )
             if actual:
@@ -188,7 +224,7 @@ async def run() -> None:
         generated = await assess_attention(
             model,
             context,
-            decision_ref="cluster4-obligations:v0.1:generated-A",
+            decision_ref=plan["execution_ref_prefix"] + "generated-A",
             revalidate=model.check,
             now=lambda: datetime.now(UTC),
             semantic_meaning=True,
@@ -213,7 +249,7 @@ async def run() -> None:
                 context.needs[0].brief,
                 selection=attention_selection(context.needs[0], evaluated),
                 communication_meaning=evaluated.proposal.communication_meanings[0],
-                operation_ref="cluster4-obligations:v0.1:" + name + ":render",
+                operation_ref=plan["execution_ref_prefix"] + name + ":render",
                 now=lambda: datetime.now(UTC),
             )
             record(
@@ -247,7 +283,7 @@ async def run() -> None:
         for case in negative_cases:
             response = await model.generate(
                 ModelRequest(
-                    operation_ref="cluster4-obligations:v0.1:" + case["case_id"],
+                    operation_ref=plan["execution_ref_prefix"] + case["case_id"],
                     instructions=MEANING_FIDELITY_INSTRUCTIONS,
                     input_json=json.dumps(case["evaluation_input"]),
                     prompt_version="brief-fidelity-v0.12",
