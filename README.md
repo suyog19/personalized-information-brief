@@ -1,13 +1,14 @@
 # Personalized Information Brief (PIB)
 
-**17 October historical-context correction: functional recovery remains BLOCKED.**
-The existing authorized history reader now supplies prior publication/finding meaning
-to Attention and its independent evaluator. In the single controlled B continuation,
-both recognized A's delivered period and proposed justified silence with calibration
-still deferred. Admission rejected `finding:calibration-a`: the historical finding is
-visible but missing from the existing basis-reference catalog. No new publication,
-exposure or commitment transition occurred. C was not launched; no second correction
-cycle followed. [Focused evidence](docs/implementation/cluster4-readiness-v0.1.md).
+**Cluster 4 engineering integration approved in principle; functional acceptance pending.**
+The local candidate is reconciled with `sj-integrated`. On merge its designation is
+**integrated for development, functional acceptance pending**. Implemented Attention,
+reviewed meaning, publication, exposure and scoped-feedback capabilities are retained.
+Experimental semantic v0.1 execution is explicitly unavailable at new-start/resume
+admission until historical-reference and prompt-attribution defects are corrected.
+Legacy accepted Clusters 1?3 execution and authorized historical reads remain available.
+No Cluster 5 learning is added. Push/PR/CI/merge remain pending their authorization and
+review gates. [Integration record](docs/implementation/cluster4-engineering-integration-v0.1.md).
 
 Earlier checkpoints follow.
 

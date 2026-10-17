@@ -1,15 +1,16 @@
 # Current working PIB system (development baseline)
 
-**17 October historical context composition: implemented, admission integration blocked.**
-Attention reuses existing `ResearchHistoryPort`/`HistoricalResearchContext`, including
-actual published text and exact historical candidate joins. The same authorized
-context reaches independent review, participates in decision fingerprints and source
-dependencies, and is revalidated with bounded expiry. No new service, database schema,
-migration, Research/Composer/Fidelity change or Cluster 5 learning was introduced.
-The first controlled continuation confirms improved historical interpretation but
-fails the unchanged reference guard because historical finding IDs were not added
-to its admitted basis catalog. Runtime capability attribution also needs alignment.
-No automatic second correction follows. [Evidence](../implementation/cluster4-readiness-v0.1.md).
+**Cluster 4 engineering foundation: integration candidate, functional acceptance pending.**
+The nine approved architectural principles remain unchanged. Research retains factual
+authority; Attention proposes meaning; separate Attention review and Fidelity retain
+their responsibilities; the application controls publication and atomic exposure /
+commitment transitions. Reviewed-meaning v0.1 source remains present but its programme
+execution is unsupported at application and Runtime start/resume admission. This
+quarantines historical-reference and prompt-attribution defects without fallback
+publication. Rights validation and retained-history read contracts remain unchanged.
+Legacy all-findings, accepted Clusters 1?3 and existing scoped User Understanding
+remain supported. No learning/generalization infrastructure is added for Cluster 5.
+[Engineering integration record](../implementation/cluster4-engineering-integration-v0.1.md).
 
 Earlier checkpoints follow.
 

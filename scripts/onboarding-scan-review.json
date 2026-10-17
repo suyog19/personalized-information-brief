@@ -31,6 +31,27 @@
       "match_sha256": "1c73b03b2bafbc357af58b86782d77ad3e04d4b96a51d684f420b048da2ff003",
       "line_sha256": "9bf5cd19b6f4970428480dd655a53d463572dd9d582b7cfd7b171fe6fd29689e",
       "reason": "Public Google disk-tier vocabulary suffix, not a key."
+    },
+    {
+      "path": "tests/unit/test_brief_rendering.py",
+      "label": "OpenAI key",
+      "match_sha256": "693f5072f49dad8d5fac77242b0ef1cad8c3b74d7b93cd9f4a54b64937efe0a3",
+      "line_sha256": "92e64154821c5ca550d468edb2633e951b1e023e792daa544bf52105d2e3368d",
+      "reason": "Synthetic privacy rejection fixture made from the ordered lowercase alphabet with a token prefix; not a provider-issued credential. Test remains unchanged."
+    },
+    {
+      "path": "tests/unit/test_qualification_coverage.py",
+      "label": "OpenAI key",
+      "match_sha256": "693f5072f49dad8d5fac77242b0ef1cad8c3b74d7b93cd9f4a54b64937efe0a3",
+      "line_sha256": "f67c8388763babf17d8455b27ca30a57be66a9580a5cc43e4c30471a7d58b7e6",
+      "reason": "Synthetic privacy rejection fixture made from the ordered lowercase alphabet with a token prefix; not a provider-issued credential. Test remains unchanged."
+    },
+    {
+      "path": "tests/unit/test_research_privacy.py",
+      "label": "OpenAI key",
+      "match_sha256": "693f5072f49dad8d5fac77242b0ef1cad8c3b74d7b93cd9f4a54b64937efe0a3",
+      "line_sha256": "c002c6762cfc02455ae142a9b099e83222bb34f325b3e703e201876226367e76",
+      "reason": "Synthetic privacy rejection fixture made from the ordered lowercase alphabet with a token prefix; not a provider-issued credential. Test remains unchanged."
     }
   ]
 }

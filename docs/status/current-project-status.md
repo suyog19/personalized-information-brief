@@ -1,15 +1,15 @@
 # PIB development status
 
-**17 October focused historical correction: BLOCKED; execution stopped.**
-Source `33347ef`, freeze `54d3461`: both real-model Attention judgments now recognize
-A's actual publication and continued calibration obligation. The unchanged guard
-rejects a historical finding citation omitted from `attention_basis_refs()`. B failed
-before admission/publication; A's fulfilled period and open calibration are unchanged.
-C and Composer/Fidelity were not dispatched. Runtime capability prompt attribution
-also remains stale. Focused checks: 125 unit, 45 Attention/PostgreSQL/Dapr, two history
-PostgreSQL passes. No full-suite repeat or second correction/retest. Settled
-USD5.190680, unresolved USD0.292604, remaining USD4.516716.
-[Evidence and remaining blockers](../implementation/cluster4-readiness-v0.1.md).
+**Cluster 4: engineering integration approved; local candidate prepared.**
+Designation upon merge: **integrated for development, functional acceptance pending**.
+Target `sj-integrated` at `93e1dcc` is already an ancestor. Source `7a0aa36` quarantines
+semantic v0.1 through existing programme/start/resume admission without changing wire
+schemas or source-rights validation. Legacy accepted Clusters 1?3 remain supported.
+Actual selective publication/exposure evidence is retained. Historical reference
+admission, prompt attribution and longitudinal acceptance remain incomplete;
+personalization benefit is unverified. Cluster 5 learning remains deferred.
+The workbook keeps incomplete capabilities Partial. No new models or hosted CI ran.
+[Integration evidence and review boundary](../implementation/cluster4-engineering-integration-v0.1.md).
 
 Earlier checkpoints follow.
 

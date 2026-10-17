@@ -1,5 +1,14 @@
 # Cluster 4 Attention Intelligence: architectural decision record v0.1
 
+Owner-approved engineering integration candidate: **integrated for development,
+functional acceptance pending upon merge**. The nine principles below are unchanged.
+Experimental reviewed-meaning v0.1 execution is quarantined using existing programme
+admission; its implementation and historical evidence remain retained. See the
+[controlled integration record](../implementation/cluster4-engineering-integration-v0.1.md)
+for availability, local verification and the PR/CI/merge boundary.
+
+Prior checkpoints follow.
+
 17 October closure: scoped feedback reference ownership is corrected without durable
 learning. Actual selective publications and exact exposure are demonstrated, but the
 independent baseline journey audit rejects historical obligation/correction association.

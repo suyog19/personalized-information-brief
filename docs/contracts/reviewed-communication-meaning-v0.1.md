@@ -158,3 +158,9 @@ first controlled continuation is blocked because `attention_basis_refs()` omits
 historical finding IDs. Runtime capability prompt attribution also lags exact request
 versions. Preserve both defects for owner review; no second correction was performed.
 See the focused historical result in the Cluster 4 readiness report.
+
+Engineering integration availability: reviewed-meaning v0.1 is retained as a readable
+contract but unavailable for new programme execution or Runtime resume. The existing
+programme admission field controls this fence; no new serialized flag is introduced.
+Removing the fence requires reviewed reference-admission/version corrections and
+a separately governed functional continuation. Legacy all-findings remains supported.

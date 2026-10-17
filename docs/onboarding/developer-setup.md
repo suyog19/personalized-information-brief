@@ -1,14 +1,15 @@
 # PIB full-stack local developer setup (Windows DEV)
 
-**17 October focused continuation stop: do not redispatch B or launch C.**
-Frozen historical-context source `33347ef` and plan `54d3461` reuse the authorized
-pilot A. B's proposer/reviewer correctly recognize A and defer calibration, but
-admission rejects a historical finding absent from the reference catalog. Preserve
-`historical-meaning-v0.1/B-result.json`, requests/reviews, all older runs and the ledger.
-C has not run; a second correction/retest is outside this assignment. Actual request
-prompt versions are v0.14/v0.13; the runtime capability manifest still says v0.13/v0.12.
-No new uncertainty arose: settled USD5.190680, retained unknown USD0.292604, remaining
-USD4.516716 under USD10. [Evidence](../implementation/cluster4-readiness-v0.1.md).
+**Cluster 4 engineering integration candidate: semantic v0.1 execution is unavailable.**
+Legacy approved programmes omit `communication_meaning_version` and retain their
+existing execution path. A retained semantic v0.1 programme remains parseable and
+its otherwise-authorized history remains readable, but new starts and Runtime resumes
+fail existing unavailable admission errors before models or publication. Do not remove
+that fence, silently fall back to legacy publication, or redispatch frozen studies.
+Historical reference admission and prompt attribution need separately reviewed fixes.
+No new model evaluation is required for this engineering integration. Opening the
+ready PR requires the existing separate CI-cost approval; no push/PR/merge has occurred.
+[Operational and review record](../implementation/cluster4-engineering-integration-v0.1.md).
 
 Earlier checkpoints follow.
 

@@ -1,5 +1,16 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
+## Engineering integration status
+
+Owner approval permits integration as **integrated for development, functional
+acceptance pending upon merge**. The local candidate retains this functional evidence
+and quarantines experimental semantic v0.1 execution at existing admission gates.
+No functional acceptance or successful completion of the failed continuation is
+implied. The [controlled integration record](cluster4-engineering-integration-v0.1.md)
+tracks current verification, capabilities, defects and the PR-cost/review boundary.
+
+The functional assessments below retain their original revision attribution.
+
 ## Focused historical-context correction ? 17 October 2026
 
 **BLOCKED. No second correction/retest cycle was started.** The single controlled
