@@ -6,16 +6,18 @@ The semantic learner or ModelPort is injected; credentials stay outside this mod
 
 import json
 import math
+from collections.abc import Awaitable, Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from pib.adapters.postgres.database import Database
+from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.evidence import PostgresConversationRepository
 from pib.adapters.postgres.learning_evidence import PostgresLearningEvidence
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
 from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
 from pib.agents.knowledge_learning.agent import KnowledgeLearningAgent, prepare_request
+from pib.agents.knowledge_learning.independent import IndependentlyReviewedLearning
 from pib.agents.knowledge_learning.models import LearningResponse
 from pib.application.knowledge_capability import (
     AuthorizedKnowledgeCapability,
@@ -30,16 +32,21 @@ from pib.application.user_knowledge_learning import (
 from pib.application.user_understanding import PrivacyReview, UserUnderstandingService
 from pib.bootstrap.learning_semantics import DurableLearningSemantics
 from pib.core.errors import ErrorCategory
-from pib.identity.models import AuthorizationRequest
+from pib.core.feedback import FeedbackLearningContext
+from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
 from pib.memory.learning import EvidenceContext
+from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied
+from pib.model.guarded import RevalidatingModel
+from pib.model.models import ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
 from pib.observability.models import TelemetryEvent
 from pib.observability.ports import TelemetryPort
 from pib.persistence.models import ConversationEvidence
 from pib.runtime.execution import Intake, StepResult
+from pib.runtime.model import DurableModelGateway
 from pib.runtime.models import ResumeRequest, StartRequest
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import AgentRunRecord
@@ -57,6 +64,8 @@ class KnowledgeLearningExecution:
         model: ModelPort | None = None,
         input_token_price_usd: float = 0,
         output_token_price_usd: float = 0,
+        feedback_source_check: Callable[[Principal, tuple[str, ...]], Awaitable[None]]
+        | None = None,
     ) -> None:
         if semantics is None and model is None:
             raise ValueError("A semantic learner or ModelPort is required")
@@ -75,6 +84,11 @@ class KnowledgeLearningExecution:
         self.model = model
         self.input_token_price_usd = input_token_price_usd
         self.output_token_price_usd = output_token_price_usd
+        self.feedback_source_check = feedback_source_check
+        self.feedback_contexts: (
+            Callable[[Principal, tuple[str, ...]], Awaitable[tuple[FeedbackLearningContext, ...]]]
+            | None
+        ) = None
 
     async def prepare_start(self, request: StartRequest) -> Intake:
         if request.input.get("mode") == "CORRECTION":
@@ -269,7 +283,91 @@ class KnowledgeLearningExecution:
                 return await self._step(record)
         return await self._step(record)
 
-    def _learner(self, record: AgentRunRecord, signal: LearningSignal) -> DurableLearningSemantics:
+    def _learner(
+        self,
+        record: AgentRunRecord,
+        signal: LearningSignal,
+        contexts: tuple[FeedbackLearningContext, ...] = (),
+    ) -> SemanticLearningPort:
+        if any(e.source_ref.startswith("atf_") for e in signal.evidence_context) or any(
+            ref.startswith("feedback-learning:")
+            for narrative in signal.current_narratives
+            for ref in narrative.evidence_refs
+        ):
+            if (
+                record.snapshot.versions.capability_versions.get("feedback-learning-review")
+                != "v0.1"
+                or self.model is None
+                or self.feedback_source_check is None
+                or self.feedback_contexts is None
+            ):
+                raise KnowledgeDenied("Independently reviewed feedback learning unavailable")
+
+            async def check() -> None:
+                if not await self.restore_fence.verify():
+                    raise KnowledgeDenied("Restore reconciliation required")
+                allowed = await self.authorization.authorize(
+                    AuthorizationRequest(
+                        principal=record.principal,
+                        action="pii.knowledge.learn",
+                        resource_ref="knowledge:owner",
+                    )
+                )
+                if not allowed.allowed:
+                    raise KnowledgeDenied("Learning denied")
+                await self.evidence.resolve(record.principal, signal.evidence_refs)
+                repository = PostgresUserKnowledgeRepository(self.database)
+                if (
+                    not (await repository.controls(record.principal)).learning_enabled
+                    or await repository.generation(record.principal) != signal.expected_generation
+                ):
+                    raise KnowledgeDenied("Learning generation changed")
+                assert self.feedback_source_check is not None
+                await self.feedback_source_check(
+                    record.principal,
+                    tuple(
+                        sorted(
+                            set(signal.evidence_refs)
+                            | {ref for n in signal.current_narratives for ref in n.evidence_refs},
+                        )
+                    ),
+                )
+
+                assert self.feedback_contexts is not None
+                current_contexts = await self.feedback_contexts(
+                    record.principal,
+                    tuple(
+                        sorted(
+                            set(signal.evidence_refs)
+                            | {ref for n in signal.current_narratives for ref in n.evidence_refs}
+                        )
+                    ),
+                )
+                if current_contexts != contexts:
+                    raise KnowledgeDenied("Feedback learning context changed")
+
+            async def screen(response: ModelResponse) -> None:
+                text = json.dumps(response.output, ensure_ascii=False)
+                if contains_obvious_secret_or_payment_data(text):
+                    raise KnowledgeDenied("Learning output privacy denied")
+                if not await self.privacy.permit_narrative(record.principal, text):
+                    raise KnowledgeDenied("Learning output privacy denied")
+
+            model = DurableModelGateway(
+                provider=RevalidatingModel(self.model, check, screen),
+                repository=PostgresRuntimeRepository(self.database, record.snapshot.versions),
+                principal=record.principal,
+                agent_run_id=record.snapshot.agent_run_id,
+                conversation_id=record.conversation_id,
+                versions=record.snapshot.versions,
+                telemetry=self.telemetry,
+                timeout_seconds=record.limits.operation_timeout_seconds,
+                input_token_price_usd=self.input_token_price_usd,
+                output_token_price_usd=self.output_token_price_usd,
+            )
+            return IndependentlyReviewedLearning(
+                model, check, record.limits.max_output_tokens, contexts
+            )
         learner = self.semantics
         attribution: dict[str, object] = {}
         usage = None
@@ -378,7 +476,9 @@ class KnowledgeLearningExecution:
                 working_state={"event_ref": signal.event_ref, "outcome": previous},
                 semantic_terminal=True,
             )
-        repo = PostgresUserKnowledgeRepository(self.database, record.snapshot.agent_run_id)
+        repo = PostgresUserKnowledgeRepository(
+            self.database, record.snapshot.agent_run_id, signal.evidence_refs
+        )
         if not (await repo.controls(record.principal)).learning_enabled:
             outcome = "DISABLED"
         elif committed := await repo.batch_status(record.principal, signal.event_ref):
@@ -403,13 +503,50 @@ class KnowledgeLearningExecution:
                             e.source_occurred_at.isoformat() if e.source_occurred_at else None,
                         )
                         for e in evidence
-                    )
-                    if signal.mode == "REFLECTIVE"
-                    else (),
+                    ),
                 )
+                context_refs = tuple(
+                    sorted(
+                        set(signal.evidence_refs)
+                        | {ref for n in signal.current_narratives for ref in n.evidence_refs}
+                    )
+                )
+                contexts = (
+                    await self.feedback_contexts(record.principal, context_refs)
+                    if self.feedback_contexts
+                    else ()
+                )
+                if contexts:
+                    # Bind every consumed origin, including inherited narratives, before
+                    # a provider can return private context-derived text to the ledger.
+                    async with self.database.transaction() as cx:
+                        current_generation = await repo._lock_generation(
+                            cx, repo._scope(record.principal)
+                        )
+                        if current_generation != generation:
+                            raise KnowledgeDenied("Learning generation changed")
+                        for context in contexts:
+                            await cx.execute(
+                                "INSERT INTO pii.feedback_private_dependencies VALUES "
+                                "(%s,%s,%s,%s,true) ON CONFLICT DO NOTHING",
+                                (
+                                    owner_scope(record.principal),
+                                    record.snapshot.agent_run_id,
+                                    context.feedback_ref,
+                                    generation,
+                                ),
+                            )
+                        live = await (
+                            await cx.execute(
+                                "SELECT pii.feedback_private_live(%s,%s) AS live",
+                                (owner_scope(record.principal), record.snapshot.agent_run_id),
+                            )
+                        ).fetchone()
+                        if not live or not live["live"]:
+                            raise KnowledgeDenied("Feedback learning dependencies revoked")
                 outcome = await LearningCoordinator(
                     UserUnderstandingService(repo, self.privacy),
-                    self._learner(record, signal),
+                    self._learner(record, signal, contexts),
                 ).execute(record.principal, signal)
             except KnowledgeDenied:
                 outcome = "DENIED"

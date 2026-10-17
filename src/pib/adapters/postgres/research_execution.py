@@ -1,5 +1,6 @@
 """Owner/version-fenced commands, ordered events and aggregate research exposure."""
 
+from collections.abc import Awaitable, Callable
 from math import isfinite
 from typing import Any
 
@@ -68,8 +69,10 @@ class PostgresResearchSessions:
     def __init__(self, database: Database) -> None:
         self.database = database
         self.artifacts = PostgresResearchRepository(database)
+        self.private_context_check: Callable[[Principal, str], Awaitable[None]] | None = None
 
     async def runtime_record(self, principal: Principal, run_ref: str) -> AgentRunRecord | None:
+        await self._private_access(principal, run_ref)
         async with self.database.transaction() as cx:
             row = await (
                 await cx.execute(
@@ -79,7 +82,27 @@ class PostgresResearchSessions:
                     (owner_scope(principal), run_ref),
                 )
             ).fetchone()
+        await self._private_access(principal, run_ref)
         return AgentRunRecord.model_validate(row["record"]) if row else None
+
+    async def _private_access(self, principal: Principal, run_ref: str) -> None:
+        async with self.database.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT pii.personal_research_live(%s,%s) AS live, "
+                    "EXISTS(SELECT 1 FROM pii.personal_research_bindings "
+                    "WHERE owner_scope=%s AND run_ref=%s) AS personal",
+                    (owner_scope(principal), run_ref, owner_scope(principal), run_ref),
+                )
+            ).fetchone()
+        if not row or not row["live"]:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PERSONAL_RESEARCH_PRIVATE_UNAVAILABLE")
+        if row["personal"]:
+            if self.private_context_check is None:
+                raise fail(
+                    ErrorCategory.AUTHORIZATION_DENIED, "PERSONAL_RESEARCH_ACCESS_UNAVAILABLE"
+                )
+            await self.private_context_check(principal, run_ref)
 
     async def permits(self, principal: Principal, run_ref: str) -> tuple[SourcePermit, ...]:
         async with self.database.transaction() as cx:
@@ -398,6 +421,7 @@ class PostgresResearchSessions:
             )
 
     async def completion(self, principal: Principal, run_ref: str) -> ResearchCompletion | None:
+        await self._private_access(principal, run_ref)
         async with self.database.transaction() as cx:
             await retained_run(cx, owner_scope(principal), run_ref)
             row = await (
@@ -406,6 +430,7 @@ class PostgresResearchSessions:
                     (owner_scope(principal), run_ref),
                 )
             ).fetchone()
+        await self._private_access(principal, run_ref)
         return ResearchCompletion.model_validate(row["body"]) if row else None
 
     async def finish(
@@ -594,6 +619,7 @@ class PostgresResearchSessions:
                 )
 
     async def events(self, principal: Principal, run_ref: str) -> tuple[dict[str, Any], ...]:
+        await self._private_access(principal, run_ref)
         async with self.database.transaction() as cx:
             await retained_run(cx, owner_scope(principal), run_ref)
             rows = await (
@@ -604,6 +630,7 @@ class PostgresResearchSessions:
                     (owner_scope(principal), run_ref),
                 )
             ).fetchall()
+        await self._private_access(principal, run_ref)
         return tuple({"sequence": row["sequence"], **row["body"]} for row in rows)
 
     async def reserve(

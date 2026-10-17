@@ -599,6 +599,11 @@ class PostgresAttentionRepository:
             fingerprint(feedback.model_dump(mode="json", exclude={"recorded_at"})),
         )
         async with self.database.transaction() as cx:
+            # Serialize source capture with the established owner lifecycle lock.
+            await cx.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                (scope + ":retention",),
+            )
             brief = await (
                 await cx.execute(
                     "SELECT * FROM pii.final_briefs WHERE owner_scope=%s AND brief_ref=%s "

@@ -117,3 +117,62 @@ def test_correction_envelope_does_not_exempt_or_strip_replacement_content():
         assert len(model.requests) == 1
 
     asyncio.run(exercise())
+
+
+def test_feedback_task_purpose_is_separate_from_durable_learning():
+    async def exercise():
+        owner = Principal(user_id="task-owner")
+        observation = ConversationEvidence(
+            evidence_ref="atf_fixture",
+            conversation_id="feedback:fixture",
+            role="user",
+            original_expression=(
+                "Shorten this one; I am unsure the public inflation claim is right."
+            ),
+        )
+        provider = Provider(
+            {"decision": "PERMIT", "minimized_excerpt": observation.original_expression}
+        )
+        policy = LocalKnowledgePrivacy(provider)
+        assert (
+            await policy.sanitize_feedback(owner, observation, "OBSERVATION")
+            == observation.original_expression
+        )
+        request = provider.requests[-1]
+        assert json.loads(request.input_json)["mode"] == "FEEDBACK_OBSERVATION"
+        assert request.prompt_version == "local-task-privacy-v0.1"
+        # This separate path retains the existing durable admission purpose/version.
+        await policy.sanitize(owner, observation)
+        assert json.loads(provider.requests[-1].input_json)["mode"] == "EXCERPT"
+        assert provider.requests[-1].prompt_version == "local-knowledge-privacy-v0.2"
+
+    asyncio.run(exercise())
+
+
+def test_task_context_is_not_cached_as_learning_excerpt_and_whole_output_is_screened():
+    async def exercise():
+        owner = Principal(user_id="task-owner")
+        provider = Provider()
+        policy = LocalKnowledgePrivacy(provider)
+        context = ConversationEvidence(
+            evidence_ref="atf_context",
+            conversation_id="feedback:context",
+            role="user",
+            original_expression="Published general research: public medical studies disagree.",
+        )
+        assert (
+            await policy.sanitize_feedback(owner, context, "CONTEXT") == context.original_expression
+        )
+        assert not policy._excerpts
+        assert json.loads(provider.requests[-1].input_json)["mode"] == "TASK_OUTPUT"
+        assert await policy.permit_task_output(owner, context.original_expression)
+        assert len(provider.requests) == 1
+        provider.output = {"decision": "DENY", "minimized_excerpt": ""}
+        assert not await policy.permit_task_output(owner, "A different private candidate")
+        provider.output = {"decision": "PERMIT", "minimized_excerpt": "partial"}
+        with pytest.raises(KnowledgeDenied):
+            await policy.permit_task_output(owner, "Whole prohibited output cannot be rewritten")
+        with pytest.raises(KnowledgeDenied):
+            await policy.sanitize_feedback(owner, context, "UNKNOWN")
+
+    asyncio.run(exercise())

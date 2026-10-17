@@ -19,3 +19,6 @@
 /evals/attention/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
 /docs/contracts/reviewed-communication-meaning-v0.1.md -text whitespace=trailing-space,space-before-tab,cr-at-eol
 /migrations/0028_attention_qualifications.sql -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Preserve the owner-approved Cluster 5 scenario artifact byte-for-byte.
+/docs/implementation/cluster5-acceptance-scenarios-v0.2.md -text

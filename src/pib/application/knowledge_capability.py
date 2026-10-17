@@ -26,6 +26,14 @@ class TaskScope(Protocol):
     async def permitted(self, principal: Principal, task_ref: str) -> bool: ...
 
 
+class KnowledgeSourceAccess(Protocol):
+    async def revalidate_narratives(
+        self,
+        principal: Principal,
+        narratives: tuple[Narrative, ...],
+    ) -> None: ...
+
+
 class TrackingTaskScope:
     def __init__(self, repository: TrackingRepository) -> None:
         self.repository = repository
@@ -66,12 +74,14 @@ class AuthorizedKnowledgeCapability:
         restore_fence: RestoreFence,
         task_scope: TaskScope,
         semantics: SemanticLearningPort | None = None,
+        source_access: KnowledgeSourceAccess | None = None,
     ) -> None:
         self.service = service
         self.authorization = authorization
         self.restore_fence = restore_fence
         self.task_scope = task_scope
         self.semantics = semantics
+        self.source_access = source_access
 
     async def _authorize(self, principal: Principal, action: str, resource: str) -> None:
         if not await self.restore_fence.verify():
@@ -86,9 +96,17 @@ class AuthorizedKnowledgeCapability:
         if not decision.allowed:
             raise KnowledgeDenied("Knowledge authorization denied")
 
+    async def _sources(self, principal: Principal, narratives: tuple[Narrative, ...]) -> None:
+        if self.source_access:
+            await self.source_access.revalidate_narratives(principal, narratives)
+        elif any(r.startswith("feedback-learning:") for n in narratives for r in n.evidence_refs):
+            raise KnowledgeDenied("Knowledge origin access capability unavailable")
+
     async def list_active(self, principal: Principal) -> tuple[Narrative, ...]:
         await self._authorize(principal, "pii.knowledge.manage", "knowledge:owner")
-        return await self.service.repository.list_active(principal)
+        narratives = await self.service.repository.list_active(principal)
+        await self._sources(principal, narratives)
+        return narratives
 
     async def set_controls(
         self,
@@ -247,6 +265,7 @@ class AuthorizedKnowledgeCapability:
                 max_chars=request.max_chars,
                 candidate_refs=request.candidate_refs,
             )
+            await self._sources(principal, result.narratives)
             return replace(
                 result,
                 snapshot_ref=(
@@ -277,6 +296,13 @@ class AuthorizedKnowledgeCapability:
             if not await self.task_scope.permitted(principal, task_ref):
                 logger.warning("knowledge.revalidate.task_denied")
                 return False
+            await self._sources(
+                principal,
+                await self.service.repository.list_active(
+                    principal,
+                    for_personalization=True,
+                ),
+            )
             return await self.service.context_still_current(principal, generation)
         except KnowledgeDenied:
             logger.warning("knowledge.revalidate.denied")

@@ -1,5 +1,15 @@
 # Personalized Information Brief (PIB)
 
+**Cluster 5 feature implementation and verification in progress.**
+The dedicated `feat/cluster5-feedback-adaptation` branch extends existing scoped feedback,
+User Understanding and Research with reviewed learning and advisory adaptation. It has
+not received functional acceptance. Independent design and integration reviews identified
+and resolved blocking issues; final review and governed semantic evidence remain pending.
+Cluster 4 semantic v0.1 quarantine remains enforced.
+[Current Cluster 5 traceability](docs/implementation/cluster5-traceability-v0.1.md).
+
+Earlier checkpoints follow.
+
 **Cluster 4 engineering integration approved in principle; functional acceptance pending.**
 The local candidate is reconciled with `sj-integrated`. On merge its designation is
 **integrated for development, functional acceptance pending**. Implemented Attention,

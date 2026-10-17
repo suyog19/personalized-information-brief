@@ -1,5 +1,18 @@
 # PIB development status
 
+**Cluster 5: implementation on a dedicated feature branch; acceptance pending.**
+Feedback interpretation, existing-learner handoff with independent proposal review,
+source-dependent privacy lifecycle, opt-in research advisory use and paired-benefit
+measurement contracts are implemented. Python FAST passes 1,501 tests; local positive
+feedback-to-future-research on/off paths pass with scripted semantic outputs. These
+are control evidence. Development calibration has independent review approval but
+has not run; real semantic usefulness, longitudinal benefit and owner acceptance
+remain unproven. Full isolated PostgreSQL/Dapr regression is underway. The owner
+authorized at most USD10 for C5 evaluations, excluding hosted CI.
+[Living matrix](../implementation/cluster5-traceability-v0.1.md).
+
+Earlier checkpoints follow.
+
 **Cluster 4: engineering integration approved; local candidate prepared.**
 Designation upon merge: **integrated for development, functional acceptance pending**.
 Target `sj-integrated` at `93e1dcc` is already an ancestor. Source `7a0aa36` quarantines

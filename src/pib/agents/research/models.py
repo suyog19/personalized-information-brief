@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, Field, HttpUrl, model_validator
+from pydantic import AwareDatetime, Field, HttpUrl, JsonValue, model_validator
 
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.fulfilment import HistoricalResearchContext
@@ -66,6 +66,9 @@ class ResearchSourceScope(Contract):
 
 
 class ResearchInput(Contract):
+    advisory: dict[str, JsonValue] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     new_world_identity_refs: tuple[WorldIdentity, ...] = Field(default=(), max_length=12)
     world_knowledge_available: bool = False
     world_context: tuple[WorldRevision, ...] = Field(default=(), max_length=12)

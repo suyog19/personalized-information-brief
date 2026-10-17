@@ -29,6 +29,8 @@ from pib.application.attention import AttentionIntelligence
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
 from pib.application.research_history import ResearchHistoryPort
+from pib.application.research_personalization import PersonalResearchState
+from pib.application.user_understanding import PrivacyReview, TaskPrivacyReview
 from pib.application.workbench import ConversationHistoryPort
 from pib.application.world import WorldKnowledge, WorldResearchTool
 from pib.core.attention import AttentionNeed, AttentionProposalV04, attention_selection
@@ -55,6 +57,7 @@ from pib.core.world import (
 )
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
+from pib.memory.personalization import AdvisoryContext, PersonalizationPort
 from pib.memory.research_privacy import (
     contains_research_secret_or_payment_data,
     mask_research_opaque_identities,
@@ -144,6 +147,9 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "research-storage": "v0.1",
             "research-revision": RESEARCH_REVISION_VERSION,
             "platform-iam": "v0.2",
+            **(
+                {"research-personalization": "v0.1"} if program.personalization_approval_ref else {}
+            ),
             **(
                 {
                     "world-knowledge": "v0.1",
@@ -367,6 +373,9 @@ class ResearchExecution:
         tracking: TrackingRepository | None = None,
         history: ConversationHistoryPort | None = None,
         composition_attempts: int = 2,
+        personalization: PersonalizationPort | None = None,
+        personal_state: PersonalResearchState | None = None,
+        privacy: PrivacyReview | None = None,
     ) -> None:
         self.model, self.operations, self.sessions, self.artifacts = (
             model,
@@ -387,6 +396,24 @@ class ResearchExecution:
         self.research_history: ResearchHistoryPort | None = None
         self.world_knowledge: WorldKnowledge | None = None
         self.attention: AttentionIntelligence | None = None
+        self.personalization, self.personal_state, self.privacy = (
+            personalization,
+            personal_state,
+            privacy,
+        )
+
+    async def _personal_context(self, launch: ResearchLaunch) -> AdvisoryContext:
+        if (
+            self.personalization is None
+            or self.personal_state is None
+            or not isinstance(self.privacy, TaskPrivacyReview)
+        ):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PERSONALIZATION_UNAVAILABLE")
+        return await self.personalization.retrieve(
+            launch.start.principal,
+            launch.admission.tracking_ref,
+            "research",
+        )
 
     async def _dialogue(
         self, launch: ResearchLaunch
@@ -433,6 +460,15 @@ class ResearchExecution:
         await ResearchOperationGate(
             self.artifacts, self.authorization, request.principal, run_ref, request.agent_run_id
         ).check()
+        personal: dict[str, Any] = {}
+        if (
+            launch.program.personalization_approval_ref
+            and request.input.get("purpose") != "fulfilment"
+        ):
+            context = await self._personal_context(launch)
+            assert self.personal_state is not None
+            await self.personal_state.bind(request.principal, launch, context)
+            personal = {"personal_context_fingerprint": fingerprint(context.model_payload())}
         dialogue, dialogue_status, dialogue_limits = await self._dialogue(launch)
         history_refs = (
             await self.research_history.select(
@@ -484,6 +520,7 @@ class ResearchExecution:
                 role="research_command",
             ),
             working_state={
+                **personal,
                 **continuity,
                 "run_ref": run_ref,
                 "iteration": 0,
@@ -514,6 +551,37 @@ class ResearchExecution:
 
     async def step(self, record: AgentRunRecord) -> StepResult:
         try:
+            if "personal_context_fingerprint" in record.working_state:
+                launch = await self.sessions.launch(
+                    record.principal, str(record.working_state["run_ref"])
+                )
+                if (
+                    launch is None
+                    or not launch.program.execution_supported
+                    or not (await self.sessions.program_ready(launch.program))
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
+                if (
+                    record.snapshot.versions.capability_versions.get("research-personalization")
+                    != "v0.1"
+                ):
+                    raise fail(
+                        ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PERSONALIZATION_UNAVAILABLE"
+                    )
+                if self.personal_state is None:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "PRIVATE_RESEARCH_UNAVAILABLE")
+                working = await self.personal_state.restore(
+                    record.principal, dict(record.working_state)
+                )
+                result = await self._step(record.model_copy(update={"working_state": working}))
+                return result.model_copy(
+                    update={
+                        "working_state": await self.personal_state.checkpoint(
+                            record.principal,
+                            result.working_state,
+                        )
+                    }
+                )
             return await self._step(record)
         except (ValidationError, ValueError, TypeError, KeyError):
             raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "RESEARCH_OUTPUT_INVALID") from None
@@ -530,12 +598,22 @@ class ResearchExecution:
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
         dialogue, _, _ = await self._dialogue(launch)
+        advisory_context: AdvisoryContext | None = None
+        if "personal_context_fingerprint" in working:
+            advisory_context = await self._personal_context(launch)
+            assert self.personal_state is not None
+            await self.personal_state.check(principal, run_ref, advisory_context)
         if fingerprint([turn.model_dump(mode="json") for turn in dialogue]) != working.get(
             "dialogue_fingerprint"
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_DIALOGUE_EXPIRED_OR_CHANGED")
 
         async def context_check() -> None:
+            if advisory_context is not None:
+                assert self.personalization is not None and self.personal_state is not None
+                if not await self.personalization.revalidate(principal, advisory_context):
+                    raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "RESEARCH_PERSONALIZATION_STALE")
+                await self.personal_state.check(principal, run_ref, advisory_context)
             if record.snapshot.versions.capability_versions.get("world-continuity") == "v0.1":
                 if self.world_knowledge is None or type(working.get("continuity_epoch")) is not int:
                     raise ValueError("continuity assembly receipt missing")
@@ -631,6 +709,9 @@ class ResearchExecution:
         )
         discovery_available, source_scopes = self.tools.catalog()
         context = ResearchInput(
+            advisory=json.loads(json.dumps(advisory_context.model_payload()))
+            if advisory_context
+            else None,
             new_world_identity_refs=allocated_world_refs(run_ref)
             if launch.program.world_knowledge_approval_ref
             else (),
@@ -674,8 +755,25 @@ class ResearchExecution:
         guarded = _AuthorizedResearchModel(
             self.model, gate, self.tools, principal, run_ref, context_check
         )
+        if advisory_context is not None:
+            # Screen before the durable model ledger and independent critic.
+            from pib.model.guarded import RevalidatingModel
+
+            async def screen(response: ModelResponse) -> None:
+                assert self.privacy is not None
+                if contains_research_secret_or_payment_data(response.output) or not (
+                    isinstance(self.privacy, TaskPrivacyReview)
+                    and await self.privacy.permit_task_output(
+                        principal, json.dumps(response.output)
+                    )
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_OUTPUT_DENIED")
+
+            personal_model: ModelPort = RevalidatingModel(guarded, context_check, screen)
+        else:
+            personal_model = guarded
         model = DurableModelGateway(
-            provider=guarded,
+            provider=personal_model,
             repository=operations,
             principal=principal,
             agent_run_id=record.snapshot.agent_run_id,
@@ -1026,6 +1124,7 @@ class ResearchExecution:
             intent,
             proposal,
             sources,
+            advisory=context.advisory,
             operation_ref=action_ref + ":review",
             assessed_at=review_event.occurred_at,
             history=context.history,

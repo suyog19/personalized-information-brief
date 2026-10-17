@@ -1,5 +1,21 @@
 # Current working PIB system (development baseline)
 
+**Cluster 5 feature branch: controlled feedback and advisory research integration.**
+The existing Attention feedback record remains the capture authority. A bounded Runtime
+skill proposes effects and obtains independent review; owning capabilities retain
+commit authority. Eligible feedback becomes minimized evidence for the existing
+Knowledge Learning Agent, with a separate whole-proposal critic. Context from the
+accepted need and immutable brief is transient task context, not learned user evidence.
+Reference-only origin dependencies fence private outputs after revocation and deletion.
+Research can opt into task-scoped advisory understanding without changing canonical,
+evidence, World or publication authority. Full-scope research review receives the
+same advisory snapshot; Composer does not receive personal memory.
+Cluster 4 semantic v0.1 remains unavailable. Functional/longitudinal acceptance has
+not been demonstrated. [Design](../implementation/cluster5-engineering-design-v0.1.md),
+[traceability](../implementation/cluster5-traceability-v0.1.md).
+
+Earlier checkpoints follow.
+
 **Cluster 4 engineering foundation: integration candidate, functional acceptance pending.**
 The nine approved architectural principles remain unchanged. Research retains factual
 authority; Attention proposes meaning; separate Attention review and Fidelity retain

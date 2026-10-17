@@ -15,6 +15,7 @@ from pib.adapters.postgres.attention import PostgresAttentionRepository
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.final_briefs import PostgresFinalBriefs
+from pib.adapters.postgres.personal_research import PostgresPersonalResearch
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
@@ -31,6 +32,7 @@ from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.research_history import ResearchHistory
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.services.research import ResearchApplicationService
+from pib.application.user_understanding import PrivacyReview
 from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import DurableApplication
 from pib.bootstrap.research_execution import ResearchExecution, research_versions
@@ -207,7 +209,10 @@ class AuthorizedResearchTools:
 
 
 def compose_research(
-    application: DurableApplication, *, personalization: PersonalizationPort | None = None
+    application: DurableApplication,
+    *,
+    personalization: PersonalizationPort | None = None,
+    privacy: PrivacyReview | None = None,
 ) -> ResearchApplicationService | None:
     path_value = os.environ.get("PIB_RESEARCH_CONFIGURATION")
     if not path_value or os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":
@@ -228,6 +233,8 @@ def compose_research(
     ):
         return None
     sessions = PostgresResearchSessions(application.database)
+    personal_state = PostgresPersonalResearch(application.database, personalization)
+    sessions.private_context_check = personal_state.authorized_check
 
     def discovery() -> DiscoveryRightsGrant | None:
         try:
@@ -276,6 +283,9 @@ def compose_research(
                 telemetry=application.telemetry,
                 tracking=PostgresTrackingRepository(application.database),
                 history=PostgresConversationHistory(application.database),
+                personalization=personalization,
+                personal_state=personal_state,
+                privacy=privacy,
             )
         ),
         authorization=application.service.authorization,

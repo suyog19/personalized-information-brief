@@ -87,6 +87,9 @@ class WorldResearchReviewResponseV06(ResearchReviewResponse):
 
 
 class IndependentResearchReview(ResearchReviewResponse):
+    personalization_context_fingerprint: str | None = Field(
+        default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
+    )
     assessment_ref: Reference
     assessment_version: Literal[
         "independent-research-review-v0.1",
@@ -210,6 +213,7 @@ def review_fingerprint(
     world_knowledge_available: bool = False,
     continuity_review: bool = False,
     continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
+    personalization_context_fingerprint: str | None = None,
 ) -> str:
     payload = {
         "intent": intent.model_dump(mode="json"),
@@ -218,6 +222,8 @@ def review_fingerprint(
     }
     if historical_context_fingerprint is not None:
         payload["historical_context_fingerprint"] = historical_context_fingerprint
+    if personalization_context_fingerprint is not None:
+        payload["personalization_context_fingerprint"] = personalization_context_fingerprint
     if continuity_review:
         payload["world_review_capability"] = continuity_review_version
     elif world_knowledge_available:
@@ -332,6 +338,7 @@ def validate_publication_review(
         proposal,
         observations,
         historical_context_fingerprint=review.historical_context_fingerprint,
+        personalization_context_fingerprint=review.personalization_context_fingerprint,
         world_knowledge_available=review.assessment_version == "independent-research-review-v0.4",
         continuity_review=review.assessment_version
         in {

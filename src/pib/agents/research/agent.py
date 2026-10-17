@@ -4,6 +4,8 @@ import json
 from datetime import datetime
 from typing import Literal
 
+from pydantic import JsonValue
+
 from pib.agents.research.models import (
     ResearchDecision,
     ResearchDialogueTurn,
@@ -11,6 +13,7 @@ from pib.agents.research.models import (
     ResearchInput,
     WorldResearchSynthesis,
 )
+from pib.agents.research.personalization import GUIDANCE, REVIEW_GUIDANCE
 from pib.agents.research.skills import (
     ATTENTION_RESEARCH_REVIEW_GUIDANCE,
     DECISION_INSTRUCTIONS,
@@ -31,6 +34,7 @@ from pib.agents.research.skills import (
     WORLD_SYNTHESIS_INSTRUCTIONS_V02,
     WORLD_SYNTHESIS_VERSION,
 )
+from pib.core.attention import fingerprint
 from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.fulfilment import HistoricalResearchContext
@@ -128,9 +132,9 @@ class ResearchAgent:
         response = await self._model.generate(
             ModelRequest(
                 operation_ref=operation_ref,
-                instructions=DECISION_INSTRUCTIONS,
+                instructions=DECISION_INSTRUCTIONS + (GUIDANCE if input.advisory else ""),
                 input_json=input.model_dump_json(),
-                prompt_version=PROMPT_VERSION,
+                prompt_version=PROMPT_VERSION + ("-personalization-v0.1" if input.advisory else ""),
                 output_schema_version=SCHEMA_VERSION,
                 max_output_tokens=self._max_output_tokens,
             ),
@@ -152,36 +156,50 @@ class ResearchAgent:
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=(
-                    WORLD_SYNTHESIS_INSTRUCTIONS
-                    if self._world_synthesis_version == "v0.3"
-                    else WORLD_SYNTHESIS_INSTRUCTIONS_V02
-                )
-                + (WORLD_ATTENTION_BOUNDARY_GUIDANCE if self._world_attention_boundary else "")
-                + (
                     (
-                        QUALIFICATION_PROVENANCE_GUIDANCE_V02 + MECHANICAL_COVERAGE_GUIDANCE
-                        if self._qualification_provenance_version == "v0.3"
-                        else QUALIFICATION_PROVENANCE_GUIDANCE_V02
-                        if self._qualification_provenance_version == "v0.2"
-                        else QUALIFICATION_PROVENANCE_GUIDANCE
+                        (
+                            WORLD_SYNTHESIS_INSTRUCTIONS
+                            if self._world_synthesis_version == "v0.3"
+                            else WORLD_SYNTHESIS_INSTRUCTIONS_V02
+                        )
+                        + (
+                            WORLD_ATTENTION_BOUNDARY_GUIDANCE
+                            if self._world_attention_boundary
+                            else ""
+                        )
+                        + (
+                            (
+                                QUALIFICATION_PROVENANCE_GUIDANCE_V02 + MECHANICAL_COVERAGE_GUIDANCE
+                                if self._qualification_provenance_version == "v0.3"
+                                else QUALIFICATION_PROVENANCE_GUIDANCE_V02
+                                if self._qualification_provenance_version == "v0.2"
+                                else QUALIFICATION_PROVENANCE_GUIDANCE
+                            )
+                            if self._qualification_provenance
+                            else ""
+                        )
+                        if world_synthesis
+                        else SYNTHESIS_INSTRUCTIONS
                     )
-                    if self._qualification_provenance
-                    else ""
-                )
-                if world_synthesis
-                else SYNTHESIS_INSTRUCTIONS,
+                    + (GUIDANCE if input.advisory else "")
+                ),
                 input_json=input.model_dump_json(),
                 prompt_version=(
-                    f"world-synthesis-{self._world_synthesis_version}-{PROMPT_VERSION}"
-                    + ("-attention-boundary-v0.1" if self._world_attention_boundary else "")
-                    + (
-                        f"-qualification-provenance-{self._qualification_provenance_version}"
-                        if self._qualification_provenance
-                        else ""
+                    (
+                        (
+                            f"world-synthesis-{self._world_synthesis_version}-{PROMPT_VERSION}"
+                            + ("-attention-boundary-v0.1" if self._world_attention_boundary else "")
+                            + (
+                                f"-qualification-provenance-{self._qualification_provenance_version}"
+                                if self._qualification_provenance
+                                else ""
+                            )
+                        )
+                        if world_synthesis
+                        else f"synthesis-{PROMPT_VERSION}"
                     )
-                )
-                if world_synthesis
-                else f"synthesis-{PROMPT_VERSION}",
+                    + ("-personalization-v0.1" if input.advisory else "")
+                ),
                 output_schema_version="research-world-synthesis-v0.1"
                 if world_synthesis
                 else "research-publication-v0.2",
@@ -261,6 +279,7 @@ class ResearchReviewer:
         qualification_provenance: bool = False,
         qualification_provenance_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.1",
         continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
+        advisory: dict[str, JsonValue] | None = None,
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
         historical_context = tuple(
@@ -300,6 +319,7 @@ class ResearchReviewer:
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
+                + (REVIEW_GUIDANCE if advisory else "")
                 + (
                     (
                         WORLD_CONTINUITY_REVIEW_INSTRUCTIONS_V07
@@ -346,12 +366,14 @@ class ResearchReviewer:
                         ),
                         "dialogue_status": dialogue_status,
                         "dialogue_limitations": list(dialogue_limitations),
+                        **({"advisory": advisory} if advisory else {}),
                         **(
                             {"world_knowledge_available": True} if world_knowledge_available else {}
                         ),
                     }
                 ),
                 prompt_version=criteria
+                + ("-personalization-v0.1" if advisory else "")
                 + ("-attention-boundary-v0.1" if attention_selection_available else "")
                 + (
                     f"-qualification-provenance-{qualification_provenance_version}"
@@ -373,11 +395,13 @@ class ResearchReviewer:
             assessment_ref=operation_ref,
             assessment_version=criteria,
             historical_context_fingerprint=historical_fingerprint,
+            personalization_context_fingerprint=fingerprint(advisory) if advisory else None,
             input_fingerprint=review_fingerprint(
                 intent,
                 proposal,
                 observations,
                 historical_context_fingerprint=historical_fingerprint,
+                personalization_context_fingerprint=fingerprint(advisory) if advisory else None,
                 world_knowledge_available=world_knowledge_available,
                 continuity_review=continuity_review,
                 continuity_review_version=continuity_review_version,

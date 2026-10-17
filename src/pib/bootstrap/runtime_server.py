@@ -6,7 +6,10 @@ import json
 import os
 from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
+
+if TYPE_CHECKING:
+    from pib.bootstrap.feedback_execution import FeedbackDispatcher
 
 from pydantic import ValidationError
 
@@ -69,6 +72,7 @@ def product_api(
     research = compose_research(
         application,
         personalization=AuthorizedPersonalization(knowledge.capability) if knowledge else None,
+        privacy=knowledge.capability.service.privacy_review if knowledge else None,
     )
     monitoring = FulfilmentService(
         PostgresMonitoring(application.database),
@@ -153,6 +157,7 @@ class RuntimeAPI:
         self.product = product
         self.retention = retention
         self.learning = learning
+        self.feedback: FeedbackDispatcher | None = None
 
     async def reconcile_retention(self) -> None:
         while True:
@@ -195,6 +200,18 @@ class RuntimeAPI:
                     await self.learning.sweep()
                 except Exception:
                     self.learning.diagnostic("learning:reconciler", "UNAVAILABLE")
+            if self.feedback is not None:
+                try:
+                    await self.feedback.sweep()
+                except Exception:
+                    self.application.telemetry.emit(
+                        TelemetryEvent(
+                            name="feedback.dispatch.unavailable",
+                            agent_run_id="feedback:reconciler",
+                            trace_ref="feedback:reconciler",
+                            attributes={"outcome": "PENDING"},
+                        )
+                    )
             await asyncio.sleep(1)
 
     async def reconcile_monitoring(self) -> None:
@@ -407,6 +424,14 @@ def main() -> None:
         if budget_path:
             provider = LocalAcceptanceBudget(provider, Path(budget_path), input_price, output_price)
         knowledge_configuration = load_local_knowledge_configuration(database, provider)
+        from pib.bootstrap.feedback_execution import FeedbackConfiguration
+
+        feedback_path = os.environ.get("PIB_LOCAL_FEEDBACK_CONFIG")
+        feedback_configuration = (
+            FeedbackConfiguration.model_validate_json(Path(feedback_path).read_text())
+            if feedback_path
+            else None
+        )
         api = compose_local_runtime(
             database=database,
             model=provider,
@@ -417,6 +442,7 @@ def main() -> None:
             model_name=model,
             input_token_price_usd=input_price,
             output_token_price_usd=output_price,
+            feedback_configuration=feedback_configuration,
             privacy=knowledge_configuration.privacy,
             sanitizer=knowledge_configuration.sanitizer,
             restore_fence=knowledge_configuration.restore_fence,
