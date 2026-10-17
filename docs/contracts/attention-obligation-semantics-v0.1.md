@@ -11,8 +11,10 @@ feedback IDs and narrative IDs do not acquire one another's authority through pr
 With no authorized narratives, both personal-reference fields remain empty even
 when scoped feedback legitimately informs the attention assessment.
 
-The schema descriptions and opt-in shared instructions derive from the same core
-reference guidance. Production semantic executions use proposal prompt v0.13 and
+The core reference definitions and opt-in shared instructions use one authoritative
+reference guidance. Schema descriptions were deliberately left unchanged to preserve
+historic durable-operation schema fingerprints; explicit guidance carries the rule.
+Production semantic executions use proposal prompt v0.13 and
 review prompt v0.12, with reference-ownership capability v0.1. Existing wire v0.4,
 review policy v0.6, rights checks, consent/retention/deletion boundaries and legacy
 prompts remain compatible. An independent reviewer must assess reference kind as

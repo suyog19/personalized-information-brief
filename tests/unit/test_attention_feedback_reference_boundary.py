@@ -5,6 +5,8 @@ claim that semantic evaluation has been corrected.
 """
 
 import asyncio
+import json
+from pathlib import Path
 
 import pytest
 
@@ -79,7 +81,7 @@ def test_production_reference_guidance_is_shared_and_review_veto_remains_indepen
     false_rejection,
 ):
     from pib.agents.research.attention import assess_attention
-    from pib.core.attention import REFERENCE_OWNERSHIP_GUIDANCE, NeedAttention
+    from pib.core.attention import REFERENCE_OWNERSHIP_GUIDANCE
 
     context, proposal, review, _ = boundary_case("A")
     if false_rejection:
@@ -110,5 +112,22 @@ def test_production_reference_guidance_is_shared_and_review_veto_remains_indepen
         "attention-review-v0.12",
     ]
     assert all(r.instructions.count(REFERENCE_OWNERSHIP_GUIDANCE) == 1 for r in model.requests)
-    field = NeedAttention.model_json_schema()["properties"]["personalization_refs"]
-    assert "Scoped feedback IDs are not narrative IDs" in field["description"]
+
+
+@pytest.mark.parametrize(
+    "freeze",
+    [
+        "qualification-execution-v0.2.json",
+        "qualification-execution-v0.13.json",
+        "obligation-consistency-v0.2.json",
+    ],
+)
+def test_reference_clarification_preserves_the_historical_wire_schema_fingerprint(freeze):
+    from pib.core import attention
+    from pib.model.schema import schema_hash
+
+    path = Path(__file__).resolve().parents[2] / "evals/attention/amendments" / freeze
+    original = json.loads(path.read_text(encoding="utf-8"))["schemas"]
+    for name, expected in original.items():
+        if name.startswith("Attention"):
+            assert schema_hash(getattr(attention, name)) == expected

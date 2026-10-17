@@ -189,9 +189,9 @@ class NeedAttention(Contract):
     priority: str = Field(min_length=1, max_length=2000)
     rationale: str = Field(min_length=1, max_length=2000)
     personalization_influence: str = Field(min_length=1, max_length=2000)
-    personalization_refs: tuple[Reference, ...] = Field(
-        default=(), max_length=20, description=PERSONALIZATION_REFERENCE_AUTHORITY
-    )
+    # Reference ownership is explicit in the versioned shared guidance. Keep the
+    # historical wire schema unchanged for durable operation fingerprint replay.
+    personalization_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
     basis_refs: tuple[Reference, ...] = Field(min_length=1, max_length=30)
     reconsider_at: AwareDatetime | None = None
     policy_status: Literal["UNCHANGED", "ASSESSED"] = "UNCHANGED"
@@ -211,9 +211,7 @@ class CandidateAttention(Contract):
     group_ref: Reference | None = None
     reconsider_at: AwareDatetime | None = None
     correction_of: Reference | None = None
-    user_knowledge_refs: tuple[Reference, ...] = Field(
-        default=(), max_length=20, description=USER_KNOWLEDGE_REFERENCE_AUTHORITY
-    )
+    user_knowledge_refs: tuple[Reference, ...] = Field(default=(), max_length=20)
 
 
 class CommitmentResolution(Contract):
