@@ -1,5 +1,15 @@
 # Personalized Information Brief (PIB)
 
+**17 October latest: pilot succeeds; matched B stopped on a separate authority-reference miss.**
+Two real-model investigations actually published faithful period briefings with exact
+exposure and publication-backed fulfilment; calibration stayed outstanding. Matched
+B cited scoped feedback as durable personalization authority; independent Attention
+accepted it, but the unchanged guard rejected admission. No new B publication or
+transition occurred. Paid execution stopped; matched correction delivery and benefit
+remain unverified. [Evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October: semantic-first pilot published; longitudinal verification underway.**
 Shared obligation guidance and independent Attention review now agree on protected
 BLOCK/SEND semantics without weakening the guard. Both evaluator boundaries passed

@@ -1,5 +1,15 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**17 October current execution stop:** do not redispatch the frozen functional study.
+The pilot and matched baseline A published, but baseline B failed the authoritative
+feedback/personal-narrative reference distinction despite independent ACCEPT. Original
+launches, receipts and ledgers are retained. No failed identity may be reset or
+uncertain reserve released. Further semantic execution needs resolution of the
+documented authority-reference miss and a new versioned admission, not another
+automatic retry. [Evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October semantic functional continuation:** enable the corrected path only with
 `ResearchProgram.communication_meaning_version="v0.1"` under an approved programme.
 Apply forward migration 0031; retain historical SQL. The frozen local Development

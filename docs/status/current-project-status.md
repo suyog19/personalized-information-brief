@@ -1,5 +1,17 @@
 # PIB development status
 
+**17 October current: actual publication recovered; longitudinal acceptance blocked.**
+The protected SUPPRESS conflict did not recur. Pilot and matched baseline A each
+published one faithful briefing with exact exposure and selective fulfilment. Baseline
+B failed a separate reference-authority boundary: scoped feedback appeared in
+narrative-only personalization_refs, independent Attention ACCEPTed, and the guard
+vetoed. No B publication, exposure or commitment transition. Other matched stages
+were not dispatched. Benefit is unmeasured; not ready for completion PR review.
+Settled USD4.231168, unresolved USD0.292604, remaining USD5.476228.
+[Evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October latest: semantic-first pilot actually published.**
 Affected Attention calibration and independent Composer/Fidelity boundary checks
 passed. The opted-in integrated application published one qualified period briefing

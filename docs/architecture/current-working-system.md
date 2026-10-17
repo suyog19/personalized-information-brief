@@ -1,5 +1,16 @@
 # Current working PIB system (development baseline)
 
+**17 October current gate: matched continuation stopped after baseline B.**
+The integrated reviewed-meaning path actually published in the pilot and baseline A.
+B exposed a different proposer/reviewer reference-kind miss: brief-scoped feedback
+was attributed through narrative-only personalization_refs. Deterministic admission
+correctly rejected it; no new publication or continuity transition followed. No guard
+was relaxed or post-result prompt repair made. Semantic-first architecture is not
+disproved, but longitudinal acceptance and personalization benefit remain blocked.
+[Evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October continuation: explicit semantic-meaning programme opt-in is integrated.**
 Research retains factual authority; Attention proposes/reviews communication meaning;
 Composer renders it and independent Fidelity retains its actual-output veto. The

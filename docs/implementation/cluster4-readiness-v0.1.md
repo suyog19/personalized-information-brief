@@ -1,5 +1,67 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
+## Functional recovery result: pilot succeeds, longitudinal B vetoed
+
+17 October 2026. [Frozen result](../../evals/attention/results/cluster4-semantic-functional-20261017.json).
+The original protected-candidate SUPPRESS conflict did not recur. Both the pilot and
+fresh matched baseline A actually published their supported 42 +/- 2-day estimate,
+passed independent Fidelity and recorded exact exposure/publication-backed selective
+fulfilment. Each isolated history retains calibration OPEN/PENDING; no partial finding
+or merely reviewed proposal was marked delivered.
+
+Baseline B (`res_210dab51a1b213cb3b7054b4b658cdaf`) failed before final composition.
+Research and independent Research review correctly recognized repeated evidence, no
+material period update and no new World event. Attention proposed a qualified repeat,
+deferred calibration and explicitly proposed reconsidering A's pending commitment.
+However, its `personalization_refs` included the BRIEF-scoped USEFULNESS feedback ID
+`meaning-study-feedback:baseline`. That field accepts only IDs from the need's
+currently authorized advisory narratives; baseline had none. Scoped feedback is
+legitimate general `basis_refs`, never durable personal knowledge. Independent
+Attention returned ACCEPT with no objections. The unchanged validator rejected with
+`attention influence cites unauthorized personal context`.
+
+Offline reconstruction matched the exact original admitted context fingerprint before
+reproducing that error. This is a genuine proposer/independent-review reference-kind
+miss, not an unrelated Fidelity sample, provider schema defect or test expectation
+change. It did not disclose unauthorized information: the application gate held. It
+is not evidence of another protected-SUPPRESS conflict or proof the semantic-first
+architecture is fundamentally unsound. The unannotated field and reviewer instructions
+do not explicitly communicate the validator's narrative-only reference restriction.
+No corrective prompt/contract loop or paid redispatch followed this finding.
+
+B created no final composition, new publication, exposure or commitment transition.
+Its proposed RECONSIDER was not admitted and must not count as a successful continuity
+transition. A's publication and pending calibration obligation remain intact. Baseline
+C and all three personalized stages were not dispatched. Neither correction delivery,
+longitudinal fulfilment nor personalization benefit is demonstrated. Completion PR
+readiness and final functional acceptance remain blocked.
+
+Minimum next correction: specify existing narrative-only ownership of
+`personalization_refs` in authoritative versioned field/schema metadata and shared
+review context; scoped feedback remains general decision basis, with no promotion to
+durable knowledge and no guard relaxation. Independently challenge invalid feedback
+references and valid feedback/narrative alternatives before a new integrated admission.
+This correction has not been applied after the stop. No new qualification machinery,
+agent or architecture is indicated by this failure.
+
+Unpaid post-stop characterization: `test_attention_feedback_reference_boundary.py`
+plus `test_attention_obligation_consistency.py`: **15 passed**, Ruff/format PASS.
+These controls accept scoped feedback as general basis and authorized narratives as
+personalization, reject feedback in personal/knowledge fields even with ACCEPT, and
+retain the protected-candidate cases. They do not claim that model judgment is fixed.
+The stable complete FAST and isolated PostgreSQL regression below remain passing;
+no unnecessary full rerun followed these characterization-only tests.
+
+Financial closure: **234 operation records; settled USD4.231168; unresolved USD0.292604;
+remaining USD5.476228**. All 212 pre-amendment entries compare equal to their backup;
+the approved 336-call / 2.5M-input / 450K-output operational bounds and USD10 ceiling
+remain. No new uncertain charge, reservation release, ledger reset or deleted history.
+No hosted CI, paid search, push, PR, merge or deployment. Cross-boundary human review
+and owner acceptance remain outstanding.
+
+Earlier successful pilot checkpoint follows; its then-pending stages are superseded
+by the failed/incomplete outcomes above, not reclassified as successes.
+
 ## Obligation consistency and integrated semantic pilot, 17 October 2026
 
 **Pilot demonstrated; longitudinal verification in progress.** Owner authorized the
