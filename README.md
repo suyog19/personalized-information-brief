@@ -1,5 +1,17 @@
 # Personalized Information Brief (PIB)
 
+**17 October continuation: independent challenge returned REVISE; stopped.**
+Owner approved bounded continuation with the original USD0.292604 reservation intact
+and counted under USD10. The corrected strict schema was accepted. The independent
+review agreed that research gaps and unsent obligations differ, but evaluated an
+attached sample briefing while judging a blocked Attention proposal. Eight of nine
+case labels matched; the challenge did not pass. No calibration, integration, pilot
+or matched sequences followed. Settled USD3.281802; inclusive remaining USD6.425594.
+No functional acceptance or completion PR readiness. See
+[current evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
+The entries below retain earlier checkpoint history.
+
 **Blocked-obligation contract clarified; model continuation financially blocked (17 October).**
 Research gaps and unsent communication are distinct; exact BLOCKED references retain
 the latter without duplicate research-gap prose. Sources `863af3d`/`8bb9bbd`; FAST

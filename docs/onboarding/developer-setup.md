@@ -1,8 +1,13 @@
 # PIB full-stack local developer setup (Windows DEV)
 
 The blocked-obligation clarification is locally verified but not application-enabled.
-An unsettled review-request reservation blocks model continuation. Do not edit budget
-status, release reservations, bypass the guard or install a new programme to continue.
+The original unsettled reservation is retained. An explicit owner amendment permits
+bounded new operations through `LocalBudgetContinuation`, binding the exact opening
+ledger prefix and retaining all exposure under the same USD10 ceiling. It does not
+settle the charge, permit duplicate operations or tolerate a new uncertain charge.
+The corrected challenge returned REVISE and the semantic stop is active. Do not edit
+budget status, release reservations, bypass either stop or install a new programme
+to continue. The amendment is not a general developer spending permission.
 See [current evidence](../implementation/cluster4-readiness-v0.1.md).
 
 Reviewed Communication Meaning is a frozen Cluster 4 boundary candidate, not an

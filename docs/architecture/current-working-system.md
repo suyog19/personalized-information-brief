@@ -1,5 +1,15 @@
 # Current working PIB system (development baseline)
 
+**17 October latest gate: independent contract challenge REVISE.** The corrected
+review-only schema is provider-compatible. The reviewer agreed with research-gap
+ownership but conflated an attached rendering fixture with the blocked Attention
+proposal. No production semantic contract was revised after this result and no wider
+enablement occurred. An explicitly approved opt-in `LocalBudgetContinuation` now binds
+continuation to the frozen original ledger prefix, retains its uncertain charge in
+the same ceiling, forbids duplicate operations and stops on new uncertainty. The
+default financial stop remains unchanged. This does not grant publication authority.
+See [evidence](../implementation/cluster4-readiness-v0.1.md); earlier checkpoints follow.
+
 **17 October: [blocked-obligation semantics](../contracts/blocked-obligation-semantics-v0.1.md)
 clarified without a new representation.** Research gap arrays remain research-specific;
 canonical-bound need/candidate BLOCKED references and reconsideration retain unsent

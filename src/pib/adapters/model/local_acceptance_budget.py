@@ -10,16 +10,61 @@ from pydantic import BaseModel
 
 from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.core.errors import ErrorCategory
+from pib.core.types import Contract, PositiveInt, Text
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
 from pib.runtime.policy import fail, fingerprint
 
 
+class LocalBudgetContinuation(Contract):
+    """Explicit owner amendment; retains frozen uncertain charges, never settles them."""
+
+    version: str = "local-budget-continuation-v0.1"
+    approval_ref: Text
+    allowance_ref: Text
+    opening_calls: PositiveInt
+    opening_calls_fingerprint: Text
+    retained_uncertain_hashes: tuple[Text, ...]
+    max_usd: float
+    max_calls: PositiveInt
+    new_calls_bound: PositiveInt
+
+    def retained_indices(self, ledger: dict[str, Any]) -> set[int]:
+        prefix = ledger["calls"][: self.opening_calls]
+        uncertain = {c["operation_hash"] for c in prefix if c["status"] == "AMBIGUOUS_OR_FAILED"}
+        if (
+            self.version != "local-budget-continuation-v0.1"
+            or ledger.get("single_attempt_per_operation") is not True
+            or ledger["approval_ref"] != self.allowance_ref
+            or (ledger["max_usd"], ledger["max_calls"]) != (self.max_usd, self.max_calls)
+            or not math.isfinite(self.max_usd)
+            or self.max_usd <= 0
+            or len(prefix) != self.opening_calls
+            or fingerprint(prefix) != self.opening_calls_fingerprint
+            or not uncertain
+            or uncertain != set(self.retained_uncertain_hashes)
+            or len(uncertain) != len(self.retained_uncertain_hashes)
+        ):
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_CONTINUATION_INVALID")
+        if len(ledger["calls"]) >= self.opening_calls + self.new_calls_bound:
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_CONTINUATION_EXHAUSTED")
+        return {i for i, c in enumerate(prefix) if c["operation_hash"] in uncertain}
+
+
 class LocalAcceptanceBudget:
-    def __init__(self, provider: ModelPort, path: Path, input_price: float, output_price: float):
+    def __init__(
+        self,
+        provider: ModelPort,
+        path: Path,
+        input_price: float,
+        output_price: float,
+        *,
+        continuation: LocalBudgetContinuation | None = None,
+    ):
         self.provider, self.path = provider, path
         self.input_price, self.output_price = input_price, output_price
+        self.continuation = continuation
         self._lock = LocalModelLock()
 
     def _save(self, ledger: dict[str, Any]) -> None:
@@ -32,12 +77,16 @@ class LocalAcceptanceBudget:
         # persist before provider dispatch; restart retains used/ambiguous slots.
         async with self._lock:
             ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            retained = self.continuation.retained_indices(ledger) if self.continuation else set()
             if ledger.get("single_attempt_per_operation"):
                 if any(
-                    call["status"] != "COMPLETED"
-                    or call.get("input_tokens") is None
-                    or call.get("output_tokens") is None
-                    for call in ledger["calls"]
+                    (
+                        call["status"] != "COMPLETED"
+                        or call.get("input_tokens") is None
+                        or call.get("output_tokens") is None
+                    )
+                    and i not in retained
+                    for i, call in enumerate(ledger["calls"])
                 ):
                     raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_UNSETTLED")
                 if any(

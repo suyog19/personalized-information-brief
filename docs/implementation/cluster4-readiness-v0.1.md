@@ -1,5 +1,74 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
+## Bounded continuation and independent challenge, 17 October 2026
+
+Owner explicitly approved bounded continuation under the existing cumulative USD10,
+retaining USD0.292604 as unresolved exposure. `LocalBudgetContinuation` is opt-in to
+`LocalAcceptanceBudget`: it binds the complete opening 188-call prefix by fingerprint,
+the original allowance reference and unchanged USD/call ceilings. Only the exact
+frozen ambiguous entry may remain unresolved. New identities are mandatory; all
+charges/reservations still count; any subsequent uncertainty stops dispatch. Existing
+default guard behavior is unchanged. No original ledger entry was edited, reconciled,
+released or discarded. The execution plan remains a 17-operation semantic tranche;
+the continuation cannot exceed the original total 240 calls. No new agents or services.
+
+Execution freeze: `evals/attention/amendments/blocked-obligation-v0.3.json`, SHA256
+`7ca7b6611778bf3e1fd9a07263ff920a26edd5dacd6e8bf370deea566cf1928d`.
+Only `cluster4-blocked:v0.3:independent-contract-challenge` was dispatched. The
+provider accepted the corrected `blocked-obligation-contract-review-v0.2` strict
+schema and returned a complete independently generated **REVISE** judgment. The
+review agreed that unanswered research and unsent communication are distinct and
+accepted `B-complete-research` without duplicate research-gap prose. Eight of nine
+expectation labels matched; the challenge **failed** and no final calibration freeze
+was created. Original failed schema request, frozen cases and all review results remain.
+
+The mismatch was `B-unanswered-research`: ResearchOutcome retains unavailable
+independent corroboration; CommunicationMeaning faithfully paraphrases that gap;
+the need and candidates remain BLOCKED. The corpus also includes `content` for later
+Fidelity testing, with an empty unresolved-requirements array. `challenge()` supplied
+the entire combined case to an expectation reviewer without explicitly restricting
+its assessment to Attention's proposal. The reviewer rejected the Attention case
+because the attached sample final briefing omitted the research gap. It also raised
+publication/blocked-disposition safeguards. These are real downstream requirements,
+but a blocked proposal cannot be judged as an actual publication. The code had not
+attempted to publish that content. This evidence shows an evaluation ownership/scope
+ambiguity, **not** a demonstrated failure of the new Attention evaluator or proof of
+correct integrated behavior. Its objections must not be discarded to claim a pass.
+
+Minimum proposed correction: project only full authorized Attention evidence and the
+proposal into contract/Attention expectation review; separately label and independently
+review the actual rendering fixtures for Fidelity. Preserve the empty-gap rendering
+as a Fidelity negative rather than silently fixing it or weakening research-gap
+preservation. No new domain representation or architectural change is indicated by
+this result. **Not implemented or retested**: the repeated evaluator-boundary ambiguity
+triggered the owner's stop rule. No automatic prompt/contract patching cycle.
+
+Focused unpaid verification: 54 baseline boundary/accounting tests; after the financial
+amendment, 46 focused tests including history/ceiling tampering, duplicate identities,
+restart continuity and new-failure stop. Ruff/check/format and runner mypy pass.
+One final stable FAST run completed: Ruff/format, mypy198, **1,423 Python tests**
+(15.06s, two existing serializer warnings), **131 Vitest tests / nine files**,
+TypeScript and production build all pass. PowerShell's logging wrapper returned 1
+after interpreting an npm notice on stderr as NativeCommandError; all underlying
+checks continued through the successful build without a subprocess-failure traceback.
+This wrapper caveat is retained in the sanitized result; no full-suite rerun occurred.
+PostgreSQL/Dapr, browser integration and fresh-clone verification were not run.
+
+This operation cost USD0.087386 (32,558 input / 2,227 output tokens). Cumulative
+settled USD3.281802, unresolved USD0.292604, inclusive exposure USD3.574406, remaining
+USD6.425594. Ledger has 189 entries; original 188-call prefix verified unchanged.
+No additional budget is needed for the next small step, but paid work is stopped on
+the semantic gate. No further charge investigation or reserve release was attempted.
+
+Attention calibration, Composer/Fidelity calibration, application/SQL enablement,
+integrated pilot and two matched longitudinal sequences were **not run** in this
+continuation. No new actual publication, exposure, commitment transition or measured
+personalization benefit exists. The nine principles and independent publication
+vetoes remain unchanged. **Not functionally accepted or ready for a completion PR.**
+See [sanitized result](../../evals/attention/results/cluster4-continuation-20261017.json).
+
+Earlier checkpoints follow; their statuses and figures describe those revisions.
+
 ## Blocked-obligation clarification, 17 October 2026
 
 Owner authorized ordinary correction and targeted continuation. Implementation

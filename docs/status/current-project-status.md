@@ -1,5 +1,20 @@
 # PIB development status
 
+**17 October continuation: contract challenge REVISE; paid execution stopped.**
+The provider accepted the corrected strict schema; the independent reviewer accepted
+the research/communication distinction but treated a sample final briefing as part of
+the blocked Attention proposal's acceptance criteria. Eight of nine labels matched;
+this is a failed challenge, not a passing Attention or Fidelity calibration. The
+minimum proposed correction is to scope expectation review to each evaluator's actual
+input and retain the missing-gap briefing as a separate Fidelity negative. It has not
+been applied or retested. No wider integration, actual publication/commitment transition,
+matched sequence or personalization benefit was demonstrated. Not ready for completion
+PR review. Owner-approved bounded financial continuation preserves all original entries:
+settled USD3.281802, unresolved USD0.292604, inclusive remaining USD6.425594.
+[Detailed evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October: blocked-obligation distinction locally verified, independent review pending.**
 The [clarification](../contracts/blocked-obligation-semantics-v0.1.md) retains research
 gap fields for unanswered research and explicit referenced BLOCKED obligations for

@@ -3,7 +3,9 @@
 17 October follow-up: [Blocked obligation semantics v0.1](blocked-obligation-semantics-v0.1.md)
 clarifies research-gap versus unsent-communication ownership under opt-in review
 policy v0.5. Historical v0.4 prompts, frozen B case and failed verdict below remain
-unchanged. Independent review of the clarification is pending financial reconciliation.
+unchanged. A subsequent owner-approved bounded continuation preserved the financial
+reservation. The strict-schema challenge returned REVISE over evaluation scope;
+no passing independent annotation or calibration is claimed. See current evidence.
 
 17 October 2026. Owner-approved architectural correction; **boundary implementation
 and Development calibration precede application enablement**. No functional acceptance.

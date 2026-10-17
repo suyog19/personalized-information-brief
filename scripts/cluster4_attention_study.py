@@ -11,7 +11,10 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+from pib.adapters.model.local_acceptance_budget import (
+    LocalAcceptanceBudget,
+    LocalBudgetContinuation,
+)
 from pib.adapters.openai.model import OpenAIModelAdapter
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.agents.research.attention import (
@@ -159,7 +162,13 @@ class StudyModel:
         ):
             raise ValueError("Approved immutable allowance differs")
         self.budget = LocalAcceptanceBudget(
-            ObservedProvider(provider, manifest), self.path, 0.000002, 0.000010
+            ObservedProvider(provider, manifest),
+            self.path,
+            0.000002,
+            0.000010,
+            continuation=LocalBudgetContinuation.model_validate(manifest["budget_continuation"])
+            if "budget_continuation" in manifest
+            else None,
         )
 
     async def check(self) -> None:
