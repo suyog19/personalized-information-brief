@@ -16,6 +16,7 @@ from psycopg.conninfo import make_conninfo
 from pib.adapters.openai.model import OpenAIModelAdapter
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.database import Database, owner_scope
+from pib.bootstrap.research import ResearchConfiguration, install_program
 from pib.core.attention import AttentionFeedback, candidate_ref
 from pib.evaluation.research_live_study import operator_lock
 from pib.identity.models import Principal
@@ -25,7 +26,7 @@ from scripts.cluster4_attention_longitudinal import accepted_need, authorize, co
 from scripts.cluster4_attention_study import OUTPUT, ROOT, StudyModel, save_once
 from scripts.cluster4_blocked_obligation_study import check_sources, read, sha
 
-PLAN = ROOT / "evals/attention/amendments/semantic-functional-v0.2.json"
+PLAN = ROOT / "evals/attention/amendments/semantic-functional-v0.3.json"
 DIRECTORY = OUTPUT / "functional-meaning-v0.1"
 ADMISSION = ROOT / "evals/attention/development/longitudinal-admission-v0.1.json"
 BOUNDARY = OUTPUT / "obligation-boundary-validation-v0.1-result.json"
@@ -42,8 +43,8 @@ def freeze() -> None:
         raise ValueError("Approved operational amendment must be activated before freeze")
     plan = copy.deepcopy(old)
     plan.update(
-        version="semantic-functional-v0.2",
-        supersedes="semantic-functional-v0.1; unpaid Windows preparation failure retained",
+        version="semantic-functional-v0.3",
+        supersedes="semantic-functional-v0.1/v0.2; unpaid entry-point/setup failures retained",
         authority="Owner functional recovery and operational "
         "amendment approval, 17 October 2026; cumulative USD10 unchanged",
         max_calls=budget["max_calls"],
@@ -240,6 +241,10 @@ async def run(
             communication_meaning_version="v0.1",
         )
         assert research.attention is not None and research.briefs is not None
+        await install_program(
+            Database(config["admin"]),
+            ResearchConfiguration.model_validate(read(directory / "research-configuration.json")),
+        )
         accepted_path = directory / "accepted-need.json"
         if not accepted_path.exists():
             if stage != "A":
