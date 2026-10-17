@@ -22,7 +22,11 @@ from pib.core.brief_qualifications import (
     validate_coverage,
 )
 from pib.core.brief_selection import BriefSelection, FindingCoverage
-from pib.core.communication_meaning import CommunicationMeaning, validate_meaning
+from pib.core.communication_meaning import (
+    CommunicationMeaning,
+    validate_meaning,
+    validate_research_gap_presence,
+)
 from pib.core.final_brief import BriefInput
 from pib.core.final_brief import fingerprint as fingerprint
 from pib.core.types import Contract, Reference
@@ -261,6 +265,7 @@ class AttentionDecision(Contract):
         "attention-review-v0.2",
         "attention-review-v0.3",
         "attention-review-v0.4",
+        "attention-review-v0.5",
     ] = ATTENTION_REVIEW_VERSION
     decision_ref: Reference
     context_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -295,7 +300,7 @@ class AttentionDecision(Contract):
         version = info.data.get("review_version", ATTENTION_REVIEW_VERSION)
         kind = (
             AttentionReviewV04
-            if version == "attention-review-v0.4"
+            if version in {"attention-review-v0.4", "attention-review-v0.5"}
             else AttentionReviewV03
             if version == "attention-review-v0.3"
             else AttentionReviewV02
@@ -418,7 +423,12 @@ def attention_basis_refs(context: AttentionContext, *, qualifications: bool = Fa
 
 
 def validate_attention(
-    context: AttentionContext, proposal: AttentionProposal, review: AttentionReview, now: datetime
+    context: AttentionContext,
+    proposal: AttentionProposal,
+    review: AttentionReview,
+    now: datetime,
+    *,
+    requirement_semantics: bool = False,
 ) -> None:
     """Enforce policy/coverage; do not pretend to decide contextual semantic truth."""
     context = AttentionContext.model_validate_json(context.model_dump_json())
@@ -443,6 +453,8 @@ def validate_attention(
     )
     review = review_type.model_validate_json(review.model_dump_json())
     semantic = isinstance(proposal, AttentionProposalV04)
+    if requirement_semantics and not semantic:
+        raise ValueError("requirement distinction requires communication meaning")
     if semantic != isinstance(review, AttentionReviewV04):
         raise ValueError("attention meaning review version differs")
     if isinstance(proposal, AttentionProposalV03) != isinstance(review, AttentionReviewV03):
@@ -524,6 +536,8 @@ def validate_attention(
                 and any(c.candidate_ref == ref and c.action == "SEND" for c in proposal.candidates)
             }
             validate_meaning(need.brief, meaning, selected)
+            if requirement_semantics:
+                validate_research_gap_presence(need.brief, meaning)
             if not set(meaning.basis_refs) <= basis:
                 raise ValueError("communication meaning has foreign basis")
             judgment = next(n for n in proposal.needs if n.need_ref == need.need_ref)
@@ -683,12 +697,19 @@ def validate_attention_decision(context: AttentionContext, decision: AttentionDe
         if isinstance(decision.proposal, AttentionProposalV02)
         else "v0.1"
     )
-    if (
-        decision.version != "attention-" + expected
-        or decision.review_version != "attention-review-" + expected
+    if decision.version != "attention-" + expected or decision.review_version not in (
+        {"attention-review-v0.4", "attention-review-v0.5"}
+        if expected == "v0.4"
+        else {"attention-review-" + expected}
     ):
         raise ValueError("attention qualification decision version differs")
-    validate_attention(context, decision.proposal, decision.review, decision.decided_at)
+    validate_attention(
+        context,
+        decision.proposal,
+        decision.review,
+        decision.decided_at,
+        requirement_semantics=decision.review_version == "attention-review-v0.5",
+    )
 
 
 def attention_selection(need: AttentionNeed, decision: AttentionDecision) -> BriefSelection:

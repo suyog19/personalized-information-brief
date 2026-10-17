@@ -70,3 +70,15 @@ def rendering_meaning(meaning: CommunicationMeaning) -> dict[str, object]:
     if meaning.status != "READY":
         raise ValueError("communication meaning is not renderable")
     return meaning.model_dump(mode="json", exclude={"basis_refs", "blocked_reason"})
+
+
+def validate_research_gap_presence(input: BriefInput, meaning: CommunicationMeaning) -> None:
+    """Requirement semantics v0.1: unanswered research is distinct from unsent communication.
+
+    This enforces presence only. Independent review checks the actual meaning of
+    paraphrases, completeness, permission and the referenced blocked obligation.
+    """
+    if bool(input.outcome.unmet_requirements) != bool(meaning.unresolved_requirements):
+        raise ValueError(
+            "communication meaning changes presence of unanswered research requirements"
+        )

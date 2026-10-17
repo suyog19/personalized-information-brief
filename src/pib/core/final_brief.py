@@ -451,7 +451,11 @@ def validate_selected_content(
 
 
 def validate_fidelity_references(
-    input: BriefInput, response: FidelityResponse, selection: BriefSelection | None = None
+    input: BriefInput,
+    response: FidelityResponse,
+    selection: BriefSelection | None = None,
+    *,
+    meaning: CommunicationMeaning | None = None,
 ) -> None:
     if response.verdict == "REJECT" and not response.objections:
         raise ValueError("fidelity rejection lacks a cited objection")
@@ -465,6 +469,10 @@ def validate_fidelity_references(
     known.update({input.intent.canonical_ref, input.outcome.outcome_ref})
     known.update(item.finding_ref for item in input.outcome.findings)
     known.update(item.observation_ref for item in input.observations)
+    if meaning is not None:
+        # A known policy/assessment citation is not permission or factual support.
+        known.add(meaning.need_ref)
+        known.update(item.assessment_ref for item in input.assessments)
     for objection in response.objections:
         if not objection.context_refs or not set(objection.context_refs).issubset(known):
             raise ValueError("fidelity objection lacks known input citations")
@@ -576,7 +584,9 @@ def validate_composition(input: BriefInput, composition: BriefComposition) -> Fi
             or review.version != "brief-fidelity-v0.12"
         ):
             raise ValueError("semantic composition versions differ")
-        validate_fidelity_references(input, review, composition.selection)
+        validate_fidelity_references(
+            input, review, composition.selection, meaning=composition.communication_meaning
+        )
         if (
             review.input_fingerprint
             != fidelity_fingerprint(input, last.content, composition.selection)

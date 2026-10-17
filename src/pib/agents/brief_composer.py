@@ -610,7 +610,7 @@ Objections may cite exact qualification_ref identifiers as well as original evid
                     FidelityResponse,
                 )
                 output = FidelityResponse.model_validate(evaluated.output)
-                validate_fidelity_references(input, output, selection)
+                validate_fidelity_references(input, output, selection, meaning=meaning)
                 review = BriefFidelityReview(
                     **output.model_dump(),
                     review_ref=operation_ref + ":fidelity:0",

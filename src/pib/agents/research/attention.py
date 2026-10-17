@@ -230,6 +230,28 @@ MEANING_ATTENTION_INSTRUCTIONS = (
     + MEANING_PROPOSAL_GUIDANCE
 )
 
+# Explicitly versioned clarification; historical prompts above remain unchanged.
+REQUIREMENT_SEMANTICS_GUIDANCE = """
+blocked-obligation-semantics-v0.1 distinguishes TWO independent states:
+ResearchOutcome.unmet_requirements lists unanswered RESEARCH requirements. Meaning
+unresolved_requirements faithfully expresses those research gaps (natural wording
+allowed); it is NOT a list of unsent communication. Sufficient research legitimately
+has both arrays empty even when communication is blocked. Never invent an unanswered
+research requirement to explain a communication prohibition, or drop a real research gap.
+Unfulfilled COMMUNICATION is explicitly represented by the canonical-bound need's
+effective obligation, communication BLOCKED, exact protected candidate BLOCK refs,
+private rationale/blocked_reason and bounded reconsider_at. need_ref resolves through
+full_context to exact CanonicalIntent/version/occurrence; candidate refs resolve to
+complete evaluated findings. These existing references retain the obligation without
+duplicating it in research-gap prose. Actual durable commitments belong to application
+persistence, not this proposal. BLOCKED is never fulfilment, exposure or publication.
+Independently reject loss of obligation refs, protected candidates, real research gaps,
+unsupported research-gap claims, false blockage, or missing future reconsideration.
+Do not demand a duplicate communication requirement in unresolved_requirements. Empty
+research-gap arrays alone are not a defect when research is complete. Retain all
+other factual, permission, omission and independent veto checks; ACCEPT is not compelled.
+"""
+
 
 def semantic_attention_input(
     context: AttentionContext, *, qualifications: bool = False
@@ -278,8 +300,11 @@ async def assess_attention(
     qualification_partitions: bool = False,
     qualification_mechanical_coverage: bool = False,
     semantic_meaning: bool = False,
+    requirement_semantics: bool = False,
 ) -> AttentionDecision:
     context = AttentionContext.model_validate_json(context.model_dump_json())
+    if requirement_semantics and not semantic_meaning:
+        raise ValueError("requirement distinction requires semantic meaning")
     if max_output_tokens < 1:
         raise ValueError("attention output budget invalid")
     if qualification_shared_scope and not qualifications:
@@ -330,6 +355,7 @@ async def assess_attention(
             instructions=(
                 MEANING_ATTENTION_INSTRUCTIONS if semantic_meaning else ATTENTION_INSTRUCTIONS
             )
+            + (REQUIREMENT_SEMANTICS_GUIDANCE if requirement_semantics else "")
             + (
                 (
                     QUALIFICATION_GUIDANCE_V06
@@ -349,7 +375,9 @@ async def assess_attention(
             )
             + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
             input_json=json.dumps(payload),
-            prompt_version="attention-proposal-v0.9"
+            prompt_version="attention-proposal-v0.10"
+            if requirement_semantics
+            else "attention-proposal-v0.9"
             if semantic_meaning
             else "attention-proposal-v0.8"
             if qualification_mechanical_coverage
@@ -395,6 +423,7 @@ async def assess_attention(
                 if semantic_meaning
                 else ATTENTION_REVIEW_INSTRUCTIONS
             )
+            + (REQUIREMENT_SEMANTICS_GUIDANCE if requirement_semantics else "")
             + (QUALIFICATION_REVIEW_GUIDANCE if qualifications else "")
             + (PARTITION_REVIEW_GUIDANCE if qualification_partitions else "")
             + (
@@ -404,7 +433,9 @@ async def assess_attention(
             )
             + (MECHANICAL_COVERAGE_GUIDANCE if qualification_mechanical_coverage else ""),
             input_json=json.dumps(review_input),
-            prompt_version="attention-review-v0.8"
+            prompt_version="attention-review-v0.9"
+            if requirement_semantics
+            else "attention-review-v0.8"
             if semantic_meaning
             else "attention-review-v0.7"
             if qualification_mechanical_coverage
@@ -429,7 +460,9 @@ async def assess_attention(
     await revalidate()
     review = review_type.model_validate(reviewed.output)
     decided = now()
-    validate_attention(context, proposal, review, decided)
+    validate_attention(
+        context, proposal, review, decided, requirement_semantics=requirement_semantics
+    )
     return AttentionDecision(
         version="attention-v0.4"
         if semantic_meaning
@@ -438,7 +471,9 @@ async def assess_attention(
         else "attention-v0.2"
         if qualifications
         else ATTENTION_VERSION,
-        review_version="attention-review-v0.4"
+        review_version="attention-review-v0.5"
+        if requirement_semantics
+        else "attention-review-v0.4"
         if semantic_meaning
         else "attention-review-v0.3"
         if qualification_partitions
