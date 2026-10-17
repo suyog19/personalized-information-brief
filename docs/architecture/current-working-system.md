@@ -1,14 +1,15 @@
 # Current working PIB system (development baseline)
 
-**17 October closure boundary: historical semantic context is incomplete.**
-The reviewed-meaning selective publication path works, with separate Attention and
-Fidelity judgments and unchanged deterministic guards. However, opaque exposure and
-commitment IDs lack historical publication/finding meaning in Attention input. The
-independent A/B/C audit therefore rejects B's rationale and C's unresolved correction/
-commitment lineage. No automatic prompt repair follows. The minimum next correction
-needs owner review of bounded, currently authorized historical referent resolution;
-no change to the nine principles, durable learning or opaque audit storage is proposed.
-[Closure report](../implementation/cluster4-readiness-v0.1.md).
+**17 October historical context composition: implemented, admission integration blocked.**
+Attention reuses existing `ResearchHistoryPort`/`HistoricalResearchContext`, including
+actual published text and exact historical candidate joins. The same authorized
+context reaches independent review, participates in decision fingerprints and source
+dependencies, and is revalidated with bounded expiry. No new service, database schema,
+migration, Research/Composer/Fidelity change or Cluster 5 learning was introduced.
+The first controlled continuation confirms improved historical interpretation but
+fails the unchanged reference guard because historical finding IDs were not added
+to its admitted basis catalog. Runtime capability attribution also needs alignment.
+No automatic second correction follows. [Evidence](../implementation/cluster4-readiness-v0.1.md).
 
 Earlier checkpoints follow.
 

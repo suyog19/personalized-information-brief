@@ -1,0 +1,100 @@
+{
+  "version": "cluster4-historical-meaning-result-v0.1",
+  "partition": "DEVELOPMENT",
+  "recommendation": "BLOCKED",
+  "functional_acceptance": false,
+  "source_revision": "33347ef8d9d26efbad8126f3eee43acded7034f6",
+  "freeze_revision": "54d3461",
+  "freeze": "evals/attention/amendments/historical-meaning-v0.1.json",
+  "root_cause": "Opaque exposure and commitment references did not supply their historical publication/finding meaning to Attention.",
+  "correction": "Reuse existing authorized ResearchHistoryPort/HistoricalResearchContext in Attention, exact same context for independent review, source-dependency/expiry/revalidation binding; no new persistence schema or Research/Composer/Fidelity change.",
+  "verification": {
+    "focused_unit": 125,
+    "attention_postgres_dapr": 45,
+    "authorized_history_postgres": 2,
+    "ruff": "PASS affected files",
+    "format": "PASS affected files",
+    "mypy": "PASS five affected production files",
+    "full_python_or_complete_integration_repeated": false,
+    "runtime_source_note": "The runtime run began before the final replay-authority addition. That addition passed final-revision focused unit tests; subsequent workflow subprocesses loaded final source.",
+    "prior_full_suite_attribution": "Prior closure report retains original e62c23f FAST and original runtime revision evidence; not reattributed to this correction."
+  },
+  "controlled_continuation": {
+    "run_ref": "res_15e2826a18ff9e029e757c5ece3d68bc",
+    "decision_ref": "atd_268338eec85abca2d9c97503eddb1c91",
+    "historical_meaning_reached_both_models": true,
+    "proposer_and_reviewer_full_context_equal": true,
+    "review_verdict": "ACCEPT",
+    "proposed_communication": "SILENT",
+    "first_delivery_recognized": true,
+    "calibration_explicitly_continued": true,
+    "guard_error": "attention candidate has foreign basis",
+    "unadmitted_ref": [
+      "finding:calibration-a"
+    ],
+    "same_ref_is_in_authorized_history": true,
+    "actual_transitions_unchanged": true,
+    "new_publications": 0,
+    "new_exposures": 0,
+    "C_dispatched": false,
+    "composer_fidelity_dispatched": false,
+    "classification": "new reference-admission integration defect; historical meaning behavior improved but functional continuity not completed",
+    "version_attribution_gap": {
+      "runtime_declares": [
+        "attention-proposal-v0.13",
+        "attention-review-v0.12"
+      ],
+      "actual_requests": [
+        "attention-proposal-v0.14",
+        "attention-review-v0.13"
+      ]
+    },
+    "stopped_without_second_correction": true,
+    "original_260_financial_entries_unchanged": true,
+    "financial": {
+      "settled_usd": "5.190680",
+      "unresolved_usd": "0.292604",
+      "remaining_usd": "4.516716",
+      "new_calls": 6,
+      "new_settled_usd": "0.167942"
+    },
+    "supersedes_sha256": "9e8697aad77bed1860074d83894f13123c9dfe97a972a0a9552e3ea68768cedc",
+    "forensic_note": "The first local assessment omitted the ledger writer trailing CRLF when reconstructing opening bytes. Exact Windows serialization of the unchanged first 260 entries matches the frozen opening ledger SHA256. No ledger records were changed."
+  },
+  "persisted_state": {
+    "reused_A_publication": "brf_7b64c1b04360d7959283c997e4177910",
+    "reused_A_run": "res_4981af587529453ab54da13f3b330252",
+    "period_commitment": "atcmt_aba54609d5cb117595b3b72ac1e510a2",
+    "period_state": "FULFILLED/PUBLISHED version 2, unchanged",
+    "calibration_commitment": "atcmt_b1d955005c454e6acd9c356c1b72826d",
+    "calibration_state": "OPEN/PENDING version 1, unchanged",
+    "total_publications_in_reused_journey": 1,
+    "total_exposure_receipts": 1,
+    "new_B_publications": 0,
+    "new_B_exposures": 0,
+    "new_B_commitment_transitions": 0
+  },
+  "remaining_blockers": [
+    "Authorized historical finding IDs are visible but absent from the existing basis-reference admission catalog; reviewer accepted this inadmissible citation.",
+    "Runtime capability manifest declares proposal v0.13/review v0.12 while exact requests record v0.14/v0.13.",
+    "C correction association and old-calibration fulfilment remain unverified; no second correction/retest authorized in this assignment.",
+    "Personalized matched comparison remains unrun/unassessed; formal owner and cross-boundary review remain pending."
+  ],
+  "minimum_next_correction_for_owner_review": "Align exact admitted history reference identities with the existing reference catalog and both reviewer inputs; add the missing positive/foreign-reference regression and align capability version attribution. Preserve guard, original evidence and historical-reference authority as context only. No implementation or second model cycle performed.",
+  "controls": {
+    "validate_attention_unchanged_sha256": "2435a699256ea8ab222f9f584a00c4ebd88001af9dd849090650ebf4c90ee6ac",
+    "new_agents_services_migrations": false,
+    "cluster5_learning": false,
+    "push_PR_CI_deploy": false
+  },
+  "private_evidence_sha256": {
+    "historical-meaning-v0.1/B-before.json": "f51c54f2eb23899b03f5e46c7b392780896077c4f3ca4737716085b6db13110f",
+    "historical-meaning-v0.1/B-launch.json": "b6cd60e949e6ca335bc3238af6809fddf787c293dd82badf013c4e5129de2e1d",
+    "historical-meaning-v0.1/B-result.json": "1fc4d5c15d37d4f44cc5b32aa7067e7c6dd7b4fe9f347e674832dc612765dcdf",
+    "historical-meaning-v0.1/stop-assessment.json": "9e8697aad77bed1860074d83894f13123c9dfe97a972a0a9552e3ea68768cedc",
+    "historical-meaning-v0.1/stop-assessment-v0.2.json": "ea787a078fce2e1aa39a382781d3ea68b68458cf54caa8df9c43e44743463fb1",
+    "history-focused-verification-v0.1.json": "c6744916bffc7c422714005c6d60a5a7cabd83d689e2f77d7fbb93479d3ca42f",
+    "history-B-v0.1.log": "619541e355b53043a7043173a34ce5cc4e8ccc5cb258a90803012c321f38e267",
+    "budget.json": "370ba15799e4e9dd8d7d1acccae900b4a52f29c8dbab2724b7cf19b2d91e9ff6"
+  }
+}

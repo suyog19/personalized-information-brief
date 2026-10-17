@@ -1,6 +1,98 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
-## Consolidated closure assessment ? 17 October 2026
+## Focused historical-context correction ? 17 October 2026
+
+**BLOCKED. No second correction/retest cycle was started.** The single controlled
+continuation improved B's historical interpretation but did not complete admission.
+[Sanitized evidence](../../evals/attention/results/cluster4-historical-meaning-20261017.json)
+retains original failures, exact input/response hashes, ledger integrity and states.
+
+### Correction and actual model behavior
+
+Opaque exposure/candidate IDs did not identify their historical meaning. Attention
+now reuses the existing authorized `ResearchHistoryPort` and `HistoricalResearchContext`
+inside the existing context, with actual published content and a derived candidate
+join. Both production model inputs contain identical history. Context fingerprints,
+existing dependency rows, minimum source expiry and revalidation bind its use. Empty
+history remains omitted for historical compatibility. No new agent, service, database
+schema, migration, semantic stage or Cluster 5 learning was added; Research, Composer,
+Fidelity, publication/exposure/commitment logic and `validate_attention()` are unchanged.
+Source: **33347ef8d9d26efbad8126f3eee43acded7034f6**. Frozen admission: **54d3461**,
+[historical-meaning-v0.1](../../evals/attention/amendments/historical-meaning-v0.1.json).
+
+The valid pilot A was reused without copying or rewriting any publication. New B
+`res_15e2826a18ff9e029e757c5ece3d68bc` recognizes the actual 42 ? 2-day publication,
+proposes SILENT, distinguishes delivery from reading, and maps the still-unpublished
+calibration commitment to its current continuation. Independent Attention ACCEPTs
+that interpretation with the complete same authorized history. The old false
+first-delivery rationale did not recur in this proposal/review.
+
+**The new integration defect:** the proposal cites `finding:calibration-a`, visible in
+that authorized history, but `attention_basis_refs()` does not admit historical finding
+IDs. Independent review accepted the inadmissible reference. The unchanged guard
+raises **`attention candidate has foreign basis`**; no Attention decision or transition
+is committed. This omission in the correction is not a reason to weaken the guard.
+The minimum next change for owner review is consistent exact-reference admission for
+authorized historical context, with positive/foreign-history tests. No such second
+code change or model retest was performed here.
+
+A separate attribution defect remains: actual ModelRequests record proposer v0.14 /
+reviewer v0.13, while Runtime capabilities advertise v0.13 / v0.12 in
+`bootstrap/research_execution.py`. Frozen source hashes and exact request versions are
+preserved; no silent historical receipt update was made. This also needs correction
+before another versioned continuation.
+
+### Persisted results and stopping boundary
+
+| Requirement | Actual evidence | Status |
+| --- | --- | --- |
+| B recognizes A's communicated information | Both actual model judgments explicitly recognize A's delivered period | Demonstrated semantic interpretation; admission failed |
+| Identical authorized history for Attention/reviewer | Exact production `full_context` equality; original A publication and old candidate origin supplied | Demonstrated |
+| C links 42-to-24 correction to publication | C not dispatched after B failure | Not demonstrated by this retest |
+| Prior calibration fulfilment and unrelated obligations | No new fulfilment; calibration remains OPEN/PENDING; affected fixture controls passed | Live C transition unverified |
+| Publication/exposure integrity | Reused A remains the only publication/exposure in this journey; no new B rows | Safeguards preserved |
+| Personalization benefit | Personalized matched sequence remains unrun | Unassessed; no Cluster 5 learning |
+
+A publication **brf_7b64c1b04360d7959283c997e4177910** and its exact exposure remain.
+Period commitment **atcmt_aba54609d5cb117595b3b72ac1e510a2** remains FULFILLED/PUBLISHED,
+version 2, linked to A. Calibration commitment
+**atcmt_b1d955005c454e6acd9c356c1b72826d** remains OPEN/PENDING, version 1. B adds
+**zero publications, zero exposures and zero commitment transitions**. Composer and
+Fidelity were not invoked; no claim of their agreement or end-to-end recovery is made.
+
+### Focused verification and accounting
+
+Python 3.11: **125 affected unit checks**, **45 selected Attention/PostgreSQL/Dapr checks**
+(`scripts/test-local-dev.ps1 -Attention -TestDatabase pii_c4_history_tests_20261017`),
+and **two authorized-history PostgreSQL checks** passed. Ruff/format passed affected
+files; mypy passed five affected production files. Focus covers identical history,
+missing/withdrawn authorization, independent veto, exposed-only correction links,
+legacy schema fingerprints, protected obligations, continued/unsatisfied commitments,
+and transactional publication controls. These fixture results did not catch the
+new historic-finding citation admission omission. The final replay-authority addition
+was verified by final-revision unit tests; the running integration process started
+before that addition and subsequent workflow subprocesses loaded final source.
+
+**No full Python or complete integration suite was rerun.** Earlier full-suite results
+below retain their original revision attribution. No unrelated calibration, C sequence,
+Validation/Holdout, hosted CI, push, PR, merge or deployment was performed.
+
+Six new model operations settled **USD0.167942**. Cumulative settled **USD5.190680**;
+original unresolved reservation **USD0.292604** is untouched; conservative remaining
+**USD4.516716** under USD10. All original 260 ledger entries reproduce the frozen
+opening SHA256 using the ledger's Windows CRLF serialization. There are 266 entries
+and no new uncertain charge. The first local forensic note used incorrect newline
+serialization; its versioned correction is retained alongside it, without editing
+financial evidence. Financial controls, operation identities and history were not reset.
+
+This correction is **not ready for completion PR review or formal acceptance**.
+Historical semantic interpretation improved, but reference admission and version
+attribution block functional recovery; C continuity and personalized comparison remain
+unverified. The nine principles and independent deterministic veto remain intact.
+
+## Prior consolidated closure assessment ? 17 October 2026
+
+
 
 **BLOCKED for completion PR review and formal functional acceptance.** The scoped
 feedback reference defect is corrected and independently calibrated. Baseline A/B/C

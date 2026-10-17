@@ -152,3 +152,9 @@ schema, migration, decision enum, publication guard or Composer/Fidelity input c
 are introduced. Prompt versions with history are proposer v0.14 and reviewer v0.13;
 without history the prior versions remain in use. Reviewed meaning and review policy
 versions remain v0.1 and v0.6.
+
+Implementation checkpoint: frozen source `33347ef` supplies this history, but its
+first controlled continuation is blocked because `attention_basis_refs()` omits
+historical finding IDs. Runtime capability prompt attribution also lags exact request
+versions. Preserve both defects for owner review; no second correction was performed.
+See the focused historical result in the Cluster 4 readiness report.

@@ -1,14 +1,15 @@
 # PIB development status
 
-**17 October closure recommendation: BLOCKED.**
-Reference ownership is corrected; seven targeted model cases and independent
-expectations pass. Baseline A/B/C published, but the full-evidence journey audit found
-missing historical meaning: B misclassifies an already-fulfilled first communication,
-and C leaves prior correction/commitment associations unresolved. Further paid work
-and the personalized sequence stopped. No Cluster 5 learning was added. Final FAST
-1454 Python/131 Vitest passes; local PostgreSQL/Dapr 439 passed, two owned-process
-skips. Settled USD5.022738, unresolved USD0.292604, remaining USD4.684658.
-[Consolidated closure/evidence matrix](../implementation/cluster4-readiness-v0.1.md).
+**17 October focused historical correction: BLOCKED; execution stopped.**
+Source `33347ef`, freeze `54d3461`: both real-model Attention judgments now recognize
+A's actual publication and continued calibration obligation. The unchanged guard
+rejects a historical finding citation omitted from `attention_basis_refs()`. B failed
+before admission/publication; A's fulfilled period and open calibration are unchanged.
+C and Composer/Fidelity were not dispatched. Runtime capability prompt attribution
+also remains stale. Focused checks: 125 unit, 45 Attention/PostgreSQL/Dapr, two history
+PostgreSQL passes. No full-suite repeat or second correction/retest. Settled
+USD5.190680, unresolved USD0.292604, remaining USD4.516716.
+[Evidence and remaining blockers](../implementation/cluster4-readiness-v0.1.md).
 
 Earlier checkpoints follow.
 

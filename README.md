@@ -1,12 +1,13 @@
 # Personalized Information Brief (PIB)
 
-**17 October closure: BLOCKED on historical semantic continuity.**
-Scoped feedback ownership is corrected and calibrated (7/7). Baseline A/B/C actually
-published faithful briefings with exact exposure, but independent journey review
-rejected B's repeated-first-communication rationale and C's missing prior-publication
-link/unresolved older calibration commitments. Attention lacks the historical meaning
-behind its opaque control IDs. Personalized execution stopped; benefit is unassessed.
-[Consolidated closure report](docs/implementation/cluster4-readiness-v0.1.md).
+**17 October historical-context correction: functional recovery remains BLOCKED.**
+The existing authorized history reader now supplies prior publication/finding meaning
+to Attention and its independent evaluator. In the single controlled B continuation,
+both recognized A's delivered period and proposed justified silence with calibration
+still deferred. Admission rejected `finding:calibration-a`: the historical finding is
+visible but missing from the existing basis-reference catalog. No new publication,
+exposure or commitment transition occurred. C was not launched; no second correction
+cycle followed. [Focused evidence](docs/implementation/cluster4-readiness-v0.1.md).
 
 Earlier checkpoints follow.
 

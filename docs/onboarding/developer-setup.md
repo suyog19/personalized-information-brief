@@ -1,13 +1,14 @@
 # PIB full-stack local developer setup (Windows DEV)
 
-**17 October closure stop:** do not redispatch the frozen Cluster 4 continuation.
-Reference calibration passed and baseline B recovery/C published, but the independent
-journey audit returned REVISE over missing historical semantic context and unresolved
-continuity. Personalized A/B/C remains unrun. Preserve all old runs and ledger entries,
-including USD0.292604 uncertain exposure. Legacy schema fingerprints are restored;
-source guidance remains versioned. Owner review of the narrow historical-context
-contract correction must precede another model execution. No budget increase is
-currently needed. [Closure/evidence](../implementation/cluster4-readiness-v0.1.md).
+**17 October focused continuation stop: do not redispatch B or launch C.**
+Frozen historical-context source `33347ef` and plan `54d3461` reuse the authorized
+pilot A. B's proposer/reviewer correctly recognize A and defer calibration, but
+admission rejects a historical finding absent from the reference catalog. Preserve
+`historical-meaning-v0.1/B-result.json`, requests/reviews, all older runs and the ledger.
+C has not run; a second correction/retest is outside this assignment. Actual request
+prompt versions are v0.14/v0.13; the runtime capability manifest still says v0.13/v0.12.
+No new uncertainty arose: settled USD5.190680, retained unknown USD0.292604, remaining
+USD4.516716 under USD10. [Evidence](../implementation/cluster4-readiness-v0.1.md).
 
 Earlier checkpoints follow.
 
