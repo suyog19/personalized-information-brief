@@ -36,3 +36,13 @@
 /evals/feedback-adaptation/missing-information-review-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
 /evals/feedback-adaptation/missing-information-manifest-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
 /evals/feedback-adaptation/missing-information-review-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Recognize existing CRLF in exactly eight frozen Cluster 5 recovery artifacts.
+/evals/feedback-adaptation/calibration-manifest-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/calibration-manifest-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/calibration-review-approval-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/development/calibration-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/development/calibration-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/development/research-recovery-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/research-recovery-approval-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/research-recovery-manifest-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol

@@ -1,5 +1,9 @@
 # Personalized Information Brief (PIB)
 
+[Cluster 5 continuation](docs/implementation/cluster5-engineering-integration-continuation-v0.1.md):
+owner approved the exact formatting correction and one hosted CI cycle before the
+engineering merge. Functional acceptance remains pending; C4 stays quarantined.
+
 [Cluster 5 engineering integration](docs/implementation/cluster5-engineering-integration-v0.1.md)
 is authorized for development only; merge awaits integrity checks and hosted-CI
 authorization. Functional acceptance remains pending.

@@ -1,5 +1,12 @@
 # PIB development status
 
+**Cluster 5 integration continuation authorized:** exact eight-path byte-preserving
+attributes correction and separate USD0.50 one-cycle hosted CI. The local full-diff
+formatting blocker is corrected without changing frozen bytes; independent review,
+repository preflight and latest-head hosted checks remain required before merge.
+No semantic/acceptance status changes. See the
+[continuation record](../implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
 **Cluster 5 engineering-only integration requested; merge pending.** Owner permits
 development integration despite functional gaps. Target matches the feature base;
 semantic/source fixes and paid evaluation are excluded. Full base-to-head onboarding
