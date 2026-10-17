@@ -1,5 +1,20 @@
 # PIB development status
 
+**Latest Cluster 5 Research Review recovery: STOPPED; NOT READY.** Owner approved
+USD1 additional within USD10 total. Independently reviewed new Development controls
+at `e77d756` changed no production prompts/contracts or historical expectations.
+The first targeted positive was rejected for an undisclosed missing C failure
+comparand; independent adjudication finds the gap grounded, not a definitive
+critic error. Both author and predispatch review missed it. Zero matches / one
+mismatch / nine total NOT RUN in this continuation. Gate C remains NOT PASS;
+Gate D/L01–L04 blocked, integrated BM not established, BE not demonstrated.
+Python3.11.9 FAST1,544/Ruff/format/mypy210 PASS; existing satisfactory PG/Dapr,
+ACL/frontend/browser evidence retained with original limits. Ledger23 COMPLETED:
+USD0.090090 settled, USD0 unresolved, USD9.909910 remaining; this attempt USD0.014734.
+No speculative repeat followed. [Report](../implementation/cluster5-research-recovery-report-v0.1.md),
+[independent audit](../implementation/cluster5-research-targeted-result-review-v0.1.md).
+Earlier checkpoints below remain historical.
+
 **Cluster 5 recovery stopped at a distinct research-review mismatch; NOT READY.**
 The independently reviewed feedback calibration-input clarification passed its six
 new real-model controls. Recovery then stopped on research sufficiency/causal

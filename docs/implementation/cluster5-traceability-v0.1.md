@@ -1,6 +1,33 @@
 # Cluster 5 living acceptance traceability matrix
 
-## Latest recovery checkpoint — 17 October 2026
+## Research Review continuation checkpoint — 17 October 2026
+
+Owner authorized USD1 additional inside the existing USD10 ceiling. Source
+`e77d756f89ba287d131842bd1b9dfe2f9ca6625d` freezes a separately authored bounded
+Development packet and controls; production critic and historical expectations
+are unchanged. [Independent diagnosis](cluster5-research-calibration-independent-diagnosis-v0.1.md),
+[freeze review](cluster5-research-calibration-review-v0.1.md),
+[actual-result audit](cluster5-research-targeted-result-review-v0.1.md) and
+[completion report](cluster5-research-recovery-report-v0.1.md) retain exact evidence.
+
+| Scope | Actual result | Functional credit / limit |
+| --- | --- | --- |
+| New sufficient-packet control | ACCEPT expected; REJECT with MATERIAL missing R/C failure comparison; zero matches / one mismatch / four targeted NOT RUN | Grounded missing C failure disclosure; definitive critic error not established. Gate C NOT PASS / STOPPED |
+| Previously unrun five cases | All five remain NOT RUN | No new negative detection or minimized-output fidelity credit |
+| Error counts | False acceptance 0 observed; preregistered false rejection 1 | Label disagreement only; author and predispatch review missed positive-control incompleteness |
+| Gate D / L01–L04 | BLOCKED, no real longitudinal dispatch | All 35 full-family dispositions below unchanged |
+| Benefit | Prior assessor controls retained; integrated BM NOT ESTABLISHED, BE NOT DEMONSTRATED | No actual paired future-research benefit |
+| Unpaid checks | Python3.11.9 FAST 1,544 PASS / 45.87s; Ruff/format/mypy210 PASS; focused new19 PASS and independent51 PASS | Fixture and contract evidence; no semantic PASS |
+| Cross-cluster / ACL | No production change; prior 459 PASS / two SKIPPED PG/Dapr and final fresh15 PASS ACL/learning evidence reused | Original attribution and browser/IAM limitations retained; no new integration run claimed |
+| Finance | 23 COMPLETED, USD0.090090 total settled, USD0 unresolved, USD9.909910 overall remaining | New recovery USD0.014734; unused USD1 subceiling USD0.985266. Stop is semantic, not budget exhaustion |
+
+Initial no-charge IAM failure was resolved using the owner's normal SSO login.
+One targeted provider dispatch followed. No speculative correction/retest or
+remaining-case approval followed the mismatch. Further paid recovery needs a
+separately reviewed decision and renewed owner authorization under the frozen
+stopping rule. Historical checkpoints below are preserved.
+
+## Earlier recovery checkpoint — 17 October 2026
 
 Dispatch revision `9ad3bdb367b020c2e59fcd5c1e089ee610dff1e0`;
 independently reviewed Development calibration v0.2, manifest

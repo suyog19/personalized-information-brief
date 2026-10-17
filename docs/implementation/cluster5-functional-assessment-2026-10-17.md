@@ -1,5 +1,32 @@
 # Cluster 5 implementation and functional assessment
 
+## Research Review continuation checkpoint — 17 October 2026
+
+**NOT READY.** Owner-approved USD1 recovery froze new Development controls at
+`e77d756f89ba287d131842bd1b9dfe2f9ca6625d`; production behavior and historical
+expectations did not change. The first targeted control returned REJECT against
+ACCEPT: the need requests R/C failure comparison, but C reports no failure result
+and the sufficient briefing does not explicitly state that gap. Both author and
+predispatch review missed this incompleteness. Independent postrun review finds
+the coverage objection grounded, with materiality debatable; definitive critic
+false rejection is not established. No repeat or second correction followed.
+
+New targeted result: zero matches / one mismatch / four NOT RUN; the five remaining
+old cases are still NOT RUN. Gate C STOPPED; Gate D and real L01–L04 BLOCKED.
+C5-BM integrated measurement remains NOT ESTABLISHED; C5-BE NOT DEMONSTRATED.
+No full acceptance family became PASS. Python3.11.9 FAST now 1,544 PASS, Ruff/format/
+mypy210 PASS; independent focused51 PASS. Prior PG/Dapr459/two-skip, final fresh
+ACL15, frontend131 and fixture browser evidence are reused with their exact
+limitations, not rerun or upgraded to semantic acceptance.
+
+Ledger: 23 COMPLETED, USD0.090090 settled, USD0 unresolved, USD9.909910 remaining;
+this recovery USD0.014734 of its USD1 subceiling. Initial IAM preflight caused no
+reservation/charge; normal owner SSO refresh restored actual DEV authority before
+the single provider call. No financial or identity bypass occurred. Unspent funds
+do not waive the semantic stop. See the [current report](cluster5-research-recovery-report-v0.1.md)
+and [independent result audit](cluster5-research-targeted-result-review-v0.1.md).
+Earlier dated assessment below remains historical, including its original costs.
+
 ## Latest bounded recovery assessment
 
 17 October 2026. **NOT READY for formal Cluster 5 functional acceptance.**
