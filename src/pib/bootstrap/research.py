@@ -314,6 +314,7 @@ def compose_research(
             tools,
             personalization=personalization,
             world=service.world_knowledge,
+            history=execution.research_history,
         )
         if service.briefs:
             service.briefs.attention = service.attention

@@ -123,3 +123,32 @@ the gate without automatic prompt/contract correction. Only successful boundary
 calibration permits wider integration; an actual publication/exposure/commitment pilot
 must then pass before two fresh matched longitudinal sequences. Acceptance, benefit
 and reliability remain unclaimed until that evidence exists.
+
+## Authorized historical meaning (attention-history-v0.1)
+
+Attention reuses `ResearchHistoryPort` and the existing `HistoricalResearchContext`
+contract. Its optional `AttentionContext.historical_context` composition contains at
+most three authorized completed investigations per need (nine across three needs),
+within the existing 192 KB limit. Empty history is omitted from serialization so old
+context fingerprints and proposal/review wire schemas remain compatible. This is not
+a new memory store or a duplicate ResearchOutcome. The existing history reader keeps
+its owner/task authorization, source attribution, rights and bounded selection rules.
+
+Both Attention and its independent evaluator see the same prior research context,
+actual published content and derived run/finding/candidate join. Only published
+content establishes communication; an unpublished historical finding remains distinct.
+Incomplete knowledge of what a user knows does not negate a known publication.
+Historical findings remain context, never current evidence or durable user knowledge.
+The semantic judgment must associate real corrections with an exposed publication and
+reconsider a genuinely continuing commitment using the existing replacement reference.
+Fulfilment still requires actual publication. Missing meaning must not be invented;
+unrelated and unsatisfied obligations remain outstanding.
+
+History is included in the decision context fingerprint and existing source dependency
+rows, with expiry no later than its source deadlines. The application reassembles the
+same authorized history before and after semantic calls and checks equality; missing
+or changed history stops admission. Replay rechecks source/task authority. No database
+schema, migration, decision enum, publication guard or Composer/Fidelity input changes
+are introduced. Prompt versions with history are proposer v0.14 and reviewer v0.13;
+without history the prior versions remain in use. Reviewed meaning and review policy
+versions remain v0.1 and v0.6.

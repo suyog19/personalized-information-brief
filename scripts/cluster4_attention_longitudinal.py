@@ -347,6 +347,7 @@ async def compose(
         tools,
         personalization=AuthorizedPersonalization(knowledge),
         world=research.world_knowledge,
+        history=execution.research_history,
     )
     assert research.briefs is not None
     research.briefs.world_knowledge = research.world_knowledge

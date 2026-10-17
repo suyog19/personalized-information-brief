@@ -313,9 +313,11 @@ class PostgresAttentionRepository:
         scope = owner_scope(principal)
         async with self.database.transaction() as cx:
             need_runs = {n.brief.outcome.run_ref for n in context.needs}
-            source_refs = need_runs | {
-                r for w in context.committed_world for r in w.source_run_refs
-            }
+            source_refs = (
+                need_runs
+                | {r for w in context.committed_world for r in w.source_run_refs}
+                | {h.run_ref for h in context.historical_context}
+            )
             if len(source_refs) > 103:
                 raise ValueError("attention source lineage exceeds bound")
             ordered = await (

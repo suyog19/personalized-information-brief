@@ -1411,3 +1411,86 @@ def test_qualification_v02_persists_selection_publication_exposure_and_deferred_
         assert private is not None and private[0].proposal.qualification_coverage
 
     run(exercise())
+
+
+def test_attention_reuses_authorized_published_history_and_retains_its_source_dependency():
+    async def exercise():
+        from pib.application.research_history import ResearchHistory
+        from pib.application.services.briefs import BriefApplicationService
+        from pib.application.services.research import ResearchApplicationService
+        from tests.integration.test_communication_meaning_publication import MeaningFixtureModel
+        from tests.integration.test_research_history_context import Rights as HistoryRights
+
+        first = await prepared()
+        await publish(first, await evaluate(first))
+        second = await next_investigation(first)
+        values, sessions, launch, _, _, repository, service, need, _, _ = second
+        db, owner, tracking, orchestrator, record, admission, *_ = values
+        rights = HistoryRights()
+        history_service = ResearchApplicationService(
+            tracking=tracking,
+            canonical=None,
+            sessions=sessions,
+            orchestrator=orchestrator,
+            authorization=RetentionPolicy(),
+            rights=rights,
+            program=program(),
+            versions=record.start.versions,
+            briefs=BriefApplicationService(
+                tracking, PostgresFinalBriefs(db), RetentionPolicy(), rights
+            ),
+        )
+        service.history = ResearchHistory(history_service, sessions)
+
+        class Capture(MeaningFixtureModel):
+            calls = []
+
+            async def generate(self, request, output_type):
+                self.calls.append(request)
+                return await super().generate(request, output_type)
+
+        model = Capture()
+        decision = await service.evaluate(
+            owner,
+            (need,),
+            model=model,
+            operation_key="history-B",
+            runtime_run_ref=launch.start.agent_run_id,
+            expires_at=await repository.deadline(owner, admission.run_ref),
+            semantic_meaning=True,
+        )
+        proposed = json.loads(model.calls[0].input_json)
+        reviewed = json.loads(model.calls[1].input_json)["full_context"]
+        assert proposed == reviewed
+        assert proposed["historical_context"][0]["published_briefs"]
+        assert first[7].brief.outcome.run_ref in {
+            h["run_ref"] for h in proposed["historical_context"]
+        }
+        prior = (await repository.history(owner, (record.id,)))[0][0]
+        assert prior.brief_ref in proposed["historical_context"][0]["brief_refs"]
+        assert set(prior.finding_refs).issubset(proposed["historical_candidate_index"])
+        async with db.transaction() as cx:
+            deps = await (
+                await cx.execute(
+                    "SELECT run_ref FROM pii.attention_dependencies "
+                    "WHERE owner_scope=%s AND decision_ref=%s",
+                    (owner_scope(owner), decision.decision_ref),
+                )
+            ).fetchall()
+        assert {r["run_ref"] for r in deps} == {admission.run_ref, first[0][5].run_ref}
+        rights.denied = True
+        blocked = Capture()
+        blocked.calls = []
+        with pytest.raises(ValueError, match="historical meaning unavailable"):
+            await service.evaluate(
+                owner,
+                (need,),
+                model=blocked,
+                operation_key="history-denied",
+                runtime_run_ref=launch.start.agent_run_id,
+                expires_at=await repository.deadline(owner, admission.run_ref),
+                semantic_meaning=True,
+            )
+        assert not blocked.calls
+
+    run(exercise())

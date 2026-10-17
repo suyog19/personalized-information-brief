@@ -29,6 +29,7 @@ from pib.core.communication_meaning import (
 )
 from pib.core.final_brief import BriefInput, brief_basis_refs
 from pib.core.final_brief import fingerprint as fingerprint
+from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.types import Contract, Reference
 from pib.core.world import WorldRevision, WorldUpdate
 
@@ -138,6 +139,10 @@ class AttentionFeedback(Contract):
 
 
 class AttentionContext(Contract):
+    # Reuse the authorized history contract; absent on historical executions.
+    historical_context: tuple[HistoricalResearchContext, ...] = Field(
+        default=(), max_length=9, exclude_if=lambda value: not value
+    )
     qualification_catalog_version: Literal["qualification-catalog-v0.3"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

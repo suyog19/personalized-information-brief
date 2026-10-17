@@ -1,9 +1,11 @@
 """One attention application capability; no scheduler, learner or publication authority."""
 
+from __future__ import annotations
+
 import json
 from collections.abc import Callable
 from datetime import datetime
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from pib.agents.research.attention import assess_attention
 from pib.application.models import TrackingRecord
@@ -16,12 +18,16 @@ from pib.core.attention import (
     Exposure,
     fingerprint,
 )
+from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.world import WorldRevision
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
 from pib.memory.personalization import AdvisoryContext, PersonalizationPort
 from pib.model.ports import ModelPort
 from pib.persistence.research_execution import utc_now
+
+if TYPE_CHECKING:
+    from pib.application.research_history import ResearchHistoryPort
 
 
 class AttentionRepository(Protocol):
@@ -76,10 +82,12 @@ class AttentionIntelligence:
         *,
         personalization: PersonalizationPort | None = None,
         world: AuthorizedWorldContext | None = None,
+        history: ResearchHistoryPort | None = None,
         now: Callable[[], datetime] = utc_now,
     ) -> None:
         self.repository, self.authorization, self.rights = repository, authorization, rights
         self.personalization, self.world, self.now = personalization, world, now
+        self.history = history
         self.cursor = ""
 
     async def sweep(self) -> None:
@@ -199,6 +207,7 @@ class AttentionIntelligence:
                     "attention-meaning-v0.1",
                     "attention-review-v0.6",
                     "attention-reference-ownership-v0.1",
+                    *(["attention-history-v0.1"] if self.history else []),
                 ]
             )
         if qualifications:
@@ -216,6 +225,19 @@ class AttentionIntelligence:
         decision_ref = "atd_" + fingerprint([principal.model_dump(), operation_key])[:32]
         replay = await self.repository.replay(principal, decision_ref, request_digest)
         if replay is not None:
+            if semantic_meaning and self.history:
+                private = await self.repository.private(principal, decision_ref)
+                if private is None:
+                    raise ValueError("attention historical dependencies unavailable")
+                for task, run in private[1]:
+                    allowed = await self.authorization.authorize(
+                        AuthorizationRequest(
+                            principal=principal, action="pii.context.read", resource_ref=task
+                        )
+                    )
+                    if not allowed.allowed:
+                        raise ValueError("attention historical authorization denied")
+                    await self.rights.revalidate_evidence(principal, run)
             if committed_world:
                 if self.world is None:
                     raise ValueError("attention committed world capability unavailable")
@@ -260,6 +282,22 @@ class AttentionIntelligence:
         exposures, commitments, feedback = await self.repository.history(
             principal, tuple(n.tracking_ref for n in needs)
         )
+        historical: list[HistoricalResearchContext] = []
+        history_requests = []
+        if semantic_meaning and self.history:
+            for need in needs:
+                refs = await self.history.select(
+                    principal, need.tracking_ref, need.brief.outcome.run_ref
+                )
+                items = await self.history.assemble(principal, need.tracking_ref, refs)
+                if {h.run_ref for h in items} != set(refs):
+                    raise ValueError("attention historical meaning unavailable")
+                historical.extend(items)
+                history_requests.append((need.tracking_ref, refs, items))
+                for item in items:
+                    expires_at = min(
+                        expires_at, await self.repository.deadline(principal, item.run_ref)
+                    )
         if await self.repository.epoch(principal) != history_epoch:
             raise ValueError("attention history changed during assembly")
         # No silent clipping: model construction rejects exhausted bounds.
@@ -272,6 +310,7 @@ class AttentionIntelligence:
             exposures=exposures,
             commitments=commitments,
             feedback=feedback,
+            historical_context=tuple(historical),
             epoch=history_epoch,
             assembled_at=max(n.brief.outcome.evaluated_at for n in needs),
             expires_at=expires_at,
@@ -284,6 +323,11 @@ class AttentionIntelligence:
 
         async def revalidate() -> None:
             await self._authorize(principal, context.needs)
+            for tracking, refs, original in history_requests:
+                assert self.history is not None
+                current_history = await self.history.assemble(principal, tracking, refs)
+                if current_history != original:
+                    raise ValueError("attention historical meaning changed or unavailable")
             if self.personalization:
                 for item in personal:
                     if not await self.personalization.revalidate(principal, item):
