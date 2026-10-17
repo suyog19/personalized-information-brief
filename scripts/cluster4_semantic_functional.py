@@ -31,7 +31,7 @@ DIRECTORY = OUTPUT / "functional-meaning-v0.1"
 ADMISSION = ROOT / "evals/attention/development/longitudinal-admission-v0.1.json"
 BOUNDARY = OUTPUT / "obligation-boundary-validation-v0.1-result.json"
 BUDGET = ROOT / "evals/attention/amendments/functional-execution-budget-v0.1.json"
-REFERENCE_CALIBRATION = OUTPUT / "reference-ownership-v0.1-result.json"
+REFERENCE_CALIBRATION = OUTPUT / "reference-ownership-v0.2-result.json"
 
 
 def freeze() -> None:

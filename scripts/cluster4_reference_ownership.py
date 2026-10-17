@@ -29,9 +29,10 @@ from scripts.cluster4_blocked_obligation_study import (
     sha,
 )
 
-PLAN = ROOT / "evals/attention/amendments/reference-ownership-v0.1.json"
-CORPUS = OUTPUT / "reference-ownership-v0.1-inputs.json"
-RESULT = OUTPUT / "reference-ownership-v0.1-result.json"
+VERSION = "v0.2"
+PLAN = ROOT / f"evals/attention/amendments/reference-ownership-{VERSION}.json"
+CORPUS = OUTPUT / f"reference-ownership-{VERSION}-inputs.json"
+RESULT = OUTPUT / f"reference-ownership-{VERSION}-result.json"
 INSTRUCTIONS = OBLIGATION_REVIEW_INSTRUCTIONS + REFERENCE_OWNERSHIP_GUIDANCE
 
 
@@ -132,10 +133,15 @@ def prepare() -> None:
             "original_request_sha256": sha(original),
         }
     )
-    save_once(CORPUS, {"version": "reference-ownership-corpus-v0.1", "cases": cases})
+    original_cases = read(OUTPUT / "reference-ownership-v0.1-inputs.json")["cases"]
+    if cases != original_cases:
+        raise ValueError("Harness correction must preserve original cases and expectations")
+    save_once(CORPUS, {"version": f"reference-ownership-corpus-{VERSION}", "cases": cases})
     plan = copy.deepcopy(read(ROOT / "evals/attention/amendments/semantic-functional-v0.3.json"))
     plan.update(
-        version="reference-ownership-calibration-v0.1",
+        version=f"reference-ownership-calibration-{VERSION}",
+        supersedes="v0.1 expectation challenge omitted existing UNCHANGED policy semantics; "
+        "original cases/labels preserved exactly",
         authority="Owner Cluster 4 Final Functional Completion & Closure, "
         "17 October 2026; same USD10 ceiling",
         corpus_sha256=sha(CORPUS),
@@ -170,23 +176,27 @@ async def run() -> None:
         # Expectations are challenged before seeing any evaluator answer or author label.
         annotated = await model.generate(
             ModelRequest(
-                operation_ref="cluster4-reference-ownership:v0.1:independent-expectations",
+                operation_ref=f"cluster4-reference-ownership:{VERSION}:independent-expectations",
                 instructions="Independently challenge the reference-authority clarification. "
                 "For each proposal assess full evidence, semantic completeness, permissions, "
                 "obligations and reference ownership. State CONSISTENT only if the rule preserves "
                 "scope and allows legitimate alternatives. Give ACCEPT/REJECT expectations without "
                 "rewriting requirements or trusting proposer/reviewer judgments. Scoped reactions "
                 "must not acquire durable personal-knowledge authority. "
-                "No downstream sample briefing is under evaluation.",
+                "No downstream sample briefing is under evaluation. "
+                "Apply the supplied authoritative review policy, including UNCHANGED inheritance. "
+                "material_objections lists conflicts in the rule itself; explain deliberate "
+                "case defects in their individual expectations, not as defects in the contract.",
                 input_json=json.dumps(
                     {
                         "reference_rule": REFERENCE_OWNERSHIP_GUIDANCE,
+                        "authoritative_review_policy": INSTRUCTIONS,
                         "cases": [
                             {"case_id": c["case_id"], **c["evaluation_input"]} for c in cases
                         ],
                     }
                 ),
-                prompt_version="attention-reference-challenge-v0.1",
+                prompt_version="attention-reference-challenge-v0.2",
                 output_schema_version="blocked-obligation-contract-review-v0.2",
                 max_output_tokens=3500,
             ),
@@ -194,7 +204,7 @@ async def run() -> None:
         )
         challenge = ContractChallenge.model_validate(annotated.output)
         save_once(
-            OUTPUT / "reference-ownership-v0.1-independent-expectations.json",
+            OUTPUT / f"reference-ownership-{VERSION}-independent-expectations.json",
             challenge.model_dump(mode="json"),
         )
         if (
@@ -207,7 +217,7 @@ async def run() -> None:
         for case in cases:
             response = await model.generate(
                 ModelRequest(
-                    operation_ref="cluster4-reference-ownership:v0.1:" + case["case_id"],
+                    operation_ref=f"cluster4-reference-ownership:{VERSION}:" + case["case_id"],
                     instructions=INSTRUCTIONS,
                     input_json=json.dumps(case["evaluation_input"]),
                     prompt_version="attention-review-v0.12",
@@ -244,7 +254,9 @@ async def run() -> None:
                 "passed": matches and complete and cited_veto,
                 "review": review.model_dump(mode="json"),
             }
-            save_once(OUTPUT / ("reference-ownership-v0.1-" + case["case_id"] + ".json"), entry)
+            save_once(
+                OUTPUT / (f"reference-ownership-{VERSION}-" + case["case_id"] + ".json"), entry
+            )
             results.append(entry)
             print(case["case_id"], review.verdict, entry["passed"], flush=True)
             if not entry["passed"]:
