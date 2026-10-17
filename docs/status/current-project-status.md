@@ -1,22 +1,30 @@
 # PIB development status
 
-**Cluster 5 calibration stopped; NOT READY for functional acceptance.**
-The first real-model Development review returned REVISE against its frozen ACCEPT
-expectation. Independent audit preserves both the mismatch and uncertainty about
-candidate/expectation adequacy. Twenty cases and all real longitudinal/benefit
-studies remain unrun. Settled USD0.003168; unresolved exposure USD0; no further paid
-calls in this campaign. Unpaid engineering verification continues.
+**Cluster 5 recovery stopped at a distinct research-review mismatch; NOT READY.**
+The independently reviewed feedback calibration-input clarification passed its six
+new real-model controls. Recovery then stopped on research sufficiency/causal
+qualification: 20 controls matched, one mismatch, five NOT RUN. The original failed
+case/result remains unchanged. Gate D and real L01-L04 remain blocked; synthetic
+benefit controls distinguish gain/tie/harm, but integrated BM is not established
+and BE is not demonstrated. Cumulative USD0.075356 settled; unresolved USD0;
+USD9.924644 remains subject to the new semantic stop.
+[Independent recovery audit](../implementation/cluster5-recovery-result-independent-audit-v0.1.md).
 
 **Cluster 5: implementation on a dedicated feature branch; acceptance pending.**
 Feedback interpretation, existing-learner handoff with independent proposal review,
 source-dependent privacy lifecycle, opt-in research advisory use and paired-benefit
-measurement contracts are implemented. Python FAST passes 1,517 tests; local positive
+measurement contracts are implemented. Python FAST passes 1,525 tests; local positive
 feedback-to-future-research on/off paths pass with scripted semantic outputs. These
 are control evidence. Development calibration has independent review approval but
-stopped on its first mismatch; real semantic usefulness, longitudinal benefit and owner acceptance
-remain unproven. Broad PostgreSQL/Dapr regression: 456 passed, one purge-ACL failure
+stopped on a distinct research-review mismatch after controlled recovery; real semantic usefulness, longitudinal benefit and owner acceptance
+remain unproven. Original broad PostgreSQL/Dapr regression: 456 passed, one purge-ACL failure
 on its earlier schema, two opt-in recovery tests skipped. Fresh corrected ACL and
-focused regression pass; the original failure remains recorded. Normal personalized
+focused regression pass; the original failure remains recorded. Latest fresh broad
+PostgreSQL/Dapr sweep: 459 passed, two explicit failure-injection opt-ins skipped
+(1493.58s); unchanged executable tree a7c2d337/9ad3bdb. Append-only 0035 protects
+already-recorded older schema; final source 996afc3 Python FAST 1,525 passes and
+fresh affected upgrade/lifecycle/feedback collection 15 passes (75.14s). The broad
+sweep predates 0035; its evidence is not a full post-0035 rerun. Normal personalized
 paid discovery is unavailable pending aggregate search/model accounting. Shared
 model/privacy accounting is enforced; arbitrary post-restart policy replay remains
 unestablished. The owner
@@ -191,7 +199,7 @@ Final authorized continuation, 15 October: four model attempts; A:2 retrieved pr
 Cluster 3 candidate, 15 October 2026: World Knowledge and meaningful-change
 implementation is on `feat/cluster3-world-knowledge`, based on integration revision
 `845d6a6`. [Traceability](../implementation/cluster3-capability-traceability-v0.1.md)
-covers WLD-01–08 and bounded adjacent scope. No capability workbook status is promoted.
+covers WLD-01â€“08 and bounded adjacent scope. No capability workbook status is promoted.
 Four provider schemas and the candidate's optimized hosted CI passed bounded testing.
 One real-model accumulation occurrence completed; a subsequent material historical
 reconciliation objection stopped paid testing. Retrieval v0.2 corrects the generic
@@ -249,7 +257,7 @@ real-model reviews accept the faithful recorded partial/additional control and
 materially reject both adverse controls: $0.015274, zero unresolved exposure.
 One normal CI attempt/integration is authorized under the renewed Cluster 1
 owner-review exception and applicable GitHub protections; receipts belong in the
-consolidated PR. Populated real-IAM A–F and insufficient historical failure
+consolidated PR. Populated real-IAM Aâ€“F and insufficient historical failure
 dispositions remain open. **Historical 14 October status: NOT YET ACCEPTED. Superseded by the 15 October owner acceptance below.**
 See the [closure report](../implementation/cluster1-closure-report-v0.1.md).
 

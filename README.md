@@ -1,11 +1,14 @@
 # Personalized Information Brief (PIB)
 
-**Cluster 5 calibration stopped; NOT READY for functional acceptance.**
-The first real-model Development review returned REVISE against its frozen ACCEPT
-expectation. Independent audit preserves both the mismatch and uncertainty about
-candidate/expectation adequacy. Twenty cases and all real longitudinal/benefit
-studies remain unrun. Settled USD0.003168; unresolved exposure USD0; no further paid
-calls in this campaign. Unpaid engineering verification continues.
+**Cluster 5 recovery stopped at a distinct research-review mismatch; NOT READY.**
+The independently reviewed feedback calibration-input clarification passed its six
+new real-model controls. Recovery then stopped on research sufficiency/causal
+qualification: 20 controls matched, one mismatch, five NOT RUN. The original failed
+case/result remains unchanged. Gate D and real L01-L04 remain blocked; synthetic
+benefit controls distinguish gain/tie/harm, but integrated BM is not established
+and BE is not demonstrated. Cumulative USD0.075356 settled; unresolved USD0;
+USD9.924644 remains subject to the new semantic stop.
+[Independent recovery audit](docs/implementation/cluster5-recovery-result-independent-audit-v0.1.md).
 
 **Cluster 5 feature implementation and verification in progress.**
 The dedicated `feat/cluster5-feedback-adaptation` branch extends existing scoped feedback,

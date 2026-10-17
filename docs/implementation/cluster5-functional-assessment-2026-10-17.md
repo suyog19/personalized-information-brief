@@ -1,5 +1,46 @@
 # Cluster 5 implementation and functional assessment
 
+## Latest bounded recovery assessment
+
+17 October 2026. **NOT READY for formal Cluster 5 functional acceptance.**
+The independently approved correction clarified a Development calibration input;
+production semantics and all accepted scenario bytes remain unchanged. The six
+new feedback controls matched. Full recovery calibration stopped at a distinct
+research-review sufficiency/causality mismatch: **20 matched, one mismatch, five
+NOT RUN**. Gate D and real L01-L04 remain blocked under the new mandatory stop.
+No second recovery cycle or paid longitudinal call was attempted.
+
+Dispatch source `9ad3bdb367b020c2e59fcd5c1e089ee610dff1e0`.
+Current cumulative settlement **USD0.075356**, unresolved exposure **USD0**,
+remaining authorization **USD9.924644**. Real C5-BM positive/tie/harm controls now
+match; integrated C5-BM remains NOT ESTABLISHED and C5-BE NOT DEMONSTRATED.
+Python3.11 FAST: **1,525 passed**, Ruff/format/mypy passed; frontend **131 passed**,
+TypeScript/Vite build passed. Fresh ACL/lifecycle/feedback **14 passed**, 68.04s.
+Latest broad fresh PostgreSQL/Dapr sweep: **459 PASS, 2 SKIPPED**, 1493.58s,
+exit0. Started at a7c2d337; unchanged executable tree is identical to 9ad3bdb.
+The two opt-in database-stop/sidecar-process injections remain unexecuted.
+Append-only 0035 at `996afc35853595d35d13de03e0cc577992d32730` restores the
+already-recorded upgrade path. Final fresh root-source ACL upgrade/lifecycle/feedback:
+**15 PASS**, 75.14s; final Python FAST **1,525 PASS**, 38.57s plus Ruff/format/mypy
+and Development corpus inspection. The full broad sweep predates 0035; no full
+post-0035 rerun or new authentic positive browser journey is claimed.
+[Recovery completion report](cluster5-recovery-completion-report-2026-10-17.md)
+records revisions, actual results, remaining gaps and finance.
+
+[Closing independent system review](cluster5-recovery-system-independent-review-v0.1.md)
+confirms the tested ACL upgrade closure and no unresolved Critical/Major code
+finding in the reviewed recovery changes; the Major semantic gate and unmet real
+longitudinal/benefit requirements retain **NOT READY**. Owned verification services
+returned to their original stopped state; data/evidence and unrelated edits remain.
+
+See [independent diagnosis](cluster5-recovery-independent-diagnosis-v0.1.md),
+[exact-bound correction approval](cluster5-recovery-calibration-review-v0.1.md),
+[result/financial audit](cluster5-recovery-result-independent-audit-v0.1.md) and the
+[living matrix](cluster5-traceability-v0.1.md). The original assessment below remains
+historical evidence, including its earlier spend, failures and narrower checks.
+
+## Original implementation assessment (preserved)
+
 17 October 2026. **NOT READY for formal Cluster 5 functional acceptance.**
 Substantial integrated implementation and unpaid verification exist. This is not a
 claim that the requested full functional mission is complete. The first real-model

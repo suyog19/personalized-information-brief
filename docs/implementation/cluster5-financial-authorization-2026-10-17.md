@@ -19,3 +19,23 @@ independently reviewed before dispatch; authorization alone is not a Gate C/D PA
 
 At recording: no Cluster 5 model/search/CI charges or unresolved reservations have
 been created. This initial statement must not be used as final spend evidence.
+
+## Authorized recovery and current reconciliation
+
+The owner's subsequent explicit recovery instruction resumes the original stopped
+calibration for bounded diagnosis, up to two justified corrections/retests of the
+confirmed feedback qualification failure class, and later gates if prerequisites
+pass. It authorizes no hosted CI, push/PR, deployment, uncertain reserve release,
+policy relaxation or automatic continuation after a new unrelated material stop.
+
+The original shared ledger was reconciled before execution: USD0.003168 settled,
+USD0 unresolved, USD9.996832 available. Cycle 1 used new operation identities and
+the same ledger, never a replacement allowance. Twenty-one new operations settled
+USD0.072188. Current cumulative **USD0.075356 settled**, **USD0 unresolved**,
+**USD9.924644 remaining**, 22 COMPLETED operations inclusive of the original call.
+Search/hosted CI/cloud/deployment spend in this continuation: USD0.
+
+A distinct research-review sufficiency/causality mismatch triggered the mandatory
+stop. Remaining funds do not authorize repairing/retesting this new class under
+the original-class second cycle. See the separately preserved
+[independent result and financial audit](cluster5-recovery-result-independent-audit-v0.1.md).

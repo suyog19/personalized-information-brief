@@ -1,5 +1,60 @@
 # Cluster 5 living acceptance traceability matrix
 
+## Latest recovery checkpoint — 17 October 2026
+
+Dispatch revision `9ad3bdb367b020c2e59fcd5c1e089ee610dff1e0`;
+independently reviewed Development calibration v0.2, manifest
+`a1ce14b1555d0fc95474a28b5d10fc60694d3034557f90e2b81f26f62a8c6dbc`.
+Original corpus/expectation/failure and accepted scenarios remain byte-exact.
+No production semantic prompt/schema/authority changed.
+
+| Evidence | Actual result | Acceptance consequence |
+| --- | --- | --- |
+| Original feedback fidelity recovery controls | 6/6 matched: explicit and paraphrased positives ACCEPT; three exclusion/inversion/authority defects REJECT; ambiguous abstention ACCEPT | Narrow interpretation/reviewer evidence for R02/R03/R04/R08; not S01 durable learning or future-research success |
+| Other executed calibration controls | 14 matched, then `research-review-valid` REJECT against frozen ACCEPT with two MATERIAL issues | Full Gate C NOT PASS/STOPPED; 20 matches/1 mismatch, five NOT RUN |
+| Reviewer error counts | False acceptance 0 observed; predeclared false rejection 1 in recovery; original false rejection 1 retained separately | Neither mismatch definitively establishes critic incompetence; candidate adequacy is independently questioned |
+| Provider compatibility | All five submitted exact schema versions provider-accepted and typed-validated | Compatibility only; unrun semantic negatives remain unknown |
+| C5-BM controls | Real blinded assessor distinguished improvement, tie and degradation | Calibration component established; integrated matched measurement NOT ESTABLISHED |
+| C5-BE | No real paired future-research outcome | NOT DEMONSTRATED |
+| L01-L04 and S34 | No real integrated episodes dispatched | BLOCKED by distinct semantic stop; historical fixture evidence below remains narrower |
+| Financial | USD0.075356 cumulative settled, USD0 unresolved, USD9.924644 remaining | No further paid dispatch under the new distinct failure without separately reviewed owner continuation |
+
+All 35 scenario families below retain their existing full-acceptance disposition;
+no family is promoted from calibration controls. Validation/Holdout remain unrun.
+The original implementation checkpoint and failed first tranche below are historical.
+Latest [independent audit](cluster5-recovery-result-independent-audit-v0.1.md)
+identifies the distinct blocker and remaining execution limits.
+
+### Recovery regression checkpoint
+
+Fresh `pii_c5_recovery_fresh`: `pytest tests/integration tests/runtime -q -p
+no:cacheprovider --basetemp=/tmp/c5-recovery-pytest` completed **459 PASS,
+2 SKIPPED**, 1493.58s, exit0. Started at a7c2d337; production, migration,
+integration/runtime test bytes are identical to 9ad3bdb (empty relevant Git diff).
+Those files remained unchanged throughout; 0035 was staged outside the root.
+The skips at `test_dapr_runtime.py:558` and `:646` require explicit database-stop
+and owned-sidecar process controls, absent in this container runner. Neither is PASS.
+Original failed database/run remains preserved. Fresh ACL/lifecycle/feedback 14 PASS,
+68.04s, is separate from final append-only upgrade verification.
+Final source `996afc35853595d35d13de03e0cc577992d32730` adds only the reviewed
+0035 ACL migration and its upgrade regression. Fresh root-source upgrade/lifecycle/
+feedback collection: **15 PASS**, 75.14s; Python FAST **1,525 PASS**, 38.57s,
+Ruff/format/mypy/Development corpus inspection PASS. The upgrade regression proves
+recorded old schema skips historical SQL and receives the new ACL repair, with
+ordinary role denial, lifecycle execution, fixed owner/search path and no app
+lifecycle membership. Original failed database is not changed. Full broad sweep
+predates 0035; no full post-0035 sweep or new authentic positive browser journey
+is claimed. See [completion report](cluster5-recovery-completion-report-2026-10-17.md).
+No new paid Clusters 1?3 semantic acceptance study was run; their source/contracts
+remain unchanged, with relevant deterministic/integration regression evidence above.
+
+[Closing independent system review](cluster5-recovery-system-independent-review-v0.1.md)
+reconciles these exact results and inspected upgraded ACLs. No unresolved
+Critical/Major code finding in the bounded changes; Major semantic gate and real
+Gate D evidence remain blocking. Overall **NOT READY**; no family is promoted.
+
+## Original implementation checkpoint (preserved)
+
 This is the continuation of section 7 of the byte-preserved accepted v0.2 artifact,
 not a second QA register. Historical embedded placeholders remain immutable.
 A control-path PASS below is narrower than scenario acceptance: all required real-model,
@@ -85,7 +140,7 @@ Independent review originals, follow-ups and resolutions are separate preserved
 `cluster5-review-*.md` artifacts. Checkpoint 3 identifies resolved code findings and
 remaining acceptance gaps; owner functional acceptance remains pending.
 
-## Current protected semantic stop
+## Original protected semantic stop (historical)
 
 [Independent postrun audit](cluster5-calibration-result-review-v0.1.md) preserves
 one frozen expectation mismatch (predeclared false-rejection count 1), possible

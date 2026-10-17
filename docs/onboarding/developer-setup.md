@@ -1,7 +1,10 @@
 # PIB full-stack local developer setup (Windows DEV)
 
 **Cluster 5 feature branch: opt-in implementation; semantic execution stopped.**
-Apply append-only migrations through 0034 on a disposable development database.
+Apply append-only migrations through 0035 on a disposable development database.
+Version 0035 restores intended purge ACLs on databases that already recorded the
+earlier schema; never edit migration history or manually replay 0033 as a repair.
+Original failed databases remain preserved evidence, not normal serving databases.
 The existing local policy module now provides separate task-purpose feedback/context
 screening and durable-learning minimization; missing task policy fails closed.
 `PIB_LOCAL_FEEDBACK_CONFIG` selects a trusted private JSON file matching
@@ -29,10 +32,12 @@ Do not add `communication_meaning_version` to work around Cluster 4 quarantine.
 Use the existing own-account IAM, restore reconciliation and persistent acceptance
 ledger for any real execution. Never copy sessions or reuse Cluster 4 funding.
 
-The reviewed Development calibration stopped on its first expectation mismatch;
-no further paid cases or longitudinal study may be automatically dispatched from
-that campaign. Existing source, request, response and financial evidence is retained.
-[Result audit](../implementation/cluster5-calibration-result-review-v0.1.md),
+The original stopped Development campaign and its failed expectation remain intact.
+The separately reviewed recovery v0.2 uses the same original financial ledger and
+new immutable operation/artifact identities. Its first 20 controls matched, then a
+distinct research-review sufficiency/causality mismatch stopped execution. No automatic
+resume, second-cycle reuse for this distinct class or Gate D dispatch is authorized.
+[Recovery audit](../implementation/cluster5-recovery-result-independent-audit-v0.1.md),
 [living matrix](../implementation/cluster5-traceability-v0.1.md).
 Hosted CI/push/PR/deployment remain separately gated. A Windows fresh checkout in a
 long local path requires repository-local `git config core.longpaths true`; retain

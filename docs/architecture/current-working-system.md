@@ -10,6 +10,12 @@ Reference-only origin dependencies fence private outputs after revocation and de
 Research can opt into task-scoped advisory understanding without changing canonical,
 evidence, World or publication authority. Full-scope research review receives the
 same advisory snapshot; Composer does not receive personal memory.
+Append-only migration 0035 restores lifecycle-only purge-function execution for
+databases that already recorded the earlier 0033/0034 schema before its original
+ACL correction. It revokes unintended PUBLIC execution on the four existing
+wrapper/predecessor functions; owners, role membership, fixed search paths,
+retention rules and legitimate lifecycle grants remain unchanged. Original failed
+database evidence is retained separately from fresh/upgrade verification.
 Normal C5 model and privacy calls share one existing persistent acceptance allowance.
 Personalized paid discovery is unavailable: normal composition requires discovery
 DISABLED until aggregate search/model accounting exists. The existing process-local
