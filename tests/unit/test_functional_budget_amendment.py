@@ -2,6 +2,9 @@
 
 import copy
 import json
+import sys
+from contextlib import nullcontext
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -93,3 +96,12 @@ def test_unapproved_scope_or_changed_history_cannot_activate(tmp_path, monkeypat
         functional.activate_budget()
     assert json.loads((tmp_path / "budget.json").read_text()) == before
     assert not (tmp_path / "functional-budget-activation-v0.1.json").exists()
+
+
+def test_functional_cli_uses_compatible_async_runner_and_does_not_implicitly_dispatch(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["functional", "run", "--resume-preparation"])
+    monkeypatch.setattr(functional, "operator_lock", lambda _: nullcontext())
+    run = AsyncMock()
+    monkeypatch.setattr(functional, "run", run)
+    functional.main()
+    run.assert_awaited_once_with("pilot", "baseline", "prepare", False, True)

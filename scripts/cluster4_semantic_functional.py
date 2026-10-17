@@ -17,6 +17,7 @@ from pib.adapters.openai.model import OpenAIModelAdapter
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.core.attention import AttentionFeedback, candidate_ref
+from pib.evaluation.research_live_study import operator_lock
 from pib.identity.models import Principal
 from pib.persistence.research_execution import utc_now
 from pib.runtime.models import RunStatus
@@ -24,7 +25,7 @@ from scripts.cluster4_attention_longitudinal import accepted_need, authorize, co
 from scripts.cluster4_attention_study import OUTPUT, ROOT, StudyModel, save_once
 from scripts.cluster4_blocked_obligation_study import check_sources, read, sha
 
-PLAN = ROOT / "evals/attention/amendments/semantic-functional-v0.1.json"
+PLAN = ROOT / "evals/attention/amendments/semantic-functional-v0.2.json"
 DIRECTORY = OUTPUT / "functional-meaning-v0.1"
 ADMISSION = ROOT / "evals/attention/development/longitudinal-admission-v0.1.json"
 BOUNDARY = OUTPUT / "obligation-boundary-validation-v0.1-result.json"
@@ -41,7 +42,8 @@ def freeze() -> None:
         raise ValueError("Approved operational amendment must be activated before freeze")
     plan = copy.deepcopy(old)
     plan.update(
-        version="semantic-functional-v0.1",
+        version="semantic-functional-v0.2",
+        supersedes="semantic-functional-v0.1; unpaid Windows preparation failure retained",
         authority="Owner functional recovery and operational "
         "amendment approval, 17 October 2026; cumulative USD10 unchanged",
         max_calls=budget["max_calls"],
@@ -140,7 +142,9 @@ def activate_budget() -> None:
     print("Owner-approved operational bounds activated; all call entries and USD10 retained.")
 
 
-async def run(cohort: str, condition: str, stage: str, dispatch: bool) -> None:
+async def run(
+    cohort: str, condition: str, stage: str, dispatch: bool, resume_preparation: bool = False
+) -> None:
     plan = read(PLAN)
     check_sources(plan)
     if sha(BOUNDARY) != plan["boundary_sha256"] or sha(ADMISSION) != plan["admission_sha256"]:
@@ -170,29 +174,37 @@ async def run(cohort: str, condition: str, stage: str, dispatch: bool) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     config_path = directory / "connection.json"
     admission = read(ADMISSION)
+    if resume_preparation and stage != "prepare":
+        raise ValueError("Preparation resume cannot dispatch an investigation")
     if stage == "prepare":
         if config_path.exists():
-            raise ValueError("Prepared database cannot be reset")
-        base = read(OUTPUT / "runtime-dsn-meaning-v0.1.json")
-        name = "pii_c4_meaning_" + uuid4().hex
-        save_once(
-            directory / "database-admission.json",
-            {
-                "database": name,
-                "cohort": cohort,
-                "condition": condition,
-                "study_histories_untouched": True,
-            },
-        )
-        with psycopg.connect(
-            make_conninfo(base[condition], dbname="postgres"), autocommit=True
-        ) as cx:
-            cx.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
-        config = {
-            "admin": make_conninfo(base[condition], dbname=name),
-            "app": make_conninfo(base[condition + "_app"], dbname=name),
-        }
-        save_once(config_path, config)
+            if not resume_preparation or any(
+                (directory / n).exists()
+                for n in ("prepared.json", "knowledge-authority.json", "A-launch.json")
+            ):
+                raise ValueError("Prepared database cannot be reset")
+            config = read(config_path)
+        else:
+            base = read(OUTPUT / "runtime-dsn-meaning-v0.1.json")
+            name = "pii_c4_meaning_" + uuid4().hex
+            save_once(
+                directory / "database-admission.json",
+                {
+                    "database": name,
+                    "cohort": cohort,
+                    "condition": condition,
+                    "study_histories_untouched": True,
+                },
+            )
+            with psycopg.connect(
+                make_conninfo(base[condition], dbname="postgres"), autocommit=True
+            ) as cx:
+                cx.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+            config = {
+                "admin": make_conninfo(base[condition], dbname=name),
+                "app": make_conninfo(base[condition + "_app"], dbname=name),
+            }
+            save_once(config_path, config)
         await prepare(
             condition,
             Database(config["admin"]),
@@ -364,13 +376,24 @@ def main() -> None:
     parser.add_argument("--condition", choices=("baseline", "personalized"), default="baseline")
     parser.add_argument("--stage", choices=("prepare", "A", "B", "C"), default="prepare")
     parser.add_argument("--dispatch", action="store_true")
+    parser.add_argument("--resume-preparation", action="store_true")
     args = parser.parse_args()
     if args.action == "freeze":
         freeze()
     elif args.action == "activate-budget":
         activate_budget()
     else:
-        asyncio.run(run(args.cohort, args.condition, args.stage, args.dispatch))
+        with operator_lock(OUTPUT):
+            with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+                runner.run(
+                    run(
+                        args.cohort,
+                        args.condition,
+                        args.stage,
+                        args.dispatch,
+                        args.resume_preparation,
+                    )
+                )
 
 
 if __name__ == "__main__":
