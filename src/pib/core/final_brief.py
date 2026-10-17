@@ -473,6 +473,19 @@ def validate_fidelity_references(
         # A known policy/assessment citation is not permission or factual support.
         known.add(meaning.need_ref)
         known.update(item.assessment_ref for item in input.assessments)
+        # Fidelity sees original requirements and the exact reviewed selection.
+        # Their supplied lineage refs are valid objection targets, never proof of
+        # semantic correctness. Legacy all-findings citation rules stay unchanged.
+        pending: list[object] = [input.requirements.model_dump(mode="json")]
+        while pending:
+            item = pending.pop()
+            if isinstance(item, dict):
+                known.update(item.get("evidence_refs", ()))
+                pending.extend(item.values())
+            elif isinstance(item, list):
+                pending.extend(item)
+        if selection is not None and selection.version == "brief-selection-v0.4":
+            known.add(selection.decision_ref)
     for objection in response.objections:
         if not objection.context_refs or not set(objection.context_refs).issubset(known):
             raise ValueError("fidelity objection lacks known input citations")

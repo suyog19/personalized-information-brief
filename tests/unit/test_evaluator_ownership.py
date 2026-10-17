@@ -124,3 +124,43 @@ def test_production_fidelity_receives_gap_and_independently_vetoes_its_omission(
     assert actual["rendering_package"]["approved_research"]["outcome"]["unmet_requirements"]
     assert actual["rendering_package"]["reviewed_communication_meaning"]["unresolved_requirements"]
     assert not actual["content"]["unresolved_requirements"]
+
+
+def test_fidelity_objections_can_cite_actual_requirement_and_selection_lineage_only():
+    from pib.core.final_brief import FidelityResponse, validate_fidelity_references
+
+    context, proposal, review, _ = boundary_case()
+    brief = context.needs[0].brief
+    meaning = proposal.communication_meanings[0]
+    selection = attention_selection(context.needs[0], decision_for(context, proposal, review))
+    expression = brief.requirements.goal.evidence_refs[0]
+    for ref in (expression, selection.decision_ref):
+        response = FidelityResponse(
+            verdict="REJECT",
+            summary="Cited requirement omission.",
+            objections=(
+                {
+                    "severity": "MATERIAL",
+                    "category": "OMISSION",
+                    "message": "The rendering omits an original requirement.",
+                    "context_refs": (ref,),
+                },
+            ),
+        )
+        validate_fidelity_references(brief, response, selection, meaning=meaning)
+        with pytest.raises(ValueError, match="known input citations"):
+            validate_fidelity_references(brief, response, selection)
+    foreign = FidelityResponse(
+        verdict="REJECT",
+        summary="Foreign ref.",
+        objections=(
+            {
+                "severity": "MATERIAL",
+                "category": "OMISSION",
+                "message": "Unknown citation.",
+                "context_refs": ("foreign-requirement-not-in-input",),
+            },
+        ),
+    )
+    with pytest.raises(ValueError, match="known input citations"):
+        validate_fidelity_references(brief, foreign, selection, meaning=meaning)

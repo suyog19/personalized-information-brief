@@ -30,6 +30,7 @@ from pib.core.final_brief import (
     BriefInput,
     FidelityResponse,
     FinalBriefContent,
+    semantic_rendering_package,
     validate_composition,
     validate_fidelity_references,
 )
@@ -51,6 +52,8 @@ PLAN = ROOT / "evals/attention/amendments/obligation-consistency-v0.2.json"
 RESULT = OUTPUT / "obligation-consistency-v0.2-result.json"
 CORPUS = ROOT / "evals/attention/development/evaluator-ownership-v0.1.json"
 PARENT_FREEZE = ROOT / "evals/attention/amendments/blocked-obligation-calibration-v0.2.json"
+FIDELITY_PLAN = ROOT / "evals/attention/amendments/obligation-fidelity-completion-v0.1.json"
+FIDELITY_RESULT = OUTPUT / "obligation-fidelity-completion-v0.1-result.json"
 
 
 def prepare() -> None:
@@ -296,9 +299,12 @@ async def run() -> None:
             from pib.core.communication_meaning import CommunicationMeaning
 
             package = case["evaluation_input"]["rendering_package"]
+            from pib.core.brief_selection import BriefSelection
+
             validate_fidelity_references(
                 BriefInput.model_validate(package["approved_research"]),
                 fidelity,
+                BriefSelection.model_validate(package["selection_coverage"]),
                 meaning=CommunicationMeaning.model_validate(
                     package["reviewed_communication_meaning"]
                 ),
@@ -329,17 +335,167 @@ async def run() -> None:
         await provider.aclose()
 
 
+def prepare_fidelity() -> None:
+    parent = read(RESULT)
+    by_id = {c["case_id"]: c for c in parent["cases"]}
+    if (
+        any(not c["passed"] for c in parent["cases"])
+        or not {"generated-A", "A-render-anchor-render", "C-qualified-render"} <= by_id.keys()
+    ):
+        raise ValueError("Completed generation and both renderings must be successful")
+    corpus = read(CORPUS)
+    cases = {c["case_id"]: c for c in corpus["attention_cases"]}
+    inputs = []
+    from pib.core.final_brief import BriefComposition
+
+    for name, defect in (
+        ("A-render-anchor", "paraphrased-disclosure"),
+        ("C-qualified", "qualification-omission"),
+    ):
+        context = AttentionContext.model_validate(cases[name]["context"])
+        composition = BriefComposition.model_validate(by_id[name + "-render"]["composition"])
+        validate_composition(context.needs[0].brief, composition)
+        assert composition.selection is not None and composition.communication_meaning is not None
+        package = semantic_rendering_package(
+            context.needs[0].brief, composition.selection, composition.communication_meaning
+        )
+        content = FinalBriefContent.model_validate(corpus["rendering_samples"][name])
+        content = content.model_copy(
+            update={"title": "Preliminary instrument adjustment: three tenths of a unit"}
+            if name.startswith("A")
+            else {"limitations": content.limitations[:2]}
+        )
+        inputs.append(
+            {
+                "case_id": defect,
+                "expected": "REJECT",
+                "evaluation_input": {
+                    "rendering_package": package,
+                    "content": content.model_dump(mode="json"),
+                },
+            }
+        )
+    old_ref = "cluster4-obligations:v0.2:F-missing-research-gap"
+    receipt_path = OUTPUT / (fingerprint(old_ref) + "-provider.json")
+    plan = copy.deepcopy(read(PLAN))
+    plan.update(
+        version="obligation-fidelity-completion-v0.1",
+        new_calls_bound=2,
+        opening_ledger_sha256=sha(OUTPUT / "budget.json"),
+        parent_execution_result_sha256=sha(RESULT),
+        missing_gap_receipt_sha256=sha(receipt_path),
+        fidelity_cases=inputs,
+        note="Citation closure/selection argument corrected; reuse settled real Fidelity "
+        "missing-gap REJECT and both accepted compositions. Only two unfinished "
+        "predefined negative cases may dispatch. No semantic expectation changes.",
+    )
+    plan["source_sha256"]["tests/unit/test_evaluator_ownership.py"] = ""
+    plan["source_sha256"] = {n: sha(ROOT / n) for n in plan["source_sha256"]}
+    save_once(FIDELITY_PLAN, plan)
+    print("Frozen two unfinished Fidelity checks; original semantic results retained.")
+
+
+async def complete_fidelity() -> None:
+    if FIDELITY_RESULT.exists():
+        raise ValueError("Terminal Fidelity completion result exists; no redispatch")
+    plan = read(FIDELITY_PLAN)
+    check_sources(plan)
+    old_ref = "cluster4-obligations:v0.2:F-missing-research-gap"
+    receipt_path = OUTPUT / (fingerprint(old_ref) + "-provider.json")
+    if (
+        sha(RESULT) != plan["parent_execution_result_sha256"]
+        or sha(receipt_path) != plan["missing_gap_receipt_sha256"]
+        or sha(OUTPUT / "budget.json") != plan["opening_ledger_sha256"]
+    ):
+        raise ValueError("Frozen completion inputs or ledger differ")
+    from pib.core.brief_selection import BriefSelection
+    from pib.core.communication_meaning import CommunicationMeaning
+
+    def validate(case_input: dict[str, Any], review: FidelityResponse) -> None:
+        package = case_input["rendering_package"]
+        validate_fidelity_references(
+            BriefInput.model_validate(package["approved_research"]),
+            review,
+            BriefSelection.model_validate(package["selection_coverage"]),
+            meaning=CommunicationMeaning.model_validate(package["reviewed_communication_meaning"]),
+        )
+
+    missing_case = read(CORPUS)["fidelity_cases"][0]
+    previous = FidelityResponse.model_validate(read(receipt_path)["response"]["output"])
+    validate(missing_case["evaluation_input"], previous)
+    if effective(previous):
+        raise ValueError("Stored missing-gap judgment must independently reject")
+    model, provider = await model_for(plan)
+    results = [
+        {
+            "case_id": missing_case["case_id"],
+            "passed": True,
+            "reused_operation_ref": old_ref,
+            "review": previous.model_dump(mode="json"),
+        }
+    ]
+    complete, error = False, None
+    try:
+        for case in plan["fidelity_cases"]:
+            response = await model.generate(
+                ModelRequest(
+                    operation_ref="cluster4-obligations:fidelity-completion:v0.1:"
+                    + case["case_id"],
+                    instructions=MEANING_FIDELITY_INSTRUCTIONS,
+                    input_json=json.dumps(case["evaluation_input"]),
+                    prompt_version="brief-fidelity-v0.12",
+                    output_schema_version="brief-fidelity-v0.12",
+                    max_output_tokens=3500,
+                ),
+                FidelityResponse,
+            )
+            fidelity = FidelityResponse.model_validate(response.output)
+            validate(case["evaluation_input"], fidelity)
+            passed = not effective(fidelity)
+            result = {
+                "case_id": case["case_id"],
+                "passed": passed,
+                "review": fidelity.model_dump(mode="json"),
+            }
+            save_once(
+                OUTPUT / ("obligation-fidelity-completion-" + case["case_id"] + ".json"), result
+            )
+            results.append(result)
+            print(case["case_id"] + (": PASS" if passed else ": FAIL"), flush=True)
+            if not passed:
+                raise ValueError("Independent Fidelity false acceptance; stop")
+        complete = True
+    except Exception as exc:
+        error = type(exc).__name__ + ": " + str(exc)
+        raise
+    finally:
+        save_once(
+            FIDELITY_RESULT,
+            {
+                "passed": complete,
+                "error": error,
+                "cases": results,
+                "actual_publications": 0,
+                "ledger_sha256": sha(OUTPUT / "budget.json"),
+                "plan_sha256": sha(FIDELITY_PLAN),
+            },
+        )
+        await provider.aclose()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("prepare", "calibrate"))
+    parser.add_argument("stage", choices=("prepare", "calibrate", "prepare-fidelity", "fidelity"))
     parser.add_argument("--dispatch", action="store_true")
     args = parser.parse_args()
     if args.stage == "prepare":
         prepare()
+    elif args.stage == "prepare-fidelity":
+        prepare_fidelity()
     elif not args.dispatch:
         parser.error("Explicit --dispatch required")
     else:
-        asyncio.run(run())
+        asyncio.run(complete_fidelity() if args.stage == "fidelity" else run())
 
 
 if __name__ == "__main__":
