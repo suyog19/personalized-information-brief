@@ -1,5 +1,14 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**17 October 2026 research-author version update:** new research uses agent/prompt
+v0.6 missing-information guidance; decision schema, independent research review and
+final-fidelity contracts are unchanged. Normal Runtime exact-version checks prevent
+unfinished v0.5 work silently resuming with v0.6 instructions. Keep historical records
+and source snapshots; do not rewrite run envelopes or use replay/ledger resets as an
+upgrade shortcut. The prepared missing-information study defaults to no dispatch and
+requires separately renewed paid authorization bound to its reviewed freeze.
+[Current study amendment](../implementation/cluster5-missing-information-study-plan-v0.2.md).
+
 **Cluster 5 feature branch: opt-in implementation; semantic execution stopped.**
 Apply append-only migrations through 0035 on a disposable development database.
 Version 0035 restores intended purge ACLs on databases that already recorded the

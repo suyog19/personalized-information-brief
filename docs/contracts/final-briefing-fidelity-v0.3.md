@@ -1,5 +1,12 @@
 # Final briefing fidelity v0.3
 
+**17 October 2026 implementation note:** the Cluster 5 research-author v0.6
+missing-information correction leaves this fidelity contract and its prompt unchanged.
+Declared comparative gaps continue through the existing outcome/assessment/review
+qualification gates. Faithful eligible partial answers remain legitimate; neither
+missing evidence nor a measured zero acquires a new meaning here.
+[Implementation mapping and study](../implementation/cluster5-missing-information-study-plan-v0.1.md).
+
 Cluster 1 development correction to the [final briefing contract](final-briefing-v0.1.md).
 This clarification implements the owner's requested separation of research
 sufficiency and composition fidelity. It changes the independent reviewer prompt,

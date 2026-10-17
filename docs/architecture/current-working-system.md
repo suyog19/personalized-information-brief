@@ -1,5 +1,18 @@
 # Current working PIB system (development baseline)
 
+**17 October 2026 missing-information fidelity correction (Cluster 5 branch).**
+Research author/prompt v0.6 adds generic guidance for incomplete comparative
+evidence: distinguish missing/unreported, uninspected/unavailable, conflicting and
+explicit scoped negative measurements; preserve useful supported findings and
+material gaps without inferring absence or forcing every unknown into PARTIAL.
+It adds no mandatory research stage, classifier, domain schema or factual authority.
+Existing independent research review, exact qualification projection and final
+fidelity remain the gates. The normal exact Runtime envelope prevents unfinished
+v0.5 work resuming under changed v0.6 instructions; historical records remain readable.
+No CanonicalIntent, World/personal knowledge, lifecycle, privacy, publication or
+C4 quarantine boundary changes. Semantic improvement is unverified pending renewed
+paid authorization. [Implementation evidence](../implementation/cluster5-missing-information-report-v0.1.md).
+
 **Cluster 5 feature branch: controlled feedback and advisory research integration.**
 The existing Attention feedback record remains the capture authority. A bounded Runtime
 skill proposes effects and obtains independent review; owning capabilities retain

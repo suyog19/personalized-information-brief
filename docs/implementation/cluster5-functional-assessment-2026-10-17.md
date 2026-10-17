@@ -1,5 +1,43 @@
 # Cluster 5 implementation and functional assessment
 
+## Missing-information fidelity unpaid correction — 17 October 2026
+
+**NOT READY.** Implementation `9cd4ad836813f19f9b1f3724672019de9f2548fe` adds only
+generic production research-author guidance and version v0.6; schemas, critic,
+Composer/fidelity and authority gates are unchanged. The actual failure was an
+authored incomplete comparative candidate plus inadequate predispatch review, not
+executed model synthesis or demonstrated context/qualification handoff loss. Existing
+declared-qualification gates remain; new tests examine their relevant checkpoints.
+
+Committed Python3.11.9 FAST at `92d89f9`: **1,640 PASS / 33.23s**,
+Ruff/format/mypy210 PASS, two
+existing warnings. New separate fresh PostgreSQL comparison persistence **2 PASS /
+22.59s**, partial browser HTTP/Dapr/PostgreSQL **1 PASS / 28.3s** with fixture IAM/
+models. Independent focused **88 PASS / 7.14s**. Exact broad/cross-cluster receipts
+and scope are in the [current report](cluster5-missing-information-report-v0.1.md).
+These are fresh control-path checks, not real-model semantic acceptance.
+Clean Linux Python3.11.17 checkout, documented extras in a fresh installed environment,
+updated to `92d89f9`: FAST **1,640 PASS / 90.38s**, Ruff/format/mypy210 PASS.
+The original committed correction's 1,603 result remains historical evidence.
+Fresh broad PostgreSQL/Dapr: **460 PASS / 2 SKIPPED / 1751.93s**, exit0; same
+production/runtime/migration bytes as9cd4/92d, collection before the separately
+executed two new PG witnesses. Existing earlier-schema ACL upgrade regression passes
+in that collection; no SQL/grants changed. Explicit database-stop and sidecar-process
+opt-ins remain unrun. Original failures and databases are retained.
+
+Independent correction review resolved version/freeze/handoff conditions; proposed
+study review resolved two financial/dependency preparation findings. No Critical/Major
+finding remains in the reviewed correction/preparation scope. The ten-call study
+is approved only for requesting renewed USD1 authorization (maximum reservation
+USD0.98), not dispatch. Current ledger23 COMPLETED: USD0.090090 settled, USD0 unresolved,
+USD9.909910 remaining; this unpaid continuation spent USD0. Gate C remains NOT PASS,
+corrected calibration NOT RUN, Gate D/L01–L04 BLOCKED, integrated BM NOT ESTABLISHED,
+BE NOT DEMONSTRATED. No full scenario family becomes PASS. Original expectations,
+failures and historical checkpoints below remain intact; C4 quarantine is unchanged.
+Current study v0.2 at `92d89f9` corrects actual review/provider UTC attribution while
+retaining frozen source times and all semantic/financial criteria. Original v0.1
+runner/readiness are preserved, not silently rewritten. No affected paid call exists.
+
 ## Research Review continuation checkpoint — 17 October 2026
 
 **NOT READY.** Owner-approved USD1 recovery froze new Development controls at

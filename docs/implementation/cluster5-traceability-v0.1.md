@@ -1,5 +1,37 @@
 # Cluster 5 living acceptance traceability matrix
 
+## Missing-information fidelity correction — 17 October 2026
+
+Implementation `9cd4ad836813f19f9b1f3724672019de9f2548fe` adds research-author/prompt
+v0.6 guidance; accepted scenarios, historical failures and critic/fidelity criteria
+are unchanged. The prior rejected output was authored directly for calibration:
+no live synthesis failure or loss of an already-declared qualification was established.
+[Root cause and exact evidence](cluster5-missing-information-report-v0.1.md),
+[independent correction review](cluster5-missing-information-independent-correction-review-v0.1.md),
+[current prepared study review](cluster5-missing-information-calibration-review-v0.2.md).
+
+| Scope | Current result | Scenario credit / limitation |
+| --- | --- | --- |
+| General comparative evidence authoring | Twelve new authored controls for adequate/missing/zero/conflicting/unavailable/window/qualified/misleading/adversarial cases | Control evidence supporting research integrity; not actual S29/S31/S34 execution |
+| Research and final qualification checkpoints | Exact missing-gap projection, reviewer context, final arrays; assessment/finding/review caveats; wrong ACCEPT material veto; adverse REJECT retained | No undeclared semantic gap is inferred deterministically |
+| Persisted comparison qualifications | New PostgreSQL witness **2 PASS, 22.59s**, separate fresh database; missing measure versus scoped zero, immutable readback/replay, dropped unmet array blocked | Scripted author/review/fidelity and fixture IAM; not model competence |
+| Fresh broad PostgreSQL/Dapr | **460 PASS, 2 SKIPPED, 1751.93s**, exit0, fresh database; PostgreSQL17.11/Dapr1.18.4 | Same production/runtime/migration bytes as9cd4/92d; new2 witness cases run separately, not included in460; two explicit crash-injection opt-ins remain unrun |
+| Browser partial result | Real HTTP/Dapr/PostgreSQL **1 PASS, 28.3s** (test18.3s), fresh database | Fixture identity/model/source; not authentic DEV IAM semantic acceptance |
+| Python3.11.9 committed source | `92d89f9`: **1,640 PASS, 33.23s**, two existing warnings; Ruff/format/mypy210 and Development corpus inspection PASS | Original 1,544 and initial corrected1,603 results remain historical |
+| Clean checkout / Python3.11.17 | New documented-extras environment at9cd4 then updated to92d89f9: **1,640 PASS, 90.38s**, Ruff/format/mypy210 PASS | No provider credentials; source/environment scope retained in report |
+| Independent focused checks | Correction/freeze at9cd4: **88 PASS, 7.14s**; author including feedback **110 PASS, 8.78s**. v0.2 shared guards/time checks: **70 PASS, 18.33s** | Overlapping witnesses, not additive semantic evidence |
+| Proposed real calibration | Four actual synthesis/review pairs and two misleading-review controls, max ten calls/USD1 requested, USD0.98 maximum reservation | Independently approved for REQUESTING authorization only; no paid dispatch |
+| Study execution-time attribution | Separately versioned v0.2 at `92d89f9`, actual UTC review/provider attempt timestamps; original v0.1 preparation preserved | Same semantic inputs/expectations/financial stops, no historical paid result affected |
+| Gate C/D, L01–L04, benefit | Prior calibration failures unchanged; corrected real run NOT RUN; longitudinal BLOCKED; integrated BM NOT ESTABLISHED; BE NOT DEMONSTRATED | All 35 full-family dispositions remain unchanged |
+| Finance | 23 COMPLETED, USD0.090090 settled, USD0 unresolved, USD9.909910 overall remaining | New spending USD0; no reserve release/reset/retry |
+
+Fresh broad integration/runtime, cross-cluster and final reconciliation details are
+recorded in the linked current report with their actual command/source scopes.
+Independent study preparation review resolved billing-before-settlement and dependency
+attribution findings without any provider call. Readiness approval is not spending
+permission. C4 quarantine and its unresolved dependencies remain intact. Historical
+checkpoints below are preserved, not retroactively rewritten as current outcomes.
+
 ## Research Review continuation checkpoint — 17 October 2026
 
 Owner authorized USD1 additional inside the existing USD10 ceiling. Source

@@ -1,5 +1,27 @@
 # PIB development status
 
+**Latest Cluster 5 checkpoint: unpaid missing-information correction; NOT READY.**
+Implementation `9cd4ad8` versions generic research author guidance to distinguish
+missing/unreported/unavailable evidence from scoped measured zero, retaining useful
+partial and bounded sufficient answers. Historical failed candidate was authored;
+no executed ResearchAgent synthesis or declared-qualification handoff defect was
+established. Independent research/final fidelity and publication gates are unchanged.
+Committed `92d89f9` Python3.11.9 FAST1,640/Ruff/format/mypy210 PASS; clean Linux3.11.17
+checkout also FAST1,640 PASS; new PostgreSQL comparison
+witness2 PASS and partial HTTP/Dapr/PostgreSQL browser1 PASS use fixture semantics/
+IAM. Real-model improvement remains unverified. Fresh broad PostgreSQL/Dapr:
+460 PASS/two explicit crash-opt-in SKIPPED
+(1751.93s); the two new PG witnesses ran separately. Earlier-schema ACL upgrade
+regression passes; no SQL/grant change. A hash-bound ten-call study is
+reviewed for requesting renewed USD1 authorization only, not paid dispatch. Current
+study v0.2 separates actual execution timestamps from frozen observation time;
+the v0.1 preparation and every historical failed evaluation remain preserved.
+Gate C NOT PASS, Gate D/L01–L04 blocked, integrated BM not established, BE not
+demonstrated. Ledger23 COMPLETED: USD0.090090 settled, USD0 unresolved, USD9.909910
+remaining; new spend USD0. C4 quarantine and prior failures remain intact.
+[Current report](../implementation/cluster5-missing-information-report-v0.1.md).
+Earlier checkpoints below are historical.
+
 **Latest Cluster 5 Research Review recovery: STOPPED; NOT READY.** Owner approved
 USD1 additional within USD10 total. Independently reviewed new Development controls
 at `e77d756` changed no production prompts/contracts or historical expectations.

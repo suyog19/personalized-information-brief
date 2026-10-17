@@ -1,5 +1,16 @@
 # Personalized Information Brief (PIB)
 
+**Cluster 5 missing-information correction: unpaid verification; NOT READY.**
+Research author v0.6 distinguishes unreported/uninspected/unavailable measurements,
+contradictions and scoped measured zero, retaining faithful partial or bounded
+sufficient outcomes. Independent research/final-fidelity vetoes and C4 quarantine
+are unchanged. The latest historical calibration rejection remains preserved;
+no corrected real-model run or Gate D journey is claimed. A separately frozen
+ten-call study needs renewed paid authorization. Ledger: USD0.090090 settled,
+USD0 unresolved, USD9.909910 remaining. [Current evidence](docs/implementation/cluster5-missing-information-report-v0.1.md)
+and [current study amendment](docs/implementation/cluster5-missing-information-study-plan-v0.2.md).
+Earlier checkpoints follow.
+
 **Cluster 5 recovery stopped at a distinct research-review mismatch; NOT READY.**
 The independently reviewed feedback calibration-input clarification passed its six
 new real-model controls. Recovery then stopped on research sufficiency/causal
