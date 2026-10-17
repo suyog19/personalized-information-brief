@@ -34,3 +34,5 @@
 /evals/feedback-adaptation/development/missing-information-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
 /evals/feedback-adaptation/missing-information-manifest-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
 /evals/feedback-adaptation/missing-information-review-v0.1.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/missing-information-manifest-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/evals/feedback-adaptation/missing-information-review-v0.2.json -text whitespace=trailing-space,space-before-tab,cr-at-eol

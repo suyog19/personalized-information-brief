@@ -2,6 +2,7 @@
 
 import copy
 import json
+import sys
 from decimal import Decimal
 
 import pytest
@@ -13,8 +14,14 @@ from pib.core.research_review import ResearchReviewResponse
 from pib.model.models import ModelRequest, ModelResponse, ModelUsage
 from pib.runtime.policy import fingerprint
 from scripts import cluster5_missing_information as study
+from scripts import cluster5_missing_information_v02 as study_v02
 from tests.presentation_support import run
 from tests.unit.test_research_agent import Model
+
+
+@pytest.fixture(autouse=True, params=(study, study_v02), ids=("historical-v01", "current-v02"))
+def select_study(request, monkeypatch):
+    monkeypatch.setattr(sys.modules[__name__], "study", request.param)
 
 
 def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tranche():
@@ -196,6 +203,8 @@ def test_only_exact_renewed_authorization_and_independent_study_review_open_gate
         "max_calls": 10,
         "additional_ceiling_usd": "1.00",
     }
+    if study.__name__.endswith("_v02"):
+        paid["version"] = "cluster5-missing-information-paid-authorization-v0.2"
     if defect == "manifest":
         paid["manifest_sha256"] = "0" * 64
     elif defect == "review":
