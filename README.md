@@ -1,5 +1,13 @@
 # Personalized Information Brief (PIB)
 
+**Blocked-obligation contract clarified; model continuation financially blocked (17 October).**
+Research gaps and unsent communication are distinct; exact BLOCKED references retain
+the latter without duplicate research-gap prose. Sources `863af3d`/`8bb9bbd`; FAST
+1,410 Python/131 frontend PASS. A review-only schema rejection left USD0.292604
+unsettled; no independent judgment or new calibration. Settled USD3.194416, inclusive
+remaining USD6.512980. No guard bypass, integration or acceptance. See
+[current evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
 **Cluster 4 semantic-meaning boundary: calibration BLOCKED (17 October).**
 Source `5333182`, freeze `4e608a1`; FAST passed 1,397 Python/131 frontend tests.
 Five semantic checks matched expectations; the blocked-case reviewer objected to

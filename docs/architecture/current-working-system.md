@@ -1,5 +1,13 @@
 # Current working PIB system (development baseline)
 
+**17 October: [blocked-obligation semantics](../contracts/blocked-obligation-semantics-v0.1.md)
+clarified without a new representation.** Research gap arrays remain research-specific;
+canonical-bound need/candidate BLOCKED references and reconsideration retain unsent
+communication. New review policy v0.5 is opt-in; historical policy remains readable.
+Local FAST passes; independent model challenge is blocked by an unreconciled failed
+schema-request reservation. Application/SQL enablement is not complete. No new
+publication, exposure or acceptance; [evidence](../implementation/cluster4-readiness-v0.1.md).
+
 **Cluster 4 Reviewed Communication Meaning boundary: BLOCKED (17 October).**
 The [new contract](../contracts/reviewed-communication-meaning-v0.1.md) preserves
 Research factual authority and separate Attention/Fidelity vetoes while removing

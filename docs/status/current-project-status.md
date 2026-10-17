@@ -1,5 +1,15 @@
 # PIB development status
 
+**17 October: blocked-obligation distinction locally verified, independent review pending.**
+The [clarification](../contracts/blocked-obligation-semantics-v0.1.md) retains research
+gap fields for unanswered research and explicit referenced BLOCKED obligations for
+unsent communication. Source `863af3d`, review-schema fix `8bb9bbd`; 1,410 Python/131
+Vitest FAST PASS. Provider rejected the initial review-only schema; corrected request
+was locally blocked by the original unsettled reservation. No new semantic results.
+Settled USD3.194416, unresolved USD0.292604, inclusive remaining USD6.512980. Independent
+annotation/final freeze, integration, pilot and both matched sequences remain pending.
+No functional acceptance; [evidence](../implementation/cluster4-readiness-v0.1.md).
+
 **Cluster 4 semantic-meaning boundary: calibration BLOCKED (17 October).**
 Source `5333182`, freeze `4e608a1`; complete FAST passed (1,397 Python, 131 Vitest).
 Real Attention review accepted two valid formulations and rejected three deliberate

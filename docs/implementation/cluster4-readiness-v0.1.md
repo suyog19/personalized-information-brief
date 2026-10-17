@@ -1,5 +1,78 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
+## Blocked-obligation clarification, 17 October 2026
+
+Owner authorized ordinary correction and targeted continuation. Implementation
+`863af3d`; review-only strict-schema correction `8bb9bbd`. The
+[clarification](../contracts/blocked-obligation-semantics-v0.1.md) separates unanswered
+research from completed research whose communication remains blocked. This does not
+amend CanonicalIntent, factual World Knowledge, nine principles or publication authority.
+
+Trace: ResearchOutcome.unmet_requirements is research-owned; SUFFICIENT requires it
+empty. Legacy required_qualifications/_validate_content map the briefing's
+unresolved_requirements directly to those research gaps. CommunicationMeaning retains
+that field's research-specific purpose with semantic reformulation. Unsent required
+communication is separately explicit through exact need/candidate references,
+effective canonical obligation, BLOCKED dispositions, private explanation and bounded
+reconsideration. Application persistence alone creates durable BLOCKED/PENDING
+commitments. There is no need for duplicate pending-obligation prose in a research-gap
+array, and no new state model or qualification system.
+
+The original B represented the communication obligation through those references;
+its empty research-gap array was consistent with complete research. The old reviewer
+conflated the two states under ambiguous guidance. This source-based interpretation
+does not retroactively override its REJECT, change the frozen ACCEPT label, publish
+anything, or count the original failed calibration as passed. Original fixtures,
+failure, raw responses, financial entries and freezes remain unchanged.
+
+New opt-in review policy attention-review-v0.5 retains the v0.4 response shape;
+proposal/review prompts v0.10/v0.9 explicitly distinguish ownership. A presence check
+prevents dropping all real research gaps or inventing research gaps from unsent
+communication; independent review still judges meaning/completeness and can veto.
+Legacy review policy remains available. Fidelity can cite the exact supplied meaning's
+need reference and known assessments without granting them new factual authority;
+foreign refs remain rejected. No application enablement, migration or new agent.
+
+Unpaid verification: focused **119 PASS** (1.32s), source mypy198 and separate operator
+mypy PASS. Complete final `scripts/verify.py fast`: **1,410 Python PASS (15.72s), 131
+Vitest PASS across nine files**, Ruff/check/format, TypeScript/build and Development
+corpus inspection PASS, process exit 0. Two pre-existing fixture serialization warnings
+remain. Thirteen new tests include complete-research/blocked communication, actual
+research gaps in READY/BLOCKED, loss of obligation/candidate/reconsideration refs,
+historical compatibility, faithful gap paraphrases, private blocked rendering,
+authorized/foreign Fidelity citations and strict review schema. Initial formatting
+and a local misplaced reference argument were corrected before stable verification.
+
+**Independent challenge BLOCKED by unsettled financial reservation.** Prepared nine
+versioned Development replacements/companions; no author expected labels were supplied
+to the attempted separate contract challenge. First review-only API request used plain
+BaseModel rather than the repository's strict Contract, so the provider rejected its
+schema with provider_schema_rejected. No judgment or token-usage receipt returned.
+The ordinary schema correction uses existing Contract and passes recursive unpaid
+additionalProperties/required-key checks. The next distinct operation was rejected
+locally by LOCAL_ACCEPTANCE_UNSETTLED before any provider dispatch or new reservation.
+No semantic prompt/expectation tuning followed a reviewer answer: none was returned.
+
+Original failed reservation **USD0.292604** remains AMBIGUOUS_OR_FAILED, unreleased.
+Settled cumulative spend **USD3.194416** (187 completed receipts); total inclusive
+exposure **USD3.487020**, remaining under USD10 **USD6.512980**; 188 ledger records.
+No zero-charge settlement is inferred from schema rejection, and no ledger reset or
+budget-guard bypass occurs. AGENTS.md requires explicit approval for reserve release;
+the existing LocalAcceptanceBudget also refuses all new calls while a prior entry is
+unsettled. Provider-charge reconciliation and any required owner approval are needed
+before paid continuation. This is a financial-governance blocker, not another measured
+semantic ownership failure. No approval or charge certainty is fabricated.
+
+Independent expectation review and final corrected calibration freeze remain PENDING;
+the committed candidate corpus/plans are not a passing independent annotation. No
+new semantic calibration, Composer/Fidelity calibration, integrated pilot, matched
+longitudinal sequences, actual publication/exposure/commitment transition or benefit
+measurement. Source contracts are locally consistent; independent semantic validation,
+application/SQL integration, PostgreSQL/Dapr/browser/fresh-clone evidence and external
+review remain uncompleted. No functional acceptance or original-failure resolution.
+[Sanitized evidence](../../evals/attention/results/cluster4-blocked-obligation-20261017.json)
+records exact revisions, source/input hashes, financial barrier and verification.
+
 ## Reviewed Communication Meaning boundary, 17 October 2026
 
 Owner approved the semantic-first correction after the read-only feasibility review.

@@ -1,5 +1,10 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+The blocked-obligation clarification is locally verified but not application-enabled.
+An unsettled review-request reservation blocks model continuation. Do not edit budget
+status, release reservations, bypass the guard or install a new programme to continue.
+See [current evidence](../implementation/cluster4-readiness-v0.1.md).
+
 Reviewed Communication Meaning is a frozen Cluster 4 boundary candidate, not an
 enabled programme option. Calibration stopped before application/SQL integration.
 Do not bypass version guards or treat remaining budget as redispatch approval.
