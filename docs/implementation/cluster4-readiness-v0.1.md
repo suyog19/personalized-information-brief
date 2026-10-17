@@ -1,5 +1,113 @@
 # Cluster 4 scenario readiness, traceability and interim acceptance report
 
+## Obligation consistency and integrated semantic pilot, 17 October 2026
+
+**Pilot demonstrated; longitudinal verification in progress.** Owner authorized the
+narrow semantic correction, complete integration after calibration, and continuation
+under unchanged cumulative USD10. No final functional acceptance is claimed.
+
+### Cause and minimum correction
+
+The preserved `B-lost-communication` is a deliberately invalid authored proposal,
+not a generated Attention decision. Its protected candidate says SUPPRESS while its
+need and communication meaning say BLOCKED. The independent evaluator had the full
+original evidence and protection fields but incorrectly described the candidate as
+blocked. `validate_attention()` rejected it. The original guard was correct.
+
+Shared `OBLIGATION_SEMANTICS_GUIDANCE` now states the existing mapping once for the
+new proposer/reviewer versions; `obligation_review_input()` joins effective existing
+policy with actual candidate/need decisions without supplying a verdict. Protected
+current occurrences SEND or legitimately BLOCK; need-level BLOCKED never permits
+protected SUPPRESS/DEFER. Discretionary DEFER retains bounded pending commitments.
+No enum, CanonicalIntent rule, semantic-equivalence algorithm or publication guard
+was replaced. See [contract](../contracts/attention-obligation-semantics-v0.1.md).
+
+Source revisions: `381042d` shared semantics; `ee502e5` exact canonical policy citation;
+`f0a0d59`/`2b1a1fd` authorized review-reference closure; `bbed9e5` application integration;
+`f37e61b`/`dfb5042` local runner setup; final execution freeze `aad2eae`.
+Attention proposal/review wire v0.4, proposal prompt v0.12, review prompt v0.11,
+review policy v0.6, meaning v0.1, selection v0.4, rendering package v0.3,
+Composer prompt v0.10 and independent Fidelity v0.12.
+
+### Independent calibration and adverse evidence
+
+[Boundary evidence](../../evals/attention/results/cluster4-obligation-boundary-20261017.json):
+all nine affected Attention comparisons matched independently annotated expectations,
+including valid blocked obligations, invalid suppression, lost research gaps, unsafe
+separation, material omissions and legitimate alternative wording. A fresh generated
+proposal passed independent Attention and deterministic validation. Composer and
+Fidelity accepted the valid period and mixed contradictory/negative-evidence packages.
+Fidelity rejected all three deliberate defects: missing research gap, paraphrased
+calibration disclosure in a title, and omitted contradiction/negative evidence.
+These narrow Development observations do not establish general reliability.
+
+Original freezes, expectations and failed receipts remain unchanged. The first fresh
+proposal supplied an extra expression ref in canonical-only policy_basis_refs; strict
+validation rejected it. The shared clarification states the existing exact contract;
+no ref is silently stripped. Initial post-render validators also rejected legitimate
+review/requirement/selection citations. Existing authorized `brief_basis_refs` is now
+shared with semantic Fidelity; saved rejection receipts were revalidated without
+redispatch. Unknown citations still fail and legacy all-findings validation is intact.
+
+### Production integration and actual pilot
+
+Explicit programme opt-in propagates the calibrated versions through actual production
+Attention and Composer/Fidelity inputs. Full authorized evidence remains reviewer-only;
+Composer receives reviewed meaning and minimal permitted rendering context. Source
+metadata is reconstructed from authoritative permits at persistence and matches the
+catalogue Fidelity reviewed. Public semantic brief reads exclude private Attention
+rationale. Migration 0031 retains previous admission branches and exact independent
+meaning/need coverage. It forward-records missing applied markers for superseded
+0028-0030 functions so replay cannot restore the older fence; historic SQL is untouched.
+
+[Pilot evidence](../../evals/attention/results/cluster4-semantic-pilot-20261017.json):
+actual run `res_4981af587529453ab54da13f3b330252`, publication
+`brf_7b64c1b04360d7959283c997e4177910`. Complete public JSON preserves 42 +/- 2 days,
+synthetic status, evidence scope and lack of comparison/effective date; no calibration
+fact or private rationale appears in title, summary, findings or source metadata.
+Independent Fidelity ACCEPT is separate from Attention ACCEPT. The transaction created
+one exact period exposure and OPEN -> FULFILLED/PUBLISHED transition associated with
+that publication. Calibration remains OPEN/PENDING with bounded reconsideration and
+null publication_ref. No partial finding was marked fulfilled or exposed.
+
+The initial new runner failed unpaid on Windows async compatibility, then on omitted
+programme installation. Both were setup defects, not semantic failures; no paid
+operation occurred. Existing operator-lock/SelectorEventLoop and approved programme
+installation patterns were reused. Freezes v0.1/v0.2 remain; v0.3 binds the executable
+setup. No paid operation was automatically retried.
+
+### Verification and remaining gates
+
+One stable full FAST run passed: Ruff, format (1009 files), mypy (198 source files),
+1444 Python tests, 131 Vitest tests and TypeScript/Vite build. Focused runner follow-up
+passed seven tests and explicit-package mypy. Focused real PostgreSQL publication
+passed, including migration replay, atomic publication/idempotency, exact exposure,
+fulfilment and public projection. The complete fresh isolated PostgreSQL regression passed: 306 tests in 927.82s. Preliminary fixture failures/logs are retained; they are not passing
+coverage. Dapr transport, FULL failure injection, browser and fresh-clone checks were
+not rerun in this continuation; Validation and sealed Holdout remain untouched.
+
+Both matched databases retain the original authored synthetic canonical precondition,
+licensed controlled sources and real DEV IAM. The study does not evaluate Agent #1
+formation. Baseline A is running; A/B/C for both conditions must demonstrate first
+publication, justified silence/repetition handling, correction association and deferred
+calibration fulfilment before longitudinal acceptance. Personalization benefit is
+unmeasured; equal outcomes cannot be relabeled as benefit. External human/cross-boundary
+engineering review and owner functional acceptance remain required.
+
+Pilot-end accounting: settled USD3.931494, unresolved USD0.292604, inclusive remaining
+USD5.775902. Owner-approved operational amendment raises call/token limits only to
+336 / 2.5M input / 450K output; dollar ceiling remains USD10. Every original ledger
+entry and the uncertain reservation are retained. New uncertainty stops execution.
+No hosted CI, paid search, push, PR, merge or deployment was performed.
+
+| Capability -> requirement | Existing scenario coverage | Actual evidence / remaining gate |
+| --- | --- | --- |
+| BRF-06 / USR-07 -> C4-R03/R04 | C4-S10/S24/S26 semantic separation/permissions | Both independent boundaries calibrated; actual faithful pilot publication |
+| BRF-07 / USR-10 -> C4-R05/R06 | C4-S14/S22/S23/S30 publication and continuity | Exact period exposure/fulfilment, calibration outstanding; longitudinal C pending |
+| QLT-03 / QLT-04 -> longitudinal quality/benefit | Frozen matched A/B/C Development admission | Baseline A in progress; no benefit or longitudinal acceptance yet |
+
+Earlier stopped checkpoints follow unchanged.
+
 ## Evaluation ownership correction and real evaluator miss, 17 October 2026
 
 Owner authorized the narrow harness correction and targeted continuation. Production

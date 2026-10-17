@@ -1,5 +1,15 @@
 # PIB development status
 
+**17 October latest: semantic-first pilot actually published.**
+Affected Attention calibration and independent Composer/Fidelity boundary checks
+passed. The opted-in integrated application published one qualified period briefing
+with exact exposure and publication-backed fulfilment, retaining the deferred
+calibration commitment. Matched longitudinal evidence and personalization benefit
+remain pending; final acceptance and completion PR readiness are not claimed.
+[Evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October latest: ownership correction verified; genuine reviewer miss stops calibration.**
 Attention production input is evidence/proposal only; Fidelity independently receives
 the actual content and full rendering package. Corrected versioned fixtures preserve

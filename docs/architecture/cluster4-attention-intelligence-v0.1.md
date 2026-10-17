@@ -1,5 +1,12 @@
 # Cluster 4 Attention Intelligence: architectural decision record v0.1
 
+17 October continuation: owner-authorized shared obligation semantics passed affected
+Attention calibration and independent Composer/Fidelity boundary checks. Explicit
+programme opt-in now integrates reviewed meaning with existing publication services;
+the nine principles below remain unchanged. Actual pilot and matched sequence results,
+including failures, are tracked in the [readiness record](../implementation/cluster4-readiness-v0.1.md).
+Earlier stopped checkpoints remain historical evidence.
+
 17 October 2026: owner approved the [Reviewed Communication Meaning correction](../contracts/reviewed-communication-meaning-v0.1.md).
 The versioned semantic boundary stopped at a Development blocked-obligation field
 ambiguity before application enablement; no automatic correction/retest follows.

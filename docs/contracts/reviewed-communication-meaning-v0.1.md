@@ -1,5 +1,29 @@
 # Reviewed Communication Meaning v0.1
 
+17 October implementation continuation: the owner authorized correction of the
+protected-candidate inconsistency. Shared obligation guidance and review policy v0.6
+passed the affected independent Attention calibration; Composer/Fidelity accepted
+the valid period and mixed-evidence packages, and Fidelity rejected missing research
+gaps, paraphrased disclosure and omitted contradictory/negative evidence. Historical
+failures below remain evidence. See the [obligation clarification](attention-obligation-semantics-v0.1.md).
+
+Application integration is now explicitly opted into by
+`ResearchProgram.communication_meaning_version="v0.1"`. Existing programmes retain
+their original versions. The semantic path binds Attention v0.4/review policy v0.6,
+rendering package v0.3 and independent Fidelity v0.12. Migration 0031 admits reviewed
+meaning with exact need/review coverage; legacy admission branches and application
+guards remain. It also records the missing applied-version receipts for the three
+superseded admission functions without editing historical migration files.
+
+The application reconstructs source metadata from authoritative permits before
+fingerprint validation and exposes only the selected supported source catalogue
+reviewed by Fidelity. Private Attention rationale is not appended to semantic
+publication. Publication, exposure and fulfilment retain their existing atomic
+transaction and idempotency boundaries. Local fixture verification establishes these
+controls; actual pilot/longitudinal acceptance remains a separate evidence gate.
+
+Earlier checkpoints follow.
+
 17 October latest: production Attention/Fidelity envelopes are correctly separate.
 Ownership-scoped expectation review passed 10/10; subsequent Attention calibration
 accepted an invalid protected-candidate SUPPRESS disposition. The existing validator

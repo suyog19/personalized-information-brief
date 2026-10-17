@@ -35,6 +35,11 @@ The evaluator must independently review the interpretation against full canonica
 requirements/evidence and cite candidate contradictions. Deterministic guards are
 unchanged and remain final enforcement, even for an independent ACCEPT.
 
+Production opt-in uses `AttentionIntelligence.evaluate(semantic_meaning=True)`;
+the application chooses the requirement and obligation review flags together.
+Neither calibration-only guidance nor a separate evaluator input is required.
+`obligation_review_input()` is included in the actual production reviewer envelope.
+
 For ASSESSED, `policy_basis_refs` contains exactly the one canonical_ref. Original
 expression/evidence refs belong in general basis_refs, not in this authority field.
 An extra ref is rejected, never silently stripped. Phase-one real calibration passed

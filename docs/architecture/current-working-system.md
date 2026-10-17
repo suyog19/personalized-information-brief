@@ -1,5 +1,16 @@
 # Current working PIB system (development baseline)
 
+**17 October continuation: explicit semantic-meaning programme opt-in is integrated.**
+Research retains factual authority; Attention proposes/reviews communication meaning;
+Composer renders it and independent Fidelity retains its actual-output veto. The
+application reconstructs exact reviewed public source metadata, excludes private
+Attention rationale, and commits publication/exposure/fulfilment atomically. Legacy
+programmes and all-findings publication remain version-compatible. One actual
+real-model pilot passed; matched sequences and acceptance remain pending.
+[Evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October latest: evaluator ownership audited; no production boundary change needed.**
 `assess_attention` already reviews only full authorized context and the proposal.
 `BriefComposer._compose_meaning` independently sends actual content and its full

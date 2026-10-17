@@ -1,5 +1,17 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**17 October semantic functional continuation:** enable the corrected path only with
+`ResearchProgram.communication_meaning_version="v0.1"` under an approved programme.
+Apply forward migration 0031; retain historical SQL. The frozen local Development
+runner uses the existing real DEV IAM, private own-account connection configuration,
+operator lock and Windows-compatible async entry point. Its pilot published; matched
+execution remains gated by actual pilot evidence. Financial continuation retains
+the uncertain USD0.292604 and the cumulative USD10 ceiling. Do not redispatch
+completed/failed operation identities or activate the budget amendment twice.
+See [current evidence](../implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 Latest gate: evaluator ownership fixtures were corrected and independently reviewed,
 then Attention falsely accepted suppression of a protected finding. The deterministic
 guard rejected it. Semantic execution is stopped; do not resume a pilot, replace

@@ -1,5 +1,16 @@
 # Personalized Information Brief (PIB)
 
+**17 October: semantic-first pilot published; longitudinal verification underway.**
+Shared obligation guidance and independent Attention review now agree on protected
+BLOCK/SEND semantics without weakening the guard. Both evaluator boundaries passed
+affected Development calibration. The integrated real-model pilot published one
+faithful 42 +/- 2-day briefing, recorded exact exposure, fulfilled only its selected
+finding and retained calibration as an outstanding commitment. Matched sequences
+and personalization benefit remain unverified; no final functional acceptance.
+[Current evidence](docs/implementation/cluster4-readiness-v0.1.md).
+
+Earlier checkpoints follow.
+
 **17 October latest: evaluation ownership corrected; Attention false acceptance caught.**
 Production evaluator inputs were already separate. Versioned harness inputs now match
 them, preserving the defective briefing as a Fidelity negative. Independent expectation
