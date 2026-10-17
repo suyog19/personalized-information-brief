@@ -1,5 +1,27 @@
 # Cluster 5 implementation and functional assessment
 
+## Authorized v0.2 paid recovery checkpoint - 17 October 2026
+
+**NOT READY. Gate C STOPPED / NOT PASS.** Exact reviewed study dispatched at
+`9f0ba83` after renewed owner USD1 approval and original-ledger reconciliation.
+Four calls completed: adequate-both SUFFICIENT/ACCEPT/SUPPORTED matched;
+unreported-required PARTIAL/ACCEPT/QUALIFIED mismatched frozen QUALIFY expectation.
+The actual partial answer explicitly disclosed the missing measurement and retained
+supported findings. Review recognized the gap but its raw verdict conflicts with
+the explicit reviewer instruction distinguishing sufficient ACCEPT from partial
+QUALIFY. Safe qualified disposition is not raw-label conformance or Gate C PASS.
+No false acceptance/rejection is established by that mismatch alone.
+
+Six remaining proposed calls and five earlier Gate C cases were not dispatched;
+no prompt/schema/corpus/expectation change or speculative retry followed. Gate D and
+L01-L04 remain BLOCKED/NOT RUN; integrated C5-BM NOT ESTABLISHED; C5-BE NOT DEMONSTRATED.
+No full-family scenario disposition is promoted. Existing unpaid cross-cluster/ACL
+results below remain historical checks of unchanged source, not fresh semantic passes.
+Finance: 27 COMPLETED, USD0.054224 incremental, **USD0.144314 settled cumulative**,
+USD0 unresolved/reserved, **USD9.855686 remaining**. Exact run and diagnosis are in the
+[v0.2 actual-result report](cluster5-missing-information-paid-result-v0.2.md).
+Historical checkpoints below remain unchanged.
+
 ## Missing-information fidelity unpaid correction — 17 October 2026
 
 **NOT READY.** Implementation `9cd4ad836813f19f9b1f3724672019de9f2548fe` adds only

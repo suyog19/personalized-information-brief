@@ -1,5 +1,13 @@
 # Personalized Information Brief (PIB)
 
+**Latest Cluster 5: authorized v0.2 recovery STOPPED; NOT READY.**
+One comparison matched; a faithful partial answer received raw ACCEPT instead of
+the frozen QUALIFY expectation, with publication still QUALIFIED. Four calls completed;
+no retest followed. Gate C NOT PASS, Gate D blocked, integrated BM unestablished,
+BE undemonstrated. Total settled USD0.144314, unresolved USD0, remaining USD9.855686.
+[Actual-result report](docs/implementation/cluster5-missing-information-paid-result-v0.2.md).
+The following unpaid preparation checkpoint is retained as history.
+
 **Cluster 5 missing-information correction: unpaid verification; NOT READY.**
 Research author v0.6 distinguishes unreported/uninspected/unavailable measurements,
 contradictions and scoped measured zero, retaining faithful partial or bounded

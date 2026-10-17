@@ -1,5 +1,16 @@
 # PIB development status
 
+**Latest Cluster 5 checkpoint: authorized v0.2 recovery STOPPED; NOT READY.**
+Exact frozen study at `9f0ba83` completed four calls under owner USD1 approval.
+Adequate comparison matched SUFFICIENT/ACCEPT. Required missing-measurement answer
+faithfully declared PARTIAL, but reviewer raw ACCEPT mismatched frozen QUALIFY;
+publication disposition remained QUALIFIED. Stop preserved; no prompt/case changes
+or retest. Gate C NOT PASS; six planned calls plus five old cases unrun. Gate D
+blocked; integrated BM unestablished; BE undemonstrated. New spend USD0.054224;
+cumulative USD0.144314, unresolved/reserved USD0, remaining USD9.855686.
+[Actual-result report](../implementation/cluster5-missing-information-paid-result-v0.2.md).
+The unpaid checks and previous financial/preparation checkpoints below remain history.
+
 **Latest Cluster 5 checkpoint: unpaid missing-information correction; NOT READY.**
 Implementation `9cd4ad8` versions generic research author guidance to distinguish
 missing/unreported/unavailable evidence from scoped measured zero, retaining useful

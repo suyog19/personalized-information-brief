@@ -1,5 +1,25 @@
 # Cluster 5 living acceptance traceability matrix
 
+## Authorized v0.2 actual recovery - 17 October 2026
+
+Dispatch source `9f0ba83`, unchanged frozen ten-call plan, renewed USD1 approval.
+[Actual results, evidence digests and finance](cluster5-missing-information-paid-result-v0.2.md).
+
+| Scope | Actual result | Credit / limitation |
+| --- | --- | --- |
+| Adequate comparative evidence | Actual synthesis SUFFICIENT, review ACCEPT, disposition SUPPORTED; matched | Single authored-source Development control, not a full scenario-family PASS |
+| Required unreported measure | Actual synthesis PARTIAL with explicit missing count; review ACCEPT plus missing-count caveat; disposition QUALIFIED | Frozen QUALIFY-only review expectation mismatched; explicit reviewer instruction also distinguishes partial QUALIFY; stop retained |
+| False acceptance/rejection | Neither observed in two executed pairs | Raw label mismatch is not proof of either; misleading controls NOT RUN |
+| Remaining v0.2 tranche | Six calls NOT RUN (two synthesis/review pairs and two misleading controls) | No measured-zero, bounded-complete or negative-detection credit from this run |
+| Remaining old Gate C / Gate D | Five old cases NOT RUN; Gate C NOT PASS/STOPPED; L01-L04 BLOCKED/NOT RUN | All 35 full-family dispositions unchanged |
+| C5-BM / C5-BE | Integrated BM NOT ESTABLISHED / BE NOT DEMONSTRATED | No longitudinal or matched future-research episode |
+| Finance | 27 COMPLETED, USD0.054224 new, USD0.144314 cumulative settled, USD0 unresolved/reserved, USD9.855686 remaining | No retry, reset, reserve release or further dispatch after stop |
+
+The observed declared gap is distinct from the historical omitted gap. Safe PARTIAL
+fallback does not permit relabeling the frozen mismatch. Production and existing
+cross-cluster/ACL checks are unchanged; C4 quarantine remains intact. Prior checkpoint
+rows below preserve their original preparation state and then-current balances.
+
 ## Missing-information fidelity correction — 17 October 2026
 
 Implementation `9cd4ad836813f19f9b1f3724672019de9f2548fe` adds research-author/prompt
