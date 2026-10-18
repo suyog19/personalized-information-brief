@@ -246,6 +246,8 @@ def test_invalid_wire_envelope_cannot_start_capture(
 def test_oversized_wire_envelope_cannot_start_capture(capture) -> None:
     service, repository, runtime = capture
     body = b'{"message":"' + b"x" * 33000 + b'"}'
-    status, result = post_raw(ProductAPI(service, support.Authentication()), body, "application/json")
+    status, result = post_raw(
+        ProductAPI(service, support.Authentication()), body, "application/json"
+    )
     assert status == 400 and result["error"]["code"] == "INVALID_REQUEST"
     assert not repository.records and not runtime.starts
