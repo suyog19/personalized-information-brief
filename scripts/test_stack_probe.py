@@ -14,6 +14,7 @@ from urllib.request import urlopen
 
 from scripts.local_test_stack import validate_manifest
 from scripts.test_stack_diagnostics import event
+from scripts.test_stack_files import atomic_write
 
 
 def configuration():
@@ -52,7 +53,7 @@ async def serve():
         ),
         "fingerprint": json.loads(Path("fingerprint.json").read_text()),
     }
-    (evidence / "runtime.json").write_text(json.dumps(inventory, indent=2))
+    atomic_write(evidence / "runtime.json", json.dumps(inventory, indent=2).encode())
     database = Database(manifest["dsn"])
     with urlopen("http://sidecar:3500/v1.0/metadata", timeout=5) as response:
         metadata = json.load(response)
@@ -79,7 +80,7 @@ async def serve():
             "SELECT version FROM pii.schema_migrations ORDER BY version"
         )
         versions = [r["version"] for r in await cursor.fetchall()]
-    (evidence / "schema.json").write_text(json.dumps({"versions": versions}))
+    atomic_write(evidence / "schema.json", json.dumps({"versions": versions}).encode())
     app = compose_durable(
         database=database,
         model=TestModel(database),

@@ -12,6 +12,7 @@ export default defineConfig({
   testDir: './local-stack-tests',
   workers: 1,
   retries: 0,
+  preserveOutput: 'never',
   timeout: 90000,
   use: { baseURL: url.origin, channel: 'chrome', trace: 'off', screenshot: 'off', video: 'off' },
 })

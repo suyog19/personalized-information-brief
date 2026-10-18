@@ -15,6 +15,14 @@ def manifest():
     m["images"] = {s: "sha256:" + "b" * 64 for s in stack.SERVICES}
     m["resources"] = {"containers": {"runner": "c" * 64}, "volumes": {}, "networks": {}}
     m["state"] = "ready"
+    m["engine_id"] = "synthetic-engine"
+    m["fingerprint"] = {
+        "files": {},
+        "commit": "e" * 40,
+        "dirty": False,
+        "context_sha256": stack.digest(stack.encode({})),
+        "patch_sha256": "a" * 64,
+    }
     return m
 
 

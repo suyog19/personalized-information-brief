@@ -62,7 +62,8 @@ DSNs and app IDs must match their deterministic TEST derivation. Image reference
 are immutable local SHA-256 identities. The Docker endpoint must be local and
 its engine ID is checked on subsequent operations.
 
-Before boot, reject occupied ports, resource names and changed source contexts.
+Before any build or Compose operation, reject occupied ports, container/volume
+names, both private and ingress network names, and changed source contexts.
 An exclusive operator lock serializes operations on a manifest. Interrupted locks
 are not automatically stolen; establish that the owner process exited before
 manually removing only that run's lock.
@@ -84,6 +85,40 @@ its first mutation, writes a disposal receipt, stops/removes only those targets
 and checkpoints completed removals. It never runs `compose down` or Docker prune.
 Evidence, build contexts, images and build caches remain. Failed runs are never
 automatically retried, restarted or cleaned up.
+
+Receipts require complete container/network IDs and exact inspected-ID agreement.
+Volume receipts bind name, creation timestamp, driver, options, scope, mountpoint
+and optional status/backing data. Only local-driver, local-scope, option-free
+volumes at the expected Docker data path are supported. Changed or unsupported
+backing fails closed. Docker volumes have no universally immutable UUID: identical
+attributes after replacement, especially within timestamp precision, can evade
+replacement detection. This is conservative attribute checking, not perfect
+replacement detection or a boundary against a Docker administrator.
+
+Run directories are private (POSIX 0700; Windows operator/SYSTEM DACL). Linux
+requires `setfacl`, `getfacl` and libacl; the evidence directory grants only the
+operator and UID 10001, with no group/other access. Its default ACL grants these
+same users access to new evidence. The manifest grants UID 10001 read access only.
+Other mounted source/configuration files are readable synthetic inputs. Windows
+Docker Desktop presents synthetic POSIX permissions in the guest; host DACLs govern
+the host files. The fixture UID, operator, trusted image/source inputs and Docker
+administrator remain trust assumptions.
+
+POSIX evidence I/O pins every ancestor using directory descriptors and NOFOLLOW,
+then uses relative file operations. Windows pins ancestors with handles denying
+rename/delete and rejects reparse points. Leaf links, hard links and nonregular
+files are rejected. Atomic sibling replacement and fsync preserve the previous
+manifest until replacement commits; POSIX also fsyncs its directory. Windows
+power-loss durability is filesystem-dependent. Atomic replacement does not update
+an already-mounted file inode on Linux: the runner intentionally reads its
+immutable startup manifest, not subsequent host lifecycle checkpoints.
+
+If removal succeeds but checkpointing is interrupted, subsequent cleanup stops
+on the missing receipt target. There is no automatic reconciliation or ownership
+guess. Preserve the last valid manifest, disposal receipt, daemon identity and
+removal-command evidence for manual review; any manual repair requires a separate
+operator decision. Never substitute a same-name replacement. Orphan `.pending-*`
+files after abrupt termination are retained; they are not promoted to manifests.
 
 This protects against accidental cross-environment operations. It is not a
 security boundary against a hostile Docker administrator or someone who can

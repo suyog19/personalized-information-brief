@@ -61,7 +61,7 @@ The evidence directory beside the manifest contains:
 | `schema.json` | Actually applied migration versions |
 | `junit.xml` | Selected pytest result and combined testcase duration |
 | `timings.jsonl` | Separate pytest phases, migrations and SDK worker lifecycle |
-| `browser.json` | Playwright result/timing; no trace, video or screenshots |
+| `browser.json` | Allowlisted Playwright status, counts and duration only |
 | `faults.jsonl` | Explicit owned fault actions and monotonic timestamps |
 | `retained.json` | Resource/image/context receipt |
 | `disposal-receipt.json` | Targets validated before cleanup |
@@ -107,10 +107,11 @@ may continue; do not claim byte-for-byte immobility of an active database.
 & .venv-ci/Scripts/python.exe scripts/local_test_stack.py fault --manifest $manifest --service runner --fault-action start
 ```
 
-Readiness and a subsequent unused witness must establish recovery. Do not assume
-Docker start proves SDK readiness, or infer a broad crash guarantee from one case.
-PostgreSQL/sidecar targeting exists but this milestone's recovery witness is a
-worker crash/start. No A1-A14 sweep is authorized by this recipe.
+Readiness and a subsequent unused witness establish new-work capability after
+restart. They do not establish in-flight workflow recovery. Docker start alone
+does not establish SDK readiness. PostgreSQL/sidecar targeting exists but this
+milestone exercises only worker crash/start followed by fresh work. No in-flight
+recovery witness or A1-A14 sweep is included in this milestone.
 
 After retaining evidence, explicitly dispose only the manifest's TEST state:
 
@@ -127,9 +128,21 @@ than silently adopting them. Retain errors and inspect before manual recovery.
 
 Observer format v1 uses `format_version`, event name and `monotonic_ns`.
 Migration events have a separate `migration_version`; test nodes are hashed.
-Records are bounded to approximately 512 KB per stream and observer I/O failures
+Records are strictly bounded to 512,000 bytes per timing stream, including the
+complete next encoded row, under a file lock. Observer I/O failures
 do not change application/test outcomes. Failure traceback/captured streams are
 removed from selected pytest reports while FAIL and phase remain unchanged.
+The selected JUnit is generated from hashed test IDs, phase outcomes and durations
+using atomic no-follow writes; arbitrary exception/captured output is omitted.
+Each command retains at most 1,000,000 bytes of stdout and counts/discards stderr
+under the same per-stream bound while reading. Excess output stops the command;
+the browser summary bound is 4,096 bytes. Playwright uses a restricted reporter,
+suppressed page snapshots, sanitized failure errors and `preserveOutput: never`.
+Browser stdout/stderr and full Playwright JSON are not retained. This protects the
+fixed synthetic witness; it is not a general sanitizer for arbitrary new tests,
+reporters, attachments or compromised browser dependencies. Incomplete witnesses
+have a persisted UNKNOWN outcome before invocation and TIMEOUT on caught deadline
+expiry. Kill/power loss can leave UNKNOWN; never infer PASS from missing output.
 
 Pytest setup/call/teardown durations are measured independently. Worker spawn is
 the in-process SDK worker start invocation, readiness is successful SDK start
