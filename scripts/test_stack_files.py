@@ -90,7 +90,9 @@ def read(path: Path, limit=1_000_000) -> bytes:
         fd = (
             windows_open(absolute)
             if os.name == "nt"
-            else os.open(absolute.name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=directory)
+            else os.open(
+                absolute.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory
+            )
         )
         with os.fdopen(fd, "rb") as stream:
             checked(os.fstat(stream.fileno()))

@@ -11,6 +11,7 @@ COPY scripts ./scripts
 COPY tests ./tests
 COPY web ./web
 COPY fingerprint.json ./fingerprint.json
+COPY compose.test.yaml ./compose.test.yaml
 USER 10001:10001
 ENTRYPOINT ["python", "-m", "scripts.test_stack_probe"]
 CMD ["serve"]

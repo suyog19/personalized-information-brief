@@ -36,6 +36,10 @@ class Rejected(ValueError):
     """Fail closed without exposing CLI output or environment values."""
 
 
+class Incomplete(Rejected):
+    """An operation stopped without a complete witness outcome."""
+
+
 def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -234,7 +238,7 @@ def bounded_command(args, environment, timeout, limit=1_000_000, allow_failure=F
         for thread in threads:
             thread.join(timeout=2)
     if exceeded.is_set() or any(thread.is_alive() for thread in threads):
-        raise Rejected("Command output bound exceeded; resources retained")
+        raise Incomplete("Command output bound exceeded; resources retained")
     if process.returncode and not allow_failure:
         raise Rejected("TEST command failed; resources retained")
     return output.decode("utf-8", errors="replace")
@@ -319,6 +323,7 @@ def owned_path(path: Path) -> tuple[Path, dict]:
     for ancestor in (path.parent, STORE):
         if ancestor.is_symlink() or ancestor.resolve() != ancestor:
             raise Rejected("Redirected TEST directory")
+    validate_store(STORE)
     validate_private(path.parent)
     validate_evidence(path.parent / "evidence")
     return path.parent, m
@@ -348,22 +353,33 @@ def validate_private(directory: Path) -> None:
             raise Rejected("TEST operator directory is not private")
 
 
+def validate_store(directory: Path) -> None:
+    if os.name != "nt":
+        info = directory.stat()
+        if info.st_uid != os.getuid() or info.st_mode & 0o022:
+            raise Rejected("TEST store permits foreign directory replacement")
+
+
+def validate_acl(path: Path) -> None:
+    acl = command("getfacl", "-cpn", str(path))
+    expected_users = {str(os.getuid()), "10001"}
+    for line in acl.splitlines():
+        fields = line.split("#", 1)[0].strip().removeprefix("default:").split(":")
+        if len(fields) != 3:
+            continue
+        kind, owner, rights = fields
+        if (kind in {"group", "other"} and rights != "---") or (
+            kind == "user" and owner and owner not in expected_users
+        ):
+            raise Rejected("Evidence ACL grants foreign access")
+
+
 def validate_evidence(directory: Path) -> None:
     from scripts.test_stack_files import parent
 
     with parent(directory / "placeholder"):
         if os.name != "nt":
-            acl = command("getfacl", "-cpn", str(directory))
-            expected_users = {str(os.getuid()), "10001"}
-            for line in acl.splitlines():
-                fields = line.removeprefix("default:").split(":")
-                if len(fields) != 3:
-                    continue
-                kind, owner, rights = fields
-                if (kind in {"group", "other"} and rights != "---") or (
-                    kind == "user" and owner and owner not in expected_users
-                ):
-                    raise Rejected("Evidence ACL grants foreign access")
+            validate_acl(directory)
             if directory.stat().st_uid != os.getuid() or directory.stat().st_mode & 0o007:
                 raise Rejected("Evidence directory ownership/permissions mismatch")
         for child in directory.iterdir():
@@ -373,10 +389,15 @@ def validate_evidence(directory: Path) -> None:
             checked(child.lstat())
             if os.name != "nt" and child.stat().st_mode & 0o007:
                 raise Rejected("Evidence file grants foreign access")
+            if os.name != "nt" and child.stat().st_uid not in {os.getuid(), 10001}:
+                raise Rejected("Foreign evidence file owner")
+            if os.name != "nt":
+                validate_acl(child)
 
 
 def prepare_directory(directory: Path) -> None:
     mkdir(directory.parent, exist_ok=True)
+    validate_store(directory.parent)
     mkdir(directory)
     if os.name == "nt":
         sid = command("whoami", "/user", "/fo", "csv", "/nh").strip().split(",")[-1].strip('"')
@@ -736,6 +757,8 @@ def run(directory: Path, m: dict) -> None:
     except subprocess.TimeoutExpired:
         m["test_result"] = "TIMEOUT"
         raise
+    except Incomplete:
+        raise  # Pre-invocation UNKNOWN remains authoritative.
     except Rejected:
         m["test_result"] = "failed"
         raise
@@ -790,14 +813,13 @@ def browser(directory: Path, m: dict) -> None:
         ):
             raise Rejected("Malformed browser summary")
         atomic_write(directory / "evidence/browser.json", encode(summary), limit=4096)
-        m["browser_result"] = summary["status"]
+        m["browser_result"] = {"timedout": "TIMEOUT", "interrupted": "UNKNOWN"}.get(
+            summary["status"], summary["status"]
+        )
         if summary["status"] != "passed":
             raise Rejected("Browser witness failed; resources retained")
     except subprocess.TimeoutExpired:
         m["browser_result"] = "TIMEOUT"
-        raise
-    except Rejected:
-        m["browser_result"] = "failed"
         raise
     finally:
         save(directory, m)

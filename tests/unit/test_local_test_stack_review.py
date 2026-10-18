@@ -279,7 +279,7 @@ def test_browser_incomplete_and_payload_outputs(monkeypatch, tmp_path, outcome):
     with pytest.raises((subprocess.TimeoutExpired, KeyboardInterrupt, ValueError)):
         stack.browser(tmp_path, m)
     result = json.loads(files.read(tmp_path / "manifest.json"))["browser_result"]
-    assert result == {"timeout": "TIMEOUT", "interrupt": "UNKNOWN", "payload": "failed"}[outcome]
+    assert result == {"timeout": "TIMEOUT", "interrupt": "UNKNOWN", "payload": "UNKNOWN"}[outcome]
     assert not (tmp_path / "evidence/browser.json").exists()
 
 
@@ -309,3 +309,15 @@ def test_parent_swap_cannot_redirect_open_descriptor(monkeypatch, tmp_path):
     files.atomic_write(evidence / "report", b"safe")
     assert victim.read_bytes() == b"original"
     assert (tmp_path / "pinned/report").read_bytes() == b"safe"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX store ownership and FIFO")
+def test_shared_store_and_fifo_rejected(tmp_path):
+    tmp_path.chmod(0o777)
+    with pytest.raises(stack.Rejected):
+        stack.validate_store(tmp_path)
+    tmp_path.chmod(0o700)
+    fifo = tmp_path / "pipe"
+    os.mkfifo(fifo)
+    with pytest.raises(ValueError):
+        files.read(fifo)
