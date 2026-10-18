@@ -69,3 +69,67 @@ def test_unknown_profile_is_rejected() -> None:
     m["profile"] = "arbitrary-suite"
     with pytest.raises(stack.Rejected):
         stack.validate_manifest(m)
+
+
+def test_cohort_report_keeps_partial_failure_visible(tmp_path) -> None:
+    import json
+
+    from scripts.quality.cohort_report import summarize
+
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    m = manifest()
+    m["profile"] = "cohort-v1"
+    m["test_result"] = "failed"
+    (tmp_path / "manifest.json").write_text(json.dumps(m))
+    selector = "tests/local_cohort/test_journeys.py::test_eight_interactions[PER-TECH-01]"
+    (evidence / "cohort.json").write_text(
+        json.dumps(
+            {
+                "users": {
+                    "PER-TECH-01": {
+                        "steps": [
+                            {"interaction": 1, "outcome": "PASS"},
+                            {"interaction": 2, "outcome": "RUNNING"},
+                        ]
+                    }
+                }
+            }
+        )
+    )
+    (evidence / "qe-phases.json").write_text(
+        json.dumps(
+            {
+                "phases": [
+                    {"nodeid": selector, "when": "setup", "outcome": "passed"},
+                    {"nodeid": selector, "when": "call", "outcome": "failed"},
+                    {"nodeid": selector, "when": "teardown", "outcome": "passed"},
+                ]
+            }
+        )
+    )
+    result = summarize(tmp_path)
+    assert result["completed_interactions"] == 1
+    assert result["attempted_interactions"] == 2
+    assert result["execution_totals"] == {"FAIL": 1, "NOT_RUN": 7}
+    assert all(row["acceptance"] == "NO_DECISION" for row in result["users"])
+
+
+def test_cohort_report_does_not_infer_pass_from_setup(tmp_path) -> None:
+    import json
+
+    from scripts.quality.cohort_report import summarize
+
+    evidence = tmp_path / "evidence"
+    evidence.mkdir()
+    m = manifest()
+    m["profile"] = "cohort-v1"
+    (tmp_path / "manifest.json").write_text(json.dumps(m))
+    selector = "tests/local_cohort/test_journeys.py::test_eight_interactions[PER-TECH-01]"
+    (evidence / "qe-phases.json").write_text(
+        json.dumps({"phases": [{"nodeid": selector, "when": "setup", "outcome": "passed"}]})
+    )
+    result = summarize(tmp_path)
+    assert result["completed_interactions"] == 0
+    assert result["users"][0]["execution"] == "NOT_RUN"
+    assert not result["users"][0]["call_executed"]
