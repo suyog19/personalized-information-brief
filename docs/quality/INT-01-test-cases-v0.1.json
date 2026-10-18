@@ -1,0 +1,193 @@
+{
+  "version": "pii-capability-cases-v0.1",
+  "issue": 106,
+  "capability_id": "INT-01",
+  "source_of_expected_behaviors": "docs/quality/INT-01-behavior-test-v0.1.md",
+  "lifecycle_state": "PROPOSED_NOT_ACCEPTED",
+  "cases": [
+    {
+      "id": "INT-01-TC-001",
+      "behavior_id": "INT-01-B01",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_free_text_without_structured_form",
+      "expected_variants": [
+        "default"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Authenticated unstructured free text accepted and dispatched once",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-002",
+      "behavior_id": "INT-01-B02",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_original_unicode_expression_is_unmodified",
+      "expected_variants": [
+        "marathi",
+        "accents",
+        "whitespace",
+        "emoji"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Original multilingual expression preserved exactly",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-003",
+      "behavior_id": "INT-01-B03",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_capture_assigns_unique_server_owned_context",
+      "expected_variants": [
+        "default"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Server assigns principal-bound unique references",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-004",
+      "behavior_id": "INT-01-B04",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_invalid_capture_has_no_side_effects",
+      "expected_variants": [
+        "missing",
+        "null",
+        "empty",
+        "blank",
+        "numeric",
+        "array",
+        "too-long"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Invalid input rejected before persistence or dispatch",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-005",
+      "behavior_id": "INT-01-B03",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_user_cannot_supply_trusted_capture_fields",
+      "expected_variants": [
+        "user-id",
+        "tenant-id",
+        "principal",
+        "limits"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Untrusted client identity and control fields rejected",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-006",
+      "behavior_id": "INT-01-B05",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_known_secret_message_is_rejected_before_admission",
+      "expected_variants": [
+        "default"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Known synthetic secret rejected before admission",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-007",
+      "behavior_id": "INT-01-B06",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_capture_requires_authenticated_session",
+      "expected_variants": [
+        "missing",
+        "invalid"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Unauthorized capture rejected",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-008",
+      "behavior_id": "INT-01-B06",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_other_owner_cannot_read_captured_need",
+      "expected_variants": [
+        "default"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Owner isolation on captured information need",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-009",
+      "behavior_id": "INT-01-B07",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_lost_ack_reuses_original_capture_identity",
+      "expected_variants": [
+        "default"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Original durable command recovered after lost ACK",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-010",
+      "behavior_id": "INT-01-B08",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_acceptance_is_only_working_not_saved_or_monitoring",
+      "expected_variants": [
+        "default"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Acknowledge working without claiming semantic save or monitoring",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-011",
+      "behavior_id": "INT-01-B08",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_backend_failure_has_sanitized_response",
+      "expected_variants": [
+        "default"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Unexpected error response sanitized",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-012",
+      "behavior_id": "INT-01-B09",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_invalid_wire_envelope_cannot_start_capture",
+      "expected_variants": [
+        "wrong-type",
+        "malformed-json"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Unsupported content type and invalid JSON fail closed",
+      "evidence_state": "NOT_RUN"
+    },
+    {
+      "id": "INT-01-TC-013",
+      "behavior_id": "INT-01-B09",
+      "path": "tests/unit/test_int01_capture.py",
+      "function": "test_oversized_wire_envelope_cannot_start_capture",
+      "expected_variants": [
+        "default"
+      ],
+      "kind": "DETERMINISTIC",
+      "level": "UNIT",
+      "purpose": "Oversized raw request blocked",
+      "evidence_state": "NOT_RUN"
+    }
+  ],
+  "quality_boundary": "A passing deterministic case verifies the declared assertion only; semantic adequacy and owner acceptance remain separate."
+}
