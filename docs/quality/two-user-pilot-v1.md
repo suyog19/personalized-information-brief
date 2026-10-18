@@ -116,7 +116,10 @@ the product but are not connected here; do not infer general product absence.
 
 ## Separate DEV IAM check
 
-Result: **NOT VERIFIED**, pending owner-driven OTP authentication.
+Result: **NOT VERIFIED**. The owner reported that no OTP arrived for the first
+alias and sign-in was unavailable. Neither alias authenticated; no returned userIds
+were compared. The second alias was not attempted. No retry or registration was
+performed. This does not establish account existence or identity equivalence.
 Only the two requested aliases are in scope. The existing frontend requests
 `POST /auth/otp/request` with emailId, verifies via `/auth/otp/verify`, then reads
 `GET /me`; Vite forwards auth/me to `https://api-dev.suyogjoshi.com`.
@@ -130,7 +133,8 @@ The owner requested local servers be started during this pilot. Backend was alre
 healthy (HTTP 200); UI Vite was started separately on loopback port 5173. DEV
 synthetic testing did not occur; no information request or model call was submitted.
 One first-alias code request was made through the normal DEV UI; owner was asked
-to enter and submit OTP directly. No tokens, OTPs or raw IDs enter these artifacts.
+to enter and submit OTP directly; the owner subsequently confirmed no code arrived.
+No tokens, OTPs or raw IDs enter these artifacts.
 To finish manually: authenticate each alias separately through that UI; if an alias
 cannot sign in, use only an established supported DEV registration flow. Compare
 returned `/me` userIds privately in memory and retain only DISTINCT/SAME or NOT

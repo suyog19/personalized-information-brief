@@ -1022,7 +1022,7 @@
     "context_sha256": "6b6d3c3b5712fc8a2fc268605c3ba2b3fa79c975519ff0dba4f4f8c665bf49ba"
   },
   "interpretation": "Deterministic execution only; no semantic quality or capability acceptance. Integration records use Issue91 manifest and Issue96 exact phase plugin, not the UNIT-only importer.",
-  "iam": "NOT VERIFIED; owner-driven DEV OTP interaction pending",
+  "iam": "NOT VERIFIED; owner reported no OTP received for first alias and sign-in unavailable. Neither alias authenticated; no userIds compared. Second alias not attempted; no retry or registration.",
   "cleanup": {
     "state": "disposed",
     "test_result": "passed",
