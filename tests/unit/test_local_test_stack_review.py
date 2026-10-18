@@ -116,6 +116,12 @@ def test_command_collection_is_bounded():
         stack.command(sys.executable, "-c", "import sys; sys.stdout.write('x'*2000000)")
 
 
+def test_documented_direct_launcher_entrypoint():
+    assert "--manifest" in stack.command(
+        sys.executable, "-B", "scripts/local_test_stack.py", "--help"
+    )
+
+
 def volume(m):
     name = m["project"] + "-postgres"
     return {

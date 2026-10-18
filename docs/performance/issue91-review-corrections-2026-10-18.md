@@ -21,9 +21,13 @@ The initial new regression run at the original implementation had **13 failed,
 1 passed**; the original 30 controls passed. Before Docker mutations, additional
 synthetic checks reproduced missing/short/foreign receipt acceptance, inspected-ID
 disagreement, ingress mutation ordering, Linux case folding and timing overflow.
-After correction the Windows focused run has **65 passed, 3 POSIX-only skipped**.
+After correction the Windows focused run has **66 passed, 3 POSIX-only skipped**.
 Focused Ruff/format, mypy over 198 production files and TypeScript/Vite build pass.
 Final candidate lifecycle evidence must be attributed separately to its exact HEAD.
+The first candidate's documented direct-script invocation exposed an import-path
+regression before any build/start. It was fixed with an explicit script entrypoint
+and a subprocess regression. Its two unstarted manifests remain as failed-attempt
+evidence; they are not reused or relabelled as final-candidate manifests.
 
 ## Verification interpretation and limits
 
