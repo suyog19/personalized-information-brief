@@ -89,15 +89,6 @@ async def serve():
         )
         versions = [r["version"] for r in await cursor.fetchall()]
     atomic_write(evidence / "schema.json", json.dumps({"versions": versions}).encode())
-    app = compose_durable(
-        database=database,
-        model=TestModel(database),
-        authorization=TestAuthorization(),
-        telemetry=PostgresTelemetry(database.dsn),
-        versions=deployed_versions("test", "test"),
-        dapr_host="sidecar",
-        dapr_port="50001",
-    )
 
     class Authentication:
         async def authenticate(self, token):
@@ -105,7 +96,22 @@ async def serve():
                 raise ValueError("Synthetic owner required")
             return Principal(user_id="runtime-test:" + manifest["project"] + ":" + token)
 
-    api = RuntimeAPI(app, Authentication(), product=product_api(app, Authentication()))
+    if manifest.get("profile") == "cohort-v1":
+        from tests.local_cohort.support import compose
+
+        api = await compose(database, PostgresTelemetry(database.dsn), manifest["project"])
+        app = api.application
+    else:
+        app = compose_durable(
+            database=database,
+            model=TestModel(database),
+            authorization=TestAuthorization(),
+            telemetry=PostgresTelemetry(database.dsn),
+            versions=deployed_versions("test", "test"),
+            dapr_host="sidecar",
+            dapr_port="50001",
+        )
+        api = RuntimeAPI(app, Authentication(), product=product_api(app, Authentication()))
     if (evidence / "pool-metrics-enabled").exists():
         from scripts.test_stack_pool_metrics import PoolMetrics
 
@@ -139,6 +145,10 @@ async def serve():
             elif path == "/me":
                 value = {"user": {"status": "ACTIVE", "roles": ["USER"]}}
             elif path.startswith("/auth/"):
+                if manifest.get("profile") == "cohort-v1":
+                    await send({"type": "http.response.start", "status": 404, "headers": []})
+                    await send({"type": "http.response.body", "body": b""})
+                    return
                 value = {"accessToken": "owner"} if path == "/auth/otp/verify" else {}
             else:
                 root = Path("web/dist").resolve()
