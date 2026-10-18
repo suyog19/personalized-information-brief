@@ -1,10 +1,21 @@
 # Personalized Information Brief (PIB)
 
+[PR90 stabilization findings](docs/implementation/cluster5-integration-stabilization-findings-v0.1.md):
+both latest failures reproduce from generated opaque references being scanned as
+payment-data text. The owner selected **Keep implementation stopped** pending the
+broader platform environment, performance and testing-strategy reassessment.
+Existing code, local changes and evidence are preserved; no further tests or code
+changes are authorized. PR #90 remains open with failed integration/Foundation
+checks. Engineering integration pending; functional acceptance pending. No push,
+hosted CI or merge is authorized.
+
 [PR90 engineering CI recovery](docs/implementation/cluster5-ci-recovery-report-v0.1.md):
-two missing-role failures corrected locally; the original research-launch 503 remains
-unresolved, and exact-dependency verification exposed an A6 readiness-deadline failure.
-Merge and a new hosted cycle are blocked pending diagnostic continuation
-authorization. Functional acceptance remains pending; C4 stays quarantined.
+the [reviewed A6 harness correction](docs/implementation/cluster5-a6-harness-recovery-v0.1.md)
+passes locally, but complete exact-dependency verification records 462 PASS / 2 FAIL
+(Attention privacy rejection and research-veto launch 503). Original failures remain
+preserved; the earlier partial-launch 503 cause is unresolved. No push or hosted run
+is prepared while the local gate fails. Functional acceptance remains pending;
+C4 stays quarantined.
 
 [Cluster 5 continuation](docs/implementation/cluster5-engineering-integration-continuation-v0.1.md):
 owner approved the exact formatting correction and one hosted CI cycle before the

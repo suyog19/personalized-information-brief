@@ -247,3 +247,28 @@ Stable private receipts include `baseline-results.xml`, `exact-results.xml`,
 `exact-A6-stat.log`, `exact-test-evidence/`, `python-fast-with-observer.log`,
 `web-fast.log`, `observer-final-module.log`, `browser-default.log`,
 `browser-partial-real-http.log`, `browser-test-results/` and `onboarding-final.log`.
+
+## 18 October focused A6 continuation: local gate still NOT PASS
+
+The owner subsequently approved only the focused A6 worker-readiness harness
+recovery and unpaid local checks. The [new focused record](cluster5-a6-harness-recovery-v0.1.md)
+and [independent review](cluster5-a6-harness-independent-review-v0.1.md) retain this
+report's historical failures unchanged. The fixture now budgets the SDK's internal
+30-second readiness wait plus 15 seconds of bounded process/bootstrap overhead,
+requires the same marker and reports safe failure metadata. Production behavior,
+failure-injection assertions, frozen expectations and privacy gates are unchanged.
+
+Isolated A6 passes; the adjacent module passes all 25 cases. Complete fresh-state
+exact-hosted-dependency verification records **462 PASS / 2 FAIL / 1767.06s**, zero
+skips, including A6 and all three original failed cases passing. The new failures
+are Attention-history context privacy rejection and research-veto launch 503,
+before their intended model/veto assertions respectively. Neither failure is
+corrected or reclassified; the original partial 503 cause remains unresolved.
+
+FAST and browser evidence is recorded in the focused report. The all-pass condition
+for preparing a push is unmet. The reviewed patch remains local without a new
+commit, push, hosted cycle, semantic change or functional acceptance. USD 0.30 for
+one future hosted cycle remains a conditional proposal, not an approval request on
+a failing local gate. Further corrections need a separate scope decision. Both
+newly owned stacks are stopped with failed data/logs retained; prior receipts,
+financial ledger and unrelated atlas changes remain intact.

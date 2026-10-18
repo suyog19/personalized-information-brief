@@ -1,12 +1,37 @@
 # PIB development status
 
+**PR90 corrections paused by owner; implementation remains stopped.** The owner
+subsequently requested a local branch checkpoint preserving the existing changes.
+That preservation commit does not resume development or verification, clear the
+failed integration gate, or authorize push/hosted CI/merge. The owner
+declined the proposed privacy corrections while reassessing the platform-wide
+local environment, performance, test infrastructure and testing strategy. Preserve
+all implementation/local changes and evidence; run no additional tests, make no
+code changes, and do not push, trigger hosted CI or merge. PR #90 remains
+OPEN at remote head `2f731f39`; its existing integration and Foundation gate checks
+remain failed. The checkpoint preserves the local work based on `9bb51a6`.
+
+The two
+latest exact-dependency failures have independently reproduced technical privacy
+causes: a generated brief reference under `brief_refs`, and a canonical reference
+embedded in generated research-command prose. The latter raises
+`EVIDENCE_TECHNICAL_PRIVACY_DENIED`, rolls back runtime creation and maps to 503
+before Dapr dispatch or veto evaluation. No production privacy change, fixture-ID
+workaround or new suite run is made. Confirmed causes, potential consequences,
+unconfirmed environment hypotheses, unimplemented recommendations and exact
+blockers are recorded in the [findings](../implementation/cluster5-integration-stabilization-findings-v0.1.md).
+**Engineering integration pending; functional acceptance pending.** Prior failed
+evidence and semantic limitations remain; no commit, push, hosted CI or merge.
+
 **Latest PR90 engineering recovery:** the disposable PostgreSQL role precondition is
 corrected without widening application privileges. The original partial-research
 launch 503 remains unresolved; passing local reruns do not establish its cause.
-Exact-dependency ordered verification also exposed an A6 worker-readiness deadline
-failure before its test body; no timeout change or passing reclassification is made.
-No new hosted cycle or push is authorized. See the
-[recovery record](../implementation/cluster5-ci-recovery-report-v0.1.md).
+The [independently reviewed A6 harness correction](../implementation/cluster5-a6-harness-recovery-v0.1.md)
+passes focused, adjacent and ordered checks. Complete exact-dependency verification
+is nevertheless NOT PASS: 462 PASS / 2 FAIL, zero skips (Attention privacy rejection
+and research-veto launch 503). Both new failures and prior failed evidence are
+retained. No new commit, push or hosted cycle is prepared; further fixes require a
+separate scope decision. See the [historical recovery record](../implementation/cluster5-ci-recovery-report-v0.1.md).
 Engineering merge remains blocked; all existing semantic limitations remain.
 
 **Cluster 5 integration continuation authorized:** exact eight-path byte-preserving
