@@ -839,6 +839,9 @@ def browser(directory: Path, m: dict) -> None:
         PII_TEST_PROJECT=m["project"],
         PII_TEST_COHORT="1" if m.get("profile") == "cohort-v1" else "0",
         PII_TEST_COHORT_SNAPSHOT=str(directory / "evidence/cohort.json"),
+        PII_TEST_BROWSER="chromium"
+        if os.name != "nt" and m.get("profile") == "cohort-v1"
+        else "chrome",
         PLAYWRIGHT_NO_COPY_PROMPT="1",
     )
     try:

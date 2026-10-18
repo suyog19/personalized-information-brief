@@ -210,3 +210,10 @@ pilot on a separate branch. It records actual consent controls, source timelines
 per-owner execution and explicit semantic/acceptance gaps. The read-only specialized
 `scripts/quality/cohort_report.py` summarizes the existing TEST receipts; it is not
 a new test runner or an extension of the UNIT-only importer eligibility contract.
+
+## Required hosted cohort continuation
+
+The owner-approved [Issue #99 CI wiring](issue99-hosted-ci-wiring-v1.md) adds the
+8-journey / 1-restart / 2-browser witness to Foundation without rewriting the local
+cohort or two-user evidence. Its mandatory counts and bounded usage remain separate
+from semantic adequacy and owner acceptance.

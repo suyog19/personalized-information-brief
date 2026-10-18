@@ -97,3 +97,14 @@ can incur separate charges.
 
 See [CI optimization assessment](ci-cost-and-speed-assessment-2026-10-14.md) for
 observations, projections, local evidence and the initial paid-run approval plan.
+
+## Required eight-user cohort witness
+
+Issue #99 adds a separate 8-minute `cohort` job whenever INTEGRATION is selected.
+It uses `python -m scripts.ci_cohort`, the existing isolated TEST launcher, Linux
+ACL prerequisites, pinned Dapr TEST images and the cohort Playwright configuration
+with bundled Chromium. Foundation requires its success alongside existing jobs.
+Exact 8 journey cases, 64 sessions, 1 restart case and 2 browser cases must pass
+without skips; absence is a failure. Existing integration/browser checks remain.
+See the [approved wiring and evidence boundaries](../quality/issue99-hosted-ci-wiring-v1.md).
+This does not authorize automatic reruns, FULL or any paid semantic work.
