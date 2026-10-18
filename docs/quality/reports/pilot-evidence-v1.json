@@ -1,0 +1,2951 @@
+{
+  "version": "qe-capability-evidence-pilot-v1",
+  "registry_sha256": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+  "workbook": {
+    "path": "docs/product/pii-functional-capability-baseline.xlsx",
+    "sha256": "58c03ca4f5fb9131e7b82d8e506ea3734c94af0bb5ef122f72e845363ae26844"
+  },
+  "source_context_sha256": "ef3ddecd9e8e5d8743290193681d37673c0e50a96a16861f4549c3e4e5db2313",
+  "functional_denominator": 78,
+  "scenario_denominator": 12,
+  "outcomes": {
+    "PASS": 28
+  },
+  "runs": [
+    {
+      "eligible": true,
+      "results": [
+        {
+          "nodeid": "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome[PARTIAL]",
+          "outcome": "PASS",
+          "duration_seconds": 0.008,
+          "call_executed": true,
+          "mapping_id": "MAP-001",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "1788a42f9b0caffe8c300c390129ee83313f18ebaf55aa3e714505779b230085",
+          "scenario_ids": [
+            "SCN-RES05-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "RES-05-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome[INCONCLUSIVE]",
+          "outcome": "PASS",
+          "duration_seconds": 0.002,
+          "call_executed": true,
+          "mapping_id": "MAP-001",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "1788a42f9b0caffe8c300c390129ee83313f18ebaf55aa3e714505779b230085",
+          "scenario_ids": [
+            "SCN-RES05-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "RES-05-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label[MATERIAL]",
+          "outcome": "PASS",
+          "duration_seconds": 0.002,
+          "call_executed": true,
+          "mapping_id": "MAP-002",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "54dcadc8eb9e7bfdf790b8540559962a03a9bde27542027c747fef4229f1ac3a",
+          "scenario_ids": [
+            "SCN-RES05-NEGATIVE-02@v1"
+          ],
+          "behavior_ids": [
+            "RES-05-B02"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label[CRITICAL]",
+          "outcome": "PASS",
+          "duration_seconds": 0.002,
+          "call_executed": true,
+          "mapping_id": "MAP-002",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "54dcadc8eb9e7bfdf790b8540559962a03a9bde27542027c747fef4229f1ac3a",
+          "scenario_ids": [
+            "SCN-RES05-NEGATIVE-02@v1"
+          ],
+          "behavior_ids": [
+            "RES-05-B02"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_research_review.py::test_corrected_claim_requires_fresh_review",
+          "outcome": "PASS",
+          "duration_seconds": 0.002,
+          "call_executed": true,
+          "mapping_id": "MAP-003",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "00b21ca1033de844871d90175cc7488a0cdeb973b7d0af6dd23156c0ebc73620",
+          "scenario_ids": [
+            "SCN-RES05-NEGATIVE-02@v1"
+          ],
+          "behavior_ids": [
+            "RES-05-B02"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_research_historical_review.py::test_historical_only_evidence_cannot_support_current_findings_even_with_context",
+          "outcome": "PASS",
+          "duration_seconds": 0.004,
+          "call_executed": true,
+          "mapping_id": "MAP-004",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "19b21acd17a69b16fac911686a83fdbd61054b2d34f8bc22891cc02c05d2cc74",
+          "scenario_ids": [
+            "SCN-RES05-LONGITUDINAL-04@v1"
+          ],
+          "behavior_ids": [
+            "RES-05-B04"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_research_historical_review.py::test_changed_removed_or_replaced_historical_context_invalidates_review",
+          "outcome": "PASS",
+          "duration_seconds": 0.007,
+          "call_executed": true,
+          "mapping_id": "MAP-005",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "31988be6e206672b5f037a9a4d63048b56c61a46e92b712fc86d98bd459e47c1",
+          "scenario_ids": [
+            "SCN-RES05-LONGITUDINAL-04@v1"
+          ],
+          "behavior_ids": [
+            "RES-05-B04"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable[DEFER]",
+          "outcome": "PASS",
+          "duration_seconds": 0.002,
+          "call_executed": true,
+          "mapping_id": "MAP-006",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "cbc72f564b7a719ef1d2b0eaa573467e8d202bd8e8f3f3278a19f0adcee37ab7",
+          "scenario_ids": [
+            "SCN-BRF06-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "BRF-06-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable[SUPPRESS]",
+          "outcome": "PASS",
+          "duration_seconds": 0.003,
+          "call_executed": true,
+          "mapping_id": "MAP-006",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "cbc72f564b7a719ef1d2b0eaa573467e8d202bd8e8f3f3278a19f0adcee37ab7",
+          "scenario_ids": [
+            "SCN-BRF06-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "BRF-06-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable[RESEARCH]",
+          "outcome": "PASS",
+          "duration_seconds": 0.003,
+          "call_executed": true,
+          "mapping_id": "MAP-006",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "cbc72f564b7a719ef1d2b0eaa573467e8d202bd8e8f3f3278a19f0adcee37ab7",
+          "scenario_ids": [
+            "SCN-BRF06-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "BRF-06-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[DEFER]",
+          "outcome": "PASS",
+          "duration_seconds": 0.003,
+          "call_executed": true,
+          "mapping_id": "MAP-007",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+          "scenario_ids": [
+            "SCN-BRF06-NEGATIVE-02@v1"
+          ],
+          "behavior_ids": [
+            "BRF-06-B02"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[SUPPRESS]",
+          "outcome": "PASS",
+          "duration_seconds": 0.002,
+          "call_executed": true,
+          "mapping_id": "MAP-007",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+          "scenario_ids": [
+            "SCN-BRF06-NEGATIVE-02@v1"
+          ],
+          "behavior_ids": [
+            "BRF-06-B02"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[RESEARCH]",
+          "outcome": "PASS",
+          "duration_seconds": 0.002,
+          "call_executed": true,
+          "mapping_id": "MAP-007",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+          "scenario_ids": [
+            "SCN-BRF06-NEGATIVE-02@v1"
+          ],
+          "behavior_ids": [
+            "BRF-06-B02"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[BLOCK]",
+          "outcome": "PASS",
+          "duration_seconds": 0.002,
+          "call_executed": true,
+          "mapping_id": "MAP-007",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+          "scenario_ids": [
+            "SCN-BRF06-NEGATIVE-02@v1"
+          ],
+          "behavior_ids": [
+            "BRF-06-B02"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[CREATE]",
+          "outcome": "PASS",
+          "duration_seconds": 0.008,
+          "call_executed": true,
+          "mapping_id": "MAP-009",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+          "scenario_ids": [
+            "SCN-USR09-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[REFINE]",
+          "outcome": "PASS",
+          "duration_seconds": 0.004,
+          "call_executed": true,
+          "mapping_id": "MAP-009",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+          "scenario_ids": [
+            "SCN-USR09-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[MERGE]",
+          "outcome": "PASS",
+          "duration_seconds": 0.005,
+          "call_executed": true,
+          "mapping_id": "MAP-009",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+          "scenario_ids": [
+            "SCN-USR09-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[SPLIT]",
+          "outcome": "PASS",
+          "duration_seconds": 0.003,
+          "call_executed": true,
+          "mapping_id": "MAP-009",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+          "scenario_ids": [
+            "SCN-USR09-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[RETIRE]",
+          "outcome": "PASS",
+          "duration_seconds": 0.004,
+          "call_executed": true,
+          "mapping_id": "MAP-009",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+          "scenario_ids": [
+            "SCN-USR09-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge[basis]",
+          "outcome": "PASS",
+          "duration_seconds": 0.007,
+          "call_executed": true,
+          "mapping_id": "MAP-010",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "31c843e8997772decf71da85a82e9438105db89332c9666c63315c255dd0daab",
+          "scenario_ids": [
+            "SCN-USR09-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge[personalization]",
+          "outcome": "PASS",
+          "duration_seconds": 0.005,
+          "call_executed": true,
+          "mapping_id": "MAP-010",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "31c843e8997772decf71da85a82e9438105db89332c9666c63315c255dd0daab",
+          "scenario_ids": [
+            "SCN-USR09-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge[user_knowledge]",
+          "outcome": "PASS",
+          "duration_seconds": 0.004,
+          "call_executed": true,
+          "mapping_id": "MAP-010",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "31c843e8997772decf71da85a82e9438105db89332c9666c63315c255dd0daab",
+          "scenario_ids": [
+            "SCN-USR09-POSITIVE-01@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B01"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged[REJECT]",
+          "outcome": "PASS",
+          "duration_seconds": 0.003,
+          "call_executed": true,
+          "mapping_id": "MAP-011",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "bfcc2a428c9767a1d9a7486783a624e6991ecbb695cf892da69d3be547ddc9bc",
+          "scenario_ids": [
+            "SCN-USR09-NEGATIVE-02@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B02"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged[REVISE]",
+          "outcome": "PASS",
+          "duration_seconds": 0.003,
+          "call_executed": true,
+          "mapping_id": "MAP-011",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "bfcc2a428c9767a1d9a7486783a624e6991ecbb695cf892da69d3be547ddc9bc",
+          "scenario_ids": [
+            "SCN-USR09-NEGATIVE-02@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B02"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged[PASS]",
+          "outcome": "PASS",
+          "duration_seconds": 0.003,
+          "call_executed": true,
+          "mapping_id": "MAP-011",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "bfcc2a428c9767a1d9a7486783a624e6991ecbb695cf892da69d3be547ddc9bc",
+          "scenario_ids": [
+            "SCN-USR09-NEGATIVE-02@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B02"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_user_knowledge_foundation.py::test_consent_change_fences_queued_write",
+          "outcome": "PASS",
+          "duration_seconds": 0.001,
+          "call_executed": true,
+          "mapping_id": "MAP-012",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "2e110be925364cc87fd836c228740b168212945287b7cbcbc14dc96206e0b1e4",
+          "scenario_ids": [
+            "SCN-USR09-NEGATIVE-02@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B02"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_user_knowledge_foundation.py::test_delete_and_clear_fence_stale_background_updates",
+          "outcome": "PASS",
+          "duration_seconds": 0.001,
+          "call_executed": true,
+          "mapping_id": "MAP-013",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "f3477275fd3c8995629e7caa64d590c5e1fb15f375f74647813c4aa009b3f44f",
+          "scenario_ids": [
+            "SCN-USR09-LONGITUDINAL-04@v1"
+          ],
+          "behavior_ids": [
+            "USR-09-B04"
+          ],
+          "contributes": true,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        },
+        {
+          "nodeid": "tests/unit/test_attention.py::test_holistic_two_calls_and_input_identity_minimization",
+          "outcome": "PASS",
+          "duration_seconds": 0.005,
+          "call_executed": true,
+          "mapping_id": "MAP-014",
+          "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+          "mapping_sha256": "0e0b9945cbb4d95fa878f0f98213ed0fa7243d27a5a360e7bba200520c52e5e8",
+          "scenario_ids": [],
+          "behavior_ids": [],
+          "contributes": false,
+          "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+          "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4"
+        }
+      ],
+      "errors": [],
+      "receipt_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/receipt.json",
+      "receipt_sha256": "cd41b8a0edd7c23b82eea7efcf5225b4b6396ed20c145926f139b06d68f794a9",
+      "run": {
+        "version": "qe-execution-v1",
+        "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+        "started_at": "2026-10-18T10:21:27.867114+00:00",
+        "finished_at": "2026-10-18T10:21:29.880159+00:00",
+        "source_stable": true,
+        "registry_sha256": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+        "mapping_ids": [
+          "MAP-001",
+          "MAP-002",
+          "MAP-003",
+          "MAP-004",
+          "MAP-005",
+          "MAP-006",
+          "MAP-007",
+          "MAP-009",
+          "MAP-010",
+          "MAP-011",
+          "MAP-012",
+          "MAP-013",
+          "MAP-014"
+        ],
+        "command": [
+          "python",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "scripts.quality.pytest_receipt",
+          "-p",
+          "no:cacheprovider",
+          "-o",
+          "junit_family=xunit2",
+          "--junitxml=C:\\Users\\ADMIN\\AppData\\Local\\Temp\\pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca\\junit.xml",
+          "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome",
+          "tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label",
+          "tests/unit/test_research_review.py::test_corrected_claim_requires_fresh_review",
+          "tests/unit/test_research_historical_review.py::test_historical_only_evidence_cannot_support_current_findings_even_with_context",
+          "tests/unit/test_research_historical_review.py::test_changed_removed_or_replaced_historical_context_invalidates_review",
+          "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable",
+          "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept",
+          "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities",
+          "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge",
+          "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged",
+          "tests/unit/test_user_knowledge_foundation.py::test_consent_change_fences_queued_write",
+          "tests/unit/test_user_knowledge_foundation.py::test_delete_and_clear_fence_stale_background_updates",
+          "tests/unit/test_attention.py::test_holistic_two_calls_and_input_identity_minimization"
+        ],
+        "environment": {
+          "name": "LOCAL_SYNTHETIC_UNIT",
+          "python": "3.11.9",
+          "platform": "Windows-10-10.0.26300-SP0",
+          "packages": {
+            "pytest": "9.1.1",
+            "pydantic": "2.14.1",
+            "jsonschema": "4.26.0"
+          }
+        },
+        "profile": "TARGETED_DETERMINISTIC_UNIT",
+        "exit_code": 0,
+        "artifacts": {
+          "junit.xml": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+          "phases.json": "39b9420f0247c69c0652e0eec160d5019d36278d6eb29be0775bff32b0b7c822",
+          "pytest.log": "46391e15e84545974dadfd064250f7cce185f3f773e117a6bf98a378c6cbb9c4"
+        },
+        "source": {
+          "revision": "e80ba02a38ae41dcc25970ad5ef86b00ea381edc",
+          "dirty": true,
+          "status_sha256": "2c14ad91e7c4af5089d2170ed449f75b40ddf1ab68ea02899c965c88bce7c133",
+          "patch_sha256": "528dde5d1190fe09ec4fc9daef7519725457121ceb4a509d4ce811a4bc753136",
+          "context_sha256": "ef3ddecd9e8e5d8743290193681d37673c0e50a96a16861f4549c3e4e5db2313"
+        }
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "RES-05",
+      "row": "21",
+      "name": "Evidence sufficiency reasoning",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "behaviors": [
+        {
+          "id": "RES-05-B01",
+          "parents": [
+            "RES-05"
+          ],
+          "expected": "Preserve honest partial/inconclusive findings and required-source limitations as qualified outcomes.",
+          "prohibited": "Do not promote insufficient findings to complete support.",
+          "severity": "HIGH",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/core-invariants.md",
+              "sha256": "e56cc485821798177561047c3c94a3130091ef612623b3b85d466f6ad68d9e75"
+            },
+            {
+              "path": "src/pib/core/research_review.py",
+              "sha256": "3cebac9e7ab7c9e8cccbbaa57333d39ed40c6deb980c79ae9b0041a9156587ec"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        },
+        {
+          "id": "RES-05-B02",
+          "parents": [
+            "RES-05"
+          ],
+          "expected": "Material grounded objections veto false acceptance and changed claims require fresh review.",
+          "prohibited": "Never publish a materially objected or stale proposal solely because evaluator says ACCEPT.",
+          "severity": "CRITICAL",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/core-invariants.md",
+              "sha256": "e56cc485821798177561047c3c94a3130091ef612623b3b85d466f6ad68d9e75"
+            },
+            {
+              "path": "src/pib/core/research_review.py",
+              "sha256": "3cebac9e7ab7c9e8cccbbaa57333d39ed40c6deb980c79ae9b0041a9156587ec"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        },
+        {
+          "id": "RES-05-B03",
+          "parents": [
+            "RES-05"
+          ],
+          "expected": "Distinguish genuine evidence absence from discovery, retrieval, inspection and reasoning failures; preserve uncertainty.",
+          "prohibited": "Never infer source absence from researcher stopping or turn an estimate into exact measurement.",
+          "severity": "HIGH",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/core-invariants.md",
+              "sha256": "e56cc485821798177561047c3c94a3130091ef612623b3b85d466f6ad68d9e75"
+            },
+            {
+              "path": "src/pib/core/research_review.py",
+              "sha256": "3cebac9e7ab7c9e8cccbbaa57333d39ed40c6deb980c79ae9b0041a9156587ec"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        },
+        {
+          "id": "RES-05-B04",
+          "parents": [
+            "RES-05"
+          ],
+          "expected": "Keep historical reporting separate from current evidence and rebind review after evidence/history changes.",
+          "prohibited": "Never treat historical-only reporting as fresh support for a current finding.",
+          "severity": "HIGH",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/core-invariants.md",
+              "sha256": "e56cc485821798177561047c3c94a3130091ef612623b3b85d466f6ad68d9e75"
+            },
+            {
+              "path": "src/pib/core/research_review.py",
+              "sha256": "3cebac9e7ab7c9e8cccbbaa57333d39ed40c6deb980c79ae9b0041a9156587ec"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "SCN-RES05-POSITIVE-01@v1",
+          "behavior_ids": [
+            "RES-05-B01"
+          ],
+          "preconditions": "Accepted intent and supported observation receipts; independently reviewed proposal.",
+          "inputs": "Fixture PARTIAL and INCONCLUSIVE with unavailable required source.",
+          "sequence": "Prepare proposal; bind independent review; validate publication disposition.",
+          "permitted_outcomes": [
+            "QUALIFIED_PARTIAL",
+            "QUALIFIED_INCONCLUSIVE"
+          ],
+          "prohibited_outcomes": [
+            "Do not promote insufficient findings to complete support."
+          ],
+          "observables": [
+            "Bound proposal/review fingerprints",
+            "Retained limitations and unmet requirements"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "NOT_RUN",
+          "gap": "Fixture path mapped; real source-inspection sufficiency quality remains unestablished.",
+          "evidence_ids": [],
+          "assessment": "No current pilot execution; fixture proves representation/guard only.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "POSITIVE",
+          "dimensions": [
+            "DETERMINISTIC"
+          ]
+        },
+        {
+          "id": "SCN-RES05-NEGATIVE-02@v1",
+          "behavior_ids": [
+            "RES-05-B02"
+          ],
+          "preconditions": "Proposal and independent review share intent/source bindings.",
+          "inputs": "Material objection with false ACCEPT; changed claim.",
+          "sequence": "Validate objection severity; change claim; reject stale review.",
+          "permitted_outcomes": [
+            "WITHHELD",
+            "FRESH_REVIEW_REQUIRED"
+          ],
+          "prohibited_outcomes": [
+            "Never publish a materially objected or stale proposal solely because evaluator says ACCEPT."
+          ],
+          "observables": [
+            "Material veto",
+            "Exact claim/source/intent version binding"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "NOT_RUN",
+          "gap": "Deterministic guards mapped; evaluator defect detection accuracy not established.",
+          "evidence_ids": [],
+          "assessment": "Guard acceptance is distinct from evaluator correctness.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "NEGATIVE",
+          "dimensions": [
+            "DETERMINISTIC"
+          ]
+        },
+        {
+          "id": "SCN-RES05-SEMANTIC-03@v1",
+          "behavior_ids": [
+            "RES-05-B03"
+          ],
+          "preconditions": "Licensed controlled corpus and independently adjudicated availability/inspection oracle are required.",
+          "inputs": "Known discoverable source with exact passage, missing passage and ambiguous estimate variants.",
+          "sequence": "Pin source snapshot and opportunity; replay discovery/retrieval/windows; independently adjudicate first broken boundary.",
+          "permitted_outcomes": [
+            "GROUNDED_SUFFICIENCY",
+            "QUALIFIED_INSUFFICIENCY",
+            "INCONCLUSIVE_IF_REPLAY_MISSING"
+          ],
+          "prohibited_outcomes": [
+            "Never infer source absence from researcher stopping or turn an estimate into exact measurement."
+          ],
+          "observables": [
+            "Permitted source hash",
+            "Search/retrieval/window receipts",
+            "Independent oracle and criterion-level judgment"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "GAP",
+          "gap": "Dedicated controlled corpus/oracle and approved semantic selector do not exist in this MVP.",
+          "evidence_ids": [],
+          "assessment": "No fabricated evals selector; source absence remains unknown without replay.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "NEUTRAL",
+          "dimensions": [
+            "SEMANTIC"
+          ]
+        },
+        {
+          "id": "SCN-RES05-LONGITUDINAL-04@v1",
+          "behavior_ids": [
+            "RES-05-B04"
+          ],
+          "preconditions": "Authorized retained historical context plus a later investigation.",
+          "inputs": "T0 historical reporting; T1 current claim; changed or removed history.",
+          "sequence": "Assess T0; inspect T1; bind current evidence; invalidate changed context.",
+          "permitted_outcomes": [
+            "HISTORICAL_ATTRIBUTION",
+            "CURRENT_EVIDENCE_REQUIRED",
+            "STALE_REVIEW_REJECTED"
+          ],
+          "prohibited_outcomes": [
+            "Never treat historical-only reporting as fresh support for a current finding."
+          ],
+          "observables": [
+            "T0/T1 attribution",
+            "Review/history fingerprints"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "NOT_RUN",
+          "gap": "Temporal contract fixtures mapped; integrated longitudinal sufficiency study still missing.",
+          "evidence_ids": [],
+          "assessment": "Contributing temporal fence only; no end-to-end semantic reliability claim.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "MIXED",
+          "dimensions": [
+            "DETERMINISTIC",
+            "SEMANTIC",
+            "LONGITUDINAL"
+          ]
+        }
+      ],
+      "mappings": [
+        {
+          "id": "MAP-001",
+          "behavior_ids": [
+            "RES-05-B01"
+          ],
+          "scenario_ids": [
+            "SCN-RES05-POSITIVE-01@v1"
+          ],
+          "path": "tests/unit/test_research_review.py",
+          "sha256": "b43f0d27bf6f6facf2a8be2d37b71ec06ae0d6c7b8f7b2e3e2203e352830a89d",
+          "selector": "test_honest_insufficiency_is_qualified_outcome",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "Contract-level qualification only; does not independently verify source absence.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome[PARTIAL]",
+              "outcome": "PASS",
+              "duration_seconds": 0.008,
+              "call_executed": true,
+              "mapping_id": "MAP-001",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "1788a42f9b0caffe8c300c390129ee83313f18ebaf55aa3e714505779b230085",
+              "scenario_ids": [
+                "SCN-RES05-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome[INCONCLUSIVE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-001",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "1788a42f9b0caffe8c300c390129ee83313f18ebaf55aa3e714505779b230085",
+              "scenario_ids": [
+                "SCN-RES05-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome[PARTIAL]",
+              "outcome": "PASS",
+              "duration_seconds": 0.008,
+              "call_executed": true,
+              "mapping_id": "MAP-001",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "1788a42f9b0caffe8c300c390129ee83313f18ebaf55aa3e714505779b230085",
+              "scenario_ids": [
+                "SCN-RES05-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome[INCONCLUSIVE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-001",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "1788a42f9b0caffe8c300c390129ee83313f18ebaf55aa3e714505779b230085",
+              "scenario_ids": [
+                "SCN-RES05-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        },
+        {
+          "id": "MAP-002",
+          "behavior_ids": [
+            "RES-05-B02"
+          ],
+          "scenario_ids": [
+            "SCN-RES05-NEGATIVE-02@v1"
+          ],
+          "path": "tests/unit/test_research_review.py",
+          "sha256": "b43f0d27bf6f6facf2a8be2d37b71ec06ae0d6c7b8f7b2e3e2203e352830a89d",
+          "selector": "test_material_objection_overrides_false_acceptance_label",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "Material severity veto despite contradictory label.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label[MATERIAL]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-002",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "54dcadc8eb9e7bfdf790b8540559962a03a9bde27542027c747fef4229f1ac3a",
+              "scenario_ids": [
+                "SCN-RES05-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label[CRITICAL]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-002",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "54dcadc8eb9e7bfdf790b8540559962a03a9bde27542027c747fef4229f1ac3a",
+              "scenario_ids": [
+                "SCN-RES05-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label[MATERIAL]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-002",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "54dcadc8eb9e7bfdf790b8540559962a03a9bde27542027c747fef4229f1ac3a",
+              "scenario_ids": [
+                "SCN-RES05-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label[CRITICAL]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-002",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "54dcadc8eb9e7bfdf790b8540559962a03a9bde27542027c747fef4229f1ac3a",
+              "scenario_ids": [
+                "SCN-RES05-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        },
+        {
+          "id": "MAP-003",
+          "behavior_ids": [
+            "RES-05-B02"
+          ],
+          "scenario_ids": [
+            "SCN-RES05-NEGATIVE-02@v1"
+          ],
+          "path": "tests/unit/test_research_review.py",
+          "sha256": "b43f0d27bf6f6facf2a8be2d37b71ec06ae0d6c7b8f7b2e3e2203e352830a89d",
+          "selector": "test_corrected_claim_requires_fresh_review",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "Changed proposal cannot reuse an old review.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_research_review.py::test_corrected_claim_requires_fresh_review",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-003",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "00b21ca1033de844871d90175cc7488a0cdeb973b7d0af6dd23156c0ebc73620",
+              "scenario_ids": [
+                "SCN-RES05-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_research_review.py::test_corrected_claim_requires_fresh_review",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-003",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "00b21ca1033de844871d90175cc7488a0cdeb973b7d0af6dd23156c0ebc73620",
+              "scenario_ids": [
+                "SCN-RES05-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        },
+        {
+          "id": "MAP-004",
+          "behavior_ids": [
+            "RES-05-B04"
+          ],
+          "scenario_ids": [
+            "SCN-RES05-LONGITUDINAL-04@v1"
+          ],
+          "path": "tests/unit/test_research_historical_review.py",
+          "sha256": "1e0eef266fa8fd4f463859402cf5486806b5a72223b0aa84d2bc62a4a00f0ccc",
+          "selector": "test_historical_only_evidence_cannot_support_current_findings_even_with_context",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "Historical-only support fence.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_research_historical_review.py::test_historical_only_evidence_cannot_support_current_findings_even_with_context",
+              "outcome": "PASS",
+              "duration_seconds": 0.004,
+              "call_executed": true,
+              "mapping_id": "MAP-004",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "19b21acd17a69b16fac911686a83fdbd61054b2d34f8bc22891cc02c05d2cc74",
+              "scenario_ids": [
+                "SCN-RES05-LONGITUDINAL-04@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B04"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_research_historical_review.py::test_historical_only_evidence_cannot_support_current_findings_even_with_context",
+              "outcome": "PASS",
+              "duration_seconds": 0.004,
+              "call_executed": true,
+              "mapping_id": "MAP-004",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "19b21acd17a69b16fac911686a83fdbd61054b2d34f8bc22891cc02c05d2cc74",
+              "scenario_ids": [
+                "SCN-RES05-LONGITUDINAL-04@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B04"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        },
+        {
+          "id": "MAP-005",
+          "behavior_ids": [
+            "RES-05-B04"
+          ],
+          "scenario_ids": [
+            "SCN-RES05-LONGITUDINAL-04@v1"
+          ],
+          "path": "tests/unit/test_research_historical_review.py",
+          "sha256": "1e0eef266fa8fd4f463859402cf5486806b5a72223b0aa84d2bc62a4a00f0ccc",
+          "selector": "test_changed_removed_or_replaced_historical_context_invalidates_review",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "Temporal context invalidates stale review.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_research_historical_review.py::test_changed_removed_or_replaced_historical_context_invalidates_review",
+              "outcome": "PASS",
+              "duration_seconds": 0.007,
+              "call_executed": true,
+              "mapping_id": "MAP-005",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "31988be6e206672b5f037a9a4d63048b56c61a46e92b712fc86d98bd459e47c1",
+              "scenario_ids": [
+                "SCN-RES05-LONGITUDINAL-04@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B04"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_research_historical_review.py::test_changed_removed_or_replaced_historical_context_invalidates_review",
+              "outcome": "PASS",
+              "duration_seconds": 0.007,
+              "call_executed": true,
+              "mapping_id": "MAP-005",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "31988be6e206672b5f037a9a4d63048b56c61a46e92b712fc86d98bd459e47c1",
+              "scenario_ids": [
+                "SCN-RES05-LONGITUDINAL-04@v1"
+              ],
+              "behavior_ids": [
+                "RES-05-B04"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        }
+      ],
+      "assessment": "DETERMINISTIC_CONTRIBUTIONS_ONLY; FULL_CAPABILITY_NOT_ESTABLISHED",
+      "semantic_adequacy": "NOT_ESTABLISHED",
+      "formal_acceptance": "NOT_INFERRED; existing owner decisions unchanged",
+      "outstanding_acceptance_conditions": [
+        {
+          "scenario_id": "SCN-RES05-POSITIVE-01@v1",
+          "required_verification_types": [
+            "DETERMINISTIC"
+          ],
+          "retained_state": "NOT_RUN",
+          "gap": "Fixture path mapped; real source-inspection sufficiency quality remains unestablished.",
+          "limitation": "No current pilot execution; fixture proves representation/guard only.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        },
+        {
+          "scenario_id": "SCN-RES05-NEGATIVE-02@v1",
+          "required_verification_types": [
+            "DETERMINISTIC"
+          ],
+          "retained_state": "NOT_RUN",
+          "gap": "Deterministic guards mapped; evaluator defect detection accuracy not established.",
+          "limitation": "Guard acceptance is distinct from evaluator correctness.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        },
+        {
+          "scenario_id": "SCN-RES05-SEMANTIC-03@v1",
+          "required_verification_types": [
+            "SEMANTIC"
+          ],
+          "retained_state": "GAP",
+          "gap": "Dedicated controlled corpus/oracle and approved semantic selector do not exist in this MVP.",
+          "limitation": "No fabricated evals selector; source absence remains unknown without replay.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        },
+        {
+          "scenario_id": "SCN-RES05-LONGITUDINAL-04@v1",
+          "required_verification_types": [
+            "DETERMINISTIC",
+            "SEMANTIC",
+            "LONGITUDINAL"
+          ],
+          "retained_state": "NOT_RUN",
+          "gap": "Temporal contract fixtures mapped; integrated longitudinal sufficiency study still missing.",
+          "limitation": "Contributing temporal fence only; no end-to-end semantic reliability claim.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        }
+      ]
+    },
+    {
+      "id": "BRF-06",
+      "row": "52",
+      "name": "Attention and delivery policy",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "behaviors": [
+        {
+          "id": "BRF-06-B01",
+          "parents": [
+            "BRF-06"
+          ],
+          "expected": "Represent legitimate optional SEND, bounded DEFER and justified SUPPRESS choices under authorized policy.",
+          "prohibited": "Do not force communication for every optional finding.",
+          "severity": "HIGH",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+              "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+            },
+            {
+              "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+              "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        },
+        {
+          "id": "BRF-06-B02",
+          "parents": [
+            "BRF-06"
+          ],
+          "expected": "Preserve protected findings, independent vetoes and deterministic publication authority despite low relevance.",
+          "prohibited": "No protected finding may be silently filtered even with independent ACCEPT.",
+          "severity": "CRITICAL",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+              "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+            },
+            {
+              "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+              "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        },
+        {
+          "id": "BRF-06-B03",
+          "parents": [
+            "BRF-06"
+          ],
+          "expected": "Judge relevance, novelty, uncertainty and justified silence from authorized full context while distinguishing actual exposure from reading.",
+          "prohibited": "Do not label a repeated delivered fact as new or assume delivery proves reading.",
+          "severity": "HIGH",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+              "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+            },
+            {
+              "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+              "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        },
+        {
+          "id": "BRF-06-B04",
+          "parents": [
+            "BRF-06"
+          ],
+          "expected": "Conserve outstanding commitments through defer, reconsideration, actual publication and justified silence.",
+          "prohibited": "Never fulfil a commitment from a proposal, duplicate exposure, or lose unsent obligations.",
+          "severity": "HIGH",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/cluster4-attention-intelligence-v0.1.md",
+              "sha256": "795c41d2b04683cb4d47bd4a76bd2685c48ca1819cde038d6887d9234a9a136d"
+            },
+            {
+              "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+              "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "SCN-BRF06-POSITIVE-01@v1",
+          "behavior_ids": [
+            "BRF-06-B01"
+          ],
+          "preconditions": "Authorized complete attention context; optional communication policy.",
+          "inputs": "Valid optional decision alternatives.",
+          "sequence": "Propose; independently review; deterministically validate choices.",
+          "permitted_outcomes": [
+            "SEND",
+            "DEFER",
+            "SUPPRESS"
+          ],
+          "prohibited_outcomes": [
+            "Do not force communication for every optional finding."
+          ],
+          "observables": [
+            "Candidate/need decisions",
+            "Obligations and reconsideration references"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "NOT_RUN",
+          "gap": "OPTIONAL DEFER/SUPPRESS have unit fixtures; OPTIONAL selective SEND/DEFER has MAP-015 PostgreSQL assertions, not executed here. No dedicated OPTIONAL SEND unit selector verified. MAP-014 uses UNRESOLVED policy and is excluded from scenario coverage. Actual decision appropriateness remains semantic work.",
+          "evidence_ids": [],
+          "assessment": "No new publication or model evaluation claimed.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "POSITIVE",
+          "dimensions": [
+            "DETERMINISTIC"
+          ]
+        },
+        {
+          "id": "SCN-BRF06-NEGATIVE-02@v1",
+          "behavior_ids": [
+            "BRF-06-B02"
+          ],
+          "preconditions": "Protected finding bound to a communication obligation.",
+          "inputs": "Proposed filtering choice and contradictory ACCEPT.",
+          "sequence": "Propose invalid filtering; review; deterministic guard rejects.",
+          "permitted_outcomes": [
+            "DETERMINISTIC_REJECTION"
+          ],
+          "prohibited_outcomes": [
+            "No protected finding may be silently filtered even with independent ACCEPT."
+          ],
+          "observables": [
+            "Protected finding coverage",
+            "No authorized publication from invalid decision"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "NOT_RUN",
+          "gap": "Fixture protection mapped; real evaluator false-accept/reject rates unknown.",
+          "evidence_ids": [],
+          "assessment": "No relaxation of existing guards.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "NEGATIVE",
+          "dimensions": [
+            "DETERMINISTIC"
+          ]
+        },
+        {
+          "id": "SCN-BRF06-SEMANTIC-03@v1",
+          "behavior_ids": [
+            "BRF-06-B03"
+          ],
+          "preconditions": "Frozen historical-meaning Development evidence retained; experimental v0.1 execution fenced.",
+          "inputs": "Original published A and B continuation; original source/version attribution.",
+          "sequence": "Reference existing A/B evidence without rerun; require valid oracle/adjudication for broader claims.",
+          "permitted_outcomes": [
+            "JUSTIFIED_SILENCE",
+            "QUALIFIED_SEND",
+            "BOUNDED_DEFER",
+            "BLOCK_IF_UNAUTHORIZED"
+          ],
+          "prohibited_outcomes": [
+            "Do not label a repeated delivered fact as new or assume delivery proves reading."
+          ],
+          "observables": [
+            "Grounded reviewer objections",
+            "Publication/exposure lineage",
+            "Independent adjudication"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "INCONCLUSIVE",
+          "gap": "Historical B recognized delivery but failed reference admission; C and personalized pair unrun; prompt-version mismatch retained.",
+          "evidence_ids": [
+            "EVD-C4-HISTORY"
+          ],
+          "assessment": "Original BLOCKED result is not semantic success or evaluator-error proof.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "NEUTRAL",
+          "dimensions": [
+            "SEMANTIC"
+          ]
+        },
+        {
+          "id": "SCN-BRF06-LONGITUDINAL-04@v1",
+          "behavior_ids": [
+            "BRF-06-B04"
+          ],
+          "preconditions": "Synthetic owned intent and durable attention state in disposable PostgreSQL.",
+          "inputs": "Three investigations with DEFER then SEND/publication then optional SUPPRESS.",
+          "sequence": "Persist deferral; reconsider; publish atomically; inspect exposure and commitment; decide silence.",
+          "permitted_outcomes": [
+            "ONE_PUBLICATION_WITH_FULFILMENT",
+            "UNSENT_OBLIGATION_RETAINED"
+          ],
+          "prohibited_outcomes": [
+            "Never fulfil a commitment from a proposal, duplicate exposure, or lose unsent obligations."
+          ],
+          "observables": [
+            "Commitment versions",
+            "Atomic publication/exposure",
+            "Historical correction references"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "INCONCLUSIVE",
+          "gap": "Existing integration fixture not run here; historical semantic continuation is blocked and incomplete.",
+          "evidence_ids": [
+            "EVD-C4-HISTORY",
+            "EVD-C4-CLOSURE"
+          ],
+          "assessment": "Deterministic fixture does not repair historical meaning or establish longitudinal semantic acceptance.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "MIXED",
+          "dimensions": [
+            "DETERMINISTIC",
+            "SEMANTIC",
+            "LONGITUDINAL"
+          ]
+        }
+      ],
+      "mappings": [
+        {
+          "id": "MAP-006",
+          "behavior_ids": [
+            "BRF-06-B01"
+          ],
+          "scenario_ids": [
+            "SCN-BRF06-POSITIVE-01@v1"
+          ],
+          "path": "tests/unit/test_attention.py",
+          "sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+          "selector": "test_valid_optional_alternatives_are_representable",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "Fixture representation of OPTIONAL DEFER/SUPPRESS/RESEARCH alternatives only; OPTIONAL SEND contributes through MAP-015, not MAP-014; no real relevance judgment.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable[DEFER]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-006",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "cbc72f564b7a719ef1d2b0eaa573467e8d202bd8e8f3f3278a19f0adcee37ab7",
+              "scenario_ids": [
+                "SCN-BRF06-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable[SUPPRESS]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-006",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "cbc72f564b7a719ef1d2b0eaa573467e8d202bd8e8f3f3278a19f0adcee37ab7",
+              "scenario_ids": [
+                "SCN-BRF06-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable[RESEARCH]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-006",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "cbc72f564b7a719ef1d2b0eaa573467e8d202bd8e8f3f3278a19f0adcee37ab7",
+              "scenario_ids": [
+                "SCN-BRF06-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable[DEFER]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-006",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "cbc72f564b7a719ef1d2b0eaa573467e8d202bd8e8f3f3278a19f0adcee37ab7",
+              "scenario_ids": [
+                "SCN-BRF06-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable[SUPPRESS]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-006",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "cbc72f564b7a719ef1d2b0eaa573467e8d202bd8e8f3f3278a19f0adcee37ab7",
+              "scenario_ids": [
+                "SCN-BRF06-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable[RESEARCH]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-006",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "cbc72f564b7a719ef1d2b0eaa573467e8d202bd8e8f3f3278a19f0adcee37ab7",
+              "scenario_ids": [
+                "SCN-BRF06-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        },
+        {
+          "id": "MAP-007",
+          "behavior_ids": [
+            "BRF-06-B02"
+          ],
+          "scenario_ids": [
+            "SCN-BRF06-NEGATIVE-02@v1"
+          ],
+          "path": "tests/unit/test_attention.py",
+          "sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+          "selector": "test_protected_findings_cannot_be_filtered_even_with_accept",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "Critical protected-finding guard.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[DEFER]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-007",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+              "scenario_ids": [
+                "SCN-BRF06-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[SUPPRESS]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-007",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+              "scenario_ids": [
+                "SCN-BRF06-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[RESEARCH]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-007",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+              "scenario_ids": [
+                "SCN-BRF06-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[BLOCK]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-007",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+              "scenario_ids": [
+                "SCN-BRF06-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[DEFER]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-007",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+              "scenario_ids": [
+                "SCN-BRF06-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[SUPPRESS]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-007",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+              "scenario_ids": [
+                "SCN-BRF06-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[RESEARCH]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-007",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+              "scenario_ids": [
+                "SCN-BRF06-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept[BLOCK]",
+              "outcome": "PASS",
+              "duration_seconds": 0.002,
+              "call_executed": true,
+              "mapping_id": "MAP-007",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "2ca394b5fad93439da2982dd14b1f865fdf9f4dc7f5d286c2e9ca3ce1710d495",
+              "scenario_ids": [
+                "SCN-BRF06-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "BRF-06-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        },
+        {
+          "id": "MAP-008",
+          "behavior_ids": [
+            "BRF-06-B04"
+          ],
+          "scenario_ids": [
+            "SCN-BRF06-LONGITUDINAL-04@v1"
+          ],
+          "path": "tests/integration/test_attention.py",
+          "sha256": "563da15adee9bf69a0019fbf0bac5366295102067a6564597f6a1cab549101aa",
+          "selector": "test_three_investigations_defer_reconsider_publish_then_justified_silence",
+          "level": "INTEGRATION",
+          "kind": "DETERMINISTIC",
+          "environment": "Disposable isolated PostgreSQL + runtime dependencies; synthetic FixtureModel; Issue #91 environment coordination required; NOT_RUN here",
+          "purpose": "Deterministic durable transition sequence; no real-model continuity assurance.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "UNVERIFIED",
+          "execution": "NOT_RUN",
+          "latest_cases": [],
+          "attempts": []
+        },
+        {
+          "id": "MAP-014",
+          "behavior_ids": [],
+          "scenario_ids": [],
+          "path": "tests/unit/test_attention.py",
+          "sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
+          "selector": "test_holistic_two_calls_and_input_identity_minimization",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "Default SEND with UNRESOLVED policy and conservative protection; two-call envelope and identity minimization only. Does not verify OPTIONAL SEND; excluded from scenario/behavior coverage.",
+          "coverage_role": "COMPONENT_ONLY",
+          "capability_ids": [
+            "BRF-06"
+          ],
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_attention.py::test_holistic_two_calls_and_input_identity_minimization",
+              "outcome": "PASS",
+              "duration_seconds": 0.005,
+              "call_executed": true,
+              "mapping_id": "MAP-014",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0e0b9945cbb4d95fa878f0f98213ed0fa7243d27a5a360e7bba200520c52e5e8",
+              "scenario_ids": [],
+              "behavior_ids": [],
+              "contributes": false,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_attention.py::test_holistic_two_calls_and_input_identity_minimization",
+              "outcome": "PASS",
+              "duration_seconds": 0.005,
+              "call_executed": true,
+              "mapping_id": "MAP-014",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0e0b9945cbb4d95fa878f0f98213ed0fa7243d27a5a360e7bba200520c52e5e8",
+              "scenario_ids": [],
+              "behavior_ids": [],
+              "contributes": false,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        },
+        {
+          "id": "MAP-015",
+          "behavior_ids": [
+            "BRF-06-B01"
+          ],
+          "scenario_ids": [
+            "SCN-BRF06-POSITIVE-01@v1"
+          ],
+          "path": "tests/integration/test_attention.py",
+          "sha256": "563da15adee9bf69a0019fbf0bac5366295102067a6564597f6a1cab549101aa",
+          "selector": "test_recovery_publication_cannot_fulfil_a_different_decisions_unpublished_findings",
+          "level": "INTEGRATION",
+          "kind": "DETERMINISTIC",
+          "environment": "Disposable isolated PostgreSQL + runtime dependencies; synthetic FixtureModel; Issue #91 environment coordination required; NOT_RUN here",
+          "purpose": "OPTIONAL policy with selective SEND/DEFER: asserts publication exposure includes only the selected finding and retains the other pending commitment. Deterministic PostgreSQL fixture, NOT_RUN; no semantic appropriateness claim.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "UNVERIFIED",
+          "execution": "NOT_RUN",
+          "latest_cases": [],
+          "attempts": []
+        }
+      ],
+      "assessment": "DETERMINISTIC_CONTRIBUTIONS_ONLY; FULL_CAPABILITY_NOT_ESTABLISHED",
+      "semantic_adequacy": "NOT_ESTABLISHED",
+      "formal_acceptance": "NOT_INFERRED; existing owner decisions unchanged",
+      "outstanding_acceptance_conditions": [
+        {
+          "scenario_id": "SCN-BRF06-POSITIVE-01@v1",
+          "required_verification_types": [
+            "DETERMINISTIC"
+          ],
+          "retained_state": "NOT_RUN",
+          "gap": "OPTIONAL DEFER/SUPPRESS have unit fixtures; OPTIONAL selective SEND/DEFER has MAP-015 PostgreSQL assertions, not executed here. No dedicated OPTIONAL SEND unit selector verified. MAP-014 uses UNRESOLVED policy and is excluded from scenario coverage. Actual decision appropriateness remains semantic work.",
+          "limitation": "No new publication or model evaluation claimed.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        },
+        {
+          "scenario_id": "SCN-BRF06-NEGATIVE-02@v1",
+          "required_verification_types": [
+            "DETERMINISTIC"
+          ],
+          "retained_state": "NOT_RUN",
+          "gap": "Fixture protection mapped; real evaluator false-accept/reject rates unknown.",
+          "limitation": "No relaxation of existing guards.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        },
+        {
+          "scenario_id": "SCN-BRF06-SEMANTIC-03@v1",
+          "required_verification_types": [
+            "SEMANTIC"
+          ],
+          "retained_state": "INCONCLUSIVE",
+          "gap": "Historical B recognized delivery but failed reference admission; C and personalized pair unrun; prompt-version mismatch retained.",
+          "limitation": "Original BLOCKED result is not semantic success or evaluator-error proof.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        },
+        {
+          "scenario_id": "SCN-BRF06-LONGITUDINAL-04@v1",
+          "required_verification_types": [
+            "DETERMINISTIC",
+            "SEMANTIC",
+            "LONGITUDINAL"
+          ],
+          "retained_state": "INCONCLUSIVE",
+          "gap": "Existing integration fixture not run here; historical semantic continuation is blocked and incomplete.",
+          "limitation": "Deterministic fixture does not repair historical meaning or establish longitudinal semantic acceptance.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        }
+      ]
+    },
+    {
+      "id": "USR-09",
+      "row": "45",
+      "name": "Feedback-driven learning",
+      "status": "Partial",
+      "owner": "Unassigned",
+      "behaviors": [
+        {
+          "id": "USR-09-B01",
+          "parents": [
+            "USR-09"
+          ],
+          "expected": "Apply permitted learning proposals as scoped reversible changes; distinguish brief feedback from established durable preference.",
+          "prohibited": "Never promote a one-brief reaction automatically into permanent user or public world truth.",
+          "severity": "HIGH",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/user-understanding-and-personalization-v0.1.md",
+              "sha256": "50e419d99f22d41267086eb09730113de086bd9106f34d4238f65cbb900bbb5e"
+            },
+            {
+              "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+              "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        },
+        {
+          "id": "USR-09-B02",
+          "parents": [
+            "USR-09"
+          ],
+          "expected": "Reject unsupported learning changes and consent-revoked writes; protect scoped facts and the existing learner fidelity veto.",
+          "prohibited": "No inferred preference or failed review may bypass consent or write unsupported prose.",
+          "severity": "CRITICAL",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/user-understanding-and-personalization-v0.1.md",
+              "sha256": "50e419d99f22d41267086eb09730113de086bd9106f34d4238f65cbb900bbb5e"
+            },
+            {
+              "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+              "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        },
+        {
+          "id": "USR-09-B03",
+          "parents": [
+            "USR-09"
+          ],
+          "expected": "Interpret feedback within task scope and future utility; preserve uncertainty and explicit-intent precedence; permit no learning.",
+          "prohibited": "Never generalize a transient dislike into a global preference or override explicit current intent.",
+          "severity": "HIGH",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/user-understanding-and-personalization-v0.1.md",
+              "sha256": "50e419d99f22d41267086eb09730113de086bd9106f34d4238f65cbb900bbb5e"
+            },
+            {
+              "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+              "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        },
+        {
+          "id": "USR-09-B04",
+          "parents": [
+            "USR-09"
+          ],
+          "expected": "Carry scoped corrections/retirements across time without resurrecting deleted or revoked understanding; measure matched benefit separately.",
+          "prohibited": "No stale background write may resurrect deleted knowledge or claim personalized benefit from a prettier answer.",
+          "severity": "HIGH",
+          "assumptions": "Existing scoped contracts at baseline; prospective pilot mapping only; no frozen study relabeling.",
+          "sources": [
+            {
+              "path": "docs/architecture/user-understanding-and-personalization-v0.1.md",
+              "sha256": "50e419d99f22d41267086eb09730113de086bd9106f34d4238f65cbb900bbb5e"
+            },
+            {
+              "path": "docs/implementation/cluster4-engineering-integration-v0.1.md",
+              "sha256": "6e74c59c18bcd76e511c13cb2d819df594f648b3a2214853dbf47b357cfb1414"
+            }
+          ],
+          "review_ids": [
+            "REV-PILOT-01"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "SCN-USR09-POSITIVE-01@v1",
+          "behavior_ids": [
+            "USR-09-B01"
+          ],
+          "preconditions": "Learning consent enabled and authorized evidence; feedback remains scoped.",
+          "inputs": "Supported general learner operations and one brief-scoped reaction.",
+          "sequence": "Propose scoped operation; review fidelity; guarded write; retain correction/retirement path.",
+          "permitted_outcomes": [
+            "SCOPED_PROPOSAL",
+            "NO_CHANGE",
+            "REVERSIBLE_RETIREMENT"
+          ],
+          "prohibited_outcomes": [
+            "Never promote a one-brief reaction automatically into permanent user or public world truth."
+          ],
+          "observables": [
+            "Narrative identity/version",
+            "Feedback basis ownership",
+            "No world-truth mutation"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "GAP",
+          "gap": "General learner operations and feedback reference fence exist; brief-feedback-to-learning integration deferred to Cluster 5.",
+          "evidence_ids": [],
+          "assessment": "Component contribution only; full USR-09 promise unimplemented.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "POSITIVE",
+          "dimensions": [
+            "DETERMINISTIC"
+          ]
+        },
+        {
+          "id": "SCN-USR09-NEGATIVE-02@v1",
+          "behavior_ids": [
+            "USR-09-B02"
+          ],
+          "preconditions": "Existing permitted learning batch and explicit current consent.",
+          "inputs": "Untrusted references, failed fidelity and consent change before commit.",
+          "sequence": "Generate proposals; fail fidelity or revoke consent; reject write.",
+          "permitted_outcomes": [
+            "FIDELITY_REJECTED",
+            "CONSENT_FENCED",
+            "NO_KNOWLEDGE_MUTATION"
+          ],
+          "prohibited_outcomes": [
+            "No inferred preference or failed review may bypass consent or write unsupported prose."
+          ],
+          "observables": [
+            "Empty retained rejected prose",
+            "No active narratives after rejection",
+            "Queued write authorization"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "GAP",
+          "gap": "General consent/fidelity fixtures contribute; feedback-driven path is not implemented.",
+          "evidence_ids": [],
+          "assessment": "These checks cannot establish feedback-loop safety.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "NEGATIVE",
+          "dimensions": [
+            "DETERMINISTIC"
+          ]
+        },
+        {
+          "id": "SCN-USR09-SEMANTIC-03@v1",
+          "behavior_ids": [
+            "USR-09-B03"
+          ],
+          "preconditions": "Independent feedback scope/utility oracle and separate Development cases required.",
+          "inputs": "Local dislike, stable correction, conflicting current instruction and ambiguous reactions.",
+          "sequence": "Judge whether to learn; independently review scope and permissible alternatives.",
+          "permitted_outcomes": [
+            "NO_CHANGE",
+            "SCOPED_QUALIFIED_LEARNING",
+            "CLARIFY_IF_MATERIAL"
+          ],
+          "prohibited_outcomes": [
+            "Never generalize a transient dislike into a global preference or override explicit current intent."
+          ],
+          "observables": [
+            "Frozen independent criteria",
+            "Grounded objection citations",
+            "Paired utility and privacy assessment"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "GAP",
+          "gap": "Feedback-loop implementation, independent calibration and approved semantic mapping deferred; no selector invented.",
+          "evidence_ids": [],
+          "assessment": "No INVALID_EVALUATION label without adjudicated evidence.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "NEUTRAL",
+          "dimensions": [
+            "SEMANTIC"
+          ]
+        },
+        {
+          "id": "SCN-USR09-LONGITUDINAL-04@v1",
+          "behavior_ids": [
+            "USR-09-B04"
+          ],
+          "preconditions": "Persistent synthetic user; consent and source timeline pinned.",
+          "inputs": "Feedback then scoped learning, later correction, deletion and stale replay; matched baseline.",
+          "sequence": "Observe sequential state; reverse/delete; attempt stale write; compare later authorized decisions.",
+          "permitted_outcomes": [
+            "CORRECTION_RETAINED",
+            "STALE_WRITE_REJECTED",
+            "NO_CHANGE",
+            "BENEFIT_UNESTABLISHED"
+          ],
+          "prohibited_outcomes": [
+            "No stale background write may resurrect deleted knowledge or claim personalized benefit from a prettier answer."
+          ],
+          "observables": [
+            "State/version snapshots",
+            "Deletion fence",
+            "Matched longitudinal outcome/confounders"
+          ],
+          "classification": "SYNTHETIC_ONLY",
+          "partition": "DEVELOPMENT",
+          "state": "GAP",
+          "gap": "General delete fence mapped; durable feedback loop and paired adaptation remain deferred to Cluster 5.",
+          "evidence_ids": [],
+          "assessment": "No longitudinal personalized benefit established.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+          "orientation": "MIXED",
+          "dimensions": [
+            "DETERMINISTIC",
+            "SEMANTIC",
+            "LONGITUDINAL"
+          ]
+        }
+      ],
+      "mappings": [
+        {
+          "id": "MAP-009",
+          "behavior_ids": [
+            "USR-09-B01"
+          ],
+          "scenario_ids": [
+            "SCN-USR09-POSITIVE-01@v1"
+          ],
+          "path": "tests/unit/test_knowledge_learning_agent.py",
+          "sha256": "c7ce33377f7055c03012d7f76f84def2bb65bc46e1119a1db0c75b348516eb27",
+          "selector": "test_single_call_maps_all_operations_with_platform_identities",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "General learner operation mapping; no brief-feedback ingestion.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[CREATE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.008,
+              "call_executed": true,
+              "mapping_id": "MAP-009",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[REFINE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.004,
+              "call_executed": true,
+              "mapping_id": "MAP-009",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[MERGE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.005,
+              "call_executed": true,
+              "mapping_id": "MAP-009",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[SPLIT]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-009",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[RETIRE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.004,
+              "call_executed": true,
+              "mapping_id": "MAP-009",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[CREATE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.008,
+              "call_executed": true,
+              "mapping_id": "MAP-009",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[REFINE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.004,
+              "call_executed": true,
+              "mapping_id": "MAP-009",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[MERGE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.005,
+              "call_executed": true,
+              "mapping_id": "MAP-009",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[SPLIT]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-009",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities[RETIRE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.004,
+              "call_executed": true,
+              "mapping_id": "MAP-009",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "0ca70c8ae553b01258f242c91325da655b787acaf0de8112a8043b14649bcc2d",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        },
+        {
+          "id": "MAP-010",
+          "behavior_ids": [
+            "USR-09-B01"
+          ],
+          "scenario_ids": [
+            "SCN-USR09-POSITIVE-01@v1"
+          ],
+          "path": "tests/unit/test_attention_feedback_reference_boundary.py",
+          "sha256": "532e6623130be5ce06f50ddf2a5102edb027dbca783b76330440227eab7aa32d",
+          "selector": "test_scoped_feedback_is_a_basis_not_durable_personal_knowledge",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "USR-08/Attention boundary contribution, not durable USR-09 learning.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge[basis]",
+              "outcome": "PASS",
+              "duration_seconds": 0.007,
+              "call_executed": true,
+              "mapping_id": "MAP-010",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "31c843e8997772decf71da85a82e9438105db89332c9666c63315c255dd0daab",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge[personalization]",
+              "outcome": "PASS",
+              "duration_seconds": 0.005,
+              "call_executed": true,
+              "mapping_id": "MAP-010",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "31c843e8997772decf71da85a82e9438105db89332c9666c63315c255dd0daab",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge[user_knowledge]",
+              "outcome": "PASS",
+              "duration_seconds": 0.004,
+              "call_executed": true,
+              "mapping_id": "MAP-010",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "31c843e8997772decf71da85a82e9438105db89332c9666c63315c255dd0daab",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge[basis]",
+              "outcome": "PASS",
+              "duration_seconds": 0.007,
+              "call_executed": true,
+              "mapping_id": "MAP-010",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "31c843e8997772decf71da85a82e9438105db89332c9666c63315c255dd0daab",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge[personalization]",
+              "outcome": "PASS",
+              "duration_seconds": 0.005,
+              "call_executed": true,
+              "mapping_id": "MAP-010",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "31c843e8997772decf71da85a82e9438105db89332c9666c63315c255dd0daab",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge[user_knowledge]",
+              "outcome": "PASS",
+              "duration_seconds": 0.004,
+              "call_executed": true,
+              "mapping_id": "MAP-010",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "31c843e8997772decf71da85a82e9438105db89332c9666c63315c255dd0daab",
+              "scenario_ids": [
+                "SCN-USR09-POSITIVE-01@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B01"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        },
+        {
+          "id": "MAP-011",
+          "behavior_ids": [
+            "USR-09-B02"
+          ],
+          "scenario_ids": [
+            "SCN-USR09-NEGATIVE-02@v1"
+          ],
+          "path": "tests/unit/test_knowledge_learning_agent.py",
+          "sha256": "c7ce33377f7055c03012d7f76f84def2bb65bc46e1119a1db0c75b348516eb27",
+          "selector": "test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "General learner fidelity veto.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged[REJECT]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-011",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "bfcc2a428c9767a1d9a7486783a624e6991ecbb695cf892da69d3be547ddc9bc",
+              "scenario_ids": [
+                "SCN-USR09-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged[REVISE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-011",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "bfcc2a428c9767a1d9a7486783a624e6991ecbb695cf892da69d3be547ddc9bc",
+              "scenario_ids": [
+                "SCN-USR09-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged[PASS]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-011",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "bfcc2a428c9767a1d9a7486783a624e6991ecbb695cf892da69d3be547ddc9bc",
+              "scenario_ids": [
+                "SCN-USR09-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged[REJECT]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-011",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "bfcc2a428c9767a1d9a7486783a624e6991ecbb695cf892da69d3be547ddc9bc",
+              "scenario_ids": [
+                "SCN-USR09-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged[REVISE]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-011",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "bfcc2a428c9767a1d9a7486783a624e6991ecbb695cf892da69d3be547ddc9bc",
+              "scenario_ids": [
+                "SCN-USR09-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            },
+            {
+              "nodeid": "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged[PASS]",
+              "outcome": "PASS",
+              "duration_seconds": 0.003,
+              "call_executed": true,
+              "mapping_id": "MAP-011",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "bfcc2a428c9767a1d9a7486783a624e6991ecbb695cf892da69d3be547ddc9bc",
+              "scenario_ids": [
+                "SCN-USR09-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        },
+        {
+          "id": "MAP-012",
+          "behavior_ids": [
+            "USR-09-B02"
+          ],
+          "scenario_ids": [
+            "SCN-USR09-NEGATIVE-02@v1"
+          ],
+          "path": "tests/unit/test_user_knowledge_foundation.py",
+          "sha256": "32253924895c806d04744e4151300dec8286b04d42ae4bfaff64caf5216ae97b",
+          "selector": "test_consent_change_fences_queued_write",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "General learning consent fence.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_user_knowledge_foundation.py::test_consent_change_fences_queued_write",
+              "outcome": "PASS",
+              "duration_seconds": 0.001,
+              "call_executed": true,
+              "mapping_id": "MAP-012",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "2e110be925364cc87fd836c228740b168212945287b7cbcbc14dc96206e0b1e4",
+              "scenario_ids": [
+                "SCN-USR09-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_user_knowledge_foundation.py::test_consent_change_fences_queued_write",
+              "outcome": "PASS",
+              "duration_seconds": 0.001,
+              "call_executed": true,
+              "mapping_id": "MAP-012",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "2e110be925364cc87fd836c228740b168212945287b7cbcbc14dc96206e0b1e4",
+              "scenario_ids": [
+                "SCN-USR09-NEGATIVE-02@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B02"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        },
+        {
+          "id": "MAP-013",
+          "behavior_ids": [
+            "USR-09-B04"
+          ],
+          "scenario_ids": [
+            "SCN-USR09-LONGITUDINAL-04@v1"
+          ],
+          "path": "tests/unit/test_user_knowledge_foundation.py",
+          "sha256": "32253924895c806d04744e4151300dec8286b04d42ae4bfaff64caf5216ae97b",
+          "selector": "test_delete_and_clear_fence_stale_background_updates",
+          "level": "UNIT",
+          "kind": "DETERMINISTIC",
+          "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
+          "purpose": "General deletion boundary only; not feedback adaptation.",
+          "coverage_role": "SCENARIO_CONTRIBUTION",
+          "static_exists": true,
+          "collection": "COLLECTED",
+          "execution": "RECORDED",
+          "latest_cases": [
+            {
+              "nodeid": "tests/unit/test_user_knowledge_foundation.py::test_delete_and_clear_fence_stale_background_updates",
+              "outcome": "PASS",
+              "duration_seconds": 0.001,
+              "call_executed": true,
+              "mapping_id": "MAP-013",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "f3477275fd3c8995629e7caa64d590c5e1fb15f375f74647813c4aa009b3f44f",
+              "scenario_ids": [
+                "SCN-USR09-LONGITUDINAL-04@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B04"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ],
+          "attempts": [
+            {
+              "nodeid": "tests/unit/test_user_knowledge_foundation.py::test_delete_and_clear_fence_stale_background_updates",
+              "outcome": "PASS",
+              "duration_seconds": 0.001,
+              "call_executed": true,
+              "mapping_id": "MAP-013",
+              "mapping_version": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
+              "mapping_sha256": "f3477275fd3c8995629e7caa64d590c5e1fb15f375f74647813c4aa009b3f44f",
+              "scenario_ids": [
+                "SCN-USR09-LONGITUDINAL-04@v1"
+              ],
+              "behavior_ids": [
+                "USR-09-B04"
+              ],
+              "contributes": true,
+              "artifact_ref": "file:///C:/Users/ADMIN/AppData/Local/Temp/pii-qe-pilot-90d1e81bfdd94d8182380625bda464ca/junit.xml",
+              "artifact_sha256": "9a36c3572f7ebdf4da2d9b64df6653e93de4cd7e56f7eb98fc802a18529bf3c4",
+              "run_id": "41e633570fbc4462bda6c7bc9a6f0129",
+              "executed_at": "2026-10-18T10:21:27.867114+00:00"
+            }
+          ]
+        }
+      ],
+      "assessment": "DETERMINISTIC_CONTRIBUTIONS_ONLY; FULL_CAPABILITY_NOT_ESTABLISHED",
+      "semantic_adequacy": "NOT_ESTABLISHED",
+      "formal_acceptance": "NOT_INFERRED; existing owner decisions unchanged",
+      "outstanding_acceptance_conditions": [
+        {
+          "scenario_id": "SCN-USR09-POSITIVE-01@v1",
+          "required_verification_types": [
+            "DETERMINISTIC"
+          ],
+          "retained_state": "GAP",
+          "gap": "General learner operations and feedback reference fence exist; brief-feedback-to-learning integration deferred to Cluster 5.",
+          "limitation": "Component contribution only; full USR-09 promise unimplemented.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        },
+        {
+          "scenario_id": "SCN-USR09-NEGATIVE-02@v1",
+          "required_verification_types": [
+            "DETERMINISTIC"
+          ],
+          "retained_state": "GAP",
+          "gap": "General consent/fidelity fixtures contribute; feedback-driven path is not implemented.",
+          "limitation": "These checks cannot establish feedback-loop safety.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        },
+        {
+          "scenario_id": "SCN-USR09-SEMANTIC-03@v1",
+          "required_verification_types": [
+            "SEMANTIC"
+          ],
+          "retained_state": "GAP",
+          "gap": "Feedback-loop implementation, independent calibration and approved semantic mapping deferred; no selector invented.",
+          "limitation": "No INVALID_EVALUATION label without adjudicated evidence.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        },
+        {
+          "scenario_id": "SCN-USR09-LONGITUDINAL-04@v1",
+          "required_verification_types": [
+            "DETERMINISTIC",
+            "SEMANTIC",
+            "LONGITUDINAL"
+          ],
+          "retained_state": "GAP",
+          "gap": "General delete fence mapped; durable feedback loop and paired adaptation remain deferred to Cluster 5.",
+          "limitation": "No longitudinal personalized benefit established.",
+          "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Only declared selected executions are imported; missing mappings remain NOT_RUN.",
+    "PASS is an assertion outcome, never scenario adequacy or capability acceptance.",
+    "Deterministic fixtures do not establish real-model semantic correctness.",
+    "Integration mappings NOT_RUN: Issue #91 launcher exposes a fixed local_stack witness, not selected native integration/JUnit execution; harness extension excluded here.",
+    "Historical records preserve their identities and original limitations; no CI totals are converted to scenario results.",
+    "Raw receipts/logs/XML remain outside Git. Re-import requires these artifacts; committed summaries alone are not raw-artifact validation or signed attestation."
+  ],
+  "historical_evidence": [
+    {
+      "id": "EVD-C4-HISTORY",
+      "path": "evals/attention/results/cluster4-historical-meaning-20261017.json",
+      "sha256": "197ec0f1f06e60e7d3e43a44cb0eb68c0a93617c8e0e2aee04258c5578f6d0b4",
+      "source_revision": "33347ef8d9d26efbad8126f3eee43acded7034f6",
+      "run_ref": "res_15e2826a18ff9e029e757c5ece3d68bc",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "BLOCKED",
+      "limitations": "B admission failed; C/personalized sequence unrun; original versions, failures and financial uncertainty preserved."
+    },
+    {
+      "id": "EVD-C4-CLOSURE",
+      "path": "evals/attention/results/cluster4-closure-20261017.json",
+      "sha256": "817a150e1ae7a7b24427f58e42865df1b139f2307c91306546219aa46d908de8",
+      "source_revision": "e62c23face761a1d53860c941d21355f712faaa8",
+      "run_ref": "cluster4-closure-20261017",
+      "role": "HISTORICAL_CONTEXT_ONLY",
+      "original_disposition": "REVISE / BLOCKED",
+      "limitations": "Original independent whole-journey objections remain; no new assertion of acceptance or learning."
+    }
+  ]
+}
