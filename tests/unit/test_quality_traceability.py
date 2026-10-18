@@ -53,6 +53,9 @@ def test_baseline_denominators_and_read_only_repeatability(registry_copy: Path) 
     assert first["metrics"]["functional_denominator"] == 78
     assert first["metrics"]["definition_states"] == {"DEFINED": 3, "TO_DEFINE": 75}
     assert first["metrics"]["mapped_behaviors"] == 9
+    assert first["metrics"]["mappings"] == 15
+    assert first["metrics"]["scenario_mappings"] == 14
+    assert first["metrics"]["component_only_mappings"] == 1
     assert first["metrics"]["current_registry_passes"] == 0
     assert first["metrics"]["nfr_denominator"] == 11
     assert all(s["static_exists"] for s in first["selectors"])
@@ -167,6 +170,149 @@ def test_many_to_many_links_do_not_inflate_behavior_denominator(registry_copy: P
     assert result["valid"]
     assert result["metrics"]["defined_behaviors"] == 12
     assert result["metrics"]["mapped_behaviors"] == 9
+
+
+def test_unrelated_extra_scenario_edge_cannot_hide_gap(registry_copy: Path) -> None:
+    r = load(registry_copy)
+    sid = "SCN-RES05-SEMANTIC-03@v1"
+    r["mappings"][0]["scenario_ids"].append(sid)
+    save(registry_copy, r)
+    result = validate(registry_copy)
+    assert not result["valid"]
+    assert f"mapping behavior/scenario mismatch: MAP-001/{sid}" in result["errors"]
+    assert f"scenario without executable mapping: {sid}" in result["warnings"]
+    assert result["metrics"]["mapped_behaviors"] == 8
+    assert "scenario without executable mapping: SCN-RES05-POSITIVE-01@v1" in result["warnings"]
+    assert f"WARNING: scenario without executable mapping: {sid}" in markdown(result)
+
+
+@pytest.mark.parametrize("fault", ["selector", "digest"])
+def test_stale_mapping_does_not_count_as_coverage(registry_copy: Path, fault: str) -> None:
+    r = load(registry_copy)
+    r["mappings"][0][fault if fault == "selector" else "sha256"] = (
+        "test_absent" if fault == "selector" else "0" * 64
+    )
+    save(registry_copy, r)
+    result = validate(registry_copy)
+    assert not result["valid"]
+    assert result["metrics"]["mapped_behaviors"] == 8
+    assert "scenario without executable mapping: SCN-RES05-POSITIVE-01@v1" in result["warnings"]
+
+
+def test_default_send_is_component_only_not_optional_scenario_coverage(registry_copy: Path) -> None:
+    r = load(registry_copy)
+    component = next(m for m in r["mappings"] if m["id"] == "MAP-014")
+    assert component["coverage_role"] == "COMPONENT_ONLY"
+    assert component["capability_ids"] == ["BRF-06"]
+    assert not component["scenario_ids"] and not component["behavior_ids"]
+    sid = "SCN-BRF06-POSITIVE-01@v1"
+    r["mappings"] = [m for m in r["mappings"] if sid not in m["scenario_ids"]]
+    save(registry_copy, r)
+    result = validate(registry_copy)
+    assert result["valid"]
+    assert f"scenario without executable mapping: {sid}" in result["warnings"]
+    assert result["metrics"]["mapped_behaviors"] == 8
+    assert result["metrics"]["component_only_mappings"] == 1
+    assert "component-only context, excluded from coverage" in markdown(result)
+
+
+def test_component_only_cannot_claim_scenario_edges(registry_copy: Path) -> None:
+    r = load(registry_copy)
+    next(m for m in r["mappings"] if m["id"] == "MAP-014")["scenario_ids"] = [
+        "SCN-BRF06-POSITIVE-01@v1"
+    ]
+    save(registry_copy, r)
+    assert not validate(registry_copy)["valid"]
+
+
+def test_optional_send_mapping_keeps_integration_and_execution_limits(registry_copy: Path) -> None:
+    r = load(registry_copy)
+    mapping = next(m for m in r["mappings"] if m["id"] == "MAP-015")
+    assert mapping["scenario_ids"] == ["SCN-BRF06-POSITIVE-01@v1"]
+    assert mapping["level"] == "INTEGRATION" and mapping["kind"] == "DETERMINISTIC"
+    report = validate(registry_copy)
+    selector = next(s for s in report["selectors"] if s["id"] == mapping["id"])
+    assert selector["static_exists"] and selector["counts_for_coverage"]
+    assert selector["collection"] == "UNVERIFIED" and selector["execution"] == "NOT_RUN"
+    scenario = next(s for s in report["scenario_gaps"] if s["id"] == mapping["scenario_ids"][0])
+    assert scenario["state"] == "NOT_RUN"
+    assert "No dedicated OPTIONAL SEND unit selector verified" in scenario["gap"]
+
+
+def test_unknown_review_capability_is_rejected(registry_copy: Path) -> None:
+    r = load(registry_copy)
+    r["reviews"][0]["capability_ids"].append("UNKNOWN-01")
+    save(registry_copy, r)
+    result = validate(registry_copy)
+    assert not result["valid"]
+    assert "orphan reference: REV-PILOT-01 -> UNKNOWN-01" in result["errors"]
+
+
+@pytest.mark.parametrize(
+    "fault", ["unrelated", "wrong_capability", "wrong_scope", "wrong_decision", "none"]
+)
+def test_exclusion_requires_matching_scoped_decision(registry_copy: Path, fault: str) -> None:
+    r = load(registry_copy)
+    cap = r["capabilities"][0]
+    cap.update(state="OUT_OF_SCOPE", review_ids=["REV-PILOT-01"])
+    rev = r["reviews"][0]
+    if fault != "unrelated":
+        rev.update(
+            capability_ids=[cap["id"]],
+            scope_kind="CAPABILITY_EXCLUSION",
+            decision="EXCLUDE_FROM_SCOPE",
+        )
+    if fault == "wrong_capability":
+        rev["capability_ids"] = ["INT-02"]
+    elif fault == "wrong_scope":
+        rev["scope_kind"] = "BEHAVIOR_SUBSET"
+    elif fault == "wrong_decision":
+        rev["decision"] = "CHANGES_REQUIRED"
+    elif fault == "none":
+        cap["review_ids"] = []
+    save(registry_copy, r)
+    result = validate(registry_copy)
+    assert not result["valid"]
+    assert f"unreviewed exclusion: {cap['id']}" in result["errors"]
+
+
+def test_matching_exclusion_review_is_recordable_without_acceptance(registry_copy: Path) -> None:
+    r = load(registry_copy)
+    cap = r["capabilities"][0]
+    path = "docs/quality/synthetic-exclusion-review.md"
+    receipt = registry_copy / path
+    receipt.write_text(f"Synthetic fixture reviewer excludes {cap['id']} from this QA scope.\n")
+    review = {
+        **r["reviews"][0],
+        "id": "REV-EXCLUSION-01",
+        "path": path,
+        "sha256": hashlib.sha256(receipt.read_bytes()).hexdigest(),
+        "author": "Synthetic human reviewer",
+        "method": "DOMAIN_REVIEW",
+        "independence": "INDEPENDENT",
+        "capability_ids": [cap["id"]],
+        "scope_kind": "CAPABILITY_EXCLUSION",
+        "decision": "EXCLUDE_FROM_SCOPE",
+        "reviewed_scope": f"Synthetic QA inventory exclusion for {cap['id']}; not acceptance.",
+    }
+    r["reviews"].append(review)
+    cap.update(state="OUT_OF_SCOPE", review_ids=[review["id"]])
+    save(registry_copy, r)
+    result = validate(registry_copy)
+    assert result["valid"], result["errors"]
+    assert result["metrics"]["functional_denominator"] == 78
+    assert result["metrics"]["accounted"] == 78
+    assert result["metrics"]["current_registry_passes"] == 0
+
+
+def test_negative_semantic_longitudinal_dimensions_can_coexist(registry_copy: Path) -> None:
+    r = load(registry_copy)
+    r["scenarios"][0].update(orientation="NEGATIVE", dimensions=["SEMANTIC", "LONGITUDINAL"])
+    save(registry_copy, r)
+    result = validate(registry_copy)
+    assert result["valid"], result["errors"]
+    assert result["scenario_gaps"][0]["orientation"] == "NEGATIVE"
+    assert result["scenario_gaps"][0]["dimensions"] == ["SEMANTIC", "LONGITUDINAL"]
 
 
 @pytest.mark.parametrize(

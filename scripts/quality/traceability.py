@@ -145,7 +145,13 @@ def validate(root: Path = ROOT) -> dict[str, Any]:
     for cid, cap in caps.items():
         if cid in baseline and str(cap["row"]) != baseline[cid]["row"]:
             errors.append(f"stale workbook row: {cid}")
-        if cap["state"] == "OUT_OF_SCOPE" and not cap["review_ids"]:
+        if cap["state"] == "OUT_OF_SCOPE" and not any(
+            rid in reviews
+            and cid in reviews[rid]["capability_ids"]
+            and reviews[rid]["scope_kind"] == "CAPABILITY_EXCLUSION"
+            and reviews[rid]["decision"] == "EXCLUDE_FROM_SCOPE"
+            for rid in cap["review_ids"]
+        ):
             errors.append(f"unreviewed exclusion: {cid}")
         if cap["state"] == "DEFINED" and not any(cid in b["parents"] for b in behaviors.values()):
             errors.append(f"DEFINED capability has no behavior: {cid}")
@@ -176,6 +182,11 @@ def validate(root: Path = ROOT) -> dict[str, Any]:
             warnings.append(f"orphan historical evidence: {eid}")
     for rid, review in reviews.items():
         file_check(review, rid)
+        references(review["capability_ids"], caps, rid)
+        if (review["scope_kind"] == "CAPABILITY_EXCLUSION") != (
+            review["decision"] == "EXCLUDE_FROM_SCOPE"
+        ):
+            errors.append(f"review scope/decision mismatch: {rid}")
         if not any(rid in b["review_ids"] for b in behaviors.values()) and not any(
             rid in c["review_ids"] for c in caps.values()
         ):
@@ -194,8 +205,6 @@ def validate(root: Path = ROOT) -> dict[str, Any]:
     for sid, scenario in scenarios.items():
         references(scenario["behavior_ids"], behaviors, sid)
         references(scenario["evidence_ids"], evidence, sid)
-        if not any(sid in m["scenario_ids"] for m in mappings.values()):
-            warnings.append(f"scenario without executable mapping: {sid}")
         if (
             scenario["state"] in {"INCONCLUSIVE", "INVALID_EVALUATION"}
             and not scenario["evidence_ids"]
@@ -203,9 +212,13 @@ def validate(root: Path = ROOT) -> dict[str, Any]:
             errors.append(f"assessment requires retained evidence: {sid}")
 
     selector_results = []
+    mapped: set[str] = set()
+    mapped_scenarios: set[str] = set()
     for mid, mapping in mappings.items():
+        error_count = len(errors)
         references(mapping["scenario_ids"], scenarios, mid)
         references(mapping["behavior_ids"], behaviors, mid)
+        references(mapping.get("capability_ids", []), caps, mid)
         linked = {
             b
             for s in mapping["scenario_ids"]
@@ -214,6 +227,11 @@ def validate(root: Path = ROOT) -> dict[str, Any]:
         }
         if not set(mapping["behavior_ids"]).issubset(linked):
             errors.append(f"mapping behavior/scenario mismatch: {mid}")
+        for sid in mapping["scenario_ids"]:
+            if sid in scenarios and not set(mapping["behavior_ids"]) & set(
+                scenarios[sid]["behavior_ids"]
+            ):
+                errors.append(f"mapping behavior/scenario mismatch: {mid}/{sid}")
         try:
             path = local_path(root, mapping["path"])
             file_check(mapping, mid)
@@ -232,16 +250,28 @@ def validate(root: Path = ROOT) -> dict[str, Any]:
                     "id": mid,
                     "node": mapping["path"] + "::" + mapping["selector"],
                     "static_exists": mapping["selector"] in functions,
+                    "counts_for_coverage": len(errors) == error_count
+                    and mapping["coverage_role"] == "SCENARIO_CONTRIBUTION",
+                    "coverage_role": mapping["coverage_role"],
+                    "behavior_ids": mapping["behavior_ids"],
+                    "scenario_ids": mapping["scenario_ids"],
+                    "capability_ids": mapping.get("capability_ids", []),
+                    "purpose": mapping["purpose"],
                     "collection": "UNVERIFIED",
                     "execution": "NOT_RUN",
                 }
             )
         except (ValueError, OSError, SyntaxError) as exc:
             errors.append(f"invalid selector: {mid}: {exc}")
+        if len(errors) == error_count and mapping["coverage_role"] == "SCENARIO_CONTRIBUTION":
+            mapped.update(mapping["behavior_ids"])
+            mapped_scenarios.update(mapping["scenario_ids"])
+    for sid in scenarios:
+        if sid not in mapped_scenarios:
+            warnings.append(f"scenario without executable mapping: {sid}")
     for bid in behaviors:
-        if not any(bid in m["behavior_ids"] for m in mappings.values()):
+        if bid not in mapped:
             warnings.append(f"behavior verification gap: {bid}")
-    mapped = {b for m in mappings.values() for b in m["behavior_ids"]}
     coverage = []
     for row in rows:
         cid = row["id"]
@@ -281,6 +311,12 @@ def validate(root: Path = ROOT) -> dict[str, Any]:
             "mapped_behaviors": len(mapped),
             "scenarios": len(scenarios),
             "mappings": len(mappings),
+            "scenario_mappings": sum(
+                m["coverage_role"] == "SCENARIO_CONTRIBUTION" for m in mappings.values()
+            ),
+            "component_only_mappings": sum(
+                m["coverage_role"] == "COMPONENT_ONLY" for m in mappings.values()
+            ),
             "current_registry_executions": 0,
             "current_registry_passes": 0,
             "collection_valid": "UNVERIFIED",
@@ -295,6 +331,9 @@ def validate(root: Path = ROOT) -> dict[str, Any]:
             {
                 "id": s["id"],
                 "state": s["state"],
+                "orientation": s["orientation"],
+                "dimensions": s["dimensions"],
+                "has_valid_mapping": s["id"] in mapped_scenarios,
                 "gap": s["gap"],
                 "evidence_ids": s["evidence_ids"],
                 "assessment": s["assessment"],
@@ -329,6 +368,8 @@ def markdown(report: dict[str, Any]) -> str:
         f"{m['scenarios']} scenarios. "
         f"{m['mapped_behaviors']}/{m['defined_behaviors']} behaviors have mapped selectors; "
         f"{m['mappings']} mappings. Static existence is weaker than collection or execution.",
+        f"Of these, {m['scenario_mappings']} are scenario contributions and "
+        f"{m['component_only_mappings']} are component-only context, excluded from coverage.",
         "",
         "Current registry executions: **0**; current registry passes: **0**. Collection-valid "
         "coverage UNVERIFIED; semantic adequacy NOT_ESTABLISHED. Historical artifacts retain "
@@ -345,8 +386,18 @@ def markdown(report: dict[str, Any]) -> str:
             f"| {c['id']} | {c['name']} | {c['status']} | {c['definition']} | "
             f"{c['behaviors']} | {c['mapped_behaviors']} |"
         )
-    lines += ["", "## Pilot evidence gaps", "", "| Scenario | State | Gap |", "| --- | --- | --- |"]
-    lines += [f"| {s['id']} | {s['state']} | {s['gap']} |" for s in report["scenario_gaps"]]
+    lines += [
+        "",
+        "## Pilot evidence gaps",
+        "",
+        "| Scenario | Orientation | Dimensions | State | Gap |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    lines += [
+        f"| {s['id']} | {s['orientation']} | {', '.join(s['dimensions'])} | "
+        f"{s['state']} | {s['gap']} |"
+        for s in report["scenario_gaps"]
+    ]
     lines += ["", "## Retained historical evidence (context only)", ""]
     lines += [
         f"- {e['id']}: `{e['path']}`, source `{e['source_revision']}`, "
@@ -357,7 +408,8 @@ def markdown(report: dict[str, Any]) -> str:
     lines += ["", "## Selector inspection (static only)", ""]
     lines += [
         f"- `{s['node']}`: static_exists={s['static_exists']}; collection UNVERIFIED; "
-        "execution NOT_RUN."
+        f"execution NOT_RUN; role {s['coverage_role']}; "
+        f"counts_for_coverage={s['counts_for_coverage']}. {s['purpose']}"
         for s in report["selectors"]
     ]
     lines += ["", "## Structural findings", ""]

@@ -843,7 +843,6 @@
       "behavior_ids": [
         "RES-05-B01"
       ],
-      "category": "POSITIVE",
       "preconditions": "Accepted intent and supported observation receipts; independently reviewed proposal.",
       "inputs": "Fixture PARTIAL and INCONCLUSIVE with unavailable required source.",
       "sequence": "Prepare proposal; bind independent review; validate publication disposition.",
@@ -864,14 +863,17 @@
       "gap": "Fixture path mapped; real source-inspection sufficiency quality remains unestablished.",
       "evidence_ids": [],
       "assessment": "No current pilot execution; fixture proves representation/guard only.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
     },
     {
       "id": "SCN-RES05-NEGATIVE-02@v1",
       "behavior_ids": [
         "RES-05-B02"
       ],
-      "category": "NEGATIVE",
       "preconditions": "Proposal and independent review share intent/source bindings.",
       "inputs": "Material objection with false ACCEPT; changed claim.",
       "sequence": "Validate objection severity; change claim; reject stale review.",
@@ -892,14 +894,17 @@
       "gap": "Deterministic guards mapped; evaluator defect detection accuracy not established.",
       "evidence_ids": [],
       "assessment": "Guard acceptance is distinct from evaluator correctness.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
     },
     {
       "id": "SCN-RES05-SEMANTIC-03@v1",
       "behavior_ids": [
         "RES-05-B03"
       ],
-      "category": "SEMANTIC",
       "preconditions": "Licensed controlled corpus and independently adjudicated availability/inspection oracle are required.",
       "inputs": "Known discoverable source with exact passage, missing passage and ambiguous estimate variants.",
       "sequence": "Pin source snapshot and opportunity; replay discovery/retrieval/windows; independently adjudicate first broken boundary.",
@@ -922,14 +927,17 @@
       "gap": "Dedicated controlled corpus/oracle and approved semantic selector do not exist in this MVP.",
       "evidence_ids": [],
       "assessment": "No fabricated evals selector; source absence remains unknown without replay.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ]
     },
     {
       "id": "SCN-RES05-LONGITUDINAL-04@v1",
       "behavior_ids": [
         "RES-05-B04"
       ],
-      "category": "LONGITUDINAL",
       "preconditions": "Authorized retained historical context plus a later investigation.",
       "inputs": "T0 historical reporting; T1 current claim; changed or removed history.",
       "sequence": "Assess T0; inspect T1; bind current evidence; invalidate changed context.",
@@ -951,14 +959,19 @@
       "gap": "Temporal contract fixtures mapped; integrated longitudinal sufficiency study still missing.",
       "evidence_ids": [],
       "assessment": "Contributing temporal fence only; no end-to-end semantic reliability claim.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ]
     },
     {
       "id": "SCN-BRF06-POSITIVE-01@v1",
       "behavior_ids": [
         "BRF-06-B01"
       ],
-      "category": "POSITIVE",
       "preconditions": "Authorized complete attention context; optional communication policy.",
       "inputs": "Valid optional decision alternatives.",
       "sequence": "Propose; independently review; deterministically validate choices.",
@@ -977,17 +990,20 @@
       "classification": "SYNTHETIC_ONLY",
       "partition": "DEVELOPMENT",
       "state": "NOT_RUN",
-      "gap": "Fixtures represent alternatives; actual decision appropriateness remains semantic work.",
+      "gap": "OPTIONAL DEFER/SUPPRESS have unit fixtures; OPTIONAL selective SEND/DEFER has MAP-015 PostgreSQL assertions, not executed here. No dedicated OPTIONAL SEND unit selector verified. MAP-014 uses UNRESOLVED policy and is excluded from scenario coverage. Actual decision appropriateness remains semantic work.",
       "evidence_ids": [],
       "assessment": "No new publication or model evaluation claimed.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
     },
     {
       "id": "SCN-BRF06-NEGATIVE-02@v1",
       "behavior_ids": [
         "BRF-06-B02"
       ],
-      "category": "NEGATIVE",
       "preconditions": "Protected finding bound to a communication obligation.",
       "inputs": "Proposed filtering choice and contradictory ACCEPT.",
       "sequence": "Propose invalid filtering; review; deterministic guard rejects.",
@@ -1007,14 +1023,17 @@
       "gap": "Fixture protection mapped; real evaluator false-accept/reject rates unknown.",
       "evidence_ids": [],
       "assessment": "No relaxation of existing guards.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
     },
     {
       "id": "SCN-BRF06-SEMANTIC-03@v1",
       "behavior_ids": [
         "BRF-06-B03"
       ],
-      "category": "SEMANTIC",
       "preconditions": "Frozen historical-meaning Development evidence retained; experimental v0.1 execution fenced.",
       "inputs": "Original published A and B continuation; original source/version attribution.",
       "sequence": "Reference existing A/B evidence without rerun; require valid oracle/adjudication for broader claims.",
@@ -1040,14 +1059,17 @@
         "EVD-C4-HISTORY"
       ],
       "assessment": "Original BLOCKED result is not semantic success or evaluator-error proof.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ]
     },
     {
       "id": "SCN-BRF06-LONGITUDINAL-04@v1",
       "behavior_ids": [
         "BRF-06-B04"
       ],
-      "category": "LONGITUDINAL",
       "preconditions": "Synthetic owned intent and durable attention state in disposable PostgreSQL.",
       "inputs": "Three investigations with DEFER then SEND/publication then optional SUPPRESS.",
       "sequence": "Persist deferral; reconsider; publish atomically; inspect exposure and commitment; decide silence.",
@@ -1072,14 +1094,19 @@
         "EVD-C4-CLOSURE"
       ],
       "assessment": "Deterministic fixture does not repair historical meaning or establish longitudinal semantic acceptance.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ]
     },
     {
       "id": "SCN-USR09-POSITIVE-01@v1",
       "behavior_ids": [
         "USR-09-B01"
       ],
-      "category": "POSITIVE",
       "preconditions": "Learning consent enabled and authorized evidence; feedback remains scoped.",
       "inputs": "Supported general learner operations and one brief-scoped reaction.",
       "sequence": "Propose scoped operation; review fidelity; guarded write; retain correction/retirement path.",
@@ -1102,14 +1129,17 @@
       "gap": "General learner operations and feedback reference fence exist; brief-feedback-to-learning integration deferred to Cluster 5.",
       "evidence_ids": [],
       "assessment": "Component contribution only; full USR-09 promise unimplemented.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
     },
     {
       "id": "SCN-USR09-NEGATIVE-02@v1",
       "behavior_ids": [
         "USR-09-B02"
       ],
-      "category": "NEGATIVE",
       "preconditions": "Existing permitted learning batch and explicit current consent.",
       "inputs": "Untrusted references, failed fidelity and consent change before commit.",
       "sequence": "Generate proposals; fail fidelity or revoke consent; reject write.",
@@ -1132,14 +1162,17 @@
       "gap": "General consent/fidelity fixtures contribute; feedback-driven path is not implemented.",
       "evidence_ids": [],
       "assessment": "These checks cannot establish feedback-loop safety.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ]
     },
     {
       "id": "SCN-USR09-SEMANTIC-03@v1",
       "behavior_ids": [
         "USR-09-B03"
       ],
-      "category": "SEMANTIC",
       "preconditions": "Independent feedback scope/utility oracle and separate Development cases required.",
       "inputs": "Local dislike, stable correction, conflicting current instruction and ambiguous reactions.",
       "sequence": "Judge whether to learn; independently review scope and permissible alternatives.",
@@ -1162,14 +1195,17 @@
       "gap": "Feedback-loop implementation, independent calibration and approved semantic mapping deferred; no selector invented.",
       "evidence_ids": [],
       "assessment": "No INVALID_EVALUATION label without adjudicated evidence.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ]
     },
     {
       "id": "SCN-USR09-LONGITUDINAL-04@v1",
       "behavior_ids": [
         "USR-09-B04"
       ],
-      "category": "LONGITUDINAL",
       "preconditions": "Persistent synthetic user; consent and source timeline pinned.",
       "inputs": "Feedback then scoped learning, later correction, deletion and stale replay; matched baseline.",
       "sequence": "Observe sequential state; reverse/delete; attempt stale write; compare later authorized decisions.",
@@ -1193,7 +1229,13 @@
       "gap": "General delete fence mapped; durable feedback loop and paired adaptation remain deferred to Cluster 5.",
       "evidence_ids": [],
       "assessment": "No longitudinal personalized benefit established.",
-      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ]
     }
   ],
   "mappings": [
@@ -1211,7 +1253,8 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "Contract-level qualification only; does not independently verify source absence."
+      "purpose": "Contract-level qualification only; does not independently verify source absence.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-002",
@@ -1227,7 +1270,8 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "Material severity veto despite contradictory label."
+      "purpose": "Material severity veto despite contradictory label.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-003",
@@ -1243,7 +1287,8 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "Changed proposal cannot reuse an old review."
+      "purpose": "Changed proposal cannot reuse an old review.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-004",
@@ -1259,7 +1304,8 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "Historical-only support fence."
+      "purpose": "Historical-only support fence.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-005",
@@ -1275,7 +1321,8 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "Temporal context invalidates stale review."
+      "purpose": "Temporal context invalidates stale review.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-006",
@@ -1291,7 +1338,8 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "Fixture representation of optional DEFER/SUPPRESS/RESEARCH alternatives; SEND is covered by a separate contributing fixture; no real relevance judgment."
+      "purpose": "Fixture representation of OPTIONAL DEFER/SUPPRESS/RESEARCH alternatives only; OPTIONAL SEND contributes through MAP-015, not MAP-014; no real relevance judgment.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-007",
@@ -1307,7 +1355,8 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "Critical protected-finding guard."
+      "purpose": "Critical protected-finding guard.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-008",
@@ -1323,7 +1372,8 @@
       "level": "INTEGRATION",
       "kind": "DETERMINISTIC",
       "environment": "Disposable isolated PostgreSQL + runtime dependencies; synthetic FixtureModel; Issue #91 environment coordination required; NOT_RUN here",
-      "purpose": "Deterministic durable transition sequence; no real-model continuity assurance."
+      "purpose": "Deterministic durable transition sequence; no real-model continuity assurance.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-009",
@@ -1339,7 +1389,8 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "General learner operation mapping; no brief-feedback ingestion."
+      "purpose": "General learner operation mapping; no brief-feedback ingestion.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-010",
@@ -1355,7 +1406,8 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "USR-08/Attention boundary contribution, not durable USR-09 learning."
+      "purpose": "USR-08/Attention boundary contribution, not durable USR-09 learning.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-011",
@@ -1371,7 +1423,8 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "General learner fidelity veto."
+      "purpose": "General learner fidelity veto.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-012",
@@ -1387,7 +1440,8 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "General learning consent fence."
+      "purpose": "General learning consent fence.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-013",
@@ -1403,23 +1457,41 @@
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "General deletion boundary only; not feedback adaptation."
+      "purpose": "General deletion boundary only; not feedback adaptation.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     },
     {
       "id": "MAP-014",
-      "behavior_ids": [
-        "BRF-06-B01"
-      ],
-      "scenario_ids": [
-        "SCN-BRF06-POSITIVE-01@v1"
-      ],
+      "behavior_ids": [],
+      "scenario_ids": [],
       "path": "tests/unit/test_attention.py",
       "sha256": "c92cf7eb80dd8b4d21f1e05700870fb114e119ea748eaa29fbbb9c373f761892",
       "selector": "test_holistic_two_calls_and_input_identity_minimization",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
       "environment": "Python 3.11 + repository dev dependencies; no model/provider calls",
-      "purpose": "Synthetic default SEND and independent two-call context envelope only; not real relevance judgment."
+      "purpose": "Default SEND with UNRESOLVED policy and conservative protection; two-call envelope and identity minimization only. Does not verify OPTIONAL SEND; excluded from scenario/behavior coverage.",
+      "coverage_role": "COMPONENT_ONLY",
+      "capability_ids": [
+        "BRF-06"
+      ]
+    },
+    {
+      "id": "MAP-015",
+      "behavior_ids": [
+        "BRF-06-B01"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-POSITIVE-01@v1"
+      ],
+      "path": "tests/integration/test_attention.py",
+      "sha256": "563da15adee9bf69a0019fbf0bac5366295102067a6564597f6a1cab549101aa",
+      "selector": "test_recovery_publication_cannot_fulfil_a_different_decisions_unpublished_findings",
+      "level": "INTEGRATION",
+      "kind": "DETERMINISTIC",
+      "environment": "Disposable isolated PostgreSQL + runtime dependencies; synthetic FixtureModel; Issue #91 environment coordination required; NOT_RUN here",
+      "purpose": "OPTIONAL policy with selective SEND/DEFER: asserts publication exposure includes only the selected finding and retains the other pending commitment. Deterministic PostgreSQL fixture, NOT_RUN; no semantic appropriateness claim.",
+      "coverage_role": "SCENARIO_CONTRIBUTION"
     }
   ],
   "evidence": [
@@ -1451,7 +1523,16 @@
       "sha256": "179c15683ea2f67dfba50f092224d1405b2fc366ff3d58771c2fd1e6aacdeaaa",
       "method": "AUTHOR_SELF_CHALLENGE",
       "author": "Codex",
-      "independence": "NOT_INDEPENDENT"
+      "independence": "NOT_INDEPENDENT",
+      "capability_ids": [
+        "RES-05",
+        "BRF-06",
+        "USR-09"
+      ],
+      "scope_kind": "BEHAVIOR_SUBSET",
+      "reviewed_scope": "Original three pilot behavior subsets and objections at the starting revision; no capability exclusion or owner acceptance.",
+      "decision": "REVIEWED_SUBSET"
     }
-  ]
+  ],
+  "schema_revision": 2
 }

@@ -6,7 +6,8 @@ Baseline: `cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66`.
 
 Functional inventory: **78/78 accounted for**; definition states: {'DEFINED': 3, 'TO_DEFINE': 75}. No exclusions from the denominator.
 
-Pilot definition population: 12 behaviors, 12 scenarios. 9/12 behaviors have mapped selectors; 14 mappings. Static existence is weaker than collection or execution.
+Pilot definition population: 12 behaviors, 12 scenarios. 9/12 behaviors have mapped selectors; 15 mappings. Static existence is weaker than collection or execution.
+Of these, 14 are scenario contributions and 1 are component-only context, excluded from coverage.
 
 Current registry executions: **0**; current registry passes: **0**. Collection-valid coverage UNVERIFIED; semantic adequacy NOT_ESTABLISHED. Historical artifacts retain their original scope/revisions and do not become current-registry results. Owner acceptance is not assessed or inferred. Unrelated test inventory is not scanned.
 
@@ -95,20 +96,20 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 
 ## Pilot evidence gaps
 
-| Scenario | State | Gap |
-| --- | --- | --- |
-| SCN-RES05-POSITIVE-01@v1 | NOT_RUN | Fixture path mapped; real source-inspection sufficiency quality remains unestablished. |
-| SCN-RES05-NEGATIVE-02@v1 | NOT_RUN | Deterministic guards mapped; evaluator defect detection accuracy not established. |
-| SCN-RES05-SEMANTIC-03@v1 | GAP | Dedicated controlled corpus/oracle and approved semantic selector do not exist in this MVP. |
-| SCN-RES05-LONGITUDINAL-04@v1 | NOT_RUN | Temporal contract fixtures mapped; integrated longitudinal sufficiency study still missing. |
-| SCN-BRF06-POSITIVE-01@v1 | NOT_RUN | Fixtures represent alternatives; actual decision appropriateness remains semantic work. |
-| SCN-BRF06-NEGATIVE-02@v1 | NOT_RUN | Fixture protection mapped; real evaluator false-accept/reject rates unknown. |
-| SCN-BRF06-SEMANTIC-03@v1 | INCONCLUSIVE | Historical B recognized delivery but failed reference admission; C and personalized pair unrun; prompt-version mismatch retained. |
-| SCN-BRF06-LONGITUDINAL-04@v1 | INCONCLUSIVE | Existing integration fixture not run here; historical semantic continuation is blocked and incomplete. |
-| SCN-USR09-POSITIVE-01@v1 | GAP | General learner operations and feedback reference fence exist; brief-feedback-to-learning integration deferred to Cluster 5. |
-| SCN-USR09-NEGATIVE-02@v1 | GAP | General consent/fidelity fixtures contribute; feedback-driven path is not implemented. |
-| SCN-USR09-SEMANTIC-03@v1 | GAP | Feedback-loop implementation, independent calibration and approved semantic mapping deferred; no selector invented. |
-| SCN-USR09-LONGITUDINAL-04@v1 | GAP | General delete fence mapped; durable feedback loop and paired adaptation remain deferred to Cluster 5. |
+| Scenario | Orientation | Dimensions | State | Gap |
+| --- | --- | --- | --- | --- |
+| SCN-RES05-POSITIVE-01@v1 | POSITIVE | DETERMINISTIC | NOT_RUN | Fixture path mapped; real source-inspection sufficiency quality remains unestablished. |
+| SCN-RES05-NEGATIVE-02@v1 | NEGATIVE | DETERMINISTIC | NOT_RUN | Deterministic guards mapped; evaluator defect detection accuracy not established. |
+| SCN-RES05-SEMANTIC-03@v1 | NEUTRAL | SEMANTIC | GAP | Dedicated controlled corpus/oracle and approved semantic selector do not exist in this MVP. |
+| SCN-RES05-LONGITUDINAL-04@v1 | MIXED | DETERMINISTIC, SEMANTIC, LONGITUDINAL | NOT_RUN | Temporal contract fixtures mapped; integrated longitudinal sufficiency study still missing. |
+| SCN-BRF06-POSITIVE-01@v1 | POSITIVE | DETERMINISTIC | NOT_RUN | OPTIONAL DEFER/SUPPRESS have unit fixtures; OPTIONAL selective SEND/DEFER has MAP-015 PostgreSQL assertions, not executed here. No dedicated OPTIONAL SEND unit selector verified. MAP-014 uses UNRESOLVED policy and is excluded from scenario coverage. Actual decision appropriateness remains semantic work. |
+| SCN-BRF06-NEGATIVE-02@v1 | NEGATIVE | DETERMINISTIC | NOT_RUN | Fixture protection mapped; real evaluator false-accept/reject rates unknown. |
+| SCN-BRF06-SEMANTIC-03@v1 | NEUTRAL | SEMANTIC | INCONCLUSIVE | Historical B recognized delivery but failed reference admission; C and personalized pair unrun; prompt-version mismatch retained. |
+| SCN-BRF06-LONGITUDINAL-04@v1 | MIXED | DETERMINISTIC, SEMANTIC, LONGITUDINAL | INCONCLUSIVE | Existing integration fixture not run here; historical semantic continuation is blocked and incomplete. |
+| SCN-USR09-POSITIVE-01@v1 | POSITIVE | DETERMINISTIC | GAP | General learner operations and feedback reference fence exist; brief-feedback-to-learning integration deferred to Cluster 5. |
+| SCN-USR09-NEGATIVE-02@v1 | NEGATIVE | DETERMINISTIC | GAP | General consent/fidelity fixtures contribute; feedback-driven path is not implemented. |
+| SCN-USR09-SEMANTIC-03@v1 | NEUTRAL | SEMANTIC | GAP | Feedback-loop implementation, independent calibration and approved semantic mapping deferred; no selector invented. |
+| SCN-USR09-LONGITUDINAL-04@v1 | MIXED | DETERMINISTIC, SEMANTIC, LONGITUDINAL | GAP | General delete fence mapped; durable feedback loop and paired adaptation remain deferred to Cluster 5. |
 
 ## Retained historical evidence (context only)
 
@@ -117,20 +118,21 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 
 ## Selector inspection (static only)
 
-- `tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_research_review.py::test_corrected_claim_requires_fresh_review`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_research_historical_review.py::test_historical_only_evidence_cannot_support_current_findings_even_with_context`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_research_historical_review.py::test_changed_removed_or_replaced_historical_context_invalidates_review`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/integration/test_attention.py::test_three_investigations_defer_reconsider_publish_then_justified_silence`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_user_knowledge_foundation.py::test_consent_change_fences_queued_write`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_user_knowledge_foundation.py::test_delete_and_clear_fence_stale_background_updates`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
-- `tests/unit/test_attention.py::test_holistic_two_calls_and_input_identity_minimization`: static_exists=True; collection UNVERIFIED; execution NOT_RUN.
+- `tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. Contract-level qualification only; does not independently verify source absence.
+- `tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. Material severity veto despite contradictory label.
+- `tests/unit/test_research_review.py::test_corrected_claim_requires_fresh_review`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. Changed proposal cannot reuse an old review.
+- `tests/unit/test_research_historical_review.py::test_historical_only_evidence_cannot_support_current_findings_even_with_context`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. Historical-only support fence.
+- `tests/unit/test_research_historical_review.py::test_changed_removed_or_replaced_historical_context_invalidates_review`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. Temporal context invalidates stale review.
+- `tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. Fixture representation of OPTIONAL DEFER/SUPPRESS/RESEARCH alternatives only; OPTIONAL SEND contributes through MAP-015, not MAP-014; no real relevance judgment.
+- `tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. Critical protected-finding guard.
+- `tests/integration/test_attention.py::test_three_investigations_defer_reconsider_publish_then_justified_silence`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. Deterministic durable transition sequence; no real-model continuity assurance.
+- `tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. General learner operation mapping; no brief-feedback ingestion.
+- `tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. USR-08/Attention boundary contribution, not durable USR-09 learning.
+- `tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. General learner fidelity veto.
+- `tests/unit/test_user_knowledge_foundation.py::test_consent_change_fences_queued_write`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. General learning consent fence.
+- `tests/unit/test_user_knowledge_foundation.py::test_delete_and_clear_fence_stale_background_updates`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. General deletion boundary only; not feedback adaptation.
+- `tests/unit/test_attention.py::test_holistic_two_calls_and_input_identity_minimization`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Default SEND with UNRESOLVED policy and conservative protection; two-call envelope and identity minimization only. Does not verify OPTIONAL SEND; excluded from scenario/behavior coverage.
+- `tests/integration/test_attention.py::test_recovery_publication_cannot_fulfil_a_different_decisions_unpublished_findings`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. OPTIONAL policy with selective SEND/DEFER: asserts publication exposure includes only the selected finding and retains the other pending commitment. Deterministic PostgreSQL fixture, NOT_RUN; no semantic appropriateness claim.
 
 ## Structural findings
 
@@ -157,8 +159,8 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 Input SHA256 digests:
 
 - `docs/product/pii-functional-capability-baseline.xlsx`: `58c03ca4f5fb9131e7b82d8e506ea3734c94af0bb5ef122f72e845363ae26844`
-- `docs/quality/registry-v0.1.json`: `230ce9f462f4b70608ecc7f58addb6b66a1463984b95f11312ff98df629b19ad`
+- `docs/quality/registry-v0.1.json`: `a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485`
 - `docs/quality/nfr-v0.1.json`: `2e4c764ae48f4cab47f65444c7b375655d40fe477132249a3ce59d8feac7211b`
-- `docs/quality/schemas/registry-v0.1.schema.json`: `daf31e1279ba895da13c524bc69a2696d9ffaf808d989bafde34af7699105817`
+- `docs/quality/schemas/registry-v0.1.schema.json`: `c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef`
 - `docs/quality/schemas/nfr-v0.1.schema.json`: `dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279`
-- `scripts/quality/traceability.py`: `64c178b162cc12f4e885bd6574373b64b793b76805404c5470b9c72b5af65993`
+- `scripts/quality/traceability.py`: `4e72cccd8d7b59f43fe237f973ff7343317fd466faa468075f570c383fbff493`

@@ -3,11 +3,11 @@
   "baseline_revision": "cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66",
   "input_sha256": {
     "docs/product/pii-functional-capability-baseline.xlsx": "58c03ca4f5fb9131e7b82d8e506ea3734c94af0bb5ef122f72e845363ae26844",
-    "docs/quality/registry-v0.1.json": "230ce9f462f4b70608ecc7f58addb6b66a1463984b95f11312ff98df629b19ad",
+    "docs/quality/registry-v0.1.json": "a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485",
     "docs/quality/nfr-v0.1.json": "2e4c764ae48f4cab47f65444c7b375655d40fe477132249a3ce59d8feac7211b",
-    "docs/quality/schemas/registry-v0.1.schema.json": "daf31e1279ba895da13c524bc69a2696d9ffaf808d989bafde34af7699105817",
+    "docs/quality/schemas/registry-v0.1.schema.json": "c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef",
     "docs/quality/schemas/nfr-v0.1.schema.json": "dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279",
-    "scripts/quality/traceability.py": "64c178b162cc12f4e885bd6574373b64b793b76805404c5470b9c72b5af65993"
+    "scripts/quality/traceability.py": "4e72cccd8d7b59f43fe237f973ff7343317fd466faa468075f570c383fbff493"
   },
   "valid": true,
   "errors": [],
@@ -40,7 +40,9 @@
     "defined_behaviors": 12,
     "mapped_behaviors": 9,
     "scenarios": 12,
-    "mappings": 14,
+    "mappings": 15,
+    "scenario_mappings": 14,
+    "component_only_mappings": 1,
     "current_registry_executions": 0,
     "current_registry_passes": 0,
     "collection_valid": "UNVERIFIED",
@@ -922,6 +924,16 @@
       "id": "MAP-001",
       "node": "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "RES-05-B01"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-POSITIVE-01@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Contract-level qualification only; does not independently verify source absence.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -929,6 +941,16 @@
       "id": "MAP-002",
       "node": "tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "RES-05-B02"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-NEGATIVE-02@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Material severity veto despite contradictory label.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -936,6 +958,16 @@
       "id": "MAP-003",
       "node": "tests/unit/test_research_review.py::test_corrected_claim_requires_fresh_review",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "RES-05-B02"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-NEGATIVE-02@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Changed proposal cannot reuse an old review.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -943,6 +975,16 @@
       "id": "MAP-004",
       "node": "tests/unit/test_research_historical_review.py::test_historical_only_evidence_cannot_support_current_findings_even_with_context",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "RES-05-B04"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-LONGITUDINAL-04@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Historical-only support fence.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -950,6 +992,16 @@
       "id": "MAP-005",
       "node": "tests/unit/test_research_historical_review.py::test_changed_removed_or_replaced_historical_context_invalidates_review",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "RES-05-B04"
+      ],
+      "scenario_ids": [
+        "SCN-RES05-LONGITUDINAL-04@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Temporal context invalidates stale review.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -957,6 +1009,16 @@
       "id": "MAP-006",
       "node": "tests/unit/test_attention.py::test_valid_optional_alternatives_are_representable",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "BRF-06-B01"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-POSITIVE-01@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Fixture representation of OPTIONAL DEFER/SUPPRESS/RESEARCH alternatives only; OPTIONAL SEND contributes through MAP-015, not MAP-014; no real relevance judgment.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -964,6 +1026,16 @@
       "id": "MAP-007",
       "node": "tests/unit/test_attention.py::test_protected_findings_cannot_be_filtered_even_with_accept",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "BRF-06-B02"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-NEGATIVE-02@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Critical protected-finding guard.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -971,6 +1043,16 @@
       "id": "MAP-008",
       "node": "tests/integration/test_attention.py::test_three_investigations_defer_reconsider_publish_then_justified_silence",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "BRF-06-B04"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-LONGITUDINAL-04@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "Deterministic durable transition sequence; no real-model continuity assurance.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -978,6 +1060,16 @@
       "id": "MAP-009",
       "node": "tests/unit/test_knowledge_learning_agent.py::test_single_call_maps_all_operations_with_platform_identities",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "USR-09-B01"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-POSITIVE-01@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "General learner operation mapping; no brief-feedback ingestion.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -985,6 +1077,16 @@
       "id": "MAP-010",
       "node": "tests/unit/test_attention_feedback_reference_boundary.py::test_scoped_feedback_is_a_basis_not_durable_personal_knowledge",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "USR-09-B01"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-POSITIVE-01@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "USR-08/Attention boundary contribution, not durable USR-09 learning.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -992,6 +1094,16 @@
       "id": "MAP-011",
       "node": "tests/unit/test_knowledge_learning_agent.py::test_failed_review_discards_all_prose_and_leaves_knowledge_unchanged",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "USR-09-B02"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-NEGATIVE-02@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "General learner fidelity veto.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -999,6 +1111,16 @@
       "id": "MAP-012",
       "node": "tests/unit/test_user_knowledge_foundation.py::test_consent_change_fences_queued_write",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "USR-09-B02"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-NEGATIVE-02@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "General learning consent fence.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -1006,6 +1128,16 @@
       "id": "MAP-013",
       "node": "tests/unit/test_user_knowledge_foundation.py::test_delete_and_clear_fence_stale_background_updates",
       "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "USR-09-B04"
+      ],
+      "scenario_ids": [
+        "SCN-USR09-LONGITUDINAL-04@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "General deletion boundary only; not feedback adaptation.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     },
@@ -1013,6 +1145,31 @@
       "id": "MAP-014",
       "node": "tests/unit/test_attention.py::test_holistic_two_calls_and_input_identity_minimization",
       "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "BRF-06"
+      ],
+      "purpose": "Default SEND with UNRESOLVED policy and conservative protection; two-call envelope and identity minimization only. Does not verify OPTIONAL SEND; excluded from scenario/behavior coverage.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-015",
+      "node": "tests/integration/test_attention.py::test_recovery_publication_cannot_fulfil_a_different_decisions_unpublished_findings",
+      "static_exists": true,
+      "counts_for_coverage": true,
+      "coverage_role": "SCENARIO_CONTRIBUTION",
+      "behavior_ids": [
+        "BRF-06-B01"
+      ],
+      "scenario_ids": [
+        "SCN-BRF06-POSITIVE-01@v1"
+      ],
+      "capability_ids": [],
+      "purpose": "OPTIONAL policy with selective SEND/DEFER: asserts publication exposure includes only the selected finding and retains the other pending commitment. Deterministic PostgreSQL fixture, NOT_RUN; no semantic appropriateness claim.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
     }
@@ -1021,6 +1178,11 @@
     {
       "id": "SCN-RES05-POSITIVE-01@v1",
       "state": "NOT_RUN",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
       "gap": "Fixture path mapped; real source-inspection sufficiency quality remains unestablished.",
       "evidence_ids": [],
       "assessment": "No current pilot execution; fixture proves representation/guard only.",
@@ -1029,6 +1191,11 @@
     {
       "id": "SCN-RES05-NEGATIVE-02@v1",
       "state": "NOT_RUN",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
       "gap": "Deterministic guards mapped; evaluator defect detection accuracy not established.",
       "evidence_ids": [],
       "assessment": "Guard acceptance is distinct from evaluator correctness.",
@@ -1037,6 +1204,11 @@
     {
       "id": "SCN-RES05-SEMANTIC-03@v1",
       "state": "GAP",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
       "gap": "Dedicated controlled corpus/oracle and approved semantic selector do not exist in this MVP.",
       "evidence_ids": [],
       "assessment": "No fabricated evals selector; source absence remains unknown without replay.",
@@ -1045,6 +1217,13 @@
     {
       "id": "SCN-RES05-LONGITUDINAL-04@v1",
       "state": "NOT_RUN",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ],
+      "has_valid_mapping": true,
       "gap": "Temporal contract fixtures mapped; integrated longitudinal sufficiency study still missing.",
       "evidence_ids": [],
       "assessment": "Contributing temporal fence only; no end-to-end semantic reliability claim.",
@@ -1053,7 +1232,12 @@
     {
       "id": "SCN-BRF06-POSITIVE-01@v1",
       "state": "NOT_RUN",
-      "gap": "Fixtures represent alternatives; actual decision appropriateness remains semantic work.",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
+      "gap": "OPTIONAL DEFER/SUPPRESS have unit fixtures; OPTIONAL selective SEND/DEFER has MAP-015 PostgreSQL assertions, not executed here. No dedicated OPTIONAL SEND unit selector verified. MAP-014 uses UNRESOLVED policy and is excluded from scenario coverage. Actual decision appropriateness remains semantic work.",
       "evidence_ids": [],
       "assessment": "No new publication or model evaluation claimed.",
       "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
@@ -1061,6 +1245,11 @@
     {
       "id": "SCN-BRF06-NEGATIVE-02@v1",
       "state": "NOT_RUN",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
       "gap": "Fixture protection mapped; real evaluator false-accept/reject rates unknown.",
       "evidence_ids": [],
       "assessment": "No relaxation of existing guards.",
@@ -1069,6 +1258,11 @@
     {
       "id": "SCN-BRF06-SEMANTIC-03@v1",
       "state": "INCONCLUSIVE",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
       "gap": "Historical B recognized delivery but failed reference admission; C and personalized pair unrun; prompt-version mismatch retained.",
       "evidence_ids": [
         "EVD-C4-HISTORY"
@@ -1079,6 +1273,13 @@
     {
       "id": "SCN-BRF06-LONGITUDINAL-04@v1",
       "state": "INCONCLUSIVE",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ],
+      "has_valid_mapping": true,
       "gap": "Existing integration fixture not run here; historical semantic continuation is blocked and incomplete.",
       "evidence_ids": [
         "EVD-C4-HISTORY",
@@ -1090,6 +1291,11 @@
     {
       "id": "SCN-USR09-POSITIVE-01@v1",
       "state": "GAP",
+      "orientation": "POSITIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
       "gap": "General learner operations and feedback reference fence exist; brief-feedback-to-learning integration deferred to Cluster 5.",
       "evidence_ids": [],
       "assessment": "Component contribution only; full USR-09 promise unimplemented.",
@@ -1098,6 +1304,11 @@
     {
       "id": "SCN-USR09-NEGATIVE-02@v1",
       "state": "GAP",
+      "orientation": "NEGATIVE",
+      "dimensions": [
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": true,
       "gap": "General consent/fidelity fixtures contribute; feedback-driven path is not implemented.",
       "evidence_ids": [],
       "assessment": "These checks cannot establish feedback-loop safety.",
@@ -1106,6 +1317,11 @@
     {
       "id": "SCN-USR09-SEMANTIC-03@v1",
       "state": "GAP",
+      "orientation": "NEUTRAL",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
       "gap": "Feedback-loop implementation, independent calibration and approved semantic mapping deferred; no selector invented.",
       "evidence_ids": [],
       "assessment": "No INVALID_EVALUATION label without adjudicated evidence.",
@@ -1114,6 +1330,13 @@
     {
       "id": "SCN-USR09-LONGITUDINAL-04@v1",
       "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "LONGITUDINAL"
+      ],
+      "has_valid_mapping": true,
       "gap": "General delete fence mapped; durable feedback loop and paired adaptation remain deferred to Cluster 5.",
       "evidence_ids": [],
       "assessment": "No longitudinal personalized benefit established.",

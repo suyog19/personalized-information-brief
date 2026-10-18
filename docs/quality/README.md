@@ -38,6 +38,12 @@ fixture, dependency declaration, CI workflow or runtime file is edited here.
 
 ## Registry contract
 
+The original Issue #92 independent review returned CHANGES REQUIRED. The local
+correction described in [correction evidence](corrections-v0.1.md) uses registry
+`schema_revision: 2` within this unaccepted v0.1 draft. The starting commit preserves
+the previous draft; scenario/behavior identities and expectations are retained.
+The corrected delta still requires independent review before owner acceptance.
+
 - [Registry](registry-v0.1.json) and its [schema](schemas/registry-v0.1.schema.json):
   capability IDs with DEFINED / TO_DEFINE / reviewed OUT_OF_SCOPE; stable versioned
   behavior/scenario IDs; many-to-many parent, scenario and test relationships;
@@ -55,10 +61,38 @@ fixture, dependency declaration, CI workflow or runtime file is edited here.
   context, not a new execution of these prospective registry scenarios.
 
 All 75 nonpilot capabilities are TO_DEFINE, not OUT_OF_SCOPE. Each pilot has four
-behaviors/scenarios: positive, negative, semantic and longitudinal. Native Python
+behaviors/scenarios. Scenario `orientation` (positive, negative, mixed or neutral)
+is separate from the multi-valued `dimensions` (deterministic, semantic,
+longitudinal, NFR), so a negative semantic longitudinal scenario is representable.
+These describe verification needs, not proof that a corresponding study ran. Native Python
 test selectors point to contributing fixtures, not guarantees of full behavior
 coverage. The schema carries deterministic/semantic/hybrid mapping kinds; all current
 executable mappings are deterministic. No semantic case is invented to fill a gap.
+
+Every scenario-contribution mapping must share a declared behavior with each linked
+scenario, and every declared mapping behavior must occur in a linked scenario.
+Only mappings with consistent edges, current digests and existing selectors count
+toward mapped behavior/scenario coverage or suppress missing-mapping warnings.
+One invalid edge excludes that mapping from coverage conservatively. Many-to-many
+contributions remain supported; a contribution does not establish complete coverage.
+
+`COMPONENT_ONLY` entries have capability IDs but no behavior/scenario edges. MAP-014
+retains default SEND/two-call/identity-minimization context under UNRESOLVED policy,
+without counting as OPTIONAL SEND coverage. MAP-015 instead references the existing
+PostgreSQL recovery test: its OPTIONAL need selects SEND/DEFER, and assertions check
+the selected exposure and retained deferred commitment. It is NOT_RUN here; no
+dedicated OPTIONAL SEND unit selector or semantic appropriateness is established.
+
+Review records declare author/method/independence, capability IDs, scope kind,
+descriptive reviewed scope and decision. OUT_OF_SCOPE requires an attached record
+covering that capability with CAPABILITY_EXCLUSION scope and EXCLUDE_FROM_SCOPE
+decision. An unrelated pilot review cannot authorize exclusion. Excluded capabilities
+still remain in the denominator. These are recorded QA scoping decisions, not owner
+acceptance or changes to the workbook. Attribution can describe human or independent
+review, but schema validation cannot authenticate an author, prove independence or
+establish that the linked receipt supports the declared decision. Reviewers must
+inspect the digest-pinned receipt. No actual exclusion or new independent review is
+recorded by this correction; only disposable test fixtures exercise those records.
 
 This deliberately read-only first version has no run importer, automatic acceptance
 or write-back. Allowed evidence states are GAP, NOT_RUN, BLOCKED, INCONCLUSIVE and
@@ -113,7 +147,8 @@ python -c "from pathlib import Path; import subprocess,sys; p=Path('docs/quality
 ## Remaining work and adoption
 
 See [verification evidence](verification-v0.1.md) for the exact local checks and
-unrun suites. Independent mapping review, semantic adequacy, full capability behavior
+unrun suites at the starting commit, and [correction evidence](corrections-v0.1.md)
+for subsequent checks. Independent review of the corrected mappings, semantic adequacy, full capability behavior
 definition and accepted NFR measurements remain open. Product & Platform should
 coordinate tooling review; domain lanes named in the pilot review assess meaning.
 
@@ -136,6 +171,11 @@ stop conditions and owner authorization. Original Cluster 4/5 failures, unknown
 charges and stopping rules remain intact. NFR baseline characterization and numerical
 target approval are separate follow-ons. CI/Project publication or automatic discovery
 adapters need separate review and hosted-cost approval; no workflow is added here.
+
+Technical debt: whole-file digests deliberately remain unchanged in design. Shared
+source/test edits can invalidate multiple mappings even when assertions are unaffected.
+Consider a reviewed digest/reference inventory or finer scope later, preserving
+immutable provenance and explicit reconciliation. No automatic hash refresh is added.
 
 Roll back this MVP by reverting its narrow files; no workbook, database, evidence,
 financial ledger or application rollback is required. Stop after local commit;
