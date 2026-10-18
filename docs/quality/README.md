@@ -42,7 +42,11 @@ The original Issue #92 independent review returned CHANGES REQUIRED. The local
 correction described in [correction evidence](corrections-v0.1.md) uses registry
 `schema_revision: 2` within this unaccepted v0.1 draft. The starting commit preserves
 the previous draft; scenario/behavior identities and expectations are retained.
-The corrected delta still requires independent review before owner acceptance.
+The [externally supplied independent delta review](independent-delta-review-v0.1.md)
+returned APPROVE WITH CONDITIONS; all three original major findings are FIXED and
+original-review reconciliation is satisfied. See [PR readiness](pr-readiness-v0.1.md)
+for final local FAST evidence and the proposed hosted budget. Owner acceptance and
+applicable domain/cross-lane reviews remain separate.
 
 - [Registry](registry-v0.1.json) and its [schema](schemas/registry-v0.1.schema.json):
   capability IDs with DEFINED / TO_DEFINE / reviewed OUT_OF_SCOPE; stable versioned
@@ -148,9 +152,11 @@ python -c "from pathlib import Path; import subprocess,sys; p=Path('docs/quality
 
 See [verification evidence](verification-v0.1.md) for the exact local checks and
 unrun suites at the starting commit, and [correction evidence](corrections-v0.1.md)
-for subsequent checks. Independent review of the corrected mappings, semantic adequacy, full capability behavior
-definition and accepted NFR measurements remain open. Product & Platform should
-coordinate tooling review; domain lanes named in the pilot review assess meaning.
+for subsequent checks, and [PR readiness](pr-readiness-v0.1.md) for final FAST results.
+The focused independent delta review is recorded above. Broader semantic adequacy,
+full capability behavior definition and accepted NFR measurements remain open.
+Product & Platform should coordinate tooling review; domain lanes named in the
+pilot review assess meaning.
 
 Proposed next cohort, **not implemented or authorized for execution here**: eight
 persistent synthetic users (three AI/ML, three cricket, two education/careers), six
