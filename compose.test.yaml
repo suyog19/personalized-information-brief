@@ -1,0 +1,352 @@
+{
+  "name": "${PROJECT}",
+  "services": {
+    "postgres": {
+      "image": "${POSTGRES_IMAGE}",
+      "container_name": "${PROJECT}-postgres",
+      "labels": {
+        "org.pii.local-test": "v1",
+        "org.pii.local-test.run": "${RUN}",
+        "org.pii.local-test.project": "${PROJECT}"
+      },
+      "restart": "no",
+      "cpus": 1,
+      "mem_limit": "512m",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "environment": {
+        "POSTGRES_USER": "pii_migrator",
+        "POSTGRES_DB": "${DATABASE}",
+        "POSTGRES_PASSWORD": "synthetic-test-only"
+      },
+      "volumes": [
+        "postgres-data:/var/lib/postgresql/data",
+        "${DIRECTORY}/init.sql:/docker-entrypoint-initdb.d/01-test.sql:ro"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -U pii_migrator -d ${DATABASE}"
+        ],
+        "interval": "2s",
+        "timeout": "3s",
+        "retries": 30
+      },
+      "pull_policy": "never"
+    },
+    "placement": {
+      "image": "${PLACEMENT_IMAGE}",
+      "container_name": "${PROJECT}-placement",
+      "labels": {
+        "org.pii.local-test": "v1",
+        "org.pii.local-test.run": "${RUN}",
+        "org.pii.local-test.project": "${PROJECT}"
+      },
+      "restart": "no",
+      "cpus": 0.5,
+      "mem_limit": "512m",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:size=134217728"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "command": [
+        "./placement",
+        "--id",
+        "${PROJECT}-placement",
+        "--initial-cluster",
+        "${PROJECT}-placement=127.0.0.1:8201",
+        "--port",
+        "50006",
+        "--healthz-port",
+        "8080"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/busybox",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8080/healthz"
+        ],
+        "interval": "2s",
+        "timeout": "3s",
+        "retries": 30
+      },
+      "pull_policy": "never"
+    },
+    "scheduler": {
+      "image": "${SCHEDULER_IMAGE}",
+      "container_name": "${PROJECT}-scheduler",
+      "labels": {
+        "org.pii.local-test": "v1",
+        "org.pii.local-test.run": "${RUN}",
+        "org.pii.local-test.project": "${PROJECT}"
+      },
+      "restart": "no",
+      "cpus": 0.5,
+      "mem_limit": "512m",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:size=134217728"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "command": [
+        "./scheduler",
+        "--id",
+        "${PROJECT}-scheduler",
+        "--etcd-initial-cluster",
+        "${PROJECT}-scheduler=http://localhost:2380",
+        "--port",
+        "50007",
+        "--healthz-port",
+        "8080",
+        "--etcd-data-dir",
+        "/data",
+        "--override-broadcast-host-port",
+        "scheduler:50007"
+      ],
+      "user": "0:0",
+      "volumes": [
+        "scheduler-data:/data"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/busybox",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:8080/healthz"
+        ],
+        "interval": "2s",
+        "timeout": "3s",
+        "retries": 30
+      },
+      "pull_policy": "never"
+    },
+    "sidecar": {
+      "image": "${SIDECAR_IMAGE}",
+      "container_name": "${PROJECT}-sidecar",
+      "labels": {
+        "org.pii.local-test": "v1",
+        "org.pii.local-test.run": "${RUN}",
+        "org.pii.local-test.project": "${PROJECT}"
+      },
+      "restart": "no",
+      "cpus": 0.5,
+      "mem_limit": "512m",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:size=134217728"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "command": [
+        "./daprd",
+        "--app-id",
+        "${APP_ID}",
+        "--dapr-http-port",
+        "3500",
+        "--dapr-grpc-port",
+        "50001",
+        "--resources-path",
+        "/components",
+        "--placement-host-address",
+        "placement:50006",
+        "--scheduler-host-address",
+        "scheduler:50007",
+        "--log-level",
+        "warn"
+      ],
+      "environment": {
+        "PIB_DAPR_POSTGRES_DSN": "${STATE_DSN}"
+      },
+      "volumes": [
+        "${DIRECTORY}/components:/components:ro"
+      ],
+      "depends_on": {
+        "postgres": {
+          "condition": "service_healthy"
+        },
+        "placement": {
+          "condition": "service_healthy"
+        },
+        "scheduler": {
+          "condition": "service_healthy"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "/busybox",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:3500/v1.0/healthz/outbound"
+        ],
+        "interval": "2s",
+        "timeout": "3s",
+        "retries": 30
+      },
+      "pull_policy": "never"
+    },
+    "runner": {
+      "image": "${RUNNER_IMAGE}",
+      "container_name": "${PROJECT}-runner",
+      "labels": {
+        "org.pii.local-test": "v1",
+        "org.pii.local-test.run": "${RUN}",
+        "org.pii.local-test.project": "${PROJECT}"
+      },
+      "restart": "no",
+      "cpus": 1,
+      "mem_limit": "1g",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:size=134217728"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "environment": {
+        "PII_TEST_RUN": "${RUN}",
+        "PII_TEST_EVIDENCE": "/evidence"
+      },
+      "volumes": [
+        "${DIRECTORY}/manifest.json:/test/manifest.json:ro",
+        "${DIRECTORY}/evidence:/evidence"
+      ],
+      "depends_on": {
+        "sidecar": {
+          "condition": "service_healthy"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/__test/identity', timeout=2).read()"
+        ],
+        "interval": "3s",
+        "timeout": "3s",
+        "retries": 30,
+        "start_period": "35s"
+      },
+      "pull_policy": "never"
+    },
+    "gateway": {
+      "image": "${GATEWAY_IMAGE}",
+      "container_name": "${PROJECT}-gateway",
+      "pull_policy": "never",
+      "labels": {
+        "org.pii.local-test": "v1",
+        "org.pii.local-test.run": "${RUN}",
+        "org.pii.local-test.project": "${PROJECT}"
+      },
+      "restart": "no",
+      "cpus": 0.25,
+      "mem_limit": "128m",
+      "entrypoint": [
+        "python",
+        "-m",
+        "scripts.test_stack_gateway"
+      ],
+      "command": [],
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:size=16777216"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "ports": [
+        "127.0.0.1:${PORT}:8000"
+      ],
+      "networks": [
+        "default",
+        "ingress"
+      ],
+      "depends_on": {
+        "runner": {
+          "condition": "service_healthy"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/__test/identity', timeout=2).read()"
+        ],
+        "interval": "3s",
+        "timeout": "3s",
+        "retries": 30,
+        "start_period": "35s"
+      }
+    }
+  },
+  "networks": {
+    "default": {
+      "name": "${PROJECT}",
+      "internal": true,
+      "labels": {
+        "org.pii.local-test": "v1",
+        "org.pii.local-test.run": "${RUN}",
+        "org.pii.local-test.project": "${PROJECT}"
+      }
+    },
+    "ingress": {
+      "name": "${PROJECT}-ingress",
+      "labels": {
+        "org.pii.local-test": "v1",
+        "org.pii.local-test.run": "${RUN}",
+        "org.pii.local-test.project": "${PROJECT}"
+      }
+    }
+  },
+  "volumes": {
+    "postgres-data": {
+      "name": "${PROJECT}-postgres",
+      "labels": {
+        "org.pii.local-test": "v1",
+        "org.pii.local-test.run": "${RUN}",
+        "org.pii.local-test.project": "${PROJECT}"
+      }
+    },
+    "scheduler-data": {
+      "name": "${PROJECT}-scheduler",
+      "labels": {
+        "org.pii.local-test": "v1",
+        "org.pii.local-test.run": "${RUN}",
+        "org.pii.local-test.project": "${PROJECT}"
+      }
+    }
+  }
+}
