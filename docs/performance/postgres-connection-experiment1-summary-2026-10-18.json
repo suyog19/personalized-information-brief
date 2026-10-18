@@ -1,0 +1,194 @@
+{
+  "A": {
+    "phase": {
+      "name": "A",
+      "start": 1792313641.2274249,
+      "end": 1792313791.2274249
+    },
+    "counts": {
+      "async-connect": 437,
+      "transaction-context": 437
+    },
+    "connect_sources": {
+      "reconcile": 282,
+      "reconcile_presentations": 145,
+      "reconcile_monitoring": 10
+    },
+    "timings": {
+      "async-connect": {
+        "n": 437,
+        "mean_ms": 15.312693530892219,
+        "p50_ms": 11.437782999990986,
+        "p95_ms": 28.403473999986772,
+        "max_ms": 283.11819299997865
+      },
+      "transaction-context": {
+        "n": 437,
+        "mean_ms": 24.673720668192136,
+        "p50_ms": 19.06655100003718,
+        "p95_ms": 45.65791100000638,
+        "max_ms": 348.870766999994
+      }
+    },
+    "sessions_delta": 504,
+    "db_interval": 148.1919388771057,
+    "transaction_commits_delta": 1170,
+    "cpu_seconds": 8.096512,
+    "cpu_interval": 142.3797149658203,
+    "cpu_one_core_percent": 5.686562866026,
+    "cpu_throttled_usec_delta": 0,
+    "connections_range": [
+      3,
+      4
+    ],
+    "dapr_range": [
+      2,
+      2
+    ],
+    "nonobserver_active_range": [
+      0,
+      1
+    ],
+    "activity_wait_samples": {
+      "('pii_dapr', '', 'Client', 'ClientRead')": 75,
+      "('pii_migrator', 'exp1-async', 'Client', 'ClientRead')": 2,
+      "('pii_migrator', 'exp1-async', None, None)": 3
+    },
+    "requests": 0,
+    "status_counts": {},
+    "request_timings": {
+      "n": 0
+    },
+    "request_by_kind": {},
+    "connect_failures": 0,
+    "async_loop_count": 1
+  },
+  "B": {
+    "phase": {
+      "name": "B",
+      "start": 1792313791.2151053,
+      "end": 1792314031.2151053
+    },
+    "counts": {
+      "async-connect": 1091,
+      "transaction-context": 1091,
+      "sync-connect": 21
+    },
+    "connect_sources": {
+      "foreground-or-activity": 363,
+      "reconcile": 460,
+      "telemetry": 21,
+      "reconcile_presentations": 252,
+      "reconcile_monitoring": 16
+    },
+    "timings": {
+      "async-connect": {
+        "n": 1091,
+        "mean_ms": 12.597236734188838,
+        "p50_ms": 10.998817000029248,
+        "p95_ms": 20.326852000039253,
+        "max_ms": 74.91198100001384
+      },
+      "transaction-context": {
+        "n": 1091,
+        "mean_ms": 21.124336743355187,
+        "p50_ms": 17.6688720000584,
+        "p95_ms": 33.86552300003132,
+        "max_ms": 981.7052660000058
+      },
+      "sync-connect": {
+        "n": 21,
+        "mean_ms": 10.486726428574737,
+        "p50_ms": 10.163064000039412,
+        "p95_ms": 12.480541000002177,
+        "max_ms": 12.853597999992417
+      }
+    },
+    "sessions_delta": 1203,
+    "db_interval": 238.1864309310913,
+    "transaction_commits_delta": 2669,
+    "cpu_seconds": 14.104366,
+    "cpu_interval": 223.49264764785767,
+    "cpu_one_core_percent": 6.310885905393765,
+    "cpu_throttled_usec_delta": 0,
+    "connections_range": [
+      3,
+      4
+    ],
+    "dapr_range": [
+      2,
+      2
+    ],
+    "nonobserver_active_range": [
+      0,
+      1
+    ],
+    "activity_wait_samples": {
+      "('pii_dapr', '', 'Client', 'ClientRead')": 120,
+      "('pii_migrator', 'exp1-async', 'Client', 'ClientRead')": 1,
+      "('pii_migrator', 'exp1-async', None, None)": 2
+    },
+    "requests": 53,
+    "status_counts": {
+      "202": 1,
+      "404": 1,
+      "200": 51
+    },
+    "request_timings": {
+      "n": 53,
+      "mean_ms": 175.65733686792169,
+      "p50_ms": 152.909869000041,
+      "p95_ms": 327.80392799998026,
+      "max_ms": 389.40994199998613
+    },
+    "request_by_kind": {
+      "GET list": {
+        "n": 23,
+        "mean_ms": 166.36936078261104,
+        "p50_ms": 141.10336400000278,
+        "p95_ms": 296.3006339999765,
+        "max_ms": 368.24846899997965
+      },
+      "GET detail": {
+        "n": 29,
+        "mean_ms": 178.0652386896475,
+        "p50_ms": 158.11103499999035,
+        "p95_ms": 327.80392799998026,
+        "max_ms": 389.40994199998613
+      },
+      "POST list": {
+        "n": 1,
+        "mean_ms": 319.45163400001775,
+        "p50_ms": 319.45163400001775,
+        "p95_ms": 319.45163400001775,
+        "max_ms": 319.45163400001775
+      }
+    },
+    "connect_failures": 0,
+    "async_loop_count": 2
+  },
+  "workflow_saved_seconds": 3.777655601501465,
+  "errors": [],
+  "environment": {
+    "source": "842cde681eed70083e7d86cfc00ac1cb5d3f6eb7",
+    "context_sha256": "aa1ed13fe2c0b4201dc6eef372cc8eb50727743a7223fe9d43133ff764418af4",
+    "patch_sha256": "95acc9defd3c22754b18cb9e9043583f6ef811ad2548bc375eef446cdbb260ac",
+    "images": {
+      "postgres": "sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94",
+      "sidecar": "sha256:2bb232c9f9cb84eae450ced19f051963668b693df95b2bb416e7d62fabfb89e1",
+      "placement": "sha256:1bf6ffa1da92d1aef1d2a4cff13b3b625292ff460d7d0f9ae1f35a37bc9c9176",
+      "scheduler": "sha256:74fa5c222c786ad975732c85a8dabd8f181d0d068638bf046311939298cfcfad",
+      "runner": "sha256:8a25abb6ea16d0a42e0c0158a4d6f4091cc14bfa03a8ceb34d4463dc82d31c46",
+      "gateway": "sha256:8a25abb6ea16d0a42e0c0158a4d6f4091cc14bfa03a8ceb34d4463dc82d31c46"
+    },
+    "run": "69722a0cc18248418510afc1ad6b7cb2",
+    "engine": "ce586408-244d-4be1-bfec-797a86f55e1d",
+    "state": "disposed",
+    "fingerprint_files": {
+      "compose.test.yaml": "160a8aac4eae420d6bfb425fd60d2f71e24b364ac3f72fdb56caf9b74bbc7bfd",
+      "requirements-runtime.lock": "1c7d922f21e31cb71942a4d063c0cd2a40ec713e8b13314c983c98ad6baf88bb",
+      "requirements-test.lock": "e6d7ca8537977d93ae1f7d651b12c0acdd02009ad1e50691549a25f52565bcc0",
+      "scripts/test_stack_probe.py": "6240045d68bd61b3bf13758541c8edd2f51ccfd56d385d214a504939af3ee153"
+    }
+  }
+}

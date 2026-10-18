@@ -243,3 +243,11 @@ Retained investigation/evaluation reads use context-read authorization separatel
 from new research execution. Pausing monitoring does not hide retained published
 history; owner/version, revocation, source rights and expiry still apply. This
 local closure correction is described in the [history-read report](docs/implementation/cluster2-retained-history-read-correction-v0.1.md).
+
+
+PostgreSQL application pooling is opt-in and disabled by default. The ASGI lifespan
+owns one bounded Psycopg async pool per `Database` and persistent event loop; Dapr
+activity loops continue opening one connection per transaction. No Dapr state-store,
+telemetry, schema, authorization or reconciliation policy changes are involved.
+Configuration, resource limits, shutdown and rollback are documented in
+[the implementation report](docs/performance/postgres-pooling-implementation-2026-10-18.md).

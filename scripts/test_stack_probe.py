@@ -54,7 +54,15 @@ async def serve():
         "fingerprint": json.loads(Path("fingerprint.json").read_text()),
     }
     atomic_write(evidence / "runtime.json", json.dumps(inventory, indent=2).encode())
-    database = Database(manifest["dsn"])
+    from pib.adapters.postgres.pool import PoolSettings
+
+    pool_config = evidence / "pool-config.json"
+    settings = (
+        PoolSettings.model_validate_json(pool_config.read_text())
+        if pool_config.exists()
+        else PoolSettings()
+    )
+    database = Database(manifest["dsn"], pool_settings=settings)
     with urlopen("http://sidecar:3500/v1.0/metadata", timeout=5) as response:
         metadata = json.load(response)
     guard_dispatch(manifest, database.dsn, metadata["id"], "sidecar")
@@ -98,6 +106,10 @@ async def serve():
             return Principal(user_id="runtime-test:" + manifest["project"] + ":" + token)
 
     api = RuntimeAPI(app, Authentication(), product=product_api(app, Authentication()))
+    if (evidence / "pool-metrics-enabled").exists():
+        from scripts.test_stack_pool_metrics import PoolMetrics
+
+        PoolMetrics(database).install()
     original_start = app.runtime.start_worker
     original_stop = app.runtime.stop_worker
 

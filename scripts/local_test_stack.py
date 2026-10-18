@@ -459,6 +459,14 @@ def source_context(directory: Path) -> dict:
             "tests/local_stack/test_boundary.py",
             "tests/unit/test_local_test_stack.py",
             "tests/unit/test_local_test_stack_review.py",
+            "tests/unit/test_postgres_pool.py",
+            "tests/integration/test_postgres_pool.py",
+            "tests/integration/test_postgres_tracking.py",
+            "tests/integration/test_postgres_runtime.py",
+            "tests/runtime/test_product_workflow.py",
+            "tests/runtime/test_dapr_runtime.py",
+            "scripts/test_stack_pool_metrics.py",
+            "scripts/test_stack_pool_measure.py",
         )
     )
     files = {}
