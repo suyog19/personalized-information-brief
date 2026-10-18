@@ -6,6 +6,11 @@ this evidence. PR #90 and its preserved databases/logs are excluded.
 
 ## Prerequisites and setup
 
+This operator recipe is supported only for the demonstrated Windows/Docker Desktop
+workflow. Linux controls tested inside disposable containers do not establish
+Linux-host ACL provisioning support. Do not use an unverified Linux-host ACL
+configuration as an accepted Issue #91 environment.
+
 Use Python 3.11, Docker Desktop/Linux containers, existing project frontend
 dependencies and installed Chrome. The existing cached Dapr test-capable images
 (`pii-dapr-sidecar:local-dev`, `pii-dapr-placement:local-dev`,

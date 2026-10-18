@@ -66,5 +66,10 @@ in this report. Earlier implementation evidence in `issue91-findings-v0.1.md` an
 the old PR draft is historical and is not final-candidate verification.
 
 No broad regressions, load/stress, WSL configuration changes, paid operations,
-hosted CI, push, PR or merge. Independent delta/platform/security review and any
-later hosted-spend authorization remain prerequisites to PR approval/closure.
+hosted CI, push, PR or merge occurred in that correction cycle. Its handoff left
+independent delta/platform/security review pending. The subsequent
+[owner decision](issue91-integration-preflight-2026-10-18.md) accepts the six
+corrections for PR preparation and explicitly commissions no further independent
+review cycle. This is an owner decision, not a new independent approval. GitHub CI,
+explicit hosted-spend authorization and final owner merge approval remain required;
+no unresolved material security failure or unsupported configuration is waived.

@@ -9,6 +9,12 @@ The [working application](../architecture/current-working-system.md),
 remain authoritative. No production module, migration, prompt, semantic contract,
 IAM policy or publication gate changes. C4 quarantine and paused PR #90 remain.
 
+Supported scope for this milestone is the demonstrated **Windows host with Docker
+Desktop Linux containers**. Linux container filesystem controls were verified;
+Linux-host ACL provisioning was not live-verified and is not a supported deployment
+configuration. Its implementation/prerequisites below are not Linux-host acceptance
+or authorization to deploy it. See the [owner decision and integration preflight](issue91-integration-preflight-2026-10-18.md).
+
 ## Topology and trust
 
 `compose.test.yaml` is JSON-compatible Compose YAML, rendered from a frozen,

@@ -1,50 +1,134 @@
-# Prepared PR: Isolate local TEST resources and retain diagnostic evidence
+# Prepared PR: Isolate local TEST resources and harden diagnostic evidence
 
 Target: `sj-integrated`. Source: `feat/issue91-isolated-test-diagnostics`.
-Not pushed or opened; hosted spending requires separate owner approval.
+Implementation/live-evidence revision: `fe0407b06586950f99a6407aa33866ef08fc4c9f`.
+Later preparation changes are documentation only. Not pushed or opened.
+Preparation status: **BLOCKED by historical-review onboarding metadata**; see
+[preflight and proposed decision](issue91-integration-preflight-2026-10-18.md).
+Refs #91; this does not resume Cluster 5 / PR #90.
 
 ## Problem and resulting behavior
 
-The older local test helper shares DEV PostgreSQL and Dapr control-plane resources,
-so a test worker or teardown can interfere with persistent development workloads.
-This adds an opt-in manifest-owned TEST stack with independent PostgreSQL/storage,
-Dapr sidecar/scheduler/placement and worker identities. All fault/disposal targets
-are checked against recorded ownership before mutation. A loopback-only ingress
-gateway exposes the synthetic UI/HTTP fixture while the worker and database remain
-on an internal network. Normal DEV code and launchers are unchanged.
+The older local test helper can share persistent DEV PostgreSQL and Dapr resources.
+This adds an opt-in, manifest-owned TEST stack with independent PostgreSQL container,
+database/roles and volume; Dapr sidecar, placement, scheduler/storage and app/worker
+IDs; internal network; dedicated ingress network; and loopback-only HTTP gateway.
+Only the gateway joins both networks. Fixture authorization/models are synthetic;
+DEV configuration/credentials are not forwarded. Existing DEV launchers, IAM,
+production application semantics, migrations, shared fixtures, publication gates
+and Cluster 4 safeguards remain unchanged.
 
-Record consumed source/patch hashes, immutable local image IDs, installed dependency
-inventory and schema versions. Test-only observers separate pytest phases, migration
-checks and worker SDK lifecycle timings, with bounded payload-free output.
+The supported operating workflow is **Windows with Docker Desktop Linux containers**.
+This is development/test infrastructure, not production readiness or real-model/IAM
+quality acceptance. Linux container control tests do not establish Linux-host support.
 
-Closes #91 after accepted review; does not resume or modify PR #90.
+## Original review and correction status
 
-## Validation
+The [original review](Issue91_Independent_Review_2026-10-18.md) remains byte-identical,
+including its CHANGES REQUIRED disposition. SHA-256:
+`6a0508b7e75203e3ad998f069e38e68f33df648fd7faab98199ce0cd92efa092`.
 
-- Repository Ruff/format and mypy pass; 30 focused control tests pass.
-- 131 Vitest tests and TypeScript/Vite build pass.
-- Two concurrent real TEST stacks pass host negative/isolation checks.
-- Actual PostgreSQL/Dapr HTTP journeys and real Chrome UI journeys pass; one UI
-  journey follows an owned worker crash/start.
-- Disposing one stack preserves the other's container identities and persisted
-  count. DEV closing comparison and final committed-source evidence are in
-  [findings](issue91-findings-v0.1.md).
+| Finding | Implemented correction |
+| --- | --- |
+| Major: evidence access / symlinks | Private storage, narrowly scoped access, pinned no-follow I/O, regular-file/link checks and adversarial tests |
+| Major: ingress collision | Both networks preflighted before build/Compose; negative regression proves no mutation |
+| Major: Docker resource identity | Strict/full-ID receipts, inspected-ID equality and volume creation/backing comparison with replacement tests |
+| Minor: Linux case | Case-fold only Windows paths; Linux regression |
+| Minor: manifest interruption | Atomic replacement; preserve last valid receipt; conservative cleanup/reconciliation tests and documentation |
+| Minor: diagnostics | Incremental output caps, sanitized browser/JUnit, locked strict timing bound and TIMEOUT/UNKNOWN outcomes |
 
-No broad regression, stress run, hosted CI or paid operation was executed. Fixtures
-do not establish real IAM/model quality. Independent platform/security review and
-normal latest-head hosted gates remain required before merge.
+The owner accepted these six corrections for PR preparation on 18 October 2026
+and explicitly directed **no further independent review cycle**. This records an
+owner decision, not a new independent approval. No unresolved material security
+failure or unsupported configuration is waived. GitHub CI, separate hosted-spend
+authorization and final owner merge approval remain required.
 
-## Risk and rollback
+## Preserved verification
 
-TEST-only code/infra/dependency lock; no production source or migration changes.
-Docker administrator privileges remain a trust boundary. OS temporary evidence
-needs private export for long retention; image caches remain after disposal.
-Rollback uses only the manifest's guarded cleanup and removal of this tooling's
-changes; persistent DEV state requires no rollback.
+At implementation HEAD: **70 Linux controls passed**; **66 Windows controls passed,
+four POSIX-only skipped**; **two host-isolation tests passed**. Two fresh simultaneous
+stacks passed both HTTP/durable journeys. Owned worker kill/start, readiness and a
+subsequent Chrome sign-in/create/Saved journey passed. Actual network/container/image,
+mount/volume backing, Dapr app/control-plane/state ownership and PostgreSQL canonical
+rows were verified. Foreign DSN/app/fault/cleanup identities, occupied ports and
+cross-network PostgreSQL access were rejected; automatic ports, malformed/replaced
+receipts, links, interrupted cleanup and partial retain have focused coverage.
 
-## Proposed hosted authorization
+Disposing one stack preserved its peer's identities, starts, storage mappings and
+canonical/run counts. Both stacks were then disposed. Selected DEV identities,
+start/restart/storage/network and database/role/schema/catalog receipts matched
+before/after; background DEV writes were not frozen. Ruff/format, mypy (198 production
+files), frontend build and explicit TEST-file TypeScript checks passed.
 
-One ready-PR verification cycle only: expected 15-25 runner-minutes, allowance 43
-rounded/setup Linux minutes, proposed USD0.30 total ceiling including storage
-margin. No FULL, rerun, merge or model/search spending. No push/PR creation until
-explicit approval. See the pricing assumptions in the findings.
+The private final index at
+`%TEMP%/pii-issue91-delta-20261018-115901/final/index.json` binds 21 retained artifacts,
+all rechecked intact during preflight. Its standalone `final-correction-report.md`
+contains exact commands, image/host/dependency fingerprints and before/after receipts;
+per-stack paths are in the index. Both 302-file contexts have digest
+`5d75587a3e9b354ec59c7ede8b5684db736bcc78945b2eb1e707563f33ed51bf`;
+both 49-package inventories have digest
+`43d963a8748179e5131105e365078d4b518fa452061e4ad4897ef20f55e67f81`.
+Dirty attribution includes the unrelated atlas edit, which remains uncommitted and
+excluded. No later documentation tip or prospective merged tree is relabelled as
+live-tested; no completed test suite was repeated in this preflight.
+
+## Integration and remaining preflight blockers
+
+Fetched target: `b3eceb32e1ccaa43ee196fcbb2d36770d8b19756` (PR #93 / Issue #92).
+Common base: `cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66`. There is no changed-file overlap
+or simulated merge conflict; all 16 declared traceability reference digests match.
+No accepted #92 file, report, mapping or workflow changes. No rebase/merge occurred.
+
+Onboarding currently rejects nine absolute editor links and reports 92 CRLF/whitespace
+notices in the unchanged historical review. The preflight contains a concrete,
+exact-file copied-document registration and Git-attribute proposal, **not applied**
+pending an owner decision. Do not trigger paid CI on these known failures.
+
+## Limitations and safeguards
+
+- Docker volumes have **no universally immutable UUID**. Available creation/backing
+  attributes detect many replacements but cannot prove nonreplacement. Local image
+  IDs are not provenance attestations. Docker administrator/operator/fixture UID and
+  trusted build inputs remain trust assumptions.
+- **In-flight durable-operation recovery was not established**. The restart witness
+  demonstrates readiness and successful new work afterward.
+- **Linux-host ACL provisioning was not live-verified and is unsupported here**.
+  Verified Linux container controls and host deployment acceptance are distinct.
+- Validate all receipt targets before faults/disposal; reject ambiguous/missing or
+  observably replaced resources, foreign mounts/networks/ports/endpoints and daemon
+  changes. Atomic writes preserve valid manifests; interrupted removal/checkpoint
+  recovery requires an explicit manual decision and never infers ownership.
+- Gateway has egress; volume disk has no hard quota. Timings cover selected phases,
+  not full-stack performance. No broad local regression rerun, load/stress, real-model/
+  IAM acceptance, fresh-clone/multi-machine acceptance or WSL experiment is claimed.
+
+## Rollback and cleanup
+
+Retain evidence, then run the owned launcher with the exact manifest:
+`python scripts/local_test_stack.py cleanup --manifest <manifest> --discard-state`.
+Only prevalidated TEST receipt targets are stopped/removed, with checkpoints.
+On ambiguous ownership, stop and preserve receipts for manual reconciliation.
+Never use `compose down`, prune, broad deletion or DEV lifecycle operations.
+Images, caches and private evidence remain. Revert this scoped tooling/docs if
+needed; DEV application data requires no rollback.
+
+## CI and approval boundary
+
+After the onboarding blockers are resolved, one ready PR selects five Foundation
+jobs (scope, Python, web, integration/browser, gate) plus onboarding. Configured job
+timeouts total 37 Linux minutes; expected rounded usage is 15-25 minutes; proposed
+conservative allowance is **43 runner-minutes / USD0.40 total** (USD0.258 compute
+plus USD0.142 storage contingency). The [preflight](issue91-integration-preflight-2026-10-18.md)
+contains current pricing, storage/retention assumptions, the increase from the old
+USD0.30 proposal and renewed-approval conditions. These are proposed allowances,
+not GitHub-enforced runtime/storage caps. The existing 20-minute integration
+limit remains a timeout risk. Hosted green does not replace the opt-in lifecycle
+witnesses. No workflow was changed or triggered; no push/PR/merge was performed.
+
+## Documentation
+
+[Architecture](local-test-architecture-v0.1.md),
+[operator and timing method](local-test-methodology-v0.1.md),
+[implementation history](issue91-findings-v0.1.md),
+[six-finding correction report](issue91-review-corrections-2026-10-18.md),
+[owner decision, integration preflight and CI proposal](issue91-integration-preflight-2026-10-18.md).
