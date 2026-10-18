@@ -195,3 +195,25 @@ snapshot above remains a static mapping report with zero executions; it is not t
 Phase 2 execution assessment. Registry definitions, all 78 workbook IDs and all 12
 scenario definitions remain unchanged. PASS/FAIL/SKIP/ERROR live in separate execution
 records, never in workbook status or owner-acceptance fields.
+
+## Phase 3 two-user pilot
+
+[Issue #98 two-user report](two-user-pilot-v1.md) records two three-interaction
+synthetic TEST journeys, actual API/browser receipts, separate DEV IAM status,
+capability/NFR mappings and remaining consent/semantic gaps. No acceptance or
+workbook status changes follow from these deterministic outcomes.
+
+## Eight-user cohort
+
+[Issue #99 cohort report](eight-user-cohort-v1.md) extends the preserved two-user
+pilot on a separate branch. It records actual consent controls, source timelines,
+per-owner execution and explicit semantic/acceptance gaps. The read-only specialized
+`scripts/quality/cohort_report.py` summarizes the existing TEST receipts; it is not
+a new test runner or an extension of the UNIT-only importer eligibility contract.
+
+## Required hosted cohort continuation
+
+The owner-approved [Issue #99 CI wiring](issue99-hosted-ci-wiring-v1.md) adds the
+8-journey / 1-restart / 2-browser witness to Foundation without rewriting the local
+cohort or two-user evidence. Its mandatory counts and bounded usage remain separate
+from semantic adequacy and owner acceptance.

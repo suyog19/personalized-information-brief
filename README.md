@@ -251,3 +251,9 @@ activity loops continue opening one connection per transaction. No Dapr state-st
 telemetry, schema, authorization or reconciliation policy changes are involved.
 Configuration, resource limits, shutdown and rollback are documented in
 [the implementation report](docs/performance/postgres-pooling-implementation-2026-10-18.md).
+
+## Eight-user synthetic TEST cohort
+
+The opt-in `cohort-v1` TEST profile and its evidence boundaries are described in
+[the Issue #99 cohort report](docs/quality/eight-user-cohort-v1.md). It uses disposable
+resources and deterministic fixtures; it changes no DEV IAM or production semantics.

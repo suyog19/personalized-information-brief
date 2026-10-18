@@ -339,3 +339,10 @@ activity loops continue opening one connection per transaction. No Dapr state-st
 telemetry, schema, authorization or reconciliation policy changes are involved.
 Configuration, resource limits, shutdown and rollback are documented in
 [the implementation report](../../docs/performance/postgres-pooling-implementation-2026-10-18.md).
+
+## Issue #99 local eight-user cohort ? 18 October 2026
+
+The [cohort report](../quality/eight-user-cohort-v1.md) records the bounded local
+execution and gaps on `feat/issue99-eight-user-cohort`, carrying forward Issue #98
+without rewriting its evidence. This is unpushed TEST tooling and evidence, not
+functional/semantic acceptance or authorization for hosted CI.

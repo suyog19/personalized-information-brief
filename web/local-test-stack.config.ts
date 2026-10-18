@@ -14,5 +14,7 @@ export default defineConfig({
   retries: 0,
   preserveOutput: 'never',
   timeout: 90000,
-  use: { baseURL: url.origin, channel: 'chrome', trace: 'off', screenshot: 'off', video: 'off' },
+  use: { baseURL: url.origin,
+    channel: process.env.PII_TEST_BROWSER === 'chromium' ? undefined : 'chrome',
+    trace: 'off', screenshot: 'off', video: 'off' },
 })

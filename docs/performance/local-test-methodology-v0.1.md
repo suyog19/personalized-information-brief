@@ -161,3 +161,11 @@ polling/waiting. Database connect/query/event-loop spans are not implemented.
 Process monotonic clocks are not cross-machine wall clocks. Preserve JUnit and
 browser timestamps for coarse correlation. Observer overhead is not independently
 calibrated; do not use these few witnesses as a Windows/WSL performance benchmark.
+
+## Opt-in cohort profile (Issue #99)
+
+The default boundary profile retains the two-user pilot suite. Explicit
+`create --profile cohort-v1` instead runs the fixed eight-user journey selectors
+and selects the email/OTP-free browser subset. After an owned runner stop/start,
+`cohort-check` performs a one-time read-only state witness. See the
+[bounded recipe and limitations](../quality/eight-user-cohort-v1.md).

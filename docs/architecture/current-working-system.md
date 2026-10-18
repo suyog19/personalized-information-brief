@@ -323,3 +323,11 @@ activity loops continue opening one connection per transaction. No Dapr state-st
 telemetry, schema, authorization or reconciliation policy changes are involved.
 Configuration, resource limits, shutdown and rollback are documented in
 [the implementation report](../../docs/performance/postgres-pooling-implementation-2026-10-18.md).
+
+## Issue #99 TEST composition supplement ? 18 October 2026
+
+The opt-in [eight-user cohort](../quality/eight-user-cohort-v1.md) uses existing
+product/knowledge/research application seams on disposable TEST resources. The
+synthetic policy and model/tool injections belong to testing only. No production
+agent responsibility, canonical meaning, publication authority or retention rule
+changes; DEV pooling remains disabled. Execution evidence is not acceptance.

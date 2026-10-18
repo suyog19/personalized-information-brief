@@ -71,6 +71,8 @@ def identity(owner: str, run: str, port: int) -> dict:
 
 
 def validate_manifest(manifest: dict) -> None:
+    if manifest.get("profile", "boundary-v1") not in {"boundary-v1", "cohort-v1"}:
+        raise Rejected("Unknown bounded TEST profile")
     if not isinstance(manifest, dict) or not all(
         isinstance(manifest.get(k), str) for k in ("owner", "run", "state")
     ):
@@ -457,6 +459,18 @@ def source_context(directory: Path) -> dict:
             "tests/runtime/support.py",
             "tests/local_stack/__init__.py",
             "tests/local_stack/test_boundary.py",
+            "tests/local_stack/test_two_user_pilot.py",
+            "tests/local_stack/personas-v1.json",
+            "scripts/quality/pytest_receipt.py",
+            "tests/phase7_support.py",
+            "tests/runtime/integrated_research_support.py",
+            "tests/local_cohort/__init__.py",
+            "tests/local_cohort/support.py",
+            "tests/local_cohort/personas-v1.json",
+            "tests/local_cohort/source-world-v1.json",
+            "tests/local_cohort/test_journeys.py",
+            "tests/local_cohort/test_restart.py",
+            "web/local-stack-tests/cohort.spec.ts",
             "tests/unit/test_local_test_stack.py",
             "tests/unit/test_local_test_stack_review.py",
             "tests/unit/test_postgres_pool.py",
@@ -527,7 +541,9 @@ def render(directory: Path, m: dict) -> None:
     (directory / "empty.env").write_text("")
 
 
-def create(owner: str, port: int | None) -> Path:
+def create(owner: str, port: int | None, profile: str = "boundary-v1") -> Path:
+    if profile not in {"boundary-v1", "cohort-v1"}:
+        raise Rejected("Unknown bounded TEST profile")
     if port is None:
         for _ in range(32):
             with socket.socket() as sock:
@@ -543,6 +559,7 @@ def create(owner: str, port: int | None) -> Path:
         if port is None:
             raise Rejected("No admissible TEST port available")
     m = identity(owner, uuid4().hex, port)
+    m["profile"] = profile
     with socket.socket() as sock:
         if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
@@ -737,38 +754,63 @@ def up(directory: Path, m: dict) -> None:
     save(directory, m)
 
 
-def run(directory: Path, m: dict) -> None:
-    if m["state"] != "ready" or m.get("tested"):
+def run(directory: Path, m: dict, after_restart: bool = False) -> None:
+    if after_restart and (m.get("profile") != "cohort-v1" or m.get("test_result") != "passed"):
+        raise Rejected("Restart check requires completed cohort")
+    key = "restart_" if after_restart else ""
+    if m["state"] != "ready" or m.get(key + "tested"):
         raise Rejected("Run only once on a ready fresh TEST stack")
     validate_resources(m)
-    m["tested"] = True
-    m["test_result"] = "UNKNOWN"
+    if after_restart:
+        faults = [
+            json.loads(line)
+            for line in read(directory / "evidence/faults.jsonl").decode().splitlines()
+        ]
+        if [f["action"] for f in faults if f["service"] == "runner"] != ["stop", "start"]:
+            raise Rejected("Restart check requires owned runner stop/start receipts")
+    m[key + "tested"] = True
+    m[key + "test_result"] = "UNKNOWN"
     save(directory, m)
     target = m["resources"]["containers"]["runner"]
+    suite = (
+        "tests/local_cohort/test_restart.py"
+        if after_restart
+        else "tests/local_cohort/test_journeys.py"
+        if m.get("profile") == "cohort-v1"
+        else "tests/local_stack"
+    )
+    prefix = "restart-" if after_restart else "qe-"
     try:
         docker(
             "exec",
+            "-e",
+            "PII_QE_PHASES=/evidence/" + prefix + "phases.json",
             target,
             "python",
             "-m",
             "pytest",
-            "tests/local_stack",
+            suite,
             "-q",
             "-p",
             "scripts.test_stack_diagnostics",
             "-p",
+            "scripts.quality.pytest_receipt",
+            "--junitxml=/evidence/" + prefix + "junit.xml",
+            "-o",
+            "junit_family=xunit2",
+            "-p",
             "no:cacheprovider",
             "--basetemp=/tmp/pytest",
-            timeout=120,
+            timeout=420 if m.get("profile") == "cohort-v1" else 120,
         )
-        m["test_result"] = "passed"
+        m[key + "test_result"] = "passed"
     except subprocess.TimeoutExpired:
-        m["test_result"] = "TIMEOUT"
+        m[key + "test_result"] = "TIMEOUT"
         raise
     except Incomplete:
         raise  # Pre-invocation UNKNOWN remains authoritative.
     except Rejected:
-        m["test_result"] = "failed"
+        m[key + "test_result"] = "failed"
         raise
     finally:
         save(directory, m)
@@ -780,7 +822,9 @@ def browser(directory: Path, m: dict) -> None:
     validate_resources(m)
     for name in (
         "web/local-test-stack.config.ts",
-        "web/local-stack-tests/boundary.spec.ts",
+        "web/local-stack-tests/cohort.spec.ts"
+        if m.get("profile") == "cohort-v1"
+        else "web/local-stack-tests/boundary.spec.ts",
         "web/package-lock.json",
         "web/local-stack-tests/safe-reporter.cjs",
     ):
@@ -793,6 +837,11 @@ def browser(directory: Path, m: dict) -> None:
     environment.update(
         PII_TEST_URL=f"http://127.0.0.1:{m['port']}",
         PII_TEST_PROJECT=m["project"],
+        PII_TEST_COHORT="1" if m.get("profile") == "cohort-v1" else "0",
+        PII_TEST_COHORT_SNAPSHOT=str(directory / "evidence/cohort.json"),
+        PII_TEST_BROWSER="chromium"
+        if os.name != "nt" and m.get("profile") == "cohort-v1"
+        else "chrome",
         PLAYWRIGHT_NO_COPY_PROMPT="1",
     )
     try:
@@ -801,6 +850,7 @@ def browser(directory: Path, m: dict) -> None:
                 "node",
                 "web/node_modules/@playwright/test/cli.js",
                 "test",
+                "cohort.spec.ts" if m.get("profile") == "cohort-v1" else "boundary.spec.ts",
                 "--config=web/local-test-stack.config.ts",
                 "--reporter=./web/local-stack-tests/safe-reporter.cjs",
                 "--output=" + str(directory / "browser-output"),
@@ -895,17 +945,29 @@ def retain(directory: Path, m: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "action", choices=("create", "up", "run", "browser", "status", "retain", "fault", "cleanup")
+        "action",
+        choices=(
+            "create",
+            "up",
+            "run",
+            "cohort-check",
+            "browser",
+            "status",
+            "retain",
+            "fault",
+            "cleanup",
+        ),
     )
     parser.add_argument("--owner")
     parser.add_argument("--port", type=int)
+    parser.add_argument("--profile", choices=("boundary-v1", "cohort-v1"), default="boundary-v1")
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--service", default="runner")
     parser.add_argument("--fault-action", default="stop")
     parser.add_argument("--discard-state", action="store_true")
     args = parser.parse_args()
     if args.action == "create":
-        print(create(args.owner or "", args.port))
+        print(create(args.owner or "", args.port, args.profile))
         return
     if args.manifest is None:
         parser.error("--manifest is required")
@@ -917,6 +979,8 @@ def main() -> None:
             up(directory, manifest)
         elif args.action == "run":
             run(directory, manifest)
+        elif args.action == "cohort-check":
+            run(directory, manifest, after_restart=True)
         elif args.action == "browser":
             browser(directory, manifest)
         elif args.action == "fault":
