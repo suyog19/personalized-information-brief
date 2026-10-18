@@ -5,10 +5,8 @@ import { test, expect } from '@playwright/test'
 // locked Playwright version. The launcher retains only the safe reporter counts.
 test.afterEach(async ({}, info) => {
   for (const error of info.errors) {
+    for (const key of Reflect.ownKeys(error)) Reflect.deleteProperty(error, key)
     error.message = 'TEST failure; diagnostic payload deliberately omitted'
-    error.stack = undefined
-    error.snippet = undefined
-    delete (error as { errorContext?: string }).errorContext
   }
 })
 

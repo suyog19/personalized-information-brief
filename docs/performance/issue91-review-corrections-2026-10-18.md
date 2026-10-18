@@ -33,6 +33,15 @@ journey after worker kill/start passed. Linux controls had 68 passes and one
 failure because the image omitted the Compose template consumed by an original
 control test. The image now includes that frozen, synthetic template. Failure
 output is retained, and final verification uses fresh stacks at the next candidate.
+Candidate `fba9287` passed 70 Linux controls, 66 Windows controls (four POSIX-only
+skips), two live host-isolation tests, both HTTP journeys, the post-restart browser
+journey and guarded disposal. A subsequent explicit type check of the TEST files
+(outside the normal web build's include list) found an invalid `TestInfoError`
+property assignment. Sanitization now removes all own error properties before
+adding a fixed message, also covering nested causes and thrown values. Final
+candidate verification is repeated after this correction; the earlier evidence
+is not relabelled. Docker mount arrays are compared by unique destination because
+inspection order can vary; complete original mappings remain in the receipts.
 
 ## Verification interpretation and limits
 
