@@ -1,5 +1,11 @@
 # Personalized Information Brief (PIB)
 
+**18 October: isolated local TEST tooling is prepared on the Issue #91 feature branch.**
+See the [operator guide](docs/performance/local-test-methodology-v0.1.md) for synthetic,
+independently owned PostgreSQL/Dapr tests and bounded timing evidence. Persistent DEV
+and paused Cluster 5 / PR #90 are unchanged. No push, hosted verification or merge
+is implied. [Implementation findings](docs/performance/issue91-findings-v0.1.md).
+
 **Cluster 4 engineering integration approved in principle; functional acceptance pending.**
 The local candidate is reconciled with `sj-integrated`. On merge its designation is
 **integrated for development, functional acceptance pending**. Implemented Attention,
