@@ -202,3 +202,11 @@ records, never in workbook status or owner-acceptance fields.
 synthetic TEST journeys, actual API/browser receipts, separate DEV IAM status,
 capability/NFR mappings and remaining consent/semantic gaps. No acceptance or
 workbook status changes follow from these deterministic outcomes.
+
+## Eight-user cohort
+
+[Issue #99 cohort report](eight-user-cohort-v1.md) extends the preserved two-user
+pilot on a separate branch. It records actual consent controls, source timelines,
+per-owner execution and explicit semantic/acceptance gaps. The read-only specialized
+`scripts/quality/cohort_report.py` summarizes the existing TEST receipts; it is not
+a new test runner or an extension of the UNIT-only importer eligibility contract.
