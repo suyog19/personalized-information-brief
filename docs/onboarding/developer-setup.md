@@ -1,5 +1,11 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+For Issue #91's isolated synthetic TEST workflow, use the separate
+[TEST operator guide](../performance/local-test-methodology-v0.1.md). It creates
+its own PostgreSQL, Dapr control plane, worker and storage without DEV credentials.
+The older `test-local-dev.ps1` helper shares DEV infrastructure and is not evidence
+of this isolation boundary. The normal DEV setup below remains unchanged.
+
 **Cluster 4 engineering integration candidate: semantic v0.1 execution is unavailable.**
 Legacy approved programmes omit `communication_meaning_version` and retain their
 existing execution path. A retained semantic v0.1 programme remains parseable and

@@ -1,5 +1,12 @@
 # PIB development status
 
+**18 October: Issue #91 local TEST tooling candidate, not merged.** Dedicated
+manifest-owned resources, synthetic fixtures and timing observers are implemented
+on `feat/issue91-isolated-test-diagnostics`. Focused local evidence is recorded in
+[findings](../performance/issue91-findings-v0.1.md). Persistent DEV, paused PR #90,
+semantic acceptance and hosted check state are unchanged. Broader regressions and
+WSL environment comparison remain unrun.
+
 **Cluster 4: engineering integration approved; local candidate prepared.**
 Designation upon merge: **integrated for development, functional acceptance pending**.
 Target `sj-integrated` at `93e1dcc` is already an ancestor. Source `7a0aa36` quarantines

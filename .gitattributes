@@ -19,3 +19,6 @@
 /evals/attention/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
 /docs/contracts/reviewed-communication-meaning-v0.1.md -text whitespace=trailing-space,space-before-tab,cr-at-eol
 /migrations/0028_attention_qualifications.sql -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Preserve the independent Issue 91 review exactly as received.
+/docs/performance/Issue91_Independent_Review_2026-10-18.md -text whitespace=-blank-at-eol,cr-at-eol

@@ -1,5 +1,11 @@
 # Current working PIB system (development baseline)
 
+**18 October: optional TEST tooling candidate (Issue #91).** The separate
+[TEST architecture](../performance/local-test-architecture-v0.1.md) isolates
+synthetic verification in manifest-owned PostgreSQL/Dapr resources. It changes no
+application responsibility, canonical semantics or normal DEV IAM flow. It is not
+a deployment or a resumption of Cluster 5. See [local findings](../performance/issue91-findings-v0.1.md).
+
 **Cluster 4 engineering foundation: integration candidate, functional acceptance pending.**
 The nine approved architectural principles remain unchanged. Research retains factual
 authority; Attention proposes meaning; separate Attention review and Fidelity retain
