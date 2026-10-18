@@ -1,0 +1,1339 @@
+{
+  "variants": {
+    "A": {
+      "1:quiescent": {
+        "seconds": 18.000109876999886,
+        "sessions_delta": 60,
+        "sessions_interval": 17.026429414749146,
+        "sessions_rate": 3.5239332063377304,
+        "connect_counts": {
+          "persistent": 56
+        },
+        "transaction_counts": {
+          "persistent": 56
+        },
+        "connect_timing": {
+          "persistent": {
+            "n": 56,
+            "mean_ms": 8.785376714277911,
+            "p50_ms": 8.42294399990351,
+            "p95_ms": 12.845889999880455,
+            "max_ms": 14.551524000125937
+          }
+        },
+        "transaction_timing": {
+          "persistent": {
+            "n": 56,
+            "mean_ms": 17.51903467859149,
+            "p50_ms": 16.580348999923444,
+            "p95_ms": 28.06159800002206,
+            "max_ms": 32.90569199998572
+          }
+        },
+        "acquire_timing": {
+          "n": 0
+        },
+        "reset_timing": {
+          "n": 0
+        },
+        "pool_size_range": null,
+        "pool_available_range": null,
+        "occupancy": {
+          "exp2-pool": [
+            0,
+            0
+          ],
+          "exp2-persistent": [
+            0,
+            1
+          ],
+          "exp2-activity": [
+            0,
+            0
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 0.522344,
+          "interval": 10.647271633148193,
+          "cpu_percent_one_core": 4.905895312877942,
+          "memory_mib_range": [
+            86.37109375,
+            86.91796875
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 1.069029,
+          "interval": 10.647271633148193,
+          "cpu_percent_one_core": 10.040403183401349,
+          "memory_mib_range": [
+            132.3125,
+            133.1484375
+          ]
+        },
+        "requests": 0,
+        "request_status": {},
+        "request_timing": {
+          "n": 0
+        },
+        "api_detail_timing": {
+          "n": 0
+        },
+        "api_list_timing": {
+          "n": 0
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "1:api": {
+        "seconds": 18.00011491600003,
+        "sessions_delta": 131,
+        "sessions_interval": 17.02362585067749,
+        "sessions_rate": 7.6951879199569335,
+        "connect_counts": {
+          "persistent": 131
+        },
+        "transaction_counts": {
+          "persistent": 131
+        },
+        "connect_timing": {
+          "persistent": {
+            "n": 131,
+            "mean_ms": 8.271859167950097,
+            "p50_ms": 8.035546999963117,
+            "p95_ms": 11.226003000047058,
+            "max_ms": 14.668088000007629
+          }
+        },
+        "transaction_timing": {
+          "persistent": {
+            "n": 131,
+            "mean_ms": 15.683870351142644,
+            "p50_ms": 14.95652800008429,
+            "p95_ms": 20.503080000025875,
+            "max_ms": 35.321067000040784
+          }
+        },
+        "acquire_timing": {
+          "n": 0
+        },
+        "reset_timing": {
+          "n": 0
+        },
+        "pool_size_range": null,
+        "pool_available_range": null,
+        "occupancy": {
+          "exp2-pool": [
+            0,
+            0
+          ],
+          "exp2-persistent": [
+            0,
+            1
+          ],
+          "exp2-activity": [
+            0,
+            0
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 0.963011,
+          "interval": 10.574780941009521,
+          "cpu_percent_one_core": 9.106675640583681,
+          "memory_mib_range": [
+            86.99609375,
+            89.17578125
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 1.304954,
+          "interval": 10.574780941009521,
+          "cpu_percent_one_core": 12.340246169443795,
+          "memory_mib_range": [
+            132.65234375,
+            132.8125
+          ]
+        },
+        "requests": 12,
+        "request_status": {
+          "200": 12
+        },
+        "request_timing": {
+          "n": 12,
+          "mean_ms": 107.64976716668191,
+          "p50_ms": 110.37621300010869,
+          "p95_ms": 135.6521079999311,
+          "max_ms": 135.6521079999311
+        },
+        "api_detail_timing": {
+          "n": 6,
+          "mean_ms": 113.47887983337539,
+          "p50_ms": 112.77351800003999,
+          "p95_ms": 135.6521079999311,
+          "max_ms": 135.6521079999311
+        },
+        "api_list_timing": {
+          "n": 6,
+          "mean_ms": 101.82065449998845,
+          "p50_ms": 102.75389299999915,
+          "p95_ms": 122.02804799994738,
+          "max_ms": 122.02804799994738
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "1:workflow": {
+        "seconds": 18.000099027000033,
+        "sessions_delta": 143,
+        "sessions_interval": 17.02429437637329,
+        "sessions_rate": 8.399760767674383,
+        "connect_counts": {
+          "persistent": 105,
+          "activity": 18
+        },
+        "transaction_counts": {
+          "persistent": 105,
+          "activity": 18
+        },
+        "connect_timing": {
+          "persistent": {
+            "n": 105,
+            "mean_ms": 9.293752000015349,
+            "p50_ms": 8.10928300006708,
+            "p95_ms": 13.852790999862918,
+            "max_ms": 32.074538999950164
+          },
+          "activity": {
+            "n": 18,
+            "mean_ms": 8.388446611093059,
+            "p50_ms": 8.257482999852073,
+            "p95_ms": 10.025901000062731,
+            "max_ms": 10.025901000062731
+          }
+        },
+        "transaction_timing": {
+          "persistent": {
+            "n": 105,
+            "mean_ms": 18.434932028583802,
+            "p50_ms": 15.912338999896747,
+            "p95_ms": 33.90389000014693,
+            "max_ms": 61.76338900013434
+          },
+          "activity": {
+            "n": 18,
+            "mean_ms": 53.46123844444466,
+            "p50_ms": 21.751771000026565,
+            "p95_ms": 611.33814599998,
+            "max_ms": 611.33814599998
+          }
+        },
+        "acquire_timing": {
+          "n": 0
+        },
+        "reset_timing": {
+          "n": 0
+        },
+        "pool_size_range": null,
+        "pool_available_range": null,
+        "occupancy": {
+          "exp2-pool": [
+            0,
+            0
+          ],
+          "exp2-persistent": [
+            0,
+            1
+          ],
+          "exp2-activity": [
+            0,
+            0
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 1.049425,
+          "interval": 15.879586458206177,
+          "cpu_percent_one_core": 6.608641873401452,
+          "memory_mib_range": [
+            89.13671875,
+            90.62890625
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 1.778435,
+          "interval": 15.879586458206177,
+          "cpu_percent_one_core": 11.19950450020031,
+          "memory_mib_range": [
+            133.33203125,
+            133.59375
+          ]
+        },
+        "requests": 6,
+        "request_status": {
+          "202": 1,
+          "404": 1,
+          "200": 4
+        },
+        "request_timing": {
+          "n": 6,
+          "mean_ms": 141.78035316660953,
+          "p50_ms": 152.75430599990614,
+          "p95_ms": 256.23738500007676,
+          "max_ms": 256.23738500007676
+        },
+        "api_detail_timing": {
+          "n": 0
+        },
+        "api_list_timing": {
+          "n": 0
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "2:quiescent": {
+        "seconds": 18.000139682000054,
+        "sessions_delta": 58,
+        "sessions_interval": 17.02228879928589,
+        "sessions_rate": 3.407297378389749,
+        "connect_counts": {
+          "persistent": 55
+        },
+        "transaction_counts": {
+          "persistent": 55
+        },
+        "connect_timing": {
+          "persistent": {
+            "n": 55,
+            "mean_ms": 7.593596709094444,
+            "p50_ms": 7.245649000196863,
+            "p95_ms": 13.239341000144123,
+            "max_ms": 16.51579600002151
+          }
+        },
+        "transaction_timing": {
+          "persistent": {
+            "n": 55,
+            "mean_ms": 14.963566218193591,
+            "p50_ms": 14.226434999955018,
+            "p95_ms": 22.22755900015727,
+            "max_ms": 30.176947999962067
+          }
+        },
+        "acquire_timing": {
+          "n": 0
+        },
+        "reset_timing": {
+          "n": 0
+        },
+        "pool_size_range": null,
+        "pool_available_range": null,
+        "occupancy": {
+          "exp2-pool": [
+            0,
+            0
+          ],
+          "exp2-persistent": [
+            0,
+            1
+          ],
+          "exp2-activity": [
+            0,
+            0
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 0.459593,
+          "interval": 10.537133693695068,
+          "cpu_percent_one_core": 4.361651027309249,
+          "memory_mib_range": [
+            88.76171875,
+            89.484375
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 1.046849,
+          "interval": 10.537133693695068,
+          "cpu_percent_one_core": 9.934855440112578,
+          "memory_mib_range": [
+            133.0625,
+            142.74609375
+          ]
+        },
+        "requests": 0,
+        "request_status": {},
+        "request_timing": {
+          "n": 0
+        },
+        "api_detail_timing": {
+          "n": 0
+        },
+        "api_list_timing": {
+          "n": 0
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "2:api": {
+        "seconds": 18.000094708999995,
+        "sessions_delta": 155,
+        "sessions_interval": 17.021323204040527,
+        "sessions_rate": 9.106225064994128,
+        "connect_counts": {
+          "persistent": 160
+        },
+        "transaction_counts": {
+          "persistent": 160
+        },
+        "connect_timing": {
+          "persistent": {
+            "n": 160,
+            "mean_ms": 7.972168762496779,
+            "p50_ms": 7.397994000029939,
+            "p95_ms": 10.883171000159564,
+            "max_ms": 40.54646800000228
+          }
+        },
+        "transaction_timing": {
+          "persistent": {
+            "n": 160,
+            "mean_ms": 14.6296916124939,
+            "p50_ms": 13.589388999889707,
+            "p95_ms": 20.663804999912827,
+            "max_ms": 47.50663100003294
+          }
+        },
+        "acquire_timing": {
+          "n": 0
+        },
+        "reset_timing": {
+          "n": 0
+        },
+        "pool_size_range": null,
+        "pool_available_range": null,
+        "occupancy": {
+          "exp2-pool": [
+            0,
+            0
+          ],
+          "exp2-persistent": [
+            0,
+            1
+          ],
+          "exp2-activity": [
+            0,
+            0
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 1.349203,
+          "interval": 15.8110990524292,
+          "cpu_percent_one_core": 8.533265116650508,
+          "memory_mib_range": [
+            89.12890625,
+            89.5859375
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 2.10442,
+          "interval": 15.8110990524292,
+          "cpu_percent_one_core": 13.309764191735168,
+          "memory_mib_range": [
+            132.76171875,
+            133.09765625
+          ]
+        },
+        "requests": 12,
+        "request_status": {
+          "200": 12
+        },
+        "request_timing": {
+          "n": 12,
+          "mean_ms": 141.26075749999245,
+          "p50_ms": 147.32794499991542,
+          "p95_ms": 237.31421799993768,
+          "max_ms": 237.31421799993768
+        },
+        "api_detail_timing": {
+          "n": 6,
+          "mean_ms": 109.28958783332139,
+          "p50_ms": 112.15063200006625,
+          "p95_ms": 147.32794499991542,
+          "max_ms": 147.32794499991542
+        },
+        "api_list_timing": {
+          "n": 6,
+          "mean_ms": 173.2319271666635,
+          "p50_ms": 163.88072400013698,
+          "p95_ms": 237.31421799993768,
+          "max_ms": 237.31421799993768
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "2:workflow": {
+        "seconds": 18.00010943999996,
+        "sessions_delta": 168,
+        "sessions_interval": 17.02253746986389,
+        "sessions_rate": 9.86926892053675,
+        "connect_counts": {
+          "persistent": 140,
+          "activity": 18
+        },
+        "transaction_counts": {
+          "persistent": 140,
+          "activity": 18
+        },
+        "connect_timing": {
+          "persistent": {
+            "n": 140,
+            "mean_ms": 8.259700157148991,
+            "p50_ms": 7.418530999984796,
+            "p95_ms": 13.605751000113742,
+            "max_ms": 25.42497700005697
+          },
+          "activity": {
+            "n": 18,
+            "mean_ms": 7.597249277776225,
+            "p50_ms": 7.246172999884948,
+            "p95_ms": 9.869079000054626,
+            "max_ms": 9.869079000054626
+          }
+        },
+        "transaction_timing": {
+          "persistent": {
+            "n": 140,
+            "mean_ms": 15.939552107129527,
+            "p50_ms": 14.108265999993819,
+            "p95_ms": 27.28730900003029,
+            "max_ms": 47.8748949999499
+          },
+          "activity": {
+            "n": 18,
+            "mean_ms": 48.56555794445841,
+            "p50_ms": 17.974055999957272,
+            "p95_ms": 561.798675000091,
+            "max_ms": 561.798675000091
+          }
+        },
+        "acquire_timing": {
+          "n": 0
+        },
+        "reset_timing": {
+          "n": 0
+        },
+        "pool_size_range": null,
+        "pool_available_range": null,
+        "occupancy": {
+          "exp2-pool": [
+            0,
+            0
+          ],
+          "exp2-persistent": [
+            0,
+            1
+          ],
+          "exp2-activity": [
+            0,
+            1
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 0.444166,
+          "interval": 10.584758043289185,
+          "cpu_percent_one_core": 4.196279198669115,
+          "memory_mib_range": [
+            89.1171875,
+            89.5
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 1.121025,
+          "interval": 10.584758043289185,
+          "cpu_percent_one_core": 10.590936471247334,
+          "memory_mib_range": [
+            132.796875,
+            146.60546875
+          ]
+        },
+        "requests": 9,
+        "request_status": {
+          "202": 1,
+          "404": 1,
+          "200": 7
+        },
+        "request_timing": {
+          "n": 9,
+          "mean_ms": 141.1902673333366,
+          "p50_ms": 153.3788279998589,
+          "p95_ms": 200.94830800007912,
+          "max_ms": 200.94830800007912
+        },
+        "api_detail_timing": {
+          "n": 0
+        },
+        "api_list_timing": {
+          "n": 0
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "workflows": [
+        {
+          "label": "warmup",
+          "seconds": 2.9568292730000394
+        },
+        {
+          "label": "1:workflow",
+          "seconds": 1.6014814320001278
+        },
+        {
+          "label": "2:workflow",
+          "seconds": 2.772003545999951
+        }
+      ],
+      "errors": [],
+      "environment": {
+        "run": "d17f8d9c9f9e4fdc89a64864065410c6",
+        "engine_id": "ce586408-244d-4be1-bfec-797a86f55e1d",
+        "images": {
+          "postgres": "sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94",
+          "sidecar": "sha256:2bb232c9f9cb84eae450ced19f051963668b693df95b2bb416e7d62fabfb89e1",
+          "placement": "sha256:1bf6ffa1da92d1aef1d2a4cff13b3b625292ff460d7d0f9ae1f35a37bc9c9176",
+          "scheduler": "sha256:74fa5c222c786ad975732c85a8dabd8f181d0d068638bf046311939298cfcfad",
+          "runner": "sha256:b04aabc61f6610ceb75e8cd67244d4c9e3e8a3504f5be38b61ff9d5fb35ea34f",
+          "gateway": "sha256:b04aabc61f6610ceb75e8cd67244d4c9e3e8a3504f5be38b61ff9d5fb35ea34f"
+        },
+        "state": "disposed",
+        "fingerprint": {
+          "version": 1,
+          "commit": "0973ea4882cea04a6708c9316e462b502c2d091d",
+          "dirty": true,
+          "patch_sha256": "0d5fe9d6eb1c7a00018e8408648ffa90e0d9709b36e1fe035cccb8a4c97b31cc",
+          "context_sha256": "b709e5f0f7934dd4825055e465196fd556160e6d9465c482d54133d985c853e5",
+          "file_map_sha256": "b709e5f0f7934dd4825055e465196fd556160e6d9465c482d54133d985c853e5"
+        },
+        "lock_hashes": {
+          "requirements-runtime.lock": "1c7d922f21e31cb71942a4d063c0cd2a40ec713e8b13314c983c98ad6baf88bb",
+          "requirements-test.lock": "c28cbd69ade7f5155c7d68f67109acbe8729e84365ee111e226ddc5551992158",
+          "compose.test.yaml": "160a8aac4eae420d6bfb425fd60d2f71e24b364ac3f72fdb56caf9b74bbc7bfd",
+          "scripts/test_stack_pg_pool_experiment.py": "4dec3461589d18d639eb47ae4d7b86a0871b5cad238f4cccfd812030956c7e97",
+          "scripts/test_stack_pg_pool_measure.py": "e9718f0d32badb0b1d7d82cec9797a13b103e5e0b24bfc03d2454d409babe755",
+          "scripts/test_stack_pg_pool_checks.py": "b7135df3abb0618aaea69766826e77e5cc98d42f23a9811a68dac3bbfe82a24b"
+        }
+      },
+      "diagnostic_bytes": 447010,
+      "evidence_directory": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\pii-test-v1\\pii-test-pg-exp2-ar-d17f8d9c9f9e4fdc89a64864065410c6\\evidence"
+    },
+    "B": {
+      "1:quiescent": {
+        "seconds": 18.000175947999878,
+        "sessions_delta": 8,
+        "sessions_interval": 17.030434370040894,
+        "sessions_rate": 0.4697472669324987,
+        "connect_counts": {},
+        "transaction_counts": {
+          "persistent": 53
+        },
+        "connect_timing": {},
+        "transaction_timing": {
+          "persistent": {
+            "n": 53,
+            "mean_ms": 7.064743584896002,
+            "p50_ms": 6.329417999950238,
+            "p95_ms": 12.932930000033593,
+            "max_ms": 19.384622999950807
+          }
+        },
+        "acquire_timing": {
+          "n": 53,
+          "mean_ms": 0.5127346037642263,
+          "p50_ms": 0.49778399989008904,
+          "p95_ms": 0.6632290001107322,
+          "max_ms": 1.2058100001013372
+        },
+        "reset_timing": {
+          "n": 53,
+          "mean_ms": 1.123310735851672,
+          "p50_ms": 0.4144849999647704,
+          "p95_ms": 3.6714269999720273,
+          "max_ms": 8.50305699987075
+        },
+        "pool_size_range": [
+          4,
+          4
+        ],
+        "pool_available_range": [
+          2,
+          3
+        ],
+        "occupancy": {
+          "exp2-pool": [
+            4,
+            4
+          ],
+          "exp2-persistent": [
+            0,
+            0
+          ],
+          "exp2-activity": [
+            0,
+            0
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 0.334929,
+          "interval": 10.763983488082886,
+          "cpu_percent_one_core": 3.111571105351559,
+          "memory_mib_range": [
+            95.4609375,
+            96.04296875
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 1.370007,
+          "interval": 10.763983488082886,
+          "cpu_percent_one_core": 12.727695109498951,
+          "memory_mib_range": [
+            131.1796875,
+            131.6796875
+          ]
+        },
+        "requests": 0,
+        "request_status": {},
+        "request_timing": {
+          "n": 0
+        },
+        "api_detail_timing": {
+          "n": 0
+        },
+        "api_list_timing": {
+          "n": 0
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "1:api": {
+        "seconds": 18.00010915200005,
+        "sessions_delta": 8,
+        "sessions_interval": 17.026458978652954,
+        "sessions_rate": 0.4698569450071831,
+        "connect_counts": {},
+        "transaction_counts": {
+          "persistent": 132
+        },
+        "connect_timing": {},
+        "transaction_timing": {
+          "persistent": {
+            "n": 132,
+            "mean_ms": 6.473250803029521,
+            "p50_ms": 6.296838000025673,
+            "p95_ms": 8.439933000090605,
+            "max_ms": 11.391814000035083
+          }
+        },
+        "acquire_timing": {
+          "n": 132,
+          "mean_ms": 0.43727379546232964,
+          "p50_ms": 0.41158599992741074,
+          "p95_ms": 0.6512570000722917,
+          "max_ms": 1.3496449998910975
+        },
+        "reset_timing": {
+          "n": 132,
+          "mean_ms": 1.4434000378855671,
+          "p50_ms": 1.8700529999478022,
+          "p95_ms": 2.691285000082644,
+          "max_ms": 3.0189119997885427
+        },
+        "pool_size_range": [
+          4,
+          4
+        ],
+        "pool_available_range": [
+          2,
+          3
+        ],
+        "occupancy": {
+          "exp2-pool": [
+            4,
+            4
+          ],
+          "exp2-persistent": [
+            0,
+            0
+          ],
+          "exp2-activity": [
+            0,
+            0
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 0.313524,
+          "interval": 10.583853244781494,
+          "cpu_percent_one_core": 2.962285972309632,
+          "memory_mib_range": [
+            98.14453125,
+            98.36328125
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 1.147702,
+          "interval": 10.583853244781494,
+          "cpu_percent_one_core": 10.843895634757496,
+          "memory_mib_range": [
+            130.9765625,
+            133.5078125
+          ]
+        },
+        "requests": 12,
+        "request_status": {
+          "200": 12
+        },
+        "request_timing": {
+          "n": 12,
+          "mean_ms": 57.677410666675165,
+          "p50_ms": 56.55833900004836,
+          "p95_ms": 74.93075800016413,
+          "max_ms": 74.93075800016413
+        },
+        "api_detail_timing": {
+          "n": 6,
+          "mean_ms": 60.699128833334726,
+          "p50_ms": 62.46093999993718,
+          "p95_ms": 74.93075800016413,
+          "max_ms": 74.93075800016413
+        },
+        "api_list_timing": {
+          "n": 6,
+          "mean_ms": 54.6556925000156,
+          "p50_ms": 56.55833900004836,
+          "p95_ms": 62.968570999828444,
+          "max_ms": 62.968570999828444
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "1:workflow": {
+        "seconds": 18.000141501999906,
+        "sessions_delta": 44,
+        "sessions_interval": 17.027831077575684,
+        "sessions_rate": 2.5840049622024113,
+        "connect_counts": {
+          "activity": 18
+        },
+        "transaction_counts": {
+          "persistent": 109,
+          "activity": 18
+        },
+        "connect_timing": {
+          "activity": {
+            "n": 18,
+            "mean_ms": 8.297558833343524,
+            "p50_ms": 8.112170000003971,
+            "p95_ms": 9.194974000138245,
+            "max_ms": 9.194974000138245
+          }
+        },
+        "transaction_timing": {
+          "persistent": {
+            "n": 109,
+            "mean_ms": 8.14829281652354,
+            "p50_ms": 7.147068999984185,
+            "p95_ms": 13.703167999892685,
+            "max_ms": 39.8784239998804
+          },
+          "activity": {
+            "n": 18,
+            "mean_ms": 59.988460277812315,
+            "p50_ms": 20.217803999912576,
+            "p95_ms": 679.9018520000573,
+            "max_ms": 679.9018520000573
+          }
+        },
+        "acquire_timing": {
+          "n": 109,
+          "mean_ms": 0.5072193119287158,
+          "p50_ms": 0.4569059999539604,
+          "p95_ms": 0.8128709998800332,
+          "max_ms": 1.9978170000740647
+        },
+        "reset_timing": {
+          "n": 109,
+          "mean_ms": 1.4978559541204874,
+          "p50_ms": 1.9063780000578845,
+          "p95_ms": 3.0530659998930787,
+          "max_ms": 4.289516999961052
+        },
+        "pool_size_range": [
+          4,
+          4
+        ],
+        "pool_available_range": [
+          1,
+          3
+        ],
+        "occupancy": {
+          "exp2-pool": [
+            4,
+            4
+          ],
+          "exp2-persistent": [
+            0,
+            0
+          ],
+          "exp2-activity": [
+            0,
+            0
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 0.521806,
+          "interval": 16.100520133972168,
+          "cpu_percent_one_core": 3.2409263530498436,
+          "memory_mib_range": [
+            98.44140625,
+            99.421875
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 1.832656,
+          "interval": 16.100520133972168,
+          "cpu_percent_one_core": 11.382588790613589,
+          "memory_mib_range": [
+            131.17578125,
+            143.19140625
+          ]
+        },
+        "requests": 6,
+        "request_status": {
+          "202": 1,
+          "404": 1,
+          "200": 4
+        },
+        "request_timing": {
+          "n": 6,
+          "mean_ms": 89.05678783340439,
+          "p50_ms": 117.02289700019719,
+          "p95_ms": 130.96133000021837,
+          "max_ms": 130.96133000021837
+        },
+        "api_detail_timing": {
+          "n": 0
+        },
+        "api_list_timing": {
+          "n": 0
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "2:quiescent": {
+        "seconds": 18.000139666999985,
+        "sessions_delta": 8,
+        "sessions_interval": 17.03365921974182,
+        "sessions_rate": 0.46965833335024626,
+        "connect_counts": {},
+        "transaction_counts": {
+          "persistent": 53
+        },
+        "connect_timing": {},
+        "transaction_timing": {
+          "persistent": {
+            "n": 53,
+            "mean_ms": 8.011561773585372,
+            "p50_ms": 7.429764999869803,
+            "p95_ms": 10.408436000034271,
+            "max_ms": 26.00063699992461
+          }
+        },
+        "acquire_timing": {
+          "n": 53,
+          "mean_ms": 0.5720988301661392,
+          "p50_ms": 0.5540590000236989,
+          "p95_ms": 0.947195999970063,
+          "max_ms": 1.2668529998336453
+        },
+        "reset_timing": {
+          "n": 53,
+          "mean_ms": 1.4117806792524308,
+          "p50_ms": 0.4934200001116551,
+          "p95_ms": 3.3848909999960597,
+          "max_ms": 14.026669000031688
+        },
+        "pool_size_range": [
+          4,
+          4
+        ],
+        "pool_available_range": [
+          2,
+          3
+        ],
+        "occupancy": {
+          "exp2-pool": [
+            4,
+            4
+          ],
+          "exp2-persistent": [
+            0,
+            0
+          ],
+          "exp2-activity": [
+            0,
+            0
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 0.279414,
+          "interval": 10.751796960830688,
+          "cpu_percent_one_core": 2.5987655925601887,
+          "memory_mib_range": [
+            99.1796875,
+            99.5234375
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 1.218521,
+          "interval": 10.751796960830688,
+          "cpu_percent_one_core": 11.33318462429239,
+          "memory_mib_range": [
+            131.3515625,
+            131.8515625
+          ]
+        },
+        "requests": 0,
+        "request_status": {},
+        "request_timing": {
+          "n": 0
+        },
+        "api_detail_timing": {
+          "n": 0
+        },
+        "api_list_timing": {
+          "n": 0
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "2:api": {
+        "seconds": 18.000105199000018,
+        "sessions_delta": 8,
+        "sessions_interval": 17.02658987045288,
+        "sessions_rate": 0.46985333298494564,
+        "connect_counts": {},
+        "transaction_counts": {
+          "persistent": 163
+        },
+        "connect_timing": {},
+        "transaction_timing": {
+          "persistent": {
+            "n": 163,
+            "mean_ms": 7.47145378527058,
+            "p50_ms": 6.882632000042577,
+            "p95_ms": 10.969100000011167,
+            "max_ms": 23.663730999942345
+          }
+        },
+        "acquire_timing": {
+          "n": 163,
+          "mean_ms": 0.4841710981592791,
+          "p50_ms": 0.4282499999135325,
+          "p95_ms": 0.650222000103895,
+          "max_ms": 3.7658380001630576
+        },
+        "reset_timing": {
+          "n": 163,
+          "mean_ms": 1.8344638527606476,
+          "p50_ms": 2.02183999999761,
+          "p95_ms": 3.0677590000323107,
+          "max_ms": 13.40574200003175
+        },
+        "pool_size_range": [
+          3,
+          4
+        ],
+        "pool_available_range": [
+          1,
+          3
+        ],
+        "occupancy": {
+          "exp2-pool": [
+            3,
+            4
+          ],
+          "exp2-persistent": [
+            0,
+            0
+          ],
+          "exp2-activity": [
+            0,
+            0
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 0.330436,
+          "interval": 10.622498273849487,
+          "cpu_percent_one_core": 3.110718321446743,
+          "memory_mib_range": [
+            96.3671875,
+            98.88671875
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 1.11109,
+          "interval": 10.622498273849487,
+          "cpu_percent_one_core": 10.459780471184317,
+          "memory_mib_range": [
+            131.78515625,
+            132.0234375
+          ]
+        },
+        "requests": 12,
+        "request_status": {
+          "200": 12
+        },
+        "request_timing": {
+          "n": 12,
+          "mean_ms": 91.63482833338321,
+          "p50_ms": 89.23670800004402,
+          "p95_ms": 156.02462100014236,
+          "max_ms": 156.02462100014236
+        },
+        "api_detail_timing": {
+          "n": 6,
+          "mean_ms": 67.29847216668834,
+          "p50_ms": 61.564209999914965,
+          "p95_ms": 85.31334999997853,
+          "max_ms": 85.31334999997853
+        },
+        "api_list_timing": {
+          "n": 6,
+          "mean_ms": 115.97118450007808,
+          "p50_ms": 114.82236800020473,
+          "p95_ms": 156.02462100014236,
+          "max_ms": 156.02462100014236
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "2:workflow": {
+        "seconds": 18.000133389999974,
+        "sessions_delta": 47,
+        "sessions_interval": 17.02306818962097,
+        "sessions_rate": 2.760959392071053,
+        "connect_counts": {
+          "activity": 18,
+          "pool": 1
+        },
+        "transaction_counts": {
+          "persistent": 161,
+          "activity": 18
+        },
+        "connect_timing": {
+          "activity": {
+            "n": 18,
+            "mean_ms": 9.856038222248268,
+            "p50_ms": 9.485535000067102,
+            "p95_ms": 13.116566000007879,
+            "max_ms": 13.116566000007879
+          },
+          "pool": {
+            "n": 1,
+            "mean_ms": 19.724420000102327,
+            "p50_ms": 19.724420000102327,
+            "p95_ms": 19.724420000102327,
+            "max_ms": 19.724420000102327
+          }
+        },
+        "transaction_timing": {
+          "persistent": {
+            "n": 161,
+            "mean_ms": 8.581059465857676,
+            "p50_ms": 6.670162999853346,
+            "p95_ms": 15.909771999986333,
+            "max_ms": 42.73843400005717
+          },
+          "activity": {
+            "n": 18,
+            "mean_ms": 62.62599144444418,
+            "p50_ms": 24.010274999909598,
+            "p95_ms": 724.0346960002171,
+            "max_ms": 724.0346960002171
+          }
+        },
+        "acquire_timing": {
+          "n": 161,
+          "mean_ms": 0.8307815341541749,
+          "p50_ms": 0.4282049999346782,
+          "p95_ms": 2.190018999954191,
+          "max_ms": 19.519622999951025
+        },
+        "reset_timing": {
+          "n": 161,
+          "mean_ms": 1.9152365341667645,
+          "p50_ms": 1.9758509999974194,
+          "p95_ms": 3.655815000001894,
+          "max_ms": 21.248825999919063
+        },
+        "pool_size_range": [
+          3,
+          4
+        ],
+        "pool_available_range": [
+          0,
+          3
+        ],
+        "occupancy": {
+          "exp2-pool": [
+            3,
+            4
+          ],
+          "exp2-persistent": [
+            0,
+            0
+          ],
+          "exp2-activity": [
+            0,
+            1
+          ]
+        },
+        "pg": {
+          "cpu_seconds": 0.763708,
+          "interval": 16.00939679145813,
+          "cpu_percent_one_core": 4.770373362271083,
+          "memory_mib_range": [
+            98.8125,
+            100.8671875
+          ]
+        },
+        "runner": {
+          "cpu_seconds": 1.900057,
+          "interval": 16.00939679145813,
+          "cpu_percent_one_core": 11.868385953265786,
+          "memory_mib_range": [
+            131.58203125,
+            143.48828125
+          ]
+        },
+        "requests": 12,
+        "request_status": {
+          "202": 1,
+          "404": 1,
+          "200": 10
+        },
+        "request_timing": {
+          "n": 12,
+          "mean_ms": 94.96823816668136,
+          "p50_ms": 89.29440399992927,
+          "p95_ms": 195.46225499993852,
+          "max_ms": 195.46225499993852
+        },
+        "api_detail_timing": {
+          "n": 0
+        },
+        "api_list_timing": {
+          "n": 0
+        },
+        "transaction_failures": 0,
+        "connect_failures": 0,
+        "lock_wait_samples": 0
+      },
+      "workflows": [
+        {
+          "label": "warmup",
+          "seconds": 2.7528909340001064
+        },
+        {
+          "label": "1:workflow",
+          "seconds": 1.2851717119999648
+        },
+        {
+          "label": "2:workflow",
+          "seconds": 3.391528949999838
+        }
+      ],
+      "errors": [],
+      "environment": {
+        "run": "197cdc3a49854084917af999309bedd3",
+        "engine_id": "ce586408-244d-4be1-bfec-797a86f55e1d",
+        "images": {
+          "postgres": "sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94",
+          "sidecar": "sha256:2bb232c9f9cb84eae450ced19f051963668b693df95b2bb416e7d62fabfb89e1",
+          "placement": "sha256:1bf6ffa1da92d1aef1d2a4cff13b3b625292ff460d7d0f9ae1f35a37bc9c9176",
+          "scheduler": "sha256:74fa5c222c786ad975732c85a8dabd8f181d0d068638bf046311939298cfcfad",
+          "runner": "sha256:21cafa5b66208a5cb75adc7cea4d99b0d40d48ed0d753dfdac5e7955542f6ebc",
+          "gateway": "sha256:21cafa5b66208a5cb75adc7cea4d99b0d40d48ed0d753dfdac5e7955542f6ebc"
+        },
+        "state": "disposed",
+        "fingerprint": {
+          "version": 1,
+          "commit": "0973ea4882cea04a6708c9316e462b502c2d091d",
+          "dirty": true,
+          "patch_sha256": "0d5fe9d6eb1c7a00018e8408648ffa90e0d9709b36e1fe035cccb8a4c97b31cc",
+          "context_sha256": "b709e5f0f7934dd4825055e465196fd556160e6d9465c482d54133d985c853e5",
+          "file_map_sha256": "b709e5f0f7934dd4825055e465196fd556160e6d9465c482d54133d985c853e5"
+        },
+        "lock_hashes": {
+          "requirements-runtime.lock": "1c7d922f21e31cb71942a4d063c0cd2a40ec713e8b13314c983c98ad6baf88bb",
+          "requirements-test.lock": "c28cbd69ade7f5155c7d68f67109acbe8729e84365ee111e226ddc5551992158",
+          "compose.test.yaml": "160a8aac4eae420d6bfb425fd60d2f71e24b364ac3f72fdb56caf9b74bbc7bfd",
+          "scripts/test_stack_pg_pool_experiment.py": "4dec3461589d18d639eb47ae4d7b86a0871b5cad238f4cccfd812030956c7e97",
+          "scripts/test_stack_pg_pool_measure.py": "e9718f0d32badb0b1d7d82cec9797a13b103e5e0b24bfc03d2454d409babe755",
+          "scripts/test_stack_pg_pool_checks.py": "b7135df3abb0618aaea69766826e77e5cc98d42f23a9811a68dac3bbfe82a24b"
+        }
+      },
+      "diagnostic_bytes": 743117,
+      "evidence_directory": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\pii-test-v1\\pii-test-pg-exp2-br-197cdc3a49854084917af999309bedd3\\evidence"
+    }
+  },
+  "correctness": {
+    "passed": [
+      "rollback-and-reuse",
+      "bounded-exhaustion",
+      "session-cleanup-and-physical-reuse",
+      "bounded-concurrent-backpressure",
+      "concurrent-operations-and-set-local",
+      "cancellation-rollback-and-reuse",
+      "owner-and-tenant-repository-isolation",
+      "foreign-loop-fallback-and-close-rejection",
+      "terminated-session-detection-and-reconnection",
+      "injected-connect-outage-and-recovery"
+    ],
+    "closed": true
+  },
+  "recovery": {
+    "started": 1792315342.2781708,
+    "checks": [
+      {
+        "name": "focused-pool-checks",
+        "exit": 0
+      },
+      {
+        "name": "real-postgres-outage",
+        "status": 503
+      },
+      {
+        "name": "postgres-recovery-read",
+        "status": 200
+      },
+      {
+        "name": "worker-restart-fresh-durable-work",
+        "status": "saved",
+        "seconds": 0.9380000000237487
+      }
+    ],
+    "ended": 1792315362.567369
+  },
+  "preserved_failures": {
+    "prepared_statement_reset": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\pii-test-v1\\pii-test-pg-exp2-b-1dcf489cbb04426da42c0b4899ca03ef\\evidence",
+    "initial_concurrency_assumption": "C:\\Users\\ADMIN\\AppData\\Local\\Temp\\pii-test-v1\\pii-test-pg-exp2-br-197cdc3a49854084917af999309bedd3\\evidence\\first-exp2-correctness-command.json"
+  },
+  "correctness_v2_sha256": "b63a4370f7afcfe0db8971f3446f87fc95e80188560b3ae3a4c8a0b38d6d0dcb"
+}

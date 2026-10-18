@@ -302,3 +302,11 @@ historical refs and accounting. Use the existing Inbox for final briefs.
 Unpaid local verification uses Python 3.11 FAST, disposable PostgreSQL/Dapr
 INTEGRATION and browser fixtures. Never point tests at the running DEV database
 or inherit provider credentials. See [the contract](../contracts/recurring-fulfilment-v0.1.md).
+
+
+PostgreSQL application pooling is opt-in and disabled by default. The ASGI lifespan
+owns one bounded Psycopg async pool per `Database` and persistent event loop; Dapr
+activity loops continue opening one connection per transaction. No Dapr state-store,
+telemetry, schema, authorization or reconciliation policy changes are involved.
+Configuration, resource limits, shutdown and rollback are documented in
+[the implementation report](../../docs/performance/postgres-pooling-implementation-2026-10-18.md).

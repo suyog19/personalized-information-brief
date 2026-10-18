@@ -9,6 +9,7 @@ from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepos
 from pib.adapters.postgres.database import Database
 from pib.adapters.postgres.evidence import PostgresConversationRepository, PostgresEvidenceMetadata
 from pib.adapters.postgres.memory import PostgresMemory
+from pib.adapters.postgres.pool import PoolSettings
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.telemetry import PostgresTelemetry
 from pib.agents.intent_formation.canonicalization import (
@@ -143,7 +144,7 @@ def production_application(
         ),
     )
     return compose_durable(
-        database=Database(dsn),
+        database=Database(dsn, pool_settings=PoolSettings.from_environment()),
         model=model,
         authorization=PlatformIAM(iam_base_url, aws_region),
         versions=versions,

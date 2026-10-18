@@ -315,3 +315,11 @@ This is a feature-branch implementation candidate, not Cluster 2 acceptance. See
 [the assessment](../implementation/cluster2-recurring-fulfilment-v0.1.md) and
 [the contract](../contracts/recurring-fulfilment-v0.1.md) for supported cadence,
 DST/recovery policies, lifecycle fences, retained history and review gates.
+
+
+PostgreSQL application pooling is opt-in and disabled by default. The ASGI lifespan
+owns one bounded Psycopg async pool per `Database` and persistent event loop; Dapr
+activity loops continue opening one connection per transaction. No Dapr state-store,
+telemetry, schema, authorization or reconciliation policy changes are involved.
+Configuration, resource limits, shutdown and rollback are documented in
+[the implementation report](../../docs/performance/postgres-pooling-implementation-2026-10-18.md).

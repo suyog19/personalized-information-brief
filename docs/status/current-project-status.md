@@ -331,3 +331,11 @@ was produced. Original configuration and personal monitoring states were restore
 See the [demonstration report](../implementation/cluster2-real-iam-demonstration-2026-10-15.md)
 for the six-call accounting, retained uncertainty and required correction.
 Cluster 2 remains **not functionally accepted**; the workbook is unchanged.
+
+
+PostgreSQL application pooling is opt-in and disabled by default. The ASGI lifespan
+owns one bounded Psycopg async pool per `Database` and persistent event loop; Dapr
+activity loops continue opening one connection per transaction. No Dapr state-store,
+telemetry, schema, authorization or reconciliation policy changes are involved.
+Configuration, resource limits, shutdown and rollback are documented in
+[the implementation report](../../docs/performance/postgres-pooling-implementation-2026-10-18.md).
