@@ -186,3 +186,12 @@ immutable provenance and explicit reconciliation. No automatic hash refresh is a
 Roll back this MVP by reverting its narrow files; no workbook, database, evidence,
 financial ledger or application rollback is required. Stop after local commit;
 push/PR/hosted CI require separately approved scope and runner-minute/cost ceiling.
+
+## Phase 2: selected execution evidence
+
+The [execution pilot](execution-pilot-v1.md) extends the read-only registry with
+separate run receipts and generated capability reports. The original v0.1 coverage
+snapshot above remains a static mapping report with zero executions; it is not the
+Phase 2 execution assessment. Registry definitions, all 78 workbook IDs and all 12
+scenario definitions remain unchanged. PASS/FAIL/SKIP/ERROR live in separate execution
+records, never in workbook status or owner-acceptance fields.
