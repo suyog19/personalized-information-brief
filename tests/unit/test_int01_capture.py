@@ -125,7 +125,15 @@ def test_invalid_capture_has_no_side_effects(capture, body: dict) -> None:
 
 
 @pytest.mark.pii_case("INT-01-TC-005", behavior="INT-01-B03")
-@pytest.mark.parametrize("field", ["user_id", "tenant_id", "principal", "limits"])
+@pytest.mark.parametrize(
+    "field",
+    [
+        pytest.param("user_id", id="user-id"),
+        pytest.param("tenant_id", id="tenant-id"),
+        pytest.param("principal", id="principal"),
+        pytest.param("limits", id="limits"),
+    ],
+)
 def test_user_cannot_supply_trusted_capture_fields(capture, field: str) -> None:
     service, repository, runtime = capture
     status, value, _ = support.http(
@@ -150,7 +158,10 @@ def test_known_secret_message_is_rejected_before_admission(capture) -> None:
 
 
 @pytest.mark.pii_case("INT-01-TC-007", behavior="INT-01-B06")
-@pytest.mark.parametrize("token", ["", "bad"])
+@pytest.mark.parametrize(
+    "token",
+    [pytest.param("", id="missing"), pytest.param("bad", id="invalid")],
+)
 def test_capture_requires_authenticated_session(capture, token: str) -> None:
     service, repository, runtime = capture
     status, _, _ = support.http(
