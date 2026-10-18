@@ -213,11 +213,17 @@ def test_gateway_port_cannot_be_substituted_with_another_stack():
 
 
 def test_occupied_port_rejected_before_any_docker_operation(monkeypatch):
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
-        if not 20000 <= port <= 59999:
-            pytest.skip("OS selected a port outside TEST range")
+    for port in range(20000, 60000):
+        listener = socket.socket()
+        try:
+            listener.bind(("127.0.0.1", port))
+        except OSError:
+            listener.close()
+            continue
+        break
+    else:
+        pytest.fail("No admissible TEST port is free")
+    with listener:
         listener.listen()
         monkeypatch.setattr(stack, "inspect_context", lambda: pytest.fail("Docker was called"))
         with pytest.raises(OSError):
@@ -229,3 +235,20 @@ def test_mutable_image_tags_rejected():
     m["images"]["runner"] = "pii-runtime:local-dev"
     with pytest.raises(stack.Rejected):
         stack.validate_manifest(m)
+
+
+def test_receipt_recovery_cannot_adopt_replaced_container(monkeypatch, tmp_path):
+    m = manifest()
+    original = m["resources"]["containers"]["runner"]
+    replacement = container(m)
+    replacement["Id"] = "d" * 64
+    monkeypatch.setattr(
+        stack,
+        "docker",
+        lambda *a, **k: "new-id" if a[0] == "container" and a[-1].endswith("-runner$") else "",
+    )
+    monkeypatch.setattr(stack, "inspect", lambda *a: replacement)
+    with pytest.raises(stack.Rejected):
+        stack.capture(tmp_path, m)
+    assert m["resources"]["containers"]["runner"] == original
+    assert not (tmp_path / "manifest.json").exists()

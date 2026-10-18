@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import shutil
 import socket
 import subprocess
@@ -300,9 +301,13 @@ def create(owner: str, port: int | None) -> Path:
     if port is None:
         for _ in range(32):
             with socket.socket() as sock:
-                sock.bind(("127.0.0.1", 0))
-                candidate = sock.getsockname()[1]
-            if 20000 <= candidate <= 59999:
+                candidate = 20000 + secrets.randbelow(40000)
+                try:
+                    if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                        sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                    sock.bind(("127.0.0.1", candidate))
+                except OSError:
+                    continue
                 port = candidate
                 break
         if port is None:
@@ -355,6 +360,12 @@ def capture(directory: Path, m: dict) -> None:
             obj = inspect("network", name)
             owner_check(m, obj, "network", suffix)
             found["networks"][network] = obj["Id"]
+    # Receipt recovery may discover previously unrecorded partial setup, but must
+    # never silently adopt a replacement for an already recorded immutable ID.
+    for kind, resources in m.get("resources", {}).items():
+        for name, target in resources.items():
+            if found[kind].get(name) != target:
+                raise Rejected("Recorded TEST resource was removed or replaced")
     m["resources"] = found
     save(directory, m)
 
