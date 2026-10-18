@@ -195,3 +195,10 @@ snapshot above remains a static mapping report with zero executions; it is not t
 Phase 2 execution assessment. Registry definitions, all 78 workbook IDs and all 12
 scenario definitions remain unchanged. PASS/FAIL/SKIP/ERROR live in separate execution
 records, never in workbook status or owner-acceptance fields.
+
+## Phase 3 two-user pilot
+
+[Issue #98 two-user report](two-user-pilot-v1.md) records two three-interaction
+synthetic TEST journeys, actual API/browser receipts, separate DEV IAM status,
+capability/NFR mappings and remaining consent/semantic gaps. No acceptance or
+workbook status changes follow from these deterministic outcomes.
