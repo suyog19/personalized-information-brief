@@ -1,7 +1,10 @@
 """Scanner exceptions cannot hide new credentials or changed source snapshots."""
 
 import json
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from scripts import check_onboarding_readiness as scanner
 
@@ -78,3 +81,82 @@ def test_archive_allows_relocation_but_preserves_link_labels(monkeypatch, tmp_pa
     assert scanner.archive_failures() == []
     (directory / name).write_text("[changed claim](new.md)", "utf-8")
     assert len(scanner.archive_failures()) == 1
+
+
+REVIEW = "docs/performance/Issue91_Independent_Review_2026-10-18.md"
+REPOSITORY = Path(__file__).resolve().parents[2]
+REVIEW_BYTES = (REPOSITORY / REVIEW).read_bytes()
+
+
+def setup_raw_review(monkeypatch, tmp_path, data=REVIEW_BYTES, name=REVIEW):
+    file = tmp_path / name
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_bytes(data)
+    policy = json.loads((REPOSITORY / "scripts/onboarding-scan-review.json").read_bytes())
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/onboarding-scan-review.json").write_text(json.dumps(policy), "utf-8")
+    monkeypatch.setattr(scanner, "ROOT", tmp_path)
+    monkeypatch.setattr(scanner, "tracked", lambda: [file])
+    monkeypatch.setattr(scanner, "archive_failures", lambda: [])
+    return file
+
+
+def test_exact_raw_review_is_exempt(monkeypatch, tmp_path):
+    setup_raw_review(monkeypatch, tmp_path)
+    assert scanner.main() == 0
+
+
+@pytest.mark.parametrize("mutation", ["lf", "cr", "content", "whitespace", "invalid_utf8"])
+def test_changed_raw_review_is_not_exempt(monkeypatch, tmp_path, capsys, mutation):
+    modified = {
+        "lf": REVIEW_BYTES.replace(b"\r\n", b"\n"),
+        "cr": REVIEW_BYTES.replace(b"\r\n", b"\r"),
+        "content": REVIEW_BYTES + b"changed content",
+        "whitespace": REVIEW_BYTES + b" ",
+        "invalid_utf8": REVIEW_BYTES + b"\xff",
+    }[mutation]
+    assert modified != REVIEW_BYTES
+    setup_raw_review(monkeypatch, tmp_path, modified)
+    assert scanner.main() == 1
+    assert "copied document changed" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name", ["docs/performance/unrelated.md", "elsewhere/" + REVIEW])
+def test_raw_review_exception_requires_exact_path(monkeypatch, tmp_path, capsys, name):
+    setup_raw_review(monkeypatch, tmp_path, name=name)
+    assert scanner.main() == 1
+    assert "broken local link" in capsys.readouterr().out
+
+
+def test_raw_snapshot_still_checks_credentials(monkeypatch, tmp_path, capsys):
+    token = "ghp_" + "x" * 30
+    data = token.encode()
+    setup_raw_review(monkeypatch, tmp_path, data)
+    policy_path = tmp_path / "scripts/onboarding-scan-review.json"
+    policy = json.loads(policy_path.read_bytes())
+    # A matching raw snapshot must still run the ordinary credential checks.
+    import hashlib
+
+    policy["copied_document_links"][REVIEW]["raw_sha256"] = hashlib.sha256(data).hexdigest()
+    policy_path.write_text(json.dumps(policy), "utf-8")
+    assert scanner.main() == 1
+    output = capsys.readouterr().out
+    assert "potential GitHub token" in output and token not in output
+
+
+def test_legacy_snapshot_normalization_is_unchanged(monkeypatch, tmp_path):
+    file = setup_scan(monkeypatch, tmp_path, "[upstream](missing.md)\n", snapshot=True)
+    for ending in (b"\r\n", b"\n"):
+        file.write_bytes(b"[upstream](missing.md)" + ending)
+        assert scanner.main() == 0
+
+
+def test_review_whitespace_attribute_is_exact_path_only(tmp_path):
+    subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+    (tmp_path / ".gitattributes").write_bytes((REPOSITORY / ".gitattributes").read_bytes())
+    paths = [REVIEW, REVIEW + ".changed", "elsewhere/" + REVIEW, "docs/performance/unrelated.md"]
+    result = subprocess.check_output(
+        ["git", "-C", str(tmp_path), "check-attr", "whitespace", "--", *paths], text=True
+    ).splitlines()
+    assert result[0] == REVIEW + ": whitespace: -blank-at-eol,cr-at-eol"
+    assert result[1:] == [name + ": whitespace: unspecified" for name in paths[1:]]

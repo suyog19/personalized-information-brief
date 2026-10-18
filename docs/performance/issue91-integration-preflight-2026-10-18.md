@@ -2,10 +2,11 @@
 
 18 October 2026. Implementation/evidence revision:
 `fe0407b06586950f99a6407aa33866ef08fc4c9f` on
-`feat/issue91-isolated-test-diagnostics`. This follow-up changes documentation only;
-its final documentation commit is reported separately. No rebase, branch merge,
-code correction, further independent review, Docker operation or completed test
-suite rerun is part of this preflight.
+`feat/issue91-isolated-test-diagnostics`. The original preflight changed documentation only;
+its documentation commit was reported separately. The subsequent owner-authorized
+onboarding correction changes only the raw-byte guard, exact-file metadata, focused
+tests and readiness notes. No rebase, branch merge, further independent review,
+Docker operation or unrelated completed suite rerun is part of this work.
 
 ## Owner decision and supported scope
 
@@ -81,7 +82,7 @@ not an added TEST runtime stage. No #92 file or pinned reference needs modificat
 Compatibility is supported by ancestry/path/reference checks, not a claim that a
 combined-tree regression or live TEST-stack run was performed.
 
-## Newly identified onboarding blockers: owner decision required
+## Historical onboarding blockers and authorized raw-byte correction
 
 The existing onboarding guard was run because the preserved review and newly
 prepared documentation have not previously received this gate. It exits 1 with
@@ -91,12 +92,12 @@ notices**, also only in that byte-preserved CRLF review (including its original
 Markdown hard breaks). These are predictable onboarding CI failures, independent
 of Issue #92 compatibility and the six owner-accepted safety corrections.
 
-PR readiness is therefore **BLOCKED** pending the owner's decision on a minimal
-preservation-compatible metadata fix. Do not spend hosted CI on these known failures.
-No scanner, policy file, Git attribute or historical review was changed to mask them.
-No new correction/review cycle has been initiated.
+At that preflight, PR readiness was **BLOCKED** pending a preservation-compatible
+metadata correction. The owner subsequently authorized the narrow correction
+without another independent review. The historical nine links and 92 whitespace
+notices above remain recorded; the historical review itself is never rewritten.
 
-Concrete proposed changes, **not applied**:
+The original proposal (historical, not applied) was:
 
 1. Register only this immutable review in the existing
    `copied_document_links` map in
@@ -118,9 +119,32 @@ The complete proposed patch is preserved privately at
 `preflight.json` records the target/implementation revisions, preserved evidence
 checks, failure counts and proposed unapproved CI allowance.
 
-After an owner decision, only the affected onboarding/link/diff checks and metadata
-integrity checks would be necessary; this does not justify repeating completed
-Docker/live verification or commissioning another independent review.
+The normalized proposal failed a focused byte-preservation regression: CRLF-to-LF
+modification retained the normalized digest and incorrectly passed onboarding. That
+failure is retained under `%TEMP%/pii-issue91-onboarding-scope-20261018/`; it is not
+relabeled as a success.
+
+The owner then explicitly authorized SHA-256 over raw bytes. The applied correction
+registers only the exact review path with `raw_sha256` equal to
+`6a0508b7e75203e3ad998f069e38e68f33df648fd7faab98199ce0cd92efa092`.
+It does not use the normalized digest for this review. The scanner verifies raw
+bytes before text decoding; changed bytes, including line endings and invalid UTF-8,
+fail closed. Existing registrations retain their normalized digest behavior and all
+ordinary link/credential checks. The exact-file Git whitespace attribute preserves
+the historical CRLF/hard breaks; it is path-scoped, while the onboarding raw-byte
+guard rejects modified content at that path. No other file's whitespace policy changes.
+
+Focused validation: **16 passed**, including the five existing scanner tests,
+changed LF/CR/content/whitespace/invalid-UTF8 rejection, exact-path rejection,
+continued credential scanning, unchanged legacy normalization and exact-path-only
+Git attributes. The original review and unrelated atlas edit remain byte-identical.
+Only focused tests, onboarding verification, affected lint/format and diff checks
+are used; no completed Docker/live or unrelated suite is repeated. PR preparation
+is **READY** for the required hosted-spend authorization: onboarding verification
+passes over 4,275 tracked paths and 1,127 relative links (40 copied-source links;
+five reviewed non-secret patterns), and the affected/full-PR diff formatting checks
+pass. These results do not authorize push, PR, CI or merge. No additional independent
+review was commissioned.
 
 ## One ready-PR hosted CI proposal (not authorized)
 
@@ -178,6 +202,7 @@ and reported, not automatically retried. Final owner merge approval remains sepa
 
 The [final PR description](issue91-pr-draft-v0.1.md) is local only, targeting
 `sj-integrated`. No code reconciliation is necessary on the fetched target. The
-known onboarding preservation blockers above require a decision before push/PR/CI.
+historical onboarding preservation blockers above are resolved by the authorized
+raw-byte guard; explicit spending authorization is still required before push/PR/CI.
 No further independent review is requested or represented as required by this owner
 decision. All original review/correction evidence and residual limitations remain.

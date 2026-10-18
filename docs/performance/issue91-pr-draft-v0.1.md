@@ -2,9 +2,10 @@
 
 Target: `sj-integrated`. Source: `feat/issue91-isolated-test-diagnostics`.
 Implementation/live-evidence revision: `fe0407b06586950f99a6407aa33866ef08fc4c9f`.
-Later preparation changes are documentation only. Not pushed or opened.
-Preparation status: **BLOCKED by historical-review onboarding metadata**; see
-[preflight and proposed decision](issue91-integration-preflight-2026-10-18.md).
+Later preparation adds documentation and the narrow onboarding preservation guard;
+TEST/application runtime implementation is unchanged. Not pushed or opened.
+Preparation status: **READY for hosted-spend authorization**; see
+[preflight and owner decision](issue91-integration-preflight-2026-10-18.md).
 Refs #91; this does not resume Cluster 5 / PR #90.
 
 ## Problem and resulting behavior
@@ -72,17 +73,23 @@ Dirty attribution includes the unrelated atlas edit, which remains uncommitted a
 excluded. No later documentation tip or prospective merged tree is relabelled as
 live-tested; no completed test suite was repeated in this preflight.
 
-## Integration and remaining preflight blockers
+## Integration and onboarding correction
 
 Fetched target: `b3eceb32e1ccaa43ee196fcbb2d36770d8b19756` (PR #93 / Issue #92).
 Common base: `cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66`. There is no changed-file overlap
 or simulated merge conflict; all 16 declared traceability reference digests match.
 No accepted #92 file, report, mapping or workflow changes. No rebase/merge occurred.
 
-Onboarding currently rejects nine absolute editor links and reports 92 CRLF/whitespace
-notices in the unchanged historical review. The preflight contains a concrete,
-exact-file copied-document registration and Git-attribute proposal, **not applied**
-pending an owner decision. Do not trigger paid CI on these known failures.
+The initial onboarding preflight rejected nine historical editor links and reported
+92 CRLF/whitespace notices in the unchanged review; those findings remain documented.
+The normalized-digest proposal failed byte-preservation validation and was not applied.
+The owner authorized an exact-path **raw-byte SHA-256** registration instead. The
+scanner checks it before text decoding, rejecting changed line endings/content;
+legacy registrations and all other checks remain unchanged. Only the review gets
+the historical whitespace attribute, and its bytes remain unchanged. All 16 focused
+scanner tests pass, including unrelated/modified-file rejection and credential checks.
+Onboarding verification passes over 4,275 tracked paths and 1,127 relative links,
+and affected/full-PR diff formatting checks pass. No additional independent review occurred.
 
 ## Limitations and safeguards
 
@@ -114,7 +121,7 @@ needed; DEV application data requires no rollback.
 
 ## CI and approval boundary
 
-After the onboarding blockers are resolved, one ready PR selects five Foundation
+With the onboarding blockers resolved, one ready PR selects five Foundation
 jobs (scope, Python, web, integration/browser, gate) plus onboarding. Configured job
 timeouts total 37 Linux minutes; expected rounded usage is 15-25 minutes; proposed
 conservative allowance is **43 runner-minutes / USD0.40 total** (USD0.258 compute
