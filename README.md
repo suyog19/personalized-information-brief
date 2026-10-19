@@ -1,11 +1,8 @@
 # Personalized Information Brief (PIB)
 
-**19 October: Cluster 6 engineering incomplete.** Full implementation is now
-owner-authorized. A [dormant backend foundation](docs/implementation/cluster6-engineering-checkpoint-v0.1.md)
-adds contracts, assurance components and private PostgreSQL persistence with local
-evidence and independent review. Conversational API/UI, Runtime/child execution and
-C5/financial composition are not connected. UX-04/05 and demonstration remain
-unfinished. Earlier approval wording below describes the architecture checkpoint.
+**19 October: Cluster 6 integrated engineering candidate.** Brief Inbox conversations, reviewed answers, focused child research, C5 handoffs and inclusive financial admission are implemented. The unpaid PostgreSQL/Dapr/Chrome journey passes with synthetic semantics. Real-model calibration, owner manual demonstration/acceptance and hosted CI remain unrun. [Engineering report](docs/implementation/cluster6-engineering-report-v0.2.md).
+
+Earlier dated entries below are historical.
 
 **19 October: Cluster 6 architecture documentation.** Shared Conversational
 Intelligence contracts, lifecycle/financial rules and critical scenarios are recorded

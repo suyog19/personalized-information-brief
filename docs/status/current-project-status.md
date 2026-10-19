@@ -1,12 +1,8 @@
 # PIB development status
 
-**19 October: Cluster 6 implementation authorized; engineering incomplete.**
-[The local foundation checkpoint](../implementation/cluster6-engineering-checkpoint-v0.1.md)
-has contract/assurance and PostgreSQL evidence with independent review. All 28 complete
-integrated scenarios, semantic studies and browser acceptance remain NOT RUN. No
-successful conversational answer/child result is exposed. Routine remaining work
-needs no new increment approval. C4 quarantine and C5 limits remain intact. Older
-documentation-only authorization statements below are historical.
+**19 October: Cluster 6 integrated engineering candidate, acceptance pending.** The [continuation report](../implementation/cluster6-engineering-report-v0.2.md) supersedes the dormant foundation checkpoint. API/UI, existing Runtime, actual-text review, independent child research, C5 reuse and aggregate accounting are implemented; unpaid local integration/browser evidence is separate from unrun real-model and owner acceptance. Workbook capability statuses remain unchanged.
+
+Earlier dated entries below are historical.
 
 **19 October: Cluster 6 documentation and architecture only.** The owner accepts
 modular Shared Conversational Intelligence; formal contracts and critical scenarios

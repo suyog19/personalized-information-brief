@@ -1,10 +1,8 @@
 # PIB full-stack local developer setup (Windows DEV)
 
-**19 October: Cluster 6 foundation only.** Migration 0036 adds bounded private
-conversation storage and extends the existing controlled purge. The new semantic
-and assurance helpers are dormant; normal startup exposes no conversation endpoint
-or child investigation. Do not enable provider calls or reuse a prior programme to
-exercise them. [Checkpoint and unrun prerequisites](../implementation/cluster6-engineering-checkpoint-v0.1.md).
+**19 October: Cluster 6 integrated candidate.** Apply migrations through 0039. Conversation endpoints/UI exist; semantic/child execution requires new explicit financial binding, real DEV IAM, current source rights and existing independent privacy/restore policy. No historical C5 allocation is available. [Setup, unpaid browser reproduction and acceptance limits](../implementation/cluster6-engineering-report-v0.2.md#f-local-demonstration-and-setup).
+
+Earlier dated entries below are historical.
 
 **19 October: Cluster 5 minimum closure verification.** The owner resumed
 bounded unpaid corrections; earlier pause notices below describe historical state.

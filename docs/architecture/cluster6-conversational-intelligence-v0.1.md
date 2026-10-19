@@ -1,5 +1,10 @@
 # Cluster 6: minimum Conversational Intelligence architecture v0.1
 
+Implementation supplement, 19 October: the [integrated engineering report](../implementation/cluster6-engineering-report-v0.2.md)
+maps this accepted architecture to actual components, append-only migrations,
+independent review and executed evidence. The original design below remains
+unchanged; its prospective wording records Gate A, not current implementation state.
+
 19 October 2026. Documentation-only design; source baseline `sj-integrated`
 `50c993b770118c5124ed220497e159438381cc56`. Owner accepts Option 2, Shared
 Conversational Intelligence. [Contracts](../contracts/conversational-intelligence-v0.1.md),

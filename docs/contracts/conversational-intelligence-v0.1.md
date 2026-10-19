@@ -1,5 +1,11 @@
 # Conversational Intelligence contracts v0.1
 
+Implementation attribution, 19 October: context/outcome/review and focused scope
+remain v0.1. Understanding prompt is v0.2; private persisted completion is v0.2 to
+carry the distinct ANSWER_REVIEW manifest with identical cumulative dependencies.
+No released completion existed in the dormant foundation. The accepted authority
+and lifecycle semantics below remain unchanged. See [implementation and evidence](../implementation/cluster6-engineering-report-v0.2.md).
+
 19 October 2026. Documentation-only Cluster 6 design on `sj-integrated` baseline
 `50c993b770118c5124ed220497e159438381cc56`. Owner accepts Shared Conversational
 Intelligence and the three conceptual contracts; this record formalizes them with

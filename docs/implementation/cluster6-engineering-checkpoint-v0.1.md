@@ -1,5 +1,8 @@
 # Cluster 6 engineering checkpoint — incomplete
 
+> Historical checkpoint, superseded by [the integrated continuation report](cluster6-engineering-report-v0.2.md). Original evidence and limitations below are preserved.
+
+
 19 October 2026. **This revision does not deliver the full authorized Cluster 6
 assignment. Do not merge or present it as demonstration/acceptance ready.** Routine
 implementation remains authorized. Financial approval is a separate prerequisite

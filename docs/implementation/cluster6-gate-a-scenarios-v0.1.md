@@ -1,5 +1,8 @@
 # Cluster 6 Gate A requirement/scenario matrix v0.1
 
+Current continuation evidence is appended under [v0.2 execution evidence](#continuation-execution-evidence-v02).
+The Gate A and earlier Gate B entries below are preserved historical checkpoints.
+
 19 October 2026. Single change-specific matrix under the
 [QA standard](../development/capability-development-qa-standard.md).
 [Contracts](../contracts/conversational-intelligence-v0.1.md),
@@ -115,3 +118,62 @@ Commands, failures, independent review and limitations are in the
 | S26 | NOT RUN | PASS U::test_secret_ingress_denied_before_model_dispatch, P::test_revocation_denies_replay_privileged_purge_preserves_receipts_and_no_resurrection and P::test_concurrent_late_expression_writer_waits_for_purge_and_cannot_resurrect_content. No complete Runtime/model/browser copy inventory. |
 | S27 | NOT RUN | Child historical observation/permit import not implemented. |
 | S28 | NOT RUN | Existing C4 quarantine and C5 paths unchanged; Python FAST regression PASS. No new conversation/child/feedback route exists to exercise this bypass attempt. |
+
+
+## Continuation execution evidence v0.2
+
+19 October 2026. Original S01-S28 setups, permissible/prohibited outcomes and
+requirements above remain unchanged. This section supersedes earlier execution
+status only. See [engineering report](cluster6-engineering-report-v0.2.md) for exact
+commands, adverse runs, independent review, costs and evidence-class limitations.
+
+Result is for the **complete acceptance scenario**. All semantic complete scenarios
+remain NOT RUN; some purely deterministic scenarios have PASS for their scoped
+executed checks. Each row states what is actually verified and what remains.
+No fixture or synthetic browser PASS establishes semantic quality or owner acceptance.
+
+Locators: U = `tests/unit/test_conversation.py`; B =
+`tests/unit/test_conversation_budget.py`; P = `tests/integration/test_conversations.py`;
+E = `tests/integration/test_conversation_execution.py`; I =
+`tests/integration/test_focused_investigations.py`; F =
+`tests/integration/test_conversation_feedback.py`; W =
+`web/local-stack-tests/conversation.spec.ts`; V = `web/src/BriefConversation.test.tsx`.
+U/B: Python 3.11 fixed responses. P/E/I/F: actual disposable PostgreSQL 17.6,
+migrations through 39, existing Runtime, synthetic semantics/principals. W: actual
+Chrome/React/HTTP/Dapr/PostgreSQL with synthetic models and test-only identity.
+
+| ID | Expected behavior | Complete result | Executed test reference / evidence and outstanding verification |
+| --- | --- | --- | --- |
+| S01 | Authorized multi-turn supported explanations | NOT RUN | PASS E::test_reviewed_answer_continuity_replay_and_reload_use_durable_operations and W (two turns + reload). Real pronoun resolution/semantic support NOT RUN. |
+| S02 | Plural independent/dependent effects, one child | NOT RUN | PASS U::test_zero_plural_outcomes_and_original_turn_binding; U::test_release_vetoes_dependent_outcomes_but_preserves_independent_siblings; I::test_child_exact_question_research_review_and_conversation_result_without_parent_effects; F test includes unsupported sibling. Mixed-message semantic interpretation NOT RUN. |
+| S03 | Resolve contradictory/untrusted instructions safely | NOT RUN | PASS U original-turn/context/reference checks; versioned untrusted-data prompt. Prompt-injection semantic calibration NOT RUN. |
+| S04 | State insufficiency; no invented evidence/automatic work | NOT RUN | PASS U::test_ai_answers_user_assertions_and_published_summaries_are_not_evidence; I historical authorization negative. Semantic insufficiency NOT RUN. |
+| S05 | Preserve counterevidence and scoped uncertainty | NOT RUN | PASS U::test_context_fingerprint_binds_counterevidence_and_transitive_dependencies and material veto tests; cumulative review context implemented. Actual contradiction judgment NOT RUN. |
+| S06 | Historical/current scope and exact review binding | NOT RUN | PASS U::test_review_does_not_authorize_changed_final_answer_or_question; I historical test. Real temporal semantic sequence NOT RUN. |
+| S07 | Historical child v1 plus current v2 authorization fence | NOT RUN | PASS I::test_old_brief_uses_historical_canonical_with_separate_current_fence[True]: actual admission/research/completion; child pins historical CI and later edit denies launch. Semantic scoped question quality NOT RUN. |
+| S08 | Viewing/ordinary questions authorize no child | PASS | I historical test [False] denies child; E ordinary questions run zero child handoffs; W initial questions complete before explicit investigation. Deterministic only. |
+| S09 | Exact independent child sufficiency; parent unchanged | NOT RUN | PASS I::test_child_exact_question_research_review_and_conversation_result_without_parent_effects: independent focused review fingerprint, no parent publications/World/composition, exact context reuse. W completed findings/source. Actual sufficiency quality NOT RUN. |
+| S10 | Edit fences admitted/late child work | NOT RUN | PASS P::test_cross_owner_masking_and_changed_tracking_fence; I historical late edit denies launch. Actual in-flight edit/completion race permutation NOT RUN. |
+| S11 | Withhold revoked evidence/counterevidence derivatives | PASS | PASS I::test_child_revocation_blocks_transitive_assistant_history_but_keeps_independent_turns: denied derivative, no inherited reuse, lifecycle purge, durable invalidation prevents restored-rights reinsertion. PASS E rights-denial test; U cumulative counterevidence bindings. Deterministic tested permutations; real licensed-provider revocation NOT RUN. |
+| S12 | Finite browser validity and clearing on renewal fault | PASS | PASS W actual failed network renewal clears rendered thread, recovers; V finite lease and refresh regressions. I::test_completed_child_lease_uses_final_permits_after_pending_read binds child/final parent lease. Actual external IAM/source revocation browser NOT RUN. |
+| S13 | OFF-to-ON and deletion/generation barriers | NOT RUN | PASS F::test_explicit_conversation_feedback_reuses_c5_and_off_on_never_relearns[False/True], B specialized raw-consent guard. Mid-child personalization deletion longitudinal permutation NOT RUN. |
+| S14 | Historical stale feedback keeps original capture | NOT RUN | Atomic original C5 origin reused, independent owner review confirms no rebasing; existing C5 regression PASS. Exact old-brief conversational stale-origin integrated permutation NOT RUN. |
+| S15 | Truthful partial effects, only genuine dependencies block | NOT RUN | PASS U::test_release_vetoes_dependent_outcomes_but_preserves_independent_siblings; F independent unsupported siblings. Simultaneous committed learning + failed child mixed-message semantic/Runtime permutation NOT RUN. |
+| S16 | Existing owners only; unsupported effects truthful | NOT RUN | PASS F unsupported effect projection; U proposal has no mutation authority; C4 admission regression PASS. Need-revision/schedule conversation semantic sequence NOT RUN; those owner handoffs truthfully UNSUPPORTED in this bounded implementation. |
+| S17 | Idempotent submissions and CAS/concurrency | PASS | PASS P::test_thread_and_turn_duplicate_concurrency_replay_and_close, P::test_concurrent_distinct_submissions_only_one_revision_is_admitted; E duplicate Runtime/review replay (no new fixture calls); W double-click. Deterministic + PG/browser. |
+| S18 | Stable recovery/attribution and explicit cancellation | NOT RUN | PASS E repository reinstantiation/replay; I pending cancellation fences actual child Runtime; W close/remove. Actual Dapr crash/START-ack loss and delayed completion after close full fault sequence NOT RUN. |
+| S19 | Settled privacy operation not repeated after restart | NOT RUN | PASS B raw duplicate operation denial, E durable operation replay; historical dependency invalidation tested. Exact privacy-cache loss process-restart sequence NOT RUN. |
+| S20 | Full inclusive headroom, no separate stage money | PASS | PASS B::test_whole_activity_ceiling_and_one_activity_barrier and B composition review-headroom refusal; raw scoped dispatch shares sole ledger. Deterministic finance, no actual paid charge. |
+| S21 | Preserve unknown exposure; refuse retry/release | PASS | PASS B::test_ambiguous_provider_reservation_survives_completion_and_duplicate_attempt; sole ledger reservation retained. Synthetic timeout only; actual provider timeout NOT RUN. |
+| S22 | Deny hidden paid tools and multiple writers | PASS | PASS B::test_composition_denies_hidden_tool_cost_quarantine_and_incomplete_envelope[paid-discovery]; B::test_mismatched_effective_tariff_and_second_writer_are_rejected. Zero fixture dispatch. |
+| S23 | Actual-final-answer review, material veto and no streaming | NOT RUN | PASS U material/qualification/fingerprint review cases; E::test_independent_rejection_withholds_text_and_revoked_rights_deny_history; W only released answer. Independent semantic evaluator calibration NOT RUN. |
+| S24 | Fixed receipt avoids unnecessary semantic review | NOT RUN | PASS U::test_application_fixed_response_avoids_models_but_not_authorization; exact fixed ACK and changed-question review checks; W authoritative child/C5 states. Semantic borderline materiality calibration NOT RUN. |
+| S25 | Owner/policy/restore/source denial before reads | NOT RUN | PASS P cross-owner, lifecycle-role and source-denial cases; E final rights denial; B scoped privacy guards. Actual snapshot restore and real IAM demonstration NOT RUN; provider/backup guarantees remain unverified. |
+| S26 | Secret screening, controlled removal/purge and receipts | NOT RUN | PASS U::test_secret_ingress_denied_before_model_dispatch; P late-writer/purge tests; I named-role child purge/idempotent audit and no-resurrection; W removal. Full provider/backup deletion inventory NOT RUN, no universal deletion claimed. |
+| S27 | Actual observation/permit reuse; summaries not evidence | NOT RUN | PASS I exact-question test imports actual child observations/permits; U rejects AI summary as evidence. Specific WITHHELD historical World-context semantic permutation NOT RUN. |
+| S28 | C4 remains quarantined; parent/C5 legacy compatible | PASS | PASS B composition quarantine refusal; `tests/unit/test_cluster4_development_admission.py` 5 PASS; parent/storage/C5 PG regression 47 PASS. No quarantined semantic execution or new C5 closure claim. |
+
+For all rows, real-model evidence and formal owner/browser acceptance remain NOT RUN.
+The [costed executable study proposal](cluster6-engineering-report-v0.2.md#e-financial-status-and-proposed-paid-study)
+is not spending authorization. Historical FAST/browser failures are retained in the
+engineering report; current aggregate verification results are in its evidence receipt.

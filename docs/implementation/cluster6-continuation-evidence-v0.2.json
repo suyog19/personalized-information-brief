@@ -1,0 +1,164 @@
+{
+  "version": "cluster6-continuation-evidence-v0.2",
+  "date": "2026-10-19",
+  "branch": "feat/cluster6-conversational-intelligence",
+  "implementation_commits": [
+    "87a54e0fc9d60131a2ac69235ca23cceddbdd1b3",
+    "156c436eac3ba37825c1169830c46936ee3cdead"
+  ],
+  "evidence_class": "deterministic and actual local integration/browser with synthetic semantics",
+  "environment": {
+    "python": "3.11.9",
+    "postgres": "17.6",
+    "dapr": "existing isolated TEST stack",
+    "browser": "installed Chrome via Playwright",
+    "migration_versions": "1-39"
+  },
+  "results": [
+    {
+      "command": ".venv-ci/Scripts/python.exe scripts/verify.py fast",
+      "result": "PASS",
+      "python_pass": 1881,
+      "python_skip": 5,
+      "python_warnings": 2,
+      "frontend_pass": 134,
+      "ruff": "PASS",
+      "format": "PASS",
+      "mypy": "PASS",
+      "typescript_build": "PASS"
+    },
+    {
+      "command": "pytest tests/integration/test_conversation_execution.py tests/integration/test_focused_investigations.py tests/integration/test_conversation_feedback.py -q",
+      "database": "fresh pii_c6_final39",
+      "result": "PASS",
+      "passed": 11,
+      "seconds": 217.53
+    },
+    {
+      "command": "pytest tests/integration/test_conversations.py tests/integration/test_integrated_research_storage.py tests/integration/test_feedback_learning.py tests/integration/test_research_storage.py -q",
+      "database": "pii_c6_final39",
+      "result": "PASS",
+      "passed": 47,
+      "seconds": 131.58
+    },
+    {
+      "command": "npx --prefix web playwright test --config web/local-test-stack.config.ts conversation.spec.ts --reporter=list",
+      "project": "pii-test-c6-bde637b75c5845d78df22c2999cf6ab7",
+      "result": "PASS",
+      "passed": 1,
+      "duration": "1.1m",
+      "actual_http_postgres_dapr": true,
+      "semantic_quality": "NOT RUN"
+    },
+    {
+      "command": "pytest tests/unit/test_conversation.py tests/unit/test_conversation_budget.py -q",
+      "checkout": "clean local clone 156c436",
+      "dependency_environment": "reused existing Python 3.11 venv, explicit clone PYTHONPATH",
+      "result": "PASS",
+      "passed": 43,
+      "seconds": 3.78
+    },
+    {
+      "command": "python -m scripts.cluster6_study docs/implementation/cluster6-study-proposal-v0.1.json",
+      "result": "PASS offline plan only",
+      "provider_dispatches": 0,
+      "reserved_plan_ceiling_usd": 3900.16,
+      "actual_paid_execution": "NOT RUN"
+    }
+  ],
+  "adverse_attempts": [
+    {
+      "stage": "initial FAST",
+      "result": "FAIL",
+      "failed": 37,
+      "passed": 1840,
+      "skipped": 5,
+      "cause": "historic execution freeze/metadata drift; frozen manifests retained, paid stale preflight still denies"
+    },
+    {
+      "stage": "next FAST",
+      "result": "FAIL",
+      "failed": 1,
+      "passed": 1877,
+      "skipped": 5,
+      "cause": "legacy C4 wrapper accessed absent fixture snapshot; focused-only condition restored"
+    },
+    {
+      "stage": "final FAST first invocation",
+      "result": "FAIL",
+      "cause": "Ruff E501 test SQL line, corrected without changing assertion"
+    },
+    {
+      "stage": "C5 positive expanded integration",
+      "result": "FAIL",
+      "passed": 9,
+      "failed": 1,
+      "cause": "synthetic approval identity reused across test owners; made unique without changing caps"
+    },
+    {
+      "stage": "lease/transitive expanded integration",
+      "result": "FAIL",
+      "passed": 3,
+      "failed": 1,
+      "cause": "assertion expected None whereas invalidated read correctly denied NOT_FOUND; stronger denied-read/storage-empty/no-reinsertion checks pass"
+    },
+    {
+      "stage": "browser first",
+      "result": "FAIL",
+      "cause": "missing Request accessible label; corrected"
+    },
+    {
+      "stage": "browser second",
+      "result": "FAIL",
+      "cause": "summary/finding strict locator ambiguity; precise finding locator"
+    },
+    {
+      "stage": "browser third",
+      "result": "FAIL",
+      "cause": "refresh epoch race; fixed effect dependencies and added regression; polling no longer aborts slow reads"
+    }
+  ],
+  "test_stacks": [
+    {
+      "project": "pii-test-c6-c0637f672d7541bbbdfd05357d3a77f1",
+      "state": "disposed",
+      "context_sha256": "c0fba232c842c3c5ef9c9a2a0bcb92dfc8f06463aa79848d098b68014f14bfd3"
+    },
+    {
+      "project": "pii-test-c6-45d58a2a0eaa4d58ae646a557a40f80d",
+      "state": "disposed",
+      "context_sha256": "125e54be0a91d1d2c60b60d8e9167a805927b980b5ab153753b7aff08d3034c5"
+    },
+    {
+      "project": "pii-test-c6-bde637b75c5845d78df22c2999cf6ab7",
+      "state": "disposed",
+      "context_sha256": "bd1139445f38e96090301861a3bb5a9fca3d1c2cd5ff500a9eae9a9dc1b4e1e0"
+    }
+  ],
+  "standalone_postgres": {
+    "container": "e33369f4cd8573fd29483336f5e8a968be66b6fe93b48a5708a992036fc409c8",
+    "labels_verified": true,
+    "state": "stopped and removed, tmpfs only"
+  },
+  "reviewers": [
+    "c6_research_boundary",
+    "c6_owner_boundary_review",
+    "c6_policy_review",
+    "c6_assurance_review"
+  ],
+  "real_model_calibration": "NOT RUN",
+  "real_iam_integrated_demonstration": "NOT RUN",
+  "owner_manual_browser_acceptance": "NOT RUN",
+  "financial": {
+    "provider_dispatches": 0,
+    "provider_usd": 0,
+    "hosted_ci_usd": 0,
+    "deployment_usd": 0,
+    "actual_unknown_provider_exposure_usd": 0,
+    "cluster6_spending_authorization": "NONE",
+    "local_compute": "cached local resources only"
+  },
+  "workbook_sha256": "913098ff017da6213a960b09a48535b741fbe8e419349d6c2ee681ac432292cf",
+  "atlas": "pre-existing change untouched and excluded from commits",
+  "remote_mutations": []
+}
