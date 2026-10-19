@@ -441,3 +441,59 @@ def test_gate_enforces_audit_even_if_material_issue_was_removed():
     stripped = result[3].model_copy(update={"issues": ()})
     assert review_disposition(proposal, stripped) == "WITHHELD"
     validate_sufficiency_review(SufficiencyReview.model_validate(audit), proposal, observations)
+
+
+@pytest.mark.parametrize("cite_missing", [False, True], ids=["explain-only", "foreign-citation"])
+def test_tc_res05_022_missing_history_is_explainable_without_admitting_its_source(cite_missing):
+    intent, proposal, observations, _, context, _ = reviewed()
+    missing = ResearchHistoryItem(
+        action_ref="inspect:missing",
+        action="inspect",
+        summary="Prior window unavailable",
+        observation_refs=("source:history-only",),
+    )
+    context = context.model_copy(update={"history": (missing,)})
+    model = Model(
+        {
+            "verdict": "ACCEPT",
+            "summary": "The supplied sample answers the bounded question.",
+            "issues": [
+                {
+                    "severity": "MINOR",
+                    "category": "Missing history record",
+                    "summary": "The earlier inspection's observation was not supplied.",
+                    "observation_refs": ["source:history-only"] if cite_missing else [],
+                }
+            ],
+            "checkpoints": [
+                {
+                    "action_ref": missing.action_ref,
+                    "assessment": "UNASSESSABLE",
+                    "summary": "Missing observation is not inspected evidence.",
+                }
+            ],
+            "sufficiency": audit_fixture(proposal, observations),
+        }
+    )
+
+    def evaluate():
+        return run(
+            ResearchReviewer(model=model, sufficiency_review=True).review(
+                intent,
+                proposal,
+                observations,
+                operation_ref="review:missing-history",
+                assessed_at=context.observed_at,
+                history=context.history,
+                investigation=context,
+            )
+        )
+
+    if cite_missing:
+        with pytest.raises(ValueError, match="unknown evidence references"):
+            evaluate()
+    else:
+        assert evaluate().publication_disposition == "SUPPORTED"
+        request = model.calls[0][0]
+        assert request.prompt_version.endswith("sufficiency-v0.4")
+        assert request.output_schema_version.endswith("sufficiency-v0.1")

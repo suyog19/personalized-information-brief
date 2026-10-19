@@ -49,6 +49,9 @@ class ResearchInspectionWindow(Contract):
     )
     source_type: str = Field(min_length=1, max_length=128)
     truncated: bool
+    continuation_offset: int | None = Field(
+        default=None, ge=0, exclude_if=lambda value: value is None
+    )
 
 
 class ResearchDialogueTurn(Contract):
@@ -104,6 +107,13 @@ class ResearchInput(Contract):
             raise ValueError("duplicate inspection window observation")
         if not set(window_refs).issubset(observation_refs):
             raise ValueError("inspection window lacks admitted observation")
+        sources = {item.observation_ref: item for item in self.observations}
+        for window in self.inspection_windows:
+            if window.continuation_offset is not None and window.continuation_offset != min(
+                window.total_characters,
+                window.offset + len(sources[window.observation_ref].excerpt or ""),
+            ):
+                raise ValueError("continuation offset differs from admitted inspected window")
         return self
 
 

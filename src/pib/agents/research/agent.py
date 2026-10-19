@@ -36,6 +36,7 @@ from pib.agents.research.skills import (
 )
 from pib.agents.research.sufficiency import (
     RESEARCH_GUIDANCE,
+    REVIEW_PROMPT_VERSION,
 )
 from pib.agents.research.sufficiency import (
     REVIEW_GUIDANCE as SUFFICIENCY_REVIEW_GUIDANCE,
@@ -485,7 +486,7 @@ class ResearchReviewer:
                     }
                 ),
                 prompt_version=criteria
-                + ("-sufficiency-" + SUFFICIENCY_VERSION if self._sufficiency_review else "")
+                + ("-sufficiency-" + REVIEW_PROMPT_VERSION if self._sufficiency_review else "")
                 + ("-personalization-v0.1" if advisory else "")
                 + ("-attention-boundary-v0.1" if attention_selection_available else "")
                 + (

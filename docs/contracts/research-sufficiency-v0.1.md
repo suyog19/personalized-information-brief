@@ -4,7 +4,7 @@ Owner-authorized RES-05 implementation; functional/semantic acceptance pending.
 This additive contract does not change canonical intent, publication authority,
 source rights, privacy policy, financial controls or frozen study expectations.
 
-New research agent/prompt v0.7 executions carry `evidence-sufficiency=v0.1` in the
+New research agent/prompt v0.8 executions carry `evidence-sufficiency=v0.1` in the
 existing version envelope. Research chooses semantic investigation actions through
 the same ModelPort. At zero remaining actions it finishes without a decision call;
 synthesis still requires the existing budget/admission checks. Tool history records
@@ -41,3 +41,17 @@ new execution versions cannot silently reuse old semantic policy. Existing World
 continuity responses gain the same additive audit without losing their checks.
 Focused privacy projection resolves only admitted observation references; generated
 claims and free text remain screened. No additional semantic stage is introduced.
+
+Reviewer prompt supplement v0.4 retains this v0.1 wire contract. Evidence-reference
+arrays use only supplied observations; missing history is explained through text
+and existing checkpoints. A missing record needs a specific connection to the
+accepted target to justify a material objection, rather than hypothetical contrary
+contents alone. Existing reference validation and material vetoes remain unchanged.
+[Real-model Development evidence](../quality/reports/res05-semantic-evaluation.md)
+retains the failures that motivated these changes and their targeted reevaluation.
+
+Truncated windows may supply `continuation_offset`, conservatively derived from
+the admitted excerpt length and offset. It can overlap inspected text after edge
+whitespace removal, and cannot skip unseen characters. Input validation rejects
+forged values; old records omit the optional field. Research v0.8 uses this locator
+and reconciles actual-measurement conflicts with the overall Partial assessment.

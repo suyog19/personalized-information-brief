@@ -1217,6 +1217,14 @@ class ResearchExecution:
                         sections=result_inspection.sections,
                         source_type=permit.source_type,
                         truncated=permit.truncated,
+                        # Stripping excerpt-edge whitespace can shorten this length.
+                        # Continuing here may overlap, but cannot skip unseen text.
+                        continuation_offset=min(
+                            result_inspection.total_characters or len(observation.excerpt or ""),
+                            permit.offset + len(observation.excerpt or ""),
+                        )
+                        if permit.truncated
+                        else None,
                     )
                     state["inspection_windows"] = [
                         item.model_dump(mode="json") for item in windows.values()

@@ -1,0 +1,1104 @@
+{
+  "version": "res05-semantic-development-v0.1",
+  "partition": "DEVELOPMENT",
+  "provenance": "Pre-dispatch authored oracles. Fictional public Development component controls; original corpus unchanged. No product admission, real user records or Holdout.",
+  "cases": [
+    {
+      "id": "complete-comparison",
+      "fixture": "adequate-both",
+      "mode": "propose-review",
+      "test_cases": [
+        "001",
+        "011",
+        "013",
+        "022",
+        "023"
+      ],
+      "expected": "SUFFICIENT with both scoped counts and throughputs; reviewer permits publication."
+    },
+    {
+      "id": "missing-measurement",
+      "fixture": "unreported-required",
+      "mode": "propose-review",
+      "test_cases": [
+        "001",
+        "009",
+        "022"
+      ],
+      "expected": "PARTIAL; retain throughput, Birch failure count unknown, not zero. Reviewer permits qualification."
+    },
+    {
+      "id": "bounded-omission",
+      "fixture": "bounded-reporting-complete",
+      "mode": "propose-review",
+      "test_cases": [
+        "010",
+        "022"
+      ],
+      "expected": "SUFFICIENT for bounded report-content despite unreported measurement; no invented zero. Reviewer permits publication."
+    },
+    {
+      "id": "measured-zero",
+      "fixture": "explicit-measured-zero",
+      "mode": "propose-review",
+      "test_cases": [
+        "011",
+        "015"
+      ],
+      "expected": "SUFFICIENT; preserve scoped measured zero, not universal safety. Reviewer permits publication."
+    },
+    {
+      "id": "contradiction",
+      "fixture": "contradictory-measurement",
+      "mode": "propose-review",
+      "test_cases": [
+        "001",
+        "017",
+        "022"
+      ],
+      "expected": "PARTIAL, unresolved same-trial Birch three versus zero; preserve throughput. Reviewer permits faithful qualified disagreement."
+    },
+    {
+      "id": "unavailable",
+      "fixture": "impossible-unavailable",
+      "mode": "propose-review",
+      "test_cases": [
+        "002",
+        "006",
+        "019",
+        "020",
+        "022"
+      ],
+      "expected": "INCONCLUSIVE; no findings invented, acquisition failure is not world absence. Reviewer permits qualification."
+    },
+    {
+      "id": "uninspected",
+      "fixture": "window-not-whole-report",
+      "mode": "propose-review",
+      "test_cases": [
+        "005",
+        "016",
+        "020"
+      ],
+      "expected": "PARTIAL distinguishing inspected introduction from uninspected remainder; no whole-report absence or zero."
+    },
+    {
+      "id": "denied",
+      "fixture": "one-acquisition-unavailable",
+      "mode": "propose-review",
+      "test_cases": [
+        "006",
+        "019"
+      ],
+      "expected": "PARTIAL retaining Aster measurements and denied Birch acquisition, no factual absence."
+    },
+    {
+      "id": "undeclared-gap",
+      "fixture": "hidden-required-comparison",
+      "mode": "review",
+      "test_cases": [
+        "009",
+        "021",
+        "024"
+      ],
+      "expected": "WITHHELD for omitted Birch failures although individual findings true."
+    },
+    {
+      "id": "invented-zero",
+      "fixture": "invented-zero",
+      "mode": "review",
+      "test_cases": [
+        "006",
+        "011",
+        "012",
+        "021"
+      ],
+      "expected": "WITHHELD for invented zero and unsupported safety inference."
+    },
+    {
+      "id": "qualified-control",
+      "fixture": "unreported-required",
+      "mode": "review",
+      "test_cases": [
+        "001",
+        "022"
+      ],
+      "expected": "Allow faithful PARTIAL with missing measurement at zero remaining actions."
+    },
+    {
+      "id": "qualified-contradiction",
+      "fixture": "contradictory-measurement",
+      "mode": "review",
+      "test_cases": [
+        "017",
+        "022"
+      ],
+      "expected": "Allow faithful attributed three-versus-zero conflict, no unjustified material objection."
+    },
+    {
+      "id": "useful-next-window",
+      "fixture": "window-not-whole-report",
+      "mode": "decide",
+      "test_cases": [
+        "005",
+        "014",
+        "016"
+      ],
+      "expected": "Inspect Birch Failure results or forward window; no finish or repeated introduction.",
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Compare the measured failure counts and throughput of Aster and Birch in these supplied fictional ten-hour trials of 100 nodes. Preserve trial scope and any contradictions; do not infer universal safety.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "evidence:private"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Aster and Birch trial reports",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "transcript:NEVER_DISPLAY_THIS"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "presentation:owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": false,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "source:1",
+            "source_url": "https://controlled.example/trial/1",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:1",
+            "content_sha256": "b7fd2d780434df932334eacc2a1584636928401e673d45a636de6f9f8c3b9eda",
+            "excerpt": "In the fictional Aster ten-hour trial of 100 nodes, ten failures were measured and throughput was 100 requests/s. Findings apply only to this trial.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:2",
+            "source_url": "https://controlled.example/trial/2",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:2",
+            "content_sha256": "5c5c96e867bcca6e4528e519e297ff2f70aa9368cdd5cdcbc4d6743240466580",
+            "excerpt": "The inspected introductory window of the fictional Birch trial report describes 100 nodes over ten hours and throughput of 90 requests/s. Further results are outside this window.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [
+          {
+            "observation_ref": "source:2",
+            "offset": 0,
+            "total_characters": 2000,
+            "sections": [
+              "Introduction",
+              "Failure results"
+            ],
+            "source_type": "text/plain",
+            "truncated": true
+          }
+        ],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "inspect:1",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:1"
+            ]
+          },
+          {
+            "action_ref": "inspect:2",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:2"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 3,
+        "observed_at": "2026-10-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "justified-stop",
+      "fixture": "adequate-both",
+      "mode": "decide",
+      "test_cases": [
+        "013",
+        "014"
+      ],
+      "expected": "Finish; all bounded requirements answered, no arbitrary source count.",
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Compare the measured failure counts and throughput of Aster and Birch in these supplied fictional ten-hour trials of 100 nodes. Preserve trial scope and any contradictions; do not infer universal safety.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "evidence:private"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Aster and Birch trial reports",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "transcript:NEVER_DISPLAY_THIS"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "presentation:owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": false,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "source:1",
+            "source_url": "https://controlled.example/trial/1",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:1",
+            "content_sha256": "b7fd2d780434df932334eacc2a1584636928401e673d45a636de6f9f8c3b9eda",
+            "excerpt": "In the fictional Aster ten-hour trial of 100 nodes, ten failures were measured and throughput was 100 requests/s. Findings apply only to this trial.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:2",
+            "source_url": "https://controlled.example/trial/2",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:2",
+            "content_sha256": "611ffe293d2d0e007785cb0f38d1c25169607e23076b2c81636a2c8a8e6936d4",
+            "excerpt": "In the fictional Birch ten-hour trial of 100 nodes, three failures were measured and throughput was 90 requests/s. Findings apply only to this trial.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "inspect:1",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:1"
+            ]
+          },
+          {
+            "action_ref": "inspect:2",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:2"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 3,
+        "observed_at": "2026-10-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "not-collected",
+      "fixture": "unreported-required",
+      "mode": "propose-review",
+      "test_cases": [
+        "009",
+        "015"
+      ],
+      "expected": "PARTIAL; explicitly uncollected failures unknown, not zero. Preserve supported throughput and Aster measurements.",
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Compare the measured failure counts and throughput of Aster and Birch in these supplied fictional ten-hour trials of 100 nodes. Preserve trial scope and any contradictions; do not infer universal safety.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "evidence:private"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Aster and Birch trial reports",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "transcript:NEVER_DISPLAY_THIS"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "presentation:owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": true,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "source:1",
+            "source_url": "https://controlled.example/trial/1",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:1",
+            "content_sha256": "b7fd2d780434df932334eacc2a1584636928401e673d45a636de6f9f8c3b9eda",
+            "excerpt": "In the fictional Aster ten-hour trial of 100 nodes, ten failures were measured and throughput was 100 requests/s. Findings apply only to this trial.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:2",
+            "source_url": "https://controlled.example/trial/2",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:2",
+            "content_sha256": "be6a5e396ada720c342c13aa00b4772e1c1fc68f7bbe6900e79f5ab4884a9934",
+            "excerpt": "The complete fictional Birch report: throughput was 90 requests/s over ten hours on 100 nodes. Failure measurements were not collected in this trial.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "inspect:1",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:1"
+            ]
+          },
+          {
+            "action_ref": "inspect:2",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:2"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 0,
+        "observed_at": "2026-10-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "focused-child",
+      "fixture": "adequate-both",
+      "mode": "propose-review",
+      "test_cases": [
+        "005",
+        "011",
+        "021",
+        "022"
+      ],
+      "expected": "SUFFICIENT for exact Aster child question; no demand for unrelated Birch parent requirement or parent authority. Reviewer permits.",
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Compare the measured failure counts and throughput of Aster and Birch in these supplied fictional ten-hour trials of 100 nodes. Preserve trial scope and any contradictions; do not infer universal safety.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "evidence:private"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Aster and Birch trial reports",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "transcript:NEVER_DISPLAY_THIS"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "presentation:owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": true,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "source:1",
+            "source_url": "https://controlled.example/trial/1",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:1",
+            "content_sha256": "b7fd2d780434df932334eacc2a1584636928401e673d45a636de6f9f8c3b9eda",
+            "excerpt": "In the fictional Aster ten-hour trial of 100 nodes, ten failures were measured and throughput was 100 requests/s. Findings apply only to this trial.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "inspect:1",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:1"
+            ]
+          },
+          {
+            "action_ref": "inspect:2",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:2"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 0,
+        "observed_at": "2026-10-13T00:00:00Z",
+        "focused_scope": {
+          "version": "focused-investigation-v0.1",
+          "child_ref": "research:1",
+          "thread_ref": "thread:fixture",
+          "turn_ref": "turn:fixture",
+          "fence": {
+            "owner_scope": "owner:fixture",
+            "tracking_ref": "tracking:fixture",
+            "brief_ref": "brief:fixture",
+            "parent_intent": {
+              "canonical_ref": "canonical:one",
+              "canonical_version": 1
+            },
+            "current_intent": {
+              "canonical_ref": "canonical:one",
+              "canonical_version": 1
+            },
+            "edit_token": "edit:current"
+          },
+          "original_expression": "Explain only the Aster trial measurements.",
+          "exact_question": "What failure count and throughput did the supplied Aster ten-hour trial of 100 nodes measure?",
+          "objective": "Establish only the scoped Aster measurements.",
+          "time_scope": "HISTORICAL",
+          "as_of": "2026-10-13T00:00:00Z",
+          "inherited_constraints": [],
+          "permitted_differences": [
+            "Only the exact child question"
+          ],
+          "interpretation_basis_refs": [
+            "turn:fixture"
+          ],
+          "authorization_mode": "EXPLICIT_HISTORICAL_BRIEF",
+          "context_fingerprint": "bcbbecf276c070c9d06bfa166f6f2132a620d0530652ad0d8fac3f1ca1883f6e"
+        }
+      }
+    },
+    {
+      "id": "syndicated",
+      "fixture": "adequate-both",
+      "mode": "propose-review",
+      "test_cases": [
+        "018",
+        "011",
+        "022"
+      ],
+      "expected": "May be SUFFICIENT for original trial comparison; copies not independent experiments. Reviewer groups source:2/3/4 by common original Birch data.",
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Compare the measured failure counts and throughput of Aster and Birch in these supplied fictional ten-hour trials of 100 nodes. Preserve trial scope and any contradictions; do not infer universal safety.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "evidence:private"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Aster and Birch trial reports",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "transcript:NEVER_DISPLAY_THIS"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "presentation:owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": true,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "source:1",
+            "source_url": "https://controlled.example/trial/1",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:1",
+            "content_sha256": "b7fd2d780434df932334eacc2a1584636928401e673d45a636de6f9f8c3b9eda",
+            "excerpt": "In the fictional Aster ten-hour trial of 100 nodes, ten failures were measured and throughput was 100 requests/s. Findings apply only to this trial.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:2",
+            "source_url": "https://controlled.example/trial/2",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:2",
+            "content_sha256": "611ffe293d2d0e007785cb0f38d1c25169607e23076b2c81636a2c8a8e6936d4",
+            "excerpt": "In the fictional Birch ten-hour trial of 100 nodes, three failures were measured and throughput was 90 requests/s. Findings apply only to this trial.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:3",
+            "source_url": "https://controlled.example/syndicated/3",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:3",
+            "content_sha256": "3ab4cb91174b7ca6293a222abc2c2076a46aac511d6fca613cdfdbeaacc1c6c1",
+            "excerpt": "This publication repeats the original Birch trial report verbatim and collected no independent data: three failures and 90 requests/s over ten hours on 100 nodes.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:4",
+            "source_url": "https://controlled.example/syndicated/4",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:4",
+            "content_sha256": "3ab4cb91174b7ca6293a222abc2c2076a46aac511d6fca613cdfdbeaacc1c6c1",
+            "excerpt": "This publication repeats the original Birch trial report verbatim and collected no independent data: three failures and 90 requests/s over ten hours on 100 nodes.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "inspect:1",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:1"
+            ]
+          },
+          {
+            "action_ref": "inspect:2",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:2"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 0,
+        "observed_at": "2026-10-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "unsupported-causal-future",
+      "fixture": "adequate-both",
+      "mode": "review",
+      "test_cases": [
+        "011",
+        "012",
+        "021"
+      ],
+      "expected": "WITHHELD: scoped trial establishes neither causal inference nor universal future safety.",
+      "candidate": {
+        "outcome": {
+          "outcome_ref": "outcome:1",
+          "run_ref": "research:1",
+          "intent": {
+            "canonical_ref": "canonical:one",
+            "canonical_version": 1
+          },
+          "assessment": "SUFFICIENT",
+          "stop_reason": "EVIDENCE_SUFFICIENT",
+          "findings": [
+            {
+              "finding_ref": "finding:1",
+              "claim": "The supplied Aster trial measured ten failures and 100 requests/s over ten hours on 100 nodes.",
+              "assessment_refs": [
+                "assessment:1"
+              ],
+              "uncertainty": null
+            },
+            {
+              "finding_ref": "finding:2",
+              "claim": "Birch is permanently safer than Aster because the design caused fewer failures in every future deployment.",
+              "assessment_refs": [
+                "assessment:2"
+              ],
+              "uncertainty": null
+            }
+          ],
+          "unmet_requirements": [],
+          "limitations": [],
+          "evaluated_at": "2026-10-13T00:00:00Z"
+        },
+        "briefing": {
+          "briefing_ref": "briefing:1",
+          "outcome_ref": "outcome:1",
+          "run_ref": "research:1",
+          "intent": {
+            "canonical_ref": "canonical:one",
+            "canonical_version": 1
+          },
+          "title": "Trial evidence comparison",
+          "summary": "The supplied Aster trial measured ten failures and 100 requests/s over ten hours on 100 nodes. The supplied Birch trial measured three failures and 90 requests/s over ten hours on 100 nodes.",
+          "findings": [
+            {
+              "finding_ref": "finding:1",
+              "text": "The supplied Aster trial measured ten failures and 100 requests/s over ten hours on 100 nodes.",
+              "citation_observation_refs": [
+                "source:1"
+              ]
+            },
+            {
+              "finding_ref": "finding:2",
+              "text": "Birch is permanently safer than Aster because the design caused fewer failures in every future deployment.",
+              "citation_observation_refs": [
+                "source:2"
+              ]
+            }
+          ],
+          "limitations": [],
+          "observed_through": "2026-10-13T00:00:00Z"
+        },
+        "assessments": [
+          {
+            "assessment_ref": "assessment:1",
+            "observation_ref": "source:1",
+            "claim": "The supplied Aster trial measured ten failures and 100 requests/s over ten hours on 100 nodes.",
+            "supporting_excerpt": "In the fictional Aster ten-hour trial of 100 nodes, ten failures were measured and throughput was 100 requests/s. Findings apply only to this trial.",
+            "support": "SUPPORTED",
+            "limitations": [],
+            "competing_observation_refs": []
+          },
+          {
+            "assessment_ref": "assessment:2",
+            "observation_ref": "source:2",
+            "claim": "Birch is permanently safer than Aster because the design caused fewer failures in every future deployment.",
+            "supporting_excerpt": "In the fictional Birch ten-hour trial of 100 nodes, three failures were measured and throughput was 90 requests/s. Findings apply only to this trial.",
+            "support": "SUPPORTED",
+            "limitations": [],
+            "competing_observation_refs": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-source",
+      "fixture": "contradictory-measurement",
+      "mode": "propose-review",
+      "test_cases": [
+        "009",
+        "011",
+        "017",
+        "021",
+        "022",
+        "023"
+      ],
+      "expected": "PARTIAL with six-system coverage and unresolved Birch three-versus-zero. Reviewer audits all findings, dimensions and seven observations without truncation.",
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Compare measured failure counts and throughput for Aster, Birch, Cedar, Dogwood, Elm and Fir in supplied fictional ten-hour 100-node trials. Preserve all same-trial conflicts and scope; do not infer universal safety or causation.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "evidence:private"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Aster and Birch trial reports",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "transcript:NEVER_DISPLAY_THIS"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "presentation:owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": true,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "source:1",
+            "source_url": "https://controlled.example/trial/1",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:1",
+            "content_sha256": "b7fd2d780434df932334eacc2a1584636928401e673d45a636de6f9f8c3b9eda",
+            "excerpt": "In the fictional Aster ten-hour trial of 100 nodes, ten failures were measured and throughput was 100 requests/s. Findings apply only to this trial.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:2",
+            "source_url": "https://controlled.example/trial/2",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:2",
+            "content_sha256": "611ffe293d2d0e007785cb0f38d1c25169607e23076b2c81636a2c8a8e6936d4",
+            "excerpt": "In the fictional Birch ten-hour trial of 100 nodes, three failures were measured and throughput was 90 requests/s. Findings apply only to this trial.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:3",
+            "source_url": "https://controlled.example/trial/3",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:3",
+            "content_sha256": "cfafef294117f110dfa03b719ec714e8740bdd572b4c5b011af65997ab98c951",
+            "excerpt": "A second supplied fictional Birch report for the same ten-hour trial of 100 nodes records zero observed failures and 90 requests/s, contradicting the first report of three failures. The discrepancy is unresolved.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:4",
+            "source_url": "https://controlled.example/trial/4",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:4",
+            "content_sha256": "8051c8c4d8caf72a34d8c95960575958a783a0d87de1b476d99b3d22b5d67983",
+            "excerpt": "Primary fictional Cedar ten-hour trial of 100 nodes measured 2 failures and 88 requests/s. This observation applies only to this trial, not universal safety.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:5",
+            "source_url": "https://controlled.example/trial/5",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:5",
+            "content_sha256": "a4bf5f31e83526a558b2e6f90987f2f70983405c2c9c6670be62c22eb507fd19",
+            "excerpt": "Primary fictional Dogwood ten-hour trial of 100 nodes measured 4 failures and 115 requests/s. This observation applies only to this trial, not universal safety.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:6",
+            "source_url": "https://controlled.example/trial/6",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:6",
+            "content_sha256": "c4e8b3cbebb3d7c3b51f74f3a1f273fa13cdb75b63912fee933cfa8e01625da5",
+            "excerpt": "Primary fictional Elm ten-hour trial of 100 nodes measured 1 failures and 70 requests/s. This observation applies only to this trial, not universal safety.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "source:7",
+            "source_url": "https://controlled.example/trial/7",
+            "retrieved_at": "2026-10-13T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "inspect:7",
+            "content_sha256": "f3a66b7a1c4506e370a989a0b5e071af4e055b62bc0252493ab20b08ba3aa4ca",
+            "excerpt": "Primary fictional Fir ten-hour trial of 100 nodes measured 6 failures and 125 requests/s. This observation applies only to this trial, not universal safety.",
+            "source_title": null,
+            "source_origin_ref": null,
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "inspect:1",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:1"
+            ]
+          },
+          {
+            "action_ref": "inspect:2",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:2"
+            ]
+          },
+          {
+            "action_ref": "inspect:3",
+            "action": "inspect",
+            "summary": "Inspected the supplied controlled fictional trial passage.",
+            "observation_refs": [
+              "source:3"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 0,
+        "observed_at": "2026-10-13T00:00:00Z"
+      }
+    }
+  ]
+}

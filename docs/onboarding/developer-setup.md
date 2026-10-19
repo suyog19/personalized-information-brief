@@ -1,10 +1,13 @@
 # PIB full-stack local developer setup (Windows DEV)
 
-RES-05 development uses research v0.7 with `evidence-sufficiency=v0.1`; pending old
+RES-05 development uses research v0.8 with `evidence-sufficiency=v0.1`; pending old
 executions must not silently resume under new versions. Run the focused sufficiency
 tests in [the implementation evidence](../quality/reports/res05-functional-implementation.md).
 Real model/provider execution still needs separate budget approval. Standalone
 PostgreSQL/Dapr pytest must have sole worker ownership of its isolated TEST runtime.
+[The RES-05 component study](../quality/reports/res05-semantic-evaluation.md) uses
+the existing budget/model ports and controlled Development sources. Its private
+allowance and retained failures must not be reset or reused as new authorization.
 
 Cluster6 stopped-study handling: [terminal v0.3 accounting and actual controlled result](../implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md). Explicit owner disposition requires fresh authority-read terminal proof, sole writer lease and original ledger archive; do not restart a stopped study or reuse stale task-policy bindings. Full browser reload clears the existing memory-only login.
 

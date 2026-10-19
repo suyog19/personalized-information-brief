@@ -32,7 +32,7 @@ def test_world_synthesis_v03_guides_reconciliation_without_mandatory_mutation():
     result = run(ResearchAgent(model=model).propose(input, operation_ref="propose:new"))
     assert not result.world_knowledge.updates
     request = model.calls[0][0]
-    assert request.prompt_version == "world-synthesis-v0.3-research-prompt-v0.7"
+    assert request.prompt_version == "world-synthesis-v0.3-research-prompt-v0.8"
     assert "RELATIONSHIP-only update" in request.instructions
     assert "already reusable, unnecessary" in request.instructions
     assert "reviewer's suggestion" in request.instructions
@@ -54,7 +54,7 @@ def test_world_synthesis_v03_guides_reconciliation_without_mandatory_mutation():
         )
     )
     assert "Reusable reconciliation" not in legacy.calls[0][0].instructions
-    assert legacy.calls[0][0].prompt_version == "world-synthesis-v0.2-research-prompt-v0.7"
+    assert legacy.calls[0][0].prompt_version == "world-synthesis-v0.2-research-prompt-v0.8"
 
 
 @pytest.mark.parametrize("revisions,remaining", [(0, 3), (1, 3), (0, 1)])

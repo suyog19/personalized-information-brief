@@ -1,9 +1,10 @@
 # Personalized Information Brief (PIB)
 
-**RES-05 implementation candidate:** research v0.7 and the existing independent
+**RES-05 implementation candidate:** research v0.8 and the existing independent
 review call now use versioned sufficiency judgments with deterministic integrity
 and material-defect vetoes. [Behavior and local evidence](docs/quality/reports/res05-functional-implementation.md).
-RES-05 remains Partial; real-model sufficiency and reviewer accuracy are unverified.
+RES-05 remains Partial. [Real-model Development results](docs/quality/reports/res05-semantic-evaluation.md)
+include reviewer prompt v0.4 corrections; broader reliability and product acceptance remain pending.
 
 **Cluster6 terminal accounting reconciled; acceptance BLOCKED.** [Controlled attempt and actual financial report](docs/implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md): original ledger/charges preserved; reviewed v0.3 disposition and linked programme renew Task Privacy v0.2. Two new privacy calls stopped on THIRD_PARTY_PRIVATE; cumulative estimate USD0.068334, retained exposure USD3.72736 within USD5. No automatic retry or successful semantic acceptance. Earlier financial-blocker reports below remain historical.
 

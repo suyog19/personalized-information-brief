@@ -2,10 +2,13 @@
 
 # PIB development status
 
-RES-05 functional implementation candidate: research v0.7 and sufficiency review
+RES-05 functional implementation candidate: research v0.8 and sufficiency review
 v0.1 add coverage/support/stopping guards and controlled-source tests.
 [Current evidence and limits](../quality/reports/res05-functional-implementation.md).
 RES-05 remains Partial; the accepted Checkpoint 1 evidence remains historical.
+[Real-model Development evaluation](../quality/reports/res05-semantic-evaluation.md)
+records actual failures, prompt v0.4 corrections and bounded reevaluation; it does
+not establish general reliability or product acceptance.
 
 **Cluster6 terminal accounting reconciled; acceptance BLOCKED.** [Controlled attempt and actual financial report](../implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md): original ledger/charges preserved; reviewed v0.3 disposition and linked programme renew Task Privacy v0.2. Two new privacy calls stopped on THIRD_PARTY_PRIVATE; cumulative estimate USD0.068334, retained exposure USD3.72736 within USD5. No automatic retry or successful semantic acceptance. Earlier financial-blocker reports below remain historical.
 
