@@ -145,8 +145,8 @@ class ConversationFixtureModel:
         )
 
 
-async def prepared(verdict="ACCEPT"):
-    db, owner, repository, fence, briefs = await parent_fixture()
+async def prepared(verdict="ACCEPT", *, public_research=False):
+    db, owner, repository, fence, briefs = await parent_fixture(public_research=public_research)
     rights = BriefRights()
     application = ConversationApplicationService(
         repository,

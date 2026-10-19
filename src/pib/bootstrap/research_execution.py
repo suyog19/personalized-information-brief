@@ -68,6 +68,8 @@ from pib.memory.task_privacy import (
     TypedTaskPrivacyReview,
     canonical_bindings,
     observation_bindings,
+    public_research_boundary,
+    shared_world_boundary,
 )
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
@@ -149,6 +151,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                 if program.attention_approval_ref
                 else {}
             ),
+            "task-privacy": "v0.2",
             "search": "v0.1",
             "inspection": "v0.1",
             "research-storage": "v0.1",
@@ -867,7 +870,33 @@ class ResearchExecution:
             for index, window in enumerate(context.inspection_windows):
                 bindings[("inspection_windows", index, "observation_ref")] = window.observation_ref
             builder = TaskPrivacyBuilder()
-            builder.add("RESEARCH_INPUT", body, bindings)
+            # Mixed task data is never labeled public wholesale. Every original
+            # field remains screened, split only at authoritative source boundaries.
+            for field, role in (
+                ("observations", "RESEARCH_EVIDENCE"),
+                ("world_context", "SHARED_WORLD"),
+            ):
+                values = body.pop(field)
+                for index, item in enumerate(values):
+                    item_bindings = {
+                        path[2:]: value
+                        for path, value in bindings.items()
+                        if path[:2] == (field, index)
+                    }
+                    boundary = (
+                        public_research_boundary(
+                            sources[index], permits[sources[index].observation_ref]
+                        )
+                        if field == "observations"
+                        else shared_world_boundary(context.world_context[index])
+                    )
+                    builder.add(role, item, item_bindings, boundary=boundary)
+            residual_bindings = {
+                path: value
+                for path, value in bindings.items()
+                if path[0] not in {"observations", "world_context"}
+            }
+            builder.add("RESEARCH_INPUT", body, residual_bindings)
             document = builder.build(
                 "FOCUSED_CONTEXT", fingerprint(context.model_dump(mode="json"))
             )

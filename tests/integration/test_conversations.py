@@ -21,8 +21,10 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-async def fixture():
-    values, sessions, intent, completion, composition, briefs = await prepared()
+async def fixture(*, public_research=False):
+    values, sessions, intent, completion, composition, briefs = await prepared(
+        public_research=public_research
+    )
     db, owner, _, _, record, admission, _, _, _ = values
     await sessions.finish(owner, admission.run_ref, intent, completion, composition)
     brief = (await briefs.list(owner, record.id))[0]

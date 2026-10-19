@@ -90,8 +90,10 @@ class Routes:
         raise AssertionError("unregistered runtime")
 
 
-async def focused_fixture(bounded=False):
-    app, owner, fence, model, runtime, rights, finance = await prepared()
+async def focused_fixture(bounded=False, *, public_research=False):
+    app, owner, fence, model, runtime, rights, finance = await prepared(
+        public_research=public_research
+    )
     db = app.repository.database
     approved = program()
     if bounded:
@@ -118,7 +120,24 @@ async def focused_fixture(bounded=False):
             ),
         )
     sessions = PostgresResearchSessions(db)
-    tools = RightsTools(db, sessions, "source-only")
+
+    class PublicFixtureTools(RightsTools):
+        async def execute(self, request):
+            response = await super().execute(request)
+            if request.tool_name == "research.inspect":
+                # Synthetic operator-admitted PUBLIC provenance; no live provider.
+                response = response.model_copy(
+                    update={
+                        "content": {
+                            **response.content,
+                            "acquisition_origin": "INDEPENDENT_ORIGINAL",
+                            "license_url": "https://source.example/license",
+                        }
+                    }
+                )
+            return response
+
+    tools = (PublicFixtureTools if public_research else RightsTools)(db, sessions, "source-only")
     versions = focused_versions(research_versions(approved))
     routes = Routes({runtime.repository.deployed_versions.agent_definition: runtime})
     research = ResearchApplicationService(

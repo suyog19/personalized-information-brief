@@ -140,7 +140,7 @@ def test_feedback_task_purpose_is_separate_from_durable_learning():
         )
         request = provider.requests[-1]
         assert json.loads(request.input_json)["mode"] == "FEEDBACK_OBSERVATION"
-        assert request.prompt_version == "local-task-privacy-v0.1"
+        assert request.prompt_version == "local-task-privacy-v0.2"
         # This separate path retains the existing durable admission purpose/version.
         await policy.sanitize(owner, observation)
         assert json.loads(provider.requests[-1].input_json)["mode"] == "EXCERPT"

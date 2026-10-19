@@ -179,6 +179,7 @@ def compose_product_runtime(
                 "agent_contract": "feedback-understanding-v0.1",
                 "prompt": "feedback-understanding-v0.1+feedback-understanding-review-v0.1",
                 "schema_version": "feedback-understanding-v0.1",
+                "capability_versions": {**versions.capability_versions, "task-privacy": "v0.2"},
             }
         )
         feedback_runtime = RuntimeService(

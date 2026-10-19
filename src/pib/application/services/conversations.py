@@ -28,9 +28,11 @@ from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.memory.task_privacy import (
     Path,
+    TaskPrivacyBoundary,
     TaskPrivacyBuilder,
     admitted_evidence_bindings,
     canonical_bindings,
+    public_research_boundary,
     published_content_bindings,
 )
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
@@ -341,6 +343,7 @@ class ConversationApplicationService:
             dependencies: tuple[str, ...] = (),
             privacy_body: Any = None,
             privacy_bindings: Any = None,
+            privacy_boundary: TaskPrivacyBoundary | None = None,
         ) -> None:
             if (kind not in STRUCTURED_CONTEXT_CLASSES and len(text) > 8000) or len(
                 text.encode("utf-8")
@@ -370,7 +373,10 @@ class ConversationApplicationService:
             )
             content[ref] = text
             privacy_builder.add(
-                kind, text if privacy_body is None else privacy_body, privacy_bindings
+                kind,
+                text if privacy_body is None else privacy_body,
+                privacy_bindings,
+                boundary=privacy_boundary,
             )
 
         add(
@@ -405,6 +411,7 @@ class ConversationApplicationService:
                 origins=(brief.brief_ref,),
                 privacy_body=canonical_conversation_view(accepted),
                 privacy_bindings=canonical_bindings(accepted),
+                privacy_boundary=TaskPrivacyBoundary("OWNER_PRIVATE_TASK", "OWNED_TASK_RECORD"),
             )
         for permit in brief.permits if originals else ():
             observation = next(o for o in originals if o.observation_ref == permit.observation_ref)
@@ -435,6 +442,7 @@ class ConversationApplicationService:
                     "assessments": assessments,
                     "attribution": permit.model_dump(mode="json"),
                 },
+                privacy_boundary=public_research_boundary(observation, permit),
                 privacy_bindings=admitted_evidence_bindings(
                     observation,
                     permit,
@@ -451,6 +459,7 @@ class ConversationApplicationService:
                 turn.turn_ref,
                 "USER_EXPRESSION",
                 turn.expression,
+                privacy_boundary=TaskPrivacyBoundary("OWNER_PRIVATE_TASK", "OWNED_TASK_RECORD"),
                 source=turn.turn_ref,
                 version="conversation-turn-v0.1",
                 until=thread.expires_at,
@@ -499,6 +508,7 @@ class ConversationApplicationService:
                             "attribution": permit.model_dump(mode="json"),
                             "child_investigation": child_ref,
                         },
+                        privacy_boundary=public_research_boundary(observed, permit),
                         privacy_bindings={
                             **admitted_evidence_bindings(
                                 observed,

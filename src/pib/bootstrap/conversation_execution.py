@@ -80,7 +80,11 @@ def conversation_versions(base: VersionEnvelope) -> VersionEnvelope:
             "prompt": UNDERSTANDING_VERSION,
             "schema_version": "conversation-completion-v0.2",
             "semantic_policy": "conversation-answer-review-v0.1",
-            "capability_versions": {"conversation-context": "v0.1", "answer-review": "v0.1"},
+            "capability_versions": {
+                "conversation-context": "v0.1",
+                "answer-review": "v0.1",
+                "task-privacy": "v0.2",
+            },
         }
     )
 

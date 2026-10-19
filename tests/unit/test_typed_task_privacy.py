@@ -107,7 +107,7 @@ def test_semantic_veto_preserved_after_technical_permit(body, caplog):
     )
     record = caplog.records[-1]
     assert record.privacy_category == "UNCERTAIN"
-    assert record.privacy_schema_version == "typed-task-privacy-decision-v0.1"
+    assert record.privacy_schema_version == "typed-task-privacy-decision-v0.2"
     assert len(record.privacy_request_fingerprint) == 64
     assert record.privacy_provider_identity_fingerprint
     assert body not in caplog.text and "fixture" not in caplog.text

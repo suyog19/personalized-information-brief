@@ -31,7 +31,11 @@ def focused_versions(base: VersionEnvelope) -> VersionEnvelope:
             "agent_contract": "focused-investigation-v0.1",
             "prompt": "research-agent-v0.1+focused-investigation-v0.1",
             "semantic_policy": "independent-focused-research-review-v0.1",
-            "capability_versions": {"focused-investigation": "v0.1", "model": "durable-v0.1"},
+            "capability_versions": {
+                "focused-investigation": "v0.1",
+                "model": "durable-v0.1",
+                "task-privacy": "v0.2",
+            },
         }
     )
 

@@ -176,23 +176,39 @@ def test_original_source_lifecycle_fences_first_copy_and_purges_saved_context(al
         "continuation-deny",
         "continuation-review-deny",
         "zero-recovery",
+        "public-research",
+        "public-research-deny",
     ],
 )
 def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path, mode):
     async def exercise():
-        app, owner, fence, runtime, child_runtime, children, _ = await focused_fixture(bounded=True)
+        app, owner, fence, runtime, child_runtime, children, _ = await focused_fixture(
+            bounded=True, public_research=mode.startswith("public-research")
+        )
         base_conversation = runtime.execution.model.base
         base_research = child_runtime.execution.model
 
         class FixtureProvider:
             calls = []
+            public_reviews = 0
 
             async def generate(self, request, output_type):
                 self.calls.append((request, output_type))
                 if output_type is TaskPrivacyDecision:
                     data = json.loads(request.input_json)
+                    parts = data["context"]["parts"]
+                    public = [
+                        p for p in parts if p["boundary"]["classification"] == "PUBLIC_RESEARCH"
+                    ]
+                    if public:
+                        self.public_reviews += 1
+                    if (
+                        mode.startswith("public-research")
+                        and data["purpose"] == "CONVERSATION_CONTEXT"
+                    ):
+                        assert public and "research@example.org" in json.dumps(public)
                     denied = (
-                        mode in {"context-deny", "continuation-deny"}
+                        mode in {"context-deny", "continuation-deny", "public-research-deny"}
                         and data["purpose"] == "CONVERSATION_CONTEXT"
                     )
                     return ModelResponse(
@@ -390,6 +406,7 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
                 "context-deny",
                 "continuation-deny",
                 "continuation-review-deny",
+                "public-research-deny",
                 "oversize",
             }:
                 assert first["status"] == "FAILED", first
@@ -451,6 +468,8 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
                 if result["status"] in {"COMPLETED", "FAILED"}:
                     break
             assert result["status"] == "COMPLETED", result
+            if mode == "public-research":
+                assert provider.public_reviews >= 3
             view = await app.read(owner, fence.tracking_ref, fence.brief_ref, thread["id"])
             assert view["turns"][-1]["investigation"]["findings"]
             assert await finance.settled(owner, turn)
