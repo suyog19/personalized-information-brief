@@ -346,3 +346,20 @@ Development corpus inspection and frontend build PASS. Independent implementatio
 security review PASS with no unresolved Critical/Major findings. Issue107 is an
 offline engineering correction; actual task-policy calibration and complete Cluster6
 acceptance remain pending. No paid dispatch, financial mutation, hosted CI or push.
+
+
+## Acceptance resumption ? 19 October 2026, after Issue107
+
+[Actual reconciliation, independent review and browser check](cluster6-acceptance-resumption-v0.1.md).
+No original scenario expectation or complete acceptance classification is changed.
+All 28 retain their preceding deterministic/integration/semantic evidence distinctions.
+S01/S02/S04/S05/S09/S23 real understanding, factual/child reviews and contradiction
+remain BLOCKED: preserving USD4.89216 gross leaves only USD0.10784 under USD5;
+QUESTION requires USD0.93184, INVESTIGATE USD3.26144. No valid v0.2 study binding or
+paid execution was admitted. S20/S21 financial refusal/no-retry behavior is confirmed
+by authoritative reconciliation and 68 targeted synthetic tests, not new paid fault
+injection. S12/S25 scoped browser observation: fresh reload cleared the previously
+rendered brief and displayed Sign in; fresh authenticated IAM acceptance NOT RUN.
+All other semantic/manual scenarios and evaluator calibration retain their previous
+NOT RUN/BLOCKED status. Issue107 real-model validation NOT RUN; owner acceptance
+remains pending. Original ledger, receipts, source evidence and Atlas are unchanged.
