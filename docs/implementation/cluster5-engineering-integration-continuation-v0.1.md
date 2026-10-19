@@ -77,6 +77,34 @@ The existing hosted integration-job timeout is 20 minutes including setup/browse
 the local 19m44s suite result does not establish hosted deadline readiness. One
 authorized cycle must determine that; no timeout expansion/bypass is proposed.
 
+Implementation/reconciliation commit: **`b43c78181162435a4243af3e729666da5884fcf0`**,
+including target `ff762a4401eb5b5111eb2a7fb452b6fc19efde90` as an ancestor.
+A separate actual clean clone of that commit passes **89 focused tests / 5.70s**
+and onboarding (**4441 paths / 1306 relative links**), with imports confirmed from
+the clone's `src`, using the existing supported host dependency environment.
+Linux builds of its clean source produce both sdist and wheel. The first cached
+image lacked the declared development `build` tool; that setup failure remains
+recorded, and the successful build installs the already-declared build tooling.
+These checks establish clean-source readiness, not a new full bootstrap/runtime
+study in the clone. New documentation receipts do not change the tested source.
+
+Required local cohort on `b43c781`: run
+`b03d77292e60441faa73db12738b731d`, **8 journeys / 64 interactions / 279.641s**,
+**1 restart test / 9.155s**, **2 browser tests / 2.223s**, zero failures/errors/skips.
+The existing `scripts.ci_cohort` exact-selector, session and browser validators
+all pass through the existing TEST launcher. Local orchestration retains evidence
+and stopped owned resources; no fixture/selector/timeout change. An earlier
+creation attempt before committing the merge exceeded the launcher's bounded
+Git-diff output and created no running resources; that failure remains recorded.
+The committed-source attempt uses a new manifest. Cohort, runtime and browser
+containers are stopped and their logs/data retained; DEV is not used for these
+tests. The source manifest and Atlas byte hash remain unchanged.
+
+Local engineering preparation is satisfactory. PR #90 remains remote head
+`2f731f39`, with its historical failed checks/conflicts until the reviewed branch
+is pushed. No latest-head hosted PASS or real-model outcome is claimed. Proposed
+PR update is maintained in [the existing description](cluster5-pr-description-v0.1.md).
+
 Independent reviewer `/root/cluster5_security_review` refreshed the actual source,
 reconciliation and five pin changes, recomputed hashes/reports and ran **182 PASS**
 (98 boundary/privacy/dialogue/pool/feedback/review and 84 quality tests).
@@ -186,6 +214,20 @@ C4 stays quarantined; historical semantic failures and evaluation statuses remai
 No merge over Critical/Major defects or hard engineering failures, no `main` change
 or deployment. Atlas bytes and retained failed resources remain preserved.
 Incremental model/provider/hosted spend and unresolved exposure: USD0.
+
+| Workbook item | Proposed status and reason |
+| --- | --- |
+| USR-06 | Partial: scoped advisory research and OFF fences verified deterministically; real-model use still pending, paid discovery unverified. |
+| USR-08 | Partial: origin-bound capture, consent and ownership controls implemented; limited functional acceptance pending. |
+| USR-09 | Partial: authorized durable learning, recovery and lifecycle controls verified; real-model justification/fidelity still pending. |
+| USR-10 | Partial: supporting plumbing and controls exist; full longitudinal/evolving preference outcomes are deferred. |
+| QLT-04 | Partial: bounded assessment/control tooling exists; integrated C5-BM and demonstrated C5-BE remain absent. |
+
+Recommendation: the local cohort gate is satisfactory; authorize the separately
+bounded CI cycle and demonstration. Do not declare final closure now.
+If latest-head hard checks and the actual controlled journey are satisfactory,
+seek separate owner decisions for engineering integration and limited demo-scope
+functional acceptance; retain the deferred capabilities and restrictions above.
 
 Earlier dated records retain their original scope and authorization.
 

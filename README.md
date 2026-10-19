@@ -1,10 +1,10 @@
 # Personalized Information Brief (PIB)
 
 **19 October: Cluster 5 minimum demo-scope closure resumed by owner.**
-The two technical-reference representation corrections and reconciliation with
-`sj-integrated` are under unpaid verification. Existing TEST isolation, optional
-pooling and required cohort CI are retained. Engineering integration and limited
-functional acceptance remain pending; C4 stays quarantined. Earlier stop and
+The two technical-reference corrections and reconciliation with `sj-integrated`
+pass local verification, including the complete runtime and required cohort suites.
+Existing TEST isolation, optional pooling and required cohort CI are retained.
+Paid hosted/model gates and final acceptance remain pending; C4 stays quarantined. Earlier stop and
 failure records below are historical and remain intact.
 [Current closure evidence and limits](docs/implementation/cluster5-engineering-integration-continuation-v0.1.md).
 

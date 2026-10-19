@@ -3,9 +3,11 @@
 **19 October: Cluster 5 minimum demo-scope closure in progress.** The owner
 resumed unpaid implementation, reconciliation, focused verification and independent
 review. Historical failures and stopped evaluation campaigns remain preserved.
-The two technical-reference corrections are implemented locally; integration,
-latest-head hosted checks, controlled real-model demonstration and final owner
-acceptance remain pending. Gate C is NOT PASS; Gate D/L01?L04 remain unrun/blocked;
+The two technical-reference corrections and target reconciliation pass local
+FAST, complete 468-case integration/runtime, browser, clean-clone and required
+eight-user cohort checks. PR #90 awaits authorized push/latest-head hosted checks,
+controlled real-model demonstration and final owner acceptance. Gate C is NOT PASS;
+Gate D/L01-L04 remain unrun/blocked;
 C5-BM is NOT ESTABLISHED and C5-BE NOT DEMONSTRATED. C4 stays quarantined.
 [Current closure record](../implementation/cluster5-engineering-integration-continuation-v0.1.md).
 

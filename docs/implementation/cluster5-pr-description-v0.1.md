@@ -26,13 +26,18 @@ Independent security/cross-cluster review approves the bounded source and
 reconciliation, with no Critical/Major findings and 182 independent tests passing.
 Both formerly failing PostgreSQL/Dapr nodes pass (2/2). Final Windows Python FAST:
 1838 PASS, five platform-specific skips, Ruff/format/mypy PASS. Web: 131/131 and
-TypeScript/build PASS after one preserved initial timeout. Complete integration,
-browser, cohort and latest-head hosted evidence are recorded as they finish in
+TypeScript/build PASS after one preserved initial timeout. Complete fresh-state
+integration/runtime: **468 PASS, zero skips, 19m44s**. Browser: **23 PASS / two
+fixture skips**, plus dedicated final-brief HTTP/Dapr/PostgreSQL **1 PASS**.
+Clean clone: **89 focused PASS**, onboarding, sdist and wheel build PASS.
+Required cohort: **8 journeys / 64 interactions / 1 restart / 2 browser tests,
+zero skips**, using the exact current validators. Latest-head hosted evidence remains
+pending; exact scope, receipts and restrictions are in
 [current closure evidence](cluster5-engineering-integration-continuation-v0.1.md).
 Do not substitute historical checks for the final head.
 
 Minimum real-model demonstration is prepared, not authorized or run: one published
-brief ? legitimate feedback ? justified scoped learning ? future advisory research
+brief to legitimate feedback to justified scoped learning to future advisory research
 and qualified evidence-backed briefing, with a personalization-OFF negative control.
 New proposed caps: USD3/24 model calls within the existing USD10 cumulative limit;
 USD0.50 for one separate required hosted cycle. No automatic retry or reserve release.
@@ -40,7 +45,7 @@ Current incremental paid spend/exposure: USD0. Historical model total USD0.14431
 settled, zero unresolved; historical stopped campaigns and failures remain intact.
 
 All five workbook capabilities remain Partial. Comprehensive Gate C calibration,
-Gate D/L01?L04, integrated C5-BM, demonstrated C5-BE, advanced evolving/conflicting
+Gate D/L01-L04, integrated C5-BM, demonstrated C5-BE, advanced evolving/conflicting
 preferences, unsupported free-text scheduling commands, unverified personalized
 paid research and C4-dependent selective attention remain deferred. Engineering
 integration and owner limited functional acceptance are separate decisions.
