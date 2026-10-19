@@ -1,5 +1,14 @@
 # Current working PIB system (development baseline)
 
+**19 October: Cluster 6 proposed architecture, no application behavior change.**
+The [modular conversational design](cluster6-conversational-intelligence-v0.1.md)
+extends the current application/Runtime with brief-scoped conversation and separately
+identified current or explicitly authorized historical child investigations.
+[Gate A evidence](../implementation/cluster6-gate-a-v0.1.md) records formal contracts,
+lifecycle/financial fences and independent cross-lane review. Implementation requires
+separate owner approval. C5 PR #90 is merged and owner-closed within recorded limits;
+C4 quarantine remains. Earlier checkpoints preserve their original scope and dates.
+
 **19 October: Cluster 5 minimum closure correction.** Authorized historical
 `brief_refs` recognizes only a complete generated `brf_` plus 32 lowercase hex
 identity as opaque. Prose, malformed reference-like content, cards and credentials

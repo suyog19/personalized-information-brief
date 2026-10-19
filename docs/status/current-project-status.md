@@ -1,5 +1,16 @@
 # PIB development status
 
+**19 October: Cluster 6 documentation and architecture only.** The owner accepts
+modular Shared Conversational Intelligence; formal contracts and critical scenarios
+are in the [Gate A record](../implementation/cluster6-gate-a-v0.1.md), with separately
+authored cross-boundary reviews and the exact verdict. No implementation is authorized.
+Cluster 5 PR #90 merged as `50c993b770118c5124ed220497e159438381cc56` and the owner
+has closed its bounded scope, retaining incomplete demonstration, semantic limitations
+and unresolved-charge history. Older pending-merge wording below is historical.
+Cluster 4 semantic quarantine remains unchanged.
+
+Earlier checkpoints below retain their original scope and dates.
+
 **19 October: Cluster 5 minimum demo-scope closure in progress.** The owner
 resumed unpaid implementation, reconciliation, focused verification and independent
 review. Historical failures and stopped evaluation campaigns remain preserved.

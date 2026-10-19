@@ -1,5 +1,14 @@
 # Personalized Information Brief (PIB)
 
+**19 October: Cluster 6 architecture documentation.** Shared Conversational
+Intelligence contracts, lifecycle/financial rules and critical scenarios are recorded
+in the [Gate A package](docs/implementation/cluster6-gate-a-v0.1.md), including
+independent cross-boundary review. This is architecture work only; implementation
+requires separate owner approval. Cluster 5 PR #90 is merged and owner-closed with
+its recorded semantic/demo limitations; C4 remains quarantined.
+
+Earlier checkpoints below retain their original scope and dates.
+
 **19 October: Cluster 5 minimum demo-scope closure resumed by owner.**
 The two technical-reference corrections and reconciliation with `sj-integrated`
 pass local verification, including the complete runtime and required cohort suites.
