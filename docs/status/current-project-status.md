@@ -1,5 +1,14 @@
 # PIB development status
 
+Cluster 6 [offline privacy diagnosis](../implementation/cluster6-offline-privacy-diagnosis-v0.1.md):
+paid execution explicitly paused; the specific cause of the prior context DENY
+cannot be confirmed from retained evidence. Independent downstream findings and
+150 passing focused offline tests are recorded. Initial IAM ordering is corrected;
+retained source-passage hydration and other readiness gaps remain unresolved.
+One further attempt is conditionally
+permitted but unused; readiness gates and safe continuation are not complete.
+Original $0.01764 metered estimate/ledger and $5 aggregate ceiling are unchanged.
+
 Latest Cluster 6 execution: [owner-authorized $5 study](../implementation/cluster6-five-dollar-study-v0.1.md)
 stopped at context privacy denial after two real privacy calls ($0.01764 metered
 estimate; $0 unknown provider reservation). Downstream conversational/research

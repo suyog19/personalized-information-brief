@@ -3,8 +3,9 @@
 Run in the existing DEV network with current source mounted read-only. Uses own
 workload IAM and the operator subject previously established through DEV /me.
 Only content-free receipts persist. No SQL writes, tools, learning, retries, or
-parent publication. Default execution is unpaid preflight; --execute opts into
-the specific owner approval below. Never restart an attempted private directory.
+parent publication. Default execution is unpaid authority preflight only. Paid
+execution is explicitly paused pending the offline diagnosis gates. The original
+study path remains below for attribution; never reset its private directory.
 """
 
 import argparse
@@ -83,7 +84,37 @@ def envelope() -> dict:
     }
 
 
+async def require_iam(iam, principal, tracking_ref) -> None:
+    for action in ("pii.context.read", "pii.research.execute"):
+        decision = await iam.authorize(
+            AuthorizationRequest(principal=principal, action=action, resource_ref=tracking_ref)
+        )
+        if not decision.allowed:
+            raise ValueError("DEV IAM denied")
+
+
+async def load_parent(principal, tracking_ref, brief_ref, iam, briefs, tracking, canonical_repo):
+    # Selecting content-free owned locators is not authority to hydrate protected
+    # bodies. Verify current platform permissions BEFORE initial body hydration.
+    await require_iam(iam, principal, tracking_ref)
+    brief = await briefs.get(principal, tracking_ref, brief_ref)
+    record = await tracking.get(principal, tracking_ref)
+    if brief is None or record is None:
+        raise ValueError("Brief/tracking unavailable")
+    canonical = await canonical_repo.get_version(
+        principal, str(record.start.input["conversation_id"]), brief.intent.canonical_version
+    )
+    if canonical is None or canonical.canonical_ref != brief.intent.canonical_ref:
+        raise ValueError("Exact parent canonical unavailable")
+    return brief, record, canonical
+
+
 async def run(args) -> None:
+    # Owner paused paid execution after the context DENY. The old one-shot path
+    # must not be re-enabled by deleting its directory or changing output paths.
+    # A reviewed continuation must first satisfy the documented diagnosis gates.
+    if args.execute:
+        raise ValueError("Paid execution paused: diagnosis and continuation gates unmet")
     if (
         args.approval_ref != APPROVAL
         or os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
@@ -121,15 +152,9 @@ async def run(args) -> None:
         ).fetchone()
     if not row:
         raise ValueError("No real owned retained briefing")
-    brief = await briefs.get(principal, row["tracking_ref"], row["brief_ref"])
-    record = await tracking.get(principal, row["tracking_ref"])
-    if brief is None or record is None:
-        raise ValueError("Brief/tracking unavailable")
-    canonical = await canonical_repo.get_version(
-        principal, str(record.start.input["conversation_id"]), brief.intent.canonical_version
+    brief, record, canonical = await load_parent(
+        principal, row["tracking_ref"], row["brief_ref"], iam, briefs, tracking, canonical_repo
     )
-    if canonical is None or canonical.canonical_ref != brief.intent.canonical_ref:
-        raise ValueError("Exact parent canonical unavailable")
     fence = ConversationFence(
         owner_scope=owner_scope(principal),
         tracking_ref=brief.tracking_ref,
@@ -146,14 +171,7 @@ async def run(args) -> None:
     async def live() -> None:
         if utc_now() >= deadline or not await restore.verify():
             raise ValueError("Expired context or invalid restore fence")
-        for action in ("pii.context.read", "pii.research.execute"):
-            decision = await iam.authorize(
-                AuthorizationRequest(
-                    principal=principal, action=action, resource_ref=brief.tracking_ref
-                )
-            )
-            if not decision.allowed:
-                raise ValueError("DEV IAM denied")
+        await require_iam(iam, principal, brief.tracking_ref)
         current = await tracking.get(principal, brief.tracking_ref)
         retained = await briefs.get(principal, brief.tracking_ref, brief.brief_ref)
         if current != record or retained != brief:
@@ -161,7 +179,17 @@ async def run(args) -> None:
         await rights.revalidate_brief(brief)
 
     await live()
-    print(json.dumps({"preflight": "PASS", "study_kind": "SEMANTIC_COMPONENT", **envelope()}))
+    print(
+        json.dumps(
+            {
+                "authority_preflight": "PASS",
+                "semantic_readiness": "NOT_ESTABLISHED",
+                "paid_execution": "PAUSED",
+                "study_kind": "SEMANTIC_COMPONENT",
+                **envelope(),
+            }
+        )
+    )
     if not args.execute:
         return
     # One unique directory for this approval. Existing attempts are never resumed,

@@ -1,5 +1,12 @@
 # Cluster 6 engineering integration report v0.2
 
+Owner-directed [offline diagnosis](cluster6-offline-privacy-diagnosis-v0.1.md):
+specific DENY cause unconfirmed; no speculative privacy fix or paid retry.
+Early paid pause enforced, initial IAM ordering corrected, 150 focused offline tests PASS,
+confirmed source-passage hydration gap, independent downstream
+review and retained-headroom reconciliation recorded. The single conditional
+further attempt remains unused and blocked by unmet readiness gates.
+
 Latest execution: owner authorized **$5 aggregate**. The
 [small real-model study](cluster6-five-dollar-study-v0.1.md) stopped after two
 privacy calls when cumulative context was denied ($0.01764 metered estimate,

@@ -218,3 +218,15 @@ Original expected/prohibited outcomes and complete scenario statuses are unchang
 
 No newly complete scenario, real-model quality PASS, product/Runtime demonstration
 or formal owner/browser acceptance is claimed. C5 was excluded from this small study.
+
+## Offline diagnosis following owner pause
+
+[Diagnosis and independently reviewed findings](cluster6-offline-privacy-diagnosis-v0.1.md):
+150 focused offline checks PASS, including new real request-builder fixtures,
+PERMIT/DENY preservation, technical/size denial, actual-answer counterevidence and
+material-veto enforcement, one-outcome profile incompatibility, IAM-before-read
+denial/positive cases, passage-free snapshot rejection and early paid pause.
+Relevant to S01/S05/S09/S20/S21/S22/S23/S25; no full scenario status is upgraded.
+The specific semantic cause of the old context DENY remains unconfirmed. All new
+tests are deterministic fixtures; further paid calls and owner/browser acceptance
+remain unexecuted. The one conditional further attempt has not been consumed.
