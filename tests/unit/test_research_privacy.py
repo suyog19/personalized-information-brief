@@ -8,6 +8,29 @@ from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 HASH = "b5f724f5c57ffa78045587476567e775d0c1c8855ce7f454eb051102a1e30a56"
 
 
+def test_historical_brief_list_accepts_only_complete_generated_identity_as_opaque():
+    identity = "brf_" + "abcdef" + "4111111111111111" + "abcdefabcd"
+    assert contains_obvious_secret_or_payment_data(identity)
+    assert not contains_research_secret_or_payment_data({"brief_refs": [identity]})
+    for value in (
+        "4111111111111111",
+        "api_key=" + identity,
+        "password=secret",
+        "-----BEGIN " + "PRIVATE KEY-----",
+        "Card " + identity,
+        identity + " extra prose",
+        "https://example.test/" + identity,
+        identity[:-1],
+        identity + "z",
+    ):
+        assert contains_research_secret_or_payment_data({"brief_refs": [value]})
+    for field in ("summary", "excerpt", "original_expression", "unknown"):
+        assert contains_research_secret_or_payment_data({field: identity})
+    assert contains_research_secret_or_payment_data(
+        {"brief_refs": [identity, {"summary": identity}]}
+    )
+
+
 @pytest.mark.parametrize(
     "field,prefix",
     [

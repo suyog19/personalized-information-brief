@@ -1,5 +1,68 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**19 October: Cluster 5 minimum closure verification.** The owner resumed
+bounded unpaid corrections; earlier pause notices below describe historical state.
+Use fresh disposable TEST PostgreSQL/Dapr resources and the current CI policy;
+never reuse DEV or the retained failed Cluster 5 databases. Optional pooling remains
+opt-in. Real-model demonstration requires real DEV IAM and a separately approved
+inclusive model ceiling; hosted CI requires its own spending approval.
+[Current scope and evidence](../implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
+Earlier checkpoints below retain their original scope and dates.
+
+**17 October 2026 research-author version update:** new research uses agent/prompt
+v0.6 missing-information guidance; decision schema, independent research review and
+final-fidelity contracts are unchanged. Normal Runtime exact-version checks prevent
+unfinished v0.5 work silently resuming with v0.6 instructions. Keep historical records
+and source snapshots; do not rewrite run envelopes or use replay/ledger resets as an
+upgrade shortcut. The prepared missing-information study defaults to no dispatch and
+requires separately renewed paid authorization bound to its reviewed freeze.
+[Current study amendment](../implementation/cluster5-missing-information-study-plan-v0.2.md).
+
+**Cluster 5 feature branch: opt-in implementation; semantic execution stopped.**
+Apply append-only migrations through 0035 on a disposable development database.
+Version 0035 restores intended purge ACLs on databases that already recorded the
+earlier schema; never edit migration history or manually replay 0033 as a repair.
+Original failed databases remain preserved evidence, not normal serving databases.
+The existing local policy module now provides separate task-purpose feedback/context
+screening and durable-learning minimization; missing task policy fails closed.
+`PIB_LOCAL_FEEDBACK_CONFIG` selects a trusted private JSON file matching
+`pib.bootstrap.feedback_execution.FeedbackConfiguration` (owner, approval reference,
+maximum events, inclusive ceiling and separate interpretation/learning ResourceLimits).
+Both semantic stages require at least two model calls for independent review. The
+ceiling reserves every possible bounded learning effect; configuration is not consent
+or IAM authority. Local learning/reflection uses the explicitly configured learning
+limits so feedback-derived refinement retains its independent critic.
+
+Normal C5 feedback or research-only personalization requires
+`PIB_LOCAL_ACCEPTANCE_LEDGER`: an existing approved, persistent, single-attempt
+allowance shared by semantic execution and the exact model-backed privacy/sanitizer
+instance. Startup validates approval, ceiling, tariffs and settled exposure; it
+does not initialize, refill or release a ledger. Normal personalized research
+currently requires `discovery_mode: DISABLED`; paid discovery is unavailable until
+search and model costs share aggregate accounting. Do not bypass this refusal.
+The reused policy cache is process-local: an identical settled policy request after
+restart fails closed without charging again. Arbitrary restart continuation is not
+established; never reset the ledger to work around it.
+
+Research continues using `PIB_RESEARCH_CONFIGURATION`; only a separately approved
+programme with `personalization_approval_ref` enables research advisory consumption.
+Do not add `communication_meaning_version` to work around Cluster 4 quarantine.
+Use the existing own-account IAM, restore reconciliation and persistent acceptance
+ledger for any real execution. Never copy sessions or reuse Cluster 4 funding.
+
+The original stopped Development campaign and its failed expectation remain intact.
+The separately reviewed recovery v0.2 uses the same original financial ledger and
+new immutable operation/artifact identities. Its first 20 controls matched, then a
+distinct research-review sufficiency/causality mismatch stopped execution. No automatic
+resume, second-cycle reuse for this distinct class or Gate D dispatch is authorized.
+[Recovery audit](../implementation/cluster5-recovery-result-independent-audit-v0.1.md),
+[living matrix](../implementation/cluster5-traceability-v0.1.md).
+Hosted CI/push/PR/deployment remain separately gated. A Windows fresh checkout in a
+long local path requires repository-local `git config core.longpaths true`; retain
+any initial checkout failure and recover only the disposable clone's checkout.
+
+Earlier checkpoints follow.
 For Issue #91's isolated synthetic TEST workflow, use the separate
 [TEST operator guide](../performance/local-test-methodology-v0.1.md). It creates
 its own PostgreSQL, Dapr control plane, worker and storage without DEV credentials.

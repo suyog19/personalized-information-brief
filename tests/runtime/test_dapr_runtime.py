@@ -39,6 +39,29 @@ def run(coroutine):
         return runner.run(coroutine)
 
 
+def wait_worker_ready(process, ready, log_path):
+    # Dapr WorkflowRuntime.start() allows 30s for its internal stream-ready wait.
+    # Allow another 15s for interpreter/import/composition and marker scheduling;
+    # the preserved ordered-run marker took 31.438s from process log creation.
+    timeout = 30 + 15
+    started = time.monotonic()
+    deadline = started + timeout
+    while process.poll() is None:
+        if ready.exists():
+            return
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(0.1)
+    exit_code = process.poll()
+    reason = "exited before readiness" if exit_code is not None else "readiness timed out"
+    # Keep raw worker output private: it may contain connection/request details.
+    pytest.fail(
+        f"Dapr worker {reason}; elapsed={time.monotonic() - started:.2f}s; "
+        f"deadline={timeout}s; exit_code={exit_code}; marker_present={ready.exists()}; "
+        f"worker_log={log_path.name}; log_bytes={log_path.stat().st_size}"
+    )
+
+
 @pytest.fixture
 def worker(tmp_path):
     processes = []
@@ -53,7 +76,8 @@ def worker(tmp_path):
         environment.update(extra_environment or {})
         if crash_event:
             environment["PIB_TEST_CRASH_EVENT"] = crash_event
-        log = (tmp_path / (uuid4().hex + ".log")).open("w", encoding="utf-8")
+        log_path = tmp_path / (uuid4().hex + ".log")
+        log = log_path.open("w", encoding="utf-8")
         process = subprocess.Popen(
             [sys.executable, "scripts/runtime_test_worker.py"],
             env=environment,
@@ -61,10 +85,7 @@ def worker(tmp_path):
             stderr=subprocess.STDOUT,
         )
         processes.append((process, log))
-        deadline = time.monotonic() + 30
-        while not ready.exists() and process.poll() is None and time.monotonic() < deadline:
-            time.sleep(0.1)
-        assert ready.exists(), "Dapr worker did not start"
+        wait_worker_ready(process, ready, log_path)
         return process
 
     yield start

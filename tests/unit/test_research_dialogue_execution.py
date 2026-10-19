@@ -198,6 +198,40 @@ async def runtime_record(execution, launch, observations):
     )
 
 
+def test_command_evidence_keeps_canonical_identity_out_of_prose_without_changing_launch(
+    monkeypatch,
+):
+    from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
+
+    async def exercise():
+        execution, launch, history, _, model, sessions, _ = fixture(monkeypatch)
+        canonical_ref = "canonical:" + "abcdef" + "4111111111111111" + "abcdefabcd"
+        launch = launch.model_copy(
+            update={
+                "admission": launch.admission.model_copy(
+                    update={
+                        "intent": launch.admission.intent.model_copy(
+                            update={"canonical_ref": canonical_ref}
+                        )
+                    }
+                )
+            }
+        )
+        sessions.value = launch
+        before = launch.model_dump(mode="json")
+        original_turns = history.value.model_dump(mode="json")
+        intake = await execution.prepare_start(launch.start)
+        assert contains_obvious_secret_or_payment_data(canonical_ref)
+        assert not contains_obvious_secret_or_payment_data(intake.evidence.original_expression)
+        assert canonical_ref not in intake.evidence.original_expression
+        assert intake.evidence.evidence_ref == "research-command:" + launch.admission.run_ref
+        assert sessions.value.model_dump(mode="json") == before
+        assert history.value.model_dump(mode="json") == original_turns
+        assert not model.calls
+
+    run(exercise())
+
+
 def test_original_dialogue_reaches_researcher_and_independent_reviewer_from_trusted_port(
     monkeypatch,
 ):

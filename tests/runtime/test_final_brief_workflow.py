@@ -7,9 +7,11 @@ from uuid import uuid4
 import httpx
 import pytest
 
+from pib.application.services.research import ResearchApplicationService
 from pib.bootstrap.runtime_server import RuntimeAPI, product_api
 from pib.identity.models import Principal
 from tests.runtime.integrated_research_support import application, install
+from tests.runtime.launch_diagnostics import observe_launch
 from tests.runtime.test_integrated_research_workflow import Authentication, run
 from tests.runtime.test_integrated_research_workflow import research_worker as research_worker
 
@@ -35,7 +37,10 @@ pytestmark = pytest.mark.skipif(
         "attention-unrenderable",
     ],
 )
-def test_durable_final_composition_history_and_withholding(research_worker, mode):
+def test_durable_final_composition_history_and_withholding(research_worker, mode, monkeypatch):
+    monkeypatch.setattr(
+        ResearchApplicationService, "start", observe_launch(ResearchApplicationService.start)
+    )
     research_worker("brief-" + mode)
 
     async def exercise():

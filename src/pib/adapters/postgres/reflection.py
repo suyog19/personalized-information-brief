@@ -103,7 +103,8 @@ class PostgresReflection:
                     "FROM pii.learning_evidence e JOIN pii.learning_evidence_admission a "
                     "USING(owner_scope,evidence_ref) "
                     "WHERE e.owner_scope=%s AND e.admission_order>%s AND NOT a.revoked AND "
-                    "e.expires_at>now() "
+                    "e.expires_at>clock_timestamp() "
+                    "AND pii.learning_origin_live(e.owner_scope,e.evidence_ref) "
                     "ORDER BY e.admission_order LIMIT %s",
                     (scope[1], after, max_evidence),
                 )

@@ -42,6 +42,9 @@ class ResearchProgram(Contract):
     communication_meaning_version: Literal["v0.1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    personalization_approval_ref: str | None = Field(
+        default=None, min_length=1, max_length=512, exclude_if=lambda value: value is None
+    )
 
     @property
     def execution_supported(self) -> bool:

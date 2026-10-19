@@ -1,0 +1,7 @@
+{
+  "disposition": "APPROVE",
+  "manifest_sha256": "954e28a3bdfe16c43f5895a225bb37da8a36b0be2d1467849a348d182b56b6be",
+  "review_sha256": "56e2d8227113906444e4718af26856c5664da3d0b12725113d44dd1fce869998",
+  "resolution_sha256": "b2e4eb54ea866faec5e835f57f5023fd9da475927239c14d4880fe03cb07e674",
+  "scope": "Only 21-case Development calibration, USD2 within USD10 total, after relevant unpaid checks and committed freeze; no GateD or acceptance approval"
+}

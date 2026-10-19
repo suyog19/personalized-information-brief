@@ -15,10 +15,21 @@ from pib.application.knowledge_capability import (
 from pib.application.knowledge_product import KnowledgeProduct
 from pib.application.personalization import AuthorizedPersonalization
 from pib.application.user_knowledge_learning import SemanticLearningPort
-from pib.application.user_understanding import PrivacyReview, UserUnderstandingService
+from pib.application.user_understanding import (
+    PrivacyReview,
+    TaskPrivacyReview,
+    UserUnderstandingService,
+)
 from pib.bootstrap.conversation_learning import ConversationLearningDispatcher, LearningSanitizer
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions
+from pib.bootstrap.feedback_execution import (
+    FeedbackConfiguration,
+    FeedbackDispatcher,
+    FeedbackExecution,
+)
+from pib.bootstrap.feedback_learning import FeedbackLearning, FeedbackSanitizer, FeedbackSources
 from pib.bootstrap.knowledge_execution import KnowledgeLearningExecution
+from pib.bootstrap.personalization_budget import require_personalization_budget
 from pib.bootstrap.retention import RetentionHousekeeper
 from pib.bootstrap.runtime_server import RuntimeAPI, product_api
 from pib.bootstrap.user_understanding import learning_versions, semantic_learning_versions
@@ -47,6 +58,7 @@ def compose_product_runtime(
     semantics: SemanticLearningPort | None = None,
     dapr_host: str = "127.0.0.1",
     dapr_port: str = "50001",
+    feedback_configuration: FeedbackConfiguration | None = None,
 ) -> RuntimeAPI:
     """Required policy injections fail closed; no generic raw-chat fallback.
 
@@ -77,19 +89,46 @@ def compose_product_runtime(
     versions = (
         learning_versions() if semantics else semantic_learning_versions(provider_name, model_name)
     )
-    learning = RuntimeService(
-        repository=PostgresRuntimeRepository(database, versions),
-        execution=KnowledgeLearningExecution(
-            database,
-            semantics,
+    if feedback_configuration:
+        if semantics is not None:
+            raise ValueError("Feedback independent review requires ModelPort composition")
+        if not isinstance(privacy, TaskPrivacyReview) or not isinstance(
+            sanitizer, FeedbackSanitizer
+        ):
+            raise ValueError("Feedback requires independent task-purpose privacy policy")
+        require_personalization_budget(
+            model,
             privacy,
-            restore_fence,
-            authorization,
-            telemetry,
-            model if semantics is None else None,
+            feedback_configuration.approval_ref,
+            feedback_configuration.ceiling_usd,
             input_token_price_usd,
             output_token_price_usd,
-        ),
+            sanitizer,
+        )
+        feedback_configuration.verify_ceiling()
+        versions = versions.model_copy(
+            update={
+                "runtime_configuration": versions.runtime_configuration + "+feedback-v0.1",
+                "capability_versions": {
+                    **versions.capability_versions,
+                    "feedback-learning-review": "v0.1",
+                },
+            }
+        )
+    execution = KnowledgeLearningExecution(
+        database,
+        semantics,
+        privacy,
+        restore_fence,
+        authorization,
+        telemetry,
+        model if semantics is None else None,
+        input_token_price_usd,
+        output_token_price_usd,
+    )
+    learning = RuntimeService(
+        repository=PostgresRuntimeRepository(database, versions),
+        execution=execution,
         authorization=authorization,
         telemetry=telemetry,
     )
@@ -97,7 +136,7 @@ def compose_product_runtime(
     # RuntimeService supplies durable START/STATUS; the shared Dapr reconciler
     # delivers its admitted outbox alongside Agent #1's accepted commands.
     product = KnowledgeProduct(capability, learning, versions, learning_limits)
-    return RuntimeAPI(
+    api = RuntimeAPI(
         app,
         authentication,
         product=product_api(app, authentication, product),
@@ -118,3 +157,50 @@ def compose_product_runtime(
             learning_limits,
         ),
     )
+    research = api.product.research if api.product else None
+    sources = None
+    if research is not None and research.briefs is not None:
+        sources = FeedbackSources(
+            database, research.briefs, sanitizer, restore_fence, authorization
+        )
+        execution.feedback_source_check = sources.check_evidence
+        execution.feedback_contexts = sources.learning_contexts
+        capability.source_access = sources
+    if feedback_configuration:
+        if sources is None:
+            raise ValueError("Feedback requires supported authorized briefing composition")
+        feedback_versions = versions.model_copy(
+            update={
+                "agent_definition": "feedback-understanding-v0.1",
+                "agent_contract": "feedback-understanding-v0.1",
+                "prompt": "feedback-understanding-v0.1+feedback-understanding-review-v0.1",
+                "schema_version": "feedback-understanding-v0.1",
+            }
+        )
+        feedback_runtime = RuntimeService(
+            repository=PostgresRuntimeRepository(database, feedback_versions),
+            execution=FeedbackExecution(
+                sources,
+                FeedbackLearning(
+                    sources,
+                    learning,
+                    versions,
+                    feedback_configuration.learning_limits,
+                ),
+                model,
+                telemetry,
+                input_token_price_usd,
+                output_token_price_usd,
+                privacy,
+            ),
+            authorization=authorization,
+            telemetry=telemetry,
+        )
+        app.runtime.register_execution_service(feedback_versions.agent_definition, feedback_runtime)
+        api.feedback = FeedbackDispatcher(
+            sources,
+            feedback_runtime,
+            feedback_versions,
+            feedback_configuration,
+        )
+    return api

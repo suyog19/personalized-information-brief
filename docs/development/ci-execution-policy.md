@@ -51,7 +51,7 @@ merge-authorized); readiness launches verification. There are no Foundation push
 triggers, including after merge. Manual dispatch is separate from PR concurrency;
 avoid dispatching alongside an active PR run. Explicit FULL requires a separately
 approved hosted budget. Cancellation supersedes old runs for the same PR/event;
-timeouts are 2 minutes for scope/gate, 5 for each FAST job, 20 for INTEGRATION.
+timeouts are 2 minutes for scope/gate, 5 for each FAST job, 30 for INTEGRATION.
 Onboarding has cancellation, read-only permission and a 3-minute timeout.
 
 ## Local interface

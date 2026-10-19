@@ -1,5 +1,12 @@
 # Quality Engineering traceability MVP v0.1
 
+19 October Cluster 5 reconciliation: the current registry pins the existing feature
+workbook (only USR-06 and QLT-04 changed from Not Started to Partial in the earlier
+feature checkpoint) and four research-review source hashes. The latter now bind
+advisory personalization into independent-review fingerprints. Derived coverage
+is regenerated; no mapping, scenario, historical execution, review or acceptance
+is promoted. Earlier Issue #92 provenance below is historical.
+
 Issue [#92](https://github.com/suyog19/personalized-information-brief/issues/92),
 target `sj-integrated`, baseline `cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66`.
 Read-only documentation/tooling; no application or test-harness behavior changes.
@@ -31,7 +38,7 @@ Operative sources: [AGENTS.md](../../AGENTS.md), [CONTRIBUTING](../../CONTRIBUTI
 [current architecture](../architecture/current-working-system.md),
 [current status](../status/current-project-status.md),
 [Cluster 4 integration](../implementation/cluster4-engineering-integration-v0.1.md),
-and the versioned sources attached to each behavior. Existing four gates A–D,
+and the versioned sources attached to each behavior. Existing four gates Aâ€“D,
 five review lanes, independent review, owner decisions and frozen study rules remain
 operative. No root guidance, workbook, source evidence, acceptance decision, corpus,
 fixture, dependency declaration, CI workflow or runtime file is edited here.
@@ -160,7 +167,7 @@ pilot review assess meaning.
 
 Proposed next cohort, **not implemented or authorized for execution here**: eight
 persistent synthetic users (three AI/ML, three cricket, two education/careers), six
-to eight chronological interactions each, 48–64 total. Design/freeze independent
+to eight chronological interactions each, 48â€“64 total. Design/freeze independent
 expected/prohibited outcomes and legitimate alternatives prospectively. Pin consent,
 source-world timeline, simulation clock, input/model/prompt/schema versions, intermediate
 state and attribution. Separate fixture truth from evidence available to PII. Start

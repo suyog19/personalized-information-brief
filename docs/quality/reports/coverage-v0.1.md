@@ -55,7 +55,7 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 | USR-03 | Knowledge user controls | Complete | TO_DEFINE | 0 | 0 |
 | USR-04 | Learning and personalization consent | Complete | TO_DEFINE | 0 | 0 |
 | USR-05 | Task-specific personalization retrieval | Partial | TO_DEFINE | 0 | 0 |
-| USR-06 | Personalized research | Not Started | TO_DEFINE | 0 | 0 |
+| USR-06 | Personalized research | Partial | TO_DEFINE | 0 | 0 |
 | USR-07 | Personal relevance scoring | Partial | TO_DEFINE | 0 | 0 |
 | USR-08 | Brief feedback capture | Partial | TO_DEFINE | 0 | 0 |
 | USR-09 | Feedback-driven learning | Partial | DEFINED | 4 | 3 |
@@ -91,7 +91,7 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 | QLT-01 | Intent semantic evaluation | Partial | TO_DEFINE | 0 | 0 |
 | QLT-02 | Research semantic evaluation | Partial | TO_DEFINE | 0 | 0 |
 | QLT-03 | Longitudinal intelligence evaluation | Not Started | TO_DEFINE | 0 | 0 |
-| QLT-04 | Personalization benefit evaluation | Not Started | TO_DEFINE | 0 | 0 |
+| QLT-04 | Personalization benefit evaluation | Partial | TO_DEFINE | 0 | 0 |
 | QLT-05 | End-to-end product acceptance | Partial | TO_DEFINE | 0 | 0 |
 
 ## Pilot evidence gaps
@@ -158,8 +158,8 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 
 Input SHA256 digests:
 
-- `docs/product/pii-functional-capability-baseline.xlsx`: `58c03ca4f5fb9131e7b82d8e506ea3734c94af0bb5ef122f72e845363ae26844`
-- `docs/quality/registry-v0.1.json`: `a7a552024bb55591638effecbe8d02936713f505e2990e41e15ae0dfb7dd2485`
+- `docs/product/pii-functional-capability-baseline.xlsx`: `913098ff017da6213a960b09a48535b741fbe8e419349d6c2ee681ac432292cf`
+- `docs/quality/registry-v0.1.json`: `a2170d5a7505e61671cfe49660a2ae670d7693c946b6c6cf5c6795ee429730f5`
 - `docs/quality/nfr-v0.1.json`: `2e4c764ae48f4cab47f65444c7b375655d40fe477132249a3ce59d8feac7211b`
 - `docs/quality/schemas/registry-v0.1.schema.json`: `c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef`
 - `docs/quality/schemas/nfr-v0.1.schema.json`: `dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279`

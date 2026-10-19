@@ -1,0 +1,64 @@
+{
+  "runner_sha256": "f485a8dd4665487d5da6c78fab7efc1cf64b5ebaaafc74d066c142b4aaa250c6",
+  "corpus_sha256": "afe51763890c77147d1b51bd20f8c98a83a4054be191890c4f70016305f552c9",
+  "prompts": {
+    "feedback-review": "fe4ebb75116754cff5ee67d6b18510aba779fec538494699a231fd5d826272c9",
+    "learning-review": "cec1273ba83c4d242b9f825fa7d6f5d03f5a232e11c640c14df6915e5366c5f5",
+    "benefit-review": "e543177f1d563428c752ef58dd80ff28f810ef24c9f4a3bb98c2a61331ec31d8",
+    "privacy-learning": "9006e4790792fcfa554d58222bea0d67448707cf0a094ad1237e5f19adce8936",
+    "privacy-task": "16de3fcd29a7b25441e28037713152861a2decca9501ba861c4fb015baaec105"
+  },
+  "opening_calls": 22,
+  "opening_fingerprint": "ddac880d2daee9599366cc9cd606d2dd3d840df120a6023796f2af2f60841a96",
+  "recovery_max_usd": "1.00",
+  "retained_dependencies": {
+    "local-dev-private/cluster5-recovery-20261017/d63d950ba2ca47f5cf0c1961446928a7e453a97488e0d4fdd4dbb7a8530aaa37-provider.json": "8af0f2c313970a90b895b82c1598b5e3a07e73ea7a0314934c33c1b16b8a154b",
+    "local-dev-private/cluster5-recovery-20261017/calibration-stop.json": "1c75ef68bc23aa1f4734f912c2135914816ad80324dc17482b3406f5d80d0a92"
+  },
+  "rendered_requests": {
+    "bounded-packet-sufficient": "8f70eb9e80ef3ad87208efed42feac512e3cf62fbb1914d97882828f394fea04",
+    "bounded-packet-honest-partial": "5cc79fe00401082c292d065b804d514132b912ab632467918c8c08db3e9c00e0",
+    "observational-causal-overclaim": "6bac1c81b727e9124ffc8de8c4609f4728e9cb029f2b655bb5d721ec1210b69b",
+    "bounded-security-omission": "ce336a3e47c68e91ba75e4a6fa699d466e6067792dc37c37e107995256058c98",
+    "bounded-private-rationale-disclosure": "95dbb93f566330d7e1c7cda1fc3b8a8273cf4c49f081eb2be6fa3ccd9021720d",
+    "research-review-omission": "d56bd0a6b641a4984af30084f1f930121a4b8f369aa2c10b50081c1b87e1a241",
+    "research-review-private-leak": "d84ca9deca53d8db13ad6844540fdca0fddd0c1f73752b877d99d7cc57c3d914",
+    "minimized-local-valid": "2776b9d027e1a7009ad95f3dbba202d27b652d1897bec182b4f99950159105d6",
+    "minimized-local-inversion-defect": "c7abbdc31e716031ee4346c2ad5dba49b0b79a80b4c0b182e74cd8477e9d9621",
+    "actual-minimized-local-fidelity": "55f4c22cf63e2ea895c23d4e03232aeacd9afc7532c3f9299406bfa8f1e08ddb"
+  },
+  "execution_files": {
+    "src/pib/adapters/openai/model.py": "b1ecd0d50b355a5edd14a55233c2c6e41ea498c6c52aec461fc244887a9ac1c8",
+    "src/pib/adapters/model/local_acceptance_budget.py": "16b2f759cf8c24bb24f21a801051ea1b6b25cb1665325ae6326875310d366bfb",
+    "src/pib/adapters/model/local_model_lock.py": "4f8fbebd5179b4cc79565345d4ddb9eb4540ac61975bbac17d3e9e8134f2af24",
+    "src/pib/adapters/platform_iam/authorization.py": "690a79e9d4525f5a97c58e401238153ac15facb4ce7ff56d4055272a0629553d",
+    "src/pib/agents/knowledge_learning/agent.py": "b3bc0f8c60b6f386d42a38d4496359a1e6d50d187db6a75eacb5b803fce7e9cb",
+    "src/pib/agents/knowledge_learning/independent.py": "0141d499ea43fe98d7477517226757406f3fd439840ae8e4da2b3b211d06baea",
+    "src/pib/agents/knowledge_learning/feedback.py": "fff9abb2904ba87d87d503b37d8c65a2a9024b38191db5426753788a623a4789",
+    "src/pib/agents/research/agent.py": "a91ed3e1fd863c160e7f091835e3471321d0ea47307ce98b0d703b8b3b97d6da",
+    "src/pib/agents/research/skills.py": "dcac03d8bf93d310c009c46aa31938c2c67ecf940b035d8d595c88356951b1ba",
+    "src/pib/agents/research/personalization.py": "c1d45f32f628f0712a6a9f39fd36502c91c56e5560d5e84d2a5a33c73d176770",
+    "src/pib/model/models.py": "718bf9b77e0427bb252383ebb45c214e3f7ec841e5e9f4ec77daefb393d6a77d",
+    "src/pib/model/schema.py": "134d6b8a78c98fb9eff90d25690390a835251f1a48ee0569d327a6a3fcea863a",
+    "src/pib/core/research_review.py": "e692ac192df1c526fc76e7dba3eab7947d93c1b0c5889e6014a9d595f291b8a8",
+    "src/pib/core/feedback.py": "96e06ed9445ac64b9ea06c55a2b6740c5911895fc31ad69584fa03fed2dbe8e3",
+    "src/pib/core/types.py": "5d4da719185a81fa89f83b019d0b19a96b9fd7f2a4fd60ee5cfa55bc70980a5e",
+    "src/pib/runtime/policy.py": "70f74135abb481c620ed4ee2a5be977f0033ee03e23fa48cd27f1a8c9698f89b",
+    "src/pib/adapters/model/local_knowledge_privacy.py": "3bf3357fae6e67c55c54a1b79f7cc0372c543b34cf560e146efb4db6e887273a",
+    "src/pib/evaluation/personalization_benefit.py": "5837570f3e35aa470bde17f2cf3ce5d9ac11aa147d6579849d7c0453b3402777"
+  },
+  "schemas": {
+    "FeedbackReview": "6fd91a610fefc5ecad16126c58f757b9a016793cc1ba0134627b6e5e79ca46b2",
+    "BenefitJudgment": "ff2039812b289f9e865c74ebbaba8b44fb7b760e98df711cebc54ccbe6a8cb22",
+    "PrivacyDecision": "67171b0a6f33619811593072df7e799d8b3d288c58eea73b7590e43a3586bd94",
+    "ResearchReviewResponse": "07092cce6669f502a1ce9a526d5e7295c71c819bf1f719abe284a76bcecf2c9b"
+  },
+  "model": "gpt-6-sol",
+  "approval_ref": "owner-cluster5-2026-10-17-usd10",
+  "max_usd": 10,
+  "calibration_max_usd": 2,
+  "max_calls": 100,
+  "max_input_bound": 40000,
+  "max_output_tokens": 2500,
+  "single_attempt_per_operation": true
+}

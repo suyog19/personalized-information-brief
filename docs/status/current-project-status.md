@@ -1,5 +1,146 @@
 # PIB development status
 
+**19 October: Cluster 5 minimum demo-scope closure in progress.** The owner
+resumed unpaid implementation, reconciliation, focused verification and independent
+review. Historical failures and stopped evaluation campaigns remain preserved.
+The two technical-reference corrections and target reconciliation pass local
+FAST, complete 468-case integration/runtime, browser, clean-clone and required
+eight-user cohort checks. PR #90 awaits authorized push/latest-head hosted checks,
+controlled real-model demonstration and final owner acceptance. Gate C is NOT PASS;
+Gate D/L01-L04 remain unrun/blocked;
+C5-BM is NOT ESTABLISHED and C5-BE NOT DEMONSTRATED. C4 stays quarantined.
+[Current closure record](../implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
+Earlier checkpoints below retain their original scope and dates.
+
+**PR90 corrections paused by owner; implementation remains stopped.** The owner
+subsequently requested a local branch checkpoint preserving the existing changes.
+That preservation commit does not resume development or verification, clear the
+failed integration gate, or authorize push/hosted CI/merge. The owner
+declined the proposed privacy corrections while reassessing the platform-wide
+local environment, performance, test infrastructure and testing strategy. Preserve
+all implementation/local changes and evidence; run no additional tests, make no
+code changes, and do not push, trigger hosted CI or merge. PR #90 remains
+OPEN at remote head `2f731f39`; its existing integration and Foundation gate checks
+remain failed. The checkpoint preserves the local work based on `9bb51a6`.
+
+The two
+latest exact-dependency failures have independently reproduced technical privacy
+causes: a generated brief reference under `brief_refs`, and a canonical reference
+embedded in generated research-command prose. The latter raises
+`EVIDENCE_TECHNICAL_PRIVACY_DENIED`, rolls back runtime creation and maps to 503
+before Dapr dispatch or veto evaluation. No production privacy change, fixture-ID
+workaround or new suite run is made. Confirmed causes, potential consequences,
+unconfirmed environment hypotheses, unimplemented recommendations and exact
+blockers are recorded in the [findings](../implementation/cluster5-integration-stabilization-findings-v0.1.md).
+**Engineering integration pending; functional acceptance pending.** Prior failed
+evidence and semantic limitations remain; no commit, push, hosted CI or merge.
+
+**Latest PR90 engineering recovery:** the disposable PostgreSQL role precondition is
+corrected without widening application privileges. The original partial-research
+launch 503 remains unresolved; passing local reruns do not establish its cause.
+The [independently reviewed A6 harness correction](../implementation/cluster5-a6-harness-recovery-v0.1.md)
+passes focused, adjacent and ordered checks. Complete exact-dependency verification
+is nevertheless NOT PASS: 462 PASS / 2 FAIL, zero skips (Attention privacy rejection
+and research-veto launch 503). Both new failures and prior failed evidence are
+retained. No new commit, push or hosted cycle is prepared; further fixes require a
+separate scope decision. See the [historical recovery record](../implementation/cluster5-ci-recovery-report-v0.1.md).
+Engineering merge remains blocked; all existing semantic limitations remain.
+
+**Cluster 5 integration continuation authorized:** exact eight-path byte-preserving
+attributes correction and separate USD0.50 one-cycle hosted CI. The local full-diff
+formatting blocker is corrected without changing frozen bytes; independent review,
+repository preflight and latest-head hosted checks remain required before merge.
+No semantic/acceptance status changes. See the
+[continuation record](../implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
+**Cluster 5 engineering-only integration requested; merge pending.** Owner permits
+development integration despite functional gaps. Target matches the feature base;
+semantic/source fixes and paid evaluation are excluded. Full base-to-head onboarding
+diff check currently fails on eight frozen CRLF JSON artifacts, and hosted CI lacks
+a separate spending ceiling. No check is bypassed; no acceptance/workbook promotion.
+[Integration record](../implementation/cluster5-engineering-integration-v0.1.md).
+
+**Latest Cluster 5 checkpoint: authorized v0.2 recovery STOPPED; NOT READY.**
+Exact frozen study at `9f0ba83` completed four calls under owner USD1 approval.
+Adequate comparison matched SUFFICIENT/ACCEPT. Required missing-measurement answer
+faithfully declared PARTIAL, but reviewer raw ACCEPT mismatched frozen QUALIFY;
+publication disposition remained QUALIFIED. Stop preserved; no prompt/case changes
+or retest. Gate C NOT PASS; six planned calls plus five old cases unrun. Gate D
+blocked; integrated BM unestablished; BE undemonstrated. New spend USD0.054224;
+cumulative USD0.144314, unresolved/reserved USD0, remaining USD9.855686.
+[Actual-result report](../implementation/cluster5-missing-information-paid-result-v0.2.md).
+The unpaid checks and previous financial/preparation checkpoints below remain history.
+
+**Latest Cluster 5 checkpoint: unpaid missing-information correction; NOT READY.**
+Implementation `9cd4ad8` versions generic research author guidance to distinguish
+missing/unreported/unavailable evidence from scoped measured zero, retaining useful
+partial and bounded sufficient answers. Historical failed candidate was authored;
+no executed ResearchAgent synthesis or declared-qualification handoff defect was
+established. Independent research/final fidelity and publication gates are unchanged.
+Committed `92d89f9` Python3.11.9 FAST1,640/Ruff/format/mypy210 PASS; clean Linux3.11.17
+checkout also FAST1,640 PASS; new PostgreSQL comparison
+witness2 PASS and partial HTTP/Dapr/PostgreSQL browser1 PASS use fixture semantics/
+IAM. Real-model improvement remains unverified. Fresh broad PostgreSQL/Dapr:
+460 PASS/two explicit crash-opt-in SKIPPED
+(1751.93s); the two new PG witnesses ran separately. Earlier-schema ACL upgrade
+regression passes; no SQL/grant change. A hash-bound ten-call study is
+reviewed for requesting renewed USD1 authorization only, not paid dispatch. Current
+study v0.2 separates actual execution timestamps from frozen observation time;
+the v0.1 preparation and every historical failed evaluation remain preserved.
+Gate C NOT PASS, Gate D/L01–L04 blocked, integrated BM not established, BE not
+demonstrated. Ledger23 COMPLETED: USD0.090090 settled, USD0 unresolved, USD9.909910
+remaining; new spend USD0. C4 quarantine and prior failures remain intact.
+[Current report](../implementation/cluster5-missing-information-report-v0.1.md).
+Earlier checkpoints below are historical.
+
+**Latest Cluster 5 Research Review recovery: STOPPED; NOT READY.** Owner approved
+USD1 additional within USD10 total. Independently reviewed new Development controls
+at `e77d756` changed no production prompts/contracts or historical expectations.
+The first targeted positive was rejected for an undisclosed missing C failure
+comparand; independent adjudication finds the gap grounded, not a definitive
+critic error. Both author and predispatch review missed it. Zero matches / one
+mismatch / nine total NOT RUN in this continuation. Gate C remains NOT PASS;
+Gate D/L01–L04 blocked, integrated BM not established, BE not demonstrated.
+Python3.11.9 FAST1,544/Ruff/format/mypy210 PASS; existing satisfactory PG/Dapr,
+ACL/frontend/browser evidence retained with original limits. Ledger23 COMPLETED:
+USD0.090090 settled, USD0 unresolved, USD9.909910 remaining; this attempt USD0.014734.
+No speculative repeat followed. [Report](../implementation/cluster5-research-recovery-report-v0.1.md),
+[independent audit](../implementation/cluster5-research-targeted-result-review-v0.1.md).
+Earlier checkpoints below remain historical.
+
+**Cluster 5 recovery stopped at a distinct research-review mismatch; NOT READY.**
+The independently reviewed feedback calibration-input clarification passed its six
+new real-model controls. Recovery then stopped on research sufficiency/causal
+qualification: 20 controls matched, one mismatch, five NOT RUN. The original failed
+case/result remains unchanged. Gate D and real L01-L04 remain blocked; synthetic
+benefit controls distinguish gain/tie/harm, but integrated BM is not established
+and BE is not demonstrated. Cumulative USD0.075356 settled; unresolved USD0;
+USD9.924644 remains subject to the new semantic stop.
+[Independent recovery audit](../implementation/cluster5-recovery-result-independent-audit-v0.1.md).
+
+**Cluster 5: implementation on a dedicated feature branch; acceptance pending.**
+Feedback interpretation, existing-learner handoff with independent proposal review,
+source-dependent privacy lifecycle, opt-in research advisory use and paired-benefit
+measurement contracts are implemented. Python FAST passes 1,525 tests; local positive
+feedback-to-future-research on/off paths pass with scripted semantic outputs. These
+are control evidence. Development calibration has independent review approval but
+stopped on a distinct research-review mismatch after controlled recovery; real semantic usefulness, longitudinal benefit and owner acceptance
+remain unproven. Original broad PostgreSQL/Dapr regression: 456 passed, one purge-ACL failure
+on its earlier schema, two opt-in recovery tests skipped. Fresh corrected ACL and
+focused regression pass; the original failure remains recorded. Latest fresh broad
+PostgreSQL/Dapr sweep: 459 passed, two explicit failure-injection opt-ins skipped
+(1493.58s); unchanged executable tree a7c2d337/9ad3bdb. Append-only 0035 protects
+already-recorded older schema; final source 996afc3 Python FAST 1,525 passes and
+fresh affected upgrade/lifecycle/feedback collection 15 passes (75.14s). The broad
+sweep predates 0035; its evidence is not a full post-0035 rerun. Normal personalized
+paid discovery is unavailable pending aggregate search/model accounting. Shared
+model/privacy accounting is enforced; arbitrary post-restart policy replay remains
+unestablished. The owner
+authorized at most USD10 for C5 evaluations, excluding hosted CI.
+[Living matrix](../implementation/cluster5-traceability-v0.1.md).
+
+Earlier checkpoints follow.
 **18 October: Issue #91 local TEST tooling candidate, not merged.** Dedicated
 manifest-owned resources, synthetic fixtures and timing observers are implemented
 on `feat/issue91-isolated-test-diagnostics`. Focused local evidence is recorded in
@@ -173,7 +314,7 @@ Final authorized continuation, 15 October: four model attempts; A:2 retrieved pr
 Cluster 3 candidate, 15 October 2026: World Knowledge and meaningful-change
 implementation is on `feat/cluster3-world-knowledge`, based on integration revision
 `845d6a6`. [Traceability](../implementation/cluster3-capability-traceability-v0.1.md)
-covers WLD-01–08 and bounded adjacent scope. No capability workbook status is promoted.
+covers WLD-01â€“08 and bounded adjacent scope. No capability workbook status is promoted.
 Four provider schemas and the candidate's optimized hosted CI passed bounded testing.
 One real-model accumulation occurrence completed; a subsequent material historical
 reconciliation objection stopped paid testing. Retrieval v0.2 corrects the generic
@@ -231,7 +372,7 @@ real-model reviews accept the faithful recorded partial/additional control and
 materially reject both adverse controls: $0.015274, zero unresolved exposure.
 One normal CI attempt/integration is authorized under the renewed Cluster 1
 owner-review exception and applicable GitHub protections; receipts belong in the
-consolidated PR. Populated real-IAM A–F and insufficient historical failure
+consolidated PR. Populated real-IAM Aâ€“F and insufficient historical failure
 dispositions remain open. **Historical 14 October status: NOT YET ACCEPTED. Superseded by the 15 October owner acceptance below.**
 See the [closure report](../implementation/cluster1-closure-report-v0.1.md).
 

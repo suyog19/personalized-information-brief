@@ -1,5 +1,80 @@
 # Personalized Information Brief (PIB)
 
+**19 October: Cluster 5 minimum demo-scope closure resumed by owner.**
+The two technical-reference corrections and reconciliation with `sj-integrated`
+pass local verification, including the complete runtime and required cohort suites.
+Existing TEST isolation, optional pooling and required cohort CI are retained.
+Paid hosted/model gates and final acceptance remain pending; C4 stays quarantined. Earlier stop and
+failure records below are historical and remain intact.
+[Current closure evidence and limits](docs/implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
+Earlier checkpoints below retain their original scope and dates.
+
+[PR90 stabilization findings](docs/implementation/cluster5-integration-stabilization-findings-v0.1.md):
+both latest failures reproduce from generated opaque references being scanned as
+payment-data text. The owner selected **Keep implementation stopped** pending the
+broader platform environment, performance and testing-strategy reassessment.
+Existing code, local changes and evidence are preserved; no further tests or code
+changes are authorized. PR #90 remains open with failed integration/Foundation
+checks. Engineering integration pending; functional acceptance pending. No push,
+hosted CI or merge is authorized.
+
+[PR90 engineering CI recovery](docs/implementation/cluster5-ci-recovery-report-v0.1.md):
+the [reviewed A6 harness correction](docs/implementation/cluster5-a6-harness-recovery-v0.1.md)
+passes locally, but complete exact-dependency verification records 462 PASS / 2 FAIL
+(Attention privacy rejection and research-veto launch 503). Original failures remain
+preserved; the earlier partial-launch 503 cause is unresolved. No push or hosted run
+is prepared while the local gate fails. Functional acceptance remains pending;
+C4 stays quarantined.
+
+[Cluster 5 continuation](docs/implementation/cluster5-engineering-integration-continuation-v0.1.md):
+owner approved the exact formatting correction and one hosted CI cycle before the
+engineering merge. Functional acceptance remains pending; C4 stays quarantined.
+
+[Cluster 5 engineering integration](docs/implementation/cluster5-engineering-integration-v0.1.md)
+is authorized for development only; merge awaits integrity checks and hosted-CI
+authorization. Functional acceptance remains pending.
+
+**Latest Cluster 5: authorized v0.2 recovery STOPPED; NOT READY.**
+One comparison matched; a faithful partial answer received raw ACCEPT instead of
+the frozen QUALIFY expectation, with publication still QUALIFIED. Four calls completed;
+no retest followed. Gate C NOT PASS, Gate D blocked, integrated BM unestablished,
+BE undemonstrated. Total settled USD0.144314, unresolved USD0, remaining USD9.855686.
+[Actual-result report](docs/implementation/cluster5-missing-information-paid-result-v0.2.md).
+The following unpaid preparation checkpoint is retained as history.
+
+**Cluster 5 missing-information correction: unpaid verification; NOT READY.**
+Research author v0.6 distinguishes unreported/uninspected/unavailable measurements,
+contradictions and scoped measured zero, retaining faithful partial or bounded
+sufficient outcomes. Independent research/final-fidelity vetoes and C4 quarantine
+are unchanged. The latest historical calibration rejection remains preserved;
+no corrected real-model run or Gate D journey is claimed. A separately frozen
+ten-call study needs renewed paid authorization. Ledger: USD0.090090 settled,
+USD0 unresolved, USD9.909910 remaining. [Current evidence](docs/implementation/cluster5-missing-information-report-v0.1.md)
+and [current study amendment](docs/implementation/cluster5-missing-information-study-plan-v0.2.md).
+Earlier checkpoints follow.
+
+**Cluster 5 recovery stopped at a distinct research-review mismatch; NOT READY.**
+The independently reviewed feedback calibration-input clarification passed its six
+new real-model controls. Recovery then stopped on research sufficiency/causal
+qualification: 20 controls matched, one mismatch, five NOT RUN. The original failed
+case/result remains unchanged. Gate D and real L01-L04 remain blocked; synthetic
+benefit controls distinguish gain/tie/harm, but integrated BM is not established
+and BE is not demonstrated. Cumulative USD0.075356 settled; unresolved USD0;
+USD9.924644 remains subject to the new semantic stop.
+[Independent recovery audit](docs/implementation/cluster5-recovery-result-independent-audit-v0.1.md).
+
+**Cluster 5 feature implementation and verification in progress.**
+The dedicated `feat/cluster5-feedback-adaptation` branch extends existing scoped feedback,
+User Understanding and Research with reviewed learning and advisory adaptation. It has
+not received functional acceptance. Independent design and integration reviews identified
+and resolved blocking code issues; governed semantic evidence remains pending.
+Personalized paid discovery and arbitrary post-restart policy continuation remain
+unavailable or unestablished; see the living matrix for exact limits.
+Cluster 4 semantic v0.1 quarantine remains enforced.
+[Current Cluster 5 traceability](docs/implementation/cluster5-traceability-v0.1.md).
+
+Earlier checkpoints follow.
 **18 October: isolated local TEST tooling is prepared on the Issue #91 feature branch.**
 See the [operator guide](docs/performance/local-test-methodology-v0.1.md) for synthetic,
 independently owned PostgreSQL/Dapr tests and bounded timing evidence. Persistent DEV

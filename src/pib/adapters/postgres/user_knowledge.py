@@ -25,9 +25,15 @@ from pib.runtime.policy import fingerprint
 
 
 class PostgresUserKnowledgeRepository:
-    def __init__(self, database: Database, runtime_run_id: str | None = None) -> None:
+    def __init__(
+        self,
+        database: Database,
+        runtime_run_id: str | None = None,
+        admitted_evidence_refs: tuple[str, ...] = (),
+    ) -> None:
         self.database = database
         self.runtime_run_id = runtime_run_id
+        self.admitted_evidence_refs = admitted_evidence_refs
 
     @staticmethod
     def _scope(principal: Principal) -> tuple[str, str]:
@@ -186,6 +192,17 @@ class PostgresUserKnowledgeRepository:
                     scope,
                 )
             ).fetchall()
+            for record in records:
+                invalid = await (
+                    await cx.execute(
+                        "SELECT 1 FROM pii.feedback_learning_evidence f "
+                        "WHERE f.owner_scope=%s AND f.evidence_ref=ANY(%s) "
+                        "AND NOT pii.feedback_context_live(f.owner_scope,f.feedback_ref) LIMIT 1",
+                        (scope[1], list(record["evidence_refs"])),
+                    )
+                ).fetchone()
+                if invalid:
+                    raise KnowledgeDenied("Knowledge source no longer accessible")
         return tuple(
             Narrative(
                 r["narrative_id"],
@@ -459,6 +476,34 @@ class PostgresUserKnowledgeRepository:
         )
         scope = self._scope(principal)
         async with self.database.transaction() as cx:
+            # Shared order: owner retention -> origin tracking -> Runtime -> generation.
+            # All signal refs are checked, including NO_CHANGE and RETIRE batches.
+            refs = sorted(
+                set(self.admitted_evidence_refs)
+                | {r for c in changes for n in c.proposed for r in n.evidence_refs}
+            )
+            if refs:
+                await cx.execute(
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                    (scope[1] + ":retention",),
+                )
+                await cx.execute(
+                    "SELECT t.id FROM pii.tracking t JOIN pii.feedback_learning_origins o "
+                    "ON o.owner_scope=t.owner_scope AND o.tracking_ref=t.id "
+                    "JOIN pii.feedback_learning_evidence e ON e.owner_scope=o.owner_scope "
+                    "AND e.feedback_ref=o.feedback_ref WHERE e.owner_scope=%s "
+                    "AND e.evidence_ref=ANY(%s) ORDER BY t.id FOR UPDATE OF t",
+                    (scope[1], refs),
+                )
+                invalid = await (
+                    await cx.execute(
+                        "SELECT 1 FROM unnest(%s::text[]) r WHERE NOT "
+                        "pii.learning_origin_live(%s,r) LIMIT 1",
+                        (refs, scope[1]),
+                    )
+                ).fetchone()
+                if invalid:
+                    raise KnowledgeDenied("Feedback learning source unavailable")
             if self.runtime_run_id is not None:
                 run = await (
                     await cx.execute(
@@ -536,7 +581,8 @@ class PostgresUserKnowledgeRepository:
                         "pii.learning_evidence_admission a "
                         "USING(owner_scope,evidence_ref) WHERE e.owner_scope=%s AND "
                         "e.evidence_ref=%s "
-                        "AND NOT a.revoked AND e.expires_at>now()",
+                        "AND NOT a.revoked AND e.expires_at>clock_timestamp() "
+                        "AND pii.learning_origin_live(e.owner_scope,e.evidence_ref)",
                         (scope[1], ref),
                     )
                 ).fetchone()

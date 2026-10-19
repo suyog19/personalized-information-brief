@@ -176,7 +176,8 @@ class PostgresLearningEvidence:
                     "pii.learning_evidence_admission a "
                     "USING(owner_scope,evidence_ref) WHERE e.owner_scope=%s AND "
                     "e.evidence_ref=ANY(%s) "
-                    "AND NOT a.revoked AND e.expires_at>now()",
+                    "AND NOT a.revoked AND e.expires_at>clock_timestamp() "
+                    "AND pii.learning_origin_live(e.owner_scope,e.evidence_ref)",
                     (owner_scope(principal), list(refs)),
                 )
             ).fetchall()

@@ -1,5 +1,57 @@
 # Current working PIB system (development baseline)
 
+**19 October: Cluster 5 minimum closure correction.** Authorized historical
+`brief_refs` recognizes only a complete generated `brf_` plus 32 lowercase hex
+identity as opaque. Prose, malformed reference-like content, cards and credentials
+retain conservative scanning. Research command evidence no longer duplicates the
+canonical reference/version in narrative text; immutable launch admission, Runtime
+start attribution and original dialogue remain authoritative and unchanged.
+Current integration retains optional database pooling/lifecycle, isolated TEST
+and cohort checks together with feedback reconciliation. No ownership, consent,
+rights, evaluator, publication or C4-quarantine boundary is relaxed.
+[Current evidence](../implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
+Earlier checkpoints below retain their original scope and dates.
+
+**17 October 2026 missing-information fidelity correction (Cluster 5 branch).**
+Research author/prompt v0.6 adds generic guidance for incomplete comparative
+evidence: distinguish missing/unreported, uninspected/unavailable, conflicting and
+explicit scoped negative measurements; preserve useful supported findings and
+material gaps without inferring absence or forcing every unknown into PARTIAL.
+It adds no mandatory research stage, classifier, domain schema or factual authority.
+Existing independent research review, exact qualification projection and final
+fidelity remain the gates. The normal exact Runtime envelope prevents unfinished
+v0.5 work resuming under changed v0.6 instructions; historical records remain readable.
+No CanonicalIntent, World/personal knowledge, lifecycle, privacy, publication or
+C4 quarantine boundary changes. Semantic improvement is unverified pending renewed
+paid authorization. [Implementation evidence](../implementation/cluster5-missing-information-report-v0.1.md).
+
+**Cluster 5 feature branch: controlled feedback and advisory research integration.**
+The existing Attention feedback record remains the capture authority. A bounded Runtime
+skill proposes effects and obtains independent review; owning capabilities retain
+commit authority. Eligible feedback becomes minimized evidence for the existing
+Knowledge Learning Agent, with a separate whole-proposal critic. Context from the
+accepted need and immutable brief is transient task context, not learned user evidence.
+Reference-only origin dependencies fence private outputs after revocation and deletion.
+Research can opt into task-scoped advisory understanding without changing canonical,
+evidence, World or publication authority. Full-scope research review receives the
+same advisory snapshot; Composer does not receive personal memory.
+Append-only migration 0035 restores lifecycle-only purge-function execution for
+databases that already recorded the earlier 0033/0034 schema before its original
+ACL correction. It revokes unintended PUBLIC execution on the four existing
+wrapper/predecessor functions; owners, role membership, fixed search paths,
+retention rules and legitimate lifecycle grants remain unchanged. Original failed
+database evidence is retained separately from fresh/upgrade verification.
+Normal C5 model and privacy calls share one existing persistent acceptance allowance.
+Personalized paid discovery is unavailable: normal composition requires discovery
+DISABLED until aggregate search/model accounting exists. The existing process-local
+policy cache also prevents claiming arbitrary restart continuation: a repeated settled
+policy request fails closed under the single-attempt ledger, without recharging.
+Cluster 4 semantic v0.1 remains unavailable. Functional/longitudinal acceptance has
+not been demonstrated. [Design](../implementation/cluster5-engineering-design-v0.1.md),
+[traceability](../implementation/cluster5-traceability-v0.1.md).
+
+Earlier checkpoints follow.
 **18 October: optional TEST tooling candidate (Issue #91).** The separate
 [TEST architecture](../performance/local-test-architecture-v0.1.md) isolates
 synthetic verification in manifest-owned PostgreSQL/Dapr resources. It changes no
