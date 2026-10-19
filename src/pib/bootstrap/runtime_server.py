@@ -247,43 +247,49 @@ class RuntimeAPI:
             retention: asyncio.Task[None] | None = None
             learning: asyncio.Task[None] | None = None
             monitoring: asyncio.Task[None] | None = None
-            while True:
-                message = await receive()
-                if message["type"] == "lifespan.startup":
-                    self.application.runtime.start_worker()
-                    self.worker_initialized = True
-                    task = asyncio.create_task(self.reconcile())
-                    presentations = asyncio.create_task(self.reconcile_presentations())
-                    retention = asyncio.create_task(self.reconcile_retention())
-                    monitoring = asyncio.create_task(self.reconcile_monitoring())
-                    if self.learning is not None:
-                        learning = asyncio.create_task(self.reconcile_learning())
-                    await send({"type": "lifespan.startup.complete"})
-                elif message["type"] == "lifespan.shutdown":
-                    if monitoring is not None:
-                        monitoring.cancel()
-                        with contextlib.suppress(asyncio.CancelledError):
-                            await monitoring
-                    if learning is not None:
-                        learning.cancel()
-                        with contextlib.suppress(asyncio.CancelledError):
-                            await learning
-                    if retention is not None:
-                        retention.cancel()
-                        with contextlib.suppress(asyncio.CancelledError):
-                            await retention
-                    if presentations is not None:
-                        presentations.cancel()
-                        with contextlib.suppress(asyncio.CancelledError):
-                            await presentations
-                    if task is not None:
-                        task.cancel()
-                        with contextlib.suppress(asyncio.CancelledError):
-                            await task
-                    await asyncio.to_thread(self.application.runtime.stop_worker)
-                    self.worker_initialized = False
-                    await send({"type": "lifespan.shutdown.complete"})
-                    return
+            try:
+                while True:
+                    message = await receive()
+                    if message["type"] == "lifespan.startup":
+                        try:
+                            await self.application.database.open()
+                            self.application.runtime.start_worker()
+                            self.worker_initialized = True
+                            task = asyncio.create_task(self.reconcile())
+                            presentations = asyncio.create_task(self.reconcile_presentations())
+                            retention = asyncio.create_task(self.reconcile_retention())
+                            monitoring = asyncio.create_task(self.reconcile_monitoring())
+                            if self.learning is not None:
+                                learning = asyncio.create_task(self.reconcile_learning())
+                        except Exception:
+                            await send(
+                                {
+                                    "type": "lifespan.startup.failed",
+                                    "message": "Runtime startup unavailable",
+                                }
+                            )
+                            return
+                        await send({"type": "lifespan.startup.complete"})
+                    elif message["type"] == "lifespan.shutdown":
+                        break
+            finally:
+                for pending in (monitoring, learning, retention, presentations, task):
+                    if pending is not None:
+                        pending.cancel()
+                try:
+                    for pending in (monitoring, learning, retention, presentations, task):
+                        if pending is not None:
+                            with contextlib.suppress(asyncio.CancelledError):
+                                await pending
+                finally:
+                    try:
+                        if self.worker_initialized:
+                            await asyncio.to_thread(self.application.runtime.stop_worker)
+                            self.worker_initialized = False
+                    finally:
+                        await self.application.database.close()
+            await send({"type": "lifespan.shutdown.complete"})
+            return
         elif scope["type"] == "http":
             if self.product is not None and scope["path"].startswith("/api/"):
                 await self.product(scope, receive, send)
@@ -402,9 +408,12 @@ def main() -> None:
     model = os.environ["PIB_MODEL"]
     base_url, region = os.environ["PIB_IAM_BASE_URL"], os.environ["AWS_REGION"]
     from pib.adapters.postgres.database import Database
+    from pib.adapters.postgres.pool import PoolSettings
     from pib.adapters.postgres.telemetry import PostgresTelemetry
 
-    database = Database(os.environ["PIB_POSTGRES_DSN"])
+    database = Database(
+        os.environ["PIB_POSTGRES_DSN"], pool_settings=PoolSettings.from_environment()
+    )
     if args.migrate:
         with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
             runner.run(database.migrate_all(args.migrations))

@@ -513,10 +513,10 @@ class ResearchExecution:
             evidence=ConversationEvidence(
                 evidence_ref="research-command:" + run_ref,
                 conversation_id="research-conversation:" + run_ref,
-                original_expression="Owner-authorized research of accepted intent "
-                + launch.admission.intent.canonical_ref
-                + "@"
-                + str(launch.admission.intent.canonical_version),
+                # The immutable launch admission retains the exact canonical
+                # reference/version. Command prose is not user evidence and must
+                # not duplicate opaque identities into narrative privacy input.
+                original_expression="Owner-authorized research of accepted intent",
                 role="research_command",
             ),
             working_state={

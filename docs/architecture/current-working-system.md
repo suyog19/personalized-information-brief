@@ -1,5 +1,18 @@
 # Current working PIB system (development baseline)
 
+**19 October: Cluster 5 minimum closure correction.** Authorized historical
+`brief_refs` recognizes only a complete generated `brf_` plus 32 lowercase hex
+identity as opaque. Prose, malformed reference-like content, cards and credentials
+retain conservative scanning. Research command evidence no longer duplicates the
+canonical reference/version in narrative text; immutable launch admission, Runtime
+start attribution and original dialogue remain authoritative and unchanged.
+Current integration retains optional database pooling/lifecycle, isolated TEST
+and cohort checks together with feedback reconciliation. No ownership, consent,
+rights, evaluator, publication or C4-quarantine boundary is relaxed.
+[Current evidence](../implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
+Earlier checkpoints below retain their original scope and dates.
+
 **17 October 2026 missing-information fidelity correction (Cluster 5 branch).**
 Research author/prompt v0.6 adds generic guidance for incomplete comparative
 evidence: distinguish missing/unreported, uninspected/unavailable, conflicting and
@@ -39,6 +52,11 @@ not been demonstrated. [Design](../implementation/cluster5-engineering-design-v0
 [traceability](../implementation/cluster5-traceability-v0.1.md).
 
 Earlier checkpoints follow.
+**18 October: optional TEST tooling candidate (Issue #91).** The separate
+[TEST architecture](../performance/local-test-architecture-v0.1.md) isolates
+synthetic verification in manifest-owned PostgreSQL/Dapr resources. It changes no
+application responsibility, canonical semantics or normal DEV IAM flow. It is not
+a deployment or a resumption of Cluster 5. See [local findings](../performance/issue91-findings-v0.1.md).
 
 **Cluster 4 engineering foundation: integration candidate, functional acceptance pending.**
 The nine approved architectural principles remain unchanged. Research retains factual
@@ -349,3 +367,19 @@ This is a feature-branch implementation candidate, not Cluster 2 acceptance. See
 [the assessment](../implementation/cluster2-recurring-fulfilment-v0.1.md) and
 [the contract](../contracts/recurring-fulfilment-v0.1.md) for supported cadence,
 DST/recovery policies, lifecycle fences, retained history and review gates.
+
+
+PostgreSQL application pooling is opt-in and disabled by default. The ASGI lifespan
+owns one bounded Psycopg async pool per `Database` and persistent event loop; Dapr
+activity loops continue opening one connection per transaction. No Dapr state-store,
+telemetry, schema, authorization or reconciliation policy changes are involved.
+Configuration, resource limits, shutdown and rollback are documented in
+[the implementation report](../../docs/performance/postgres-pooling-implementation-2026-10-18.md).
+
+## Issue #99 TEST composition supplement ? 18 October 2026
+
+The opt-in [eight-user cohort](../quality/eight-user-cohort-v1.md) uses existing
+product/knowledge/research application seams on disposable TEST resources. The
+synthetic policy and model/tool injections belong to testing only. No production
+agent responsibility, canonical meaning, publication authority or retention rule
+changes; DEV pooling remains disabled. Execution evidence is not acceptance.

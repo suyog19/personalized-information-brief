@@ -1,5 +1,15 @@
 # Personalized Information Brief (PIB)
 
+**19 October: Cluster 5 minimum demo-scope closure resumed by owner.**
+The two technical-reference representation corrections and reconciliation with
+`sj-integrated` are under unpaid verification. Existing TEST isolation, optional
+pooling and required cohort CI are retained. Engineering integration and limited
+functional acceptance remain pending; C4 stays quarantined. Earlier stop and
+failure records below are historical and remain intact.
+[Current closure evidence and limits](docs/implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
+Earlier checkpoints below retain their original scope and dates.
+
 [PR90 stabilization findings](docs/implementation/cluster5-integration-stabilization-findings-v0.1.md):
 both latest failures reproduce from generated opaque references being scanned as
 payment-data text. The owner selected **Keep implementation stopped** pending the
@@ -65,6 +75,11 @@ Cluster 4 semantic v0.1 quarantine remains enforced.
 [Current Cluster 5 traceability](docs/implementation/cluster5-traceability-v0.1.md).
 
 Earlier checkpoints follow.
+**18 October: isolated local TEST tooling is prepared on the Issue #91 feature branch.**
+See the [operator guide](docs/performance/local-test-methodology-v0.1.md) for synthetic,
+independently owned PostgreSQL/Dapr tests and bounded timing evidence. Persistent DEV
+and paused Cluster 5 / PR #90 are unchanged. No push, hosted verification or merge
+is implied. [Implementation findings](docs/performance/issue91-findings-v0.1.md).
 
 **Cluster 4 engineering integration approved in principle; functional acceptance pending.**
 The local candidate is reconciled with `sj-integrated`. On merge its designation is
@@ -303,3 +318,17 @@ Retained investigation/evaluation reads use context-read authorization separatel
 from new research execution. Pausing monitoring does not hide retained published
 history; owner/version, revocation, source rights and expiry still apply. This
 local closure correction is described in the [history-read report](docs/implementation/cluster2-retained-history-read-correction-v0.1.md).
+
+
+PostgreSQL application pooling is opt-in and disabled by default. The ASGI lifespan
+owns one bounded Psycopg async pool per `Database` and persistent event loop; Dapr
+activity loops continue opening one connection per transaction. No Dapr state-store,
+telemetry, schema, authorization or reconciliation policy changes are involved.
+Configuration, resource limits, shutdown and rollback are documented in
+[the implementation report](docs/performance/postgres-pooling-implementation-2026-10-18.md).
+
+## Eight-user synthetic TEST cohort
+
+The opt-in `cohort-v1` TEST profile and its evidence boundaries are described in
+[the Issue #99 cohort report](docs/quality/eight-user-cohort-v1.md). It uses disposable
+resources and deterministic fixtures; it changes no DEV IAM or production semantics.

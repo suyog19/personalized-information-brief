@@ -1,56 +1,47 @@
-# Proposed PR: Controlled feedback learning and advisory research
+# Cluster 5: minimum demo-scope feedback learning and advisory research
 
-Target: `sj-integrated`. Feature: `feat/cluster5-feedback-adaptation`.
-Local review description only; no push or PR has been authorized or performed.
+Target: `sj-integrated`; feature: `feat/cluster5-feedback-adaptation`;
+[PR #90](https://github.com/suyog19/personalized-information-brief/pull/90).
+Prepared local update; push/hosted spending and final acceptance remain pending.
 
-Scoped brief feedback previously stopped at capture/reassessment. This change admits
-eligible minimized feedback to the existing User Understanding learner, independently
-reviews the whole learning proposal, and lets later research consume permitted
-task-scoped advisory understanding. Separate effect receipts preserve partial outcomes;
-feedback has no direct canonical, World, publication, schedule or policy authority.
+Eligible brief feedback can enter existing authorized, independently reviewed
+User Understanding learning. Future research can consume task-scoped advisory
+context while canonical, evidence, World and publication authority remain with
+their existing owners. Durable origin/effect receipts support recovery and fence
+revocation, deletion, stale snapshots and late writes. C4 stays quarantined.
+Personalized paid discovery and arbitrary restart policy continuation remain
+unavailable or unestablished.
 
-The new source/private lifecycle dependencies fence deletion, rights loss, stale
-generations and late model writes. Existing learning/reflection/management, Runtime,
-research evaluation, final publication and C4 feedback are reused. Ordinary immediate
-learning preserves historical replay fingerprints. C4 semantic v0.1 remains quarantined.
-Normal feedback and personalized research share one persistent model/privacy budget.
-Personalized paid discovery is refused until aggregate search/model accounting exists;
-identical settled policy requests after restart fail closed without recharging.
+This update fixes two confirmed representation defects: authorized historical
+brief-reference lists accept only complete generated identities as opaque, and
+research command prose no longer duplicates canonical identifiers. Original
+reference identity, immutable launch attribution, original dialogue, genuine
+sensitive-data checks and independent publication veto remain intact. It also
+reconciles target `ff762a4`, retaining optional pooling, isolated TEST, current
+Foundation/cohort/Onboarding requirements and immutable-file attributes. Five
+current quality registry digest pins and derived coverage are reconciled without
+promoting scenarios or historical executions.
 
-Independent system reviews 1–3 and targeted corrections are preserved. Local evidence
-includes Python FAST, PostgreSQL positive durable learning/future research on/off,
-privacy and recovery regressions, two-intent C2/C4 no-write fixtures, authenticated
-fixture browser and a clean-venv fresh-clone check. Exact current commands/results
-and limitations are in the [living matrix](cluster5-traceability-v0.1.md).
+Independent security/cross-cluster review approves the bounded source and
+reconciliation, with no Critical/Major findings and 182 independent tests passing.
+Both formerly failing PostgreSQL/Dapr nodes pass (2/2). Final Windows Python FAST:
+1838 PASS, five platform-specific skips, Ruff/format/mypy PASS. Web: 131/131 and
+TypeScript/build PASS after one preserved initial timeout. Complete integration,
+browser, cohort and latest-head hosted evidence are recorded as they finish in
+[current closure evidence](cluster5-engineering-integration-continuation-v0.1.md).
+Do not substitute historical checks for the final head.
 
-**Functional acceptance is blocked.** The first real-model Development calibration
-returned REVISE against frozen ACCEPT and stopped; the independent audit preserves
-expectation adequacy uncertainty. Twenty calibration cases and all real longitudinal
-and benefit studies remain unrun. C5-BM is unestablished; C5-BE is undemonstrated.
-Fixture successes and engineering review do not establish those claims. All five
-capabilities remain Partial. Owner functional acceptance and merge are not requested.
+Minimum real-model demonstration is prepared, not authorized or run: one published
+brief ? legitimate feedback ? justified scoped learning ? future advisory research
+and qualified evidence-backed briefing, with a personalization-OFF negative control.
+New proposed caps: USD3/24 model calls within the existing USD10 cumulative limit;
+USD0.50 for one separate required hosted cycle. No automatic retry or reserve release.
+Current incremental paid spend/exposure: USD0. Historical model total USD0.144314
+settled, zero unresolved; historical stopped campaigns and failures remain intact.
 
-Paid evaluation: USD0.003168 settled, no unresolved exposure. No hosted CI ran.
-Review [calibration audit](cluster5-calibration-result-review-v0.1.md) and
-[checkpoint 3](cluster5-review-checkpoint3-v0.1.md) before any release decision.
-
-## Minimal hosted-CI recommendation — not authorization
-
-Recommend a separate **USD0.50 absolute ceiling for one ready-PR verification**, only
-after engineering evidence is finalized and the owner explicitly authorizes push/CI.
-No automatic reruns, model/search calls, deployment or merge. Current scope selects
-FAST Python + FAST web + integration, not FULL. Foundation plus onboarding job timeout
-bounds total 37 Linux runner-minutes; allow six additional rounded/setup minutes:
-43 × USD0.006 = USD0.258, with the remainder reserved for small artifact storage and
-measurement uncertainty. Expected charge is approximately USD0.10–0.25; allowance
-is not a spending target. The account's included minutes/remaining storage are
-unknown and must not be assumed free. Rate and per-job rounding verified against
-[GitHub pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing)
-on 17 October 2026. This is an estimate, not an invoice or a guaranteed billing cap.
-
-Before release, confirm actual selected workflows/runner sizes and storage exposure,
-monitor cumulative usage, cancel unexpected work and stop before any additional run
-would exceed the ceiling. Preserve failed run evidence. If the current all-suite
-runtime cannot finish inside its existing timeout, investigate locally; this proposal
-does not authorize timeout expansion or repeated hosted attempts. Draft PRs also
-trigger some jobs, so do not open one under the model-only budget.
+All five workbook capabilities remain Partial. Comprehensive Gate C calibration,
+Gate D/L01?L04, integrated C5-BM, demonstrated C5-BE, advanced evolving/conflicting
+preferences, unsupported free-text scheduling commands, unverified personalized
+paid research and C4-dependent selective attention remain deferred. Engineering
+integration and owner limited functional acceptance are separate decisions.
+No hard-check bypass, merge over Critical/Major findings, main change or deployment.

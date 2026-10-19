@@ -1,5 +1,16 @@
 # PIB development status
 
+**19 October: Cluster 5 minimum demo-scope closure in progress.** The owner
+resumed unpaid implementation, reconciliation, focused verification and independent
+review. Historical failures and stopped evaluation campaigns remain preserved.
+The two technical-reference corrections are implemented locally; integration,
+latest-head hosted checks, controlled real-model demonstration and final owner
+acceptance remain pending. Gate C is NOT PASS; Gate D/L01?L04 remain unrun/blocked;
+C5-BM is NOT ESTABLISHED and C5-BE NOT DEMONSTRATED. C4 stays quarantined.
+[Current closure record](../implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
+Earlier checkpoints below retain their original scope and dates.
+
 **PR90 corrections paused by owner; implementation remains stopped.** The owner
 subsequently requested a local branch checkpoint preserving the existing changes.
 That preservation commit does not resume development or verification, clear the
@@ -128,6 +139,12 @@ authorized at most USD10 for C5 evaluations, excluding hosted CI.
 [Living matrix](../implementation/cluster5-traceability-v0.1.md).
 
 Earlier checkpoints follow.
+**18 October: Issue #91 local TEST tooling candidate, not merged.** Dedicated
+manifest-owned resources, synthetic fixtures and timing observers are implemented
+on `feat/issue91-isolated-test-diagnostics`. Focused local evidence is recorded in
+[findings](../performance/issue91-findings-v0.1.md). Persistent DEV, paused PR #90,
+semantic acceptance and hosted check state are unchanged. Broader regressions and
+WSL environment comparison remain unrun.
 
 **Cluster 4: engineering integration approved; local candidate prepared.**
 Designation upon merge: **integrated for development, functional acceptance pending**.
@@ -453,3 +470,18 @@ was produced. Original configuration and personal monitoring states were restore
 See the [demonstration report](../implementation/cluster2-real-iam-demonstration-2026-10-15.md)
 for the six-call accounting, retained uncertainty and required correction.
 Cluster 2 remains **not functionally accepted**; the workbook is unchanged.
+
+
+PostgreSQL application pooling is opt-in and disabled by default. The ASGI lifespan
+owns one bounded Psycopg async pool per `Database` and persistent event loop; Dapr
+activity loops continue opening one connection per transaction. No Dapr state-store,
+telemetry, schema, authorization or reconciliation policy changes are involved.
+Configuration, resource limits, shutdown and rollback are documented in
+[the implementation report](../../docs/performance/postgres-pooling-implementation-2026-10-18.md).
+
+## Issue #99 local eight-user cohort ? 18 October 2026
+
+The [cohort report](../quality/eight-user-cohort-v1.md) records the bounded local
+execution and gaps on `feat/issue99-eight-user-cohort`, carrying forward Issue #98
+without rewriting its evidence. This is unpushed TEST tooling and evidence, not
+functional/semantic acceptance or authorization for hosted CI.

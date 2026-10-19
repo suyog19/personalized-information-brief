@@ -1,5 +1,9 @@
 {
   "copied_document_links": {
+    "docs/performance/Issue91_Independent_Review_2026-10-18.md": {
+      "raw_sha256": "6a0508b7e75203e3ad998f069e38e68f33df648fd7faab98199ce0cd92efa092",
+      "reason": "Immutable original independent review; nine historical editor links refer to its original session. Exact raw bytes, including CRLF, are pinned. Credential-pattern checks remain active."
+    },
     "docs/research/search-provider-atlas/providers/google/closure-20261012/antigravity-sdk--README.md": {
       "sha256": "d714441343f6e1404ac6f8aaf35e5ddd30b5af5fbccf91891ab5937e16000b27",
       "reason": "Immutable upstream document excerpt; relative targets refer to the upstream repository, not this checkout."

@@ -1,5 +1,15 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**19 October: Cluster 5 minimum closure verification.** The owner resumed
+bounded unpaid corrections; earlier pause notices below describe historical state.
+Use fresh disposable TEST PostgreSQL/Dapr resources and the current CI policy;
+never reuse DEV or the retained failed Cluster 5 databases. Optional pooling remains
+opt-in. Real-model demonstration requires real DEV IAM and a separately approved
+inclusive model ceiling; hosted CI requires its own spending approval.
+[Current scope and evidence](../implementation/cluster5-engineering-integration-continuation-v0.1.md).
+
+Earlier checkpoints below retain their original scope and dates.
+
 **17 October 2026 research-author version update:** new research uses agent/prompt
 v0.6 missing-information guidance; decision schema, independent research review and
 final-fidelity contracts are unchanged. Normal Runtime exact-version checks prevent
@@ -53,6 +63,11 @@ long local path requires repository-local `git config core.longpaths true`; reta
 any initial checkout failure and recover only the disposable clone's checkout.
 
 Earlier checkpoints follow.
+For Issue #91's isolated synthetic TEST workflow, use the separate
+[TEST operator guide](../performance/local-test-methodology-v0.1.md). It creates
+its own PostgreSQL, Dapr control plane, worker and storage without DEV credentials.
+The older `test-local-dev.ps1` helper shares DEV infrastructure and is not evidence
+of this isolation boundary. The normal DEV setup below remains unchanged.
 
 **Cluster 4 engineering integration candidate: semantic v0.1 execution is unavailable.**
 Legacy approved programmes omit `communication_meaning_version` and retain their
@@ -350,3 +365,19 @@ historical refs and accounting. Use the existing Inbox for final briefs.
 Unpaid local verification uses Python 3.11 FAST, disposable PostgreSQL/Dapr
 INTEGRATION and browser fixtures. Never point tests at the running DEV database
 or inherit provider credentials. See [the contract](../contracts/recurring-fulfilment-v0.1.md).
+
+
+PostgreSQL application pooling is opt-in and disabled by default. The ASGI lifespan
+owns one bounded Psycopg async pool per `Database` and persistent event loop; Dapr
+activity loops continue opening one connection per transaction. No Dapr state-store,
+telemetry, schema, authorization or reconciliation policy changes are involved.
+Configuration, resource limits, shutdown and rollback are documented in
+[the implementation report](../../docs/performance/postgres-pooling-implementation-2026-10-18.md).
+
+## Optional eight-user synthetic TEST profile
+
+Use the [Issue #99 cohort recipe](../quality/eight-user-cohort-v1.md) for the bounded
+`cohort-v1` profile. It composes existing product consent and research capabilities
+with TEST-only policies and controlled source fixtures on owned PostgreSQL/Dapr.
+No email, OTP, real IAM, provider key or existing DEV data is used. The default
+boundary profile and the historical two-user pilot remain separate.
