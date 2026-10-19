@@ -1,5 +1,7 @@
 # Personalized Information Brief (PIB)
 
+**Cluster6 current verdict: BLOCKED.** [Final offline readiness](docs/implementation/cluster6-final-offline-readiness-v0.1.md) preserves final synthetic integration failures at the privacy/context boundary. No further paid testing; the conditional single attempt is unused. Original-evidence access and lifecycle corrections are locally tested; real semantics and owner/browser acceptance remain pending. Budget proposals below are historical, not current authority.
+
 Cluster 6 financial continuation: [bounded acceptance proposal](docs/implementation/cluster6-bounded-acceptance-proposal-v0.3.md)
 requests $45/max170 calls after targeted envelope enforcement. The former $4,000
 proposal was rejected; no paid study, real-IAM demonstration or acceptance is authorized/completed.

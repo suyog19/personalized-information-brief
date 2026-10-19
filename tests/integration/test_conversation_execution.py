@@ -5,9 +5,12 @@ import os
 
 import pytest
 
+from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.conversations import PostgresConversations
+from pib.adapters.postgres.research_execution import PostgresResearchSessions
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.adapters.postgres.tracking import PostgresTrackingRepository
+from pib.application.brief_evidence import BriefEvidenceAccess
 from pib.application.services.briefs import BriefApplicationService
 from pib.application.services.conversations import (
     ConversationApplicationService,
@@ -65,6 +68,10 @@ class BriefRights:
         if not self.allowed:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_RIGHTS_REVOKED")
 
+    async def revalidate_evidence(self, principal, run_ref):
+        if not self.allowed:
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "BRIEF_RIGHTS_REVOKED")
+
 
 class Telemetry:
     def emit(self, event):
@@ -82,9 +89,12 @@ class ConversationFixtureModel:
         if output_type is ConversationProposal:
             manifest = value["authorized_context"]["manifest"]
             evidence = next(
-                e["entry_ref"]
-                for e in manifest["entries"]
-                if e["information_class"] == "RESEARCH_EVIDENCE"
+                (
+                    e["entry_ref"]
+                    for e in manifest["entries"]
+                    if e["information_class"] == "RESEARCH_EVIDENCE"
+                ),
+                None,
             )
             output = {
                 "context_fingerprint": value["context_fingerprint"],
@@ -110,6 +120,14 @@ class ConversationFixtureModel:
                     }
                 ],
             }
+            if evidence is None:
+                output["outcomes"][0].update(
+                    {
+                        "kind": "WITHHOLDING",
+                        "claims": [],
+                        "text": "Original inspected passages are unavailable.",
+                    }
+                )
         elif output_type is AnswerReview:
             output = {
                 "input_fingerprint": value["input_fingerprint"],
@@ -135,6 +153,10 @@ async def prepared(verdict="ACCEPT"):
         BriefApplicationService(PostgresTrackingRepository(db), briefs, RetentionPolicy(), rights),
         Fence(),
     )
+    application.evidence = BriefEvidenceAccess(
+        PostgresResearchSessions(db), rights, RetentionPolicy()
+    )
+    application.canonical = PostgresCanonicalIntentRepository(db)
     model, finance = ConversationFixtureModel(verdict), SyntheticFinance()
     versions = conversation_versions(deployed_versions("fixture", "fixture"))
     operations = PostgresRuntimeRepository(db, versions)

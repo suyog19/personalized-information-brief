@@ -83,6 +83,22 @@ class LocalAcceptanceBudget:
         temporary.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
         os.replace(temporary, self.path)
 
+    def preflight_bounds(self, request: ModelRequest, output_type: type[BaseModel]) -> None:
+        """No reservation or permission; dispatch rechecks the authoritative ledger."""
+        ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+        if ledger.get("conversation_binding_fingerprint"):
+            size = (
+                len(request.instructions.encode())
+                + len(request.input_json.encode())
+                + len(json.dumps(structured_schema(output_type)).encode())
+                + 1024
+            )
+            if (
+                size > ledger["conversation_max_input_bytes"]
+                or request.max_output_tokens > ledger["conversation_max_output_tokens"]
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_CALL_BOUND")
+
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
         if self._conversation_pre_dispatch is not None and not has_model_dispatch_scope():
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CONVERSATION_ACTIVITY_REQUIRED")

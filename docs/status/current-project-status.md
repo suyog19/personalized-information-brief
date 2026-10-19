@@ -1,5 +1,7 @@
 # PIB development status
 
+**Cluster6 latest: BLOCKED, paid pause.** [Final offline assessment](../implementation/cluster6-final-offline-readiness-v0.1.md): original research passages now read through existing authorization/rights; minimized conversational context and migration40 protect retained copies. A confirmed opaque-reference/card false positive at the unstructured privacy boundary blocks reliable execution. Final integration10 PASS/2 FAIL; units160 PASS; lifecycle2 PASS. No new paid calls, browser run or formal acceptance. Earlier dated entries remain historical.
+
 Cluster 6 [offline privacy diagnosis](../implementation/cluster6-offline-privacy-diagnosis-v0.1.md):
 paid execution explicitly paused; the specific cause of the prior context DENY
 cannot be confirmed from retained evidence. Independent downstream findings and

@@ -1,0 +1,452 @@
+"""Bounded synthetic journey on real isolated PostgreSQL and existing Runtime.
+
+No provider/network clients or real financial records. Fixture semantics do not
+establish privacy/model quality, browser acceptance or real-IAM readiness.
+"""
+
+import json
+import os
+from datetime import timedelta
+
+import pytest
+
+from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy, PrivacyDecision
+from pib.adapters.postgres.conversations import PostgresConversations
+from pib.adapters.postgres.database import owner_scope
+from pib.adapters.postgres.research_execution import PostgresResearchSessions
+from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+from pib.application.brief_evidence import BriefEvidenceAccess
+from pib.application.models import ProductError
+from pib.application.services.conversations import OpenConversation, SubmitConversation
+from pib.bootstrap.conversation_budget import ConversationAllowance, ConversationFinancialBinding
+from pib.bootstrap.conversation_limits import ConversationOperatingLimits
+from pib.core.conversation import ContextManifest, ConversationProposal
+from pib.core.errors import PortError
+from pib.model.models import ModelResponse, ModelUsage
+from pib.persistence.research_execution import utc_now
+from pib.runtime.policy import fingerprint
+from tests.integration.test_conversation_execution import BriefRights, prepared
+from tests.integration.test_conversations import fixture
+from tests.integration.test_focused_investigations import focused_fixture
+from tests.integration.test_research_storage import RetentionPolicy, run
+
+pytestmark = pytest.mark.skipif(not os.environ.get("PIB_TEST_POSTGRES_DSN"), reason="isolated PG")
+
+
+@pytest.mark.parametrize("defect", [None, "denied", "missing", "digest", "permit", "duplicate"])
+def test_original_evidence_access_matches_snapshot_and_never_uses_assessment_quotes(defect):
+    async def exercise():
+        db, owner, _, fence, briefs = await fixture()
+        brief = await briefs.get(owner, fence.tracking_ref, fence.brief_ref)
+        assert brief.observations[0].excerpt is None
+        sessions = PostgresResearchSessions(db)
+        reads = []
+
+        class Sources:
+            async def retained_record(self, principal, ref):
+                reads.append("record")
+                return await sessions.retained_record(principal, ref)
+
+            async def observations(self, principal, ref):
+                values = await sessions.observations(principal, ref)
+                if defect == "missing":
+                    return ()
+                if defect == "digest":
+                    return (values[0].model_copy(update={"content_sha256": "f" * 64}),)
+                return values * 2 if defect == "duplicate" else values
+
+            async def permits(self, principal, ref):
+                values = await sessions.permits(principal, ref)
+                return (
+                    (values[0].model_copy(update={"rights_ref": "foreign"}),)
+                    if defect == "permit"
+                    else values
+                )
+
+        reader = BriefEvidenceAccess(Sources(), BriefRights(), RetentionPolicy(defect != "denied"))
+        if defect:
+            with pytest.raises(ProductError):
+                await reader.load(owner, brief)
+            if defect == "denied":
+                assert not reads
+        else:
+            values, deadline = await reader.load(owner, brief)
+            assert values == await sessions.observations(owner, brief.run_ref)
+            assert values[0].excerpt and deadline <= brief.expires_at
+            assert await briefs.get(owner, fence.tracking_ref, fence.brief_ref) == brief
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("already_copied", [False, True])
+def test_original_source_lifecycle_fences_first_copy_and_purges_saved_context(already_copied):
+    async def exercise():
+        app, owner, fence, _, _, _, _ = await prepared()
+        thread = await app.create(
+            owner,
+            fence.tracking_ref,
+            fence.brief_ref,
+            OpenConversation(idempotency_key="lifecycle-readiness"),
+        )
+        view = await app.submit(
+            owner,
+            fence.tracking_ref,
+            fence.brief_ref,
+            thread["id"],
+            SubmitConversation(
+                idempotency_key="copy",
+                expected_revision=0,
+                expression="Explain the inspected evidence",
+            ),
+        )
+        turn = view["turns"][0]["id"]
+        work = await app.repository.execution(owner, turn)
+        context = await app.context(owner, turn)
+        if already_copied:
+            await app.repository.store_artifact(
+                owner, turn, "CONTEXT", context.model_dump(mode="json"), context.manifest
+            )
+        brief = await app.briefs.repository.get(owner, fence.tracking_ref, fence.brief_ref)
+        async with app.repository.database.transaction() as cx:
+            await cx.execute(
+                "UPDATE pii.research_runs SET revoked_at=clock_timestamp() "
+                "WHERE owner_scope=%s AND run_ref=%s",
+                (owner_scope(owner), brief.run_ref),
+            )
+            source_live = await (
+                await cx.execute(
+                    "SELECT pii.conversation_parent_sources_live(%s,%s,%s::jsonb) AS live",
+                    (owner_scope(owner), thread["id"], context.model_dump_json()),
+                )
+            ).fetchone()
+            assert not source_live["live"]
+            if already_copied:
+                live = await (
+                    await cx.execute(
+                        "SELECT pii.conversation_execution_live(%s,%s) AS live",
+                        (owner_scope(owner), work["run_ref"]),
+                    )
+                ).fetchone()
+                assert not live["live"]
+        with pytest.raises((ProductError, PortError)):
+            await app.repository.store_artifact(
+                owner, turn, "CONTEXT", context.model_dump(mode="json"), context.manifest
+            )
+        if already_copied:
+            async with app.repository.database.transaction() as cx:
+                await cx.execute("SET LOCAL ROLE pii_evidence_lifecycle")
+                await cx.execute(
+                    "SELECT pii.purge_expired_evidence(%s,%s)",
+                    (owner_scope(owner), "original-copy-lifecycle"),
+                )
+            async with app.repository.database.transaction() as cx:
+                row = await (
+                    await cx.execute(
+                        "SELECT 1 FROM pii.conversation_artifacts "
+                        "WHERE owner_scope=%s AND turn_ref=%s",
+                        (owner_scope(owner), turn),
+                    )
+                ).fetchone()
+                assert row is None
+                row = await (
+                    await cx.execute(
+                        "SELECT 1 FROM pii.conversation_invalidations "
+                        "WHERE owner_scope=%s AND turn_ref=%s",
+                        (owner_scope(owner), turn),
+                    )
+                ).fetchone()
+                assert row is not None
+        assert await app.briefs.repository.get(owner, fence.tracking_ref, fence.brief_ref) == brief
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("mode", ["complete", "context-deny", "oversize"])
+def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path, mode):
+    async def exercise():
+        app, owner, fence, runtime, child_runtime, children, _ = await focused_fixture(bounded=True)
+        base_conversation = runtime.execution.model.base
+        base_research = child_runtime.execution.model
+
+        class FixtureProvider:
+            calls = []
+
+            async def generate(self, request, output_type):
+                self.calls.append((request, output_type))
+                if output_type is PrivacyDecision:
+                    admitted = json.loads(request.input_json)["text"]
+                    try:
+                        is_context = "manifest" in json.loads(admitted)
+                    except (ValueError, TypeError):
+                        is_context = False
+                    return ModelResponse(
+                        output={
+                            "decision": "DENY"
+                            if mode == "context-deny" and is_context
+                            else "PERMIT",
+                            "minimized_excerpt": "",
+                        },
+                        provider="fixture",
+                        model="fixture",
+                        usage=ModelUsage(input_tokens=10, output_tokens=10),
+                    )
+                value = json.loads(request.input_json)
+                if output_type is ConversationProposal and value["original_question"].startswith(
+                    "Investigate"
+                ):
+                    response = await base_conversation.generate(request, output_type)
+                    output = response.output
+                    output["outcomes"] = []
+                    output["handoffs"] = [
+                        {
+                            "proposal_ref": "child:proposal",
+                            "capability": "FOCUSED_INVESTIGATION",
+                            "original_turn_ref": value["authorized_context"]["manifest"][
+                                "turn_ref"
+                            ],
+                            "objective": "What is the measured result?",
+                            "uncertainty": None,
+                            "depends_on": [],
+                            "question_time_scope": "CURRENT",
+                        }
+                    ]
+                    response = response.model_copy(update={"output": output})
+                elif output_type.__name__ in {"ConversationProposal", "AnswerReview"}:
+                    response = await base_conversation.generate(request, output_type)
+                    if output_type is ConversationProposal:
+                        evidence = next(
+                            e
+                            for e in value["authorized_context"]["manifest"]["entries"]
+                            if e["information_class"] == "RESEARCH_EVIDENCE"
+                        )
+                        source = json.loads(
+                            value["authorized_context"]["content"][evidence["entry_ref"]]
+                        )
+                        assert source["observation"]["excerpt"]
+                        assert value["funded_availability"]["max_outcomes"] == 2
+                else:
+                    response = await base_research.generate(request, output_type)
+                return response.model_copy(
+                    update={"usage": ModelUsage(input_tokens=10, output_tokens=10)}
+                )
+
+        provider = FixtureProvider()
+        path = tmp_path / "synthetic-ledger.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "approval_ref": "OFFLINE_FIXTURE_NOT_OWNER_ALLOWANCE",
+                    "max_usd": 5,
+                    "max_calls": 36,
+                    "single_attempt_per_operation": True,
+                    "calls": [],
+                }
+            )
+        )
+        budget = LocalAcceptanceBudget(provider, path, 0.000002, 0.000010)
+        privacy = LocalKnowledgePrivacy(budget)
+        binding = ConversationFinancialBinding(
+            operating_limits=ConversationOperatingLimits(max_outcomes=2),
+            approval_ref="OFFLINE_FIXTURE_NOT_OWNER_ALLOWANCE",
+            owner=owner,
+            programme_ref="offline-programme",
+            expires_at=utc_now() + timedelta(hours=1),
+            stage="DEVELOPMENT",
+            tariff_ref="fixture",
+            provider="fixture",
+            model="fixture",
+            input_price_usd=0.000002,
+            output_price_usd=0.000010,
+            opening_calls=0,
+            opening_fingerprint=fingerprint([]),
+            total_ceiling_usd=5,
+            max_calls=36,
+            max_turns=2,
+            calls_per_question=8,
+            calls_per_investigation=28,
+            calls_per_feedback=8,
+            max_input_bytes_per_call=48000,
+            max_output_tokens_per_call=2048,
+        )
+        finance = ConversationAllowance(budget, privacy, binding)
+
+        async def guard(ref):
+            await app.revalidate(owner, ref)
+            await finance.check(owner, ref)
+
+        budget._conversation_pre_dispatch = guard
+        app.dispatcher.finance = finance
+        app.dispatcher.limits = app.dispatcher.limits.model_copy(update={"max_output_tokens": 2048})
+        children.finance = runtime.execution.finance = finance
+        runtime.execution.model = budget
+        runtime.execution.max_outcomes, runtime.execution.max_handoffs = 2, 1
+        runtime.execution.privacy = child_runtime.execution.privacy = privacy
+        child_runtime.execution.model = budget
+        try:
+            thread = await app.create(
+                owner,
+                fence.tracking_ref,
+                fence.brief_ref,
+                OpenConversation(idempotency_key="readiness"),
+            )
+            question = SubmitConversation(
+                idempotency_key="answer",
+                expected_revision=0,
+                expression="😀" * 8000
+                if mode == "oversize"
+                else "Explain the evidence and its limitations",
+            )
+            view = await app.submit(
+                owner, fence.tracking_ref, fence.brief_ref, thread["id"], question
+            )
+            turn = view["turns"][0]["id"]
+            first_turn = turn
+            work = await app.repository.execution(owner, turn)
+            first_run = work["run_ref"]
+            first = await runtime.advance(work["run_ref"])
+            if mode != "complete":
+                assert first["status"] == "FAILED", first
+                assert len(provider.calls) == (0 if mode == "oversize" else 2)
+                assert all(output_type is PrivacyDecision for _, output_type in provider.calls)
+                return
+            assert first["status"] == "COMPLETED", first
+            context = await app.repository.artifact(owner, turn, "CONTEXT")
+            canonical = next(
+                e
+                for e in context["manifest"]["entries"]
+                if e["information_class"] == "CANONICAL_INTENT"
+            )
+            payload = json.loads(context["content"][canonical["entry_ref"]])
+            assert "committed_by" not in payload and "authority_fingerprint" in payload
+            count = len(provider.calls)
+            app.repository = PostgresConversations(app.repository.database)
+            await runtime.advance(work["run_ref"])
+            await app.submit(owner, fence.tracking_ref, fence.brief_ref, thread["id"], question)
+            assert len(provider.calls) == count
+            view = await app.read(owner, fence.tracking_ref, fence.brief_ref, thread["id"])
+            assert view["turns"][0]["responses"]
+            command = SubmitConversation(
+                idempotency_key="child",
+                expected_revision=view["revision"],
+                expression="Investigate the measured result",
+                mode="INVESTIGATE",
+            )
+            view = await app.submit(
+                owner, fence.tracking_ref, fence.brief_ref, thread["id"], command
+            )
+            turn = view["turns"][-1]["id"]
+            work = await app.repository.execution(owner, turn)
+            assert (await runtime.advance(work["run_ref"]))["status"] == "COMPLETED"
+            child = (await app.read(owner, fence.tracking_ref, fence.brief_ref, thread["id"]))[
+                "turns"
+            ][-1]["investigation"]
+            launch = await children.sessions.launch(owner, child["id"])
+            ops = PostgresRuntimeRepository(
+                app.repository.database, child_runtime.repository.deployed_versions
+            )
+            child_runtime.repository = child_runtime.execution.operations = ops
+            for _ in range(4):
+                result = await child_runtime.advance(launch.start.agent_run_id)
+                if result["status"] in {"COMPLETED", "FAILED"}:
+                    break
+            assert result["status"] == "COMPLETED", result
+            view = await app.read(owner, fence.tracking_ref, fence.brief_ref, thread["id"])
+            assert view["turns"][-1]["investigation"]["findings"]
+            assert await finance.settled(owner, turn)
+            saved = json.loads(path.read_text())
+            assert len(saved["calls"]) <= 36 and all(
+                c["status"] == "COMPLETED" for c in saved["calls"]
+            )
+            print(
+                "C6_OFFLINE_JOURNEY",
+                json.dumps(
+                    {
+                        "raw_fixture_calls": len(saved["calls"]),
+                        "max_raw_input_bytes": max(
+                            c["reserved_input_bytes"] for c in saved["calls"]
+                        ),
+                        "max_raw_output_cap": max(
+                            c["reserved_output_tokens"] for c in saved["calls"]
+                        ),
+                        "context_bytes": len(json.dumps(context).encode()),
+                        "all_known_usage": True,
+                    }
+                ),
+            )
+            count = len(provider.calls)
+            await child_runtime.advance(launch.start.agent_run_id)
+            assert len(provider.calls) == count
+            # A retained briefing is not authority to keep new full-passage copies
+            # after the underlying source run is definitively revoked.
+            parent = await app.briefs.repository.get(owner, fence.tracking_ref, fence.brief_ref)
+            async with app.repository.database.transaction() as cx:
+                await cx.execute(
+                    "UPDATE pii.research_runs SET revoked_at=clock_timestamp() "
+                    "WHERE owner_scope=%s AND run_ref=%s",
+                    (owner_scope(owner), parent.run_ref),
+                )
+                row = await (
+                    await cx.execute(
+                        "SELECT pii.conversation_execution_live(%s,%s) AS live",
+                        (owner_scope(owner), first_run),
+                    )
+                ).fetchone()
+                assert not row["live"]
+            with pytest.raises((ProductError, PortError)):
+                await app.repository.artifact(owner, first_turn, "CONTEXT")
+            async with app.repository.database.transaction() as cx:
+                await cx.execute("SET LOCAL ROLE pii_evidence_lifecycle")
+                await cx.execute(
+                    "SELECT pii.purge_expired_evidence(%s,%s)",
+                    (owner_scope(owner), "original-source-copy-purge"),
+                )
+            assert (
+                await app.briefs.repository.get(owner, fence.tracking_ref, fence.brief_ref)
+                == parent
+            )
+            async with app.repository.database.transaction() as cx:
+                found = await (
+                    await cx.execute(
+                        "SELECT 1 FROM pii.conversation_artifacts "
+                        "WHERE owner_scope=%s AND turn_ref=%s",
+                        (owner_scope(owner), first_turn),
+                    )
+                ).fetchone()
+                assert found is None
+                invalidation = await (
+                    await cx.execute(
+                        "SELECT 1 FROM pii.conversation_invalidations "
+                        "WHERE owner_scope=%s AND turn_ref=%s",
+                        (owner_scope(owner), first_turn),
+                    )
+                ).fetchone()
+                assert invalidation is not None
+                operations = await (
+                    await cx.execute(
+                        "SELECT record FROM pii.operations WHERE run_id=%s",
+                        (first_run,),
+                    )
+                ).fetchall()
+                assert operations and all(
+                    row["record"].get("result") is None
+                    and row["record"].get("request_snapshot") is None
+                    for row in operations
+                )
+            with pytest.raises((ProductError, PortError)):
+                await app.repository.store_artifact(
+                    owner,
+                    first_turn,
+                    "CONTEXT",
+                    context,
+                    ContextManifest.model_validate(context["manifest"]),
+                )
+            assert json.loads(path.read_text()) == saved
+            app.briefs.rights.allowed = False
+            with pytest.raises(ProductError):
+                await app.read(owner, fence.tracking_ref, fence.brief_ref, thread["id"])
+            assert len(provider.calls) == count
+        finally:
+            finance._writer_lease.close()
+
+    run(exercise())

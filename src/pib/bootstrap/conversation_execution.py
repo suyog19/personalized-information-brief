@@ -3,6 +3,7 @@
 import json
 from typing import Any, Protocol
 
+from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.agents.conversation.semantic import (
@@ -10,6 +11,7 @@ from pib.agents.conversation.semantic import (
     SelectedContext,
     propose,
     review_answer,
+    understanding_request,
 )
 from pib.application.models import ProductError
 from pib.application.services.conversations import (
@@ -22,6 +24,7 @@ from pib.core.conversation import (
     AnswerReviewInput,
     ConversationCompletion,
     ConversationEffectReceipt,
+    ConversationProposal,
 )
 from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import VersionEnvelope
@@ -90,11 +93,14 @@ class ConversationExecution:
         input_price: float,
         output_price: float,
         handoffs: ConversationHandoffs | None = None,
+        max_outcomes: int = 12,
+        max_handoffs: int = 12,
     ) -> None:
         self.service, self.model, self.operations = service, model, operations
         self.telemetry, self.privacy, self.finance = telemetry, privacy, finance
         self.input_price, self.output_price = input_price, output_price
         self.handoffs = handoffs
+        self.max_outcomes, self.max_handoffs = max_outcomes, max_handoffs
 
     async def prepare_start(self, request: StartRequest) -> Intake:
         turn_ref = request.input.get("turn_ref")
@@ -165,6 +171,18 @@ class ConversationExecution:
                 )
             # Original expression is never replaced by a model-generated summary.
             question = work["expression"]
+            if isinstance(self.model, LocalAcceptanceBudget):
+                self.model.preflight_bounds(
+                    understanding_request(
+                        question,
+                        context,
+                        operation_ref=self.step_identity(record),
+                        max_output_tokens=record.limits.max_output_tokens,
+                        max_outcomes=self.max_outcomes,
+                        max_handoffs=self.max_handoffs,
+                    ),
+                    ConversationProposal,
+                )
             if not await self.privacy.permit_task_output(principal, question):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CONVERSATION_INGRESS_DENIED")
             if not await self.privacy.permit_task_output(principal, context.model_dump_json()):
@@ -195,6 +213,8 @@ class ConversationExecution:
                 operation_ref=self.step_identity(record),
                 revalidate=check,
                 max_output_tokens=record.limits.max_output_tokens,
+                max_outcomes=self.max_outcomes,
+                max_handoffs=self.max_handoffs,
             )
             review_context = SelectedContext(
                 manifest=context.manifest.model_copy(update={"purpose": "ANSWER_REVIEW"}),

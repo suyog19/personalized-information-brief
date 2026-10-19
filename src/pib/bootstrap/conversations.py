@@ -8,6 +8,7 @@ from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
 from pib.adapters.openai.scoped_model import ScopedOpenAIModel
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+from pib.application.brief_evidence import BriefEvidenceAccess
 from pib.bootstrap.conversation_budget import ConversationAllowance, ConversationFinancialBinding
 from pib.bootstrap.conversation_execution import (
     ConversationExecution,
@@ -138,6 +139,7 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
     ):
         raise ValueError("Allowance does not cover enforced full-chain schema and Runtime maxima")
     research.external_activity_only = True
+    service.evidence = BriefEvidenceAccess(research.sessions, tools, app.service.authorization)
     finance = ConversationAllowance(model, privacy, binding)
 
     async def raw_dispatch_check(turn_ref: str) -> None:
@@ -195,6 +197,12 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
         input_price=binding.input_price_usd,
         output_price=binding.output_price_usd,
         handoffs=children,
+    )
+    execution.max_outcomes = (
+        binding.operating_limits.max_outcomes if binding.operating_limits else 12
+    )
+    execution.max_handoffs = (
+        binding.operating_limits.max_handoffs if binding.operating_limits else 12
     )
     app.runtime.register_execution_service(
         versions.agent_definition,

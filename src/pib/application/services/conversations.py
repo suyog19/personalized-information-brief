@@ -7,6 +7,7 @@ from typing import Any, Literal, Protocol
 from pydantic import Field, StrictBool
 
 from pib.agents.conversation.semantic import SelectedContext
+from pib.application.brief_evidence import BriefEvidenceAccess, OriginalEvidenceUnavailable
 from pib.application.knowledge_capability import RestoreFence
 from pib.application.models import ProductError
 from pib.application.services.briefs import BriefApplicationService
@@ -17,6 +18,7 @@ from pib.core.conversation import (
     ConversationCompletion,
     ConversationFence,
 )
+from pib.core.conversation_context import canonical_conversation_view
 from pib.core.errors import PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
@@ -63,6 +65,7 @@ class ConversationApplicationService:
         self.dispatcher: ConversationDispatcher | None = None
         self.investigations: Any = None
         self.feedback: Any = None
+        self.evidence: BriefEvidenceAccess | None = None
 
     async def parent(
         self,
@@ -105,9 +108,23 @@ class ConversationApplicationService:
             work["request"]["input"]["brief_ref"],
             work["thread_ref"],
         )
-        _, fence = await self.parent(principal, thread.fence.tracking_ref, thread.fence.brief_ref)
+        brief, fence = await self.parent(
+            principal, thread.fence.tracking_ref, thread.fence.brief_ref
+        )
         if fence != thread.fence or thread.expires_at <= utc_now():
             raise ProductError("NOT_FOUND")
+        saved = await self.repository.artifact(principal, turn_ref, "CONTEXT")
+        parent_sources = {o.observation_ref for o in brief.observations}
+        if saved and any(
+            e["information_class"] == "RESEARCH_EVIDENCE" and e["source_ref"] in parent_sources
+            for e in saved["manifest"]["entries"]
+        ):
+            if self.evidence is None:
+                raise ProductError("UNAVAILABLE")
+            try:
+                await self.evidence.load(principal, brief)
+            except OriginalEvidenceUnavailable:
+                raise ProductError("UNAVAILABLE") from None
         if self.investigations:
             await self.investigations.validate_dependencies(principal, turn_ref)
 
@@ -285,6 +302,15 @@ class ConversationApplicationService:
         work = await self.repository.execution(principal, turn_ref)
         request = work["request"]["input"]
         brief, fence = await self.parent(principal, request["tracking_ref"], request["brief_ref"])
+        if self.evidence is None:
+            raise ProductError("UNAVAILABLE")
+        try:
+            originals, evidence_deadline = await self.evidence.load(principal, brief)
+        except OriginalEvidenceUnavailable:
+            # A historical brief can remain readable after its acquired source
+            # run is revoked/purged. Keep summaries distinct from original facts;
+            # an explicit newly admitted child may still inspect licensed sources.
+            originals, evidence_deadline = (), brief.expires_at
         thread, turns = await self.repository.read(
             principal, request["tracking_ref"], request["brief_ref"], work["thread_ref"]
         )
@@ -350,17 +376,15 @@ class ConversationApplicationService:
             add(
                 accepted.canonical_ref,
                 "CANONICAL_INTENT",
-                accepted.model_dump_json(),
+                json.dumps(canonical_conversation_view(accepted)),
                 source=accepted.canonical_ref,
                 version=str(accepted.version),
                 until=thread.expires_at,
                 rights=thread.policy_ref,
                 origins=(brief.brief_ref,),
             )
-        for permit in brief.permits:
-            observation = next(
-                o for o in brief.observations if o.observation_ref == permit.observation_ref
-            )
+        for permit in brief.permits if originals else ():
+            observation = next(o for o in originals if o.observation_ref == permit.observation_ref)
             assessments = [
                 a.model_dump(mode="json")
                 for a in brief.assessments
@@ -379,9 +403,10 @@ class ConversationApplicationService:
                 ),
                 source=observation.observation_ref,
                 version=observation.content_sha256 or "unknown",
-                until=min(thread.expires_at, brief.expires_at, permit.expires_at),
+                until=min(thread.expires_at, evidence_deadline, permit.expires_at),
                 rights=permit.rights_ref,
                 origins=(observation.tool_operation_ref,),
+                dependencies=(brief.run_ref,),
             )
         for turn in turns:
             add(
@@ -478,6 +503,14 @@ class ConversationApplicationService:
             omissions=(
                 "Only this briefing's retained evidence and this thread; no "
                 "wider history or current-truth assumption.",
+            )
+            + (
+                (
+                    "Original inspected passages unavailable; summaries and assessment "
+                    "quotes are not independent evidence.",
+                )
+                if not originals
+                else ()
             ),
         )
         await self.revalidate(principal, turn_ref)

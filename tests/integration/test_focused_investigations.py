@@ -90,10 +90,24 @@ class Routes:
         raise AssertionError("unregistered runtime")
 
 
-async def focused_fixture():
+async def focused_fixture(bounded=False):
     app, owner, fence, model, runtime, rights, finance = await prepared()
     db = app.repository.database
     approved = program()
+    if bounded:
+        approved = approved.model_copy(
+            update={
+                "limits": approved.limits.model_copy(
+                    update={
+                        "max_model_calls": 4,
+                        "max_steps": 4,
+                        "max_tool_calls": 1,
+                        "max_output_tokens": 2048,
+                        "max_attempts": 1,
+                    }
+                )
+            }
+        )
     async with db.transaction() as cx:
         await cx.execute(
             "INSERT INTO pii.research_programs VALUES(%s,%s,%s)",

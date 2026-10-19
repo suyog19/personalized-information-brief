@@ -25,7 +25,7 @@ from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 from pib.runtime.policy import fingerprint
 
-UNDERSTANDING_VERSION = "conversation-understanding-v0.2"
+UNDERSTANDING_VERSION = "conversation-understanding-v0.3"
 REVIEW_VERSION = "conversation-answer-review-v0.1"
 UNDERSTANDING = """Understand the original user message in the supplied authorized
 brief-anchored conversation. You are Shared Conversational Intelligence, not a
@@ -57,6 +57,9 @@ message." with no claims. The OWNER_RECEIPT submission mode is a bounded user
 control, never proof that an effect occurred. For a focused handoff specify
 question_time_scope CURRENT or HISTORICAL and an exact as_of for HISTORICAL;
 clarify materially unresolved scope. Preserve the original expression separately.
+The funded_availability maxima bound this activity. Preserve independent meaning;
+never silently trim a proposal to fit. If necessary meaning cannot be represented
+within funded availability, clarify or state unavailability without claiming effects.
 """
 REVIEW = """Independently review the ACTUAL FINAL outcome text and claim mappings
 against the original question, full cumulative context, including counterevidence,
@@ -100,6 +103,44 @@ def screen(value: Contract) -> None:
         raise ValueError("conversation technical privacy denied")
 
 
+def understanding_request(
+    original_question: str,
+    context: SelectedContext,
+    *,
+    operation_ref: str,
+    max_output_tokens: int = 4000,
+    max_outcomes: int = 12,
+    max_handoffs: int = 12,
+) -> ModelRequest:
+    """Pure exact rendering for unpaid bounds checks and actual dispatch alike."""
+    context = SelectedContext.model_validate_json(context.model_dump_json())
+    if not original_question.strip() or len(original_question) > 8000:
+        raise ValueError("conversation question exceeds bounds")
+    if not 1 <= max_outcomes <= 12 or not 1 <= max_handoffs <= 12:
+        raise ValueError("conversation semantic availability exceeds bounds")
+    if contains_research_secret_or_payment_data(original_question):
+        raise ValueError("conversation ingress privacy denied")
+    screen(context)
+    return ModelRequest(
+        operation_ref=operation_ref + ":understand",
+        instructions=UNDERSTANDING,
+        input_json=json.dumps(
+            {
+                "original_question": original_question,
+                "authorized_context": context.model_dump(mode="json"),
+                "context_fingerprint": context.manifest.digest,
+                "funded_availability": {
+                    "max_outcomes": max_outcomes,
+                    "max_handoffs": max_handoffs,
+                },
+            }
+        ),
+        prompt_version=UNDERSTANDING_VERSION,
+        output_schema_version="conversation-outcome-v0.1",
+        max_output_tokens=max_output_tokens,
+    )
+
+
 async def propose(
     model: ModelPort,
     original_question: str,
@@ -108,32 +149,19 @@ async def propose(
     operation_ref: str,
     revalidate: Callable[[], Awaitable[None]],
     max_output_tokens: int = 4000,
+    max_outcomes: int = 12,
+    max_handoffs: int = 12,
 ) -> ConversationProposal:
-    """Caller supplies a durable operation identity; no internal retry or fallback."""
-    context = SelectedContext.model_validate_json(context.model_dump_json())
-    if not original_question.strip() or len(original_question) > 8000:
-        raise ValueError("conversation question exceeds bounds")
-    if contains_research_secret_or_payment_data(original_question):
-        raise ValueError("conversation ingress privacy denied")
-    screen(context)
-    await revalidate()
-    response = await model.generate(
-        ModelRequest(
-            operation_ref=operation_ref + ":understand",
-            instructions=UNDERSTANDING,
-            input_json=json.dumps(
-                {
-                    "original_question": original_question,
-                    "authorized_context": context.model_dump(mode="json"),
-                    "context_fingerprint": context.manifest.digest,
-                }
-            ),
-            prompt_version=UNDERSTANDING_VERSION,
-            output_schema_version="conversation-outcome-v0.1",
-            max_output_tokens=max_output_tokens,
-        ),
-        ConversationProposal,
+    request = understanding_request(
+        original_question,
+        context,
+        operation_ref=operation_ref,
+        max_output_tokens=max_output_tokens,
+        max_outcomes=max_outcomes,
+        max_handoffs=max_handoffs,
     )
+    await revalidate()
+    response = await model.generate(request, ConversationProposal)
     await revalidate()
     proposal = ConversationProposal.model_validate(response.output)
     proposal.validate_context(context.manifest)

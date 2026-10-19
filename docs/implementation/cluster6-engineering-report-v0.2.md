@@ -1,5 +1,7 @@
 # Cluster 6 engineering integration report v0.2
 
+**Latest verdict: BLOCKED.** The [final bounded offline assessment](cluster6-final-offline-readiness-v0.1.md) records original-evidence retrieval, minimized conversation context, source-copy lifecycle protection and independent reviews. Final integration:10 PASS/2 FAIL; a confirmed raw-string privacy/reference false positive prevents reliable conversation-to-child execution. Targeted units160 PASS; separate lifecycle2 PASS. Earlier passing fixtures do not supersede these failures. No new paid calls; single conditional attempt unused. Original semantic DENY and retained-ledger continuation remain unresolved.
+
 Owner-directed [offline diagnosis](cluster6-offline-privacy-diagnosis-v0.1.md):
 specific DENY cause unconfirmed; no speculative privacy fix or paid retry.
 Early paid pause enforced, initial IAM ordering corrected, 150 focused offline tests PASS,

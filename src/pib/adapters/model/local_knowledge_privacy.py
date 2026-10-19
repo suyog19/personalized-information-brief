@@ -6,6 +6,7 @@ the candidate. Missing/ambiguous review fails closed. No raw-text disk cache.
 """
 
 import json
+import logging
 from typing import Literal
 
 from pydantic import Field
@@ -94,9 +95,25 @@ class LocalKnowledgePrivacy:
 
     async def _screen(self, principal: Principal, mode: str, text: str) -> PrivacyDecision:
         task_mode = mode in {"FEEDBACK_OBSERVATION", "TASK_OUTPUT"}
+
+        def diagnostic(code: str) -> None:
+            if task_mode:
+                logging.getLogger(__name__).info(
+                    "Task privacy control decision: %s",
+                    code,
+                    extra={
+                        "privacy_reason_code": code,
+                        "privacy_operation_hash": fingerprint(
+                            "local-privacy:" + fingerprint([principal.model_dump(), mode, text])
+                        ),
+                    },
+                )
+
         if not text.strip() or len(text) > (64000 if mode == "TASK_OUTPUT" else 16000):
+            diagnostic("TASK_PRIVACY_INPUT_BOUND_DENIED")
             return PrivacyDecision(decision="DENY", minimized_excerpt="")
         if contains_obvious_secret_or_payment_data(text):
+            diagnostic("TASK_PRIVACY_TECHNICAL_DENIED")
             return PrivacyDecision(decision="DENY", minimized_excerpt="")
         request = ModelRequest(
             operation_ref="local-privacy:" + fingerprint([principal.model_dump(), mode, text]),
@@ -112,11 +129,22 @@ class LocalKnowledgePrivacy:
             response = await self.model.generate(request, PrivacyDecision)
             decision = PrivacyDecision.model_validate(response.output)
         except Exception:
+            diagnostic("TASK_PRIVACY_REVIEW_UNAVAILABLE")
             raise KnowledgeDenied("Local privacy review unavailable") from None
         if decision.decision == "DENY" and decision.minimized_excerpt:
+            diagnostic("TASK_PRIVACY_INVALID_DECISION")
             raise KnowledgeDenied("Invalid privacy decision")
         if contains_obvious_secret_or_payment_data(decision.minimized_excerpt):
+            diagnostic("TASK_PRIVACY_INVALID_DECISION")
             raise KnowledgeDenied("Unsafe minimized excerpt")
+        if mode == "TASK_OUTPUT" and decision.minimized_excerpt:
+            diagnostic("TASK_PRIVACY_INVALID_DECISION")
+            raise KnowledgeDenied("Task output review must not rewrite content")
+        diagnostic(
+            "TASK_PRIVACY_MODEL_DENY_UNEXPLAINED"
+            if decision.decision == "DENY"
+            else "TASK_PRIVACY_MODEL_PERMIT"
+        )
         return decision
 
     async def permit_narrative(self, principal: Principal, prose: str) -> bool:

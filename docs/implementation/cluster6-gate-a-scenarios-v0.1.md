@@ -230,3 +230,22 @@ Relevant to S01/S05/S09/S20/S21/S22/S23/S25; no full scenario status is upgraded
 The specific semantic cause of the old context DENY remains unconfirmed. All new
 tests are deterministic fixtures; further paid calls and owner/browser acceptance
 remain unexecuted. The one conditional further attempt has not been consumed.
+
+
+## Final bounded offline readiness (19 October 2026)
+
+**BLOCKED.** [Exact runs, corrections and independent reviews](cluster6-final-offline-readiness-v0.1.md).
+Original28 expectations and prior adverse evidence remain unchanged. This is an
+additional evidence layer, not a replacement matrix or semantic acceptance.
+
+| Scenario references | New actual evidence | Result and limitation |
+| --- | --- | --- |
+| S01/S04/S05/S07/S09/S11 | Two funded outcomes; original passages; answer review; conversation-to-child synthetic fixture | Earlier complete fixture PASS, final complete fixture FAIL at child technical privacy guard. No reliable final journey or semantic quality PASS. |
+| S18/S22/S25/S26 | IAM-before-read, immutable permits/metadata, missing/duplicate/mismatch denial; first-copy/purge controls | Six evidence-reader cases and two lifecycle tests PASS. Final context-denial case FAIL: technical reference false positive preempted intended second privacy fixture. No real-IAM acceptance. |
+| S20/S21 | Read-only exact request preflight; synthetic shared raw-call ledger | Unit checks/zero-call oversize denial PASS. No owner-ledger continuation, real fault or financial acceptance claim. |
+| S23/S28 | Historical child and transitive revocation regressions; final recovery journey | Historical/revocation regression PASS; final complete journey FAIL before recovery tail. Existing earlier recovery evidence retained, not upgraded. |
+| All28 | Real semantics, calibration, manual owner/browser acceptance | No new real-model or browser execution; outstanding requirements remain pending. |
+
+160 targeted unit tests PASS; final integrated batch10 PASS/2 FAIL; independent
+lifecycle2 PASS. Confirmed typed-context/privacy interface gap is unresolved; original
+real-model semantic DENY remains unexplained. No paid calls or ledger changes.
