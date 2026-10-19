@@ -116,7 +116,7 @@ class ConversationAllowance:
         try:
             self._writer_lease.seek(0)
             if os.name == "nt":
-                import msvcrt
+                msvcrt = importlib.import_module("msvcrt")
 
                 if self._writer_lease.read(1) == b"":
                     self._writer_lease.write(b"0")
