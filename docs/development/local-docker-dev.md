@@ -1,5 +1,14 @@
 # Local Docker DEV: Responsibility #1
 
+Cluster 6 continuation: [integrated engineering/setup report](../implementation/cluster6-engineering-report-v0.2.md).
+Migrations now extend through 0039. Semantic execution requires a **new** approved
+inclusive allowance; no calls are authorized by engineering implementation alone.
+Explicit optional `PIB_LOCAL_CONVERSATION_CONFIG` and `PIB_LOCAL_FEEDBACK_CONFIG`
+point to approved JSON files inside the existing `/acceptance` mount. Missing or
+incompatible identity, privacy, restore, source or financial configuration fails
+closed. Leave them unset for ordinary unfunded startup. No new DEV IAM permission
+or cloud resource is introduced. Earlier setup details below retain their dates.
+
 This workbench runs the existing production composition: PostgreSQL, Dapr
 Workflow, PlatformIAM, OpenAI and canonicalization. It is local Windows DEV;
 platform IAM requests go only to `https://api-dev.suyogjoshi.com`.

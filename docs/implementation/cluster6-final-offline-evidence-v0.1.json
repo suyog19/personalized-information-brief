@@ -1,0 +1,61 @@
+{
+  "version": "cluster6-final-offline-readiness-v0.1",
+  "baseline": "ce79fdd",
+  "verdict": "BLOCKED",
+  "new_paid_calls": 0,
+  "new_paid_cost_usd": 0,
+  "conditional_paid_attempt_used": false,
+  "preserved_files": [
+    {
+      "path": "local-dev-private/cluster6-five-dollar-20261019/attempt/ledger.json",
+      "sha256": "55f92ca39f1dcc9d465a3dbca6952c3086d20e66df9fa7921f2698ca68ddaf22"
+    },
+    {
+      "path": "local-dev-private/cluster6-five-dollar-20261019/attempt/receipt.json",
+      "sha256": "ce58b3e31c9089e59dff2c0744cf44fc488cd98db53492142e6771f28552fa2b"
+    },
+    {
+      "path": "research-poc/search-provider-atlas/microsoft/integrity.json",
+      "sha256": "156b2a299e2de523e47e724e285b8e2a133c950b6bfa620e99de9ca01f4f5e20"
+    }
+  ],
+  "tests": {
+    "targeted_unit": {
+      "pass": 160,
+      "seconds": 4.09
+    },
+    "final_integration": {
+      "pass": 10,
+      "fail": 2,
+      "seconds": 150.09
+    },
+    "isolated_lifecycle": {
+      "pass": 2,
+      "seconds": 11.7
+    },
+    "earlier_complete_fixture": {
+      "pass": 1,
+      "seconds": 62.98,
+      "raw_synthetic_calls": 20,
+      "max_input_bytes": 28120,
+      "max_output_token_cap": 2048,
+      "context_bytes": 8717,
+      "not_final_readiness": true
+    },
+    "static": {
+      "ruff": "PASS",
+      "format": "PASS",
+      "mypy_source_files": 226
+    }
+  },
+  "blockers": [
+    "RAW_STRING_PRIVACY_LOSES_VERIFIED_METADATA_TRUST",
+    "ORIGINAL_REAL_MODEL_DENY_UNEXPLAINED",
+    "SAME_LEDGER_SAFE_CONTINUATION_NOT_IMPLEMENTED"
+  ],
+  "independent_reviewers": [
+    "/root/c6_assurance_review",
+    "/root/bounded_finance_review"
+  ],
+  "report": "cluster6-final-offline-readiness-v0.1.md"
+}

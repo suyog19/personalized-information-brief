@@ -1,0 +1,34 @@
+{
+  "approval_ref": "PROPOSAL_ONLY_NOT_AUTHORIZED_C6_BOUNDED_V02",
+  "owner": {
+    "user_id": "OWNER_TO_BIND",
+    "tenant_id": null
+  },
+  "programme_ref": "NEW_CLUSTER6_BOUNDED_PROGRAMME_REQUIRED",
+  "expires_at": "2026-11-01T00:00:00Z",
+  "stage": "DEVELOPMENT",
+  "tariff_ref": "openai-gpt6sol-standard-2026-10-19-2in-10out-no-cache",
+  "provider": "openai",
+  "model": "gpt-6-sol",
+  "input_price_usd": 2e-06,
+  "output_price_usd": 1e-05,
+  "opening_calls": 0,
+  "opening_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "total_ceiling_usd": 45,
+  "max_calls": 170,
+  "max_turns": 8,
+  "calls_per_question": 8,
+  "calls_per_investigation": 44,
+  "calls_per_feedback": 43,
+  "max_input_bytes_per_call": 96000,
+  "max_output_tokens_per_call": 4096,
+  "operating_limits": {
+    "max_outcomes": 2,
+    "max_handoffs": 1,
+    "max_learning_effects": 1,
+    "max_learning_changes": 1,
+    "max_new_narratives": 1,
+    "max_active_narratives": 1,
+    "max_feedback_origins": 20
+  }
+}

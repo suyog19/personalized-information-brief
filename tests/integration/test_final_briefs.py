@@ -1,6 +1,7 @@
 """Real database final-history/security tests; synthetic semantic artifacts only."""
 
 import asyncio
+import hashlib
 import os
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
@@ -27,12 +28,34 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-async def prepared(lifetime=None):
+async def prepared(lifetime=None, *, public_research=False):
     values, sessions, launch, intent, permit = await integrated_fixture()
     db, owner, tracking, orchestrator, record, admission, _, source, proposal = values
     if lifetime is not None:
         permit = permit.model_copy(
             update={"expires_at": datetime.now(UTC) + timedelta(seconds=lifetime)}
+        )
+    if public_research:
+        # Synthetic authority records model a licensed Internet publication, not
+        # a network fetch. Issue before publication; never edit a published snapshot.
+        excerpt = (
+            source.excerpt
+            + " Public paper by Example Author; professional contact research@example.org."
+        )
+        source = source.model_copy(
+            update={
+                "excerpt": excerpt,
+                "content_sha256": hashlib.sha256(excerpt.encode()).hexdigest(),
+            }
+        )
+        values = (*values[:7], source, *values[8:])
+        permit = type(permit).model_validate(
+            {
+                **permit.model_dump(),
+                "acquisition_origin": "INDEPENDENT_ORIGINAL",
+                "license_url": "https://example.org/license",
+                "attribution_notice": "Synthetic licensed public publication; not live evidence.",
+            }
         )
     await sessions.store_source(owner, admission.run_ref, source, permit)
     completion = completion_fixture(intent, proposal, source)

@@ -1,8 +1,12 @@
 """Optional persistent, content-free ceiling for an explicitly funded local run."""
 
+import hashlib
 import json
 import math
 import os
+from collections.abc import Awaitable, Callable
+from contextvars import ContextVar
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +15,7 @@ from pydantic import BaseModel
 from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.core.errors import ErrorCategory
 from pib.core.types import Contract, PositiveInt, Text
+from pib.model.guarded import has_model_dispatch_scope, revalidate_model_dispatch_scope
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
@@ -52,6 +57,76 @@ class LocalBudgetContinuation(Contract):
         return {i for i, c in enumerate(prefix) if c["operation_hash"] in uncertain}
 
 
+def conversation_spend(ledger: dict[str, Any]) -> float:
+    """Retained gross is inclusive of its frozen prefix, never double-counted."""
+    if any(
+        not isinstance(c.get("charged_usd"), (int, float))
+        or isinstance(c["charged_usd"], bool)
+        or not math.isfinite(c["charged_usd"])
+        or c["charged_usd"] < 0
+        for c in ledger["calls"]
+    ):
+        raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "LOCAL_ACCEPTANCE_COST_INVALID")
+    event = ledger.get("conversation_continuation")
+    if event is None:
+        return float(sum(c["charged_usd"] for c in ledger["calls"]))
+    frozen_text = event["frozen_ledger_json"]
+    frozen = json.loads(frozen_text)
+    count = len(frozen["calls"])
+    admitted = {
+        ref: a for ref, a in frozen["conversation_activities"].items() if a["status"] == "ADMITTED"
+    }
+    held_gross = sum(a["amount_bound"] for a in admitted.values())
+    terminal = event["version"] == "conversation-continuation-v0.3"
+    if terminal:
+        per_call = (
+            frozen["conversation_max_input_bytes"]
+            * frozen["calls"][0]["input_token_price_ceiling_usd"]
+            + frozen["conversation_max_output_tokens"]
+            * frozen["calls"][0]["output_token_price_ceiling_usd"]
+        )
+        if (
+            event.get("original_admitted_gross_usd") != held_gross
+            or event.get("held_gross_usd") != count * per_call
+            or not event.get("terminal_evidence_fingerprint")
+            or not event.get("task_policy_fingerprint")
+            or ledger["max_calls"] != event.get("new_max_calls")
+            or ledger["max_calls"] != count + event["max_new_calls"]
+            or frozen.get("conversation_campaign_stopped") != "PRIVACY_VETO"
+            or frozen.get("conversation_continuation", {}).get("version")
+            != "conversation-continuation-v0.2"
+        ):
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_DISPOSITION_INVALID")
+        held_gross = count * per_call
+    if (
+        event["version"]
+        not in {
+            "conversation-continuation-v0.1",
+            "conversation-continuation-v0.2",
+            "conversation-continuation-v0.3",
+        }
+        or hashlib.sha256(frozen_text.encode()).hexdigest() != event["opening_sha256"]
+        or not count
+        or ledger["calls"][:count] != frozen["calls"]
+        or any(ledger["conversation_activities"].get(ref) != a for ref, a in admitted.items())
+        or event["held_gross_usd"] != held_gross
+        or ledger["max_usd"] != frozen["max_usd"]
+        or (not terminal and ledger["max_calls"] != frozen["max_calls"])
+        or ledger["approval_ref"] != frozen["approval_ref"]
+        or len(ledger["calls"]) - count > event["max_new_calls"]
+        or event["max_new_calls"] > ledger["max_calls"] - count
+        or any(
+            c["status"] != "COMPLETED"
+            or c.get("input_tokens") is None
+            or c.get("output_tokens") is None
+            for c in frozen["calls"]
+        )
+    ):
+        raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_CONTINUATION_INVALID")
+    held = max(event["held_gross_usd"], sum(c["charged_usd"] for c in frozen["calls"]))
+    return float(held + sum(c["charged_usd"] for c in ledger["calls"][count:]))
+
+
 class LocalAcceptanceBudget:
     def __init__(
         self,
@@ -66,17 +141,84 @@ class LocalAcceptanceBudget:
         self.input_price, self.output_price = input_price, output_price
         self.continuation = continuation
         self._lock = LocalModelLock()
+        self._conversation_pre_dispatch: Callable[[str], Awaitable[None]] | None = None
+        self._conversation_output_check: Callable[[ModelResponse, type[BaseModel]], None] | None = (
+            None
+        )
+        self._conversation_binding_fingerprint: str | None = None
+        self._conversation_activity: ContextVar[str | None] = ContextVar(
+            "conversation_activity", default=None
+        )
 
     def _save(self, ledger: dict[str, Any]) -> None:
         temporary = self.path.with_suffix(".pending")
         temporary.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
         os.replace(temporary, self.path)
 
+    def preflight_bounds(self, request: ModelRequest, output_type: type[BaseModel]) -> None:
+        """No reservation or permission; dispatch rechecks the authoritative ledger."""
+        ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+        if ledger.get("conversation_binding_fingerprint"):
+            size = (
+                len(request.instructions.encode())
+                + len(request.input_json.encode())
+                + len(json.dumps(structured_schema(output_type)).encode())
+                + 1024
+            )
+            if (
+                size > ledger["conversation_max_input_bytes"]
+                or request.max_output_tokens > ledger["conversation_max_output_tokens"]
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_CALL_BOUND")
+
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        if self._conversation_pre_dispatch is not None and not has_model_dispatch_scope():
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CONVERSATION_ACTIVITY_REQUIRED")
+        await revalidate_model_dispatch_scope()
+        activity = self._conversation_activity.get()
+        if self._conversation_pre_dispatch is not None and activity:
+            await self._conversation_pre_dispatch(activity)
         # A local runtime has one worker process. Serialize its reservations and
         # persist before provider dispatch; restart retains used/ambiguous slots.
         async with self._lock:
             ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if ledger.get("conversation_binding_fingerprint"):
+                activity = self._conversation_activity.get()
+                admitted = ledger.get("conversation_activities", {}).get(activity)
+                if (
+                    not activity
+                    or (
+                        ledger.get("conversation_continuation", {}).get("version")
+                        == "conversation-continuation-v0.3"
+                        and ledger["conversation_binding_fingerprint"]
+                        != self._conversation_binding_fingerprint
+                    )
+                    or (
+                        ledger.get("conversation_output_limits_required")
+                        and self._conversation_output_check is None
+                    )
+                    or self._conversation_pre_dispatch is None
+                    or datetime.fromisoformat(ledger["conversation_expires_at"])
+                    <= datetime.now(UTC)
+                    or ledger.get("conversation_active") != activity
+                    or not admitted
+                    or admitted["status"] != "ADMITTED"
+                    or len(ledger["calls"]) - admitted["opening_calls"] >= admitted["calls_bound"]
+                ):
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_ACTIVITY_REQUIRED"
+                    )
+                size = (
+                    len(request.instructions.encode())
+                    + len(request.input_json.encode())
+                    + len(json.dumps(structured_schema(output_type)).encode())
+                    + 1024
+                )
+                if (
+                    size > ledger["conversation_max_input_bytes"]
+                    or request.max_output_tokens > ledger["conversation_max_output_tokens"]
+                ):
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_CALL_BOUND")
             retained = self.continuation.retained_indices(ledger) if self.continuation else set()
             if ledger.get("single_attempt_per_operation"):
                 if any(
@@ -118,7 +260,15 @@ class LocalAcceptanceBudget:
                 + len(json.dumps(structured_schema(output_type)).encode())
                 + 1024
             ) * input_price + request.max_output_tokens * output_price
-            used = sum(call["charged_usd"] for call in ledger["calls"])
+            event = ledger.get("conversation_continuation")
+            if event and (
+                ledger.get("conversation_campaign_stopped")
+                or activity in json.loads(event["frozen_ledger_json"])["conversation_activities"]
+                or len(ledger["calls"])
+                >= len(json.loads(event["frozen_ledger_json"])["calls"]) + event["max_new_calls"]
+            ):
+                raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_CAMPAIGN_STOPPED")
+            used = conversation_spend(ledger)
             if (
                 not ledger.get("approval_ref")
                 or len(ledger["calls"]) >= ledger["max_calls"]
@@ -133,12 +283,17 @@ class LocalAcceptanceBudget:
                 "input_token_price_ceiling_usd": input_price,
                 "output_token_price_ceiling_usd": output_price,
             }
+            if ledger.get("conversation_binding_fingerprint"):
+                call["reserved_input_bytes"] = size
+                call["reserved_output_tokens"] = request.max_output_tokens
             ledger["calls"].append(call)
             self._save(ledger)
             try:
                 response = await self.provider.generate(request, output_type)
             except BaseException:
                 call["status"] = "AMBIGUOUS_OR_FAILED"
+                if ledger.get("conversation_continuation"):
+                    ledger["conversation_campaign_stopped"] = "PROVIDER_AMBIGUOUS_OR_FAILED"
                 self._save(ledger)
                 raise
             if response.usage.input_tokens is not None and response.usage.output_tokens is not None:
@@ -156,4 +311,27 @@ class LocalAcceptanceBudget:
                 )
             call["status"] = "COMPLETED"
             self._save(ledger)
+            if self._conversation_output_check:
+                # Charge/usage is already durably recorded. Reject oversize
+                # semantics before privacy loops, critic calls or owner effects.
+                try:
+                    self._conversation_output_check(response, output_type)
+                except BaseException:
+                    if ledger.get("conversation_continuation"):
+                        ledger["conversation_campaign_stopped"] = "OUTPUT_BOUND_FAILED"
+                        self._save(ledger)
+                    raise
             return response
+
+    async def stop_campaign(self, reason: str) -> bool:
+        """Deny future dispatch; never release any held/reserved exposure."""
+        if reason not in {"PRIVACY_VETO", "EXECUTION_FAILED", "SEMANTIC_VETO", "OWNER_STOP"}:
+            raise ValueError("unknown campaign stop code")
+        async with self._lock:
+            ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if ledger.get("conversation_continuation") and not ledger.get(
+                "conversation_campaign_stopped"
+            ):
+                ledger["conversation_campaign_stopped"] = reason
+                self._save(ledger)
+            return bool(ledger.get("conversation_continuation"))

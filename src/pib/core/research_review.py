@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import AwareDatetime, Field, model_validator
 
 from pib.core.canonicalization import CanonicalIntent
+from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.research import (
     BriefText,
@@ -87,6 +88,9 @@ class WorldResearchReviewResponseV06(ResearchReviewResponse):
 
 
 class IndependentResearchReview(ResearchReviewResponse):
+    focused_scope_fingerprint: str | None = Field(
+        default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
+    )
     personalization_context_fingerprint: str | None = Field(
         default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
     )
@@ -99,6 +103,7 @@ class IndependentResearchReview(ResearchReviewResponse):
         "independent-research-review-v0.5",
         "independent-research-review-v0.6",
         "independent-research-review-v0.7",
+        "independent-focused-research-review-v0.1",
     ]
     continuity_checks: tuple[ContinuityCheckV06, ...] | None = Field(
         default=None, max_length=24, exclude_if=lambda value: value is None
@@ -115,6 +120,10 @@ class IndependentResearchReview(ResearchReviewResponse):
 
     @model_validator(mode="after")
     def historical_binding(self) -> "IndependentResearchReview":
+        if (self.assessment_version == "independent-focused-research-review-v0.1") != (
+            self.focused_scope_fingerprint is not None
+        ):
+            raise ValueError("focused scope/review version binding differs")
         legacy = self.assessment_version == "independent-research-review-v0.1"
         if legacy != (self.historical_context_fingerprint is None):
             raise ValueError("review version differs from historical-context binding")
@@ -214,12 +223,15 @@ def review_fingerprint(
     continuity_review: bool = False,
     continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
     personalization_context_fingerprint: str | None = None,
+    focused_scope: FocusedInvestigationScope | None = None,
 ) -> str:
     payload = {
         "intent": intent.model_dump(mode="json"),
         "proposal": proposal.model_dump(mode="json"),
         "observations": [item.model_dump(mode="json") for item in observations],
     }
+    if focused_scope is not None:
+        payload["focused_scope"] = focused_scope.model_dump(mode="json")
     if historical_context_fingerprint is not None:
         payload["historical_context_fingerprint"] = historical_context_fingerprint
     if personalization_context_fingerprint is not None:
@@ -307,7 +319,20 @@ def validate_publication_review(
     world_knowledge_available: bool = False,
     continuity_review: bool = False,
     continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
+    focused_scope: FocusedInvestigationScope | None = None,
 ) -> PublicationDisposition:
+    if focused_scope is not None:
+        if (
+            review.focused_scope_fingerprint != focused_scope.evaluator_fingerprint
+            or review.assessment_version != "independent-focused-research-review-v0.1"
+            or proposal.world_knowledge is not None
+            or world_knowledge_available
+            or continuity_review
+            or focused_scope.fence.parent_intent != proposal.outcome.intent
+        ):
+            raise ValueError("focused research scope/authority differs")
+    elif review.focused_scope_fingerprint is not None:
+        raise ValueError("focused child review cannot approve parent research")
     validate_research_proposal(intent, proposal, observations)
     if (
         world_knowledge_available
@@ -351,6 +376,7 @@ def validate_publication_review(
         else "v0.6"
         if review.assessment_version == "independent-research-review-v0.6"
         else "v0.5",
+        focused_scope=focused_scope,
     ):
         raise ValueError("independent review is stale or mismatched")
     if review.assessed_at < proposal.outcome.evaluated_at:

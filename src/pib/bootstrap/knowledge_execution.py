@@ -85,8 +85,15 @@ class KnowledgeLearningExecution:
         self.input_token_price_usd = input_token_price_usd
         self.output_token_price_usd = output_token_price_usd
         self.feedback_source_check = feedback_source_check
+        self.conversation_dispatch_guard: Callable[[AgentRunRecord], Awaitable[None]] | None = None
         self.feedback_contexts: (
             Callable[[Principal, tuple[str, ...]], Awaitable[tuple[FeedbackLearningContext, ...]]]
+            | None
+        ) = None
+        self.feedback_context_check: (
+            Callable[
+                [Principal, tuple[str, ...], tuple[FeedbackLearningContext, ...]], Awaitable[None]
+            ]
             | None
         ) = None
 
@@ -274,6 +281,18 @@ class KnowledgeLearningExecution:
         return "learning:" + str(record.working_state["event_ref"])
 
     async def step(self, record: AgentRunRecord) -> StepResult:
+        if self.conversation_dispatch_guard is not None:
+            from pib.model.guarded import model_dispatch_scope
+
+            async def check() -> None:
+                assert self.conversation_dispatch_guard is not None
+                await self.conversation_dispatch_guard(record)
+
+            async with model_dispatch_scope(check):
+                return await self._dispatch_step(record)
+        return await self._dispatch_step(record)
+
+    async def _dispatch_step(self, record: AgentRunRecord) -> StepResult:
         if record.working_state.get("mode") == "CORRECTION":
             return await self._correct(record)
         if record.working_state.get("mode") == "REFLECTIVE":
@@ -334,17 +353,18 @@ class KnowledgeLearningExecution:
                 )
 
                 assert self.feedback_contexts is not None
-                current_contexts = await self.feedback_contexts(
-                    record.principal,
-                    tuple(
-                        sorted(
-                            set(signal.evidence_refs)
-                            | {ref for n in signal.current_narratives for ref in n.evidence_refs}
-                        )
-                    ),
+                current_refs = tuple(
+                    sorted(
+                        set(signal.evidence_refs)
+                        | {ref for n in signal.current_narratives for ref in n.evidence_refs}
+                    )
                 )
-                if current_contexts != contexts:
-                    raise KnowledgeDenied("Feedback learning context changed")
+                if self.feedback_context_check is not None:
+                    await self.feedback_context_check(record.principal, current_refs, contexts)
+                else:
+                    current_contexts = await self.feedback_contexts(record.principal, current_refs)
+                    if current_contexts != contexts:
+                        raise KnowledgeDenied("Feedback learning context changed")
 
             async def screen(response: ModelResponse) -> None:
                 text = json.dumps(response.output, ensure_ascii=False)

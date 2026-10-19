@@ -56,6 +56,13 @@
       "match_sha256": "693f5072f49dad8d5fac77242b0ef1cad8c3b74d7b93cd9f4a54b64937efe0a3",
       "line_sha256": "c002c6762cfc02455ae142a9b099e83222bb34f325b3e703e201876226367e76",
       "reason": "Synthetic privacy rejection fixture made from the ordered lowercase alphabet with a token prefix; not a provider-issued credential. Test remains unchanged."
+    },
+    {
+      "path": "tests/unit/test_typed_task_privacy.py",
+      "label": "private key material",
+      "match_sha256": "3021d90eb9437b2d8f30e8363695c4418b5e5f1870801b5c317e9398ee0f572d",
+      "line_sha256": "c30c2da8b083424e3686c467adc5d3089a930e67c1830b97bc646d588e869556",
+      "reason": "Header-only structural-identity rejection fixture; contains no key body or private key. Exact path, matched header and complete line are pinned; scanner and fixture remain unchanged."
     }
   ]
 }

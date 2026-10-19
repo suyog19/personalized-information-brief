@@ -27,8 +27,12 @@ def _luhn(number: str) -> bool:
     return total % 10 == 0
 
 
+def contains_obvious_credential_data(text: str) -> bool:
+    return bool(_SECRET_ASSIGNMENT.search(text) or _PEM_HEADER.search(text))
+
+
 def contains_obvious_secret_or_payment_data(text: str) -> bool:
-    if _SECRET_ASSIGNMENT.search(text) or _PEM_HEADER.search(text):
+    if contains_obvious_credential_data(text):
         return True
     for match in _CARD_CANDIDATE.finditer(text):
         digits = re.sub(r"\D", "", match.group())

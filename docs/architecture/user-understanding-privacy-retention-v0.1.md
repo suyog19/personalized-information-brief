@@ -1,5 +1,7 @@
 # User Understanding — Privacy & Retention Policy Candidate v0.1
 
+**Task-processing clarification (Issue #107, 19 October 2026):** [Task Privacy v0.2](../contracts/task-privacy-v0.2.md) separately governs authorized task disclosure and legitimate public research attribution. It does not relax the conservative User Knowledge exclusions or amend this document into a production privacy/retention guarantee.
+
 **Status:** Phase 2B design candidate; NOT an approved production retention/deletion guarantee  
 **Date:** 8 October 2026  
 **Related:** [Architecture](../architecture/user-understanding-and-personalization-v0.1.md), [minimal contracts](../contracts/user-understanding-minimal-contracts-v0.1.md)

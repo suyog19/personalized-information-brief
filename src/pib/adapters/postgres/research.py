@@ -60,6 +60,9 @@ async def retained_run(cx: Connection, scope: str, run_ref: str) -> dict[str, An
         ).fetchone()
         if not allowed or not allowed["live"]:
             raise unavailable()
+    if row["admission"].get("focused_scope_ref") is not None:
+        await cx.execute("SELECT pii.check_research_live(%s,%s)", (scope, run_ref))
+        return row
     record = tracking["record"]
     if (
         record["state"] != "saved"
@@ -154,7 +157,19 @@ class PostgresResearchRepository:
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "IDEMPOTENCY_CONFLICT")
                 return storage_record(await locked_run(cx, scope, command.run_ref))
             record = tracking["record"]
-            if (
+            focused = command.focused_scope_ref is not None
+            if focused:
+                binding = await (
+                    await cx.execute(
+                        "SELECT 1 FROM pii.focused_research_bindings WHERE owner_scope=%s "
+                        "AND run_ref=%s AND scope_fingerprint=%s "
+                        "AND pii.focused_binding_live(owner_scope,run_ref)",
+                        (scope, command.run_ref, command.focused_scope_fingerprint),
+                    )
+                ).fetchone()
+                if binding is None:
+                    raise unavailable()
+            if not focused and (
                 record["state"] != "saved"
                 or record.get("canonical_ref") != command.intent.canonical_ref
                 or record.get("canonical_version") != command.intent.canonical_version

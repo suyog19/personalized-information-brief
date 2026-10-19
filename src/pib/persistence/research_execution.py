@@ -5,6 +5,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import AwareDatetime, Field, HttpUrl, model_validator
 
+from pib.core.conversation import FocusedInvestigationScope
 from pib.core.research_review import ResearchCompletion as ResearchCompletion
 from pib.core.types import Contract
 from pib.identity.models import Principal
@@ -70,6 +71,9 @@ class ResearchProgram(Contract):
 
 
 class ResearchLaunch(Contract):
+    focused_scope: FocusedInvestigationScope | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     admission: ResearchAdmission
     start: StartRequest
     program: ResearchProgram

@@ -85,6 +85,21 @@ _IDENTITIES = frozenset(
         "source_provenance_refs",
         "user_knowledge_refs",
         "group_ref",
+        # C6 typed, integrity-checked references; narrative content is still scanned.
+        "thread_ref",
+        "turn_ref",
+        "original_turn_ref",
+        "child_ref",
+        "focused_scope_ref",
+        "focused_scope_fingerprint",
+        "evaluator_fingerprint",
+        "entry_ref",
+        "source_ref",
+        "dependency_refs",
+        "receipt_fingerprints",
+        "counterevidence_refs",
+        "owner_scope",
+        "interpretation_basis_refs",
     }
 )
 

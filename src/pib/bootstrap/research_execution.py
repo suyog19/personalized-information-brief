@@ -6,6 +6,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
 
+from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import ResearchAgent, ResearchReviewer
 from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
@@ -62,6 +63,14 @@ from pib.memory.research_privacy import (
     contains_research_secret_or_payment_data,
     mask_research_opaque_identities,
 )
+from pib.memory.task_privacy import (
+    TaskPrivacyBuilder,
+    TypedTaskPrivacyReview,
+    canonical_bindings,
+    observation_bindings,
+    public_research_boundary,
+    shared_world_boundary,
+)
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
@@ -69,7 +78,7 @@ from pib.observability.ports import TelemetryPort
 from pib.persistence.final_briefs import publication_source_catalog
 from pib.persistence.models import ConversationEvidence
 from pib.persistence.ports import CanonicalIntentRepository
-from pib.persistence.research import ResearchRepository
+from pib.persistence.research import ResearchRepository, ResearchStorageRecord
 from pib.persistence.research_execution import (
     ResearchCompletion,
     ResearchEvent,
@@ -142,6 +151,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
                 if program.attention_approval_ref
                 else {}
             ),
+            "task-privacy": "v0.2",
             "search": "v0.1",
             "inspection": "v0.1",
             "research-storage": "v0.1",
@@ -209,6 +219,7 @@ class ResearchToolsPort(ToolProvider, Protocol):
 
 
 class ResearchSessionRepository(Protocol):
+    async def live_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord: ...
     async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None: ...
     async def program_ready(self, program: ResearchProgram) -> bool: ...
     async def event(
@@ -376,7 +387,9 @@ class ResearchExecution:
         personalization: PersonalizationPort | None = None,
         personal_state: PersonalResearchState | None = None,
         privacy: PrivacyReview | None = None,
+        focused_check: Callable[[Principal, ResearchLaunch], Awaitable[None]] | None = None,
     ) -> None:
+        self.focused_check = focused_check
         self.model, self.operations, self.sessions, self.artifacts = (
             model,
             operations,
@@ -430,6 +443,18 @@ class ResearchExecution:
             )
         ).allowed:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_CONTEXT_DENIED")
+        if launch.focused_scope is not None:
+            return (
+                (
+                    ResearchDialogueTurn(
+                        role="user",
+                        text=launch.focused_scope.original_expression,
+                        evidence_ref=launch.focused_scope.turn_ref,
+                    ),
+                ),
+                "PARTIAL",
+                ("Focused child; parent intent is lineage and constraints only.",),
+            )
         if self.tracking is None or self.history is None:
             return (), "UNAVAILABLE", ("Original retained dialogue is unavailable.",)
         record = await self.tracking.get(launch.start.principal, launch.admission.tracking_ref)
@@ -460,9 +485,14 @@ class ResearchExecution:
         await ResearchOperationGate(
             self.artifacts, self.authorization, request.principal, run_ref, request.agent_run_id
         ).check()
+        if launch.focused_scope is not None:
+            if self.focused_check is None:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SPONSOR_UNAVAILABLE")
+            await self.focused_check(request.principal, launch)
         personal: dict[str, Any] = {}
         if (
-            launch.program.personalization_approval_ref
+            launch.focused_scope is None
+            and launch.program.personalization_approval_ref
             and request.input.get("purpose") != "fulfilment"
         ):
             context = await self._personal_context(launch)
@@ -474,7 +504,9 @@ class ResearchExecution:
             await self.research_history.select(
                 request.principal, launch.admission.tracking_ref, run_ref
             )
-            if self.research_history and request.input.get("purpose") != "fulfilment"
+            if self.research_history
+            and launch.focused_scope is None
+            and request.input.get("purpose") != "fulfilment"
             else ()
         )
         historical = (
@@ -550,6 +582,25 @@ class ResearchExecution:
         return "research-action:" + str(record.working_state["iteration"])
 
     async def step(self, record: AgentRunRecord) -> StepResult:
+        if (
+            self.focused_check is not None
+            and record.snapshot.versions.capability_versions.get("focused-investigation") == "v0.1"
+        ):
+            from pib.model.guarded import model_dispatch_scope
+
+            async def guard() -> None:
+                launch = await self.sessions.launch(
+                    record.principal, str(record.working_state["run_ref"])
+                )
+                if launch is None or launch.focused_scope is None or self.focused_check is None:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SPONSOR_UNAVAILABLE")
+                await self.focused_check(record.principal, launch)
+
+            async with model_dispatch_scope(guard):
+                return await self._dispatch_step(record)
+        return await self._dispatch_step(record)
+
+    async def _dispatch_step(self, record: AgentRunRecord) -> StepResult:
         try:
             if "personal_context_fingerprint" in record.working_state:
                 launch = await self.sessions.launch(
@@ -584,7 +635,13 @@ class ResearchExecution:
                 )
             return await self._step(record)
         except (ValidationError, ValueError, TypeError, KeyError):
+            if isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("EXECUTION_FAILED")
             raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "RESEARCH_OUTPUT_INVALID") from None
+        except BaseException:
+            if isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("EXECUTION_FAILED")
+            raise
 
     async def _step(self, record: AgentRunRecord) -> StepResult:
         working: dict[str, Any] = dict(record.working_state)
@@ -609,6 +666,10 @@ class ResearchExecution:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_DIALOGUE_EXPIRED_OR_CHANGED")
 
         async def context_check() -> None:
+            if launch.focused_scope is not None:
+                if self.focused_check is None:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SPONSOR_UNAVAILABLE")
+                await self.focused_check(principal, launch)
             if advisory_context is not None:
                 assert self.personalization is not None and self.personal_state is not None
                 if not await self.personalization.revalidate(principal, advisory_context):
@@ -626,7 +687,7 @@ class ResearchExecution:
                     principal
                 ):
                     raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "WORLD_CONTINUITY_CHANGED")
-            if self.world_knowledge:
+            if self.world_knowledge and launch.focused_scope is None:
                 await self.world_knowledge.revalidate_run(principal, run_ref)
             world_context = tuple(
                 WorldRevision.model_validate(x) for x in working.get("world_context", [])
@@ -658,6 +719,7 @@ class ResearchExecution:
                     ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_HISTORY_EXPIRED_OR_CHANGED"
                 )
 
+        await context_check()
         # A publication committed before a Runtime checkpoint is safe to recover.
         await self.tools.revalidate_evidence(principal, run_ref)
         completed = await self.sessions.completion(principal, run_ref)
@@ -709,14 +771,16 @@ class ResearchExecution:
         )
         discovery_available, source_scopes = self.tools.catalog()
         context = ResearchInput(
+            focused_scope=launch.focused_scope,
             advisory=json.loads(json.dumps(advisory_context.model_payload()))
             if advisory_context
             else None,
             new_world_identity_refs=allocated_world_refs(run_ref)
-            if launch.program.world_knowledge_approval_ref
+            if launch.focused_scope is None and launch.program.world_knowledge_approval_ref
             else (),
             world_knowledge_available=(
-                self.world_knowledge is not None
+                launch.focused_scope is None
+                and self.world_knowledge is not None
                 and launch.program.world_knowledge_approval_ref is not None
             ),
             world_context=tuple(
@@ -755,21 +819,123 @@ class ResearchExecution:
         guarded = _AuthorizedResearchModel(
             self.model, gate, self.tools, principal, run_ref, context_check
         )
-        if advisory_context is not None:
+        if launch.focused_scope is not None:
+            await context_check()
+            permits = {
+                p.observation_ref: p for p in await self.sessions.permits(principal, run_ref)
+            }
+            body = context.model_dump(mode="json")
+            bindings = {
+                ("run_ref",): run_ref,
+                **{
+                    ("intent", *path): value
+                    for path, value in canonical_bindings(intent).items()
+                    if path != ("authority_fingerprint",)
+                },
+            }
+            # The focused scope is the exact immutable admitted launch, not a model proposal.
+            scope = launch.focused_scope
+            assert scope is not None
+            for field in ("child_ref", "thread_ref", "turn_ref", "context_fingerprint"):
+                bindings[("focused_scope", field)] = getattr(scope, field)
+            for field in ("owner_scope", "tracking_ref", "brief_ref", "edit_token"):
+                bindings[("focused_scope", "fence", field)] = getattr(scope.fence, field)
+            for field in ("parent_intent", "current_intent"):
+                bindings[("focused_scope", "fence", field, "canonical_ref")] = getattr(
+                    scope.fence, field
+                ).canonical_ref
+            for index, ref in enumerate(scope.interpretation_basis_refs):
+                bindings[("focused_scope", "interpretation_basis_refs", index)] = ref
+            for index, history_item in enumerate(history):
+                bindings[("history", index, "action_ref")] = history_item.action_ref
+                for j, ref in enumerate(history_item.observation_refs):
+                    if ref not in {source.observation_ref for source in sources}:
+                        raise ValueError("history observation outside admitted sources")
+                    bindings[("history", index, "observation_refs", j)] = ref
+            for index, source_scope in enumerate(source_scopes):
+                for field in ("scope_ref", "rights_ref", "license_ref"):
+                    bindings[("source_scopes", index, field)] = getattr(source_scope, field)
+            for index, dialogue_turn in enumerate(dialogue):
+                bindings[("original_dialogue", index, "evidence_ref")] = dialogue_turn.evidence_ref
+            for index, source in enumerate(sources):
+                permit = permits.get(source.observation_ref)
+                if permit is None:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SOURCE_PERMIT_MISSING")
+                bindings.update(
+                    {
+                        ("observations", index, *path): value
+                        for path, value in observation_bindings(source, permit).items()
+                    }
+                )
+            for index, window in enumerate(context.inspection_windows):
+                bindings[("inspection_windows", index, "observation_ref")] = window.observation_ref
+            builder = TaskPrivacyBuilder()
+            # Mixed task data is never labeled public wholesale. Every original
+            # field remains screened, split only at authoritative source boundaries.
+            for field, role in (
+                ("observations", "RESEARCH_EVIDENCE"),
+                ("world_context", "SHARED_WORLD"),
+            ):
+                values = body.pop(field)
+                for index, item in enumerate(values):
+                    item_bindings = {
+                        path[2:]: value
+                        for path, value in bindings.items()
+                        if path[:2] == (field, index)
+                    }
+                    boundary = (
+                        public_research_boundary(
+                            sources[index], permits[sources[index].observation_ref]
+                        )
+                        if field == "observations"
+                        else shared_world_boundary(context.world_context[index])
+                    )
+                    builder.add(role, item, item_bindings, boundary=boundary)
+            residual_bindings = {
+                path: value
+                for path, value in bindings.items()
+                if path[0] not in {"observations", "world_context"}
+            }
+            builder.add("RESEARCH_INPUT", body, residual_bindings)
+            document = builder.build(
+                "FOCUSED_CONTEXT", fingerprint(context.model_dump(mode="json"))
+            )
+            if not (
+                await self.privacy.permit_task_context(principal, document)
+                if isinstance(self.privacy, TypedTaskPrivacyReview)
+                else isinstance(self.privacy, TaskPrivacyReview)
+                and await self.privacy.permit_task_output(principal, context.model_dump_json())
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_CONTEXT_DENIED")
+        if advisory_context is not None or launch.focused_scope is not None:
             # Screen before the durable model ledger and independent critic.
             from pib.model.guarded import RevalidatingModel
 
-            async def screen(response: ModelResponse) -> None:
+            async def screen_research(
+                request: ModelRequest, response: ModelResponse, output_type: type[BaseModel]
+            ) -> None:
                 assert self.privacy is not None
-                if contains_research_secret_or_payment_data(response.output) or not (
-                    isinstance(self.privacy, TaskPrivacyReview)
-                    and await self.privacy.permit_task_output(
-                        principal, json.dumps(response.output)
-                    )
+                if launch.focused_scope is not None and isinstance(
+                    self.privacy, TypedTaskPrivacyReview
                 ):
+                    from pib.application.task_privacy_outputs import research_output_document
+
+                    document = research_output_document(output_type, response.output, context)
+                    permitted = await self.privacy.permit_task_context(principal, document)
+                else:
+                    permitted = (
+                        not contains_research_secret_or_payment_data(response.output)
+                        and isinstance(self.privacy, TaskPrivacyReview)
+                        and await self.privacy.permit_task_output(
+                            principal, json.dumps(response.output)
+                        )
+                    )
+                if not permitted:
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_OUTPUT_DENIED")
 
-            personal_model: ModelPort = RevalidatingModel(guarded, context_check, screen)
+            personal_model: ModelPort = RevalidatingModel(
+                guarded, context_check, typed_screen=screen_research
+            )
         else:
             personal_model = guarded
         model = DurableModelGateway(
@@ -1018,7 +1184,12 @@ class ResearchExecution:
                     permit = SourcePermit(
                         observation_ref=observation.observation_ref,
                         rights_ref=result_inspection.rights_ref,
-                        expires_at=result_inspection.retention_until,
+                        expires_at=min(
+                            result_inspection.retention_until,
+                            (await self.sessions.live_record(principal, run_ref)).expires_at,
+                        )
+                        if launch.focused_scope
+                        else result_inspection.retention_until,
                         display_excerpt=True,
                         offset=result_inspection.text_offset or 0,
                         source_type=result_inspection.source_type or "text",
@@ -1125,6 +1296,7 @@ class ResearchExecution:
             proposal,
             sources,
             advisory=context.advisory,
+            focused_scope=launch.focused_scope,
             operation_ref=action_ref + ":review",
             assessed_at=review_event.occurred_at,
             history=context.history,
@@ -1218,6 +1390,9 @@ class ResearchExecution:
         completion = ResearchCompletion(
             proposal=proposal, review=review, disposition=review.publication_disposition
         )
+        if launch.focused_scope is not None:
+            await self.sessions.finish(principal, run_ref, intent, completion)
+            return StepResult(working_state=state, result_ref="research-result:" + run_ref)
         composition = None
         selection = None
         semantic_meaning = (
@@ -1477,4 +1652,6 @@ class ResearchExecution:
             await context_check()
             await self.sessions.finish(principal, run_ref, intent, completion, composition)
         state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+        if completion.disposition == "WITHHELD" and isinstance(self.model, LocalAcceptanceBudget):
+            await self.model.stop_campaign("SEMANTIC_VETO")
         return StepResult(working_state=state, result_ref="research-result:" + run_ref)

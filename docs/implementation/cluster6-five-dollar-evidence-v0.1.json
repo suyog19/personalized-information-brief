@@ -1,0 +1,98 @@
+{
+  "version": "cluster6-five-dollar-evidence-v0.1",
+  "date": "2026-10-19",
+  "engineering_baseline": "010e0f2131239bc01d418c242eeb725ad69a9688",
+  "probe_sha256": "7dc2182de794d8a076ac42d6fcb9452c95ca8b1f540720d34dc16c88c4e53fd7",
+  "study_ref": "c6probe_971d274035174543befdb3a62efc4ade",
+  "approval_ref": "OWNER_CLUSTER6_USD5_2026-10-19",
+  "evidence_class": "REAL_MODEL_TASK_PRIVACY_AND_REAL_OPERATOR_IAM_COMPONENT_ONLY",
+  "provider": "openai",
+  "requested_model": "gpt-6-sol",
+  "model_snapshot": "NOT_CAPTURED_ALIAS_ONLY",
+  "service_tier": "default",
+  "cache_writes": false,
+  "sdk_retries": 0,
+  "tariff_usd_per_million_tokens": {
+    "input": 2,
+    "output": 10
+  },
+  "hard_aggregate_ceiling_usd": 5,
+  "maximum_planned_calls": 38,
+  "maximum_planned_reservation_usd": 4.42624,
+  "max_input_bytes_including_schema_and_overhead": 48000,
+  "max_output_tokens": 2048,
+  "actual_raw_calls": [
+    {
+      "purpose": "QUESTION_PRIVACY_PERMIT",
+      "prompt_version": "local-task-privacy-v0.1",
+      "status": "COMPLETED",
+      "input_tokens": 450,
+      "output_tokens": 44,
+      "computed_metered_usd": 0.00134,
+      "reserved_input_bytes": 3398,
+      "reserved_output_tokens": 800
+    },
+    {
+      "purpose": "CONTEXT_PRIVACY_DENY",
+      "prompt_version": "local-task-privacy-v0.1",
+      "status": "COMPLETED",
+      "input_tokens": 7200,
+      "output_tokens": 190,
+      "computed_metered_usd": 0.0163,
+      "reserved_input_bytes": 24667,
+      "reserved_output_tokens": 800
+    }
+  ],
+  "total_input_tokens": 7650,
+  "total_output_tokens": 234,
+  "computed_metered_usd": 0.01764,
+  "provider_invoice_reconciled": false,
+  "unresolved_provider_reservation_usd": 0,
+  "retained_activity_admission": {
+    "status": "ADMITTED",
+    "gross_inclusive_bound_usd": 0.69888,
+    "additional_provider_charge": false,
+    "released": false
+  },
+  "arithmetic_unused_ceiling_usd": 4.98236,
+  "execution": "STOPPED_CONTEXT_PRIVACY_DENIAL",
+  "understanding": "NOT RUN",
+  "factual_answer_and_independent_review": "NOT RUN",
+  "focused_research_and_independent_review": "NOT RUN",
+  "c5": "EXCLUDED",
+  "new_browser_verification": "NOT RUN",
+  "formal_acceptance": "NOT ESTABLISHED",
+  "preflight": {
+    "real_operator_DEV_IAM": "PASS",
+    "retained_brief_and_exact_canonical": "PASS",
+    "live_source_rights_and_restore_fence": "PASS",
+    "shared_DEV_schema": 21,
+    "sql_mutations": 0
+  },
+  "offline_checks": {
+    "python": "3.11.9",
+    "focused_financial_tests": {
+      "pass": 28,
+      "seconds": 3.23
+    },
+    "ruff": "PASS",
+    "format": "PASS"
+  },
+  "independent_review": {
+    "reviewer": "bounded_finance_review",
+    "method": "separate-agent static review and read-only actual receipt reconciliation",
+    "fixed_findings": [
+      "Approval could be reused with another receipt directory",
+      "Missing usage initially misclassified as settled"
+    ],
+    "unresolved_critical_major_probe_findings": 0,
+    "semantic_calibration": false
+  },
+  "adverse_unpaid_preflight": "Older cached DEV image missing psycopg_pool; current imports/preflight passed in cached C6 test image before paid execution.",
+  "private_ledger_sha256": "55f92ca39f1dcc9d465a3dbca6952c3086d20e66df9fa7921f2698ca68ddaf22",
+  "private_receipt_sha256": "ce58b3e31c9089e59dff2c0744cf44fc488cd98db53492142e6771f28552fa2b",
+  "hosted_ci_dispatches": 0,
+  "paid_tools_dispatches": 0,
+  "paid_retries": 0,
+  "cleanup": "Owned disposable PostgreSQL container and probe helpers removed; existing DEV preserved; private ledger retained."
+}

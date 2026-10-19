@@ -1,5 +1,32 @@
 # Current working PIB system (development baseline)
 
+**Cluster6 terminal accounting reconciled; acceptance BLOCKED.** [Controlled attempt and actual financial report](../implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md): original ledger/charges preserved; reviewed v0.3 disposition and linked programme renew Task Privacy v0.2. Two new privacy calls stopped on THIRD_PARTY_PRIVATE; cumulative estimate USD0.068334, retained exposure USD3.72736 within USD5. No automatic retry or successful semantic acceptance. Earlier financial-blocker reports below remain historical.
+
+**Task Privacy v0.2 / Issue #107:** [purpose-specific policy](../contracts/task-privacy-v0.2.md) reuses the existing typed privacy boundary and ModelPort. Per-part provenance is supplied by rights-revalidating owners; mixed focused inputs are partitioned without removing content. Acquisition, IAM, provider scope, privacy, release and durable User Knowledge remain separate. No private connector or new sharing path is enabled.
+
+Cluster6 now uses an internal versioned typed task-privacy projection: explicit paths resolve to issued/admitted records; all other narrative stays screened. Authoritative context reconstruction is required after restart; exact model citations and live authority checks remain separate. No publication or IAM redesign. [Offline evidence and remaining financial block](../implementation/cluster6-typed-privacy-readiness-v0.1.md).
+
+Cluster6 bounded offline correction: conversation context loads original retained research observations/permits through existing IAM and live rights, with a purpose-specific CanonicalIntent projection. Append-only migration40 fences parent-source context copies and existing artifact purge without changing immutable publication storage. **Execution readiness remains BLOCKED** by lost metadata trust at the raw-string privacy boundary; no guard relaxation or paid retry. [Evidence and limits](../implementation/cluster6-final-offline-readiness-v0.1.md).
+
+Cluster 6 optional funded operating bounds now limit whole-proposal cardinality
+and raw calls/bytes/output. Exact shared LocalKnowledgePrivacy admits C5 context
+once; subsequent checks compare the complete immutable context and live authority
+without regenerating it. Generic C5 semantics remain unchanged. [Design/enforcement
+and revised unapproved budget](../implementation/cluster6-bounded-acceptance-proposal-v0.3.md).
+
+**19 October: shared Conversational Intelligence integrated candidate.** Brief Inbox uses the application-owned conversation service and existing Runtime/PostgreSQL; exact scoped children reuse existing Research/Evaluator with separate completion and no parent effects. Versioned material-answer review gates final text. Existing C5 owners and a single opt-in inclusive allowance govern handoffs. [Components, lifecycle, limitations and verification](../implementation/cluster6-engineering-report-v0.2.md). Normal unfunded composition remains unavailable for semantic execution.
+
+Earlier dated entries below are historical.
+
+**19 October: Cluster 6 proposed architecture, no application behavior change.**
+The [modular conversational design](cluster6-conversational-intelligence-v0.1.md)
+extends the current application/Runtime with brief-scoped conversation and separately
+identified current or explicitly authorized historical child investigations.
+[Gate A evidence](../implementation/cluster6-gate-a-v0.1.md) records formal contracts,
+lifecycle/financial fences and independent cross-lane review. Implementation requires
+separate owner approval. C5 PR #90 is merged and owner-closed within recorded limits;
+C4 quarantine remains. Earlier checkpoints preserve their original scope and dates.
+
 **19 October: Cluster 5 minimum closure correction.** Authorized historical
 `brief_refs` recognizes only a complete generated `brf_` plus 32 lowercase hex
 identity as opaque. Prose, malformed reference-like content, cards and credentials

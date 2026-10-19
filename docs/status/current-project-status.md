@@ -1,5 +1,50 @@
 # PIB development status
 
+**Cluster6 terminal accounting reconciled; acceptance BLOCKED.** [Controlled attempt and actual financial report](../implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md): original ledger/charges preserved; reviewed v0.3 disposition and linked programme renew Task Privacy v0.2. Two new privacy calls stopped on THIRD_PARTY_PRIVATE; cumulative estimate USD0.068334, retained exposure USD3.72736 within USD5. No automatic retry or successful semantic acceptance. Earlier financial-blocker reports below remain historical.
+
+**Issue #107:** [Offline completion and review](../implementation/issue107-task-privacy-v0.2.md). Task Privacy v0.2 distinguishes admitted public research, owned non-sensitive task records and source-admitted shared context, retaining independent vetoes and conservative User Knowledge. [Versioned contract](../contracts/task-privacy-v0.2.md). Offline verification is separate from pending real-model calibration; stopped financial records remain unchanged.
+
+**Cluster6 completion campaign: acceptance BLOCKED.** [Consolidated actual results](../implementation/cluster6-completion-report-v0.3.md): reviewed same-ledger continuation and structured evidence correction;140 targeted units and7 scoped PostgreSQL cases PASS. Real DEV IAM/browser briefing/history/closure verified. Real context privacy DENY stopped before conversational/research semantics;4 cumulative privacy calls, USD0.042278 metered estimate, USD4.89216 retained exposure within USD5. No paid retry, push, CI, merge or formal acceptance.
+
+**Cluster6 typed privacy correction, paid readiness BLOCKED.** [Implementation, offline verification and independent reviews](../implementation/cluster6-typed-privacy-readiness-v0.1.md). Conversation/child input and output projections use exact authoritative records; nested narrative, URLs and vetoes remain protected. Original ledger continuation is independently BLOCKED and unchanged. No semantic DENY explanation, paid call or formal acceptance. Earlier assessments remain preserved.
+
+**Cluster6 latest: BLOCKED, paid pause.** [Final offline assessment](../implementation/cluster6-final-offline-readiness-v0.1.md): original research passages now read through existing authorization/rights; minimized conversational context and migration40 protect retained copies. A confirmed opaque-reference/card false positive at the unstructured privacy boundary blocks reliable execution. Final integration10 PASS/2 FAIL; units160 PASS; lifecycle2 PASS. No new paid calls, browser run or formal acceptance. Earlier dated entries remain historical.
+
+Cluster 6 [offline privacy diagnosis](../implementation/cluster6-offline-privacy-diagnosis-v0.1.md):
+paid execution explicitly paused; the specific cause of the prior context DENY
+cannot be confirmed from retained evidence. Independent downstream findings and
+150 passing focused offline tests are recorded. Initial IAM ordering is corrected;
+retained source-passage hydration and other readiness gaps remain unresolved.
+One further attempt is conditionally
+permitted but unused; readiness gates and safe continuation are not complete.
+Original $0.01764 metered estimate/ledger and $5 aggregate ceiling are unchanged.
+
+Latest Cluster 6 execution: [owner-authorized $5 study](../implementation/cluster6-five-dollar-study-v0.1.md)
+stopped at context privacy denial after two real privacy calls ($0.01764 metered
+estimate; $0 unknown provider reservation). Downstream conversational/research
+semantics and real browser acceptance remain NOT RUN. No paid retry or policy
+relaxation; preserved ledger and active admission barrier. Earlier proposals below
+are historical and do not authorize spending above $5.
+
+Cluster 6 bounded financial continuation: the [new $45/max170-call proposal](../implementation/cluster6-bounded-acceptance-proposal-v0.3.md)
+supersedes the rejected $4,000 plan. Targeted offline enforcement/testing and
+independent review only; paid evaluation, real-IAM demonstration and owner acceptance NOT RUN.
+
+**19 October: Cluster 6 integrated engineering candidate, acceptance pending.** The [continuation report](../implementation/cluster6-engineering-report-v0.2.md) supersedes the dormant foundation checkpoint. API/UI, existing Runtime, actual-text review, independent child research, C5 reuse and aggregate accounting are implemented; unpaid local integration/browser evidence is separate from unrun real-model and owner acceptance. Workbook capability statuses remain unchanged.
+
+Earlier dated entries below are historical.
+
+**19 October: Cluster 6 documentation and architecture only.** The owner accepts
+modular Shared Conversational Intelligence; formal contracts and critical scenarios
+are in the [Gate A record](../implementation/cluster6-gate-a-v0.1.md), with separately
+authored cross-boundary reviews and the exact verdict. No implementation is authorized.
+Cluster 5 PR #90 merged as `50c993b770118c5124ed220497e159438381cc56` and the owner
+has closed its bounded scope, retaining incomplete demonstration, semantic limitations
+and unresolved-charge history. Older pending-merge wording below is historical.
+Cluster 4 semantic quarantine remains unchanged.
+
+Earlier checkpoints below retain their original scope and dates.
+
 **19 October: Cluster 5 minimum demo-scope closure in progress.** The owner
 resumed unpaid implementation, reconciliation, focused verification and independent
 review. Historical failures and stopped evaluation campaigns remain preserved.

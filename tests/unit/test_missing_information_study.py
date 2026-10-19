@@ -28,7 +28,25 @@ def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tran
     recorded = json.loads(study.MANIFEST.read_text(encoding="utf-8"))
     # Normal unpaid QA supports all Python 3.11 patches. Actual paid dispatch
     # still requires exact host/library matching, proved separately below.
-    assert recorded == {**study.frozen_inputs(), "environment": recorded["environment"]}
+    active = study.frozen_inputs()
+    assert recorded == {
+        **active,
+        "environment": recorded["environment"],
+        "execution_files": recorded["execution_files"],
+    }
+    assert set(recorded["execution_files"]) == set(active["execution_files"])
+    assert {
+        path
+        for path, digest in recorded["execution_files"].items()
+        if active["execution_files"][path] != digest
+    } == {
+        "src/pib/agents/research/agent.py",
+        "src/pib/agents/research/models.py",
+        "src/pib/core/research_review.py",
+        "src/pib/adapters/model/local_acceptance_budget.py",
+    }
+    # Archived approval is not transferable to C6. Its semantic corpus, prompts,
+    # criteria and financial ceiling remain frozen; paid preflight refuses drift.
     assert recorded["environment"]["python"].startswith("3.11.")
     assert set(recorded["environment"]) == {"python", "pydantic", "openai", "httpx", "botocore"}
     assert {name for name, case in study.cases().items() if case["paid_synthesis"]} == set(

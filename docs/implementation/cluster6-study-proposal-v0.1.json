@@ -1,0 +1,22 @@
+{
+  "approval_ref": "PROPOSAL_ONLY_NOT_AUTHORIZED",
+  "owner": {"user_id": "OWNER_TO_BIND", "tenant_id": null},
+  "programme_ref": "NEW_CLUSTER6_PROGRAMME_REQUIRED",
+  "expires_at": "2026-11-01T00:00:00Z",
+  "stage": "DEVELOPMENT",
+  "tariff_ref": "PROPOSED_CEILINGS_VERIFY_BEFORE_APPROVAL",
+  "provider": "openai",
+  "model": "gpt-6-sol",
+  "input_price_usd": 0.000002,
+  "output_price_usd": 0.00001,
+  "opening_calls": 0,
+  "opening_fingerprint": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "total_ceiling_usd": 4000,
+  "max_calls": 6200,
+  "max_turns": 7,
+  "calls_per_question": 28,
+  "calls_per_investigation": 64,
+  "calls_per_feedback": 5890,
+  "max_input_bytes_per_call": 240000,
+  "max_output_tokens_per_call": 16000
+}

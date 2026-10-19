@@ -563,12 +563,13 @@ class RightsTools:
         return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
 
 
-def application(dsn, mode="supported"):
+def application(dsn, mode="supported", *, dapr_host="127.0.0.1"):
     database = Database(dsn)
     authorization = Authorization()
     model = ResearchModel(database, mode)
     app = compose_durable(
         database=database,
+        dapr_host=dapr_host,
         model=model,
         authorization=authorization,
         versions=deployed_versions("test", "test"),

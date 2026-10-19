@@ -20,6 +20,7 @@ from pib.adapters.model.presentation import (
 from pib.adapters.openai.scoped_model import ScopedOpenAIModel
 from pib.adapters.platform_iam.authorization import PlatformIAM
 from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
+from pib.adapters.postgres.conversations import PostgresConversations
 from pib.adapters.postgres.evidence import PostgresConversationRepository
 from pib.adapters.postgres.evidence_lifecycle import PostgresEvidenceLifecycle
 from pib.adapters.postgres.fulfilment import PostgresMonitoring
@@ -33,6 +34,7 @@ from pib.application.knowledge_product import KnowledgeProduct
 from pib.application.orchestration.projection import FormationProjection
 from pib.application.orchestration.service import ApplicationOrchestrator
 from pib.application.presentation.service import IntentPresentationService
+from pib.application.services.conversations import ConversationApplicationService
 from pib.application.services.tracking import TrackingService
 from pib.application.workbench import ResearchWorkbench
 from pib.bootstrap.conversation_learning import ConversationLearningDispatcher
@@ -65,6 +67,8 @@ def product_api(
     application: DurableApplication,
     authentication: Authentication,
     knowledge: KnowledgeProduct | None = None,
+    *,
+    conversation_funded: bool = False,
 ) -> ProductAPI:
     canonical = PostgresCanonicalIntentRepository(application.database)
     from pib.application.personalization import AuthorizedPersonalization
@@ -73,6 +77,7 @@ def product_api(
         application,
         personalization=AuthorizedPersonalization(knowledge.capability) if knowledge else None,
         privacy=knowledge.capability.service.privacy_review if knowledge else None,
+        funded_model=application.model if conversation_funded else None,
     )
     monitoring = FulfilmentService(
         PostgresMonitoring(application.database),
@@ -133,6 +138,14 @@ def product_api(
         ),
         research,
         monitoring,
+        conversations=ConversationApplicationService(
+            PostgresConversations(application.database),
+            research.briefs,
+            knowledge.capability.restore_fence,
+            canonical,
+        )
+        if research and research.briefs and knowledge
+        else None,
     )
 
 
@@ -424,11 +437,22 @@ def main() -> None:
     output_price = float(os.environ["PIB_OUTPUT_TOKEN_PRICE_USD"])
     if args.local:
         from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+        from pib.bootstrap.conversation_budget import ConversationFinancialBinding
         from pib.bootstrap.feedback_execution import FeedbackConfiguration
         from pib.bootstrap.local_knowledge_configuration import load_local_knowledge_configuration
         from pib.bootstrap.local_runtime import compose_local_runtime
         from pib.bootstrap.research import load_research_configuration
 
+        conversation_path = os.environ.get("PIB_LOCAL_CONVERSATION_CONFIG")
+        if conversation_path and Path(conversation_path).stat().st_size > 16384:
+            raise ValueError("Conversation financial binding exceeds its bounded configuration")
+        conversation_binding = (
+            ConversationFinancialBinding.model_validate_json(
+                Path(conversation_path).read_text(encoding="utf-8-sig")
+            )
+            if conversation_path
+            else None
+        )
         feedback_path = os.environ.get("PIB_LOCAL_FEEDBACK_CONFIG")
         feedback_configuration = (
             FeedbackConfiguration.model_validate_json(Path(feedback_path).read_text())
@@ -447,7 +471,7 @@ def main() -> None:
             except (OSError, ValueError):
                 pass  # Existing invalid research configuration remains disabled.
         budget_path = os.environ.get("PIB_LOCAL_ACCEPTANCE_LEDGER")
-        if feedback_configuration or personal_research:
+        if feedback_configuration or personal_research or conversation_binding:
             if not budget_path:
                 raise ValueError("C5 requires an explicit inclusive persistent allowance")
             provider = ScopedOpenAIModel(
@@ -471,6 +495,7 @@ def main() -> None:
             input_token_price_usd=input_price,
             output_token_price_usd=output_price,
             feedback_configuration=feedback_configuration,
+            conversation_binding=conversation_binding,
             privacy=knowledge_configuration.privacy,
             sanitizer=knowledge_configuration.sanitizer,
             restore_fence=knowledge_configuration.restore_fence,

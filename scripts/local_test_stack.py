@@ -464,6 +464,7 @@ def source_context(directory: Path) -> dict:
             "scripts/quality/pytest_receipt.py",
             "tests/phase7_support.py",
             "tests/runtime/integrated_research_support.py",
+            "tests/conversation_stack_support.py",
             "tests/local_cohort/__init__.py",
             "tests/local_cohort/support.py",
             "tests/local_cohort/personas-v1.json",

@@ -1,0 +1,48 @@
+{
+  "version": "cluster6-bounded-envelope-evidence-v0.3",
+  "baseline": "68f4b61154f0acd2ad1c51ef1357081033c3e981",
+  "evidence": "OFFLINE ONLY",
+  "focused_python_tests": {
+    "pass": 222,
+    "seconds": 7.45
+  },
+  "postgres_runtime_feedback": {
+    "pass": 4,
+    "seconds": 100.1,
+    "postgres": "17.6",
+    "migrations": "1-39",
+    "semantics": "synthetic"
+  },
+  "cold_cache_C5_raw_calls_excluding_CI": {
+    "OFF": 6,
+    "ON": 12,
+    "largest_synthetic_input_bytes": 13844
+  },
+  "checks": {
+    "ruff": "PASS",
+    "format": "PASS",
+    "mypy": "PASS 224 source files"
+  },
+  "independent_reviewers": [
+    "budget_trace_review",
+    "bounded_finance_review"
+  ],
+  "unresolved_critical_major": 0,
+  "adverse_attempts": [
+    "Test helper import corrected before unit execution.",
+    "Intermediate source-denial negative expected KnowledgeDenied, actual ProductError NOT_FOUND denied safely: 3PASS/1FAIL. Typed denial assertions corrected; final4PASS."
+  ],
+  "paid_dispatches": 0,
+  "provider_usd": 0,
+  "hosted_ci_usd": 0,
+  "remaining": "Real-model/IAM/manual browser acceptance NOT RUN. No new broad FAST/browser claimed.",
+  "owner_steering": "$45 proposal NOT approved; subsequent owner authorizes only $5 aggregate for a smaller study.",
+  "source_sha256": {
+    "src/pib/bootstrap/conversation_limits.py": "df6997482f25c232054bb2d9163bd34882dda1fb33944e693c2d3f00a90ce90c",
+    "src/pib/bootstrap/conversations.py": "1aa7f652ab23869249f3e08ebbe004984504085ec6f563d32edca9d76f791920",
+    "src/pib/bootstrap/feedback_learning.py": "a615c90d5016b64b7fd2a05d81bc6ef00aefc7e704c1e16e14c3aa55d39dae9b",
+    "src/pib/bootstrap/knowledge_execution.py": "aef754a44fa8abcfadafb420a84bb62963f4ec4d09dc893ccd260361c18b84a5",
+    "src/pib/adapters/model/local_acceptance_budget.py": "c686ee8fb869c9405b96d33f3b909354fd545fd170958f39f3de686d643dfc65",
+    "scripts/cluster6_study.py": "ae6e7f76b59f622afcaecf4dcc5d67f67e7537a1e1fe63d1100ad120c8c45ab2"
+  }
+}
