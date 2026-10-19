@@ -77,15 +77,41 @@ def conversation_spend(ledger: dict[str, Any]) -> float:
         ref: a for ref, a in frozen["conversation_activities"].items() if a["status"] == "ADMITTED"
     }
     held_gross = sum(a["amount_bound"] for a in admitted.values())
+    terminal = event["version"] == "conversation-continuation-v0.3"
+    if terminal:
+        per_call = (
+            frozen["conversation_max_input_bytes"]
+            * frozen["calls"][0]["input_token_price_ceiling_usd"]
+            + frozen["conversation_max_output_tokens"]
+            * frozen["calls"][0]["output_token_price_ceiling_usd"]
+        )
+        if (
+            event.get("original_admitted_gross_usd") != held_gross
+            or event.get("held_gross_usd") != count * per_call
+            or not event.get("terminal_evidence_fingerprint")
+            or not event.get("task_policy_fingerprint")
+            or ledger["max_calls"] != event.get("new_max_calls")
+            or ledger["max_calls"] != count + event["max_new_calls"]
+            or frozen.get("conversation_campaign_stopped") != "PRIVACY_VETO"
+            or frozen.get("conversation_continuation", {}).get("version")
+            != "conversation-continuation-v0.2"
+        ):
+            raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_DISPOSITION_INVALID")
+        held_gross = count * per_call
     if (
-        event["version"] not in {"conversation-continuation-v0.1", "conversation-continuation-v0.2"}
+        event["version"]
+        not in {
+            "conversation-continuation-v0.1",
+            "conversation-continuation-v0.2",
+            "conversation-continuation-v0.3",
+        }
         or hashlib.sha256(frozen_text.encode()).hexdigest() != event["opening_sha256"]
         or not count
         or ledger["calls"][:count] != frozen["calls"]
         or any(ledger["conversation_activities"].get(ref) != a for ref, a in admitted.items())
         or event["held_gross_usd"] != held_gross
         or ledger["max_usd"] != frozen["max_usd"]
-        or ledger["max_calls"] != frozen["max_calls"]
+        or (not terminal and ledger["max_calls"] != frozen["max_calls"])
         or ledger["approval_ref"] != frozen["approval_ref"]
         or len(ledger["calls"]) - count > event["max_new_calls"]
         or event["max_new_calls"] > ledger["max_calls"] - count
@@ -119,6 +145,7 @@ class LocalAcceptanceBudget:
         self._conversation_output_check: Callable[[ModelResponse, type[BaseModel]], None] | None = (
             None
         )
+        self._conversation_binding_fingerprint: str | None = None
         self._conversation_activity: ContextVar[str | None] = ContextVar(
             "conversation_activity", default=None
         )
@@ -160,6 +187,12 @@ class LocalAcceptanceBudget:
                 admitted = ledger.get("conversation_activities", {}).get(activity)
                 if (
                     not activity
+                    or (
+                        ledger.get("conversation_continuation", {}).get("version")
+                        == "conversation-continuation-v0.3"
+                        and ledger["conversation_binding_fingerprint"]
+                        != self._conversation_binding_fingerprint
+                    )
                     or (
                         ledger.get("conversation_output_limits_required")
                         and self._conversation_output_check is None

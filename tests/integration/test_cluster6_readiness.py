@@ -178,6 +178,7 @@ def test_original_source_lifecycle_fences_first_copy_and_purges_saved_context(al
         "zero-recovery",
         "public-research",
         "public-research-deny",
+        "terminal-disposition",
     ],
 )
 def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path, mode):
@@ -363,7 +364,22 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
             budget.provider = provider
             path = budget.path
             prefix_calls = 2
-        finance = ConversationAllowance(budget, privacy, binding)
+        terminal_proof = None
+        if mode == "terminal-disposition":
+            from pib.bootstrap.conversation_terminal import prove_terminal_study
+            from tests.unit.test_conversation_terminal import Authority, TerminalDB, candidate
+
+            # Synthetic terminal authority fixture; the new journey itself uses
+            # actual disposable PostgreSQL/Runtime/rights and privacy contracts.
+            budget, privacy, _, _, old, binding, original, receipt = await candidate(
+                tmp_path, owner
+            )
+            terminal_proof = await prove_terminal_study(
+                TerminalDB(), Authority(), owner, old.programme_ref, original, receipt
+            )
+            budget.provider = provider
+            path, prefix_calls = budget.path, 4
+        finance = ConversationAllowance(budget, privacy, binding, terminal_proof=terminal_proof)
 
         async def guard(ref):
             await app.revalidate(owner, ref)

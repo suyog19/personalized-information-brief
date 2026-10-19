@@ -8,29 +8,55 @@ import hashlib
 import importlib
 import json
 import os
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import AwareDatetime, Field, JsonValue
 
 from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget, conversation_spend
-from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+from pib.adapters.model.local_knowledge_privacy import (
+    TASK_INSTRUCTIONS,
+    TASK_POLICY_VERSION,
+    LocalKnowledgePrivacy,
+    TaskPrivacyDecision,
+)
 from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.bootstrap.conversation_limits import ConversationOperatingLimits
+from pib.bootstrap.conversation_terminal import TerminalStudyProof
 from pib.core.types import Contract
 from pib.identity.models import Principal
+from pib.memory.task_privacy import TASK_PRIVACY_VERSION
 from pib.persistence.research_execution import utc_now
 from pib.runtime.policy import fingerprint
 
 
-class ConversationContinuationAmendment(Contract):
-    version: Literal["conversation-continuation-v0.1", "conversation-continuation-v0.2"] = (
-        "conversation-continuation-v0.1"
+def task_policy_fingerprint() -> str:
+    return fingerprint(
+        [
+            TASK_PRIVACY_VERSION,
+            TASK_POLICY_VERSION,
+            TASK_INSTRUCTIONS,
+            TaskPrivacyDecision.model_json_schema(),
+        ]
     )
+
+
+class ConversationContinuationAmendment(Contract):
+    version: Literal[
+        "conversation-continuation-v0.1",
+        "conversation-continuation-v0.2",
+        "conversation-continuation-v0.3",
+    ] = "conversation-continuation-v0.1"
     amendment_ref: str = Field(min_length=1, max_length=256)
     attempt_ref: str = Field(min_length=1, max_length=128)
     opening_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     prior_binding: dict[str, JsonValue]
     max_new_calls: int = Field(ge=1)
+    task_policy_fingerprint: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    successor_programme_ref: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    successor_programme_fingerprint: str | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
 
 class ConversationFinancialBinding(Contract):
@@ -72,6 +98,8 @@ class ConversationAllowance:
         model: LocalAcceptanceBudget,
         privacy: LocalKnowledgePrivacy,
         binding: ConversationFinancialBinding,
+        *,
+        terminal_proof: TerminalStudyProof | None = None,
     ) -> None:
         if privacy.model is not model or os.environ.get("WEB_CONCURRENCY", "1") != "1":
             raise ValueError("conversation requires one shared model/privacy allowance and worker")
@@ -104,7 +132,7 @@ class ConversationAllowance:
         self._lock = LocalModelLock()
         ledger = self._ledger()
         try:
-            self._apply_amendment(ledger)
+            self._apply_amendment(ledger, terminal_proof)
             self._validate(ledger)
         except BaseException:
             self._writer_lease.close()
@@ -121,8 +149,11 @@ class ConversationAllowance:
             model._conversation_output_check = binding.operating_limits.check_output
             ledger["conversation_output_limits_required"] = True
         self.model._save(ledger)
+        self.model._conversation_binding_fingerprint = digest
 
-    def _apply_amendment(self, ledger: dict[str, Any]) -> None:
+    def _apply_amendment(
+        self, ledger: dict[str, Any], proof: TerminalStudyProof | None = None
+    ) -> None:
         amendment = self.binding.continuation
         if amendment is None:
             if ledger.get("conversation_continuation"):
@@ -131,6 +162,9 @@ class ConversationAllowance:
         digest = fingerprint(amendment.model_dump(mode="json"))
         existing = ledger.get("conversation_continuation")
         if existing and existing["amendment_fingerprint"] == digest:
+            return
+        if amendment.version == "conversation-continuation-v0.3":
+            self._terminal_disposition(ledger, proof)
             return
         old = ConversationFinancialBinding.model_validate(amendment.prior_binding)
         original = self.model.path.read_bytes()
@@ -242,6 +276,139 @@ class ConversationAllowance:
         )
         ledger["conversation_expires_at"] = self.binding.expires_at.isoformat()
 
+    def _terminal_disposition(
+        self, ledger: dict[str, Any], proof: TerminalStudyProof | None
+    ) -> None:
+        """Explicit owner disposition, preserving all original records and raw ceilings."""
+        a = self.binding.continuation
+        assert a is not None
+        old = ConversationFinancialBinding.model_validate(a.prior_binding)
+        original = self.model.path.read_bytes()
+        calls = ledger["calls"]
+        if (
+            not isinstance(proof, TerminalStudyProof)
+            or not proof.authentic_for(old.owner, old.programme_ref)
+            or proof.opening_sha256 != hashlib.sha256(original).hexdigest()
+            or proof.opening_sha256 != a.opening_sha256
+            or proof.activities != tuple(sorted(ledger["conversation_activities"]))
+            or not 0 <= (utc_now() - datetime.fromisoformat(proof.checked_at)).total_seconds() <= 60
+            or old.continuation is None
+            or old.continuation.version != "conversation-continuation-v0.2"
+            or ledger["conversation_continuation"]["amendment_fingerprint"]
+            != fingerprint(old.continuation.model_dump(mode="json"))
+            or any(
+                ledger["conversation_continuation"][key] != expected
+                for key, expected in {
+                    "version": old.continuation.version,
+                    "opening_sha256": old.continuation.opening_sha256,
+                    "amendment_ref": old.continuation.amendment_ref,
+                    "max_new_calls": old.continuation.max_new_calls,
+                    "attempt_ref": old.continuation.attempt_ref,
+                }.items()
+            )
+            or ledger.get("conversation_campaign_stopped") != "PRIVACY_VETO"
+            or ledger["conversation_binding_fingerprint"]
+            != fingerprint(old.model_dump(mode="json"))
+            or ledger["conversation_expires_at"] != old.expires_at.isoformat()
+            or a.task_policy_fingerprint != task_policy_fingerprint()
+            or self.binding.programme_ref != (a.successor_programme_ref or old.programme_ref)
+            or (
+                a.successor_programme_ref is not None
+                and (
+                    proof.successor_programme_ref != a.successor_programme_ref
+                    or proof.successor_programme_fingerprint != a.successor_programme_fingerprint
+                    or proof.successor_expires_at is None
+                    or self.binding.expires_at > datetime.fromisoformat(proof.successor_expires_at)
+                )
+            )
+            or self.binding.opening_calls != len(calls)
+            or self.binding.opening_fingerprint != fingerprint(calls)
+            or self.binding.max_calls != len(calls) + a.max_new_calls
+            or self.binding.max_turns != len(ledger["conversation_activities"]) + 2
+            or any(
+                getattr(old, k) != getattr(self.binding, k)
+                for k in (
+                    "approval_ref",
+                    "owner",
+                    "stage",
+                    "tariff_ref",
+                    "provider",
+                    "model",
+                    "input_price_usd",
+                    "output_price_usd",
+                    "total_ceiling_usd",
+                    "max_input_bytes_per_call",
+                    "max_output_tokens_per_call",
+                    "calls_per_question",
+                    "calls_per_investigation",
+                    "calls_per_feedback",
+                    "operating_limits",
+                )
+            )
+            or not calls
+        ):
+            raise ValueError("terminal disposition authority differs")
+        conversation_spend(ledger)  # Validate all preceding immutable history.
+        cap = (
+            old.max_input_bytes_per_call * old.input_price_usd
+            + old.max_output_tokens_per_call * old.output_price_usd
+        )
+        for c in calls:
+            if (
+                c["status"] != "COMPLETED"
+                or any(
+                    type(c.get(k)) is not int or c[k] < 0
+                    for k in (
+                        "input_tokens",
+                        "output_tokens",
+                        "reserved_input_bytes",
+                        "reserved_output_tokens",
+                    )
+                )
+                or c["input_tokens"] > c["reserved_input_bytes"]
+                or c["output_tokens"] > c["reserved_output_tokens"]
+                or c["reserved_input_bytes"] > old.max_input_bytes_per_call
+                or c["reserved_output_tokens"] > old.max_output_tokens_per_call
+                or c["input_token_price_ceiling_usd"] != old.input_price_usd
+                or c["output_token_price_ceiling_usd"] != old.output_price_usd
+                or not 0
+                <= c["charged_usd"]
+                <= c["reserved_input_bytes"] * old.input_price_usd
+                + c["reserved_output_tokens"] * old.output_price_usd
+            ):
+                raise ValueError("terminal disposition has unresolved or overrun charge")
+        floor = len(calls) * cap
+        if floor + a.max_new_calls * cap > self.binding.total_ceiling_usd:
+            raise ValueError("terminal disposition insufficient aggregate capacity")
+        ledger["conversation_continuation"] = {
+            "version": a.version,
+            "amendment_ref": a.amendment_ref,
+            "attempt_ref": a.attempt_ref,
+            "amendment_fingerprint": fingerprint(a.model_dump(mode="json")),
+            "opening_sha256": a.opening_sha256,
+            "frozen_ledger_json": original.decode("utf-8"),
+            "held_gross_usd": floor,
+            "max_new_calls": a.max_new_calls,
+            "original_admitted_gross_usd": sum(
+                x["amount_bound"]
+                for x in ledger["conversation_activities"].values()
+                if x["status"] == "ADMITTED"
+            ),
+            "terminal_evidence_fingerprint": proof.evidence_fingerprint,
+            "new_max_calls": self.binding.max_calls,
+            "task_policy_fingerprint": a.task_policy_fingerprint,
+            "prior_programme_ref": old.programme_ref,
+            "successor_programme_ref": self.binding.programme_ref,
+            "successor_programme_fingerprint": a.successor_programme_fingerprint,
+        }
+        ledger["max_calls"] = self.binding.max_calls
+        ledger["conversation_active"] = None
+        ledger.pop("conversation_campaign_stopped")
+        ledger["conversation_binding_fingerprint"] = fingerprint(
+            self.binding.model_dump(mode="json")
+        )
+        ledger["conversation_expires_at"] = self.binding.expires_at.isoformat()
+
     def _frozen(self, ledger: dict[str, Any], turn_ref: str) -> bool:
         event = ledger.get("conversation_continuation")
         return bool(
@@ -254,9 +421,33 @@ class ConversationAllowance:
 
     def _validate(self, ledger: dict[str, Any]) -> None:
         b = self.binding
+        if b.continuation and b.continuation.version == "conversation-continuation-v0.3":
+            event = ledger["conversation_continuation"]
+            prior = ConversationFinancialBinding.model_validate(b.continuation.prior_binding)
+            if any(
+                event.get(key) != expected
+                for key, expected in {
+                    "prior_programme_ref": prior.programme_ref,
+                    "successor_programme_ref": b.programme_ref,
+                    "successor_programme_fingerprint": (
+                        b.continuation.successor_programme_fingerprint
+                    ),
+                    "task_policy_fingerprint": b.continuation.task_policy_fingerprint,
+                }.items()
+            ):
+                raise ValueError("terminal disposition lineage differs")
         prefix = ledger["calls"][: b.opening_calls]
         if (
             ledger.get("approval_ref") != b.approval_ref
+            or ledger.get(
+                "conversation_binding_fingerprint", fingerprint(b.model_dump(mode="json"))
+            )
+            != fingerprint(b.model_dump(mode="json"))
+            or (
+                b.continuation is not None
+                and b.continuation.version == "conversation-continuation-v0.3"
+                and b.continuation.task_policy_fingerprint != task_policy_fingerprint()
+            )
             or ledger.get("single_attempt_per_operation") is not True
             or ledger.get("max_usd") != b.total_ceiling_usd
             or ledger.get("max_calls") != b.max_calls

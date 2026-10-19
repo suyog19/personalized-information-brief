@@ -142,3 +142,36 @@ narrative limits remain8000 characters; the whole context remains128000 UTF8byte
 and funded48KB/privacy64K bounds still apply independently. This corrects a
 representation defect where legitimate source passages plus required rights and
 assessment metadata exceeded the narrative type before any model dispatch.
+
+
+## Explicit terminal disposition v0.3 (19 October 2026)
+
+Owner-authorized stopped-study disposition is separate from automatic recovery.
+`conversation-continuation-v0.3` requires the exact original ledger/binding, a fresh
+factory-issued authority proof for the predecessor owner/programme, exclusive writer
+lease and current Task Privacy v0.2 prompt/schema fingerprint. Existing FAILED
+application/Runtime states are durable terminal fences. This bounded mechanism denies
+any Runtime operations, child/feedback work or programme research liabilities; it
+cannot reconcile arbitrary partially executed studies or ambiguous provider work.
+The original component STOPPED receipt must match the original study and call prefix.
+
+Every historical call must have known bounded usage and an issued raw reservation.
+The entire old ledger, STOP, original operation identities and all ADMITTED records
+are preserved unchanged in the new event. Unused whole-activity capacity is explicitly
+dispositioned; a conservative floor of historical call count times the full approved
+per-call ceiling is retained for issued-call liability, exceeding recorded actual
+usage and original raw reservations. Delayed adjustments cannot silently replace
+frozen receipts; changed prefixes fail closed. This is not invoice-final settlement.
+All old activities/operations/bindings remain fenced at admission and raw dispatch.
+A failed/ambiguous new attempt retains exposure and stops; v0.3 cannot recurse.
+
+The same cumulative USD5 approval and authoritative ledger continue, with historical
+count4 plus at most36 new calls (explicit technical maximum40). At the approved
+USD0.11648 raw bound, historical floor USD0.46592 plus USD4.19328 new capacity yields
+USD4.65920 maximum. No new funding or separate component allowance is created.
+A successor immutable research programme may renew only reference and expiry, verified
+against the authoritative predecessor body; rights, tariffs, limits, optional scopes
+and approval remain exact. Both programme identities/fingerprints are bound in the
+amendment and audit event; the old programme is never overwritten. Existing source,
+IAM, provider and release checks still apply independently. Exact restart is idempotent;
+stale versions and new attempts to dispose the same study are denied.
