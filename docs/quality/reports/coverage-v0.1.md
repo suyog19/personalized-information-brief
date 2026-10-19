@@ -6,8 +6,8 @@ Baseline: `cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66`.
 
 Functional inventory: **78/78 accounted for**; definition states: {'DEFINED': 3, 'TO_DEFINE': 75}. No exclusions from the denominator.
 
-Pilot definition population: 12 behaviors, 12 scenarios. 9/12 behaviors have mapped selectors; 15 mappings. Static existence is weaker than collection or execution.
-Of these, 14 are scenario contributions and 1 are component-only context, excluded from coverage.
+Pilot definition population: 20 behaviors, 20 scenarios. 9/20 behaviors have mapped selectors; 37 mappings. Static existence is weaker than collection or execution.
+Of these, 14 are scenario contributions and 23 are component-only context, excluded from coverage.
 
 Current registry executions: **0**; current registry passes: **0**. Collection-valid coverage UNVERIFIED; semantic adequacy NOT_ESTABLISHED. Historical artifacts retain their original scope/revisions and do not become current-registry results. Owner acceptance is not assessed or inferred. Unrelated test inventory is not scanned.
 
@@ -34,7 +34,7 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 | RES-02 | Search provider abstraction | Partial | TO_DEFINE | 0 | 0 |
 | RES-03 | Original source inspection | Complete | TO_DEFINE | 0 | 0 |
 | RES-04 | Finding and evidence provenance | Complete | TO_DEFINE | 0 | 0 |
-| RES-05 | Evidence sufficiency reasoning | Partial | DEFINED | 4 | 3 |
+| RES-05 | Evidence sufficiency reasoning | Partial | DEFINED | 12 | 3 |
 | RES-06 | Independent research evaluation | Complete | TO_DEFINE | 0 | 0 |
 | RES-07 | Contradiction handling | Partial | TO_DEFINE | 0 | 0 |
 | RES-08 | Research efficiency and reuse | Partial | TO_DEFINE | 0 | 0 |
@@ -110,6 +110,14 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 | SCN-USR09-NEGATIVE-02@v1 | NEGATIVE | DETERMINISTIC | GAP | General consent/fidelity fixtures contribute; feedback-driven path is not implemented. |
 | SCN-USR09-SEMANTIC-03@v1 | NEUTRAL | SEMANTIC | GAP | Feedback-loop implementation, independent calibration and approved semantic mapping deferred; no selector invented. |
 | SCN-USR09-LONGITUDINAL-04@v1 | MIXED | DETERMINISTIC, SEMANTIC, LONGITUDINAL | GAP | General delete fence mapped; durable feedback loop and paired adaptation remain deferred to Cluster 5. |
+| SCN-RES05-FOUNDATION-05@v1 | MIXED | SEMANTIC | GAP | Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration. |
+| SCN-RES05-FOUNDATION-06@v1 | MIXED | SEMANTIC, DETERMINISTIC | GAP | Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration. |
+| SCN-RES05-FOUNDATION-07@v1 | MIXED | SEMANTIC | GAP | Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration. |
+| SCN-RES05-FOUNDATION-08@v1 | MIXED | SEMANTIC | GAP | Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration. |
+| SCN-RES05-FOUNDATION-09@v1 | MIXED | SEMANTIC | GAP | Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration. |
+| SCN-RES05-FOUNDATION-10@v1 | MIXED | SEMANTIC, DETERMINISTIC | GAP | Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration. |
+| SCN-RES05-FOUNDATION-11@v1 | MIXED | SEMANTIC | GAP | Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration. |
+| SCN-RES05-FOUNDATION-12@v1 | MIXED | SEMANTIC, DETERMINISTIC | GAP | Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration. |
 
 ## Retained historical evidence (context only)
 
@@ -133,6 +141,28 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 - `tests/unit/test_user_knowledge_foundation.py::test_delete_and_clear_fence_stale_background_updates`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. General deletion boundary only; not feedback adaptation.
 - `tests/unit/test_attention.py::test_holistic_two_calls_and_input_identity_minimization`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Default SEND with UNRESOLVED policy and conservative protection; two-call envelope and identity minimization only. Does not verify OPTIONAL SEND; excluded from scenario/behavior coverage.
 - `tests/integration/test_attention.py::test_recovery_publication_cannot_fulfil_a_different_decisions_unpublished_findings`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role SCENARIO_CONTRIBUTION; counts_for_coverage=True. OPTIONAL policy with selective SEND/DEFER: asserts publication exposure includes only the selected finding and retains the other pending commitment. Deterministic PostgreSQL fixture, NOT_RUN; no semantic appropriateness claim.
+- `tests/unit/test_res05_foundation.py::test_review_binds_source_metadata_even_when_passage_is_unchanged`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Review freshness for changed source URL, age, operation, attribution and retrieval status. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_res05_foundation.py::test_uncited_competing_observation_change_requires_fresh_review`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Uncited competing evidence remains review-bound; does not judge contradictions or independence. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_res05_foundation.py::test_uninspected_adjacent_passage_cannot_be_used_as_support`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Real adapter MockTransport window before/after hidden passage; invented out-of-window support rejected. Does not establish passage entailment or absence reasoning. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_res05_foundation.py::test_child_review_cannot_follow_changed_sufficiency_target`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Changed exact child question, objective, as-of or constraints invalidates review, even with forged scope digest. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_res05_foundation.py::test_undeclared_gap_review_receives_full_target_and_material_veto_is_enforced`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Full parent/child target/evidence reaches reviewer; injected material omission objection vetoes contradictory ACCEPT. Does not establish detection accuracy. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_res05_foundation.py::test_changed_history_invalidates_parent_and_child_review`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Changed unresolved historical question invalidates ordinary parent and focused child review. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_res05_foundation.py::test_publication_cannot_drop_individual_material_qualification`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Individual outcome limitation, unmet requirement or finding uncertainty cannot be lost while a different caveat remains. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_missing_information_fidelity.py::test_declared_unmet_comparison_cannot_be_sufficient_even_with_incorrect_acceptance`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Declared unmet comparison blocks SUFFICIENT; no detection of undeclared coverage or bounded-report unknown semantics. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_missing_information_fidelity.py::test_input_and_projection_preserve_exact_evidence_and_declared_gaps`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Existing frozen Development fixtures preserve authored measured zero versus unreported information and exact evidence. No model semantic execution. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_missing_information_fidelity.py::test_faithful_partial_review_and_final_handoffs_preserve_each_qualification`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Existing declared qualifications survive research-to-final composition; wrong ACCEPT cannot authorize structural loss. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_research_contracts.py::test_exact_subpassage_and_partial_retrieval_are_valid_provenance`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. A single source and exact subpassage are structurally permitted; does not establish justified stopping or entailment. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_research_source_tools.py::test_default_denied_without_any_network_dispatch`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Denied source access has no dispatch/content; acquisition limitation remains explicit. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_research_source_tools.py::test_unavailable_content_is_never_observation`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Unavailable content is never promoted to an observation. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_research_source_tools.py::test_paid_dispatch_failure_is_ambiguous`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Unpaid MockTransport malformed/failed dispatch remains ambiguous, never empty successful evidence. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_research_tool_charge.py::test_known_changed_tariff_is_charged_failed_with_no_content_or_retry`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Known over-tariff charge is accounted while content/retry is blocked; synthetic financial control only. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_research_agent.py::test_action_limit_is_enforced_without_paid_retry`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Exhausted action allowance prevents a model call; no sufficiency conclusion inferred. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_research_study.py::test_technical_failure_and_honest_partial_remain_distinct`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Study classification preserves technical execution failure versus honest Partial; no semantic success inferred. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_research_review.py::test_proposal_preserves_claims_and_qualifications`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Changed displayed claim, mismatched assessment or omitted declared caveat rejected; no entailment adjudication. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/unit/test_research_historical_review.py::test_attributed_prior_reporting_is_inspectable_separate_from_current_evidence`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. History and actual observations enter separate review fields; fixture does not prove temporal reasoning. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.
+- `tests/integration/test_missing_information_fidelity.py::test_declared_comparison_scope_persists_without_zero_or_missing_reinterpretation`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. PostgreSQL authored comparative gap/measured-zero persistence and final qualification fences; no semantic measurement detection. Component contribution only; full semantic adequacy NOT_ESTABLISHED.
+- `tests/integration/test_focused_investigations.py::test_child_exact_question_research_review_and_conversation_result_without_parent_effects`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Focused child exact target, source permits, separate review and no parent effects; synthetic child sufficiency is not semantic acceptance. Component contribution only; full semantic adequacy NOT_ESTABLISHED.
+- `tests/runtime/test_integrated_research_workflow.py::test_api_research_qualified_and_material_review_veto`: static_exists=True; collection UNVERIFIED; execution NOT_RUN; role COMPONENT_ONLY; counts_for_coverage=False. Ordinary parent Partial/Inconclusive/veto publication journey with synthetic semantic fixtures; no real-model quality. Component contribution only; full semantic adequacy NOT_ESTABLISHED.
 
 ## Structural findings
 
@@ -149,8 +179,24 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 - WARNING: NFR behavior/verification gap: NFR-UX-01
 - WARNING: behavior verification gap: BRF-06-B03
 - WARNING: behavior verification gap: RES-05-B03
+- WARNING: behavior verification gap: RES-05-B05
+- WARNING: behavior verification gap: RES-05-B06
+- WARNING: behavior verification gap: RES-05-B07
+- WARNING: behavior verification gap: RES-05-B08
+- WARNING: behavior verification gap: RES-05-B09
+- WARNING: behavior verification gap: RES-05-B10
+- WARNING: behavior verification gap: RES-05-B11
+- WARNING: behavior verification gap: RES-05-B12
 - WARNING: behavior verification gap: USR-09-B03
 - WARNING: scenario without executable mapping: SCN-BRF06-SEMANTIC-03@v1
+- WARNING: scenario without executable mapping: SCN-RES05-FOUNDATION-05@v1
+- WARNING: scenario without executable mapping: SCN-RES05-FOUNDATION-06@v1
+- WARNING: scenario without executable mapping: SCN-RES05-FOUNDATION-07@v1
+- WARNING: scenario without executable mapping: SCN-RES05-FOUNDATION-08@v1
+- WARNING: scenario without executable mapping: SCN-RES05-FOUNDATION-09@v1
+- WARNING: scenario without executable mapping: SCN-RES05-FOUNDATION-10@v1
+- WARNING: scenario without executable mapping: SCN-RES05-FOUNDATION-11@v1
+- WARNING: scenario without executable mapping: SCN-RES05-FOUNDATION-12@v1
 - WARNING: scenario without executable mapping: SCN-RES05-SEMANTIC-03@v1
 - WARNING: scenario without executable mapping: SCN-USR09-SEMANTIC-03@v1
 
@@ -159,7 +205,7 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 Input SHA256 digests:
 
 - `docs/product/pii-functional-capability-baseline.xlsx`: `913098ff017da6213a960b09a48535b741fbe8e419349d6c2ee681ac432292cf`
-- `docs/quality/registry-v0.1.json`: `550281df191ce4b728610a8c6b9f3e80e462d5a1e300c5f350d27c5825a2d7d2`
+- `docs/quality/registry-v0.1.json`: `e7318aaa810fe305edc76c0d41e85b7796b79e618ee54c7b840992eb3726be34`
 - `docs/quality/nfr-v0.1.json`: `2e4c764ae48f4cab47f65444c7b375655d40fe477132249a3ce59d8feac7211b`
 - `docs/quality/schemas/registry-v0.1.schema.json`: `c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef`
 - `docs/quality/schemas/nfr-v0.1.schema.json`: `dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279`

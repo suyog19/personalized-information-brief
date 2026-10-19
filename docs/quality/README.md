@@ -1,5 +1,17 @@
 # Quality Engineering traceability MVP v0.1
 
+19 October RES-05 Checkpoint 1: [owner specification](res05-checkpoint1-specification.md),
+[24-case traceability](res05-checkpoint1-cases.json) and
+[local report](reports/res05-checkpoint1.md). Eight additional RES-05 behaviors and
+eight GAP scenarios extend the registry; B01-B04, original scenario records,
+Cluster 6 hash corrections and historical evidence remain intact. Twenty-two new
+component-only mappings identify bounded fixture contributions without implying
+semantic scenario coverage. Current totals are 20 behaviors, 20 scenarios and 37
+mappings (including three new unrun integration selectors). Earlier pilot
+counts below describe the original population. The schema
+is unchanged; owner specification approval is NOT_INDEPENDENT and grants no
+functional acceptance. RES-05 remains **Partial**.
+
 19 October Cluster 5 reconciliation: the current registry pins the existing feature
 workbook (only USR-06 and QLT-04 changed from Not Started to Partial in the earlier
 feature checkpoint) and four research-review source hashes. The latter now bind
