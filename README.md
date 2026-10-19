@@ -1,5 +1,7 @@
 # Personalized Information Brief (PIB)
 
+**Cluster6 completion campaign: acceptance BLOCKED.** [Consolidated actual results](docs/implementation/cluster6-completion-report-v0.3.md): reviewed same-ledger continuation and structured evidence correction;140 targeted units and7 scoped PostgreSQL cases PASS. Real DEV IAM/browser briefing/history/closure verified. Real context privacy DENY stopped before conversational/research semantics;4 cumulative privacy calls, USD0.042278 metered estimate, USD4.89216 retained exposure within USD5. No paid retry, push, CI, merge or formal acceptance.
+
 **Cluster6 typed privacy correction:** [offline report](docs/implementation/cluster6-typed-privacy-readiness-v0.1.md). Explicit authoritative-path projection separates metadata from fully screened narrative, including nested content; independent review recorded. Paid continuation and acceptance remain **BLOCKED** by the retained ledger and outstanding real evidence. No paid retry; prior failures below remain historical.
 
 **Cluster6 current verdict: BLOCKED.** [Final offline readiness](docs/implementation/cluster6-final-offline-readiness-v0.1.md) preserves final synthetic integration failures at the privacy/context boundary. No further paid testing; the conditional single attempt is unused. Original-evidence access and lifecycle corrections are locally tested; real semantics and owner/browser acceptance remain pending. Budget proposals below are historical, not current authority.

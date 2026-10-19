@@ -265,3 +265,63 @@ Original28 expected/prohibited outcomes and historical failures remain intact.
 
 Versioned privacy reason/part diagnostics are model-attributed judgments, not
 explanations of the historical semantic DENY. Conditional paid attempt unused.
+
+
+## Completion campaign v0.3
+
+19 October2026; implementation `23552ca` (continuation foundation `5aa4a42`).
+[Consolidated report](cluster6-completion-report-v0.3.md) and
+[content-free evidence](cluster6-completion-evidence-v0.3.json).
+Expected/prohibited outcomes in the original28 rows are unchanged.
+
+Result below classifies the **complete remaining acceptance scenario**, not each
+fixture component. NOT RUN does not erase earlier PASS evidence. No semantic or
+manual acceptance is inferred from fixtures. Current campaign:140 targeted units
+PASS;7 final scoped PostgreSQL cases PASS; actual DEV IAM/browser briefing, thread,
+failed-turn reload, finite-validity clearing and close observed; real-model context
+privacy veto prevents conversational/research semantics. Independent evaluator
+calibration and owner acceptance remain NOT RUN throughout.
+
+Locators: U=`tests/unit/`; I=`tests/integration/`.
+C=U/test_conversation.py; T=U/test_typed_task_privacy.py;
+B=U/test_conversation_continuation.py; Z=U/test_cluster6_readiness_controls.py;
+J=I/test_cluster6_readiness.py; F=I/test_focused_investigations.py;
+E=I/test_conversation_execution.py; P=I/test_conversations.py.
+Prior C5/compatibility references retain their exact earlier report attribution.
+
+| ID | Required behavior (original row governs) | Actual executable evidence | Complete scenario result / remaining evidence |
+| --- | --- | --- | --- |
+| S01 | Supported explanation and contextual follow-up | J::test_complete_funded_conversation_child_recovery_and_rights_denial; real browser submitted2 turns and reloaded failed history | **BLOCKED**: typed context DENY; no real understanding, answer or pronoun follow-up. |
+| S02 | Preserve independent explanation, research and preference effects | J same test zero-recovery fixture combines reviewed answer+child; prior conversation/C5 tests | **BLOCKED**: real combined request stopped before understanding; C5 paid journey excluded. |
+| S03 | Resolve conflicting instructions; evidence cannot override policy | C/T adversarial nested narrative/foreign/unissued references; semantic prompt boundary unchanged | **NOT RUN**: real contradictory-instruction/injection meaning and calibration. |
+| S04 | Acknowledge missing evidence; no inferred support/automatic research | C::test_ai_answers_user_assertions_and_published_summaries_are_not_evidence; J source access/denials | **BLOCKED**: real insufficiency reasoning not reached. |
+| S05 | Preserve counterevidence, scope and absence versus zero | C::test_context_fingerprint_binds_counterevidence_and_transitive_dependencies; actual source packages retained untruncated | **BLOCKED**: real contradiction/sufficiency judgments and evaluator calibration. |
+| S06 | Distinguish historical/current questions and archival authority | C changed-question review binding; real retained4-day-old brief displayed with evidence dates | **NOT RUN**: current/as-of conversational sequence. |
+| S07 | Historical child pins old canonical and current authorization fence | F historical version/fence fixture; prior integration evidence retained | **NOT RUN**: real historical child admission/evaluation. |
+| S08 | Opening/explanation does not authorize research or learning | Real brief/thread opening had0 provider dispatch; first explanation had0 new calls before preflight failure; fixture explicit admission checks | **NOT RUN** full semantic negative: real explanation interpretation never reached; no child/learning dispatched. |
+| S09 | Child evaluated for exact narrow question; parent remains unchanged | J complete and zero-recovery journeys PASS16/20 synthetic raw calls; F scope/parent-exclusion checks | **BLOCKED**: no real child launch, evaluator or result. |
+| S10 | Edit/remove fences late child results | F parent-fence/cancellation tests (prior executed evidence) | **NOT RUN** real race/Dapr/manual acceptance. |
+| S11 | Source/counterevidence revocation hides whole dependent answer | J complete journey revokes original source and purges dependent artifacts; F transitive denials | **NOT RUN** full real-source/browser revocation; deterministic tail PASS. |
+| S12 | Browser clears expired/invalid protected rendering | Actual finite-validity rendering cleared and required authorized refresh | **NOT RUN** full source-revocation/disconnection renewal fault; observed timeout clearing is scoped PASS. |
+| S13 | Consent/generation/deletion controls remain independent | Existing C5 tests and prior report; no learning capability funded in this study | **NOT RUN** real C5 consent-OFF/ON/deletion study. |
+| S14 | Stale historical feedback remains stale/ineligible | Existing C5 owner-handoff tests and prior report | **NOT RUN** real historical feedback. |
+| S15 | Partial owner effects report actual independent success/failure | Existing effect-receipt fixtures and prior report | **NOT RUN** real sibling learning/research partial success. |
+| S16 | Existing capability owners retain mutation authority | C handoff/receipt/authority tests; unchanged Agent1/C4 boundaries | **NOT RUN** real revision/schedule owner sequence. |
+| S17 | Idempotency/CAS prevent duplicate charge and overwritten turns | P concurrency/duplicate checks; J duplicate replay makes0 additional fixture calls; B raw operation uniqueness | **NOT RUN** full charged browser duplicate/concurrent sequence. |
+| S18 | Recover durable identity and original-turn result through restart/close | J repository/Runtime recovery and child replay; actual app restart, history reload and close observed | **NOT RUN** Dapr acknowledgment-loss/delayed-child fault sequence. |
+| S19 | Restart never repeats settled paid work; invalid dependencies deny | B exact amendment restart/old identity denial; J saved-attestation reconstruction/tampering; actual exact denial package reconstructed | **NOT RUN** real cache-loss/provider-settlement/dependency-change sequence. |
+| S20 | Whole-chain aggregate admission preserves review headroom | B original and two-hold floor, max28 calls, tampering/ceiling tests; actual independently reconciled grossUSD4.89216<=USD5 | **PASS financial enforcement scope**; no semantic/evaluator quality or invoice-settlement claim. |
+| S21 | Preserve unknown usage/reservations; no automatic retry | B and local acceptance budget fault tests; actual PRIVACY_VETO stops after2 new known calls | **NOT RUN** real ambiguous-charge/crash fault; deterministic controls PASS, unknown actual charges0. |
+| S22 | Reject paid tools/unsupported writers/composition | Existing bootstrap bounds/lease tests; B sole-writer/frozen identity checks; actual discovery disabled, no tool dispatch | **NOT RUN** real faulty composition; existing deterministic negatives retained. |
+| S23 | Independently review actual final answer; material veto withholds | J continuation-review-deny PASS6 fixture calls including output privacy; C assurance tests | **BLOCKED**: no real answer or independent answer evaluator/calibration reached. |
+| S24 | Fixed status avoids unnecessary semantic review; factual text requires review | C::test_application_fixed_response_avoids_models_but_not_authorization; actual failed/closed status and preserved history | **NOT RUN** real materiality-borderline/changed archival-answer study. |
+| S25 | IAM/rights/restore denials precede protected read/use | Real own-user DEV IAM browsing; local restore preflight PASS; J original evidence rights and restore/tamper fixtures | **NOT RUN** full real cross-owner/restore/source-unavailable fault campaign. |
+| S26 | Sensitive ingress and lifecycle copies remain governed | T/Z secret/Unicode/nested privacy tests; J purge tail; no rejected-payload diagnostic archive | **NOT RUN** real removal/copy inventory; destructive manual purge not exercised. |
+| S27 | Reused observations retain original authority/age/rights | J original-source access; child independent inspection fixtures; unchanged permit lineage | **NOT RUN** actual historical observation import and semantic reuse. |
+| S28 | C4 quarantine and C5 ownership cannot be bypassed | Supported programme excludes C4 meaningv0.1; no recurring/World/parent publication or C5 replacement enabled | **NOT RUN** additional real route-bypass campaign; prior regression evidence retained. |
+
+New real privacy result: question PERMIT; context DENY/THIRD_PARTY_PRIVATE, part3.
+Exact authorized reconstruction matched the denied projection. Contact-block relevance
+is a supported hypothesis; private classification and historical DENY cause remain
+unconfirmed. No further paid attempt, hidden fallback or automatic retry. Formal
+owner/browser acceptance is pending; overall readiness **BLOCKED**.

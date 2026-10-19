@@ -1,0 +1,62 @@
+{
+  "version": "cluster6-completion-evidence-v0.1",
+  "implementation_head": "23552ca",
+  "calls_total": 4,
+  "calls_new": 2,
+  "known_usage_estimate_usd": 0.042278,
+  "new_usage_estimate_usd": 0.024638,
+  "input_tokens_total": 18804,
+  "output_tokens_total": 467,
+  "input_tokens_new": 11154,
+  "output_tokens_new": 233,
+  "unknown_charge_exposure_usd": 0,
+  "retained_historical_gross_usd": 1.63072,
+  "active_gross_usd": 3.26144,
+  "aggregate_retained_exposure_usd": 4.89216,
+  "remaining_aggregate_headroom_usd": 0.10784,
+  "campaign_stop": "PRIVACY_VETO",
+  "new_calls": [
+    {
+      "prompt": "local-task-privacy-v0.1",
+      "input_tokens": 496,
+      "output_tokens": 49,
+      "metered_estimate_usd": 0.0014820000000000002,
+      "status": "COMPLETED"
+    },
+    {
+      "prompt": "typed-task-privacy-v0.1",
+      "input_tokens": 10658,
+      "output_tokens": 184,
+      "metered_estimate_usd": 0.023156,
+      "status": "COMPLETED"
+    }
+  ],
+  "verification": {
+    "unit_tests": {
+      "pass": 140,
+      "seconds": 6.04,
+      "semantic_quality": false
+    },
+    "postgresql_tests": {
+      "final_scoped_cases_pass": 7,
+      "combined_zero_dispatch_journey_fixture_calls": 16,
+      "separate_answer_child_fixture_calls": 20,
+      "versions": "PostgreSQL17.6 / schema40 / Python3.11 / 256MiB 1CPU",
+      "dapr": false
+    },
+    "mypy_source_files": 228,
+    "ruff": "PASS",
+    "real_application": "React/HTTP/PostgreSQL40/Dapr; real user DEV IAM; briefing/thread/failed turns/reload/finite validity/close observed",
+    "real_model": "gpt-6-sol; question PERMIT, typed context DENY; no conversational generation/review/child",
+    "independent_reviewers": [
+      "campaign_finance_review",
+      "campaign_runtime_review",
+      "typed_privacy_security"
+    ],
+    "historical_semantic_deny": "UNEXPLAINED",
+    "new_denial": "THIRD_PARTY_PRIVATE / part3 RESEARCH_EVIDENCE; exact authorized reconstruction matched",
+    "new_denial_substantive_correctness": "UNCONFIRMED",
+    "paid_retry_after_veto": false,
+    "hosted_ci_push_merge_deploy": false
+  }
+}
