@@ -198,3 +198,23 @@ S01-S28 requirements/statuses above are unchanged; no semantic acceptance is inf
   in section6 of the revised proposal. The eight-turn sample does not close all28.
 
 [Offline evidence and independent reviews](cluster6-bounded-envelope-evidence-v0.3.json).
+
+## Owner-authorized $5 study: adverse real-model evidence
+
+19 October 2026. The $45 proposal above is superseded by the owner's hard $5
+authorization. [Actual report](cluster6-five-dollar-study-v0.1.md) and
+[content-free receipt](cluster6-five-dollar-evidence-v0.1.json): two real privacy
+calls, $0.01764 metered estimate, context DENY, immediate stop. No paid retries.
+Original expected/prohibited outcomes and complete scenario statuses are unchanged.
+
+| Scenario | New evidence class | Actual result and limit |
+| --- | --- | --- |
+| S01 | Real-model admission attempt | BLOCKED at cumulative-context privacy; understanding/continuity NOT RUN. |
+| S05/S09/S23 | Planned real semantic/reviewer checks | NOT RUN after the material privacy failure; no answer or child generated. |
+| S20 | Real metered component accounting | Two known-usage calls in one $5 ledger; no full product financial acceptance claim. |
+| S21 | Financial receipt inspection | No ambiguous charge occurred; real fault injection NOT RUN. |
+| S25 | Real operator DEV IAM/source/restore preflight | PASS scoped checks before both raw calls; browser login, restore/revocation fault sequences NOT RUN. |
+| All other scenarios | No additional execution | Retain prior deterministic/integration/browser evidence and outstanding semantic gaps. |
+
+No newly complete scenario, real-model quality PASS, product/Runtime demonstration
+or formal owner/browser acceptance is claimed. C5 was excluded from this small study.

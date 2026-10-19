@@ -1,5 +1,12 @@
 # PIB development status
 
+Latest Cluster 6 execution: [owner-authorized $5 study](../implementation/cluster6-five-dollar-study-v0.1.md)
+stopped at context privacy denial after two real privacy calls ($0.01764 metered
+estimate; $0 unknown provider reservation). Downstream conversational/research
+semantics and real browser acceptance remain NOT RUN. No paid retry or policy
+relaxation; preserved ledger and active admission barrier. Earlier proposals below
+are historical and do not authorize spending above $5.
+
 Cluster 6 bounded financial continuation: the [new $45/max170-call proposal](../implementation/cluster6-bounded-acceptance-proposal-v0.3.md)
 supersedes the rejected $4,000 plan. Targeted offline enforcement/testing and
 independent review only; paid evaluation, real-IAM demonstration and owner acceptance NOT RUN.

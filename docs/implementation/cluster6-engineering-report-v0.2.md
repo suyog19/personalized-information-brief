@@ -1,5 +1,12 @@
 # Cluster 6 engineering integration report v0.2
 
+Latest execution: owner authorized **$5 aggregate**. The
+[small real-model study](cluster6-five-dollar-study-v0.1.md) stopped after two
+privacy calls when cumulative context was denied ($0.01764 metered estimate,
+no unknown provider reservation). No conversational understanding, factual-answer
+review, child investigation or new browser acceptance was executed. Historical
+unapproved financial proposals and prior verification below remain preserved.
+
 Financial continuation: the owner rejected the $4,000 proposal below. It remains
 historical, unapproved evidence. The [bounded acceptance proposal v0.3](cluster6-bounded-acceptance-proposal-v0.3.md)
 documents targeted offline corrections and requests **$45 / max170 calls / eight

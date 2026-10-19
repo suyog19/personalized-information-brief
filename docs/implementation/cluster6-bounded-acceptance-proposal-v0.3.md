@@ -1,5 +1,10 @@
 # Cluster 6 bounded evaluation and acceptance proposal v0.3
 
+Subsequent owner decision: the $45 request below is superseded by a hard **$5**
+aggregate authorization. The [one-shot study stopped at context privacy denial](cluster6-five-dollar-study-v0.1.md)
+after two calls ($0.01764 metered estimate); downstream semantics remain NOT RUN.
+This document preserves the earlier, unapproved proposal and its engineering trace.
+
 19 October 2026. Branch `feat/cluster6-conversational-intelligence`, baseline
 `68f4b61154f0acd2ad1c51ef1357081033c3e981`. **PROPOSAL ONLY. No paid execution is
 authorized. The former $4,000/6,200-call proposal is rejected and superseded.**
