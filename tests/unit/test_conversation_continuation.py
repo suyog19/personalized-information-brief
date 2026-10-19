@@ -329,3 +329,113 @@ def test_expired_original_binding_can_only_continue_via_exact_authorized_amendme
             finance._writer_lease.close()
 
     asyncio.run(exercise())
+
+
+async def stopped_before_dispatch(tmp_path, owner=None):
+    budget, privacy, provider, owner, binding, _ = await opening(tmp_path, owner)
+    finance = ConversationAllowance(budget, privacy, binding)
+    await finance.admit(owner, "context-failed-turn", "QUESTION")
+    await budget.stop_campaign("EXECUTION_FAILED")
+    finance._writer_lease.close()
+    frozen = budget.path.read_bytes()
+    recovery = binding.model_copy(
+        update={
+            "max_turns": 3,
+            "continuation": ConversationContinuationAmendment(
+                version="conversation-continuation-v0.2",
+                amendment_ref="explicit-fixture-zero-dispatch-recovery",
+                attempt_ref="one-final-combined-activity",
+                opening_sha256=hashlib.sha256(frozen).hexdigest(),
+                prior_binding=binding.model_dump(mode="json"),
+                max_new_calls=28,
+            ),
+        }
+    )
+    return budget, privacy, provider, owner, recovery, frozen
+
+
+def test_zero_dispatch_recovery_preserves_both_gross_holds_stop_and_entire_history(tmp_path):
+    async def exercise():
+        budget, privacy, provider, owner, recovery, frozen = await stopped_before_dispatch(tmp_path)
+        finance = ConversationAllowance(budget, privacy, recovery)
+        try:
+            ledger = json.loads(budget.path.read_text())
+            assert ledger["conversation_continuation"]["frozen_ledger_json"].encode() == frozen
+            assert json.loads(frozen)["conversation_campaign_stopped"] == "EXECUTION_FAILED"
+            assert conversation_spend(ledger) == pytest.approx(1.63072)
+            for old in ("old-turn", "context-failed-turn"):
+                with pytest.raises(ValueError):
+                    await finance.admit(owner, old, "QUESTION")
+            await finance.admit(owner, "combined-turn", "INVESTIGATE")
+            ledger = json.loads(budget.path.read_text())
+            assert conversation_spend(ledger) + ledger["conversation_activities"]["combined-turn"][
+                "amount_bound"
+            ] == pytest.approx(4.89216)
+            assert provider.calls == 2
+        finally:
+            finance._writer_lease.close()
+        # Exact restart is idempotent, with all previously held activities frozen.
+        before = budget.path.read_bytes()
+        restarted = ConversationAllowance(budget, privacy, recovery)
+        restarted._writer_lease.close()
+        assert budget.path.read_bytes() == before
+
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "privacy",
+        "semantic",
+        "provider",
+        "sha",
+        "binding",
+        "extra_call",
+        "recursive",
+        "old_hold",
+        "coherent_prior_archive",
+    ],
+)
+def test_zero_dispatch_recovery_never_overrides_paid_or_privacy_failures(tmp_path, defect):
+    async def exercise():
+        budget, privacy, provider, owner, recovery, frozen = await stopped_before_dispatch(tmp_path)
+        ledger = json.loads(frozen)
+        if defect in {"privacy", "semantic", "provider"}:
+            ledger["conversation_campaign_stopped"] = {
+                "privacy": "PRIVACY_VETO",
+                "semantic": "SEMANTIC_VETO",
+                "provider": "PROVIDER_AMBIGUOUS_OR_FAILED",
+            }[defect]
+        elif defect == "extra_call":
+            ledger["calls"].append({**ledger["calls"][0], "operation_hash": "new-completed-call"})
+        elif defect == "old_hold":
+            ledger["conversation_activities"]["old-turn"]["amount_bound"] = 0
+        elif defect == "coherent_prior_archive":
+            event = ledger["conversation_continuation"]
+            previous = json.loads(event["frozen_ledger_json"])
+            previous["conversation_activities"]["old-turn"]["amount_bound"] = 0.1
+            ledger["conversation_activities"]["old-turn"]["amount_bound"] = 0.1
+            event["frozen_ledger_json"] = json.dumps(previous)
+            event["opening_sha256"] = hashlib.sha256(
+                event["frozen_ledger_json"].encode()
+            ).hexdigest()
+            event["held_gross_usd"] = 0.1
+        elif defect == "recursive":
+            old = recovery.continuation.prior_binding
+            old["continuation"]["version"] = "conversation-continuation-v0.2"
+        budget._save(ledger)
+        amend = recovery.continuation.model_copy(
+            update={"opening_sha256": hashlib.sha256(budget.path.read_bytes()).hexdigest()}
+        )
+        if defect == "sha":
+            amend = amend.model_copy(update={"opening_sha256": "0" * 64})
+        if defect == "binding":
+            amend.prior_binding["operating_limits"]["max_outcomes"] = 1
+        recovery = recovery.model_copy(update={"continuation": amend})
+        before = budget.path.read_bytes()
+        with pytest.raises((ValueError, PortError)):
+            ConversationAllowance(budget, privacy, recovery)
+        assert budget.path.read_bytes() == before and provider.calls == 2
+
+    asyncio.run(exercise())

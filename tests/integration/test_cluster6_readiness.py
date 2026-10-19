@@ -175,6 +175,7 @@ def test_original_source_lifecycle_fences_first_copy_and_purges_saved_context(al
         "continuation",
         "continuation-deny",
         "continuation-review-deny",
+        "zero-recovery",
     ],
 )
 def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path, mode):
@@ -226,7 +227,8 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
                 ):
                     response = await base_conversation.generate(request, output_type)
                     output = response.output
-                    output["outcomes"] = []
+                    if mode != "zero-recovery":
+                        output["outcomes"] = []
                     output["handoffs"] = [
                         {
                             "proposal_ref": "child:proposal",
@@ -336,6 +338,15 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
             budget.provider = provider
             path = budget.path
             prefix_calls = 2
+        if mode == "zero-recovery":
+            from tests.unit.test_conversation_continuation import stopped_before_dispatch
+
+            budget, privacy, _, _, binding, original = await stopped_before_dispatch(
+                tmp_path, owner
+            )
+            budget.provider = provider
+            path = budget.path
+            prefix_calls = 2
         finance = ConversationAllowance(budget, privacy, binding)
 
         async def guard(ref):
@@ -362,7 +373,10 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
                 expected_revision=0,
                 expression="\U0001f600" * 8000
                 if mode == "oversize"
+                else "Investigate the measured result"
+                if mode == "zero-recovery"
                 else "Explain the evidence and its limitations",
+                mode="INVESTIGATE" if mode == "zero-recovery" else "QUESTION",
             )
             view = await app.submit(
                 owner, fence.tracking_ref, fence.brief_ref, thread["id"], question
@@ -411,18 +425,19 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
             assert len(provider.calls) == count
             view = await app.read(owner, fence.tracking_ref, fence.brief_ref, thread["id"])
             assert view["turns"][0]["responses"]
-            command = SubmitConversation(
-                idempotency_key="child",
-                expected_revision=view["revision"],
-                expression="Investigate the measured result",
-                mode="INVESTIGATE",
-            )
-            view = await app.submit(
-                owner, fence.tracking_ref, fence.brief_ref, thread["id"], command
-            )
-            turn = view["turns"][-1]["id"]
-            work = await app.repository.execution(owner, turn)
-            assert (await runtime.advance(work["run_ref"]))["status"] == "COMPLETED"
+            if mode != "zero-recovery":
+                command = SubmitConversation(
+                    idempotency_key="child",
+                    expected_revision=view["revision"],
+                    expression="Investigate the measured result",
+                    mode="INVESTIGATE",
+                )
+                view = await app.submit(
+                    owner, fence.tracking_ref, fence.brief_ref, thread["id"], command
+                )
+                turn = view["turns"][-1]["id"]
+                work = await app.repository.execution(owner, turn)
+                assert (await runtime.advance(work["run_ref"]))["status"] == "COMPLETED"
             child = (await app.read(owner, fence.tracking_ref, fence.brief_ref, thread["id"]))[
                 "turns"
             ][-1]["investigation"]

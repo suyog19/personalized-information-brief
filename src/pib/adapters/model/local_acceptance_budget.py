@@ -73,14 +73,17 @@ def conversation_spend(ledger: dict[str, Any]) -> float:
     frozen_text = event["frozen_ledger_json"]
     frozen = json.loads(frozen_text)
     count = len(frozen["calls"])
-    prior = frozen["conversation_activities"][frozen["conversation_active"]]
+    admitted = {
+        ref: a for ref, a in frozen["conversation_activities"].items() if a["status"] == "ADMITTED"
+    }
+    held_gross = sum(a["amount_bound"] for a in admitted.values())
     if (
-        event["version"] != "conversation-continuation-v0.1"
+        event["version"] not in {"conversation-continuation-v0.1", "conversation-continuation-v0.2"}
         or hashlib.sha256(frozen_text.encode()).hexdigest() != event["opening_sha256"]
         or not count
         or ledger["calls"][:count] != frozen["calls"]
-        or ledger["conversation_activities"].get(frozen["conversation_active"]) != prior
-        or event["held_gross_usd"] != prior["amount_bound"]
+        or any(ledger["conversation_activities"].get(ref) != a for ref, a in admitted.items())
+        or event["held_gross_usd"] != held_gross
         or ledger["max_usd"] != frozen["max_usd"]
         or ledger["max_calls"] != frozen["max_calls"]
         or ledger["approval_ref"] != frozen["approval_ref"]
@@ -227,7 +230,7 @@ class LocalAcceptanceBudget:
             event = ledger.get("conversation_continuation")
             if event and (
                 ledger.get("conversation_campaign_stopped")
-                or activity == json.loads(event["frozen_ledger_json"])["conversation_active"]
+                or activity in json.loads(event["frozen_ledger_json"])["conversation_activities"]
                 or len(ledger["calls"])
                 >= len(json.loads(event["frozen_ledger_json"])["calls"]) + event["max_new_calls"]
             ):

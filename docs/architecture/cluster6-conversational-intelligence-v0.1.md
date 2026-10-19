@@ -126,3 +126,19 @@ reviews remain funded and enforced; no paid retry is introduced. Active gross
 barriers remain retained after a stop. Raw cost totals alone do not describe total
 exposure while a whole-activity admission remains active. This is a local acceptance
 study amendment, not a general workflow or production budget service.
+
+A separately attributed `conversation-continuation-v0.2` permits one explicitly
+reviewed recovery from a v0.1 execution failure only when the ledger proves zero
+new provider reservations. It validates the exact preceding amendment and binding,
+archives the entire stopped ledger, and preserves every admitted gross hold and
+frozen activity identity. The old stop remains in the exact archived receipt; the
+failed Runtime execution is never revived. Privacy, semantic, provider and unknown
+charge failures are ineligible, and v0.2 cannot recover recursively. The campaign
+configuration allows one new combined activity, at most28 calls, with both old
+holds included in the unchanged USD5 ceiling.
+
+Structured evidence/context payloads use a distinct bounded type. Original
+narrative limits remain8000 characters; the whole context remains128000 UTF8bytes,
+and funded48KB/privacy64K bounds still apply independently. This corrects a
+representation defect where legitimate source passages plus required rights and
+assessment metadata exceeded the narrative type before any model dispatch.

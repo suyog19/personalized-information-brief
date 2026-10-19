@@ -113,3 +113,65 @@ def test_documented_blocker_unstructured_task_guard_confuses_issued_hex_refs_wit
         LocalKnowledgePrivacy(model).permit_task_output(Principal(user_id="offline-owner"), text)
     )
     assert not model.requests
+
+
+@pytest.mark.parametrize("mode", ["large", "secret", "narrative", "package", "wire"])
+def test_structured_evidence_bound_preserves_full_content_and_smaller_narrative_limits(
+    tmp_path, mode
+):
+    from pydantic import ValidationError
+
+    from pib.agents.conversation.semantic import SelectedContext
+    from pib.memory.task_privacy import TaskPrivacyBuilder
+
+    _, original = context_fixture()
+    text = json.dumps(
+        {
+            "observation": {"excerpt": "Evidence passage. " * (3500 if mode == "wire" else 600)},
+            "attribution": {"notice": "Required rights notice"},
+        },
+        ensure_ascii=False,
+    )
+    if mode == "secret":
+        text = json.dumps(
+            {"observation": {"excerpt": "Evidence passage. " * 600 + " password=fixture-secret"}}
+        )
+    if mode == "package":
+        text = "\U0001f600" * 33000
+    content = {**original.content, "support": text}
+    entry = original.manifest.entries[0].model_copy(
+        update={
+            "content_sha256": fingerprint(text),
+            "information_class": "USER_EXPRESSION" if mode == "narrative" else "RESEARCH_EVIDENCE",
+        }
+    )
+    manifest = original.manifest.model_copy(
+        update={"entries": (entry, *original.manifest.entries[1:])}
+    )
+    if mode in {"narrative", "package"}:
+        with pytest.raises((ValueError, ValidationError)):
+            SelectedContext(manifest=manifest, content=content)
+        return
+    selected = SelectedContext(manifest=manifest, content=content)
+    builder = TaskPrivacyBuilder()
+    builder.add("RESEARCH_EVIDENCE", json.loads(text))
+    selected._privacy_document = builder.build(
+        "CONVERSATION_CONTEXT", fingerprint(selected.model_dump(mode="json"))
+    )
+    if mode == "secret":
+        with pytest.raises(ValueError, match="technical privacy"):
+            understanding_request("Explain", selected, operation_ref="offline")
+        return
+    command = understanding_request(
+        "Explain", selected, operation_ref="offline", max_output_tokens=2048
+    )
+    assert json.loads(command.input_json)["authorized_context"]["content"]["support"] == text
+    if mode == "wire":
+        finance, budget, provider, _, path = setup(tmp_path)
+        before = path.read_bytes()
+        try:
+            with pytest.raises(PortError, match="CONVERSATION_CALL_BOUND"):
+                budget.preflight_bounds(command, ConversationProposal)
+            assert path.read_bytes() == before and provider.calls == 0
+        finally:
+            finance._writer_lease.close()

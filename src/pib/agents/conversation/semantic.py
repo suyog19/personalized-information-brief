@@ -7,7 +7,7 @@ bootstrap and never creates its own model, budget or retry identity.
 
 import json
 from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
@@ -18,7 +18,6 @@ from pib.core.conversation import (
     ConversationOutcome,
     ConversationProposal,
     Ref,
-    Text,
     validate_outcome_context,
 )
 from pib.core.types import Contract
@@ -81,13 +80,22 @@ or critical objection vetoes release even with ACCEPT/QUALIFY. Do not execute ac
 """
 
 
+MAX_CONTEXT_PACKAGE_BYTES = 128000
+STRUCTURED_CONTEXT_CLASSES = frozenset(
+    {"RESEARCH_EVIDENCE", "PUBLISHED_BRIEF", "CANONICAL_INTENT", "OWNER_RECEIPT"}
+)
+ContextPayload = Annotated[
+    str, Field(min_length=1, max_length=MAX_CONTEXT_PACKAGE_BYTES, pattern=r"\S")
+]
+
+
 class SelectedContext(Contract):
     """Content is separately bound to every consulted manifest entry; no truncation."""
 
     _privacy_document: TaskPrivacyDocument | None = PrivateAttr(default=None)
 
     manifest: ContextManifest
-    content: dict[Ref, Text] = Field(max_length=120)
+    content: dict[Ref, ContextPayload] = Field(max_length=120)
 
     @model_validator(mode="after")
     def coherent(self) -> "SelectedContext":
@@ -98,7 +106,13 @@ class SelectedContext(Contract):
             for entry in self.manifest.entries
         ):
             raise ValueError("selected content fingerprint differs")
-        if len(self.model_dump_json().encode("utf-8")) > 128000:
+        if any(
+            entry.information_class not in STRUCTURED_CONTEXT_CLASSES
+            and len(self.content[entry.entry_ref]) > 8000
+            for entry in self.manifest.entries
+        ):
+            raise ValueError("narrative conversation content exceeds bounds")
+        if len(self.model_dump_json().encode("utf-8")) > MAX_CONTEXT_PACKAGE_BYTES:
             raise ValueError("conversation context exceeds bounded package")
         return self
 

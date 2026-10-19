@@ -23,7 +23,9 @@ from pib.runtime.policy import fingerprint
 
 
 class ConversationContinuationAmendment(Contract):
-    version: Literal["conversation-continuation-v0.1"] = "conversation-continuation-v0.1"
+    version: Literal["conversation-continuation-v0.1", "conversation-continuation-v0.2"] = (
+        "conversation-continuation-v0.1"
+    )
     amendment_ref: str = Field(min_length=1, max_length=256)
     attempt_ref: str = Field(min_length=1, max_length=128)
     opening_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -128,17 +130,50 @@ class ConversationAllowance:
             return
         digest = fingerprint(amendment.model_dump(mode="json"))
         existing = ledger.get("conversation_continuation")
-        if existing:
-            if existing["amendment_fingerprint"] != digest:
-                raise ValueError("continuation amendment differs")
+        if existing and existing["amendment_fingerprint"] == digest:
             return
         old = ConversationFinancialBinding.model_validate(amendment.prior_binding)
         original = self.model.path.read_bytes()
         active = ledger.get("conversation_active")
         activity = ledger.get("conversation_activities", {}).get(active)
+        recovering = amendment.version == "conversation-continuation-v0.2"
+        if recovering:
+            if (
+                not existing
+                or old.continuation is None
+                or old.continuation.version != "conversation-continuation-v0.1"
+                or existing["amendment_fingerprint"]
+                != fingerprint(old.continuation.model_dump(mode="json"))
+                or any(
+                    existing[key] != expected
+                    for key, expected in {
+                        "version": old.continuation.version,
+                        "opening_sha256": old.continuation.opening_sha256,
+                        "amendment_ref": old.continuation.amendment_ref,
+                        "max_new_calls": old.continuation.max_new_calls,
+                        "attempt_ref": old.continuation.attempt_ref,
+                    }.items()
+                )
+                or ledger.get("conversation_campaign_stopped") != "EXECUTION_FAILED"
+                or ledger["calls"] != json.loads(existing["frozen_ledger_json"])["calls"]
+                or len(ledger["conversation_activities"])
+                != len(json.loads(existing["frozen_ledger_json"])["conversation_activities"]) + 1
+                or not activity
+                or activity["opening_calls"] != len(ledger["calls"])
+                or active in json.loads(existing["frozen_ledger_json"])["conversation_activities"]
+                or amendment.max_new_calls > old.continuation.max_new_calls
+            ):
+                raise ValueError("only one exact zero-dispatch execution recovery is permitted")
+            conversation_spend(ledger)  # Validate the entire preceding frozen admission.
+        elif existing or old.continuation is not None:
+            raise ValueError("continuation amendment differs")
+        held = sum(
+            a["amount_bound"]
+            for a in ledger.get("conversation_activities", {}).values()
+            if a["status"] == "ADMITTED"
+        )
         if (
-            old.continuation is not None
-            or hashlib.sha256(original).hexdigest() != amendment.opening_sha256
+            hashlib.sha256(original).hexdigest() != amendment.opening_sha256
             or fingerprint(old.model_dump(mode="json"))
             != ledger.get("conversation_binding_fingerprint")
             or ledger["conversation_expires_at"] != old.expires_at.isoformat()
@@ -161,10 +196,10 @@ class ConversationAllowance:
                 )
             )
             or not activity
-            or len(ledger["conversation_activities"]) != 1
+            or (not recovering and len(ledger["conversation_activities"]) != 1)
             or activity["status"] != "ADMITTED"
             or activity["mode"] != "QUESTION"
-            or activity["opening_calls"] != 0
+            or (not recovering and activity["opening_calls"] != 0)
             or not ledger["calls"]
             or activity["calls_bound"] != old.calls_per_question
             or activity["amount_bound"]
@@ -194,9 +229,13 @@ class ConversationAllowance:
             "amendment_fingerprint": digest,
             "opening_sha256": amendment.opening_sha256,
             "frozen_ledger_json": original.decode("utf-8"),
-            "held_gross_usd": activity["amount_bound"],
+            "held_gross_usd": held,
             "max_new_calls": amendment.max_new_calls,
         }
+        if recovering:
+            # The previous STOP and both admissions remain in the exact archived
+            # ledger. This amendment admits a new activity, never revives the failed one.
+            del ledger["conversation_campaign_stopped"]
         ledger["conversation_active"] = None
         ledger["conversation_binding_fingerprint"] = fingerprint(
             self.binding.model_dump(mode="json")
@@ -206,7 +245,7 @@ class ConversationAllowance:
     def _frozen(self, ledger: dict[str, Any], turn_ref: str) -> bool:
         event = ledger.get("conversation_continuation")
         return bool(
-            event and turn_ref == json.loads(event["frozen_ledger_json"])["conversation_active"]
+            event and turn_ref in json.loads(event["frozen_ledger_json"])["conversation_activities"]
         )
 
     def _ledger(self) -> dict[str, Any]:
@@ -232,6 +271,7 @@ class ConversationAllowance:
                 and any(
                     ledger["conversation_continuation"][key] != expected
                     for key, expected in {
+                        "version": b.continuation.version,
                         "opening_sha256": b.continuation.opening_sha256,
                         "amendment_ref": b.continuation.amendment_ref,
                         "max_new_calls": b.continuation.max_new_calls,

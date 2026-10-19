@@ -6,7 +6,11 @@ from typing import Any, Literal, Protocol
 
 from pydantic import Field, StrictBool
 
-from pib.agents.conversation.semantic import SelectedContext
+from pib.agents.conversation.semantic import (
+    MAX_CONTEXT_PACKAGE_BYTES,
+    STRUCTURED_CONTEXT_CLASSES,
+    SelectedContext,
+)
 from pib.application.brief_evidence import BriefEvidenceAccess, OriginalEvidenceUnavailable
 from pib.application.knowledge_capability import RestoreFence
 from pib.application.models import ProductError
@@ -338,7 +342,9 @@ class ConversationApplicationService:
             privacy_body: Any = None,
             privacy_bindings: Any = None,
         ) -> None:
-            if len(text) > 8000:
+            if (kind not in STRUCTURED_CONTEXT_CLASSES and len(text) > 8000) or len(
+                text.encode("utf-8")
+            ) > MAX_CONTEXT_PACKAGE_BYTES:
                 raise ProductError("UNAVAILABLE")
             entries.append(
                 ContextEntry(
