@@ -177,3 +177,24 @@ For all rows, real-model evidence and formal owner/browser acceptance remain NOT
 The [costed executable study proposal](cluster6-engineering-report-v0.2.md#e-financial-status-and-proposed-paid-study)
 is not spending authorization. Historical FAST/browser failures are retained in the
 engineering report; current aggregate verification results are in its evidence receipt.
+
+## Bounded financial continuation, 19 October 2026
+
+The owner rejected the prior $4,000 study. [Revised proposal](cluster6-bounded-acceptance-proposal-v0.3.md)
+requests $45/max170 raw calls/eight staged turns, still NOT AUTHORIZED. Original
+S01-S28 requirements/statuses above are unchanged; no semantic acceptance is inferred.
+
+- S13/S14/S20/S22: new funded profile rejects oversized proposal cardinality, byte/
+  output/call limits, multiple attempts, missing restart limiter and alternate endpoint.
+  `tests/unit/test_conversation_operating_limits.py`, `test_conversation_budget.py`
+  and `test_cluster6_study.py` pass within the focused verification receipt.
+- S11/S13/S19/S25: actual PostgreSQL/Runtime legacy/bounded OFF/ON feedback cases
+  pass. Bounded C5 cold-cache raw chain: OFF6, ON12 (excluding CI), with independent
+  interpretation/learning reviews retained. Exact admitted-context checks cause no
+  extra provider call; missing/duplicate/wrong-origin/changed-content/version/revoked
+  rights deny. Generic C5 retains its previous path. Restart can fail closed when
+  admission/cache cannot be recovered; paid retry is not promised.
+- Complete real-IAM, fault, semantic calibration and manual-browser gaps are mapped
+  in section6 of the revised proposal. The eight-turn sample does not close all28.
+
+[Offline evidence and independent reviews](cluster6-bounded-envelope-evidence-v0.3.json).

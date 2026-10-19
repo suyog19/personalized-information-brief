@@ -1,5 +1,10 @@
 # Cluster 6 engineering integration report v0.2
 
+Financial continuation: the owner rejected the $4,000 proposal below. It remains
+historical, unapproved evidence. The [bounded acceptance proposal v0.3](cluster6-bounded-acceptance-proposal-v0.3.md)
+documents targeted offline corrections and requests **$45 / max170 calls / eight
+turns**. That replacement is also NOT AUTHORIZED. No paid execution occurred.
+
 19 October 2026. Continuation of `dcfa6dc9297999a9427ea2e745d1161da897bc4d`, on
 `feat/cluster6-conversational-intelligence`, based on accepted integration
 `50c993b770118c5124ed220497e159438381cc56`. Supersedes the incomplete engineering

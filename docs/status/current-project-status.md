@@ -1,5 +1,9 @@
 # PIB development status
 
+Cluster 6 bounded financial continuation: the [new $45/max170-call proposal](../implementation/cluster6-bounded-acceptance-proposal-v0.3.md)
+supersedes the rejected $4,000 plan. Targeted offline enforcement/testing and
+independent review only; paid evaluation, real-IAM demonstration and owner acceptance NOT RUN.
+
 **19 October: Cluster 6 integrated engineering candidate, acceptance pending.** The [continuation report](../implementation/cluster6-engineering-report-v0.2.md) supersedes the dormant foundation checkpoint. API/UI, existing Runtime, actual-text review, independent child research, C5 reuse and aggregate accounting are implemented; unpaid local integration/browser evidence is separate from unrun real-model and owner acceptance. Workbook capability statuses remain unchanged.
 
 Earlier dated entries below are historical.

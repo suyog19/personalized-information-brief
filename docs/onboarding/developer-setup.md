@@ -1,5 +1,11 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+Cluster 6 bounded-study preparation: [new prerequisites, exact limits and stages](../implementation/cluster6-bounded-acceptance-proposal-v0.3.md).
+The former $4,000 allocation was never approved. Do not install/run the new $45
+proposal until separately approved. Bounded composition requires one shared funded
+model/privacy, exact default OpenAI endpoint, single attempts and suitable existing
+owner history; it never clears knowledge/history or infers financial authority.
+
 **19 October: Cluster 6 integrated candidate.** Apply migrations through 0039. Conversation endpoints/UI exist; semantic/child execution requires new explicit financial binding, real DEV IAM, current source rights and existing independent privacy/restore policy. No historical C5 allocation is available. [Setup, unpaid browser reproduction and acceptance limits](../implementation/cluster6-engineering-report-v0.2.md#f-local-demonstration-and-setup).
 
 Earlier dated entries below are historical.

@@ -36,7 +36,7 @@ class Provider:
         )
 
 
-def setup(tmp_path, ceiling=10):
+def setup(tmp_path, ceiling=10, operating_limits=None):
     path = tmp_path / "ledger.json"
     path.write_text(
         json.dumps(
@@ -53,6 +53,7 @@ def setup(tmp_path, ceiling=10):
     model = LocalAcceptanceBudget(provider, path, 0.000001, 0.000002)
     privacy = LocalKnowledgePrivacy(model)
     binding = ConversationFinancialBinding(
+        operating_limits=operating_limits,
         approval_ref="fixture-c6-only",
         owner=Principal(user_id="fixture-owner"),
         programme_ref="fixture-programme",
@@ -263,11 +264,16 @@ def test_leftover_activity_context_cannot_fund_unscoped_background_work(tmp_path
         allowance._writer_lease.close()
 
 
-@pytest.mark.parametrize("denial", ["paid-discovery", "quarantine", "review-headroom"])
-def test_composition_denies_hidden_tool_cost_quarantine_and_incomplete_envelope(tmp_path, denial):
+@pytest.mark.parametrize(
+    "denial", ["paid-discovery", "quarantine", "review-headroom", "attempts", "endpoint"]
+)
+def test_composition_denies_hidden_tool_cost_quarantine_and_incomplete_envelope(
+    tmp_path, denial, monkeypatch
+):
     from types import SimpleNamespace
 
     from pib.adapters.openai.scoped_model import ScopedOpenAIModel
+    from pib.bootstrap.conversation_limits import ConversationOperatingLimits
     from pib.bootstrap.conversations import configure_conversations
     from pib.bootstrap.research import AuthorizedResearchTools
     from tests.integration.test_integrated_research_storage import program
@@ -298,6 +304,11 @@ def test_composition_denies_hidden_tool_cost_quarantine_and_incomplete_envelope(
         )
         if denial == "quarantine":
             p = p.model_copy(update={"communication_meaning_version": "v0.1"})
+        if denial in {"attempts", "endpoint"}:
+            binding = binding.model_copy(update={"operating_limits": ConversationOperatingLimits()})
+            p = p.model_copy(update={"limits": p.limits.model_copy(update={"max_attempts": 2})})
+        if denial == "endpoint":
+            monkeypatch.setenv("OPENAI_BASE_URL", "https://unsupported.example/v1")
         tools = object.__new__(AuthorizedResearchTools)
         tools.configuration = SimpleNamespace(
             discovery_mode="PAID" if denial == "paid-discovery" else "DISABLED"
@@ -309,9 +320,12 @@ def test_composition_denies_hidden_tool_cost_quarantine_and_incomplete_envelope(
                 conversations=object(), research=SimpleNamespace(rights=tools, program=p)
             ),
         )
-        with pytest.raises(
-            ValueError, match="full-chain" if denial == "review-headroom" else "zero-paid-tool"
-        ):
+        expected = {
+            "review-headroom": "full-chain",
+            "attempts": "single-attempt",
+            "endpoint": "default OpenAI endpoint",
+        }.get(denial, "zero-paid-tool")
+        with pytest.raises(ValueError, match=expected):
             configure_conversations(api, allowance.privacy, binding)
         assert provider.calls == 0 and not json.loads(path.read_text())["calls"]
     finally:

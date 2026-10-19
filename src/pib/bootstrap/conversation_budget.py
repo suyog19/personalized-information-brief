@@ -14,6 +14,7 @@ from pydantic import AwareDatetime, Field
 from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
 from pib.adapters.model.local_model_lock import LocalModelLock
+from pib.bootstrap.conversation_limits import ConversationOperatingLimits
 from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.persistence.research_execution import utc_now
@@ -21,6 +22,9 @@ from pib.runtime.policy import fingerprint
 
 
 class ConversationFinancialBinding(Contract):
+    operating_limits: ConversationOperatingLimits | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     version: Literal["conversation-financial-binding-v0.1"] = "conversation-financial-binding-v0.1"
     approval_ref: str = Field(min_length=1, max_length=256)
     owner: Principal
@@ -92,6 +96,9 @@ class ConversationAllowance:
         ledger["conversation_binding_fingerprint"] = digest
         ledger["conversation_max_input_bytes"] = binding.max_input_bytes_per_call
         ledger["conversation_max_output_tokens"] = binding.max_output_tokens_per_call
+        if binding.operating_limits:
+            model._conversation_output_check = binding.operating_limits.check_output
+            ledger["conversation_output_limits_required"] = True
         self.model._save(ledger)
 
     def _ledger(self) -> dict[str, Any]:

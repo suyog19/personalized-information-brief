@@ -179,7 +179,12 @@ class FeedbackSources:
             await self.load(principal, item.source_ref, learning=True, sponsor=False)
 
     async def context(
-        self, principal: Principal, feedback_ref: str, *, sponsor: bool = True
+        self,
+        principal: Principal,
+        feedback_ref: str,
+        *,
+        sponsor: bool = True,
+        verify_against: FeedbackContext | None = None,
     ) -> FeedbackContext:
         original = await self.load(principal, feedback_ref, sponsor=sponsor)
         async with self.database.transaction() as cx:
@@ -215,6 +220,20 @@ class FeedbackSources:
         )
         if len(description) > 16000:
             raise KnowledgeDenied("Feedback context bound exceeded")
+        if verify_against is not None:
+            from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+
+            # This policy admits CONTEXT verbatim or denies it. Never return or
+            # admit the rebuilt unscreened value: only compare with prior admission.
+            expected = FeedbackContext(
+                description=description,
+                canonical_ref=row["canonical_ref"],
+                canonical_version=row["canonical_version"],
+            )
+            if type(self.sanitizer) is not LocalKnowledgePrivacy or expected != verify_against:
+                raise KnowledgeDenied("Admitted feedback context changed")
+            await self.load(principal, feedback_ref, sponsor=sponsor)
+            return verify_against
         if not isinstance(self.sanitizer, FeedbackSanitizer):
             raise KnowledgeDenied("Task context privacy policy unavailable")
         sanitized = await self.sanitizer.sanitize_feedback(
@@ -235,6 +254,27 @@ class FeedbackSources:
             canonical_ref=row["canonical_ref"],
             canonical_version=row["canonical_version"],
         )
+
+    async def check_contexts(
+        self,
+        principal: Principal,
+        refs: tuple[str, ...],
+        contexts: tuple[FeedbackLearningContext, ...],
+    ) -> None:
+        governed = await self.feedback_refs(principal, refs)
+        evidence = (
+            await PostgresLearningEvidence(self.database).resolve(principal, governed)
+            if governed
+            else ()
+        )
+        expected = {(e.ref, e.source_ref) for e in evidence if e.source_ref.startswith("atf_")}
+        actual = {(c.evidence_ref, c.feedback_ref) for c in contexts}
+        if expected != actual or len(actual) != len(contexts):
+            raise KnowledgeDenied("Admitted feedback context set changed")
+        for context in contexts:
+            await self.context(
+                principal, context.feedback_ref, sponsor=False, verify_against=context.context
+            )
 
     async def revalidate_narratives(
         self,

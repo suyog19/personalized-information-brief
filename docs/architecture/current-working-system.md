@@ -1,5 +1,11 @@
 # Current working PIB system (development baseline)
 
+Cluster 6 optional funded operating bounds now limit whole-proposal cardinality
+and raw calls/bytes/output. Exact shared LocalKnowledgePrivacy admits C5 context
+once; subsequent checks compare the complete immutable context and live authority
+without regenerating it. Generic C5 semantics remain unchanged. [Design/enforcement
+and revised unapproved budget](../implementation/cluster6-bounded-acceptance-proposal-v0.3.md).
+
 **19 October: shared Conversational Intelligence integrated candidate.** Brief Inbox uses the application-owned conversation service and existing Runtime/PostgreSQL; exact scoped children reuse existing Research/Evaluator with separate completion and no parent effects. Versioned material-answer review gates final text. Existing C5 owners and a single opt-in inclusive allowance govern handoffs. [Components, lifecycle, limitations and verification](../implementation/cluster6-engineering-report-v0.2.md). Normal unfunded composition remains unavailable for semantic execution.
 
 Earlier dated entries below are historical.

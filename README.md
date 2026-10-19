@@ -1,5 +1,9 @@
 # Personalized Information Brief (PIB)
 
+Cluster 6 financial continuation: [bounded acceptance proposal](docs/implementation/cluster6-bounded-acceptance-proposal-v0.3.md)
+requests $45/max170 calls after targeted envelope enforcement. The former $4,000
+proposal was rejected; no paid study, real-IAM demonstration or acceptance is authorized/completed.
+
 **19 October: Cluster 6 integrated engineering candidate.** Brief Inbox conversations, reviewed answers, focused child research, C5 handoffs and inclusive financial admission are implemented. The unpaid PostgreSQL/Dapr/Chrome journey passes with synthetic semantics. Real-model calibration, owner manual demonstration/acceptance and hosted CI remain unrun. [Engineering report](docs/implementation/cluster6-engineering-report-v0.2.md).
 
 Earlier dated entries below are historical.

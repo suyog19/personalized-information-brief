@@ -71,6 +71,9 @@ class LocalAcceptanceBudget:
         self.continuation = continuation
         self._lock = LocalModelLock()
         self._conversation_pre_dispatch: Callable[[str], Awaitable[None]] | None = None
+        self._conversation_output_check: Callable[[ModelResponse, type[BaseModel]], None] | None = (
+            None
+        )
         self._conversation_activity: ContextVar[str | None] = ContextVar(
             "conversation_activity", default=None
         )
@@ -96,6 +99,10 @@ class LocalAcceptanceBudget:
                 admitted = ledger.get("conversation_activities", {}).get(activity)
                 if (
                     not activity
+                    or (
+                        ledger.get("conversation_output_limits_required")
+                        and self._conversation_output_check is None
+                    )
                     or self._conversation_pre_dispatch is None
                     or datetime.fromisoformat(ledger["conversation_expires_at"])
                     <= datetime.now(UTC)
@@ -174,6 +181,9 @@ class LocalAcceptanceBudget:
                 "input_token_price_ceiling_usd": input_price,
                 "output_token_price_ceiling_usd": output_price,
             }
+            if ledger.get("conversation_binding_fingerprint"):
+                call["reserved_input_bytes"] = size
+                call["reserved_output_tokens"] = request.max_output_tokens
             ledger["calls"].append(call)
             self._save(ledger)
             try:
@@ -197,4 +207,8 @@ class LocalAcceptanceBudget:
                 )
             call["status"] = "COMPLETED"
             self._save(ledger)
+            if self._conversation_output_check:
+                # Charge/usage is already durably recorded. Reject oversize
+                # semantics before privacy loops, critic calls or owner effects.
+                self._conversation_output_check(response, output_type)
             return response

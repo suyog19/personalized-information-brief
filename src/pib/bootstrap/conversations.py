@@ -1,5 +1,6 @@
 """Opt-in, fail-closed Cluster 6 composition inside the existing application."""
 
+import os
 from typing import Any
 
 from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
@@ -87,6 +88,49 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
             + 12
             * (2 * api.feedback.configuration.learning_limits.max_model_calls + 400 + 4 * 20 + 4)
         )
+    if binding.operating_limits:
+        if api.feedback and (
+            api.feedback.runtime.execution.model is not model
+            or api.feedback.runtime.execution.privacy is not privacy
+            or api.feedback.effects.learning.runtime.execution.model is not model
+            or api.feedback.effects.learning.runtime.execution.privacy is not privacy
+        ):
+            raise ValueError(
+                "Bounded study requires the same funded model/privacy in every C5 stage"
+            )
+        if type(privacy) is not LocalKnowledgePrivacy or (
+            api.feedback
+            and (
+                type(api.feedback.sources.sanitizer) is not LocalKnowledgePrivacy
+                or api.feedback.sources.sanitizer.model is not model
+            )
+        ):
+            raise ValueError("Bounded study requires exact shared verbatim context privacy policy")
+        if (
+            os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+            != "https://api.openai.com/v1"
+        ):
+            raise ValueError(
+                "Bounded conversation study requires the quoted default OpenAI endpoint"
+            )
+        admitted_limits = [research.program.limits]
+        if api.feedback:
+            admitted_limits.extend(
+                [
+                    api.feedback.configuration.interpretation_limits,
+                    api.feedback.configuration.learning_limits,
+                ]
+            )
+        if any(limits.max_attempts != 1 for limits in admitted_limits):
+            raise ValueError("Bounded conversation study requires single-attempt Runtime limits")
+        question_bound, child_bound, feedback_bound = binding.operating_limits.call_bounds(
+            research.program.limits.max_model_calls,
+            research.program.limits.max_steps,
+            api.feedback.configuration.interpretation_limits.max_model_calls
+            if api.feedback
+            else None,
+            api.feedback.configuration.learning_limits.max_model_calls if api.feedback else 2,
+        )
     if (
         binding.calls_per_question < question_bound
         or binding.calls_per_investigation < child_bound
@@ -116,6 +160,8 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
         learning = api.feedback.effects.learning.runtime.execution
 
         learning.conversation_dispatch_guard = feedback.learning_guard
+        if binding.operating_limits:
+            learning.feedback_context_check = api.feedback.sources.check_contexts
     child_operations = PostgresRuntimeRepository(app.database, child_versions)
     child_execution = ResearchExecution(
         model=model,

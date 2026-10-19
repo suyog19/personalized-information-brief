@@ -90,6 +90,12 @@ class KnowledgeLearningExecution:
             Callable[[Principal, tuple[str, ...]], Awaitable[tuple[FeedbackLearningContext, ...]]]
             | None
         ) = None
+        self.feedback_context_check: (
+            Callable[
+                [Principal, tuple[str, ...], tuple[FeedbackLearningContext, ...]], Awaitable[None]
+            ]
+            | None
+        ) = None
 
     async def prepare_start(self, request: StartRequest) -> Intake:
         if request.input.get("mode") == "CORRECTION":
@@ -347,17 +353,18 @@ class KnowledgeLearningExecution:
                 )
 
                 assert self.feedback_contexts is not None
-                current_contexts = await self.feedback_contexts(
-                    record.principal,
-                    tuple(
-                        sorted(
-                            set(signal.evidence_refs)
-                            | {ref for n in signal.current_narratives for ref in n.evidence_refs}
-                        )
-                    ),
+                current_refs = tuple(
+                    sorted(
+                        set(signal.evidence_refs)
+                        | {ref for n in signal.current_narratives for ref in n.evidence_refs}
+                    )
                 )
-                if current_contexts != contexts:
-                    raise KnowledgeDenied("Feedback learning context changed")
+                if self.feedback_context_check is not None:
+                    await self.feedback_context_check(record.principal, current_refs, contexts)
+                else:
+                    current_contexts = await self.feedback_contexts(record.principal, current_refs)
+                    if current_contexts != contexts:
+                        raise KnowledgeDenied("Feedback learning context changed")
 
             async def screen(response: ModelResponse) -> None:
                 text = json.dumps(response.output, ensure_ascii=False)

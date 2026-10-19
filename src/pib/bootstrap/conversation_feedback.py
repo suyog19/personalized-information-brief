@@ -3,7 +3,6 @@
 from typing import Any
 
 from pib.adapters.postgres.database import owner_scope
-from pib.application.models import ProductError
 from pib.bootstrap.conversation_execution import settle_activity
 from pib.identity.models import Principal
 from pib.memory.user_knowledge import KnowledgeDenied
@@ -14,6 +13,28 @@ from pib.runtime.policy import fingerprint
 class ConversationFeedback:
     def __init__(self, service: Any, dispatcher: Any, finance: Any) -> None:
         self.service, self.dispatcher, self.finance = service, dispatcher, finance
+
+    async def check_cardinality(self, principal: Principal) -> None:
+        limits = getattr(getattr(self.finance, "binding", None), "operating_limits", None)
+        maximum = limits.max_feedback_origins if limits else 20
+        async with self.service.repository.database.transaction() as cx:
+            count = await (
+                await cx.execute(
+                    "SELECT count(*) AS total FROM pii.feedback_learning_origins "
+                    "WHERE owner_scope=%s",
+                    (owner_scope(principal),),
+                )
+            ).fetchone()
+        if count is None or count["total"] > maximum:
+            raise KnowledgeDenied("Feedback origins exceed admitted operating limits")
+        if limits:
+            from pib.adapters.postgres.user_knowledge import PostgresUserKnowledgeRepository
+
+            narratives = await PostgresUserKnowledgeRepository(
+                self.service.repository.database
+            ).list_active(principal)
+            if len(narratives) > limits.max_active_narratives:
+                raise KnowledgeDenied("Existing narratives exceed admitted operating limits")
 
     async def source_check(self, principal: Principal, feedback_ref: str) -> None:
         """Historical eligibility does not transfer financial sponsorship."""
@@ -40,16 +61,7 @@ class ConversationFeedback:
         if row is None:
             raise KnowledgeDenied("Feedback origin is outside the admitted conversation activity")
         if row:
-            async with self.service.repository.database.transaction() as cx:
-                count = await (
-                    await cx.execute(
-                        "SELECT count(*) AS total FROM pii.feedback_learning_origins "
-                        "WHERE owner_scope=%s",
-                        (owner_scope(principal),),
-                    )
-                ).fetchone()
-            if count is None or count["total"] > 20:
-                raise ProductError("UNAVAILABLE")
+            await self.check_cardinality(principal)
             await self.service.revalidate(principal, row["turn_ref"])
             if await self.finance.settled(principal, row["turn_ref"]):
                 raise KnowledgeDenied("Settled conversation activity cannot sponsor new work")
@@ -100,15 +112,9 @@ class ConversationFeedback:
         ref = "atf_" + fingerprint([owner_scope(principal), turn_ref])[:32]
         # Bound inherited C5 contexts before any paid minimization. Existing C5
         # retains its own semantic/mutation authority and corpus limits unchanged.
-        async with self.service.repository.database.transaction() as cx:
-            count = await (
-                await cx.execute(
-                    "SELECT count(*) AS total FROM pii.feedback_learning_origins "
-                    "WHERE owner_scope=%s",
-                    (owner_scope(principal),),
-                )
-            ).fetchone()
-        if count is None or count["total"] > 20:
+        try:
+            await self.check_cardinality(principal)
+        except KnowledgeDenied:
             return "UNSUPPORTED", None
         await self.sponsor(principal, ref)
         status = await self.dispatcher.admit(principal, ref)
