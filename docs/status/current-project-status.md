@@ -1,5 +1,7 @@
 # PIB development status
 
+**Issue #107:** [Offline completion and review](../implementation/issue107-task-privacy-v0.2.md). Task Privacy v0.2 distinguishes admitted public research, owned non-sensitive task records and source-admitted shared context, retaining independent vetoes and conservative User Knowledge. [Versioned contract](../contracts/task-privacy-v0.2.md). Offline verification is separate from pending real-model calibration; stopped financial records remain unchanged.
+
 **Cluster6 completion campaign: acceptance BLOCKED.** [Consolidated actual results](../implementation/cluster6-completion-report-v0.3.md): reviewed same-ledger continuation and structured evidence correction;140 targeted units and7 scoped PostgreSQL cases PASS. Real DEV IAM/browser briefing/history/closure verified. Real context privacy DENY stopped before conversational/research semantics;4 cumulative privacy calls, USD0.042278 metered estimate, USD4.89216 retained exposure within USD5. No paid retry, push, CI, merge or formal acceptance.
 
 **Cluster6 typed privacy correction, paid readiness BLOCKED.** [Implementation, offline verification and independent reviews](../implementation/cluster6-typed-privacy-readiness-v0.1.md). Conversation/child input and output projections use exact authoritative records; nested narrative, URLs and vetoes remain protected. Original ledger continuation is independently BLOCKED and unchanged. No semantic DENY explanation, paid call or formal acceptance. Earlier assessments remain preserved.

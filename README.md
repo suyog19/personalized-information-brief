@@ -1,5 +1,7 @@
 # Personalized Information Brief (PIB)
 
+**Issue #107 Task Privacy v0.2:** [Offline completion and review](docs/implementation/issue107-task-privacy-v0.2.md). authority-backed public/task/shared context and purpose-specific independent screening are implemented and offline verified. Public professional attribution is eligible without a URL-based exemption; User Knowledge remains conservative. See [policy](docs/contracts/task-privacy-v0.2.md). No paid retry or Cluster6 acceptance is implied.
+
 **Cluster6 completion campaign: acceptance BLOCKED.** [Consolidated actual results](docs/implementation/cluster6-completion-report-v0.3.md): reviewed same-ledger continuation and structured evidence correction;140 targeted units and7 scoped PostgreSQL cases PASS. Real DEV IAM/browser briefing/history/closure verified. Real context privacy DENY stopped before conversational/research semantics;4 cumulative privacy calls, USD0.042278 metered estimate, USD4.89216 retained exposure within USD5. No paid retry, push, CI, merge or formal acceptance.
 
 **Cluster6 typed privacy correction:** [offline report](docs/implementation/cluster6-typed-privacy-readiness-v0.1.md). Explicit authoritative-path projection separates metadata from fully screened narrative, including nested content; independent review recorded. Paid continuation and acceptance remain **BLOCKED** by the retained ledger and outstanding real evidence. No paid retry; prior failures below remain historical.

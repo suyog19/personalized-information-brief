@@ -1,5 +1,7 @@
 # Current working PIB system (development baseline)
 
+**Task Privacy v0.2 / Issue #107:** [purpose-specific policy](../contracts/task-privacy-v0.2.md) reuses the existing typed privacy boundary and ModelPort. Per-part provenance is supplied by rights-revalidating owners; mixed focused inputs are partitioned without removing content. Acquisition, IAM, provider scope, privacy, release and durable User Knowledge remain separate. No private connector or new sharing path is enabled.
+
 Cluster6 now uses an internal versioned typed task-privacy projection: explicit paths resolve to issued/admitted records; all other narrative stays screened. Authoritative context reconstruction is required after restart; exact model citations and live authority checks remain separate. No publication or IAM redesign. [Offline evidence and remaining financial block](../implementation/cluster6-typed-privacy-readiness-v0.1.md).
 
 Cluster6 bounded offline correction: conversation context loads original retained research observations/permits through existing IAM and live rights, with a purpose-specific CanonicalIntent projection. Append-only migration40 fences parent-source context copies and existing artifact purge without changing immutable publication storage. **Execution readiness remains BLOCKED** by lost metadata trust at the raw-string privacy boundary; no guard relaxation or paid retry. [Evidence and limits](../implementation/cluster6-final-offline-readiness-v0.1.md).

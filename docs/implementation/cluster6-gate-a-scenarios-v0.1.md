@@ -325,3 +325,24 @@ Exact authorized reconstruction matched the denied projection. Contact-block rel
 is a supported hypothesis; private classification and historical DENY cause remain
 unconfirmed. No further paid attempt, hidden fallback or automatic retry. Formal
 owner/browser acceptance is pending; overall readiness **BLOCKED**.
+
+
+## Issue #107 offline verification addendum ? 19 October 2026
+
+[Task Privacy v0.2 correction and review](issue107-task-privacy-v0.2.md);
+[actual content-free evidence](issue107-task-privacy-evidence-v0.2.json).
+Original 28 expected outcomes, historical failures and complete-scenario statuses
+above remain unchanged. No new model/browser/owner acceptance is inferred.
+
+| Gate A scenarios | New scoped executable evidence | Result and limit |
+| --- | --- | --- |
+| S01/S05/S09/S23 | `tests/integration/test_cluster6_readiness.py::test_complete_funded_conversation_child_recovery_and_rights_denial`, including public-research and public-research-deny modes | PASS offline: intact original research/professional attribution through context, reviewed answer, child/evaluation, recovery and veto. Scripted semantics only. |
+| S03/S25/S26 | `tests/unit/test_task_privacy_v02.py`; original `test_typed_task_privacy.py`; readiness saved-attestation/rights-negative cases | PASS deterministic: nested sensitive content, forged boundary/cache tampering, source association, expiry/revocation, processing/audience denial. Independent model discrimination remains NOT RUN. |
+| S11/S19/S20/S21 | Complete readiness module, including retained-original-ledger continuation, replay, revocation/purge and denial modes | PASS offline: 21 module cases; original real financial files unchanged, no real provider recovery experiment. |
+| S13/S28 | `test_conversation_feedback.py` and `test_personalized_research.py`; task/User Knowledge separation units and exact archived C5 study reconstruction/refusal | PASS offline: 9 PostgreSQL cases; UK prompt byte-identical, no learning-consent or C4 expansion. Real consent/semantic acceptance remains NOT RUN. |
+
+Final FAST: 2017 Python PASS/5 Windows skips, 134 Vitest PASS, Ruff/format/mypy,
+Development corpus inspection and frontend build PASS. Independent implementation
+security review PASS with no unresolved Critical/Major findings. Issue107 is an
+offline engineering correction; actual task-policy calibration and complete Cluster6
+acceptance remain pending. No paid dispatch, financial mutation, hosted CI or push.
