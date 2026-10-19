@@ -59,6 +59,7 @@ class PostgresResearchSessions:
                     "SELECT r.run_ref FROM pii.research_runs r "
                     "JOIN pii.research_completions c USING(owner_scope,run_ref) "
                     "WHERE r.owner_scope=%s AND r.tracking_ref=%s AND r.run_ref<>%s "
+                    "AND r.admission->>'focused_scope_ref' IS NULL "
                     "AND r.expires_at>clock_timestamp() "
                     "ORDER BY r.created_at DESC LIMIT 3",
                     (owner_scope(principal), identity, excluding),
@@ -218,6 +219,16 @@ class PostgresResearchSessions:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_NOT_APPROVED")
         if launch.start.principal != principal:
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_OWNER_MISMATCH")
+        focused = launch.focused_scope
+        if (focused is None) != (launch.admission.focused_scope_ref is None) or (
+            focused is not None
+            and (
+                focused.child_ref != launch.admission.run_ref
+                or focused.evaluator_fingerprint != launch.admission.focused_scope_fingerprint
+                or focused.fence.parent_intent != launch.admission.intent
+            )
+        ):
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SCOPE_MISMATCH")
         await self.artifacts.admit(principal, launch.admission)
         body = launch.model_dump(mode="json")
         digest, scope = fingerprint(body), owner_scope(principal)
@@ -255,6 +266,8 @@ class PostgresResearchSessions:
                     (owner_scope(principal), run_ref),
                 )
             ).fetchone()
+            if row and row["body"].get("focused_scope") is not None:
+                await retained_run(cx, owner_scope(principal), run_ref)
             return ResearchLaunch.model_validate(row["body"]) if row else None
 
     async def latest(
@@ -270,6 +283,7 @@ class PostgresResearchSessions:
                     "AND t.record->>'canonical_ref'=r.canonical_ref "
                     "AND (t.record->>'canonical_version')::int=r.canonical_version "
                     "AND t.record->>'edit_token'=r.edit_token "
+                    "AND r.admission->>'focused_scope_ref' IS NULL "
                     "AND COALESCE(l.body->'start'->'input'->>'purpose','research')<>'fulfilment' "
                     "AND (NOT %s OR l.body->'start'->'input'->>'execution_key' IS NULL) "
                     "ORDER BY r.created_at DESC LIMIT 1",
@@ -441,9 +455,13 @@ class PostgresResearchSessions:
         completion: ResearchCompletion,
         composition: BriefComposition | None = None,
     ) -> None:
+        launch = await self.launch(principal, run_ref)
+        focused = launch.focused_scope if launch else None
+        if focused is not None and composition is not None:
+            raise fail(ErrorCategory.INVALID_OPERATION, "CHILD_PARENT_EFFECT_DENIED")
         sources = await self.observations(principal, run_ref)
         disposition = validate_publication_review(
-            intent, completion.proposal, sources, completion.review
+            intent, completion.proposal, sources, completion.review, focused_scope=focused
         )
         if disposition != completion.disposition:
             raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_PUBLICATION_DISPOSITION")
@@ -563,6 +581,7 @@ class PostgresResearchSessions:
                 commit_sources,
                 completion.review,
                 world_knowledge_available=capabilities.get("world-review") == "v0.4",
+                focused_scope=focused,
                 continuity_review=continuity_enabled,
                 continuity_review_version="v0.7"
                 if capabilities.get("world-review") == "v0.7"
@@ -595,6 +614,8 @@ class PostgresResearchSessions:
                 "INSERT INTO pii.research_completions VALUES(%s,%s,%s,%s)",
                 (scope, run_ref, digest, Jsonb(body)),
             )
+            if focused is not None:
+                return  # Child result belongs exclusively to its originating conversation.
             world_status = await commit_world(
                 cx,
                 scope,

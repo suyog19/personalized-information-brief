@@ -85,6 +85,7 @@ class KnowledgeLearningExecution:
         self.input_token_price_usd = input_token_price_usd
         self.output_token_price_usd = output_token_price_usd
         self.feedback_source_check = feedback_source_check
+        self.conversation_dispatch_guard: Callable[[AgentRunRecord], Awaitable[None]] | None = None
         self.feedback_contexts: (
             Callable[[Principal, tuple[str, ...]], Awaitable[tuple[FeedbackLearningContext, ...]]]
             | None
@@ -274,6 +275,18 @@ class KnowledgeLearningExecution:
         return "learning:" + str(record.working_state["event_ref"])
 
     async def step(self, record: AgentRunRecord) -> StepResult:
+        if self.conversation_dispatch_guard is not None:
+            from pib.model.guarded import model_dispatch_scope
+
+            async def check() -> None:
+                assert self.conversation_dispatch_guard is not None
+                await self.conversation_dispatch_guard(record)
+
+            async with model_dispatch_scope(check):
+                return await self._dispatch_step(record)
+        return await self._dispatch_step(record)
+
+    async def _dispatch_step(self, record: AgentRunRecord) -> StepResult:
         if record.working_state.get("mode") == "CORRECTION":
             return await self._correct(record)
         if record.working_state.get("mode") == "REFLECTIVE":

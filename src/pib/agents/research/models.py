@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import AwareDatetime, Field, HttpUrl, JsonValue, model_validator
 
 from pib.core.canonicalization import CanonicalIntent
+from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.research import (
     Briefing,
@@ -66,6 +67,9 @@ class ResearchSourceScope(Contract):
 
 
 class ResearchInput(Contract):
+    focused_scope: FocusedInvestigationScope | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     advisory: dict[str, JsonValue] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )

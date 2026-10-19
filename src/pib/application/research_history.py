@@ -85,7 +85,11 @@ class ResearchHistory:
                             result.append(item)
                         continue
                 launch = await self.research.sessions.launch(principal, ref)
-                if launch is None or launch.admission.tracking_ref != identity:
+                if (
+                    launch is None
+                    or launch.admission.tracking_ref != identity
+                    or launch.focused_scope is not None
+                ):
                     continue
                 await self.research.sessions.retained_record(principal, ref)
                 await self.research.rights.revalidate_evidence(principal, ref)

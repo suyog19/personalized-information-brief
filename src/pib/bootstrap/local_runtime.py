@@ -10,6 +10,7 @@ from pib.api.product_api import Authentication
 from pib.application.knowledge_capability import RestoreFence
 from pib.application.user_knowledge_learning import SemanticLearningPort
 from pib.application.user_understanding import PrivacyReview
+from pib.bootstrap.conversation_budget import ConversationFinancialBinding
 from pib.bootstrap.conversation_learning import LearningSanitizer
 from pib.bootstrap.feedback_execution import FeedbackConfiguration
 from pib.bootstrap.product_runtime import compose_product_runtime
@@ -50,6 +51,7 @@ def compose_local_runtime(
     restore_fence: RestoreFence | None = None,
     semantics: SemanticLearningPort | None = None,
     feedback_configuration: FeedbackConfiguration | None = None,
+    conversation_binding: ConversationFinancialBinding | None = None,
     dapr_host: str = "127.0.0.1",
     dapr_port: str = "50001",
 ) -> RuntimeAPI:
@@ -72,6 +74,7 @@ def compose_local_runtime(
         restore_fence=restore_fence if ready and restore_fence is not None else missing,
         semantics=semantics,
         feedback_configuration=feedback_configuration,
+        conversation_binding=conversation_binding,
         learning_limits=feedback_configuration.learning_limits
         if feedback_configuration
         else ResourceLimits(

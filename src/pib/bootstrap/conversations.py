@@ -1,0 +1,164 @@
+"""Opt-in, fail-closed Cluster 6 composition inside the existing application."""
+
+from typing import Any
+
+from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
+from pib.adapters.openai.scoped_model import ScopedOpenAIModel
+from pib.adapters.postgres.canonical_intents import PostgresCanonicalIntentRepository
+from pib.adapters.postgres.runtime import PostgresRuntimeRepository
+from pib.bootstrap.conversation_budget import ConversationAllowance, ConversationFinancialBinding
+from pib.bootstrap.conversation_execution import (
+    ConversationExecution,
+    ConversationRuntimeDispatcher,
+    conversation_versions,
+)
+from pib.bootstrap.conversation_feedback import ConversationFeedback
+from pib.bootstrap.focused_investigations import FocusedInvestigations, focused_versions
+from pib.bootstrap.research import AuthorizedResearchTools
+from pib.bootstrap.research_execution import ResearchExecution, research_versions
+from pib.runtime.execution import RuntimeService
+
+
+def configure_conversations(api: Any, privacy: Any, binding: ConversationFinancialBinding) -> None:
+    app, product = api.application, api.product
+    if product is None or product.conversations is None or product.research is None:
+        raise ValueError("Conversation requires supported briefing and knowledge composition")
+    model = app.model
+    if not isinstance(model, LocalAcceptanceBudget) or not isinstance(
+        privacy, LocalKnowledgePrivacy
+    ):
+        raise ValueError("Conversation requires one shared inclusive allowance and privacy policy")
+    provider = model.provider
+    if (
+        not isinstance(provider, ScopedOpenAIModel)
+        or not provider.standard_pricing
+        or not provider.disable_cache_writes
+        or provider.model != binding.model
+        or binding.provider != "openai"
+    ):
+        raise ValueError("Conversation requires explicitly bound Standard no-cache provider")
+    research, service = product.research, product.conversations
+    tools = research.rights
+    if (
+        not isinstance(tools, AuthorizedResearchTools)
+        or tools.configuration.discovery_mode != "DISABLED"
+        or not research.program.execution_supported
+        or research.program.program_ref != binding.programme_ref
+        or research.program.approval_ref != binding.approval_ref
+        or research.program.model != binding.model
+        or research.program.model_provider != binding.provider
+        or research.program.input_token_price_usd != binding.input_price_usd
+        or research.program.output_token_price_usd != binding.output_price_usd
+        or research.program.stage != binding.stage
+        or binding.expires_at > research.program.expires_at
+    ):
+        raise ValueError("Conversation requires exact supported programme and zero-paid-tool scope")
+    if api.feedback and (
+        api.feedback.configuration.approval_ref != binding.approval_ref
+        or api.feedback.configuration.owner != binding.owner
+        or api.feedback.configuration.ceiling_usd != binding.total_ceiling_usd
+    ):
+        raise ValueError("Feedback requires same explicit inclusive Cluster 6 authorization")
+    output_bounds = [research.program.limits.max_output_tokens, 800]
+    if api.feedback:
+        output_bounds.extend(
+            [
+                api.feedback.configuration.interpretation_limits.max_output_tokens,
+                api.feedback.configuration.learning_limits.max_output_tokens,
+            ]
+        )
+    if binding.max_output_tokens_per_call < max(output_bounds):
+        raise ValueError("Bound output tariff envelope is smaller than admitted Runtime limits")
+    # Schema maxima and existing Runtime limits bound the entire chain, including
+    # independent privacy checks and final reviews; component allowances add no money.
+    question_bound = 4 + 2 * 12
+    child_bound = (
+        question_bound
+        + 2 * research.program.limits.max_model_calls
+        + 2 * research.program.limits.max_steps
+        + 4
+    )
+    feedback_bound = question_bound
+    if api.feedback:
+        feedback_bound += (
+            2 * api.feedback.configuration.interpretation_limits.max_model_calls
+            + 2
+            + 12
+            * (2 * api.feedback.configuration.learning_limits.max_model_calls + 400 + 4 * 20 + 4)
+        )
+    if (
+        binding.calls_per_question < question_bound
+        or binding.calls_per_investigation < child_bound
+        or binding.calls_per_feedback < feedback_bound
+    ):
+        raise ValueError("Allowance does not cover enforced full-chain schema and Runtime maxima")
+    research.external_activity_only = True
+    finance = ConversationAllowance(model, privacy, binding)
+
+    async def raw_dispatch_check(turn_ref: str) -> None:
+        await service.revalidate(binding.owner, turn_ref)
+        await finance.check(binding.owner, turn_ref)
+
+    model._conversation_pre_dispatch = raw_dispatch_check
+    versions = conversation_versions(app.repository.deployed_versions)
+    child_versions = focused_versions(research_versions(research.program))
+    children = FocusedInvestigations(
+        app.database, service, research, app.runtime, child_versions, finance
+    )
+    feedback = ConversationFeedback(service, api.feedback, finance)
+    children.feedback = feedback
+    service.investigations, service.feedback = children, feedback
+    if api.feedback:
+        api.feedback.sources.conversation_sponsor = feedback.sponsor
+        api.feedback.sources.conversation_source_check = feedback.source_check
+        api.feedback.effects.learning.conversation_dispatch_guard = True
+        learning = api.feedback.effects.learning.runtime.execution
+
+        learning.conversation_dispatch_guard = feedback.learning_guard
+    child_operations = PostgresRuntimeRepository(app.database, child_versions)
+    child_execution = ResearchExecution(
+        model=model,
+        operations=child_operations,
+        sessions=children.sessions,
+        artifacts=children.sessions.artifacts,
+        canonical=PostgresCanonicalIntentRepository(app.database),
+        authorization=app.service.authorization,
+        tools=tools,
+        telemetry=app.telemetry,
+        privacy=privacy,
+        focused_check=children.check,
+    )
+    app.runtime.register_execution_service(
+        child_versions.agent_definition,
+        RuntimeService(
+            repository=child_operations,
+            execution=child_execution,
+            authorization=app.service.authorization,
+            telemetry=app.telemetry,
+        ),
+    )
+    operations = PostgresRuntimeRepository(app.database, versions)
+    execution = ConversationExecution(
+        service,
+        model,
+        app.telemetry,
+        operations,
+        privacy,
+        finance,
+        input_price=binding.input_price_usd,
+        output_price=binding.output_price_usd,
+        handoffs=children,
+    )
+    app.runtime.register_execution_service(
+        versions.agent_definition,
+        RuntimeService(
+            repository=operations,
+            execution=execution,
+            authorization=app.service.authorization,
+            telemetry=app.telemetry,
+        ),
+    )
+    service.dispatcher = ConversationRuntimeDispatcher(
+        service, app.runtime, versions, research.program.limits, finance
+    )

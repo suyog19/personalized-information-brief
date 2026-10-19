@@ -215,6 +215,7 @@ def compose_research(
     *,
     personalization: PersonalizationPort | None = None,
     privacy: PrivacyReview | None = None,
+    funded_model: ModelPort | None = None,
 ) -> ResearchApplicationService | None:
     path_value = os.environ.get("PIB_RESEARCH_CONFIGURATION")
     if not path_value or os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":
@@ -234,10 +235,14 @@ def compose_research(
         or application.repository.deployed_versions.model != configuration.program.model
     ):
         return None
-    if configuration.program.personalization_approval_ref:
+    if funded_model is not None:
+        if configuration.discovery_mode != "DISABLED":
+            raise ValueError("Shared conversation funding requires zero paid source discovery")
+        research_model: ModelPort = funded_model
+    elif configuration.program.personalization_approval_ref:
         if configuration.discovery_mode != "DISABLED":
             raise ValueError("Personalized paid discovery requires shared aggregate accounting")
-        research_model: ModelPort = require_personalization_budget(
+        research_model = require_personalization_budget(
             application.model,
             privacy,
             configuration.program.personalization_approval_ref,

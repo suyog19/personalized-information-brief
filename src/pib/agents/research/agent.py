@@ -37,6 +37,7 @@ from pib.agents.research.skills import (
 from pib.core.attention import fingerprint
 from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE
 from pib.core.canonicalization import CanonicalIntent
+from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.research import SourceObservation, SupportStatus
 from pib.core.research_review import (
@@ -54,6 +55,18 @@ from pib.core.world import WorldProposal
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 from pib.persistence.research import ResearchPublication
+
+FOCUSED_GUIDANCE = """\nFocused investigation v0.1: focused_scope is the admitted
+evaluator target. Preserve exact_question, objective, time_scope/as_of and all
+inherited binding constraints. The unchanged parent CanonicalIntent supplies
+lineage and binding requirements, not an instruction to answer every parent
+question. Judge sufficiency/coverage ONLY against this exact child question.
+Partial/inconclusive outcomes are valid. Do not complete the parent need, rebase
+the canonical, propose World Knowledge, publish a parent brief, schedule monitoring
+or treat historical summaries/assistant answers as fresh inspected evidence.
+Use only explicitly admitted inspected observations/permits, preserving age,
+contradictions, rights and uncertainty. Missing evidence is not negative evidence.
+"""
 
 
 def project_declared_publication(
@@ -132,9 +145,13 @@ class ResearchAgent:
         response = await self._model.generate(
             ModelRequest(
                 operation_ref=operation_ref,
-                instructions=DECISION_INSTRUCTIONS + (GUIDANCE if input.advisory else ""),
+                instructions=DECISION_INSTRUCTIONS
+                + (GUIDANCE if input.advisory else "")
+                + (FOCUSED_GUIDANCE if input.focused_scope else ""),
                 input_json=input.model_dump_json(),
-                prompt_version=PROMPT_VERSION + ("-personalization-v0.1" if input.advisory else ""),
+                prompt_version=PROMPT_VERSION
+                + ("-personalization-v0.1" if input.advisory else "")
+                + ("-focused-v0.1" if input.focused_scope else ""),
                 output_schema_version=SCHEMA_VERSION,
                 max_output_tokens=self._max_output_tokens,
             ),
@@ -182,6 +199,7 @@ class ResearchAgent:
                         else SYNTHESIS_INSTRUCTIONS
                     )
                     + (GUIDANCE if input.advisory else "")
+                    + (FOCUSED_GUIDANCE if input.focused_scope else "")
                 ),
                 input_json=input.model_dump_json(),
                 prompt_version=(
@@ -199,6 +217,7 @@ class ResearchAgent:
                         else f"synthesis-{PROMPT_VERSION}"
                     )
                     + ("-personalization-v0.1" if input.advisory else "")
+                    + ("-focused-v0.1" if input.focused_scope else "")
                 ),
                 output_schema_version="research-world-synthesis-v0.1"
                 if world_synthesis
@@ -280,6 +299,7 @@ class ResearchReviewer:
         qualification_provenance_version: Literal["v0.1", "v0.2", "v0.3"] = "v0.1",
         continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
         advisory: dict[str, JsonValue] | None = None,
+        focused_scope: FocusedInvestigationScope | None = None,
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
         historical_context = tuple(
@@ -297,14 +317,24 @@ class ResearchReviewer:
             raise ValueError("independent review dialogue metadata exceeds bounds")
         if any(not item.strip() or len(item) > 8000 for item in dialogue_limitations):
             raise ValueError("independent review dialogue limitation invalid")
+        if focused_scope and (
+            world_knowledge_available or continuity_review or advisory or proposal.world_knowledge
+        ):
+            raise ValueError(
+                "focused child cannot inherit parent knowledge/personalization authority"
+            )
         criteria = (
-            f"independent-research-review-{continuity_review_version}"
-            if continuity_review
-            else "independent-research-review-v0.4"
-            if world_knowledge_available
-            else "independent-research-review-v0.3"
-            if proposal.world_knowledge
-            else REVIEW_VERSION
+            "independent-focused-research-review-v0.1"
+            if focused_scope
+            else (
+                f"independent-research-review-{continuity_review_version}"
+                if continuity_review
+                else "independent-research-review-v0.4"
+                if world_knowledge_available
+                else "independent-research-review-v0.3"
+                if proposal.world_knowledge
+                else REVIEW_VERSION
+            )
         )
         response_type = (
             (
@@ -319,6 +349,7 @@ class ResearchReviewer:
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
+                + (FOCUSED_GUIDANCE if focused_scope else "")
                 + (REVIEW_GUIDANCE if advisory else "")
                 + (
                     (
@@ -350,6 +381,11 @@ class ResearchReviewer:
                 input_json=json.dumps(
                     {
                         "intent": intent.model_dump(mode="json"),
+                        **(
+                            {"focused_scope": focused_scope.model_dump(mode="json")}
+                            if focused_scope
+                            else {}
+                        ),
                         "proposal": proposal.model_dump(mode="json"),
                         "observations": [item.model_dump(mode="json") for item in observations],
                         "observed_history": [item.model_dump(mode="json") for item in history],
@@ -394,6 +430,9 @@ class ResearchReviewer:
             **output.model_dump(),
             assessment_ref=operation_ref,
             assessment_version=criteria,
+            focused_scope_fingerprint=focused_scope.evaluator_fingerprint
+            if focused_scope
+            else None,
             historical_context_fingerprint=historical_fingerprint,
             personalization_context_fingerprint=fingerprint(advisory) if advisory else None,
             input_fingerprint=review_fingerprint(
@@ -405,6 +444,7 @@ class ResearchReviewer:
                 world_knowledge_available=world_knowledge_available,
                 continuity_review=continuity_review,
                 continuity_review_version=continuity_review_version,
+                focused_scope=focused_scope,
             ),
             assessed_at=assessed_at,
             publication_disposition=review_disposition(proposal, output),
@@ -418,5 +458,6 @@ class ResearchReviewer:
             world_knowledge_available=world_knowledge_available,
             continuity_review=continuity_review,
             continuity_review_version=continuity_review_version,
+            focused_scope=focused_scope,
         )
         return review

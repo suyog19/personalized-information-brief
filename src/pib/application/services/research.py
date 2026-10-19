@@ -80,6 +80,7 @@ class BriefDiagnostics(Protocol):
 
 
 class ResearchApplicationService:
+    external_activity_only: bool = False
     world_knowledge: WorldKnowledge | None = None
     attention: AttentionIntelligence | None = None
 
@@ -208,6 +209,8 @@ class ResearchApplicationService:
         execution_key: str | None = None,
         purpose: str = "research",
     ) -> dict[str, Any]:
+        if self.external_activity_only:
+            raise ProductError("UNAVAILABLE")
         if execution_key is not None and self.program.recurring_approval_ref is None:
             raise ProductError("UNAVAILABLE")
         record = await self._owned(principal, identity)
@@ -306,7 +309,11 @@ class ResearchApplicationService:
         if not await self._allowed(principal, "pii.context.read", identity):
             raise ProductError("NOT_FOUND")
         launch = await self.sessions.launch(principal, run_ref)
-        if launch is None or launch.admission.tracking_ref != identity:
+        if (
+            launch is None
+            or launch.admission.tracking_ref != identity
+            or launch.focused_scope is not None
+        ):
             raise ProductError("NOT_FOUND")
         runtime = await self.sessions.runtime_record(principal, run_ref)
         usage = (
@@ -584,7 +591,11 @@ class ResearchApplicationService:
     async def cancel(self, principal: Principal, identity: str, run_ref: str) -> dict[str, Any]:
         await self._owned(principal, identity)
         launch = await self.sessions.launch(principal, run_ref)
-        if launch is None or launch.admission.tracking_ref != identity:
+        if (
+            launch is None
+            or launch.admission.tracking_ref != identity
+            or launch.focused_scope is not None
+        ):
             raise ProductError("NOT_FOUND")
         if not await self._allowed(principal, "pii.research.execute", identity):
             raise ProductError("NOT_FOUND")

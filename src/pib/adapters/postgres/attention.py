@@ -591,6 +591,14 @@ class PostgresAttentionRepository:
         )
 
     async def feedback(self, principal: Principal, feedback: AttentionFeedback) -> None:
+        async with self.database.transaction() as cx:
+            await self.capture_feedback(cx, principal, feedback)
+
+    @staticmethod
+    async def capture_feedback(
+        cx: Connection, principal: Principal, feedback: AttentionFeedback
+    ) -> None:
+        """Existing capture, also usable inside an atomic explicit product admission."""
         feedback = AttentionFeedback.model_validate_json(feedback.model_dump_json())
         if contains_research_secret_or_payment_data(feedback.model_dump(mode="json")):
             raise ValueError("feedback technical privacy denied")
@@ -598,64 +606,62 @@ class PostgresAttentionRepository:
             owner_scope(principal),
             fingerprint(feedback.model_dump(mode="json", exclude={"recorded_at"})),
         )
-        async with self.database.transaction() as cx:
-            # Serialize source capture with the established owner lifecycle lock.
+        # Serialize source capture with the established owner lifecycle lock.
+        await cx.execute(
+            "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+            (scope + ":retention",),
+        )
+        brief = await (
             await cx.execute(
-                "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
-                (scope + ":retention",),
+                "SELECT * FROM pii.final_briefs WHERE owner_scope=%s AND brief_ref=%s "
+                "AND expires_at>clock_timestamp()",
+                (scope, feedback.brief_ref),
             )
-            brief = await (
-                await cx.execute(
-                    "SELECT * FROM pii.final_briefs WHERE owner_scope=%s AND brief_ref=%s "
-                    "AND expires_at>clock_timestamp()",
-                    (scope, feedback.brief_ref),
-                )
-            ).fetchone()
-            if not brief:
-                raise ValueError("feedback publication unavailable")
-            tracking = await (
-                await cx.execute(
-                    "SELECT id FROM pii.tracking WHERE owner_scope=%s AND id=%s "
-                    "AND removed_at IS NULL FOR UPDATE",
-                    (scope, brief["tracking_ref"]),
-                )
-            ).fetchone()
-            revoked = await (
-                await cx.execute(
-                    "SELECT 1 FROM pii.final_brief_revocations WHERE owner_scope=%s AND "
-                    "brief_ref=%s",
-                    (scope, feedback.brief_ref),
-                )
-            ).fetchone()
-            if tracking is None or revoked:
-                raise ValueError("feedback publication unavailable")
-            await _epoch(cx, scope)
-            old = await (
-                await cx.execute(
-                    "SELECT fingerprint FROM pii.attention_feedback "
-                    "WHERE owner_scope=%s AND feedback_ref=%s",
-                    (scope, feedback.feedback_ref),
-                )
-            ).fetchone()
-            if old:
-                if old["fingerprint"] != digest:
-                    raise ValueError("feedback idempotency conflict")
-                return
+        ).fetchone()
+        if not brief:
+            raise ValueError("feedback publication unavailable")
+        tracking = await (
             await cx.execute(
-                "INSERT INTO pii.attention_feedback VALUES(%s,%s,%s,%s,%s,%s,%s)",
-                (
-                    scope,
-                    feedback.feedback_ref,
-                    feedback.brief_ref,
-                    brief["run_ref"],
-                    digest,
-                    Jsonb(feedback.model_dump(mode="json")),
-                    brief["expires_at"],
-                ),
+                "SELECT id FROM pii.tracking WHERE owner_scope=%s AND id=%s "
+                "AND removed_at IS NULL FOR UPDATE",
+                (scope, brief["tracking_ref"]),
             )
+        ).fetchone()
+        revoked = await (
             await cx.execute(
-                "UPDATE pii.attention_epochs SET epoch=epoch+1 WHERE owner_scope=%s", (scope,)
+                "SELECT 1 FROM pii.final_brief_revocations WHERE owner_scope=%s AND brief_ref=%s",
+                (scope, feedback.brief_ref),
             )
+        ).fetchone()
+        if tracking is None or revoked:
+            raise ValueError("feedback publication unavailable")
+        await _epoch(cx, scope)
+        old = await (
+            await cx.execute(
+                "SELECT fingerprint FROM pii.attention_feedback "
+                "WHERE owner_scope=%s AND feedback_ref=%s",
+                (scope, feedback.feedback_ref),
+            )
+        ).fetchone()
+        if old:
+            if old["fingerprint"] != digest:
+                raise ValueError("feedback idempotency conflict")
+            return
+        await cx.execute(
+            "INSERT INTO pii.attention_feedback VALUES(%s,%s,%s,%s,%s,%s,%s)",
+            (
+                scope,
+                feedback.feedback_ref,
+                feedback.brief_ref,
+                brief["run_ref"],
+                digest,
+                Jsonb(feedback.model_dump(mode="json")),
+                brief["expires_at"],
+            ),
+        )
+        await cx.execute(
+            "UPDATE pii.attention_epochs SET epoch=epoch+1 WHERE owner_scope=%s", (scope,)
+        )
 
 
 async def validate_persisted_selection(

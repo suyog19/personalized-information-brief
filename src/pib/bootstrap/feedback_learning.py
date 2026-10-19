@@ -1,6 +1,7 @@
 """Trusted feedback origin handoff to existing User Understanding and Runtime."""
 
 import json
+from collections.abc import Awaitable, Callable
 from typing import Protocol, runtime_checkable
 
 from psycopg.types.json import Jsonb
@@ -49,6 +50,8 @@ class FeedbackSources:
     ) -> None:
         self.database, self.briefs, self.sanitizer = database, briefs, sanitizer
         self.restore, self.authorization = restore, authorization
+        self.conversation_sponsor: Callable[[Principal, str], Awaitable[None]] | None = None
+        self.conversation_source_check: Callable[[Principal, str], Awaitable[None]] | None = None
 
     async def load(
         self,
@@ -56,7 +59,12 @@ class FeedbackSources:
         feedback_ref: str,
         *,
         learning: bool = False,
+        sponsor: bool = True,
     ) -> AttentionFeedback:
+        if sponsor and self.conversation_sponsor:
+            await self.conversation_sponsor(principal, feedback_ref)
+        elif self.conversation_source_check:
+            await self.conversation_source_check(principal, feedback_ref)
         if not await self.restore.verify():
             raise KnowledgeDenied("Restore reconciliation required")
         if not feedback_ref.startswith("atf_"):
@@ -144,7 +152,7 @@ class FeedbackSources:
                 FeedbackLearningContext(
                     evidence_ref=e.ref,
                     feedback_ref=e.source_ref,
-                    context=await self.context(principal, e.source_ref),
+                    context=await self.context(principal, e.source_ref, sponsor=False),
                 )
                 for e in evidence
                 if e.source_ref.startswith("atf_")
@@ -168,10 +176,12 @@ class FeedbackSources:
             return
         evidence = await PostgresLearningEvidence(self.database).resolve(principal, feedback_refs)
         for item in evidence:
-            await self.load(principal, item.source_ref, learning=True)
+            await self.load(principal, item.source_ref, learning=True, sponsor=False)
 
-    async def context(self, principal: Principal, feedback_ref: str) -> FeedbackContext:
-        original = await self.load(principal, feedback_ref)
+    async def context(
+        self, principal: Principal, feedback_ref: str, *, sponsor: bool = True
+    ) -> FeedbackContext:
+        original = await self.load(principal, feedback_ref, sponsor=sponsor)
         async with self.database.transaction() as cx:
             row = await (
                 await cx.execute(
@@ -219,7 +229,7 @@ class FeedbackSources:
         )
         if not sanitized or len(sanitized) > 16000:
             raise KnowledgeDenied("Feedback contextual minimization unavailable")
-        await self.load(principal, feedback_ref)
+        await self.load(principal, feedback_ref, sponsor=sponsor)
         return FeedbackContext(
             description=sanitized,
             canonical_ref=row["canonical_ref"],
@@ -241,7 +251,7 @@ class FeedbackSources:
                 )
             ).fetchall()
         for row in rows:
-            await self.load(principal, row["feedback_ref"])
+            await self.load(principal, row["feedback_ref"], sponsor=False)
 
 
 class FeedbackLearning:
@@ -255,12 +265,26 @@ class FeedbackLearning:
         if versions.capability_versions.get("feedback-learning-review") != "v0.1":
             raise ValueError("Independent feedback learning review version required")
         self.sources, self.runtime, self.versions, self.limits = sources, runtime, versions, limits
+        self.conversation_dispatch_guard = False
 
     async def consider(
         self,
         principal: Principal,
         feedback_ref: str,
         position: int,
+    ) -> tuple[str, str | None]:
+        if self.conversation_dispatch_guard:
+            from pib.model.guarded import model_dispatch_scope
+
+            async def check() -> None:
+                await self.sources.load(principal, feedback_ref, learning=True)
+
+            async with model_dispatch_scope(check):
+                return await self._consider(principal, feedback_ref, position)
+        return await self._consider(principal, feedback_ref, position)
+
+    async def _consider(
+        self, principal: Principal, feedback_ref: str, position: int
     ) -> tuple[str, str | None]:
         # All values originate in reviewed effect positions and trusted source lookup.
         if position < 0 or position >= 12:

@@ -4,11 +4,12 @@ These value objects deliberately do not create retention policies, IAM permissio
 canonical intents or provider allowances. Trusted application admission is separate.
 """
 
+import hashlib
+import json
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field, model_validator
 
-from pib.core.final_brief import fingerprint
 from pib.core.research import CanonicalIntentLink
 from pib.core.types import Contract
 
@@ -16,6 +17,15 @@ Ref = Annotated[str, Field(min_length=1, max_length=256, pattern=r"\S")]
 Text = Annotated[str, Field(min_length=1, max_length=8000, pattern=r"\S")]
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 TimeScope = Literal["HISTORICAL", "CURRENT", "UNRESOLVED"]
+
+
+def fingerprint(value: object) -> str:
+    # Same canonical representation used by existing Core assurance contracts.
+    return hashlib.sha256(
+        json.dumps(
+            value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode()
+    ).hexdigest()
 
 
 class ConversationFence(Contract):
@@ -144,6 +154,8 @@ class CapabilityProposal(Contract):
     objective: Text
     uncertainty: Text | None
     depends_on: tuple[Ref, ...] = Field(max_length=12)
+    question_time_scope: TimeScope | None = Field(default=None, exclude_if=lambda v: v is None)
+    as_of: AwareDatetime | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class ConversationOutcome(Contract):
@@ -290,6 +302,7 @@ class FocusedInvestigationScope(Contract):
     interpretation_basis_refs: tuple[Ref, ...] = Field(min_length=1, max_length=40)
     authorization_mode: Literal["CURRENT_BRIEF", "EXPLICIT_HISTORICAL_BRIEF"]
     context_fingerprint: Digest
+    deadline: AwareDatetime | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def coherent(self) -> "FocusedInvestigationScope":
@@ -307,9 +320,123 @@ class FocusedInvestigationScope(Contract):
         return fingerprint(self.model_dump(mode="json"))
 
 
+class ConversationEffectReceipt(Contract):
+    proposal_ref: Ref
+    capability: Literal[
+        "FOCUSED_INVESTIGATION", "FEEDBACK", "INTENT_REVISION", "SCHEDULING", "COMMUNICATION"
+    ]
+    status: Literal[
+        "DENIED",
+        "UNSUPPORTED",
+        "CLARIFICATION_REQUIRED",
+        "ADMITTED",
+        "DISPATCHED",
+        "PENDING",
+        "COMMITTED",
+        "NO_CHANGE",
+        "REJECTED",
+        "FAILED",
+        "CANCELLED",
+        "STALE",
+        "BLOCKED_DEPENDENCY",
+    ]
+    owner_operation_ref: Ref | None
+    result_ref: Ref | None
+    reason_code: Ref
+
+
+class ConversationCompletion(Contract):
+    """Application-owned immutable release record, with complete review attribution."""
+
+    version: Literal["conversation-completion-v0.2"] = "conversation-completion-v0.2"
+    original_question: Text
+    manifest: ContextManifest
+    review_manifest: ContextManifest | None = None
+    proposal: ConversationProposal
+    reviews: dict[Ref, AnswerReview] = Field(max_length=12)
+    fixed_codes: dict[Ref, Literal["ACKNOWLEDGED", "WITHHELD"]] = Field(max_length=12)
+    effects: tuple[ConversationEffectReceipt, ...] = Field(max_length=12)
+
+    @model_validator(mode="after")
+    def bound(self) -> "ConversationCompletion":
+        self.proposal.validate_context(self.manifest)
+        if self.reviews and self.review_manifest is None:
+            raise ValueError("generated responses require purpose-bound review context")
+        if self.review_manifest is not None and (
+            self.review_manifest.purpose != "ANSWER_REVIEW"
+            or self.review_manifest.model_dump(exclude={"purpose"})
+            != self.manifest.model_dump(exclude={"purpose"})
+        ):
+            raise ValueError("review context must preserve all cumulative dependencies")
+        outcomes = {o.outcome_ref: o for o in self.proposal.outcomes}
+        if set(self.reviews) & set(self.fixed_codes) or not (
+            set(self.reviews) | set(self.fixed_codes)
+        ).issubset(outcomes):
+            raise ValueError("conversation release attribution differs")
+        receipts = tuple(
+            e.content_sha256
+            for e in self.manifest.entries
+            if e.information_class == "OWNER_RECEIPT"
+        )
+        for ref, outcome in outcomes.items():
+            if outcome.text is None:
+                if ref in self.reviews or ref in self.fixed_codes:
+                    raise ValueError("content-free proposal cannot have a textual release")
+                continue
+            if ref in self.fixed_codes:
+                code = self.fixed_codes[ref]
+                if outcome.text != SAFE_RESPONSES[code] or outcome.claims:
+                    raise ValueError("only exact application fixed forms avoid review")
+                if code == "ACKNOWLEDGED" and outcome.kind != "ACKNOWLEDGMENT":
+                    raise ValueError("acknowledgment form differs")
+            else:
+                review = self.reviews.get(ref)
+                target = AnswerReviewInput(
+                    original_question=self.original_question,
+                    manifest=self.review_manifest or self.manifest,
+                    outcome=outcome,
+                    receipt_fingerprints=receipts,
+                )
+                # Rejected answers may be retained privately but never projected as text.
+                if review is None or review.input_fingerprint != target.digest:
+                    raise ValueError("generated text lacks its exact final-answer review")
+        proposed = {p.proposal_ref: p for p in self.proposal.handoffs}
+        if len({e.proposal_ref for e in self.effects}) != len(self.effects) or any(
+            e.proposal_ref not in proposed or e.capability != proposed[e.proposal_ref].capability
+            for e in self.effects
+        ):
+            raise ValueError("owner receipt differs from admitted proposal")
+        return self
+
+    def visible_outcomes(self) -> tuple[ConversationOutcome, ...]:
+        receipts = tuple(
+            e.content_sha256
+            for e in self.manifest.entries
+            if e.information_class == "OWNER_RECEIPT"
+        )
+        satisfied = {e.proposal_ref for e in self.effects if e.status in {"COMMITTED", "NO_CHANGE"}}
+        released = []
+        for outcome in self.proposal.outcomes:
+            if not set(outcome.depends_on).issubset(satisfied):
+                continue
+            accepted = outcome.text is not None and (
+                outcome.outcome_ref in self.fixed_codes
+                or AnswerReviewInput(
+                    original_question=self.original_question,
+                    manifest=self.review_manifest or self.manifest,
+                    outcome=outcome,
+                    receipt_fingerprints=receipts,
+                ).accepted(self.reviews[outcome.outcome_ref])
+            )
+            if accepted:
+                satisfied.add(outcome.outcome_ref)
+                released.append(outcome)
+        return tuple(released)
+
+
 # Application-owned fixed forms; a generator cannot claim a review exemption.
 SAFE_RESPONSES = {
-    "ACKNOWLEDGED": "Thank you. No changes have been made.",
+    "ACKNOWLEDGED": "Thank you. I have received your message.",
     "UNAVAILABLE": "This conversation is currently unavailable.",
     "WITHHELD": "I cannot release an answer supported by the available evidence.",
     "RECONCILIATION_REQUIRED": "The operation needs reconciliation before it can continue.",

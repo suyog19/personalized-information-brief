@@ -20,6 +20,7 @@ from pib.application.user_understanding import (
     TaskPrivacyReview,
     UserUnderstandingService,
 )
+from pib.bootstrap.conversation_budget import ConversationFinancialBinding
 from pib.bootstrap.conversation_learning import ConversationLearningDispatcher, LearningSanitizer
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions
 from pib.bootstrap.feedback_execution import (
@@ -59,6 +60,7 @@ def compose_product_runtime(
     dapr_host: str = "127.0.0.1",
     dapr_port: str = "50001",
     feedback_configuration: FeedbackConfiguration | None = None,
+    conversation_binding: ConversationFinancialBinding | None = None,
 ) -> RuntimeAPI:
     """Required policy injections fail closed; no generic raw-chat fallback.
 
@@ -139,7 +141,9 @@ def compose_product_runtime(
     api = RuntimeAPI(
         app,
         authentication,
-        product=product_api(app, authentication, product),
+        product=product_api(
+            app, authentication, product, conversation_funded=conversation_binding is not None
+        ),
         retention=RetentionHousekeeper(
             database,
             PostgresEvidenceLifecycle(database, app.runtime, authorization),
@@ -203,4 +207,8 @@ def compose_product_runtime(
             feedback_versions,
             feedback_configuration,
         )
+    if conversation_binding is not None:
+        from pib.bootstrap.conversations import configure_conversations
+
+        configure_conversations(api, privacy, conversation_binding)
     return api

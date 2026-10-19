@@ -3,6 +3,9 @@
 import json
 import math
 import os
+from collections.abc import Awaitable, Callable
+from contextvars import ContextVar
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +14,7 @@ from pydantic import BaseModel
 from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.core.errors import ErrorCategory
 from pib.core.types import Contract, PositiveInt, Text
+from pib.model.guarded import has_model_dispatch_scope, revalidate_model_dispatch_scope
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
@@ -66,6 +70,10 @@ class LocalAcceptanceBudget:
         self.input_price, self.output_price = input_price, output_price
         self.continuation = continuation
         self._lock = LocalModelLock()
+        self._conversation_pre_dispatch: Callable[[str], Awaitable[None]] | None = None
+        self._conversation_activity: ContextVar[str | None] = ContextVar(
+            "conversation_activity", default=None
+        )
 
     def _save(self, ledger: dict[str, Any]) -> None:
         temporary = self.path.with_suffix(".pending")
@@ -73,10 +81,43 @@ class LocalAcceptanceBudget:
         os.replace(temporary, self.path)
 
     async def generate(self, request: ModelRequest, output_type: type[BaseModel]) -> ModelResponse:
+        if self._conversation_pre_dispatch is not None and not has_model_dispatch_scope():
+            raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CONVERSATION_ACTIVITY_REQUIRED")
+        await revalidate_model_dispatch_scope()
+        activity = self._conversation_activity.get()
+        if self._conversation_pre_dispatch is not None and activity:
+            await self._conversation_pre_dispatch(activity)
         # A local runtime has one worker process. Serialize its reservations and
         # persist before provider dispatch; restart retains used/ambiguous slots.
         async with self._lock:
             ledger = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if ledger.get("conversation_binding_fingerprint"):
+                activity = self._conversation_activity.get()
+                admitted = ledger.get("conversation_activities", {}).get(activity)
+                if (
+                    not activity
+                    or self._conversation_pre_dispatch is None
+                    or datetime.fromisoformat(ledger["conversation_expires_at"])
+                    <= datetime.now(UTC)
+                    or ledger.get("conversation_active") != activity
+                    or not admitted
+                    or admitted["status"] != "ADMITTED"
+                    or len(ledger["calls"]) - admitted["opening_calls"] >= admitted["calls_bound"]
+                ):
+                    raise fail(
+                        ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_ACTIVITY_REQUIRED"
+                    )
+                size = (
+                    len(request.instructions.encode())
+                    + len(request.input_json.encode())
+                    + len(json.dumps(structured_schema(output_type)).encode())
+                    + 1024
+                )
+                if (
+                    size > ledger["conversation_max_input_bytes"]
+                    or request.max_output_tokens > ledger["conversation_max_output_tokens"]
+                ):
+                    raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "CONVERSATION_CALL_BOUND")
             retained = self.continuation.retained_indices(ledger) if self.continuation else set()
             if ledger.get("single_attempt_per_operation"):
                 if any(

@@ -22,6 +22,11 @@ from pib.application.models import (
     TrackingList,
     TrackingView,
 )
+from pib.application.services.conversations import (
+    ConversationApplicationService,
+    OpenConversation,
+    SubmitConversation,
+)
 from pib.application.services.research import ResearchApplicationService
 from pib.application.services.tracking import TrackingService
 from pib.application.workbench import ResearchWorkbench
@@ -68,7 +73,9 @@ class ProductAPI:
         workbench: ResearchWorkbench | None = None,
         research: ResearchApplicationService | None = None,
         monitoring: FulfilmentService | None = None,
+        conversations: ConversationApplicationService | None = None,
     ) -> None:
+        self.conversations = conversations
         self.monitoring = monitoring
         self.research = research
         self.workbench = workbench
@@ -115,6 +122,85 @@ class ProductAPI:
                     raise ProductError("UNAVAILABLE") from None
                 raise ProductError("NOT_AUTHENTICATED") from None
             method, path = scope["method"], scope["path"]
+            conversation_route = re.fullmatch(
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/briefs/(brf_[a-f0-9]{32})/conversations"
+                r"(?:/(cvt_[a-f0-9]{32})(?:/(turns|close|cancel|remove))?)?",
+                path,
+            )
+            if conversation_route:
+                if self.conversations is None:
+                    raise ProductError("UNAVAILABLE")
+                if scope.get("query_string", b""):
+                    raise ProductError("INVALID_REQUEST")
+                identity, brief_ref, thread_ref, action = conversation_route.groups()
+                if method == "GET" and action is None:
+                    result = (
+                        await self.conversations.read(principal, identity, brief_ref, thread_ref)
+                        if thread_ref
+                        else await self.conversations.list(principal, identity, brief_ref)
+                    )
+                elif method == "POST":
+                    if headers.get(b"content-type", b"").split(b";", 1)[0] != b"application/json":
+                        raise ProductError("INVALID_REQUEST")
+                    body = await self.body(receive)
+                    if thread_ref is None:
+                        result = await self.conversations.create(
+                            principal, identity, brief_ref, parse(OpenConversation, body)
+                        )
+                    elif action == "turns":
+                        result = await self.conversations.submit(
+                            principal,
+                            identity,
+                            brief_ref,
+                            thread_ref,
+                            parse(SubmitConversation, body),
+                        )
+                    elif action in {"close", "remove"}:
+                        if (
+                            set(body) != {"expected_revision"}
+                            or type(body["expected_revision"]) is not int
+                            or body["expected_revision"] < 0
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        await self.conversations.parent(principal, identity, brief_ref)
+                        transition = (
+                            self.conversations.repository.close
+                            if action == "close"
+                            else self.conversations.repository.remove
+                        )
+                        await transition(
+                            principal, identity, brief_ref, thread_ref, body["expected_revision"]
+                        )
+                        result = (
+                            {"removed": True}
+                            if action == "remove"
+                            else await self.conversations.read(
+                                principal, identity, brief_ref, thread_ref
+                            )
+                        )
+                    elif action == "cancel":
+                        if (
+                            set(body) != {"turn_id"}
+                            or not isinstance(body["turn_id"], str)
+                            or not re.fullmatch(r"ctn_[a-f0-9]{32}", body["turn_id"])
+                            or self.conversations.dispatcher is None
+                        ):
+                            raise ProductError("INVALID_REQUEST")
+                        current = await self.conversations.read(
+                            principal, identity, brief_ref, thread_ref
+                        )
+                        if body["turn_id"] not in {t["id"] for t in current["turns"]}:
+                            raise ProductError("NOT_FOUND")
+                        await self.conversations.dispatcher.cancel(principal, body["turn_id"])
+                        result = await self.conversations.read(
+                            principal, identity, brief_ref, thread_ref
+                        )
+                    else:
+                        raise ProductError("INVALID_REQUEST")
+                else:
+                    raise ProductError("INVALID_REQUEST")
+                await self.reply(send, 200, result)
+                return
             if method == "GET" and path == "/api/v1/capabilities":
                 allowed = self.workbench is not None and await self.workbench.permitted(principal)
                 await self.reply(send, 200, {"research_workbench": allowed})
@@ -201,7 +287,8 @@ class ProductAPI:
                 await self.reply(send, 200, details.model_dump(mode="json"))
                 return
             monitoring_route = re.fullmatch(
-                r"/api/v1/tracking/(trk_[a-f0-9]{32})/monitoring(?:/(pause|resume|complete|reactivate))?",
+                r"/api/v1/tracking/(trk_[a-f0-9]{32})/monitoring(?:/(pause|res"
+                "ume|complete|reactivate))?",
                 path,
             )
             if monitoring_route:

@@ -105,6 +105,17 @@ class FeedbackExecution:
         return "feedback:" + str(record.working_state["feedback_ref"])
 
     async def step(self, record: AgentRunRecord) -> StepResult:
+        if self.sources.conversation_sponsor is not None:
+            from pib.model.guarded import model_dispatch_scope
+
+            async def guard() -> None:
+                await self.sources.load(record.principal, str(record.working_state["feedback_ref"]))
+
+            async with model_dispatch_scope(guard):
+                return await self._step(record)
+        return await self._step(record)
+
+    async def _step(self, record: AgentRunRecord) -> StepResult:
         ref, principal = str(record.working_state["feedback_ref"]), record.principal
         original = await self.sources.observation(principal, ref)
         context = await self.sources.context(principal, ref)
@@ -187,6 +198,10 @@ class FeedbackDispatcher:
                     "SELECT o.feedback_ref FROM pii.feedback_learning_origins o "
                     "JOIN pii.attention_feedback f USING(owner_scope,feedback_ref) "
                     "WHERE o.owner_scope=%s AND f.expires_at>clock_timestamp() "
+                    "AND (NOT EXISTS(SELECT 1 FROM pii.conversation_feedback_bindings c "
+                    "WHERE c.owner_scope=o.owner_scope AND c.feedback_ref=o.feedback_ref) "
+                    "OR EXISTS(SELECT 1 FROM pii.feedback_dispatches d "
+                    "WHERE d.owner_scope=o.owner_scope AND d.feedback_ref=o.feedback_ref)) "
                     "AND o.feedback_ref>%s ORDER BY o.feedback_ref LIMIT 20",
                     (owner_scope(p), self.cursor),
                 )

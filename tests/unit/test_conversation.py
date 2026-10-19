@@ -395,7 +395,7 @@ def test_application_fixed_response_avoids_models_but_not_authorization():
     result = asyncio.run(
         fixed_response("ACKNOWLEDGED", context.manifest, revalidate=check, now=lambda: now)
     )
-    assert result == "Thank you. No changes have been made." and checks == [1]
+    assert result == "Thank you. I have received your message." and checks == [1]
     with pytest.raises(ValueError):
         asyncio.run(
             fixed_response(
@@ -492,3 +492,65 @@ def test_owner_receipt_hash_requires_actual_content_in_review_context():
     assert target.receipt_fingerprints
     with pytest.raises(ValidationError):
         changed(target, receipt_fingerprints=())
+
+
+@pytest.mark.parametrize("status", ["PENDING", "FAILED", "DENIED", "COMMITTED"])
+def test_release_vetoes_dependent_outcomes_but_preserves_independent_siblings(status):
+    from pib.core.conversation import (
+        CapabilityProposal,
+        ConversationCompletion,
+        ConversationEffectReceipt,
+    )
+
+    _, context = context_fixture()
+    independent = outcome_fixture()
+    dependent = changed(
+        independent, outcome_ref="answer:dependent", depends_on=("handoff:fixture",)
+    )
+    handoff = CapabilityProposal(
+        proposal_ref="handoff:fixture",
+        capability="FEEDBACK",
+        original_turn_ref=context.manifest.turn_ref,
+        objective="Original feedback",
+        uncertainty=None,
+        depends_on=(),
+    )
+    proposal = ConversationProposal(
+        context_fingerprint=context.manifest.digest,
+        outcomes=(independent, dependent),
+        handoffs=(handoff,),
+    )
+    review_manifest = changed(context.manifest, purpose="ANSWER_REVIEW")
+    reviews = {}
+    for outcome in proposal.outcomes:
+        target = AnswerReviewInput(
+            original_question="Explain",
+            manifest=review_manifest,
+            outcome=outcome,
+            receipt_fingerprints=(),
+        )
+        reviews[outcome.outcome_ref] = AnswerReview(
+            input_fingerprint=target.digest,
+            verdict="ACCEPT",
+            objections=(),
+            required_qualifications=(),
+        )
+    result = ConversationCompletion(
+        original_question="Explain",
+        manifest=context.manifest,
+        proposal=proposal,
+        review_manifest=review_manifest,
+        reviews=reviews,
+        fixed_codes={},
+        effects=(
+            ConversationEffectReceipt(
+                proposal_ref=handoff.proposal_ref,
+                capability="FEEDBACK",
+                status=status,
+                owner_operation_ref=None,
+                result_ref=None,
+                reason_code="FIXTURE_RECEIPT",
+            ),
+        ),
+    )
+    assert len(result.visible_outcomes()) == (2 if status == "COMMITTED" else 1)

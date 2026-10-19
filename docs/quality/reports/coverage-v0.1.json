@@ -3,7 +3,7 @@
   "baseline_revision": "cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66",
   "input_sha256": {
     "docs/product/pii-functional-capability-baseline.xlsx": "913098ff017da6213a960b09a48535b741fbe8e419349d6c2ee681ac432292cf",
-    "docs/quality/registry-v0.1.json": "a2170d5a7505e61671cfe49660a2ae670d7693c946b6c6cf5c6795ee429730f5",
+    "docs/quality/registry-v0.1.json": "550281df191ce4b728610a8c6b9f3e80e462d5a1e300c5f350d27c5825a2d7d2",
     "docs/quality/nfr-v0.1.json": "2e4c764ae48f4cab47f65444c7b375655d40fe477132249a3ce59d8feac7211b",
     "docs/quality/schemas/registry-v0.1.schema.json": "c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef",
     "docs/quality/schemas/nfr-v0.1.schema.json": "dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279",

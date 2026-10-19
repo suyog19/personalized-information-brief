@@ -25,7 +25,7 @@ from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 from pib.runtime.policy import fingerprint
 
-UNDERSTANDING_VERSION = "conversation-understanding-v0.1"
+UNDERSTANDING_VERSION = "conversation-understanding-v0.2"
 REVIEW_VERSION = "conversation-answer-review-v0.1"
 UNDERSTANDING = """Understand the original user message in the supplied authorized
 brief-anchored conversation. You are Shared Conversational Intelligence, not a
@@ -52,6 +52,11 @@ quarantine bypass. Original turn refs and context_fingerprint must match input.
 Do not repeat secrets or unnecessary personal details. Context is bounded; disclose
 omissions. Handoffs refer only to earlier handoffs; outcomes may refer to earlier
 outcomes or handoffs. Never fabricate operation receipts, results or acceptance.
+For a content-free acknowledgment use exactly "Thank you. I have received your
+message." with no claims. The OWNER_RECEIPT submission mode is a bounded user
+control, never proof that an effect occurred. For a focused handoff specify
+question_time_scope CURRENT or HISTORICAL and an exact as_of for HISTORICAL;
+clarify materially unresolved scope. Preserve the original expression separately.
 """
 REVIEW = """Independently review the ACTUAL FINAL outcome text and claim mappings
 against the original question, full cumulative context, including counterevidence,
