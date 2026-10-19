@@ -1,5 +1,44 @@
 # Cluster 5 engineering integration continuation v0.1
 
+## 19 October: separately authorized final verification expenditure
+
+The owner now authorizes one latest-head PR #90 hosted cycle, maximum USD0.50,
+including Foundation/FAST/integration/browser/cohort/Onboarding, with no speculative
+rerun. Before pushing, independently review only the integration-job timeout change
+from 20 to 30 minutes. The measured local suite alone took 19m44s; installation,
+Dapr/PostgreSQL setup, UI build and browser verification also belong to this job.
+The workflow adjustment adds bounded execution time without changing a test,
+selector, condition, required job, publication rule or Foundation veto.
+
+Independent reviewer `/root/timeout_review` approves the actual timeout delta
+atop `749c5fe`: no Critical/Major findings, no other workflow change, only Foundation
+and Onboarding triggered for this PR. Independent CI routing/cohort tests: 31 PASS,
+one expected Windows skip for native Linux ACL (already separately passed in Linux).
+Author's same focused check also passes; diff formatting and onboarding pass before
+commit/push. The earlier full engineering/source review and 468-case local result
+remain applicable because application source and tests are unchanged.
+
+Revised timeout sum including Onboarding: 55 Linux job-minutes. Allowing seven
+additional rounded/setup minutes gives 62 x USD0.006 = USD0.372 compute exposure,
+leaving USD0.128 inside the authorized USD0.50 for storage/measurement uncertainty.
+Account allowances/invoice remain unknown; monitor actual jobs/artifacts, cancel
+unexpected exposure and stop if the ceiling is insufficient. No FULL, parallel
+dispatch, speculative rerun or second cycle is authorized.
+
+Only after engineering checks pass, the owner authorizes the separately scoped
+demo pilot: maximum USD3 within the original USD10 cumulative model budget and
+maximum 24 total model/provider calls, including every billable component. Stop
+at either limit; reconcile the authoritative retained prefix and reserve bounded
+exposure before each dispatch. No historical frozen Gate C campaign is reopened
+or relabelled. Existing prepared packet and positive/OFF-control plan below apply.
+Actual IAM, sanitized data, runner/config/rights/source revision freeze and verified
+inclusive enforcement remain dispatch prerequisites. Preserve outputs, uncertainty,
+defects, provenance and financial records. Stop before the pilot on a genuine
+Critical/Major CI regression. Final owner acceptance is required before any merge;
+no main change, deployment, full functional acceptance or deferred-scope promotion.
+
+Earlier authorization states below remain historical.
+
 ## 19 October 2026: minimum demo-scope closure continuation
 
 The owner resumed unpaid corrections, reconciliation, tests and independent review,
