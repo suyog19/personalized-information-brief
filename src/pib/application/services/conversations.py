@@ -22,6 +22,13 @@ from pib.core.conversation_context import canonical_conversation_view
 from pib.core.errors import PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
+from pib.memory.task_privacy import (
+    Path,
+    TaskPrivacyBuilder,
+    admitted_evidence_bindings,
+    canonical_bindings,
+    published_content_bindings,
+)
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.persistence.conversations import ConversationRepository, ConversationThread
 from pib.persistence.final_briefs import PublishedBrief
@@ -315,6 +322,7 @@ class ConversationApplicationService:
             principal, request["tracking_ref"], request["brief_ref"], work["thread_ref"]
         )
         now, entries, content = utc_now(), [], {}
+        privacy_builder = TaskPrivacyBuilder()
 
         def add(
             ref: str,
@@ -327,6 +335,8 @@ class ConversationApplicationService:
             rights: str,
             origins: tuple[str, ...],
             dependencies: tuple[str, ...] = (),
+            privacy_body: Any = None,
+            privacy_bindings: Any = None,
         ) -> None:
             if len(text) > 8000:
                 raise ProductError("UNAVAILABLE")
@@ -353,6 +363,9 @@ class ConversationApplicationService:
                 )
             )
             content[ref] = text
+            privacy_builder.add(
+                kind, text if privacy_body is None else privacy_body, privacy_bindings
+            )
 
         add(
             brief.brief_ref,
@@ -363,6 +376,8 @@ class ConversationApplicationService:
             until=brief.expires_at,
             rights=brief.research_review_ref,
             origins=(brief.run_ref,),
+            privacy_body=brief.content.model_dump(mode="json"),
+            privacy_bindings=published_content_bindings(brief),
         )
         if self.canonical is not None:
             record = await self.briefs._owned(principal, fence.tracking_ref)
@@ -382,6 +397,8 @@ class ConversationApplicationService:
                 until=thread.expires_at,
                 rights=thread.policy_ref,
                 origins=(brief.brief_ref,),
+                privacy_body=canonical_conversation_view(accepted),
+                privacy_bindings=canonical_bindings(accepted),
             )
         for permit in brief.permits if originals else ():
             observation = next(o for o in originals if o.observation_ref == permit.observation_ref)
@@ -407,6 +424,21 @@ class ConversationApplicationService:
                 rights=permit.rights_ref,
                 origins=(observation.tool_operation_ref,),
                 dependencies=(brief.run_ref,),
+                privacy_body={
+                    "observation": observation.model_dump(mode="json"),
+                    "assessments": assessments,
+                    "attribution": permit.model_dump(mode="json"),
+                },
+                privacy_bindings=admitted_evidence_bindings(
+                    observation,
+                    permit,
+                    tuple(
+                        a
+                        for a in brief.assessments
+                        if a.observation_ref == observation.observation_ref
+                    ),
+                    {o.observation_ref for o in originals},
+                ),
             )
         for turn in turns:
             add(
@@ -422,13 +454,14 @@ class ConversationApplicationService:
             if turn.turn_ref == turn_ref:
                 break
             if self.investigations:
+                child_sources = await self.investigations.context_sources(principal, turn.turn_ref)
                 for (
                     observed,
                     permit,
                     assessments,
                     expiry,
                     child_ref,
-                ) in await self.investigations.context_sources(principal, turn.turn_ref):
+                ) in child_sources:
                     add(
                         observed.observation_ref,
                         "RESEARCH_EVIDENCE",
@@ -450,6 +483,29 @@ class ConversationApplicationService:
                         rights=permit.rights_ref,
                         origins=(observed.tool_operation_ref,),
                         dependencies=(child_ref,),
+                        privacy_body={
+                            "observation": observed.model_dump(mode="json"),
+                            "assessments": [
+                                a.model_dump(mode="json")
+                                for a in assessments
+                                if a.observation_ref == observed.observation_ref
+                            ],
+                            "attribution": permit.model_dump(mode="json"),
+                            "child_investigation": child_ref,
+                        },
+                        privacy_bindings={
+                            **admitted_evidence_bindings(
+                                observed,
+                                permit,
+                                tuple(
+                                    a
+                                    for a in assessments
+                                    if a.observation_ref == observed.observation_ref
+                                ),
+                                {source[0].observation_ref for source in child_sources},
+                            ),
+                            ("child_investigation",): child_ref,
+                        },
                     )
             prior = None
             if turn.state == "COMPLETED":
@@ -514,4 +570,70 @@ class ConversationApplicationService:
             ),
         )
         await self.revalidate(principal, turn_ref)
-        return SelectedContext(manifest=manifest, content=content)
+        selected = SelectedContext(manifest=manifest, content=content)
+        # Every disclosed manifest value is either explicitly resolved structural
+        # metadata or remains screened narrative; no field-name trust promotion.
+        metadata = manifest.model_dump(mode="json")
+        metadata_bindings: dict[Path, str] = {
+            ("thread_ref",): thread.thread_ref,
+            ("turn_ref",): turn_ref,
+            ("thread_policy_ref",): thread.policy_ref,
+        }
+        for field in ("owner_scope", "tracking_ref", "brief_ref", "edit_token"):
+            metadata_bindings[("fence", field)] = getattr(fence, field)
+        for field in ("parent_intent", "current_intent"):
+            metadata_bindings[("fence", field, "canonical_ref")] = getattr(
+                fence, field
+            ).canonical_ref
+        for index, entry in enumerate(entries):
+            for field in (
+                "entry_ref",
+                "source_ref",
+                "source_version",
+                "authorization_resource",
+                "policy_ref",
+                "rights_ref",
+                "attribution_ref",
+                "content_sha256",
+            ):
+                metadata_bindings[("entries", index, field)] = getattr(entry, field)
+            for field in ("origin_refs", "dependency_refs"):
+                for j, ref in enumerate(getattr(entry, field)):
+                    metadata_bindings[("entries", index, field, j)] = ref
+        privacy_builder.add("CONTEXT_MANIFEST", metadata, metadata_bindings)
+        selected._privacy_document = privacy_builder.build(
+            "CONVERSATION_CONTEXT", fingerprint(selected.model_dump(mode="json"))
+        )
+        return selected
+
+    async def attest_context(
+        self, principal: Principal, turn_ref: str, saved: SelectedContext
+    ) -> SelectedContext:
+        fresh = await self.context(principal, turn_ref)
+        if (
+            saved.content != fresh.content
+            or saved.manifest.model_dump(exclude={"assembled_at", "entries"})
+            != fresh.manifest.model_dump(exclude={"assembled_at", "entries"})
+            or [e.model_dump(exclude={"observed_at"}) for e in saved.manifest.entries]
+            != [e.model_dump(exclude={"observed_at"}) for e in fresh.manifest.entries]
+        ):
+            raise ProductError("UNAVAILABLE")
+        assert fresh._privacy_document is not None
+        from dataclasses import replace
+
+        # Reconstruct the original projection exactly, including its persisted
+        # operational timestamps. Fresh assembly time must not mint a new paid
+        # privacy operation after restart when the admitted package is unchanged.
+        projection = json.loads(fresh._privacy_document.projected_json)
+        original_metadata = saved.manifest.model_dump(mode="json")
+        for part in projection["parts"]:
+            if part["role"] == "CONTEXT_MANIFEST":
+                part["content"]["assembled_at"] = original_metadata["assembled_at"]
+                for i, entry in enumerate(original_metadata["entries"]):
+                    part["content"]["entries"][i]["observed_at"] = entry["observed_at"]
+        saved._privacy_document = replace(
+            fresh._privacy_document,
+            source_fingerprint=fingerprint(saved.model_dump(mode="json")),
+            projected_json=json.dumps(projection, ensure_ascii=False, separators=(",", ":")),
+        )
+        return saved

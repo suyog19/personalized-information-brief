@@ -62,6 +62,12 @@ from pib.memory.research_privacy import (
     contains_research_secret_or_payment_data,
     mask_research_opaque_identities,
 )
+from pib.memory.task_privacy import (
+    TaskPrivacyBuilder,
+    TypedTaskPrivacyReview,
+    canonical_bindings,
+    observation_bindings,
+)
 from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
@@ -69,7 +75,7 @@ from pib.observability.ports import TelemetryPort
 from pib.persistence.final_briefs import publication_source_catalog
 from pib.persistence.models import ConversationEvidence
 from pib.persistence.ports import CanonicalIntentRepository
-from pib.persistence.research import ResearchRepository
+from pib.persistence.research import ResearchRepository, ResearchStorageRecord
 from pib.persistence.research_execution import (
     ResearchCompletion,
     ResearchEvent,
@@ -209,6 +215,7 @@ class ResearchToolsPort(ToolProvider, Protocol):
 
 
 class ResearchSessionRepository(Protocol):
+    async def live_record(self, principal: Principal, run_ref: str) -> ResearchStorageRecord: ...
     async def launch(self, principal: Principal, run_ref: str) -> ResearchLaunch | None: ...
     async def program_ready(self, program: ResearchProgram) -> bool: ...
     async def event(
@@ -804,25 +811,95 @@ class ResearchExecution:
         )
         if launch.focused_scope is not None:
             await context_check()
-            if not isinstance(
-                self.privacy, TaskPrivacyReview
-            ) or not await self.privacy.permit_task_output(principal, context.model_dump_json()):
+            permits = {
+                p.observation_ref: p for p in await self.sessions.permits(principal, run_ref)
+            }
+            body = context.model_dump(mode="json")
+            bindings = {
+                ("run_ref",): run_ref,
+                **{
+                    ("intent", *path): value
+                    for path, value in canonical_bindings(intent).items()
+                    if path != ("authority_fingerprint",)
+                },
+            }
+            # The focused scope is the exact immutable admitted launch, not a model proposal.
+            scope = launch.focused_scope
+            assert scope is not None
+            for field in ("child_ref", "thread_ref", "turn_ref", "context_fingerprint"):
+                bindings[("focused_scope", field)] = getattr(scope, field)
+            for field in ("owner_scope", "tracking_ref", "brief_ref", "edit_token"):
+                bindings[("focused_scope", "fence", field)] = getattr(scope.fence, field)
+            for field in ("parent_intent", "current_intent"):
+                bindings[("focused_scope", "fence", field, "canonical_ref")] = getattr(
+                    scope.fence, field
+                ).canonical_ref
+            for index, ref in enumerate(scope.interpretation_basis_refs):
+                bindings[("focused_scope", "interpretation_basis_refs", index)] = ref
+            for index, history_item in enumerate(history):
+                bindings[("history", index, "action_ref")] = history_item.action_ref
+                for j, ref in enumerate(history_item.observation_refs):
+                    if ref not in {source.observation_ref for source in sources}:
+                        raise ValueError("history observation outside admitted sources")
+                    bindings[("history", index, "observation_refs", j)] = ref
+            for index, source_scope in enumerate(source_scopes):
+                for field in ("scope_ref", "rights_ref", "license_ref"):
+                    bindings[("source_scopes", index, field)] = getattr(source_scope, field)
+            for index, dialogue_turn in enumerate(dialogue):
+                bindings[("original_dialogue", index, "evidence_ref")] = dialogue_turn.evidence_ref
+            for index, source in enumerate(sources):
+                permit = permits.get(source.observation_ref)
+                if permit is None:
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_SOURCE_PERMIT_MISSING")
+                bindings.update(
+                    {
+                        ("observations", index, *path): value
+                        for path, value in observation_bindings(source, permit).items()
+                    }
+                )
+            for index, window in enumerate(context.inspection_windows):
+                bindings[("inspection_windows", index, "observation_ref")] = window.observation_ref
+            builder = TaskPrivacyBuilder()
+            builder.add("RESEARCH_INPUT", body, bindings)
+            document = builder.build(
+                "FOCUSED_CONTEXT", fingerprint(context.model_dump(mode="json"))
+            )
+            if not (
+                await self.privacy.permit_task_context(principal, document)
+                if isinstance(self.privacy, TypedTaskPrivacyReview)
+                else isinstance(self.privacy, TaskPrivacyReview)
+                and await self.privacy.permit_task_output(principal, context.model_dump_json())
+            ):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "FOCUSED_CONTEXT_DENIED")
         if advisory_context is not None or launch.focused_scope is not None:
             # Screen before the durable model ledger and independent critic.
             from pib.model.guarded import RevalidatingModel
 
-            async def screen(response: ModelResponse) -> None:
+            async def screen_research(
+                request: ModelRequest, response: ModelResponse, output_type: type[BaseModel]
+            ) -> None:
                 assert self.privacy is not None
-                if contains_research_secret_or_payment_data(response.output) or not (
-                    isinstance(self.privacy, TaskPrivacyReview)
-                    and await self.privacy.permit_task_output(
-                        principal, json.dumps(response.output)
-                    )
+                if launch.focused_scope is not None and isinstance(
+                    self.privacy, TypedTaskPrivacyReview
                 ):
+                    from pib.application.task_privacy_outputs import research_output_document
+
+                    document = research_output_document(output_type, response.output, context)
+                    permitted = await self.privacy.permit_task_context(principal, document)
+                else:
+                    permitted = (
+                        not contains_research_secret_or_payment_data(response.output)
+                        and isinstance(self.privacy, TaskPrivacyReview)
+                        and await self.privacy.permit_task_output(
+                            principal, json.dumps(response.output)
+                        )
+                    )
+                if not permitted:
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_OUTPUT_DENIED")
 
-            personal_model: ModelPort = RevalidatingModel(guarded, context_check, screen)
+            personal_model: ModelPort = RevalidatingModel(
+                guarded, context_check, typed_screen=screen_research
+            )
         else:
             personal_model = guarded
         model = DurableModelGateway(

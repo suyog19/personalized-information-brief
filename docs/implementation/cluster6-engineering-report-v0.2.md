@@ -1,5 +1,7 @@
 # Cluster 6 engineering integration report v0.2
 
+**Latest bounded correction:** [typed privacy implementation and verification](cluster6-typed-privacy-readiness-v0.1.md). The original flattening failure is addressed through authority-backed structural paths, not pattern exemptions. Independent security review and offline evidence are recorded. Overall paid/acceptance readiness remains **BLOCKED**: original retained-ledger continuation is not implemented and real semantic/IAM/browser acceptance remains pending. Historical DENY is unexplained; all earlier failures remain below.
+
 **Latest verdict: BLOCKED.** The [final bounded offline assessment](cluster6-final-offline-readiness-v0.1.md) records original-evidence retrieval, minimized conversation context, source-copy lifecycle protection and independent reviews. Final integration:10 PASS/2 FAIL; a confirmed raw-string privacy/reference false positive prevents reliable conversation-to-child execution. Targeted units160 PASS; separate lifecycle2 PASS. Earlier passing fixtures do not supersede these failures. No new paid calls; single conditional attempt unused. Original semantic DENY and retained-ledger continuation remain unresolved.
 
 Owner-directed [offline diagnosis](cluster6-offline-privacy-diagnosis-v0.1.md):

@@ -317,3 +317,26 @@ reset or transfer. Existing separately explicit continuation/reconciliation auth
 is not granted by this document. Financial receipts survive content purge without
 retaining prose. Later live acceptance requires a separately approved freeze and
 ceiling; fixture controls never establish semantic quality.
+
+
+## Typed task-privacy implementation boundary (19 October 2026)
+
+`typed-task-privacy-v0.1` is an internal application-built purpose projection,
+not a resource authorization or external JSON ingress contract. Owning services
+attest exact structural paths only from authoritative issued/admitted records.
+Schema/shape/key names are insufficient. User/source/model narrative, including
+nested text and URLs, retains full technical and independent semantic screening.
+A valid authorized reference never exempts associated content. Fresh model IDs
+remain narrative until admission; citations must match the admitted allowed set.
+
+`SelectedContext` attestations are transient and excluded from persistence/wire
+schemas. Restart rehydrates and compares all stable authoritative context before
+attesting saved content. Whole-document decision binds original/projection/policy
+versions; current IAM, rights, retention and release fences remain independent.
+`typed-task-privacy-decision-v0.1` adds fixed reason categories and optional strictly
+bounded application-part ordinals, never excerpts/free-text rationale. DENY,
+uncertain, malformed or unavailable review remains a veto. Logging contains safe
+classifications and package-level attribution digests under existing controls.
+No protected payload store, retention period, privacy-category exception or
+financial authority is introduced. Existing conservative raw narrative policies
+remain compatible. [Implementation and exact limits](../implementation/cluster6-typed-privacy-readiness-v0.1.md).

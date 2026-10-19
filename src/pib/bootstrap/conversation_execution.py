@@ -3,12 +3,15 @@
 import json
 from typing import Any, Protocol
 
+from pydantic import BaseModel
+
 from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.adapters.postgres.runtime import PostgresRuntimeRepository
 from pib.agents.conversation.semantic import (
     UNDERSTANDING_VERSION,
     SelectedContext,
+    conversation_output_document,
     propose,
     review_answer,
     understanding_request,
@@ -21,6 +24,7 @@ from pib.application.services.conversations import (
 from pib.application.user_understanding import TaskPrivacyReview
 from pib.core.conversation import (
     SAFE_RESPONSES,
+    AnswerReview,
     AnswerReviewInput,
     ConversationCompletion,
     ConversationEffectReceipt,
@@ -30,8 +34,9 @@ from pib.core.errors import ErrorCategory, PortError
 from pib.core.types import VersionEnvelope
 from pib.identity.models import Principal
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.memory.task_privacy import TypedTaskPrivacyReview
 from pib.model.guarded import RevalidatingModel
-from pib.model.models import ModelResponse
+from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.observability.ports import TelemetryPort
 from pib.persistence.conversations import ConversationThread
@@ -165,6 +170,8 @@ class ConversationExecution:
                 if saved
                 else await self.service.context(principal, ref)
             )
+            if saved:
+                context = await self.service.attest_context(principal, ref, context)
             if not saved:
                 await self.service.repository.store_artifact(
                     principal, ref, "CONTEXT", context.model_dump(mode="json"), context.manifest
@@ -185,17 +192,39 @@ class ConversationExecution:
                 )
             if not await self.privacy.permit_task_output(principal, question):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CONVERSATION_INGRESS_DENIED")
-            if not await self.privacy.permit_task_output(principal, context.model_dump_json()):
+            if not (
+                await self.privacy.permit_task_context(principal, context._privacy_document)
+                if isinstance(self.privacy, TypedTaskPrivacyReview)
+                and context._privacy_document is not None
+                else await self.privacy.permit_task_output(principal, context.model_dump_json())
+            ):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CONVERSATION_CONTEXT_DENIED")
 
-            async def screen(response: ModelResponse) -> None:
-                if contains_research_secret_or_payment_data(response.output) or not (
-                    await self.privacy.permit_task_output(principal, json.dumps(response.output))
-                ):
+            async def screen_typed(
+                request: ModelRequest, response: ModelResponse, output_type: type[BaseModel]
+            ) -> None:
+                if isinstance(self.privacy, TypedTaskPrivacyReview):
+                    target_hash = None
+                    if output_type is AnswerReview:
+                        target = AnswerReviewInput.model_validate(
+                            json.loads(request.input_json)["target"]
+                        )
+                        target_hash = target.digest
+                    document = conversation_output_document(
+                        output_type, response.output, context, target_hash
+                    )
+                    permitted = await self.privacy.permit_task_context(principal, document)
+                else:
+                    permitted = not contains_research_secret_or_payment_data(
+                        response.output
+                    ) and await self.privacy.permit_task_output(
+                        principal, json.dumps(response.output)
+                    )
+                if not permitted:
                     raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CONVERSATION_OUTPUT_DENIED")
 
             model = DurableModelGateway(
-                provider=RevalidatingModel(self.model, check, screen),
+                provider=RevalidatingModel(self.model, check, typed_screen=screen_typed),
                 repository=self.operations,
                 principal=principal,
                 agent_run_id=record.snapshot.agent_run_id,
@@ -220,6 +249,13 @@ class ConversationExecution:
                 manifest=context.manifest.model_copy(update={"purpose": "ANSWER_REVIEW"}),
                 content=context.content,
             )
+            if context._privacy_document is not None:
+                from dataclasses import replace
+
+                review_context._privacy_document = replace(
+                    context._privacy_document,
+                    source_fingerprint=fingerprint(review_context.model_dump(mode="json")),
+                )
             reviews, fixed = {}, {}
             receipt_hashes = tuple(
                 e.content_sha256

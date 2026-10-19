@@ -11,7 +11,11 @@ from datetime import timedelta
 import pytest
 
 from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
-from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy, PrivacyDecision
+from pib.adapters.model.local_knowledge_privacy import (
+    LocalKnowledgePrivacy,
+    PrivacyDecision,
+    TaskPrivacyDecision,
+)
 from pib.adapters.postgres.conversations import PostgresConversations
 from pib.adapters.postgres.database import owner_scope
 from pib.adapters.postgres.research_execution import PostgresResearchSessions
@@ -174,6 +178,18 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
 
             async def generate(self, request, output_type):
                 self.calls.append((request, output_type))
+                if output_type is TaskPrivacyDecision:
+                    data = json.loads(request.input_json)
+                    denied = mode == "context-deny" and data["purpose"] == "CONVERSATION_CONTEXT"
+                    return ModelResponse(
+                        output={
+                            "decision": "DENY" if denied else "PERMIT",
+                            "reason": "UNCERTAIN" if denied else "PERMITTED",
+                        },
+                        provider="fixture",
+                        model="fixture",
+                        usage=ModelUsage(input_tokens=10, output_tokens=10),
+                    )
                 if output_type is PrivacyDecision:
                     admitted = json.loads(request.input_json)["text"]
                     try:
@@ -293,7 +309,7 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
             question = SubmitConversation(
                 idempotency_key="answer",
                 expected_revision=0,
-                expression="😀" * 8000
+                expression="\U0001f600" * 8000
                 if mode == "oversize"
                 else "Explain the evidence and its limitations",
             )
@@ -308,7 +324,10 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
             if mode != "complete":
                 assert first["status"] == "FAILED", first
                 assert len(provider.calls) == (0 if mode == "oversize" else 2)
-                assert all(output_type is PrivacyDecision for _, output_type in provider.calls)
+                assert all(
+                    output_type in {PrivacyDecision, TaskPrivacyDecision}
+                    for _, output_type in provider.calls
+                )
                 return
             assert first["status"] == "COMPLETED", first
             context = await app.repository.artifact(owner, turn, "CONTEXT")
@@ -448,5 +467,54 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
             assert len(provider.calls) == count
         finally:
             finance._writer_lease.close()
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("defect", ["content", "omission", "time_scope", "thread"])
+def test_saved_privacy_attestation_reconstructs_authority_not_annotation(defect):
+    async def exercise():
+        app, owner, fence, _, _, _, _ = await prepared()
+        thread = await app.create(
+            owner,
+            fence.tracking_ref,
+            fence.brief_ref,
+            OpenConversation(idempotency_key="attestation"),
+        )
+        view = await app.submit(
+            owner,
+            fence.tracking_ref,
+            fence.brief_ref,
+            thread["id"],
+            SubmitConversation(
+                idempotency_key="turn", expected_revision=0, expression="Explain the evidence"
+            ),
+        )
+        turn = view["turns"][0]["id"]
+        original = await app.context(owner, turn)
+        from pib.agents.conversation.semantic import SelectedContext
+
+        saved = SelectedContext.model_validate_json(original.model_dump_json())
+        assert saved._privacy_document is None
+        recovered = await app.attest_context(owner, turn, saved)
+        assert recovered._privacy_document is not None
+        assert recovered._privacy_document.digest == original._privacy_document.digest
+        assert recovered.model_dump(mode="json") == original.model_dump(mode="json")
+        value = saved.model_dump(mode="json")
+        if defect == "content":
+            key = next(iter(value["content"]))
+            value["content"][key] += " secret narrative"
+            next(e for e in value["manifest"]["entries"] if e["entry_ref"] == key)[
+                "content_sha256"
+            ] = fingerprint(value["content"][key])
+        elif defect == "omission":
+            value["manifest"]["omissions"] = ["forged missing policy instructions"]
+        elif defect == "time_scope":
+            value["manifest"]["question_time_scope"] = "CURRENT"
+        else:
+            value["manifest"]["thread_ref"] = "forged-thread"
+        forged = SelectedContext.model_validate(value)
+        with pytest.raises(ProductError):
+            await app.attest_context(owner, turn, forged)
 
     run(exercise())

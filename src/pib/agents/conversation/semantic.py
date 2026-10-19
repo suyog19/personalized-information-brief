@@ -7,13 +7,15 @@ bootstrap and never creates its own model, budget or retry identity.
 
 import json
 from collections.abc import Awaitable, Callable
+from typing import Any
 
-from pydantic import Field, model_validator
+from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
 from pib.core.conversation import (
     AnswerReview,
     AnswerReviewInput,
     ContextManifest,
+    ConversationOutcome,
     ConversationProposal,
     Ref,
     Text,
@@ -21,6 +23,7 @@ from pib.core.conversation import (
 )
 from pib.core.types import Contract
 from pib.memory.research_privacy import contains_research_secret_or_payment_data
+from pib.memory.task_privacy import Path, TaskPrivacyBuilder, TaskPrivacyDocument
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 from pib.runtime.policy import fingerprint
@@ -81,6 +84,8 @@ or critical objection vetoes release even with ACCEPT/QUALIFY. Do not execute ac
 class SelectedContext(Contract):
     """Content is separately bound to every consulted manifest entry; no truncation."""
 
+    _privacy_document: TaskPrivacyDocument | None = PrivateAttr(default=None)
+
     manifest: ContextManifest
     content: dict[Ref, Text] = Field(max_length=120)
 
@@ -99,6 +104,13 @@ class SelectedContext(Contract):
 
 
 def screen(value: Contract) -> None:
+    document = getattr(value, "_privacy_document", None)
+    if document is not None:
+        if document.source_fingerprint != fingerprint(value.model_dump(mode="json")):
+            raise ValueError("privacy attestation differs from context")
+        if document.technical_denied():
+            raise ValueError("conversation technical privacy denied")
+        return
     if contains_research_secret_or_payment_data(value.model_dump(mode="json")):
         raise ValueError("conversation technical privacy denied")
 
@@ -113,7 +125,9 @@ def understanding_request(
     max_handoffs: int = 12,
 ) -> ModelRequest:
     """Pure exact rendering for unpaid bounds checks and actual dispatch alike."""
+    original_document = context._privacy_document
     context = SelectedContext.model_validate_json(context.model_dump_json())
+    context._privacy_document = original_document
     if not original_question.strip() or len(original_question) > 8000:
         raise ValueError("conversation question exceeds bounds")
     if not 1 <= max_outcomes <= 12 or not 1 <= max_handoffs <= 12:
@@ -165,7 +179,13 @@ async def propose(
     await revalidate()
     proposal = ConversationProposal.model_validate(response.output)
     proposal.validate_context(context.manifest)
-    screen(proposal)
+    if context._privacy_document is not None:
+        if conversation_output_document(
+            ConversationProposal, proposal.model_dump(mode="json"), context
+        ).technical_denied():
+            raise ValueError("conversation output technical privacy denied")
+    else:
+        screen(proposal)
     return proposal
 
 
@@ -180,7 +200,9 @@ async def review_answer(
 ) -> AnswerReview:
     """Independent invocation binds actual final text; it has no release authority."""
     target = AnswerReviewInput.model_validate_json(target.model_dump_json())
+    original_document = context._privacy_document
     context = SelectedContext.model_validate_json(context.model_dump_json())
+    context._privacy_document = original_document
     if target.manifest != context.manifest:
         raise ValueError("review context differs from answer input")
     validate_outcome_context(
@@ -192,7 +214,11 @@ async def review_answer(
             if entry.information_class in {"RESEARCH_EVIDENCE", "WORLD_KNOWLEDGE"}
         },
     )
-    screen(target)
+    if context._privacy_document is not None:
+        if answer_target_document(target, context).technical_denied():
+            raise ValueError("answer target technical privacy denied")
+    else:
+        screen(target)
     screen(context)
     await revalidate()
     response = await model.generate(
@@ -216,5 +242,90 @@ async def review_answer(
     )
     await revalidate()
     result = AnswerReview.model_validate(response.output)
-    screen(result)
+    if context._privacy_document is not None:
+        if conversation_output_document(
+            AnswerReview, result.model_dump(mode="json"), context, target.digest
+        ).technical_denied():
+            raise ValueError("review technical privacy denied")
+    else:
+        screen(result)
     return result
+
+
+def outcome_privacy_bindings(
+    outcome: ConversationOutcome, manifest: ContextManifest
+) -> dict[Path, str]:
+    validate_outcome_context(
+        outcome,
+        {e.entry_ref for e in manifest.entries} | {manifest.turn_ref},
+        {
+            e.entry_ref
+            for e in manifest.entries
+            if e.information_class in {"RESEARCH_EVIDENCE", "WORLD_KNOWLEDGE"}
+        },
+    )
+    bindings: dict[Path, str] = {
+        ("origin_refs", i): ref for i, ref in enumerate(outcome.origin_refs)
+    }
+    for i, claim in enumerate(outcome.claims):
+        for field in ("evidence_refs", "counterevidence_refs"):
+            bindings.update(
+                {("claims", i, field, j): ref for j, ref in enumerate(getattr(claim, field))}
+            )
+    return bindings
+
+
+def conversation_output_document(
+    output_type: type[BaseModel],
+    output: Any,
+    context: SelectedContext,
+    target_fingerprint: str | None = None,
+) -> TaskPrivacyDocument:
+    """Model IDs remain narrative; only exact admitted references gain aliases."""
+    builder = TaskPrivacyBuilder()
+    bindings: dict[Path, str] = {}
+    value: ConversationProposal | AnswerReview
+    if output_type is ConversationProposal:
+        value = ConversationProposal.model_validate(output)
+        value.validate_context(context.manifest)
+        bindings[("context_fingerprint",)] = context.manifest.digest
+        for i, outcome in enumerate(value.outcomes):
+            bindings.update(
+                {
+                    ("outcomes", i, *path): ref
+                    for path, ref in outcome_privacy_bindings(outcome, context.manifest).items()
+                }
+            )
+        for i, _handoff in enumerate(value.handoffs):
+            bindings[("handoffs", i, "original_turn_ref")] = context.manifest.turn_ref
+    elif output_type is AnswerReview:
+        value = AnswerReview.model_validate(output)
+        if value.input_fingerprint != target_fingerprint:
+            raise ValueError("review target differs")
+        assert target_fingerprint is not None
+        bindings[("input_fingerprint",)] = target_fingerprint
+        allowed = {e.entry_ref for e in context.manifest.entries} | {context.manifest.turn_ref}
+        for i, issue in enumerate(value.objections):
+            if not set(issue.basis_refs).issubset(allowed):
+                raise ValueError("review cites outside context")
+            bindings.update(
+                {("objections", i, "basis_refs", j): ref for j, ref in enumerate(issue.basis_refs)}
+            )
+    else:
+        raise ValueError("unsupported conversation privacy output")
+    body = value.model_dump(mode="json")
+    builder.add("MODEL_OUTPUT", body, bindings)
+    return builder.build("TASK_RESPONSE", fingerprint(body))
+
+
+def answer_target_document(
+    target: AnswerReviewInput, context: SelectedContext
+) -> TaskPrivacyDocument:
+    builder = TaskPrivacyBuilder()
+    builder.add("QUESTION", target.original_question)
+    builder.add(
+        "ACTUAL_FINAL_ANSWER",
+        target.outcome.model_dump(mode="json"),
+        outcome_privacy_bindings(target.outcome, context.manifest),
+    )
+    return builder.build("TASK_RESPONSE", target.digest)

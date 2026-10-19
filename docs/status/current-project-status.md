@@ -1,5 +1,7 @@
 # PIB development status
 
+**Cluster6 typed privacy correction, paid readiness BLOCKED.** [Implementation, offline verification and independent reviews](../implementation/cluster6-typed-privacy-readiness-v0.1.md). Conversation/child input and output projections use exact authoritative records; nested narrative, URLs and vetoes remain protected. Original ledger continuation is independently BLOCKED and unchanged. No semantic DENY explanation, paid call or formal acceptance. Earlier assessments remain preserved.
+
 **Cluster6 latest: BLOCKED, paid pause.** [Final offline assessment](../implementation/cluster6-final-offline-readiness-v0.1.md): original research passages now read through existing authorization/rights; minimized conversational context and migration40 protect retained copies. A confirmed opaque-reference/card false positive at the unstructured privacy boundary blocks reliable execution. Final integration10 PASS/2 FAIL; units160 PASS; lifecycle2 PASS. No new paid calls, browser run or formal acceptance. Earlier dated entries remain historical.
 
 Cluster 6 [offline privacy diagnosis](../implementation/cluster6-offline-privacy-diagnosis-v0.1.md):

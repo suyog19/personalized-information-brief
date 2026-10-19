@@ -1,5 +1,7 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**Cluster6 offline correction:** [typed privacy report](../implementation/cluster6-typed-privacy-readiness-v0.1.md). Use disposable TEST PostgreSQL with existing migrations through0040 for its integration tests. No new setup permission, migration, provider allowance or real DEV change is introduced. The retained paid-study ledger is BLOCKED; do not clear, rebind or rerun it. Historical budget proposals below do not authorize dispatch.
+
 Cluster 6 bounded-study preparation: [new prerequisites, exact limits and stages](../implementation/cluster6-bounded-acceptance-proposal-v0.3.md).
 The former $4,000 allocation was never approved. Do not install/run the new $45
 proposal until separately approved. Bounded composition requires one shared funded

@@ -1,5 +1,7 @@
 # Current working PIB system (development baseline)
 
+Cluster6 now uses an internal versioned typed task-privacy projection: explicit paths resolve to issued/admitted records; all other narrative stays screened. Authoritative context reconstruction is required after restart; exact model citations and live authority checks remain separate. No publication or IAM redesign. [Offline evidence and remaining financial block](../implementation/cluster6-typed-privacy-readiness-v0.1.md).
+
 Cluster6 bounded offline correction: conversation context loads original retained research observations/permits through existing IAM and live rights, with a purpose-specific CanonicalIntent projection. Append-only migration40 fences parent-source context copies and existing artifact purge without changing immutable publication storage. **Execution readiness remains BLOCKED** by lost metadata trust at the raw-string privacy boundary; no guard relaxation or paid retry. [Evidence and limits](../implementation/cluster6-final-offline-readiness-v0.1.md).
 
 Cluster 6 optional funded operating bounds now limit whole-proposal cardinality

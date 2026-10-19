@@ -249,3 +249,19 @@ additional evidence layer, not a replacement matrix or semantic acceptance.
 160 targeted unit tests PASS; final integrated batch10 PASS/2 FAIL; independent
 lifecycle2 PASS. Confirmed typed-context/privacy interface gap is unresolved; original
 real-model semantic DENY remains unexplained. No paid calls or ledger changes.
+
+
+## Typed privacy correction: additional offline evidence
+
+[Implementation, independent security/finance review and exact runs](cluster6-typed-privacy-readiness-v0.1.md).
+Original28 expected/prohibited outcomes and historical failures remain intact.
+
+| Scenarios | New evidence | Acceptance limit |
+| --- | --- | --- |
+| S01/S04/S05/S07/S09/S11/S23 | Synthetic conversation, actual-text independent review, focused child and independent evaluation using typed privacy projections | Deterministic application/Runtime integration only; semantic calibration NOT RUN. |
+| S18/S22/S25/S26/S28 | Authenticity/narrative adversaries, full stable-manifest reconstruction, original source access, revocation/purge and recovery | Fixture IAM and local storage; no new real-IAM/browser/owner acceptance. |
+| S20/S21 | Shared fixture budget, zero-call size denial; original-ledger validators deny expired/unsupported continuation | Original-ledger continuation BLOCKED; old gross hold and calls unchanged. |
+| All28 | No real model, provider, browser, hosted CI or deployment | No full scenario or formal capability acceptance upgrade. |
+
+Versioned privacy reason/part diagnostics are model-attributed judgments, not
+explanations of the historical semantic DENY. Conditional paid attempt unused.
