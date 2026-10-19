@@ -96,7 +96,12 @@ async def serve():
                 raise ValueError("Synthetic owner required")
             return Principal(user_id="runtime-test:" + manifest["project"] + ":" + token)
 
-    if manifest.get("profile") == "cohort-v1":
+    if (evidence / "conversation-enabled").exists():
+        from tests.conversation_stack_support import compose
+
+        api = await compose(database, PostgresTelemetry(database.dsn), Authentication())
+        app = api.application
+    elif manifest.get("profile") == "cohort-v1":
         from tests.local_cohort.support import compose
 
         api = await compose(database, PostgresTelemetry(database.dsn), manifest["project"])

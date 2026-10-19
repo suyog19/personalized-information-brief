@@ -16,6 +16,7 @@ beforeEach(() => history.replaceState(null, '', '/'))
 afterEach(() => vi.unstubAllGlobals())
 function mockFetch(status = 200) {
   const fetch = vi.fn(async (url: string) => new Response(JSON.stringify(status === 200 ?
+    url.endsWith('/conversations') ? { threads: [], execution_available: false } :
     url.endsWith(finalBriefFixture.brief_id) ? finalBriefFixture : url.endsWith(old.brief_id) ? old :
       { briefs: headers, next_cursor: null } : {}), { status, headers: { 'content-type': 'application/json' } }))
   vi.stubGlobal('fetch', fetch)
@@ -57,7 +58,7 @@ test.each([false, true])('reselecting the current brief preserves content and bo
   expect(within(article).getByRole('heading', { name: selected.title })).toBeVisible()
   expect(screen.queryByText('Loading selected brief…')).not.toBeInTheDocument()
   expect(location.search).toContain(selected.brief_id)
-  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(fetch).toHaveBeenCalledTimes(3) // brief list + selected brief + conversation list; no reselection fetch
 })
 
 test('expired authentication clears content and invokes login handling', async () => {

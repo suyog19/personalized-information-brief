@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ApiError, request } from './api'
 import { safeSourceUrl } from './research-api'
 import { BriefFeedback } from './BriefFeedback'
+import { BriefConversation } from './BriefConversation'
 
 export type BriefHeader = {
   brief_id: string; title: string; published_at: string; evidence_cutoff: string
@@ -153,6 +154,8 @@ export function BriefInbox({ token, id, refreshKey, onExpired }: {
         </>}
         {page.next_cursor && <button className="quiet" disabled={loadingMore} onClick={() => void more()}>Show older briefs</button>}
         {selected && (brief ? <><BriefContent brief={brief} />
+          <BriefConversation key={`${id}:${brief.brief_id}`} token={token} trackingId={id}
+            briefId={brief.brief_id} onExpired={onExpired} />
           {brief.feedback_available && <BriefFeedback key={brief.brief_id} token={token} trackingId={id}
             briefId={brief.brief_id} onExpired={onExpired} />}</> : <p role="status">Loading selected brief…</p>)}
       </>}
