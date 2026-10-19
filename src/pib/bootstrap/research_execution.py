@@ -6,6 +6,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
 
+from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import ResearchAgent, ResearchReviewer
 from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
@@ -631,7 +632,13 @@ class ResearchExecution:
                 )
             return await self._step(record)
         except (ValidationError, ValueError, TypeError, KeyError):
+            if isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("EXECUTION_FAILED")
             raise fail(ErrorCategory.INVALID_STRUCTURED_OUTPUT, "RESEARCH_OUTPUT_INVALID") from None
+        except BaseException:
+            if isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("EXECUTION_FAILED")
+            raise
 
     async def _step(self, record: AgentRunRecord) -> StepResult:
         working: dict[str, Any] = dict(record.working_state)
@@ -1616,4 +1623,6 @@ class ResearchExecution:
             await context_check()
             await self.sessions.finish(principal, run_ref, intent, completion, composition)
         state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+        if completion.disposition == "WITHHELD" and isinstance(self.model, LocalAcceptanceBudget):
+            await self.model.stop_campaign("SEMANTIC_VETO")
         return StepResult(working_state=state, result_ref="research-result:" + run_ref)

@@ -275,3 +275,31 @@ def test_denial_locators_are_only_bounded_application_issued_ordinals(locators, 
         with pytest.raises(KnowledgeDenied):
             asyncio.run(run)
     assert "private narrative" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "local_ref", ["finding:fixture", OPAQUE, "finding:password=fixture-secret"]
+)
+def test_new_research_local_id_is_fully_screened_before_authoritative_admission(local_ref):
+    from pib.application.task_privacy_outputs import research_output_document
+    from pib.persistence.research import ResearchPublication
+    from tests.unit.test_research_agent import context
+    from tests.unit.test_research_contracts import fixture_objects
+
+    observation, assessment, outcome, briefing = fixture_objects()
+    data = ResearchPublication(
+        outcome=outcome, briefing=briefing, assessments=(assessment,)
+    ).model_dump(mode="json")
+    data["outcome"]["findings"][0]["finding_ref"] = local_ref
+    data["briefing"]["findings"][0]["finding_ref"] = local_ref
+    selected = context(observations=(observation,))
+    selected = selected.model_copy(
+        update={
+            "intent": selected.intent.model_copy(
+                update={"canonical_ref": outcome.intent.canonical_ref}
+            )
+        }
+    )
+    doc = research_output_document(ResearchPublication, data, selected)
+    assert local_ref in doc.projected_json
+    assert doc.technical_denied() is (local_ref != "finding:fixture")

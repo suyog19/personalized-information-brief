@@ -4,14 +4,15 @@ The model ledger remains the sole charge owner. This is an admission/serializati
 barrier, not another money ledger, refill mechanism or reserve-release authority.
 """
 
+import hashlib
 import importlib
 import json
 import os
 from typing import Any, Literal
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, JsonValue
 
-from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
+from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget, conversation_spend
 from pib.adapters.model.local_knowledge_privacy import LocalKnowledgePrivacy
 from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.bootstrap.conversation_limits import ConversationOperatingLimits
@@ -21,7 +22,19 @@ from pib.persistence.research_execution import utc_now
 from pib.runtime.policy import fingerprint
 
 
+class ConversationContinuationAmendment(Contract):
+    version: Literal["conversation-continuation-v0.1"] = "conversation-continuation-v0.1"
+    amendment_ref: str = Field(min_length=1, max_length=256)
+    attempt_ref: str = Field(min_length=1, max_length=128)
+    opening_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    prior_binding: dict[str, JsonValue]
+    max_new_calls: int = Field(ge=1)
+
+
 class ConversationFinancialBinding(Contract):
+    continuation: ConversationContinuationAmendment | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     operating_limits: ConversationOperatingLimits | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -88,9 +101,15 @@ class ConversationAllowance:
             raise ValueError("conversation ledger already has a writer") from None
         self._lock = LocalModelLock()
         ledger = self._ledger()
-        self._validate(ledger)
+        try:
+            self._apply_amendment(ledger)
+            self._validate(ledger)
+        except BaseException:
+            self._writer_lease.close()
+            raise
         digest = fingerprint(binding.model_dump(mode="json"))
         if ledger.get("conversation_binding_fingerprint", digest) != digest:
+            self._writer_lease.close()
             raise ValueError("existing conversation financial binding differs")
         ledger["conversation_expires_at"] = binding.expires_at.isoformat()
         ledger["conversation_binding_fingerprint"] = digest
@@ -100,6 +119,95 @@ class ConversationAllowance:
             model._conversation_output_check = binding.operating_limits.check_output
             ledger["conversation_output_limits_required"] = True
         self.model._save(ledger)
+
+    def _apply_amendment(self, ledger: dict[str, Any]) -> None:
+        amendment = self.binding.continuation
+        if amendment is None:
+            if ledger.get("conversation_continuation"):
+                raise ValueError("continuation requires its exact amendment")
+            return
+        digest = fingerprint(amendment.model_dump(mode="json"))
+        existing = ledger.get("conversation_continuation")
+        if existing:
+            if existing["amendment_fingerprint"] != digest:
+                raise ValueError("continuation amendment differs")
+            return
+        old = ConversationFinancialBinding.model_validate(amendment.prior_binding)
+        original = self.model.path.read_bytes()
+        active = ledger.get("conversation_active")
+        activity = ledger.get("conversation_activities", {}).get(active)
+        if (
+            old.continuation is not None
+            or hashlib.sha256(original).hexdigest() != amendment.opening_sha256
+            or fingerprint(old.model_dump(mode="json"))
+            != ledger.get("conversation_binding_fingerprint")
+            or ledger["conversation_expires_at"] != old.expires_at.isoformat()
+            or any(
+                getattr(old, f) != getattr(self.binding, f)
+                for f in (
+                    "approval_ref",
+                    "owner",
+                    "programme_ref",
+                    "stage",
+                    "tariff_ref",
+                    "provider",
+                    "model",
+                    "input_price_usd",
+                    "output_price_usd",
+                    "total_ceiling_usd",
+                    "max_calls",
+                    "max_input_bytes_per_call",
+                    "max_output_tokens_per_call",
+                )
+            )
+            or not activity
+            or len(ledger["conversation_activities"]) != 1
+            or activity["status"] != "ADMITTED"
+            or activity["mode"] != "QUESTION"
+            or activity["opening_calls"] != 0
+            or not ledger["calls"]
+            or activity["calls_bound"] != old.calls_per_question
+            or activity["amount_bound"]
+            != old.calls_per_question
+            * (
+                old.max_input_bytes_per_call * old.input_price_usd
+                + old.max_output_tokens_per_call * old.output_price_usd
+            )
+            or self.binding.opening_calls != len(ledger["calls"])
+            or self.binding.opening_fingerprint != fingerprint(ledger["calls"])
+            or amendment.max_new_calls > old.max_calls - len(ledger["calls"])
+            or any(
+                c["status"] != "COMPLETED"
+                or c.get("input_tokens") is None
+                or c.get("output_tokens") is None
+                for c in ledger["calls"]
+            )
+            or sum(c["charged_usd"] for c in ledger["calls"]) > activity["amount_bound"]
+        ):
+            raise ValueError("continuation opening authority differs or unresolved")
+        # Append the exact original bytes and admission. Old activity remains
+        # unchanged ADMITTED in its immutable frozen history; no funds released.
+        ledger["conversation_continuation"] = {
+            "version": amendment.version,
+            "amendment_ref": amendment.amendment_ref,
+            "attempt_ref": amendment.attempt_ref,
+            "amendment_fingerprint": digest,
+            "opening_sha256": amendment.opening_sha256,
+            "frozen_ledger_json": original.decode("utf-8"),
+            "held_gross_usd": activity["amount_bound"],
+            "max_new_calls": amendment.max_new_calls,
+        }
+        ledger["conversation_active"] = None
+        ledger["conversation_binding_fingerprint"] = fingerprint(
+            self.binding.model_dump(mode="json")
+        )
+        ledger["conversation_expires_at"] = self.binding.expires_at.isoformat()
+
+    def _frozen(self, ledger: dict[str, Any], turn_ref: str) -> bool:
+        event = ledger.get("conversation_continuation")
+        return bool(
+            event and turn_ref == json.loads(event["frozen_ledger_json"])["conversation_active"]
+        )
 
     def _ledger(self) -> dict[str, Any]:
         value: dict[str, Any] = json.loads(self.model.path.read_text(encoding="utf-8-sig"))
@@ -116,7 +224,26 @@ class ConversationAllowance:
             or ledger.get("input_token_price_ceiling_usd", b.input_price_usd) != b.input_price_usd
             or ledger.get("output_token_price_ceiling_usd", b.output_price_usd)
             != b.output_price_usd
-            or sum(c["charged_usd"] for c in ledger["calls"]) > b.total_ceiling_usd
+            or conversation_spend(ledger) > b.total_ceiling_usd
+            or bool(ledger.get("conversation_campaign_stopped"))
+            or (b.continuation is None) != (ledger.get("conversation_continuation") is None)
+            or (
+                b.continuation is not None
+                and any(
+                    ledger["conversation_continuation"][key] != expected
+                    for key, expected in {
+                        "opening_sha256": b.continuation.opening_sha256,
+                        "amendment_ref": b.continuation.amendment_ref,
+                        "max_new_calls": b.continuation.max_new_calls,
+                        "attempt_ref": b.continuation.attempt_ref,
+                    }.items()
+                )
+            )
+            or (
+                b.continuation is not None
+                and fingerprint(b.continuation.model_dump(mode="json"))
+                != ledger["conversation_continuation"]["amendment_fingerprint"]
+            )
             or len(prefix) != b.opening_calls
             or fingerprint(prefix) != b.opening_fingerprint
             or b.expires_at <= utc_now()
@@ -138,6 +265,8 @@ class ConversationAllowance:
                 self._validate(ledger)
                 activities = ledger.setdefault("conversation_activities", {})
                 active = ledger.get("conversation_active")
+                if self._frozen(ledger, turn_ref):
+                    raise ValueError("frozen activity cannot resume")
                 if turn_ref in activities:
                     if activities[turn_ref]["status"] == "DENIED_UNDISPATCHED":
                         raise ValueError("rejected admission identity cannot be reactivated")
@@ -157,8 +286,12 @@ class ConversationAllowance:
                 )
                 if (
                     len(ledger["calls"]) + calls > self.binding.max_calls
-                    or sum(c["charged_usd"] for c in ledger["calls"]) + amount
-                    > self.binding.total_ceiling_usd
+                    or (
+                        self.binding.continuation is not None
+                        and len(ledger["calls"]) - self.binding.opening_calls + calls
+                        > self.binding.continuation.max_new_calls
+                    )
+                    or conversation_spend(ledger) + amount > self.binding.total_ceiling_usd
                 ):
                     raise ValueError(
                         "insufficient whole-activity capacity including terminal assurance"
@@ -181,6 +314,7 @@ class ConversationAllowance:
             entry = ledger.get("conversation_activities", {}).get(turn_ref)
             if (
                 principal != self.binding.owner
+                or self._frozen(ledger, turn_ref)
                 or not entry
                 or entry["binding_fingerprint"] != fingerprint(self.binding.model_dump(mode="json"))
                 or ledger.get("conversation_active") != turn_ref
@@ -200,6 +334,7 @@ class ConversationAllowance:
             entry = ledger.get("conversation_activities", {}).get(turn_ref)
             if (
                 principal == self.binding.owner
+                and not self._frozen(ledger, turn_ref)
                 and entry
                 and entry["status"] == "ADMITTED"
                 and ledger.get("conversation_active") == turn_ref
@@ -220,6 +355,8 @@ class ConversationAllowance:
         async with self.model._lock:
             ledger = self._ledger()
             entry = ledger.get("conversation_activities", {}).get(turn_ref)
+            if ledger.get("conversation_campaign_stopped"):
+                return  # Stop retains the active gross barrier, never refunds it.
             if principal == self.binding.owner and entry and entry["status"] == "COMPLETED":
                 return
         await self.check(principal, turn_ref)

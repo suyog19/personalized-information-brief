@@ -108,3 +108,21 @@ Defer unrestricted cross-brief conversation, paid discovery integration, automat
 World updates, broad Research closure, advanced preference evolution, scheduling
 expansion and C4-dependent attention. Single-worker restart may fail closed;
 demonstration must not claim universal automatic continuation or semantic quality.
+
+
+## Local study continuation amendment v0.1 (19 October 2026)
+
+The optional `conversation-continuation-v0.1` amendment renews an explicitly
+owner-approved local study without replenishing its ledger. The exact prior binding,
+original byte hash, call prefix and active admission are verified under the existing
+single-writer lease. Original bytes and receipts remain retained; the old admission
+is frozen, including all unused slots. The retained gross is an inclusive floor,
+not a release or a second allowance. New calls and whole-activity reservations
+share the unchanged cumulative ceiling. The amendment must match exactly on restart.
+
+Any new ambiguous provider failure, privacy veto, execution failure or material
+semantic veto stops the amended campaign durably. Required privacy and independent
+reviews remain funded and enforced; no paid retry is introduced. Active gross
+barriers remain retained after a stop. Raw cost totals alone do not describe total
+exposure while a whole-activity admission remains active. This is a local acceptance
+study amendment, not a general workflow or production budget service.

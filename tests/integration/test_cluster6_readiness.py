@@ -166,7 +166,17 @@ def test_original_source_lifecycle_fences_first_copy_and_purges_saved_context(al
     run(exercise())
 
 
-@pytest.mark.parametrize("mode", ["complete", "context-deny", "oversize"])
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "complete",
+        "context-deny",
+        "oversize",
+        "continuation",
+        "continuation-deny",
+        "continuation-review-deny",
+    ],
+)
 def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path, mode):
     async def exercise():
         app, owner, fence, runtime, child_runtime, children, _ = await focused_fixture(bounded=True)
@@ -180,7 +190,10 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
                 self.calls.append((request, output_type))
                 if output_type is TaskPrivacyDecision:
                     data = json.loads(request.input_json)
-                    denied = mode == "context-deny" and data["purpose"] == "CONVERSATION_CONTEXT"
+                    denied = (
+                        mode in {"context-deny", "continuation-deny"}
+                        and data["purpose"] == "CONVERSATION_CONTEXT"
+                    )
                     return ModelResponse(
                         output={
                             "decision": "DENY" if denied else "PERMIT",
@@ -230,6 +243,13 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
                     response = response.model_copy(update={"output": output})
                 elif output_type.__name__ in {"ConversationProposal", "AnswerReview"}:
                     response = await base_conversation.generate(request, output_type)
+                    if (
+                        output_type.__name__ == "AnswerReview"
+                        and mode == "continuation-review-deny"
+                    ):
+                        response = response.model_copy(
+                            update={"output": {**response.output, "verdict": "REJECT"}}
+                        )
                     if output_type is ConversationProposal:
                         evidence = next(
                             e
@@ -243,6 +263,29 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
                         assert value["funded_availability"]["max_outcomes"] == 2
                 else:
                     response = await base_research.generate(request, output_type)
+                if output_type.__name__ == "ResearchPublication":
+                    # Generated local labels are untrusted, not issued references.
+                    # Keep this positive fixture readable; adversarial IDs are tested
+                    # separately and receive the same full narrative screening.
+                    output = response.output
+                    refs = {
+                        a["assessment_ref"]: f"assessment:synthetic-{i}"
+                        for i, a in enumerate(output["assessments"])
+                    }
+                    for a in output["assessments"]:
+                        a["assessment_ref"] = refs[a["assessment_ref"]]
+                    for i, f in enumerate(output["outcome"]["findings"]):
+                        old_ref = f["finding_ref"]
+                        f["finding_ref"] = f"finding:synthetic-{i}"
+                        f["assessment_refs"] = [refs[r] for r in f["assessment_refs"]]
+                        for shown in output["briefing"]["findings"]:
+                            if shown["finding_ref"] == old_ref:
+                                shown["finding_ref"] = f["finding_ref"]
+                    output["outcome"]["outcome_ref"] = output["briefing"]["outcome_ref"] = (
+                        "outcome:synthetic"
+                    )
+                    output["briefing"]["briefing_ref"] = "briefing:synthetic"
+                    response = response.model_copy(update={"output": output})
                 return response.model_copy(
                     update={"usage": ModelUsage(input_tokens=10, output_tokens=10)}
                 )
@@ -285,6 +328,14 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
             max_input_bytes_per_call=48000,
             max_output_tokens_per_call=2048,
         )
+        prefix_calls = 0
+        if mode.startswith("continuation"):
+            from tests.unit.test_conversation_continuation import opening
+
+            budget, privacy, _, _, binding, original = await opening(tmp_path, owner)
+            budget.provider = provider
+            path = budget.path
+            prefix_calls = 2
         finance = ConversationAllowance(budget, privacy, binding)
 
         async def guard(ref):
@@ -321,13 +372,28 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
             work = await app.repository.execution(owner, turn)
             first_run = work["run_ref"]
             first = await runtime.advance(work["run_ref"])
-            if mode != "complete":
+            if mode in {
+                "context-deny",
+                "continuation-deny",
+                "continuation-review-deny",
+                "oversize",
+            }:
                 assert first["status"] == "FAILED", first
-                assert len(provider.calls) == (0 if mode == "oversize" else 2)
-                assert all(
+                assert len(provider.calls) == (
+                    0 if mode == "oversize" else 6 if mode == "continuation-review-deny" else 2
+                )
+                assert mode == "continuation-review-deny" or all(
                     output_type in {PrivacyDecision, TaskPrivacyDecision}
                     for _, output_type in provider.calls
                 )
+                if mode in {"continuation-deny", "continuation-review-deny"}:
+                    saved = json.loads(path.read_text())
+                    assert saved["conversation_campaign_stopped"] == (
+                        "SEMANTIC_VETO" if mode == "continuation-review-deny" else "PRIVACY_VETO"
+                    )
+                    with pytest.raises(ValueError):
+                        await finance.check(owner, turn)
+                    assert len(saved["calls"]) == (8 if mode == "continuation-review-deny" else 4)
                 return
             assert first["status"] == "COMPLETED", first
             context = await app.repository.artifact(owner, turn, "CONTEXT")
@@ -374,14 +440,15 @@ def test_complete_funded_conversation_child_recovery_and_rights_denial(tmp_path,
             assert view["turns"][-1]["investigation"]["findings"]
             assert await finance.settled(owner, turn)
             saved = json.loads(path.read_text())
-            assert len(saved["calls"]) <= 36 and all(
+            assert len(saved["calls"]) - prefix_calls <= 36 and all(
                 c["status"] == "COMPLETED" for c in saved["calls"]
             )
             print(
                 "C6_OFFLINE_JOURNEY",
                 json.dumps(
                     {
-                        "raw_fixture_calls": len(saved["calls"]),
+                        "raw_fixture_calls": len(saved["calls"]) - prefix_calls,
+                        "retained_original_calls": prefix_calls,
                         "max_raw_input_bytes": max(
                             c["reserved_input_bytes"] for c in saved["calls"]
                         ),

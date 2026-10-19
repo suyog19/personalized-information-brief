@@ -11,6 +11,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.core.types import Contract
 from pib.identity.models import Principal
@@ -147,6 +148,8 @@ class LocalKnowledgePrivacy:
             response = await self.model.generate(request, PrivacyDecision)
             decision = PrivacyDecision.model_validate(response.output)
         except Exception:
+            if isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("EXECUTION_FAILED")
             diagnostic("TASK_PRIVACY_REVIEW_UNAVAILABLE")
             raise KnowledgeDenied("Local privacy review unavailable") from None
         if decision.decision == "DENY" and decision.minimized_excerpt:
@@ -222,6 +225,8 @@ requires DENY/UNCERTAIN.
                     permitted = decision.decision == "PERMIT"
                     code, reason = "TYPED_PRIVACY_MODEL_DECISION", decision.reason
                 except Exception:
+                    if isinstance(self.model, LocalAcceptanceBudget):
+                        await self.model.stop_campaign("EXECUTION_FAILED")
                     logging.getLogger(__name__).info(
                         "TYPED_PRIVACY_REVIEW_UNAVAILABLE",
                         extra={
@@ -253,6 +258,8 @@ requires DENY/UNCERTAIN.
             if len(self._narrative_decisions) >= 1000:
                 self._narrative_decisions.clear()
             self._narrative_decisions[key] = permitted
+            if not permitted and isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("PRIVACY_VETO")
             return permitted
 
     async def permit_narrative(self, principal: Principal, prose: str) -> bool:
@@ -298,7 +305,10 @@ requires DENY/UNCERTAIN.
                 if len(self._narrative_decisions) >= 1000:
                     self._narrative_decisions.clear()
                 self._narrative_decisions[key] = review.decision == "PERMIT"
-            return self._narrative_decisions[key]
+            permitted = self._narrative_decisions[key]
+            if not permitted and isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("PRIVACY_VETO")
+            return permitted
 
     async def sanitize_feedback(
         self,

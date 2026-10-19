@@ -286,6 +286,11 @@ class ConversationExecution:
                     revalidate=check,
                     max_output_tokens=record.limits.max_output_tokens,
                 )
+                if isinstance(self.model, LocalAcceptanceBudget) and not target.accepted(
+                    reviews[outcome.outcome_ref]
+                ):
+                    if await self.model.stop_campaign("SEMANTIC_VETO"):
+                        raise fail(ErrorCategory.INVALID_OPERATION, "CONVERSATION_REVIEW_VETO")
             effects = (
                 await self.handoffs.execute(principal, ref, proposal, context)
                 if self.handoffs
@@ -319,9 +324,13 @@ class ConversationExecution:
                 await self.finance.complete(principal, ref)
             return StepResult(working_state={"turn_ref": ref}, result_ref="conversation:" + ref)
         except (ProductError, ValueError) as error:
+            if isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("EXECUTION_FAILED")
             await self.service.repository.set_state(principal, ref, "FAILED")
             raise fail(ErrorCategory.INVALID_OPERATION, "CONVERSATION_UNAVAILABLE") from error
         except PortError:
+            if isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("EXECUTION_FAILED")
             await self.service.repository.set_state(principal, ref, "FAILED")
             raise
 
