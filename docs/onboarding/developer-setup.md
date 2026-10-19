@@ -1,5 +1,11 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**19 October: Cluster 6 foundation only.** Migration 0036 adds bounded private
+conversation storage and extends the existing controlled purge. The new semantic
+and assurance helpers are dormant; normal startup exposes no conversation endpoint
+or child investigation. Do not enable provider calls or reuse a prior programme to
+exercise them. [Checkpoint and unrun prerequisites](../implementation/cluster6-engineering-checkpoint-v0.1.md).
+
 **19 October: Cluster 5 minimum closure verification.** The owner resumed
 bounded unpaid corrections; earlier pause notices below describe historical state.
 Use fresh disposable TEST PostgreSQL/Dapr resources and the current CI policy;

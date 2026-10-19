@@ -1,5 +1,13 @@
 # Current working PIB system (development baseline)
 
+**19 October: dormant Cluster 6 components, no new product journey.** Full
+implementation is authorized. [The checkpoint](../implementation/cluster6-engineering-checkpoint-v0.1.md)
+adds conversation/context/child-scope contracts, semantic/review skills, assurance
+candidates and private thread/turn storage in migration 0036. Product API, Runtime,
+Brief Inbox, child research and C5 are not connected. Internal persistence does not
+replace service IAM/rights/restore fences. Accepted Shared Conversational Intelligence
+architecture governs the remaining work.
+
 **19 October: Cluster 6 proposed architecture, no application behavior change.**
 The [modular conversational design](cluster6-conversational-intelligence-v0.1.md)
 extends the current application/Runtime with brief-scoped conversation and separately

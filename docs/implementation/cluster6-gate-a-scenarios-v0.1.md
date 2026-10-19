@@ -63,3 +63,55 @@ by this documentation. Provider schema acceptance and evaluator calibration rema
 unrun, separately governed evidence. Development/Validation/sealed Holdout separation
 is unchanged; no Holdout inspected. Add actual test names/results and run IDs to this
 matrix during authorized development; retain failed attempts and unknown charges.
+
+## Gate B execution checkpoint, 19 October 2026
+
+Source revision `db5d3490128eb83c48ecb07d4f03e22de5e41672`. The original S01-S28
+requirements and prohibited outcomes above are unchanged. This appended execution
+section updates the same matrix; it does not establish a second capability baseline.
+Original Gate A bytes and their independent-review hashes remain available in
+documentation commit `3af5ac787a91a8f4ebe23c11f132b8e769e2d236`.
+
+**All 28 complete integrated scenarios remain NOT RUN.** The dormant foundation
+has executable deterministic component evidence below. A component PASS does not
+mean its encompassing scenario passed. No production conversation route, Runtime
+dispatch, successful child research or browser journey exists in this checkpoint.
+
+Test locators use `U::function` for [unit tests](../../tests/unit/test_conversation.py)
+and `P::function` for [PostgreSQL tests](../../tests/integration/test_conversations.py).
+U: Python 3.11.9, fixed model responses, 29 tests PASS. P: isolated disposable
+PostgreSQL 17.6, real transactions, synthetic owners, 6 tests PASS. Neither is
+semantic calibration, real-model integrated evidence or owner/browser acceptance.
+Commands, failures, independent review and limitations are in the
+[engineering checkpoint](cluster6-engineering-checkpoint-v0.1.md).
+
+| Scenario | Complete scenario result | Executed component evidence / remaining verification |
+| --- | --- | --- |
+| S01 | NOT RUN | PASS U::test_zero_plural_outcomes_and_original_turn_binding; reference binding only. Contextual multi-turn meaning/API/browser absent. |
+| S02 | NOT RUN | PASS U::test_dependent_answers_are_reviewable_with_distinct_durable_operation_identities; DAG/review identities only. C5/child handoffs absent. |
+| S03 | NOT RUN | Prompt preserves untrusted-data boundary. No semantic injection/contradictory-instruction study executed. |
+| S04 | NOT RUN | PASS U::test_ai_answers_user_assertions_and_published_summaries_are_not_evidence. Semantic missing-evidence reasoning untested. |
+| S05 | NOT RUN | PASS U::test_context_fingerprint_binds_counterevidence_and_transitive_dependencies. Actual sufficiency/contradiction judgments untested. |
+| S06 | NOT RUN | PASS U::test_review_does_not_authorize_changed_final_answer_or_question. No current/historical conversational sequence or archival projection. |
+| S07 | NOT RUN | PASS U::test_historical_child_has_distinct_question_target_and_both_version_fences. Scope value object only; no child admission/execution. |
+| S08 | NOT RUN | No child dispatch implementation. Prompt requires explicit request; absence of dispatch is not functional evidence of correct admission. |
+| S09 | NOT RUN | Child execution/completion and parent-exclusion integration absent. |
+| S10 | NOT RUN | PASS P::test_cross_owner_masking_and_changed_tracking_fence. Existing thread reads/appends fence edit-token drift; late child behavior unimplemented. |
+| S11 | NOT RUN | PASS U::test_rights_denial_after_review_yields_no_response_and_no_fallback and P::test_revocation_denies_replay_privileged_purge_preserves_receipts_and_no_resurrection. No persisted factual-answer/child derivative path. |
+| S12 | NOT RUN | Browser leases, renewal, focus/expiry invalidation and disconnection behavior unimplemented. |
+| S13 | NOT RUN | No conversational C5 dispatch or private personalization context consumption. Existing C5 regression tests are not this scenario. |
+| S14 | NOT RUN | Historical conversational feedback handoff absent. |
+| S15 | NOT RUN | Sibling owner-effect execution/reconciliation absent. |
+| S16 | NOT RUN | Typed proposals have no authority. Actual #1/scheduling/communication owner delegation absent. |
+| S17 | NOT RUN | PASS P::test_thread_and_turn_duplicate_concurrency_replay_and_close and P::test_concurrent_distinct_submissions_only_one_revision_is_admitted. No charged/Runtime dispatch to verify. |
+| S18 | NOT RUN | PASS P::test_thread_and_turn_duplicate_concurrency_replay_and_close includes repository re-instantiation and close/replay. Dapr restart, delayed child and cancellation not exercised. |
+| S19 | NOT RUN | No conversational funded/privacy/Runtime composition. Existing budget regressions do not prove the new composition. |
+| S20 | NOT RUN | Inclusive whole-chain financial admission/headroom unimplemented. |
+| S21 | NOT RUN | No new provider dispatch. Existing uncertain-charge controls unchanged; conversation-specific fault injection absent. |
+| S22 | NOT RUN | No new paid bootstrap/tools/writers enabled. Composition refusal tests remain to be implemented. |
+| S23 | NOT RUN | PASS U::test_material_veto_and_qualifications and U::test_no_generated_response_is_released_before_independent_actual_text_review. Assurance candidate only, no application release or real reviewer calibration. |
+| S24 | NOT RUN | PASS U::test_application_fixed_response_avoids_models_but_not_authorization and U::test_owner_receipt_hash_requires_actual_content_in_review_context. No archival result projection or materiality calibration. |
+| S25 | NOT RUN | PASS P::test_cross_owner_masking_and_changed_tracking_fence and P::test_ordinary_application_role_cannot_remove_replay_barriers_or_invoke_old_purge. No restore-aware application admission/read path. |
+| S26 | NOT RUN | PASS U::test_secret_ingress_denied_before_model_dispatch, P::test_revocation_denies_replay_privileged_purge_preserves_receipts_and_no_resurrection and P::test_concurrent_late_expression_writer_waits_for_purge_and_cannot_resurrect_content. No complete Runtime/model/browser copy inventory. |
+| S27 | NOT RUN | Child historical observation/permit import not implemented. |
+| S28 | NOT RUN | Existing C4 quarantine and C5 paths unchanged; Python FAST regression PASS. No new conversation/child/feedback route exists to exercise this bypass attempt. |
