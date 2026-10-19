@@ -48,6 +48,7 @@ from pib.core.fulfilment import (
     fulfilment_capabilities,
 )
 from pib.core.research_review import RESEARCH_REVISION_VERSION, research_revision_allowed
+from pib.core.research_sufficiency import SUFFICIENCY_VERSION
 from pib.core.types import VersionEnvelope
 from pib.core.world import (
     WORLD_CONTEXT_VERSION,
@@ -156,6 +157,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "inspection": "v0.1",
             "research-storage": "v0.1",
             "research-revision": RESEARCH_REVISION_VERSION,
+            "evidence-sufficiency": SUFFICIENCY_VERSION,
             "platform-iam": "v0.2",
             **(
                 {"research-personalization": "v0.1"} if program.personalization_approval_ref else {}
@@ -1266,6 +1268,7 @@ class ResearchExecution:
                     action_ref=action_ref,
                     action=decision.action,
                     summary=timeline_summary(decision.summary) + " Tool outcome: " + result.reason,
+                    tool_status=result.status,
                     observation_refs=observed_refs,
                 )
             )
@@ -1291,6 +1294,10 @@ class ResearchExecution:
         review = await ResearchReviewer(
             model=model,
             max_output_tokens=min(5000, record.limits.max_output_tokens),
+            sufficiency_review=record.snapshot.versions.capability_versions.get(
+                "evidence-sufficiency"
+            )
+            == SUFFICIENCY_VERSION,
         ).review(
             intent,
             proposal,
@@ -1300,6 +1307,7 @@ class ResearchExecution:
             operation_ref=action_ref + ":review",
             assessed_at=review_event.occurred_at,
             history=context.history,
+            investigation=context,
             historical_context=context.historical_context,
             original_dialogue=context.original_dialogue,
             qualification_provenance_version="v0.3"

@@ -107,7 +107,7 @@ def test_comparative_finding_reaches_reviewer_with_exact_history_and_current_sup
     )
     actual = asyncio.run(ResearchAgent(model=researcher).propose(input, operation_ref="op:compare"))
     request = researcher.calls[0][0]
-    assert request.prompt_version == "world-synthesis-v0.3-research-prompt-v0.6"
+    assert request.prompt_version == "world-synthesis-v0.3-research-prompt-v0.7"
     assert request.output_schema_version == "research-world-synthesis-v0.1"
     assert actual.outcome.findings[0].claim == actual.assessments[0].claim
     assert actual.briefing.findings[0].text == actual.outcome.findings[0].claim

@@ -16,6 +16,7 @@ from pib.core.research import (
 )
 from pib.core.types import Contract, Reference
 from pib.core.world import WorldIdentity, WorldQuery, WorldRevision, WorldUpdate
+from pib.tools.research import SourceToolStatus
 
 ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synthesis", "knowledge"]
 
@@ -28,6 +29,9 @@ class ResearchCandidate(Contract):
 
 
 class ResearchHistoryItem(Contract):
+    tool_status: SourceToolStatus | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     action_ref: Reference
     action: Literal["search", "inspect", "retrieve_knowledge", "finish", "review", "error"]
     summary: BriefText

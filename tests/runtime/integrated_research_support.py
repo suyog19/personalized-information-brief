@@ -272,7 +272,7 @@ class ResearchModel(TestModel):
             ResearchReviewResponse,
             WorldResearchReviewResponse,
             WorldResearchReviewResponseV06,
-        }:
+        } and not issubclass(output_type, ResearchReviewResponse):
             return await super().generate(request, output_type)
         value = json.loads(request.input_json)
         run_ref = value.get("run_ref") or value["proposal"]["outcome"]["run_ref"]
@@ -334,11 +334,7 @@ class ResearchModel(TestModel):
             if output_type is WorldResearchSynthesis and output.get("world_knowledge"):
                 output["world_knowledge"] = {"updates": output["world_knowledge"]["updates"]}
         else:
-            assert output_type in {
-                ResearchReviewResponse,
-                WorldResearchReviewResponse,
-                WorldResearchReviewResponseV06,
-            }
+            assert issubclass(output_type, ResearchReviewResponse)
             assert "historical_context" in value
             issues = []
             if self.mode == "veto":
@@ -363,7 +359,9 @@ class ResearchModel(TestModel):
                 ],
                 "caveats": ["Synthetic provider is not semantic-quality evidence"],
             }
-            if output_type in {WorldResearchReviewResponse, WorldResearchReviewResponseV06}:
+            if issubclass(
+                output_type, (WorldResearchReviewResponse, WorldResearchReviewResponseV06)
+            ):
                 batch = value["proposal"].get("world_knowledge") or {}
                 output["continuity_checks"] = [
                     {
@@ -376,8 +374,51 @@ class ResearchModel(TestModel):
                     for c in batch.get("context", [])
                     if c["update"]["kind"] == "SIGNAL"
                 ]
-            if output_type is WorldResearchReviewResponseV06:
+            if issubclass(output_type, WorldResearchReviewResponseV06):
                 output["historical_duplicates"] = []
+            if "sufficiency" in output_type.model_fields and (
+                output_type.model_fields["sufficiency"].is_required()
+            ):
+                # Authored one-measurement plumbing oracle only, not a semantic model.
+                observed = [o["observation_ref"] for o in value["observations"] if o.get("excerpt")]
+                output["sufficiency"] = {
+                    "target": "The admitted synthetic measurement question.",
+                    "requirements": [
+                        {
+                            "requirement": "The synthetic measurement with its disclosed limits.",
+                            "status": "UNANSWERED"
+                            if self.mode in {"partial", "inconclusive"}
+                            else "ESTABLISHED",
+                            "material": True,
+                            "reported_faithfully": True,
+                            "observation_refs": observed,
+                            "explanation": "Authored fixture outcome; no semantic quality claim.",
+                        }
+                    ],
+                    "claims": [
+                        {
+                            "finding_ref": f["finding_ref"],
+                            "supported": True,
+                            "observation_refs": observed,
+                            "explanation": "Fixture source explicitly reports measured result 42.",
+                        }
+                        for f in value["proposal"]["outcome"]["findings"]
+                    ],
+                    "source_origins": [
+                        {
+                            "observation_refs": observed,
+                            "common_origin": "One controlled synthetic measurement source.",
+                        }
+                    ]
+                    if observed
+                    else [],
+                    "summary_supported": True,
+                    "qualifications_preserved": True,
+                    "stopping": "LIMITED"
+                    if self.mode in {"partial", "inconclusive"}
+                    else "JUSTIFIED",
+                    "stopping_reason": "Authored synthetic stop; not semantic-quality evidence.",
+                }
         return ModelResponse(
             output=output_type.model_validate(output).model_dump(mode="json"),
             provider="test",
@@ -563,13 +604,13 @@ class RightsTools:
         return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
 
 
-def application(dsn, mode="supported", *, dapr_host="127.0.0.1"):
+def application(dsn, mode="supported", *, dapr_host=None):
     database = Database(dsn)
     authorization = Authorization()
     model = ResearchModel(database, mode)
     app = compose_durable(
         database=database,
-        dapr_host=dapr_host,
+        dapr_host=dapr_host or os.environ.get("PIB_TEST_DAPR_HOST", "127.0.0.1"),
         model=model,
         authorization=authorization,
         versions=deployed_versions("test", "test"),

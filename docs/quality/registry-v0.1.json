@@ -576,7 +576,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -599,7 +599,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -622,7 +622,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -645,7 +645,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -852,7 +852,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -875,7 +875,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -898,7 +898,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -921,7 +921,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -944,7 +944,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -967,7 +967,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -990,7 +990,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -1013,7 +1013,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -2032,7 +2032,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_missing_information_fidelity.py",
-      "sha256": "166dba2cebf1fdb1873e6e5ea33c9463f518ef66ffda831cab6191e5889436f3",
+      "sha256": "f4bdf003b0372cdca3b658df65b83608654ee50ebe2c0a8cbb648a020f7e023a",
       "selector": "test_declared_unmet_comparison_cannot_be_sufficient_even_with_incorrect_acceptance",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2048,7 +2048,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_missing_information_fidelity.py",
-      "sha256": "166dba2cebf1fdb1873e6e5ea33c9463f518ef66ffda831cab6191e5889436f3",
+      "sha256": "f4bdf003b0372cdca3b658df65b83608654ee50ebe2c0a8cbb648a020f7e023a",
       "selector": "test_input_and_projection_preserve_exact_evidence_and_declared_gaps",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2064,7 +2064,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_missing_information_fidelity.py",
-      "sha256": "166dba2cebf1fdb1873e6e5ea33c9463f518ef66ffda831cab6191e5889436f3",
+      "sha256": "f4bdf003b0372cdca3b658df65b83608654ee50ebe2c0a8cbb648a020f7e023a",
       "selector": "test_faithful_partial_review_and_final_handoffs_preserve_each_qualification",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2160,7 +2160,7 @@
         "RES-05"
       ],
       "path": "tests/unit/test_research_agent.py",
-      "sha256": "dfeaf2faf2b6ce775fc41d81f6caba8426f639fe7cffc66d1fa4dc439e6c45b2",
+      "sha256": "49c8d3f04fd0ce877a05fff7506313fcaad37ea007e0c8ab7619b7f5b683cf2e",
       "selector": "test_action_limit_is_enforced_without_paid_retry",
       "level": "UNIT",
       "kind": "DETERMINISTIC",
@@ -2240,7 +2240,7 @@
         "RES-05"
       ],
       "path": "tests/integration/test_focused_investigations.py",
-      "sha256": "1d754e564fc5521edb506069d969a0754967151e7153221e60912a327a77ed50",
+      "sha256": "47582ca967081a34b68b8d20102f58f8aec2219b118154a9ad5c963870faeb19",
       "selector": "test_child_exact_question_research_review_and_conversation_result_without_parent_effects",
       "level": "INTEGRATION",
       "kind": "DETERMINISTIC",

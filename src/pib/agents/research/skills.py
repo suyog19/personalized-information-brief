@@ -5,8 +5,8 @@ from typing import Literal
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
-AGENT_VERSION = "research-agent-v0.6"
-PROMPT_VERSION = "research-prompt-v0.6"
+AGENT_VERSION = "research-agent-v0.7"
+PROMPT_VERSION = "research-prompt-v0.7"
 SCHEMA_VERSION = "research-decision-v0.4"
 REVIEW_VERSION = "independent-research-review-v0.2"
 WORLD_SYNTHESIS_VERSION: Literal["v0.3"] = "v0.3"
