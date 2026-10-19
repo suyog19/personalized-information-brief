@@ -363,3 +363,51 @@ rendered brief and displayed Sign in; fresh authenticated IAM acceptance NOT RUN
 All other semantic/manual scenarios and evaluator calibration retain their previous
 NOT RUN/BLOCKED status. Issue107 real-model validation NOT RUN; owner acceptance
 remains pending. Original ledger, receipts, source evidence and Atlas are unchanged.
+
+
+## Terminal disposition and controlled Task Privacy v0.2 attempt
+
+19 October2026, implementation `4629e3b`.
+[Actual report](cluster6-terminal-accounting-and-acceptance-v0.1.md) and
+[content-free evidence](cluster6-terminal-accounting-evidence-v0.1.json).
+Original28 expected/prohibited outcomes and prior failures remain unchanged.
+The table classifies remaining complete acceptance, retaining earlier deterministic
+and synthetic integration evidence. No fixtures are promoted to semantic PASS.
+
+| ID | Current acceptance result | Actual latest evidence / remaining gap |
+| --- | --- | --- |
+| S01 | BLOCKED | Fresh authenticated brief/thread/turn; question PERMIT, v0.2 context DENY; no real explanation or contextual follow-up. |
+| S02 | BLOCKED | Combined explanation/child request stopped before interpretation; no real plural outcome/learning effects. |
+| S03 | NOT RUN | Adversarial offline tests retained; no real instruction-conflict calibration. |
+| S04 | BLOCKED | Evidence-insufficiency semantic turn not reached. |
+| S05 | BLOCKED | Original evidence retained intact; contradiction follow-up not submitted after veto. |
+| S06 | NOT RUN | Historical/as-of scope expressed in real request; semantic temporal interpretation not reached. |
+| S07 | NOT RUN | No actual historical child admitted/evaluated. |
+| S08 | NOT RUN | Opening/creating thread made0 model calls; full explanation-without-research semantic negative remains unrun. |
+| S09 | BLOCKED | Explicit narrow child requested; privacy veto prevented child and independent evaluation. Synthetic v3 PostgreSQL journey PASS. |
+| S10 | NOT RUN | No real edit/removal/late-child race. |
+| S11 | NOT RUN | Existing source revocation integration retained; no new manual real-source withdrawal demonstration. |
+| S12 | NOT RUN | Scoped browser PASS: finite-validity protected rendering cleared while pending. Full withdrawal/disconnection scenario still unrun. |
+| S13 | NOT RUN | No new real Cluster5 consent/learning journey; prior9 scoped C5/private PostgreSQL cases retained. |
+| S14 | NOT RUN | Historical feedback semantic eligibility not exercised. |
+| S15 | NOT RUN | No real sibling learning/research partial-success sequence. |
+| S16 | NOT RUN | No real canonical/schedule handoff sequence; owners/C4 boundary unchanged. |
+| S17 | NOT RUN | No resubmission after veto; duplicate-operation denial/restart tested offline, not full charged concurrent browser case. |
+| S18 | NOT RUN | Authorized Refresh restored failed turn; no full successful-child/Dapr acknowledgement-loss recovery. Full reload clears memory-only authentication. |
+| S19 | NOT RUN | Actual v3 retained all original identities and fenced old epochs; no real cache-loss/recovery/provider-settlement fault experiment. |
+| S20 | PASS financial scope | Actual reviewed same-ledger terminal disposition, conservative0.46592 floor,36-new-call maximum4.65920; final retained exposure3.72736<=5. Required semantic journey remains blocked. |
+| S21 | NOT RUN | New known privacy veto stopped with no retry; no actual ambiguous-charge fault.105 focused controls PASS. |
+| S22 | NOT RUN | Paid discovery disabled; no new faulty-writer/tool composition experiment. |
+| S23 | BLOCKED | No generated answer or independent actual-answer evaluation reached. |
+| S24 | NOT RUN | Truthful unavailable status observed; materiality-borderline semantic test not run. |
+| S25 | NOT RUN | Scoped PASS: owner DEV IAM briefing/read/submit plus real workload authorization proof. Cross-owner/restore fault acceptance remains unrun. |
+| S26 | NOT RUN | Content-free denial diagnostics retained; no full destructive lifecycle/copy-inventory manual experiment. |
+| S27 | NOT RUN | Original observations revalidated and exact denied context reconstructed; no real child historical reuse/evaluation. |
+| S28 | NOT RUN | No C4 route-bypass real campaign; unchanged quarantine and105 focused cross-capability/frozen-C5 tests retained. |
+
+Current real result: `typed-task-privacy-v0.2` DENY /THIRD_PARTY_PRIVATE /part3,
+even with authority-backed PUBLIC_RESEARCH metadata. Exact triggering content and
+substantive correctness of that classification remain unconfirmed. Issue107 actual
+semantic validation is unsuccessful; no automatic retry. Financial reconciliation
+is complete, not a substitute for evaluator calibration, a working integrated
+conversation-to-investigation journey or formal owner acceptance.

@@ -1,5 +1,7 @@
 # PIB development status
 
+**Cluster6 terminal accounting reconciled; acceptance BLOCKED.** [Controlled attempt and actual financial report](../implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md): original ledger/charges preserved; reviewed v0.3 disposition and linked programme renew Task Privacy v0.2. Two new privacy calls stopped on THIRD_PARTY_PRIVATE; cumulative estimate USD0.068334, retained exposure USD3.72736 within USD5. No automatic retry or successful semantic acceptance. Earlier financial-blocker reports below remain historical.
+
 **Issue #107:** [Offline completion and review](../implementation/issue107-task-privacy-v0.2.md). Task Privacy v0.2 distinguishes admitted public research, owned non-sensitive task records and source-admitted shared context, retaining independent vetoes and conservative User Knowledge. [Versioned contract](../contracts/task-privacy-v0.2.md). Offline verification is separate from pending real-model calibration; stopped financial records remain unchanged.
 
 **Cluster6 completion campaign: acceptance BLOCKED.** [Consolidated actual results](../implementation/cluster6-completion-report-v0.3.md): reviewed same-ledger continuation and structured evidence correction;140 targeted units and7 scoped PostgreSQL cases PASS. Real DEV IAM/browser briefing/history/closure verified. Real context privacy DENY stopped before conversational/research semantics;4 cumulative privacy calls, USD0.042278 metered estimate, USD4.89216 retained exposure within USD5. No paid retry, push, CI, merge or formal acceptance.

@@ -1,0 +1,166 @@
+{
+  "version": "cluster6-terminal-accounting-acceptance-evidence-v0.1",
+  "date": "2026-10-19",
+  "implementation_commit": "4629e3b",
+  "branch": "feat/cluster6-conversational-intelligence",
+  "terminal_disposition": {
+    "version": "conversation-continuation-v0.3",
+    "exact_opening_sha256": "4baa763a0e5da0337affcd4deeafcf4ead98b45d1d44b941ec8cbc24a21bfdd7",
+    "original_calls_preserved": true,
+    "original_admissions_preserved": true,
+    "original_component_receipt_unchanged": true,
+    "actual_postgres_iam_proof": "PASS",
+    "exclusive_writer_lease": "PASS",
+    "old_writer_stopped": true,
+    "programme_renewal": "Immutable linked successor; only ref and expiry differ, same approval/scope/rights/limits/tariff",
+    "additional_funding_usd": "0",
+    "historical_full_call_floor_usd": "0.46592",
+    "old_admitted_gross_usd": "4.89216",
+    "unused_whole_activity_disposition_usd": "4.42624",
+    "new_calls_max": 36,
+    "global_calls_max": 40,
+    "planned_maximum_exposure_usd": "4.65920"
+  },
+  "financial_result": {
+    "known_calls": 6,
+    "new_calls": 2,
+    "input_tokens": 30657,
+    "output_tokens": 702,
+    "new_input_tokens": 11853,
+    "new_output_tokens": 235,
+    "metered_estimate_usd": "0.068334",
+    "new_metered_estimate_usd": "0.026056",
+    "unknown_charge_exposure_usd": "0",
+    "historical_floor_usd": "0.46592",
+    "new_retained_investigation_gross_usd": "3.26144",
+    "aggregate_retained_exposure_usd": "3.72736",
+    "arithmetic_headroom_usd": "1.27264",
+    "ceiling_usd": "5",
+    "stop": "PRIVACY_VETO",
+    "automatic_retry": false,
+    "invoice_final_settlement": false
+  },
+  "provider": {
+    "name": "openai",
+    "model": "gpt-6-sol",
+    "standard_pricing": true,
+    "cache_writes": false,
+    "automatic_sdk_retries": 0,
+    "input_usd_per_million": "2",
+    "output_usd_per_million": "10",
+    "official_confirmation": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+    "max_input_bytes_per_raw_call": 48000,
+    "max_output_tokens_per_raw_call": 2048
+  },
+  "actual_semantics": {
+    "question_privacy": "PERMIT",
+    "context_privacy": "DENY",
+    "reason": "THIRD_PARTY_PRIVATE",
+    "part_ordinals": [
+      3
+    ],
+    "policy_version": "typed-task-privacy-v0.2",
+    "schema_version": "typed-task-privacy-decision-v0.2",
+    "exact_projection_reconstructed": true,
+    "part_role": "RESEARCH_EVIDENCE",
+    "part_classification": "PUBLIC_RESEARCH",
+    "part_provenance": "ADMITTED_INTERNET_SOURCE",
+    "exact_content_trigger": "UNCONFIRMED",
+    "understanding": "NOT RUN",
+    "answer_review": "NOT RUN",
+    "contradiction_followup": "NOT RUN",
+    "child_research_and_review": "NOT RUN",
+    "cluster5_learning": "NOT RUN",
+    "evaluator_calibration": "NOT RUN"
+  },
+  "privacy_diagnostics": [
+    {
+      "receipt_version": "c6-privacy-observation-v0.1",
+      "privacy_reason_code": "TASK_PRIVACY_MODEL_PERMIT",
+      "privacy_operation_hash": "04e238b33f78422c772d55ca0a20fe9563c0c680c9cb81c4891de4662e536884"
+    },
+    {
+      "receipt_version": "c6-privacy-observation-v0.1",
+      "privacy_reason_code": "TYPED_PRIVACY_MODEL_DECISION",
+      "privacy_category": "THIRD_PARTY_PRIVATE",
+      "privacy_operation_hash": "437b47e2c74cd6c1de410ed91cdbf5fdd62d96ce99d2036ac6177232c4f79a5b",
+      "privacy_projection_fingerprint": "4c1c1ffbc836f3c81770338a4c6a8d77a8fa3318695e2d77407a1a19ad6fff44",
+      "privacy_source_fingerprint": "2306856a4fe70909e3fcbd92cbd0682ed727d454727bd56a7994b573d95f6e47",
+      "privacy_policy_version": "typed-task-privacy-v0.2",
+      "privacy_schema_version": "typed-task-privacy-decision-v0.2",
+      "privacy_purpose": "CONVERSATION_CONTEXT",
+      "privacy_part_ordinals": [
+        3
+      ],
+      "privacy_request_fingerprint": "4d8d3dcb25541ee35c763eff744b8401fba220a422b2f6f2d03d917037aaac86",
+      "privacy_schema_fingerprint": "1d295fac2af2f007350e2caa65a924a5534170c06028b56286447c3d0ad20669",
+      "privacy_prompt_fingerprint": "5f7fdc05fa1ba762f48d63f832c3de3cd5852dbbc1c528f33f254085bc285c2a",
+      "privacy_provider_identity_fingerprint": "6bbfc0bb3ea37e02a855b1083ab57e836c66720e5e5dc8bd9cfce97a6143dec3"
+    }
+  ],
+  "offline_checks": {
+    "targeted_python": {
+      "passed": 105,
+      "seconds": 7.31
+    },
+    "isolated_postgres_terminal_conversation_child_journey": {
+      "passed": 1,
+      "seconds": 71.33,
+      "new_fixture_raw_calls": 20,
+      "preserved_fixture_calls": 4,
+      "models_and_identity": "synthetic"
+    },
+    "mypy_source_files": 229,
+    "ruff": "PASS",
+    "independent_reviewer_tests": {
+      "passed": 80,
+      "seconds": 7.03
+    },
+    "full_fast": "NOT REPEATED; prior Issue107 report retains broad results",
+    "frontend": "No changes; prior134 tests/build evidence retained",
+    "disposable_postgres": "Stopped and removed"
+  },
+  "independent_review": {
+    "reviewer": "/root/campaign_finance_review",
+    "implementation": "PASS",
+    "actual_disposition": "PASS",
+    "post_paid_financial_reconciliation": "PASS",
+    "critical_major_open": 0,
+    "resolved_findings": [
+      "Bind prior amendment identity fields",
+      "Factory-issued proof with owner/programme/original receipt identity",
+      "Exact successor programme scope check",
+      "Restart rejects corrupted programme attribution",
+      "Fresh proof tests reach unknown/overrun validators"
+    ]
+  },
+  "browser_evidence": {
+    "fresh_owner_dev_signin": true,
+    "fresh_workload_iam": true,
+    "original_published_rfc9309_brief_opened": true,
+    "thread_created": true,
+    "controlled_turn_submitted": true,
+    "truthful_unavailable_result_observed": true,
+    "authorized_refresh_restored_failed_turn": true,
+    "finite_validity_cleared_pending_rendering": true,
+    "full_reload": "Returns Sign in because session is memory-only; not proof of token expiry",
+    "successful_answer_or_child": "NOT RUN",
+    "owner_acceptance": "NOT RUN"
+  },
+  "preservation": {
+    "atlas_unchanged": true,
+    "historical_privacy_denials_preserved": true,
+    "old_ledger_archive_exact": true,
+    "frozen_corpora_unchanged": true,
+    "hosted_ci_push_merge_deploy": false
+  },
+  "private_evidence_hashes": {
+    "opening-ledger.json": "4baa763a0e5da0337affcd4deeafcf4ead98b45d1d44b941ec8cbc24a21bfdd7",
+    "plan.log": "9491427b5b3cb17fb6c6513fd5b1244ea993f84147b0c1c41a6f6395b45398e4",
+    "apply.log": "0c0fa2485191f5a81b01c07b040e0c50334ed1d80f423d5d07b300042abf5460",
+    "privacy-receipts.json": "bcaff24e8ea28cce8a0d1a338aa46f3253908d8621cf716d87b21b156a0df4c6",
+    "denial-reconstruction.log": "068fc4b7fa854d57cdf6335863483772ee00b27031c56e5717bea983b5cc9236",
+    "controlled-attempt.json": "4df9e56e515281bfea97ba33883e3e8f27730eaf934d09a6e4f227edeac503da"
+  },
+  "verdict": "Terminal accounting complete; controlled semantic attempt stopped on privacy veto; Cluster6 acceptance BLOCKED"
+}

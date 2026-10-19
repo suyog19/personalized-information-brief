@@ -1,5 +1,7 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+Cluster6 stopped-study handling: [terminal v0.3 accounting and actual controlled result](../implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md). Explicit owner disposition requires fresh authority-read terminal proof, sole writer lease and original ledger archive; do not restart a stopped study or reuse stale task-policy bindings. Full browser reload clears the existing memory-only login.
+
 **Task Privacy v0.2:** see [the policy contract](../contracts/task-privacy-v0.2.md). Use current code/configuration; prior in-flight Task Privacy version bindings are not silently upgraded. Offline fixtures do not establish model calibration. Historical stopped ledgers must not be reset, renewed or edited to try this policy; real-model execution requires separate applicable authorization and financial readiness.
 
 **Cluster6 offline correction:** [typed privacy report](../implementation/cluster6-typed-privacy-readiness-v0.1.md). Use disposable TEST PostgreSQL with existing migrations through0040 for its integration tests. No new setup permission, migration, provider allowance or real DEV change is introduced. The retained paid-study ledger is BLOCKED; do not clear, rebind or rerun it. Historical budget proposals below do not authorize dispatch.

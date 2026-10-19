@@ -1,5 +1,7 @@
 # Current working PIB system (development baseline)
 
+**Cluster6 terminal accounting reconciled; acceptance BLOCKED.** [Controlled attempt and actual financial report](../implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md): original ledger/charges preserved; reviewed v0.3 disposition and linked programme renew Task Privacy v0.2. Two new privacy calls stopped on THIRD_PARTY_PRIVATE; cumulative estimate USD0.068334, retained exposure USD3.72736 within USD5. No automatic retry or successful semantic acceptance. Earlier financial-blocker reports below remain historical.
+
 **Task Privacy v0.2 / Issue #107:** [purpose-specific policy](../contracts/task-privacy-v0.2.md) reuses the existing typed privacy boundary and ModelPort. Per-part provenance is supplied by rights-revalidating owners; mixed focused inputs are partitioned without removing content. Acquisition, IAM, provider scope, privacy, release and durable User Knowledge remain separate. No private connector or new sharing path is enabled.
 
 Cluster6 now uses an internal versioned typed task-privacy projection: explicit paths resolve to issued/admitted records; all other narrative stays screened. Authoritative context reconstruction is required after restart; exact model citations and live authority checks remain separate. No publication or IAM redesign. [Offline evidence and remaining financial block](../implementation/cluster6-typed-privacy-readiness-v0.1.md).
