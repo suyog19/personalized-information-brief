@@ -10,8 +10,8 @@ history, World revision and sufficiency contracts remain the representation.
 The [behavior specification](../../implementation/cluster7-res07-behaviors-v0.1.md)
 maps expected behaviors to scenarios, tests and evidence categories.
 
-`tests/unit/test_research_contradictions.py` supplies independently authored
-synthetic original accounts for differing populations, an explicit correction,
+`tests/unit/test_research_contradictions.py` supplies synthetic accounts modeled
+as separate original reports for differing populations, an explicit correction,
 and unresolved competing measurements. Scripted model output flows through the
 actual Research Agent synthesis, declared-publication citation projection and
 independent Research Reviewer, including the existing deterministic material-gap

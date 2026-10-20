@@ -1,6 +1,16 @@
 # PIB full-stack local developer setup (Windows DEV)
 
-**20 October 2026 — RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](../quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
+**20 October 2026: integrated RES module engineering increment.** Research v0.14
+combines the six-provider offline portfolio with dynamic trusted AI/ML and Cricket
+skills from the shared PII specialization registry v0.2, exact run-version
+attribution, lifecycle/revocation controls and contradiction
+investigation under unchanged independent sufficiency/publication gates.
+[Engineering coverage and verification](../implementation/cluster7-res-module-engineering-v0.1.md); [RES Architecture v0.1](../architecture/research-module-v0.1.md).
+Owner functional acceptance remains pending; workbook statuses are unchanged,
+including RES-05 Complete and its owner-deferred browser verification. No live
+provider enablement or paid execution is granted. Earlier dated entries are historical.
+
+**20 October 2026 â€” RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](../quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
 
 **Accelerated portfolio TEST:** [engineering report](../implementation/cluster7-portfolio-engineering-v0.2.md)
 records Python3.11, offline adapter/unit, isolated PostgreSQL and Dapr commands.
@@ -426,3 +436,40 @@ boundary profile and the historical two-user pilot remain separate.
 Before an authorized model journey, follow [model capacity and financial preflight](../architecture/model-output-capacity-v0.1.md). Configure matching opt-in Runtime/financial profiles only in fresh authorized records; never reinterpret stopped ledgers. Preflight requires no provider calls.
 
 `PIB_MODEL_LOCK_TIMEOUT_SECONDS` bounds funded-model lock acquisition (default 300 seconds; finite positive overrides). A timeout is non-retryable and dispatches no provider call; it never releases another holder or changes financial authority.
+
+## RES module specialization configuration (unpaid development)
+
+Run the consolidated Python/frontend commands in the engineering report and use
+the existing isolated TEST lifecycle for PostgreSQL/Dapr. Never point these fixtures
+at DEV. New provider adapters still require explicit MockTransport and synthetic
+grants/tariffs; ordinary DEV continues its existing Exa/DISABLED modes.
+
+The responsibility-neutral registry/lifecycle lives in `pib.specialization`.
+Research is the only integrated consumer; the adapter supplies scope
+`understand-world` / `investigation`. Each skill also declares domain, task scope
+and governance status. Other consumers must explicitly request their own scope;
+they have contract-test coverage only. V0.1 control files are not silently migrated.
+
+The trusted ResearchProgram's `specialization_skill_ids` grants the allowed IDs
+(`ai-ml-research`, `cricket-news`); an empty tuple keeps generic research. This field
+is platform configuration, not a client/model permission. A catalogue registration
+needs exact version/digest, provenance, approval and independent evaluation references.
+ResearchExecution accepts an injected trusted SpecializationCatalog; default built-ins
+are development instruction definitions and never authorize paid dispatch.
+
+For restart-persistent lifecycle changes, an authorized platform operator initializes
+`default_specialization_catalog(control_path=Path(...), initialize_controls=True)`
+once at an owned local path, then loads that same path without initialization on
+every worker restart. Register all approved retained versions before configuring a
+custom catalog. The file contains lifecycle references only; it cannot load instructions
+or executable plugins. Keep it outside Git. One authorized writer serializes changes;
+readers reload at every eligibility/revalidation boundary. Missing/corrupt configured
+state fails closed. Without a configured path controls are process-local. No HTTP
+administration surface, distributed multiwriter support or new IAM permission is added.
+
+Use platform methods `activate`, `deactivate`, `deprecate` and `rollback`; the model
+can only select eligible exact references in the ordinary research decision. New
+versions affect new runs; existing pins remain exact until explicitly disabled or
+deprecated. A deployment must retain approved older definitions for existing pins.
+Changing active content or grants is never permission to resume an older financial
+campaign or bypass runtime version compatibility.
