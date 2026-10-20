@@ -39,7 +39,6 @@ from pib.agents.research.skills import (
     WORLD_SYNTHESIS_INSTRUCTIONS_V02,
     WORLD_SYNTHESIS_VERSION,
 )
-from pib.agents.research.specializations import selection_guidance, validate_selection
 from pib.agents.research.sufficiency import (
     RESEARCH_GUIDANCE,
     REVIEW_PROMPT_VERSION,
@@ -73,6 +72,7 @@ from pib.core.world import WorldProposal
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
 from pib.persistence.research import ResearchPublication
+from pib.specialization import selection_guidance, validate_selection
 
 FOCUSED_GUIDANCE = """\nFocused investigation v0.1: focused_scope is the admitted
 evaluator target. Preserve exact_question, objective, time_scope/as_of and all
@@ -547,6 +547,12 @@ class ResearchReviewer:
                 ),
                 prompt_version=criteria
                 + "-contradiction-v0.1"
+                + (
+                    "-specialization-v0.2"
+                    if investigation is not None
+                    and investigation.specialization_catalog is not None
+                    else ""
+                )
                 + ("-sufficiency-" + REVIEW_PROMPT_VERSION if self._sufficiency_review else "")
                 + ("-personalization-v0.1" if advisory else "")
                 + ("-attention-boundary-v0.1" if attention_selection_available else "")

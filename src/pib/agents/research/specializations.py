@@ -132,6 +132,7 @@ def default_specialization_catalog(
                     "docs/implementation/cluster7-specialization-behaviors-v0.1.md",
                     "docs/architecture/specialization-v0.2.md",
                     "docs/implementation/cluster7-res-module-independent-review-v0.1.md",
+                    "docs/implementation/cluster7-specialization-v0.2-independent-review.md",
                 ),
             ),
         )

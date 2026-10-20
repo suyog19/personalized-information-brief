@@ -4,7 +4,6 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field, HttpUrl, JsonValue, model_validator
 
-from pib.agents.research.specializations import SkillCatalogSnapshot, SkillRef, validate_selection
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
@@ -17,6 +16,7 @@ from pib.core.research import (
 )
 from pib.core.types import Contract, Reference
 from pib.core.world import WorldIdentity, WorldQuery, WorldRevision, WorldUpdate
+from pib.specialization import SkillCatalogSnapshot, SkillRef, validate_selection
 from pib.tools.discovery import (
     DISCOVERY_CATALOG_VERSION,
     DiscoveryCapability,
@@ -152,6 +152,13 @@ class ResearchInput(Contract):
             if self.selected_specializations:
                 raise ValueError("specialization selection requires an admitted catalog")
         else:
+            if (
+                self.specialization_catalog.responsibility != "understand-world"
+                or self.specialization_catalog.task_scope != "investigation"
+            ):
+                raise ValueError(
+                    "Research requires an understand-world investigation skill catalog"
+                )
             validate_selection(self.specialization_catalog, self.selected_specializations)
         capability_refs = [item.capability_ref for item in self.discovery_capabilities]
         tool_names = [item.tool_name for item in self.discovery_capabilities]

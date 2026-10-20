@@ -61,7 +61,7 @@ def test_input_and_projection_preserve_exact_evidence_and_declared_gaps(case):
     assert payload["history"] == [h.model_dump(mode="json") for h in context.history]
     assert "expected_review" not in payload and "candidate" not in payload
     assert request.instructions.count(MISSING_INFORMATION_GUIDANCE) == 1
-    assert request.prompt_version == "synthesis-research-prompt-v0.13"
+    assert request.prompt_version == "synthesis-research-prompt-v0.14"
 
 
 def test_adaptive_decision_has_guidance_without_forcing_another_stage_or_fetch():
@@ -71,7 +71,7 @@ def test_adaptive_decision_has_guidance_without_forcing_another_stage_or_fetch()
     decision = run(ResearchAgent(model=wire).decide(context, operation_ref="synthetic:decide"))
     assert decision.action == "finish"
     assert wire.calls[0][0].instructions.count(MISSING_INFORMATION_GUIDANCE) == 1
-    assert wire.calls[0][0].prompt_version == "research-prompt-v0.13"
+    assert wire.calls[0][0].prompt_version == "research-prompt-v0.14"
 
 
 @pytest.mark.parametrize("world_version", ["v0.2", "v0.3"])
@@ -196,8 +196,8 @@ def test_declared_unmet_comparison_cannot_be_sufficient_even_with_incorrect_acce
 
 def test_new_research_instructions_are_pinned_in_normal_runtime_envelope():
     versions = research_versions(program())
-    assert versions.agent_definition == "research-agent-v0.13"
-    assert versions.prompt == "research-prompt-v0.13"
+    assert versions.agent_definition == "research-agent-v0.14"
+    assert versions.prompt == "research-prompt-v0.14"
     assert versions.capability_versions["evidence-sufficiency"] == "v0.1"
     assert versions.semantic_policy == "independent-research-review-v0.2"
     assert versions.schema_version == "research-decision-v0.7"

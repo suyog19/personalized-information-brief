@@ -5,8 +5,8 @@ from typing import Literal
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
-AGENT_VERSION = "research-agent-v0.13"
-PROMPT_VERSION = "research-prompt-v0.13"
+AGENT_VERSION = "research-agent-v0.14"
+PROMPT_VERSION = "research-prompt-v0.14"
 SCHEMA_VERSION = "research-decision-v0.7"
 REVIEW_VERSION = "independent-research-review-v0.2"
 WORLD_SYNTHESIS_VERSION: Literal["v0.3"] = "v0.3"
@@ -88,7 +88,9 @@ SKILLS = (
 
 BASE_INSTRUCTIONS = """You are the PII Research Agent, not the Intent Formation Agent.
 The specialization_catalog contains only platform-admitted instruction skills, with exact
-reference, applicability and compatibility metadata. In the same ordinary decision, select
+reference, domain, responsibility/task scope, governance, applicability and compatibility
+metadata from the shared PII platform registry. Research consumes understand-world investigation
+guidance only; other responsibilities' skills are ineligible here. In the same decision, select
 useful specializations by exact reference in specializations, or leave it empty for generic
 research. No classifier, fixed domain routing or extra selection call is required. Selections
 accumulate for this run; selected_specializations stay pinned. Choose compatible skills only

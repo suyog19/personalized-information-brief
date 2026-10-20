@@ -36,12 +36,7 @@ from pib.agents.research.skills import (
     SCHEMA_VERSION,
     WORLD_SYNTHESIS_VERSION,
 )
-from pib.agents.research.specializations import (
-    SkillCatalogSnapshot,
-    SkillRef,
-    SpecializationCatalog,
-    default_specialization_catalog,
-)
+from pib.agents.research.specializations import default_specialization_catalog
 from pib.application.attention import AttentionIntelligence
 from pib.application.ports import TrackingRepository
 from pib.application.research import ResearchOperationGate
@@ -112,6 +107,7 @@ from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import AgentRunRecord, OperationStatus, RuntimeOperationRecord
 from pib.runtime.tool import RuntimeTool, tool_operation_ref
 from pib.runtime.tool_batch import execute_tool_batch
+from pib.specialization import SkillCatalogSnapshot, SkillRef, SpecializationCatalog
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
@@ -180,7 +176,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "research-storage": "v0.1",
             "research-revision": RESEARCH_REVISION_VERSION,
             "research-contradiction": "v0.1",
-            "research-specializations": "v0.1",
+            "specialization": "v0.2",
             "evidence-sufficiency": SUFFICIENCY_VERSION,
             "platform-iam": "v0.2",
             **(
@@ -559,12 +555,16 @@ class ResearchExecution:
         specialization: dict[str, Any] = {}
         if launch.program.specialization_skill_ids:
             if (
-                request.versions.capability_versions.get("research-specializations") != "v0.1"
+                request.versions.capability_versions.get("specialization") != "v0.2"
                 or request.versions.capability_versions.get("evidence-sufficiency")
                 != SUFFICIENCY_VERSION
             ):
                 raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_VERSION_UNSUPPORTED")
-            snapshot = self.specialization_catalog.snapshot(launch.program.specialization_skill_ids)
+            snapshot = self.specialization_catalog.snapshot(
+                launch.program.specialization_skill_ids,
+                responsibility="understand-world",
+                task_scope="investigation",
+            )
             specialization = {
                 "specialization_catalog": snapshot.model_dump(mode="json"),
                 "specialization_catalog_fingerprint": fingerprint(snapshot.model_dump(mode="json")),

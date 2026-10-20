@@ -1,6 +1,7 @@
 """Skill decisions and execution fences; scripted judgments are not semantic evidence."""
 
 import json
+from datetime import timedelta
 
 import pytest
 
@@ -19,10 +20,14 @@ from pib.agents.research.specializations import (
 from pib.bootstrap.research_execution import research_versions
 from pib.core.errors import PortError
 from pib.core.research_review import validate_publication_review
+from pib.specialization import SpecializationCatalog as SharedSpecializationCatalog
 from tests.presentation_support import run
+from tests.unit.test_portfolio_investigation import scripted_execution
 from tests.unit.test_research_agent import Model, context
 from tests.unit.test_research_dialogue_execution import fixture, runtime_record
+from tests.unit.test_research_historical_review import historical
 from tests.unit.test_research_review import proposal_fixture
+from tests.unit.test_research_source_tools import NOW
 from tests.unit.test_research_sufficiency import audit_fixture
 
 
@@ -104,6 +109,37 @@ def test_selected_guidance_and_exact_snapshot_reach_independent_review():
         )
 
 
+def test_research_rejects_other_responsibility_catalog_before_model_call():
+    shared = SharedSpecializationCatalog()
+    definition = AI_ML_RESEARCH.model_copy(
+        update={
+            "skill_id": "ai-need-interpretation",
+            "responsibility": "understand-need",
+            "task_scope": ("interpretation",),
+            "compatible_with": (),
+        }
+    )
+    shared.register(
+        definition,
+        SkillApproval(
+            reference=definition.reference,
+            approved_by="scripted-platform-review",
+            independent_evaluation_refs=("scripted:shared-scope-contract",),
+        ),
+    )
+    shared.activate(definition.reference)
+    snapshot = shared.snapshot(
+        (definition.skill_id,),
+        responsibility="understand-need",
+        task_scope="interpretation",
+    )
+    value = context().model_copy(update={"specialization_catalog": snapshot})
+    wire = Model({"action": "finish", "skill": "synthesis", "summary": "Must not execute"})
+    with pytest.raises(ValueError, match="understand-world investigation"):
+        run(ResearchAgent(model=wire).decide(value, operation_ref="scope:denied"))
+    assert not wire.calls
+
+
 def admitted(monkeypatch):
     execution, launch, history, authorization, model, sessions, sources = fixture(monkeypatch)
     approved = launch.program.model_copy(update={"specialization_skill_ids": ("ai-ml-research",)})
@@ -154,7 +190,7 @@ def test_rollout_and_rollback_preserve_run_catalog_and_selected_version(monkeypa
         retained = json.dumps(record.working_state, sort_keys=True)
         new = AI_ML_RESEARCH.model_copy(
             update={
-                "version": "v0.2",
+                "version": "v0.3",
                 "instructions": AI_ML_RESEARCH.instructions + " Preserve exact experimental setup.",
             }
         )
@@ -214,5 +250,62 @@ def test_program_revoked_during_model_call_cannot_continue_or_publish(monkeypatc
         assert len(model.calls) == 1
         assert sessions.finished is None
         assert not any(e.kind == "research.decision" for e in sessions.events)
+
+    run(exercise())
+
+
+@pytest.mark.parametrize("stale", [False, True])
+def test_selected_skill_reuses_history_locator_with_fresh_original_inspection(monkeypatch, stale):
+    async def exercise():
+        previous = historical()
+        attribution = previous.source_attribution[0].model_dump(mode="json")
+        attribution["source_url"] = "https://source.example/doc"
+        if stale:
+            attribution["observed_at"] = (NOW - timedelta(days=365)).isoformat()
+        previous = type(previous).model_validate(
+            {
+                **previous.model_dump(mode="json"),
+                "source_attribution": [attribution],
+            }
+        )
+        execution, launch, sessions, _, calls, inspections = scripted_execution(
+            monkeypatch, (previous,)
+        )
+        approved = launch.program.model_copy(
+            update={"specialization_skill_ids": ("ai-ml-research",)}
+        )
+        versions = research_versions(approved)
+        launch = launch.model_copy(
+            update={
+                "program": approved,
+                "start": launch.start.model_copy(
+                    update={"versions": versions, "agent_definition": versions.agent_definition}
+                ),
+            }
+        )
+        sessions.value = launch
+        record = await runtime_record(execution, launch, ())
+        execution.model = Model(
+            {
+                "action": "inspect",
+                "skill": "inspection",
+                "summary": "Reinspect original research measurement",
+                "url": "https://source.example/doc",
+                "specializations": [AI_ML_RESEARCH.reference.model_dump()],
+            }
+        )
+        result = await execution.step(record)
+        payload = json.loads(execution.model.calls[0][0].input_json)
+        assert payload["observations"] == []
+        assert payload["historical_source_leads"][0]["eligibility"] == "UNKNOWN"
+        assert calls == [] and len(inspections) == 1
+        assert result.working_state["selected_specializations"] == [
+            AI_ML_RESEARCH.reference.model_dump()
+        ]
+        assert result.working_state["history"][-1]["specializations"] == [
+            AI_ML_RESEARCH.reference.model_dump()
+        ]
+        assert sessions.sources[0].retrieved_at == NOW
+        assert sessions.sources[0].observation_ref not in previous.evidence_refs
 
     run(exercise())

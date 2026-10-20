@@ -16,7 +16,6 @@ from pib.adapters.postgres.research import (
     storage_record,
 )
 from pib.adapters.postgres.world import commit_world
-from pib.agents.research.specializations import SkillCatalogSnapshot, SkillRef, validate_selection
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import BriefComposition
@@ -37,6 +36,7 @@ from pib.persistence.research_execution import (
 )
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import AgentRunRecord
+from pib.specialization import SkillCatalogSnapshot, SkillRef, validate_selection
 
 
 class PostgresResearchSessions:
@@ -526,6 +526,11 @@ class PostgresResearchSessions:
                         ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH"
                     )
                 pinned = SkillCatalogSnapshot.model_validate(pinned_body)
+                if (
+                    pinned.responsibility != "understand-world"
+                    or pinned.task_scope != "investigation"
+                ):
+                    raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_SCOPE_MISMATCH")
                 refs = tuple(SkillRef.model_validate(ref) for ref in data["selected"])
                 validate_selection(pinned, refs)
                 if not {ref.skill_id for ref in refs}.issubset(

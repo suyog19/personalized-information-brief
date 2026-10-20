@@ -205,7 +205,7 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 Input SHA256 digests:
 
 - `docs/product/pii-functional-capability-baseline.xlsx`: `497e3de8f7426cb051c17926178eb71f7b903dd58399494f57f632fc08e6b2a6`
-- `docs/quality/registry-v0.1.json`: `488b74ba407ef9ec9f847f97da6718de6d99c625a2ce41f7202949a9e5541bfa`
+- `docs/quality/registry-v0.1.json`: `79d641064489b71197a057638dc38a0765883c00d80d1a7d4de263a0f2a128dd`
 - `docs/quality/nfr-v0.1.json`: `2e4c764ae48f4cab47f65444c7b375655d40fe477132249a3ce59d8feac7211b`
 - `docs/quality/schemas/registry-v0.1.schema.json`: `c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef`
 - `docs/quality/schemas/nfr-v0.1.schema.json`: `dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279`
