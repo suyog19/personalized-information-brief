@@ -1,5 +1,10 @@
 # Personalized Information Brief (PIB)
 
+[20 October product acceptance attempt](docs/quality/reports/res05-product-acceptance.md): **BLOCKED**. Real parent review
+returned `provider_incomplete` with a retained uncertain charge; no brief was published.
+Child composition rejected the unresolved allowance, and its complete reserve exceeds
+USD2. No retry or production change; RES-05 remains Partial.
+
 [20 October final Validation](docs/quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
 improve complete supporting citations. Fresh component controls meet their oracles;
 the real DEV journey reached synthesis but stopped at its 30-call ceiling before
