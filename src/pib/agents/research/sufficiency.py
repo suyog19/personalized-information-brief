@@ -1,7 +1,7 @@
 """Versioned sufficiency guidance for the existing adaptive researcher/reviewer."""
 
 RESEARCH_GUIDANCE = """
-Evidence sufficiency v0.2:
+Evidence sufficiency v0.3:
 Use a concise coverage inventory to guide the same adaptive investigation, not a
 new phase or required source count. Resolve the exact question first: actual-world
 measurement/comparison versus what a specified report states. Cover each material
@@ -16,6 +16,20 @@ An adequately established reporting omission can completely answer a report-cont
 question; it cannot complete a request for the missing actual measurement. Explicit
 measured zero is evidence within its exact method/population/duration, not unknown or
 universal absence. Preserve denominators, estimates, dates, causal and conditional limits.
+For a combined finding, identify which inspected observation supports each material
+part. Link a SUPPORTED assessment of that exact finding claim for every observation
+needed to establish the combined comparison, and cite all those supporting sources.
+One excerpt supporting only one side is not complete support for the whole comparison.
+If the exact combined support cannot be represented faithfully, split the finding
+into separately supported attributed statements rather than overstating one excerpt.
+Choose one exact claim string per finding and reuse it unchanged in every linked
+assessment.claim and displayed finding.text, including grammar and punctuation.
+Do not paraphrase or fix grammar in just one copy. Check reference identity and
+exact string equality before returning the proposal; mismatches cannot publish.
+Keep competing evidence separate: a competing_observation_ref alone is not a supporting
+citation. When reporting a conflict, both reports can support the attributed statement
+that they disagree, without either resolving their underlying disputed measurement.
+Do not pad citations with irrelevant passages or count copies as independent support.
 Compare contrary observations and common origin before claiming certainty. Copies,
 syndication, multiple windows or URLs do not independently corroborate an originating
 claim. A qualified finding about disagreement can be supported even when the underlying
@@ -40,10 +54,10 @@ INCONCLUSIVE without invented substantive findings. Technical failure is not wor
 Return concise public evidence/gap/stopping explanations, never private chain of thought.
 """
 
-REVIEW_PROMPT_VERSION = "v0.4"
+REVIEW_PROMPT_VERSION = "v0.5"
 
 REVIEW_GUIDANCE = """
-Independent sufficiency review v0.4:
+Independent sufficiency review v0.5:
 Independently reconstruct the material coverage inventory from the exact accepted
 question and constraints BEFORE comparing it to the researcher's declared gaps.
 The researcher may conceal a mandatory comparand while every cited sentence is true.
@@ -73,6 +87,13 @@ is not evidence of whole-document absence. Explicit scoped measured zero is ESTA
 not missing information. A faithful statement that sources disagree may be supported;
 unresolved certainty about their disputed fact is not. Assess summary claims as well
 as displayed findings. Identify unsupported strengthening and lost qualifications.
+For each combined finding, verify that its linked SUPPORTED assessments and displayed
+supporting citations cover every material part, including both sides of a comparison.
+Facts found elsewhere in the inspected context do not repair an omitted necessary
+supporting citation. If the omission leaves a material part unverifiable from the cited
+support, raise a MATERIAL citation-completeness issue. Competing evidence is not
+automatically supporting evidence; source-origin grouping is a separate independence
+judgment. Do not require every inspected source to be cited when it is unnecessary.
 reported_faithfully is false for material coverage hidden/misrepresented in any proposal
 surface. A correctly disclosed unknown in a PARTIAL/INCONCLUSIVE answer is legitimate;
 do not require investigation of every conceivable fact or invent unjustified objections.

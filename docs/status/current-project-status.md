@@ -1,8 +1,13 @@
 **19 October 2026 — Cluster 6 development-stage engineering closure: OWNER ACCEPTED.** [PR #108](https://github.com/suyog19/personalized-information-brief/pull/108) merged into `sj-integrated` at `698eb014669afbbbabad7f37be21a4d672d8dd34` following successful latest-head Foundation/Onboarding. [Authoritative closure record](../implementation/cluster6-development-stage-engineering-closure-2026-10-19.md). This is engineering-only acceptance: real-model conversational answers and child investigations remain undemonstrated; Task Privacy `THIRD_PARTY_PRIVATE` is unresolved, [Issue #107](https://github.com/suyog19/personalized-information-brief/issues/107) stays open; UX-04/UX-05 and RES-05/07/08 stay Partial. Earlier BLOCKED/NOT RUN entries below are historical campaign results, not the current integration status.
 
+[20 October final Validation](../quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
+improve complete supporting citations. Fresh component controls meet their oracles;
+the real DEV journey reached synthesis but stopped at its 30-call ceiling before
+review/publication. RES-05 remains **Partial**.
+
 # PIB development status
 
-RES-05 functional implementation candidate: research v0.8 and sufficiency review
+RES-05 functional implementation candidate: research v0.10 and sufficiency review
 v0.1 add coverage/support/stopping guards and controlled-source tests.
 [Current evidence and limits](../quality/reports/res05-functional-implementation.md).
 RES-05 remains Partial; the accepted Checkpoint 1 evidence remains historical.

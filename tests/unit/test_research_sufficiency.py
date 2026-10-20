@@ -4,17 +4,18 @@ import copy
 import hashlib
 import json
 from datetime import timedelta
+from pathlib import Path
 
 import httpx
 import pytest
 from pydantic import ValidationError
 
-from pib.agents.research.agent import ResearchAgent, ResearchReviewer
+from pib.agents.research.agent import ResearchAgent, ResearchReviewer, project_declared_publication
 from pib.agents.research.models import ResearchHistoryItem, ResearchInput, ResearchInspectionWindow
 from pib.application.task_privacy_outputs import research_output_document
 from pib.bootstrap.focused_investigations import focused_versions
 from pib.bootstrap.research_execution import research_versions
-from pib.core.research import ResearchPublication, SourceObservation
+from pib.core.research import ResearchPublication, SourceObservation, SupportStatus
 from pib.core.research_review import (
     SufficiencyResearchReviewResponse,
     review_disposition,
@@ -495,5 +496,61 @@ def test_tc_res05_022_missing_history_is_explainable_without_admitting_its_sourc
     else:
         assert evaluate().publication_disposition == "SUPPORTED"
         request = model.calls[0][0]
-        assert request.prompt_version.endswith("sufficiency-v0.4")
+        assert request.prompt_version.endswith("sufficiency-v0.5")
         assert request.output_schema_version.endswith("sufficiency-v0.1")
+
+
+def test_tc_res05_011_023_combined_support_cites_all_linked_support_not_competitors():
+    evidence = json.loads(
+        (
+            Path(__file__).resolve().parents[2]
+            / "docs/quality/reports/res05-semantic-execution.json"
+        ).read_text()
+    )
+    case = next(c for c in evidence["attempts"] if c["attempt"] == "multi-source-2")
+    original = ResearchPublication.model_validate(case["proposal"])
+    sources = tuple(SourceObservation.model_validate(o) for o in case["context"]["observations"])
+    finding = next(f for f in original.outcome.findings if f.finding_ref == "finding:birch")
+    before = project_declared_publication(original, sources)
+    assert next(
+        f for f in before.briefing.findings if f.finding_ref == finding.finding_ref
+    ).citation_observation_refs == ("source:3",)
+    # A competing reference alone is not a supporting citation. Add the explicit
+    # first-report assessment; projection must now retain both supporting roles.
+    source = next(o for o in sources if o.observation_ref == "source:2")
+    assessment = original.assessments[1].model_copy(
+        update={
+            "assessment_ref": "assessment:birch-first-support",
+            "observation_ref": source.observation_ref,
+            "claim": finding.claim,
+            "supporting_excerpt": source.excerpt,
+            "support": SupportStatus.SUPPORTED,
+            "limitations": (
+                "Supports the first attributed report; the second report remains disputed.",
+            ),
+            "competing_observation_refs": (),
+        }
+    )
+    updated = original.model_copy(
+        update={
+            "assessments": (*original.assessments, assessment),
+            "outcome": original.outcome.model_copy(
+                update={
+                    "findings": tuple(
+                        f.model_copy(
+                            update={
+                                "assessment_refs": (*f.assessment_refs, assessment.assessment_ref)
+                            }
+                        )
+                        if f.finding_ref == finding.finding_ref
+                        else f
+                        for f in original.outcome.findings
+                    ),
+                }
+            ),
+        }
+    )
+    projected = project_declared_publication(updated, sources)
+    actual = next(f for f in projected.briefing.findings if f.finding_ref == finding.finding_ref)
+    assert actual.citation_observation_refs == ("source:3", "source:2")
+    assert "source:1" not in actual.citation_observation_refs

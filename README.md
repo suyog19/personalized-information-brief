@@ -1,6 +1,11 @@
 # Personalized Information Brief (PIB)
 
-**RES-05 implementation candidate:** research v0.8 and the existing independent
+[20 October final Validation](docs/quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
+improve complete supporting citations. Fresh component controls meet their oracles;
+the real DEV journey reached synthesis but stopped at its 30-call ceiling before
+review/publication. RES-05 remains **Partial**.
+
+**RES-05 implementation candidate:** research v0.10 and the existing independent
 review call now use versioned sufficiency judgments with deterministic integrity
 and material-defect vetoes. [Behavior and local evidence](docs/quality/reports/res05-functional-implementation.md).
 RES-05 remains Partial. [Real-model Development results](docs/quality/reports/res05-semantic-evaluation.md)

@@ -1,6 +1,11 @@
 # Current working PIB system (development baseline)
 
-RES-05: research v0.8 keeps the adaptive loop and independent review call. New
+[20 October final Validation](../quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
+improve complete supporting citations. Fresh component controls meet their oracles;
+the real DEV journey reached synthesis but stopped at its 30-call ceiling before
+review/publication. RES-05 remains **Partial**.
+
+RES-05: research v0.10 keeps the adaptive loop and independent review call. New
 `evidence-sufficiency=v0.1` executions require a bounded coverage/support/origin/stop
 assessment, bound to the actual investigation context; material judgments veto
 contradictory ACCEPT labels. Parent and child targets/authority remain separate.

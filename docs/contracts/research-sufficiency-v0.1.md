@@ -1,10 +1,15 @@
 # Research sufficiency implementation contract v0.1
 
+[20 October final Validation](../quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
+improve complete supporting citations. Fresh component controls meet their oracles;
+the real DEV journey reached synthesis but stopped at its 30-call ceiling before
+review/publication. RES-05 remains **Partial**.
+
 Owner-authorized RES-05 implementation; functional/semantic acceptance pending.
 This additive contract does not change canonical intent, publication authority,
 source rights, privacy policy, financial controls or frozen study expectations.
 
-New research agent/prompt v0.8 executions carry `evidence-sufficiency=v0.1` in the
+New research agent/prompt v0.10 executions carry `evidence-sufficiency=v0.1` in the
 existing version envelope. Research chooses semantic investigation actions through
 the same ModelPort. At zero remaining actions it finishes without a decision call;
 synthesis still requires the existing budget/admission checks. Tool history records
