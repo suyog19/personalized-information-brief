@@ -34,6 +34,18 @@ def _digest(value: Any) -> str:
     ).hexdigest()
 
 
+def _within_admission(snapshot: SkillCatalogSnapshot, admitted: SkillCatalogSnapshot) -> bool:
+    definitions = {d.reference: d for d in admitted.definitions}
+    approvals = {a.reference: a for a in admitted.approvals}
+    return (
+        snapshot.catalog_version == admitted.catalog_version
+        and snapshot.responsibility == admitted.responsibility
+        and snapshot.task_scope == admitted.task_scope
+        and all(definitions.get(d.reference) == d for d in snapshot.definitions)
+        and all(approvals.get(a.reference) == a for a in snapshot.approvals)
+    )
+
+
 class SkillSelection(Contract):
     references: tuple[SkillRef, ...] = Field(default=(), max_length=2)
     rationale: str = Field(min_length=1, max_length=1000)
@@ -104,7 +116,7 @@ class SpecializationSession:
         previous = next((s for s in self.admitted_catalogs if same_scope(s)), None)
         binding = next((b for b in self.bindings if same_scope(b.catalog)), None)
         if (previous is not None and previous != snapshot) or (
-            binding is not None and binding.catalog != snapshot
+            binding is not None and not _within_admission(binding.catalog, snapshot)
         ):
             raise ValueError("admitted specialization scope cannot silently change")
         if previous is None:
@@ -128,6 +140,20 @@ class SpecializationSession:
         if evaluator != task_scope.endswith("-evaluation"):
             raise ValueError("evaluator must use independently governed evaluation scope")
         return _SpecializedModel(self, provider, responsibility, task_scope, evaluator)
+
+    async def admit(
+        self,
+        provider: ModelPort,
+        request: ModelRequest,
+        responsibility: Responsibility,
+        task_scope: str,
+        *,
+        evaluator: bool = False,
+    ) -> ConsumerBinding | None:
+        """Load expertise before a locally chosen action that precedes semantic work."""
+        if evaluator != task_scope.endswith("-evaluation"):
+            raise ValueError("evaluator must use independently governed evaluation scope")
+        return await self._binding(provider, request, responsibility, task_scope, evaluator)
 
     async def _binding(
         self,
@@ -249,7 +275,7 @@ class SpecializationSession:
             ),
             None,
         )
-        if admitted_pin is not None and snapshot != self.catalog.eligible_snapshot(admitted_pin):
+        if admitted_pin is not None and not _within_admission(snapshot, admitted_pin):
             raise ValueError("selection receipt differs from admitted specialization pin")
         validate_selection(snapshot, selected.references)
         self.catalog.revalidate(snapshot, selected.references)

@@ -226,9 +226,26 @@ class ResearchAgent:
     async def decide(self, input: ResearchInput, *, operation_ref: str) -> ResearchDecision:
         input = ResearchInput.model_validate_json(input.model_dump_json())
         if input.remaining_actions == 0:
+            selected = input.selected_specializations
+            if self._specialization is not None:
+                binding = await self._specialization.admit(
+                    self._model,
+                    ModelRequest(
+                        operation_ref=operation_ref,
+                        instructions=DECISION_INSTRUCTIONS,
+                        input_json=research_input_json(input),
+                        prompt_version=PROMPT_VERSION,
+                        output_schema_version=SCHEMA_VERSION,
+                        max_output_tokens=self._max_output_tokens,
+                    ),
+                    "understand-world",
+                    "investigation",
+                )
+                selected = binding.references if binding else ()
             return ResearchDecision(
                 action="finish",
                 skill="synthesis",
+                specializations=selected,
                 summary="Investigation allowance exhausted; synthesize retained evidence and gaps.",
             )
         response = await self._scoped_model(input).generate(
