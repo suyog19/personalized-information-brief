@@ -370,3 +370,130 @@ def test_explicit_none_choice_is_attributed_without_adding_instruction_content()
         assert gateway.calls[-1][0].specialization["selected"] == []
 
     asyncio.run(scenario())
+
+
+def test_admitted_catalog_pins_original_version_before_first_selection_after_rollout():
+    async def scenario():
+        catalog = domain_skill_catalog()
+        pinned = catalog.snapshot(
+            (AI_ML_RESEARCH.skill_id,),
+            responsibility="understand-world",
+            task_scope="investigation",
+        )
+        pinned_json = pinned.model_dump_json()
+        replacement = TrustedSpecialization.model_validate(
+            {**AI_ML_RESEARCH.model_dump(), "version": "v0.4"}
+        )
+        catalog.register(
+            replacement,
+            SkillApproval(
+                reference=replacement.reference,
+                approved_by="scripted",
+                independent_evaluation_refs=("scripted-control-only",),
+            ),
+        )
+        catalog.activate(replacement.reference)
+        gateway = ScriptedGateway()
+        admitted = SpecializationSession(
+            catalog,
+            (AI_ML_RESEARCH.skill_id,),
+            context_ref="admitted:context",
+            check=authorized,
+            admitted_catalogs=(pinned,),
+        )
+        await admitted.model(gateway, "understand-world", "investigation").generate(
+            request(), Output
+        )
+        assert admitted.bindings[0].references == (AI_ML_RESEARCH.reference,)
+        assert gateway.calls[0][0].specialization["catalog"] == pinned.model_dump(mode="json")
+        assert gateway.calls[-1][0].specialization["selected"][0]["version"] == "v0.3"
+        assert pinned.model_dump_json() == pinned_json
+        with pytest.raises(ValueError, match="silently change"):
+            admitted.admit_catalog(
+                catalog.snapshot(
+                    (AI_ML_RESEARCH.skill_id,),
+                    responsibility="understand-world",
+                    task_scope="investigation",
+                )
+            )
+
+    asyncio.run(scenario())
+
+
+def test_initial_admitted_catalog_requires_grants_and_unique_unchanged_scope():
+    catalog = domain_skill_catalog()
+    pinned = catalog.snapshot(
+        (AI_ML_RESEARCH.skill_id,), responsibility="understand-world", task_scope="investigation"
+    )
+    with pytest.raises(ValueError, match="exceeds current grants"):
+        SpecializationSession(
+            catalog,
+            (),
+            context_ref="admitted:context",
+            check=authorized,
+            admitted_catalogs=(pinned,),
+        )
+    replacement = TrustedSpecialization.model_validate(
+        {**AI_ML_RESEARCH.model_dump(), "version": "v0.4"}
+    )
+    catalog.register(
+        replacement,
+        SkillApproval(
+            reference=replacement.reference,
+            approved_by="scripted",
+            independent_evaluation_refs=("scripted",),
+        ),
+    )
+    catalog.activate(replacement.reference)
+    different = catalog.snapshot(
+        (AI_ML_RESEARCH.skill_id,), responsibility="understand-world", task_scope="investigation"
+    )
+    with pytest.raises(ValueError, match="silently change"):
+        SpecializationSession(
+            catalog,
+            (AI_ML_RESEARCH.skill_id,),
+            context_ref="admitted:context",
+            check=authorized,
+            admitted_catalogs=(pinned, different),
+        )
+
+
+def test_restored_selector_receipt_cannot_override_an_exact_admitted_scope_pin():
+    async def scenario():
+        catalog = domain_skill_catalog()
+        pinned = catalog.snapshot(
+            (AI_ML_RESEARCH.skill_id,),
+            responsibility="understand-world",
+            task_scope="investigation",
+        )
+        replacement = TrustedSpecialization.model_validate(
+            {**AI_ML_RESEARCH.model_dump(), "version": "v0.4"}
+        )
+        catalog.register(
+            replacement,
+            SkillApproval(
+                reference=replacement.reference,
+                approved_by="scripted",
+                independent_evaluation_refs=("scripted",),
+            ),
+        )
+        catalog.activate(replacement.reference)
+        gateway = ScriptedGateway()
+        first = session(catalog, (AI_ML_RESEARCH.skill_id,), gateway)
+        await first.model(gateway, "understand-world", "investigation").generate(request(), Output)
+        assert first.bindings[0].references == (replacement.reference,)
+        restored = SpecializationSession(
+            catalog,
+            (AI_ML_RESEARCH.skill_id,),
+            context_ref="admitted:context",
+            check=authorized,
+            admitted_catalogs=(pinned,),
+            load_record=gateway.load,
+        )
+        with pytest.raises(ValueError, match="admitted"):
+            await restored.model(gateway, "understand-world", "investigation").generate(
+                request("task:2"), Output
+            )
+        assert len(gateway.calls) == 2
+
+    asyncio.run(scenario())
