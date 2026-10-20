@@ -10,6 +10,7 @@ from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import ResearchAgent, ResearchReviewer
 from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
+from pib.agents.research.discovery import discovery_request, historical_source_leads
 from pib.agents.research.fulfilment import assess_fulfilment
 from pib.agents.research.models import (
     ResearchCandidate,
@@ -95,6 +96,7 @@ from pib.runtime.persistence import RuntimeOperationRepository
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import AgentRunRecord, OperationStatus, RuntimeOperationRecord
 from pib.runtime.tool import RuntimeTool, tool_operation_ref
+from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
 from pib.tools.research import InspectionResult, SearchResult, SourceToolStatus
@@ -154,6 +156,8 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             ),
             "task-privacy": "v0.2",
             "search": "v0.1",
+            "discovery-catalog": DISCOVERY_CATALOG_VERSION,
+            "research-reuse": "v0.1",
             "inspection": "v0.1",
             "research-storage": "v0.1",
             "research-revision": RESEARCH_REVISION_VERSION,
@@ -218,6 +222,7 @@ class ResearchToolsPort(ToolProvider, Protocol):
     async def revalidate_evidence(self, principal: Principal, run_ref: str) -> None: ...
     def policy(self, tool_name: str) -> ToolPolicy: ...
     def catalog(self) -> tuple[bool, tuple[ResearchSourceScope, ...]]: ...
+    def discovery_catalog(self) -> tuple[DiscoveryCapability, ...]: ...
 
 
 class ResearchSessionRepository(Protocol):
@@ -801,6 +806,7 @@ class ResearchExecution:
             ),
             observations=sources,
             discovery_available=discovery_available,
+            discovery_capabilities=self.tools.discovery_catalog(),
             source_scopes=source_scopes,
             original_dialogue=dialogue,
             dialogue_status=working.get("dialogue_status", "UNAVAILABLE"),
@@ -816,6 +822,11 @@ class ResearchExecution:
             evaluator_objections=tuple(working.get("objections", [])),
             remaining_actions=remaining,
             observed_at=started.occurred_at,
+        )
+        context = context.model_copy(
+            update={
+                "historical_source_leads": historical_source_leads(context.historical_context),
+            }
         )
         operations = ResearchBudgetOperations(self.operations, self.sessions, launch, gate)
         guarded = _AuthorizedResearchModel(
@@ -1112,17 +1123,27 @@ class ResearchExecution:
             ):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_IDENTIFIER_QUERY")
             name = "research." + decision.action
-            arguments: dict[str, Any] = (
-                {"query": decision.query, "max_results": 7}
-                if decision.action == "search"
-                else {
-                    "url": str(decision.url),
-                    "offset": decision.offset,
-                    "max_characters": 6000,
-                    "section": decision.section,
-                }
-            )
-            operation_ref = tool_operation_ref(action_ref, name)
+            if decision.action == "search":
+                selected = discovery_request(decision, context.discovery_capabilities, "binding")
+                name = selected.tool_name
+                request = selected.model_copy(
+                    update={
+                        "operation_ref": tool_operation_ref(action_ref, name),
+                    }
+                )
+            else:
+                request = ToolRequest(
+                    operation_ref=tool_operation_ref(action_ref, name),
+                    tool_name=name,
+                    tool_version="v0.1",
+                    arguments={
+                        "url": str(decision.url),
+                        "offset": decision.offset,
+                        "max_characters": 6000,
+                        "section": decision.section,
+                    },
+                )
+            operation_ref = request.operation_ref
             tool = RuntimeTool(
                 provider=self.tools,
                 repository=operations,
@@ -1135,20 +1156,24 @@ class ResearchExecution:
                 telemetry=self.telemetry,
                 revalidate=self.tools.revalidate,
             )
-            response = await tool.execute(
-                ToolRequest(
-                    operation_ref=operation_ref,
-                    tool_name=name,
-                    tool_version="v0.1",
-                    arguments=arguments,
-                )
-            )
+            response = await tool.execute(request)
             await context_check()
             await gate.check()
             data: dict[str, Any] = {
                 "operation_ref": operation_ref,
                 "tool": name,
                 "cost_usd": response.cost_usd,
+                "discovery_capability_ref": next(
+                    (
+                        c.capability_ref
+                        for c in context.discovery_capabilities
+                        if c.tool_name == name
+                    ),
+                    None,
+                ),
+                "registry_options": decision.registry_options.model_dump(mode="json")
+                if decision.registry_options
+                else None,
             }
             observed_refs: tuple[str, ...] = ()
             result: SearchResult | InspectionResult
@@ -1278,6 +1303,9 @@ class ResearchExecution:
                     action=decision.action,
                     summary=timeline_summary(decision.summary) + " Tool outcome: " + result.reason,
                     tool_status=result.status,
+                    discovery_capability_ref=data["discovery_capability_ref"],
+                    discovery_query=decision.query if decision.action == "search" else None,
+                    registry_options=decision.registry_options,
                     observation_refs=observed_refs,
                 )
             )

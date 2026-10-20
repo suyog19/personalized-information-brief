@@ -18,6 +18,7 @@ from pib.agents.research.models import (
 from pib.agents.research.skills import AGENT_VERSION, PROMPT_VERSION, SKILLS
 from pib.model.models import ModelResponse, ModelUsage
 from tests.presentation_support import canonical, run
+from tests.unit.test_research_dialogue_execution import fixture_discovery_catalog
 from tests.unit.test_research_review import proposal_fixture
 
 
@@ -42,6 +43,7 @@ def context(**changes):
         run_ref="research:1",
         remaining_actions=8,
         observed_at=datetime(2026, 10, 13, tzinfo=UTC),
+        discovery_capabilities=fixture_discovery_catalog(),
         **changes,
     )
 
@@ -67,8 +69,8 @@ def test_choice_is_model_owned_and_operation_is_caller_bound(action):
 
 def test_versioned_general_strategy_exposes_observed_gap_closure_and_stagnation_guidance():
     strategy = next(skill for skill in SKILLS if skill.name == "strategy")
-    assert AGENT_VERSION == "research-agent-v0.10"
-    assert PROMPT_VERSION == "research-prompt-v0.10"
+    assert AGENT_VERSION == "research-agent-v0.11"
+    assert PROMPT_VERSION == "research-prompt-v0.11"
     assert "actual gap closure" in strategy.guidance
     assert "specific new question" in strategy.guidance
     assert "another relevant admitted tactic" in strategy.guidance

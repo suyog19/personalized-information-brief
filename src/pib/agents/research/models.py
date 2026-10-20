@@ -16,6 +16,7 @@ from pib.core.research import (
 )
 from pib.core.types import Contract, Reference
 from pib.core.world import WorldIdentity, WorldQuery, WorldRevision, WorldUpdate
+from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, RegistryOptions
 from pib.tools.research import SourceToolStatus
 
 ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synthesis", "knowledge"]
@@ -29,6 +30,15 @@ class ResearchCandidate(Contract):
 
 
 class ResearchHistoryItem(Contract):
+    discovery_capability_ref: Reference | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    discovery_query: str | None = Field(
+        default=None, max_length=1000, exclude_if=lambda value: value is None
+    )
+    registry_options: RegistryOptions | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     tool_status: SourceToolStatus | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -73,7 +83,23 @@ class ResearchSourceScope(Contract):
     description: str | None = Field(default=None, max_length=500)
 
 
+class HistoricalSourceLead(Contract):
+    """A locator projected from authorized history, with no current evidence authority."""
+
+    url: HttpUrl
+    run_ref: Reference
+    observation_ref: Reference
+    observed_at: AwareDatetime
+    status: str = Field(max_length=1000)
+    authority: Literal["HISTORICAL_CONTEXT_ONLY"] = "HISTORICAL_CONTEXT_ONLY"
+    eligibility: Literal["UNKNOWN"] = "UNKNOWN"
+
+
 class ResearchInput(Contract):
+    discovery_catalog_version: Literal["discovery-catalog-v0.1"] = DISCOVERY_CATALOG_VERSION
+    discovery_capabilities: tuple[DiscoveryCapability, ...] = Field(default=(), max_length=10)
+    historical_source_leads: tuple[HistoricalSourceLead, ...] = Field(default=(), max_length=40)
+
     focused_scope: FocusedInvestigationScope | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -101,6 +127,12 @@ class ResearchInput(Contract):
 
     @model_validator(mode="after")
     def inspection_lineage(self) -> "ResearchInput":
+        capability_refs = [item.capability_ref for item in self.discovery_capabilities]
+        tool_names = [item.tool_name for item in self.discovery_capabilities]
+        if len(set(capability_refs)) != len(capability_refs) or len(set(tool_names)) != len(
+            tool_names
+        ):
+            raise ValueError("duplicate discovery catalog identity")
         observation_refs = {item.observation_ref for item in self.observations}
         window_refs = [item.observation_ref for item in self.inspection_windows]
         if len(set(window_refs)) != len(window_refs):
@@ -118,6 +150,9 @@ class ResearchInput(Contract):
 
 
 class ResearchDecision(Contract):
+    discovery_capability_ref: Reference | None = None
+    registry_options: RegistryOptions | None = None
+
     action: Literal["search", "inspect", "retrieve_knowledge", "finish"]
     knowledge_query: WorldQuery | None = None
     skill: ResearchSkill
@@ -130,6 +165,10 @@ class ResearchDecision(Contract):
 
     @model_validator(mode="after")
     def action_arguments(self) -> "ResearchDecision":
+        if self.action != "search" and (
+            self.discovery_capability_ref is not None or self.registry_options is not None
+        ):
+            raise ValueError("discovery selection only applies to search")
         if self.action == "retrieve_knowledge":
             if (
                 self.knowledge_query is None

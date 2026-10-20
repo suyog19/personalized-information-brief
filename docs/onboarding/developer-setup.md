@@ -1,5 +1,12 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**Cluster 7 discovery/reuse candidate:** [contract](../contracts/research-discovery-reuse-v0.1.md)
+and [local verification](../implementation/cluster7-increment2-report-v0.1.md).
+Use Python 3.11 (`.venv-ci/Scripts/python.exe` in the recorded Windows environment).
+The registry simulation is constructed only in TEST code; no new credential,
+subscription, DEV mode, environment variable or migration is required. Do not
+interpret catalog entries or Atlas documentation as paid execution approval.
+
 RES-05 development uses research v0.8 with `evidence-sufficiency=v0.1`; pending old
 executions must not silently resume under new versions. Run the focused sufficiency
 tests in [the implementation evidence](../quality/reports/res05-functional-implementation.md).

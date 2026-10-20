@@ -1,3 +1,9 @@
+**20 October: RES-02 / RES-08 bounded engineering candidate, owner review pending.**
+A versioned discovery catalog, Exa reuse, TEST-only structured registry and dated
+authorized history leads use the existing Research Agent/Runtime. Separate behavior
+traceability and fixture operation counts are recorded in the [increment report](../implementation/cluster7-increment2-report-v0.1.md).
+No capability workbook promotion, RES-05 closure, paid provider/model calls or hosted CI.
+
 **19 October 2026 — Cluster 6 development-stage engineering closure: OWNER ACCEPTED.** [PR #108](https://github.com/suyog19/personalized-information-brief/pull/108) merged into `sj-integrated` at `698eb014669afbbbabad7f37be21a4d672d8dd34` following successful latest-head Foundation/Onboarding. [Authoritative closure record](../implementation/cluster6-development-stage-engineering-closure-2026-10-19.md). This is engineering-only acceptance: real-model conversational answers and child investigations remain undemonstrated; Task Privacy `THIRD_PARTY_PRIVATE` is unresolved, [Issue #107](https://github.com/suyog19/personalized-information-brief/issues/107) stays open; UX-04/UX-05 and RES-05/07/08 stay Partial. Earlier BLOCKED/NOT RUN entries below are historical campaign results, not the current integration status.
 
 [20 October product acceptance attempt](../quality/reports/res05-product-acceptance.md): **BLOCKED**. Real parent review

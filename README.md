@@ -1,5 +1,10 @@
 # Personalized Information Brief (PIB)
 
+**20 October: Cluster 7 Increment 2 engineering candidate.** Research v0.11 exposes
+admitted discovery operations and dated history leads. Exa remains the DEV adapter;
+a structured registry adapter exercises TEST interoperability. No paid second
+provider or owner acceptance is enabled. [Scope, tests and measured fixture counts](docs/implementation/cluster7-increment2-report-v0.1.md).
+
 [20 October product acceptance attempt](docs/quality/reports/res05-product-acceptance.md): **BLOCKED**. Real parent review
 returned `provider_incomplete` with a retained uncertain charge; no brief was published.
 Child composition rejected the unresolved allowance, and its complete reserve exceeds

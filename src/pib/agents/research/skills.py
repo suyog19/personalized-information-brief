@@ -5,9 +5,9 @@ from typing import Literal
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
-AGENT_VERSION = "research-agent-v0.10"
-PROMPT_VERSION = "research-prompt-v0.10"
-SCHEMA_VERSION = "research-decision-v0.4"
+AGENT_VERSION = "research-agent-v0.11"
+PROMPT_VERSION = "research-prompt-v0.11"
+SCHEMA_VERSION = "research-decision-v0.5"
 REVIEW_VERSION = "independent-research-review-v0.2"
 WORLD_SYNTHESIS_VERSION: Literal["v0.3"] = "v0.3"
 
@@ -140,9 +140,33 @@ declaring a material unmet need in the outcome. Keep the immutable intent, sourc
 quotes, provenance, temporal scope and World versus personal authority unchanged.
 """
 
+DISCOVERY_REUSE_GUIDANCE = """
+Discovery and reuse v0.1: discovery_capabilities is the currently eligible versioned
+operation catalog. Choose one capability whose description and argument contract
+fit the need and current gaps; set discovery_capability_ref. Registry lookup needs
+registry_options collection and record_kind; metadata search accepts neither.
+Do not assume Atlas documentation or a provider name admits an operation. No
+compulsory fanout. A settled DENIED/UNAVAILABLE/INVALID receipt or unsuitable results
+may justify another admitted tactic; uncertain dispatched operations require
+reconciliation, never a retry under another name.
+Compare historical_context and historical_source_leads with the current need.
+Leads retain original source/time/run lineage with UNKNOWN current eligibility.
+If a relevant original URL is known, consider inspecting it directly instead of
+rediscovering it. Reuse questions, source locations and past limitations, not past
+claims as current evidence. Check temporal scope, source authority, changed facts,
+contradictions and failed prior investigations. Retrieve admitted World Knowledge
+when it can improve the investigation. Reinspect/verify when a current claim
+requires it; no arbitrary freshness threshold makes history factual evidence.
+Avoid repeated discovery or overlapping inspection without a concrete remaining
+gap or revalidation purpose. Explain reuse, strategic revalidation or stopping in
+summary and gaps. Stop with supported findings and honest unmet requirements when
+further admitted work lacks value; prior failure/empty results are not absence.
+"""
+
 DECISION_INSTRUCTIONS = (
     BASE_INSTRUCTIONS
     + MISSING_INFORMATION_GUIDANCE
+    + DISCOVERY_REUSE_GUIDANCE
     + "\n"
     + "\n".join(f"{skill.name} ({skill.version}): {skill.guidance}" for skill in SKILLS)
 )

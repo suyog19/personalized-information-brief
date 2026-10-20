@@ -6,7 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
+from pib.adapters.research_tools.http import ExaSearchAdapter
 from pib.bootstrap import research, research_preflight
+from pib.core.errors import PortError
 from pib.identity.models import AuthorizationDecision, Principal
 from pib.runtime.policy import fingerprint
 from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
@@ -174,14 +176,17 @@ def test_source_only_mode_remains_usable_without_discovery_permission_or_key(tmp
     discovery, scopes = tools.catalog()
     assert discovery is False and len(scopes) == 1
     assert str(scopes[0].url_prefix) == "https://source.example/"
-    assert tools.policy("research.search").max_cost_usd == 0
+    with pytest.raises(PortError, match="DISCOVERY_NOT_ADMITTED"):
+        tools.policy("research.search")
 
 
 def test_enabled_discovery_and_source_scopes_are_explicit_policy_metadata(tmp_path):
     value = configuration()
     path = tmp_path / "program.json"
     path.write_text(value.model_dump_json(), encoding="utf-8")
-    tools = research.AuthorizedResearchTools(None, None, path, value)
+    adapter = ExaSearchAdapter("fixture", lambda: value.discovery_rights)
+    provider = SimpleNamespace(discovery_catalog=lambda: (adapter.capability(),))
+    tools = research.AuthorizedResearchTools(provider, None, path, value)
     discovery, scopes = tools.catalog()
     assert discovery and scopes[0].rights_ref == value.source_rights[0].rights_ref
     assert tools.policy("research.search").max_cost_usd == 0.007

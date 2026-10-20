@@ -1,5 +1,12 @@
 # Current working PIB system (development baseline)
 
+**20 October: discovery and reuse engineering candidate.** Research v0.11 chooses
+one admitted discovery operation from a PII catalog; typed operation-specific
+arguments survive the existing Runtime dispatch. DEV remains Exa-only; a zero-price
+TEST registry adapter demonstrates interoperability. Authorized historical source
+leads retain dated lineage and require inspection for current claims. World
+Knowledge and RES-05 publication authority are unchanged. [Contract and limits](../contracts/research-discovery-reuse-v0.1.md).
+
 [20 October final Validation](../quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
 improve complete supporting citations. Fresh component controls meet their oracles;
 the real DEV journey reached synthesis but stopped at its 30-call ceiling before

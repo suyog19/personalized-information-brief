@@ -37,7 +37,11 @@ from pib.application.services.research import ResearchApplicationService  # noqa
 from pib.application.world import WorldKnowledge
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions  # noqa: E402
 from pib.bootstrap.research_execution import ResearchExecution, research_versions  # noqa: E402
-from pib.core.final_brief import FidelityResponse, FinalBriefContent, RenderingResponse  # noqa: E402
+from pib.core.final_brief import (  # noqa: E402
+    FidelityResponse,
+    FinalBriefContent,
+    RenderingResponse,
+)
 from pib.core.fulfilment import FulfilmentProposal
 from pib.core.research import SourceObservation  # noqa: E402
 from pib.core.research_review import (  # noqa: E402
@@ -52,6 +56,7 @@ from pib.persistence.research_execution import ResearchProgram  # noqa: E402
 from pib.runtime.execution import RuntimeService  # noqa: E402
 from pib.runtime.models import ResourceLimits  # noqa: E402
 from pib.runtime.policy import fingerprint  # noqa: E402
+from pib.tools.discovery import DiscoveryCapability
 from pib.tools.models import ToolPolicy, ToolResponse  # noqa: E402
 from pib.tools.research import InspectionResult, SearchResult  # noqa: E402
 
@@ -517,12 +522,31 @@ class ResearchModel(TestModel):
         }
 
 
+def fixture_discovery_catalog():
+    return (
+        DiscoveryCapability(
+            capability_ref="exa.metadata.v0.1",
+            provider_ref="fixture-exa",
+            tool_name="research.search",
+            argument_contract="metadata-query-v0.1",
+            description="Controlled metadata discovery fixture, not live Exa",
+            max_results=10,
+            max_cost_usd=0.007,
+            rights_ref="synthetic-discovery",
+            execution_kind="CONTROLLED_SIMULATION",
+        ),
+    )
+
+
 class RightsTools:
     def __init__(self, database, sessions, mode):
         self.database, self.sessions, self.mode = database, sessions, mode
 
     def ready(self):
         return True
+
+    def discovery_catalog(self):
+        return fixture_discovery_catalog() if self.catalog()[0] else ()
 
     def catalog(self):
         return self.mode != "source-only", (
