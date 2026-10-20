@@ -497,3 +497,47 @@ def test_restored_selector_receipt_cannot_override_an_exact_admitted_scope_pin()
         assert len(gateway.calls) == 2
 
     asyncio.run(scenario())
+
+
+def test_durable_replay_unselected_revocation_keeps_selected_pin_and_history():
+    async def scenario():
+        catalog = domain_skill_catalog()
+        grants = domain_skill_ids("understand-world", "investigation", purpose="actor")
+        pinned = catalog.snapshot(
+            grants, responsibility="understand-world", task_scope="investigation"
+        )
+        gateway = ScriptedGateway()
+        original = SpecializationSession(
+            catalog,
+            grants,
+            context_ref="admitted:context",
+            check=authorized,
+            load_record=gateway.load,
+            admitted_catalogs=(pinned,),
+        )
+        await original.model(gateway, "understand-world", "investigation").generate(
+            request(), Output
+        )
+        binding_json = original.bindings[0].model_dump_json()
+        selected = original.bindings[0].references[0]
+        unselected = next(item for item in grants if item != selected.skill_id)
+        record_key = original.bindings[0].selection_operation_ref
+        receipt_json = gateway.records[record_key].model_dump_json()
+        catalog.deactivate(unselected)
+        restored = SpecializationSession(
+            catalog,
+            grants,
+            context_ref="admitted:context",
+            check=authorized,
+            load_record=gateway.load,
+            admitted_catalogs=(pinned,),
+        )
+        await restored.model(gateway, "understand-world", "investigation").generate(
+            request("task:2"), Output
+        )
+        assert restored.bindings[0].model_dump_json() == binding_json
+        assert gateway.records[record_key].model_dump_json() == receipt_json
+        assert restored.bindings[0].references == (selected,)
+        assert len([kind for _, kind in gateway.calls if kind is SkillSelection]) == 1
+
+    asyncio.run(scenario())
