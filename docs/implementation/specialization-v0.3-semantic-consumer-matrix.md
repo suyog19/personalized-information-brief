@@ -57,8 +57,20 @@ applicability quality or fidelity under a real model.
   and Fulfilment tests: **150 passed in 2.13s**, with two existing negative-fixture
   Pydantic serializer warnings.
 - Ruff check/format of changed worker files passed.
-- Actual shared-session optionality tests and final integrated checks are recorded
-  after shared consumption implementation is available; no substitute semantic
-  pass is inferred from a recording session.
+- Actual shared-session consumer tests: **20 passed in 1.50s**. Eight cases compare
+  empty and Research-only scoped catalogs against absent-session baselines for all
+  four actual consumers: identical material inputs, instructions, results and call
+  counts, with no selection calls. Eight additional cases exercise a nonempty
+  catalog selecting a useful skill or selecting none; selection precedes material
+  work, full selected guidance reaches the first substantive request, and critics
+  receive only their independently selected evaluator instructions. Four tests
+  separately check scope wiring and the preserved independent veto.
+- The first optionality run returned 10 passed / 2 failed because independently
+  built Intent fixtures generated different random run IDs. Fixing the fixture to
+  use the same run identity made exact operation-identity comparison valid; there
+  was no production optionality failure. This failed local control experiment is
+  retained here rather than counted as semantic evidence.
+- Mypy: no issues in the five changed production files. Final application bootstrap
+  and durable integration checks belong to the coordinator's consolidated report.
 
 External expenditure for these edits and tests: USD 0 estimated and actual.
