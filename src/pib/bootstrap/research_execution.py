@@ -1661,6 +1661,16 @@ class ResearchExecution:
                         else None,
                         "selected": [ref.model_dump(mode="json") for ref in selected],
                         **(
+                            {
+                                "empty_catalog": context.specialization_catalog.model_dump(
+                                    mode="json"
+                                )
+                            }
+                            if context.specialization_catalog is not None
+                            and not context.specialization_catalog.definitions
+                            else {}
+                        ),
+                        **(
                             {"selection_operation_ref": binding.selection_operation_ref}
                             if specialization is not None and binding is not None
                             else {}

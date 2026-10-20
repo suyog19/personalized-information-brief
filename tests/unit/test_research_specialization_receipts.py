@@ -85,7 +85,19 @@ def test_publication_rejects_foreign_ambiguous_or_unauthorized_skill_receipts(ch
         )
 
 
-@pytest.mark.parametrize("case", ["absent", "empty", "phantom", "nonempty", "selected", "changed"])
+@pytest.mark.parametrize(
+    "case",
+    [
+        "absent",
+        "empty",
+        "phantom",
+        "nonempty",
+        "selected",
+        "changed",
+        "empty_missing",
+        "nonempty_missing",
+    ],
+)
 def test_no_selector_is_only_valid_for_absent_or_exact_empty_admitted_coverage(case):
     catalog = domain_skill_catalog()
     catalog.deactivate(AI_ML_RESEARCH.skill_id)
@@ -101,7 +113,7 @@ def test_no_selector_is_only_valid_for_absent_or_exact_empty_admitted_coverage(c
         pinned, claimed = None, None
     elif case == "phantom":
         pinned = None
-    elif case == "nonempty":
+    elif case in {"nonempty", "nonempty_missing"}:
         catalog.activate(AI_ML_RESEARCH.reference)
         pinned = catalog.snapshot(
             (AI_ML_RESEARCH.skill_id,),
@@ -109,6 +121,10 @@ def test_no_selector_is_only_valid_for_absent_or_exact_empty_admitted_coverage(c
             task_scope="investigation",
         )
         claimed = fingerprint(pinned.model_dump(mode="json"))
+        if case == "nonempty_missing":
+            claimed = None
+    elif case == "empty_missing":
+        claimed = None
     elif case == "selected":
         refs = (AI_ML_RESEARCH.reference,)
     elif case == "changed":
@@ -118,3 +134,30 @@ def test_no_selector_is_only_valid_for_absent_or_exact_empty_admitted_coverage(c
     else:
         with pytest.raises(PortError, match="RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH"):
             validate_generic_research_skill_context(pinned, refs, claimed)
+
+
+@pytest.mark.parametrize("fault", [None, "role", "fingerprint", "prior-selected"])
+def test_empty_eligibility_receipt_preserves_normal_generic_without_erasing_prior_selection(fault):
+    catalog = domain_skill_catalog()
+    pinned = catalog.snapshot(
+        (AI_ML_RESEARCH.skill_id,),
+        responsibility="understand-world",
+        task_scope="investigation",
+    )
+    catalog.deactivate(AI_ML_RESEARCH.skill_id)
+    empty = catalog.eligible_snapshot(pinned)
+    assert pinned.definitions and not empty.definitions
+    claimed = fingerprint(empty.model_dump(mode="json"))
+    refs = ()
+    if fault == "role":
+        empty = empty.model_copy(update={"task_scope": "planning"})
+        claimed = fingerprint(empty.model_dump(mode="json"))
+    elif fault == "fingerprint":
+        claimed = "0" * 64
+    elif fault == "prior-selected":
+        refs = (AI_ML_RESEARCH.reference,)
+    if fault is None:
+        validate_generic_research_skill_context(pinned, refs, claimed, empty)
+    else:
+        with pytest.raises(PortError, match="RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH"):
+            validate_generic_research_skill_context(pinned, refs, claimed, empty)

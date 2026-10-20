@@ -86,16 +86,25 @@ def validate_generic_research_skill_context(
     pinned: SkillCatalogSnapshot | None,
     refs: tuple[SkillRef, ...],
     catalog_fingerprint: object,
+    empty_catalog: SkillCatalogSnapshot | None = None,
 ) -> None:
-    """No selector is needed only for absent or exactly admitted empty coverage."""
-    if refs or (
-        catalog_fingerprint is not None
-        and (
-            pinned is None
-            or bool(pinned.definitions)
-            or catalog_fingerprint != fingerprint(pinned.model_dump(mode="json"))
+    """An immutable application receipt can attest to a now-empty admitted subset."""
+    if pinned is None:
+        valid = catalog_fingerprint is None and empty_catalog is None
+    elif empty_catalog is not None:
+        valid = (
+            not empty_catalog.definitions
+            and not empty_catalog.approvals
+            and empty_catalog.catalog_version == pinned.catalog_version
+            and empty_catalog.responsibility == pinned.responsibility
+            and empty_catalog.task_scope == pinned.task_scope
+            and catalog_fingerprint == fingerprint(empty_catalog.model_dump(mode="json"))
         )
-    ):
+    else:
+        valid = not pinned.definitions and catalog_fingerprint == fingerprint(
+            pinned.model_dump(mode="json")
+        )
+    if refs or not valid:
         raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH")
 
 
@@ -595,6 +604,14 @@ class PostgresResearchSessions:
                         ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH"
                     )
                 refs = tuple(SkillRef.model_validate(ref) for ref in data["selected"])
+                retained_refs = tuple(
+                    SkillRef.model_validate(ref)
+                    for ref in working.get("selected_specializations", [])
+                )
+                if not set(retained_refs).issubset(refs):
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH"
+                    )
                 selector_flow = capabilities.get("specialization") == "v0.3"
                 pinned = None
                 if launch.program.specialization_skill_ids:
@@ -662,7 +679,12 @@ class PostgresResearchSessions:
                         pinned = offered
                     else:
                         validate_generic_research_skill_context(
-                            pinned, refs, data.get("catalog_fingerprint")
+                            pinned,
+                            refs,
+                            data.get("catalog_fingerprint"),
+                            SkillCatalogSnapshot.model_validate(data["empty_catalog"])
+                            if "empty_catalog" in data
+                            else None,
                         )
                 if pinned is not None and (
                     pinned.responsibility != "understand-world"

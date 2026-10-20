@@ -157,6 +157,16 @@ requires its real receipt. The subsequent focused receipt/bootstrap run passed
 changed-context cases. Independent review of the worker's SQL/bootstrap changes
 is separate from this implementation record.
 
+The final no-selector hardening also rejects missing hashes for admitted catalogs.
+When every still-unselected skill is revoked after a nonempty admission, the
+application can retain an immutable **empty eligibility receipt** with only empty
+snapshot metadata. Its exact scope/version and hash must agree with the original
+admission; this allows normal generic continuation without a model call. Prior
+selected references cannot disappear into this exception: retained working
+selection must remain in final attribution, and revocation of selected guidance
+still fails closed. Receipt/bootstrap tests after this change: **37 passed in
+3.44s**; mypy of the publication adapter passed.
+
 ## Full platform inventory and exact implementation references
 
 Every direct row is optional: no applicable authorized definition means ordinary

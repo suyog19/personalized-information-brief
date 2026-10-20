@@ -121,8 +121,11 @@ IAM relaxation or production activation is authorized by this record.
 
 ## Exact reviewed source identities
 
-Source inspection used branch HEAD `6a233d3ec5e0270182afa06cf8032ccd8da4ce68`
-plus the coordinator's working-tree changes. The SHA256 values identify actual
+Initial source inspection used branch HEAD `6a233d3ec5e0270182afa06cf8032ccd8da4ce68`.
+The final source-identity refresh at `571006ef8c809ab978a2ed2c110952e3e1721943`
+also inspected the coordinator's additional empty-eligibility event metadata: it
+contains an empty scoped snapshot, no instruction content or new authority, and
+allows truthful generic continuation without a selector call. The SHA256 values identify actual
 reviewed bytes; this document and the reviewer's own implementation files are
 excluded. Later changed production content requires affected-scope review.
 
@@ -132,6 +135,6 @@ excluded. Later changed production content requires affected-scope review.
 | `src/pib/specialization/consumption.py` | `06091550066ec883769baf698fd75b1593771fc6971bd55fc6926d896a90f5fa` |
 | `src/pib/specialization/domains.py` | `ffefb4837f8d8726a0185f4c3b92520d2bdb399ac7995666bfc1f4b5186205f9` |
 | `src/pib/agents/research/agent.py` | `76c775554c19c17f81231797428ccea538698bf3041fde73152f4c43d5a3ec96` |
-| `src/pib/bootstrap/research_execution.py` | `ecbdc588c657ef6e650a2a45d6395e259e94193c19b081d0d20be95f5e2f06d5` |
+| `src/pib/bootstrap/research_execution.py` | `e9f1c800e44085a107002c4a526f1fa2566e5d623807cef43471f1ef2b9df3ee` |
 | `src/pib/model/models.py` | `eed84145f7ce08beed4a747a2947bb70925609ac8f66e1e5c18cfecfce30da7f` |
 | `src/pib/runtime/model.py` | `d6f6d366cff6d103132c3873c13898762bfaf9983dbd4598c9625123431e7293` |
