@@ -197,6 +197,9 @@ def application(dsn, mode="supported", *, dapr_host=None):
     original_program = portfolio.base.ResearchProgram
 
     def program(**kwargs):
+        # This fixture grants domain instructions; it must not share the immutable
+        # programme identity used by the existing generic portfolio journeys.
+        kwargs["program_ref"] = "synthetic-res-module-supported"
         return original_program(
             **kwargs, specialization_skill_ids=("ai-ml-research", "cricket-news")
         )

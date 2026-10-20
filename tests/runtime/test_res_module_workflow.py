@@ -11,6 +11,8 @@ from uuid import uuid4
 import httpx
 import pytest
 
+from pib.core.errors import PortError
+
 sys.path.insert(0, str(Path(__file__).parent))
 import res_module_support as module  # noqa: E402
 import test_integrated_research_workflow as journey  # noqa: E402
@@ -123,6 +125,27 @@ async def domain_journey(case):
             await client.get(route, headers={"Authorization": "Bearer foreign"})
         ).status_code == 404
         assert (await client.get(route, headers=headers)).json() == body
+        # Rebinding a valid independent review to an invented assessment identity
+        # cannot reuse the actual Runtime's exact skill-context receipt.
+        run_ref = launched.json()["run_id"]
+        launch = await research.sessions.launch(principal, run_ref)
+        completion = await research.sessions.completion(principal, run_ref)
+        assert completion is not None and launch is not None
+        canonical = await research.canonical.get_version(
+            principal,
+            str(launch.start.input["conversation_id"]),
+            launch.admission.intent.canonical_version,
+        )
+        forged = completion.model_copy(
+            update={
+                "review": completion.review.model_copy(
+                    update={"assessment_ref": completion.review.assessment_ref + ":rebound"}
+                )
+            }
+        )
+        with pytest.raises(PortError, match="RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH"):
+            await research.sessions.finish(principal, run_ref, canonical, forged)
+        assert await research.sessions.completion(principal, run_ref) == completion
 
 
 @pytest.mark.parametrize(
