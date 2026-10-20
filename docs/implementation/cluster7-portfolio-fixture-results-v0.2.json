@@ -1,0 +1,483 @@
+{
+  "schema": "cluster7-offline-portfolio-receipt-v0.2",
+  "date": "2026-10-20",
+  "branch": "feat/cluster7-discovery-reuse",
+  "baseline_commit": "e5fd9047fccc99f17ddff8019028eb5c44466757",
+  "revision": "Commit containing this receipt; source hashes below are canonical staged Git bytes.",
+  "evidence_kind": "Deterministic controls and scripted semantic decisions; no real-model/provider-quality claim.",
+  "cost": {
+    "actual_usd": 0,
+    "actual_unknown_exposure_usd": 0,
+    "provider_credits_used": 0,
+    "fixture_accounting": "Synthetic costs and ambiguous reservations are exercised, not incurred externally."
+  },
+  "python_fast": {
+    "status": "PASS",
+    "passed": 2279,
+    "skipped": 5,
+    "warnings": 2,
+    "mypy_source_files": 241,
+    "development_scenarios_inspected": 34,
+    "command": ".venv-ci/Scripts/python.exe scripts/verify.py fast --part python"
+  },
+  "web_fast": {
+    "status": "PASS",
+    "vitest_passed": 134,
+    "typescript": "PASS",
+    "vite_build": "PASS",
+    "command": ".venv-ci/Scripts/python.exe scripts/verify.py fast --part web"
+  },
+  "postgres": {
+    "tests": 75,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 142.318,
+    "cases": [
+      {
+        "name": "test_aggregate_reservation_rejects_all_dispatches_and_releases_known_aborted_member",
+        "properties": {}
+      },
+      {
+        "name": "test_ambiguous_provider_retains_exposure_and_blocks_different_provider_identity",
+        "properties": {}
+      },
+      {
+        "name": "test_fixed_batch_member_set_cannot_expand_after_reservation",
+        "properties": {}
+      },
+      {
+        "name": "test_revoked_completed_member_keeps_known_failed_charge_and_sibling_success",
+        "properties": {}
+      },
+      {
+        "name": "test_successful_replay_with_revoked_release_does_not_erase_original_charge_or_redispatch",
+        "properties": {}
+      },
+      {
+        "name": "test_incomplete_batch_waits_until_every_member_is_admitted_before_first_dispatch",
+        "properties": {}
+      },
+      {
+        "name": "test_incomplete_batch_cannot_dispatch_before_every_member_is_reserved",
+        "properties": {}
+      },
+      {
+        "name": "test_known_tariff_overrun_is_retained_and_freezes_cross_provider_fallback",
+        "properties": {}
+      },
+      {
+        "name": "test_completed_batch_retains_durable_dispatch_markers_and_independent_receipts",
+        "properties": {}
+      },
+      {
+        "name": "test_cross_tenant_same_user_cannot_admit_another_provider_operation",
+        "properties": {}
+      },
+      {
+        "name": "test_registry_postgres_replay_changed_arguments_and_revoked_rights",
+        "properties": {}
+      },
+      {
+        "name": "test_registry_postgres_admission_prevents_adapter_dispatch[iam]",
+        "properties": {}
+      },
+      {
+        "name": "test_registry_postgres_admission_prevents_adapter_dispatch[limit]",
+        "properties": {}
+      },
+      {
+        "name": "test_registry_postgres_admission_prevents_adapter_dispatch[budget]",
+        "properties": {}
+      },
+      {
+        "name": "test_ambiguous_exa_retains_paid_exposure_and_prevents_registry_fallback",
+        "properties": {}
+      },
+      {
+        "name": "test_crash_windows_never_duplicate_uncertain_dispatch[tool.requested-0-True]",
+        "properties": {}
+      },
+      {
+        "name": "test_crash_windows_never_duplicate_uncertain_dispatch[tool.reserved-0-False]",
+        "properties": {}
+      },
+      {
+        "name": "test_crash_windows_never_duplicate_uncertain_dispatch[tool.received-1-False]",
+        "properties": {}
+      },
+      {
+        "name": "test_crash_windows_never_duplicate_uncertain_dispatch[tool.succeeded-1-True]",
+        "properties": {}
+      },
+      {
+        "name": "test_timeout_or_provider_error_keeps_exposure_and_blocks_retry[timeout-TOOL_TIMEOUT]",
+        "properties": {}
+      },
+      {
+        "name": "test_timeout_or_provider_error_keeps_exposure_and_blocks_retry[ambiguous-TOOL_AMBIGUOUS]",
+        "properties": {}
+      },
+      {
+        "name": "test_timeout_or_provider_error_keeps_exposure_and_blocks_retry[unexpected-TOOL_AMBIGUOUS]",
+        "properties": {}
+      },
+      {
+        "name": "test_narrow_worker_grant_allows_purge_without_lifecycle_role_membership",
+        "properties": {}
+      },
+      {
+        "name": "test_tool_policy_denial_or_outage_precedes_reservation[pii.runtime.recover-False]",
+        "properties": {}
+      },
+      {
+        "name": "test_tool_policy_denial_or_outage_precedes_reservation[pii.research.execute-False]",
+        "properties": {}
+      },
+      {
+        "name": "test_tool_policy_denial_or_outage_precedes_reservation[None-True]",
+        "properties": {}
+      },
+      {
+        "name": "test_success_replay_fingerprint_conflict_and_atomic_budget",
+        "properties": {}
+      },
+      {
+        "name": "test_tool_limits_reject_before_dispatch_or_reservation[limits0-0.02-0.1-CAPABILITY_CALL_LIMIT]",
+        "properties": {}
+      },
+      {
+        "name": "test_tool_limits_reject_before_dispatch_or_reservation[limits1-0.02-0.1-COST_LIMIT]",
+        "properties": {}
+      },
+      {
+        "name": "test_tool_limits_reject_before_dispatch_or_reservation[limits2-0.02-2-TOOL_TIMEOUT_LIMIT]",
+        "properties": {}
+      },
+      {
+        "name": "test_concurrent_same_tool_operation_dispatches_at_most_once",
+        "properties": {}
+      },
+      {
+        "name": "test_revocation_between_reservation_and_dispatch_keeps_exposure_without_call",
+        "properties": {}
+      },
+      {
+        "name": "test_research_tool_gate_rejects_wrong_linkage_or_finished_result[runtime]",
+        "properties": {}
+      },
+      {
+        "name": "test_research_tool_gate_rejects_wrong_linkage_or_finished_result[tenant]",
+        "properties": {}
+      },
+      {
+        "name": "test_research_tool_gate_rejects_wrong_linkage_or_finished_result[published]",
+        "properties": {}
+      },
+      {
+        "name": "test_authorized_lifecycle_cancels_via_runtime_and_preserves_denied_dependencies[None]",
+        "properties": {}
+      },
+      {
+        "name": "test_authorized_lifecycle_cancels_via_runtime_and_preserves_denied_dependencies[pii.runtime.cancel]",
+        "properties": {}
+      },
+      {
+        "name": "test_authorized_lifecycle_cancels_via_runtime_and_preserves_denied_dependencies[pii.runtime.status]",
+        "properties": {}
+      },
+      {
+        "name": "test_housekeeper_reports_research_purge_or_pending_dependencies_truthfully[None-PURGED]",
+        "properties": {}
+      },
+      {
+        "name": "test_housekeeper_reports_research_purge_or_pending_dependencies_truthfully[pii.runtime.cancel-PENDING]",
+        "properties": {}
+      },
+      {
+        "name": "test_delete_during_tool_call_cannot_publish_or_refill_purged_ledger[False]",
+        "properties": {}
+      },
+      {
+        "name": "test_delete_during_tool_call_cannot_publish_or_refill_purged_ledger[True]",
+        "properties": {}
+      },
+      {
+        "name": "test_historical_brief_context_retains_owner_time_attribution_and_revocation",
+        "properties": {}
+      },
+      {
+        "name": "test_occurrence_links_do_not_depend_on_the_first_brief_inbox_page",
+        "properties": {}
+      },
+      {
+        "name": "test_reported_tariff_overrun_freezes_new_programme_operations_across_owners",
+        "properties": {}
+      },
+      {
+        "name": "test_settlement_within_reservation_releases_exposure_without_freeze",
+        "properties": {}
+      },
+      {
+        "name": "test_database_charge_and_programme_identities_cannot_erase_or_replenish_spend",
+        "properties": {}
+      },
+      {
+        "name": "test_real_runtime_tool_retains_known_exa_charge_and_freezes_without_content_or_retry[False]",
+        "properties": {}
+      },
+      {
+        "name": "test_real_runtime_tool_retains_known_exa_charge_and_freezes_without_content_or_retry[True]",
+        "properties": {}
+      },
+      {
+        "name": "test_rights_expiry_purges_runtime_source_copies_and_preserves_revocation_identity",
+        "properties": {}
+      },
+      {
+        "name": "test_immutable_typed_context_and_metadata_isolation[PERSONAL_STATE]",
+        "properties": {}
+      },
+      {
+        "name": "test_immutable_typed_context_and_metadata_isolation[PRIOR_INTENT]",
+        "properties": {}
+      },
+      {
+        "name": "test_canonical_receipt_replay_history_and_cas",
+        "properties": {}
+      },
+      {
+        "name": "test_concurrent_canonical_commit[True]",
+        "properties": {}
+      },
+      {
+        "name": "test_concurrent_canonical_commit[False]",
+        "properties": {}
+      },
+      {
+        "name": "test_immutable_evidence_and_scope",
+        "properties": {}
+      },
+      {
+        "name": "test_atomic_start_and_replay",
+        "properties": {}
+      },
+      {
+        "name": "test_start_rollback_on_evidence_conflict",
+        "properties": {}
+      },
+      {
+        "name": "test_resume_durable_replay_and_immutable_evidence",
+        "properties": {}
+      },
+      {
+        "name": "test_simultaneous_resume[True]",
+        "properties": {}
+      },
+      {
+        "name": "test_simultaneous_resume[False]",
+        "properties": {}
+      },
+      {
+        "name": "test_cancel_prevents_stale_resume",
+        "properties": {}
+      },
+      {
+        "name": "test_resume_cancel_race",
+        "properties": {}
+      },
+      {
+        "name": "test_incompatible_deployment_cannot_resume",
+        "properties": {}
+      },
+      {
+        "name": "test_resume_rollback_preserves_open_interaction",
+        "properties": {}
+      },
+      {
+        "name": "test_competing_worker_checkpoint",
+        "properties": {}
+      },
+      {
+        "name": "test_operation_replay_and_budget_survive_repository_restart",
+        "properties": {}
+      },
+      {
+        "name": "test_database_failure_is_bounded",
+        "properties": {}
+      },
+      {
+        "name": "test_running_cancel_orders_canonical_commit[True]",
+        "properties": {}
+      },
+      {
+        "name": "test_running_cancel_orders_canonical_commit[False]",
+        "properties": {}
+      },
+      {
+        "name": "test_pre_call_budget_reservation_is_atomic[limits0-attribution0-MODEL-TOKEN_LIMIT]",
+        "properties": {}
+      },
+      {
+        "name": "test_pre_call_budget_reservation_is_atomic[limits1-attribution1-MODEL-COST_LIMIT]",
+        "properties": {}
+      },
+      {
+        "name": "test_pre_call_budget_reservation_is_atomic[limits2-attribution2-MODEL-OUTPUT_TOKEN_LIMIT]",
+        "properties": {}
+      },
+      {
+        "name": "test_pre_call_budget_reservation_is_atomic[limits3-attribution3-CONTEXT-CAPABILITY_CALL_LIMIT]",
+        "properties": {}
+      },
+      {
+        "name": "test_model_gateway_replay_fingerprint_and_missing_usage_accounting",
+        "properties": {}
+      }
+    ]
+  },
+  "dapr": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 132.587,
+    "cases": [
+      {
+        "name": "test_portfolio_durable_research_original_inspection_and_unchanged_review[contract-news-expected0]",
+        "properties": {}
+      },
+      {
+        "name": "test_portfolio_durable_research_original_inspection_and_unchanged_review[sequential-complement-expected1]",
+        "properties": {}
+      },
+      {
+        "name": "test_portfolio_durable_research_original_inspection_and_unchanged_review[bounded-parallel-expected2]",
+        "properties": {}
+      },
+      {
+        "name": "test_portfolio_durable_research_original_inspection_and_unchanged_review[settled-fallback-expected3]",
+        "properties": {}
+      },
+      {
+        "name": "test_portfolio_durable_research_original_inspection_and_unchanged_review[no-results-expected4]",
+        "properties": {}
+      },
+      {
+        "name": "test_ambiguous_portfolio_operation_stops_before_fallback_inspection_and_review",
+        "properties": {}
+      }
+    ]
+  },
+  "reuse": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 1.412,
+    "cases": [
+      {
+        "name": "test_duplicate_discovery_is_prevented_but_explicit_revalidation_executes",
+        "properties": {}
+      },
+      {
+        "name": "test_repeat_reuses_locator_and_retains_current_evidence_coverage[False]",
+        "properties": {
+          "baseline_discovery_calls": "1",
+          "reuse_discovery_calls": "0",
+          "retained_current_inspection_calls": "1",
+          "rediscoveries_avoided": "1",
+          "identical_current_passage_sha256": "bd47da429636a694fb3ebb1a26151400f7dbe4c0bcca5109438bcaf3e021ba3b"
+        }
+      },
+      {
+        "name": "test_repeat_reuses_locator_and_retains_current_evidence_coverage[True]",
+        "properties": {
+          "baseline_discovery_calls": "1",
+          "reuse_discovery_calls": "0",
+          "retained_current_inspection_calls": "1",
+          "rediscoveries_avoided": "1",
+          "identical_current_passage_sha256": "bd47da429636a694fb3ebb1a26151400f7dbe4c0bcca5109438bcaf3e021ba3b"
+        }
+      },
+      {
+        "name": "test_complementary_contracts_keep_locator_origins_without_claiming_independence",
+        "properties": {}
+      },
+      {
+        "name": "test_private_identifier_in_provider_objective_is_denied_before_dispatch",
+        "properties": {}
+      },
+      {
+        "name": "test_duplicate_parallel_choices_and_unadmitted_provider_rejected_before_tools",
+        "properties": {}
+      },
+      {
+        "name": "test_exhausted_action_allowance_stops_without_selecting_any_provider",
+        "properties": {}
+      },
+      {
+        "name": "test_prior_failure_gaps_and_evaluator_objections_inform_next_contract",
+        "properties": {}
+      },
+      {
+        "name": "test_router_never_turns_postdispatch_validation_into_zero_charge",
+        "properties": {}
+      },
+      {
+        "name": "test_private_locator_is_withheld_after_known_provider_usage",
+        "properties": {}
+      }
+    ]
+  },
+  "source_sha256": {
+    "src/pib/adapters/postgres/runtime.py": "6f8d9d8ff10b58886ab1086a87ededcb2a681766a5279565aded271a4a4db340",
+    "src/pib/adapters/research_tools/http.py": "99c8f09835af0c2bef5c79126177b50903fccae13c5c2776c5ec2f7c468cb32b",
+    "src/pib/adapters/research_tools/portfolio.py": "27b3104d6aaf1fbd8e0ed07bd5662646343f0821b6c7c3cf508afdd53257e3c4",
+    "src/pib/adapters/research_tools/simulated.py": "3cb7d4b94ff0045afc0cde69f3a1863b1bb651d09369d5fe99120cbe42c32f6f",
+    "src/pib/adapters/research_tools/tavily_parallel.py": "ca93ddb124cfbe34035a19ae9b9f2fa853d9d3c468d64afc5884fef6b01fb41f",
+    "src/pib/adapters/research_tools/web_portfolio.py": "f6620ae3d6fade2d0576837de97719430cb35c78b30be7cf7e843a0271522af6",
+    "src/pib/agents/research/agent.py": "fe1522964dbf673c7b628a193b99b41680b2d9318a2d99e30f847bfc62402d47",
+    "src/pib/agents/research/discovery.py": "eb93b0d2e38314e63bd1b74af55d56f70c09e8ee7c7294740351fa3c34951b40",
+    "src/pib/agents/research/models.py": "9470063860322cac7d936c9c9319cf0537d81175bce47b4717a2d414e9052df1",
+    "src/pib/agents/research/skills.py": "6f4f4d4933f9dc8c1bca2390ce9c09dc763a0def0976c600395a41a092004fd3",
+    "src/pib/bootstrap/research_execution.py": "ac21900fdecf85b9d8dfe93b89ae037a283203fd7c284ae0cf2962ab86e90119",
+    "src/pib/runtime/persistence.py": "2ec31e9cd5b2010fc44ea51bd2b28b712dfe5482737f95a9eeb691b0decbee67",
+    "src/pib/runtime/tool.py": "b99c51ea04c926711ed2ee87cc66af856125da8347886785e381adf6ec139e1d",
+    "src/pib/runtime/tool_batch.py": "c9282c67ae566cad5fb31d314194a0d7dfa502f06595b0c65e37c6a80f5a6ea0",
+    "src/pib/tools/discovery.py": "8514251f43a6f43fadb1d2c6934865a243154963719cb5a9ac8db0aae3d990c7",
+    "src/pib/tools/models.py": "48472cedaf96b5cb455d1e79f0639634c4de687f67700a3a46a71e012c3ac87d",
+    "src/pib/tools/tavily_parallel.py": "29765e508eeafde00ca6af7ae61d8922419bf4a75d9a6981716652a462a87789",
+    "src/pib/tools/web_provider_options.py": "ed2040817b919b976a0595d07ca0f2cbfbfcc42309c5955f2d088351c4366ab3",
+    "tests/integration/test_discovery_financial_batch_postgres.py": "5c5a4b970dfefbb7b807c2e11c08431948c9ecaee8889354c050ced4e36ec588",
+    "tests/runtime/portfolio_research_support.py": "7eb3a1f736fd3d31b0091524d85185e0e6824f6cdd90365d594697bc36240882",
+    "tests/runtime/test_portfolio_research_workflow.py": "072aa83a68178df9fe9c253ca5125d74b872e6240c4b119ad74ffe64d0d5b577",
+    "tests/unit/test_discovery_financial_batch.py": "9dc762ca2c2827a09339f5eeee5053bd383f39901f41d3b869a01879a3378a1c",
+    "tests/unit/test_missing_information_fidelity.py": "da8211cebd78d1bbd1fc7c16469efcc102f735725af850dc21503caa1239d730",
+    "tests/unit/test_missing_information_study.py": "11d8723659fd575c23de89b35eed9a0fad7e6d96d440d6bf845bac41e2954bd0",
+    "tests/unit/test_portfolio_investigation.py": "8690d43de2db6862f7848cbda0c96f3940bd0e315fac7c3a99378ce9908e4ca9",
+    "tests/unit/test_research_agent.py": "7be252af3410ca940c825fe838c7b7231e431ed892612671d605eb4eb6a05040",
+    "tests/unit/test_research_reconciliation_revision.py": "b2b53bcd8fdeaca64b2839b83f58c01d1b582c6998036ccaa2ab3a050e2e706e",
+    "tests/unit/test_research_source_tools.py": "9928f5212af44ff6a698522487d329a23229e2e7d5482326f0aa33c21a005532",
+    "tests/unit/test_tavily_parallel_discovery.py": "a29f283dcf543d43ff176ecc7f3de16c0bb1cf56e45946206d9aa1e014afc429",
+    "tests/unit/test_web_portfolio_discovery.py": "293b28c4044ac9ded9e3fd6026299e8077e21d13dfab29c8abe0ff35ad4de942",
+    "tests/unit/test_world_comparative_findings.py": "d0e354483d99126db3dfec25de191f2185ce9cd4cb5997ebcb87787561f46fd4"
+  },
+  "isolated_test_stack": {
+    "database": "Dedicated PostgreSQL TEST databases; Dapr TEST components; synthetic fixture principal and credentials.",
+    "containers": "Four owned containers stopped; volumes/state retained. DEV untouched."
+  },
+  "unrun": [
+    "Live provider/model execution",
+    "Real semantic quality/acceptance",
+    "Sealed Holdout",
+    "Browser verification (RES-05 owner-deferred)"
+  ],
+  "res05_separate_closure": "7231fae3d395acb48d165a2f531da3f3b5b53bda",
+  "log_sha256": {
+    "pib-c7-fast-final.log": "3a95300cddb7c73c3fd1baeaba8017e9d4c07576881c072cf5741e628cedbc63",
+    "pib-c7-fast-web.log": "38097c59a711c7a5b8a51a1c7b543b546c7c28edfca268a73b53bf1996c5c045",
+    "pib-c7-postgres.log": "ac5a4ace04021bcd931534c21916e038b8781989c9a2c671ae0c57ce869796f6",
+    "pib-c7-dapr-final.log": "65b67be1b63d7dca6d363510cd08c14e1ceb77455683586e4c9766e4082f9e77"
+  }
+}

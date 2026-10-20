@@ -1,5 +1,12 @@
 # Personalized Information Brief (PIB)
 
+**20 October: accelerated RES-02/08 offline portfolio candidate.** Exa plus
+Tavily, Parallel, Brave Web/News, Perplexity Search and Firecrawl Search coordinate
+through the existing Research Agent/Runtime, including bounded parallel discovery,
+financial fencing and evidence-preserving reuse. [Engineering report](docs/implementation/cluster7-portfolio-engineering-v0.2.md).
+No live provider enablement or RES-02/08 workbook promotion. RES-05 owner-accepted
+closure is prepared separately on `docs/res05-owner-accepted-closure`.
+
 **20 October: Cluster 7 Increment 2 engineering candidate.** Research v0.11 exposes
 admitted discovery operations and dated history leads. Exa remains the DEV adapter;
 a structured registry adapter exercises TEST interoperability. No paid second

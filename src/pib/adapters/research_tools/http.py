@@ -473,7 +473,11 @@ class ExaSearchAdapter:
         )
 
     async def discover(self, arguments: dict[str, JsonValue]) -> ToolResponse:
-        return await self.search(SearchRequest.model_validate(arguments))
+        try:
+            request = SearchRequest.model_validate(arguments)
+        except ValidationError:
+            return self._result(SourceToolStatus.INVALID, "Invalid bounded discovery arguments")
+        return await self.search(request)
 
     async def revalidate_discovery(self, result: SearchResult) -> None:
         if result.status == SourceToolStatus.OK:
@@ -542,6 +546,9 @@ class ExaSearchAdapter:
                     "Provider reported tariff overrun; no discovery metadata released",
                     cost=cost,
                 )
+        except (KeyError, TypeError, ValueError, ValidationError) as exc:
+            raise ToolDispatchAmbiguous("Malformed discovery usage; reconcile charge") from exc
+        try:
             raw_candidates = payload["results"]
             if not isinstance(raw_candidates, list) or len(raw_candidates) > request.max_results:
                 raise ValueError("invalid candidate count")
@@ -583,10 +590,12 @@ class ExaSearchAdapter:
                 cost_usd=cost,
                 provider_response_ref=response_ref,
             )
-        except (KeyError, TypeError, ValueError, ValidationError) as exc:
-            raise ToolDispatchAmbiguous(
-                "Malformed discovery response; charge requires reconciliation"
-            ) from exc
+        except (KeyError, TypeError, ValueError, ValidationError):
+            return self._result(
+                SourceToolStatus.UNAVAILABLE,
+                "Completed discovery; malformed metadata withheld",
+                cost=cost,
+            )
 
     @staticmethod
     def _result(status: SourceToolStatus, reason: str, cost: float = 0) -> ToolResponse:
@@ -631,49 +640,55 @@ class ResearchToolProvider:
     async def execute(self, request: ToolRequest) -> ToolResponse:
         if request.tool_version != RESEARCH_TOOL_VERSION:
             return ExaSearchAdapter._result(SourceToolStatus.INVALID, "Unsupported tool version")
-        try:
-            if request.tool_name in self.discovery:
-                adapter = self.discovery[request.tool_name]
-                capability = adapter.capability()
-                if capability is None or capability.tool_version != request.tool_version:
-                    return ExaSearchAdapter._result(
-                        SourceToolStatus.DENIED, "Discovery operation no longer admitted"
-                    )
-                response = await adapter.discover(request.arguments)
+        if request.tool_name in self.discovery:
+            adapter = self.discovery[request.tool_name]
+            capability = adapter.capability()
+            if capability is None or capability.tool_version != request.tool_version:
+                return ExaSearchAdapter._result(
+                    SourceToolStatus.DENIED, "Discovery operation no longer admitted"
+                )
+            response = await adapter.discover(request.arguments)
+            try:
                 result_search = SearchResult.model_validate(response.content)
-                admitted = []
-                for candidate in result_search.candidates:
-                    try:
-                        grant = self.inspection.grant_for(str(candidate.url))
-                        admitted.append(
-                            candidate.model_copy(
-                                update={
-                                    "source_rights_eligible": True,
-                                    "admission_reason": (
-                                        "Rights granted; DNS and robots remain unchecked"
-                                    ),
-                                    "source_rights_ref": grant.rights_ref,
-                                    "source_rights_expires_at": grant.expires_at,
-                                }
-                            )
+            except ValidationError:
+                return ExaSearchAdapter._result(
+                    SourceToolStatus.UNAVAILABLE,
+                    "Completed discovery; invalid metadata withheld",
+                    cost=response.cost_usd,
+                )
+            admitted = []
+            for candidate in result_search.candidates:
+                try:
+                    grant = self.inspection.grant_for(str(candidate.url))
+                    admitted.append(
+                        candidate.model_copy(
+                            update={
+                                "source_rights_eligible": True,
+                                "admission_reason": (
+                                    "Rights granted; DNS and robots remain unchecked"
+                                ),
+                                "source_rights_ref": grant.rights_ref,
+                                "source_rights_expires_at": grant.expires_at,
+                            }
                         )
-                    except (SourceDenied, ValueError):
-                        admitted.append(candidate)
-                result_search = result_search.model_copy(update={"candidates": tuple(admitted)})
-                return ToolResponse(
-                    content=result_search.model_dump(mode="json"),
-                    cost_usd=response.cost_usd,
-                    provider_response_ref=response.provider_response_ref,
-                )
-            if request.tool_name == "research.inspect":
-                result = await self.inspection.inspect(
-                    InspectRequest.model_validate(request.arguments), request.operation_ref
-                )
-                return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
-        except ValidationError:
-            return ExaSearchAdapter._result(
-                SourceToolStatus.INVALID, "Invalid bounded tool arguments"
+                    )
+                except (SourceDenied, ValueError):
+                    admitted.append(candidate)
+            result_search = result_search.model_copy(update={"candidates": tuple(admitted)})
+            return ToolResponse(
+                content=result_search.model_dump(mode="json"),
+                cost_usd=response.cost_usd,
+                provider_response_ref=response.provider_response_ref,
             )
+        if request.tool_name == "research.inspect":
+            try:
+                inspection_request = InspectRequest.model_validate(request.arguments)
+            except ValidationError:
+                return ExaSearchAdapter._result(
+                    SourceToolStatus.INVALID, "Invalid inspection request"
+                )
+            result = await self.inspection.inspect(inspection_request, request.operation_ref)
+            return ToolResponse(content=result.model_dump(mode="json"), cost_usd=0)
         return ExaSearchAdapter._result(SourceToolStatus.INVALID, "Unknown research capability")
 
     async def revalidate(self, request: ToolRequest, response: ToolResponse) -> None:

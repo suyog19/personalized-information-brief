@@ -5,9 +5,9 @@ from typing import Literal
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
-AGENT_VERSION = "research-agent-v0.11"
-PROMPT_VERSION = "research-prompt-v0.11"
-SCHEMA_VERSION = "research-decision-v0.5"
+AGENT_VERSION = "research-agent-v0.12"
+PROMPT_VERSION = "research-prompt-v0.12"
+SCHEMA_VERSION = "research-decision-v0.6"
 REVIEW_VERSION = "independent-research-review-v0.2"
 WORLD_SYNTHESIS_VERSION: Literal["v0.3"] = "v0.3"
 
@@ -141,12 +141,23 @@ quotes, provenance, temporal scope and World versus personal authority unchanged
 """
 
 DISCOVERY_REUSE_GUIDANCE = """
-Discovery and reuse v0.1: discovery_capabilities is the currently eligible versioned
-operation catalog. Choose one capability whose description and argument contract
+Discovery and reuse v0.2: discovery_capabilities is the currently eligible versioned
+operation catalog. Consider accepted source/time requirements, coverage, authority,
+independence, expected information gain, latency and maximum cost against actual gaps.
+There is no fixed provider ranking. Choose one capability whose description and argument contract
 fit the need and current gaps; set discovery_capability_ref. Registry lookup needs
 registry_options collection and record_kind; metadata search accepts neither.
 Do not assume Atlas documentation or a provider name admits an operation. No
-compulsory fanout. A settled DENIED/UNAVAILABLE/INVALID receipt or unsuitable results
+compulsory fanout. Choose provider_options for the selected typed contract; preserve
+meaningful topic/depth/objective/source/date/location controls. Search is discovery,
+not provider-generated evidence. Firecrawl acquisition/extraction is not admitted.
+For justified complementary coverage, search_parallel accepts two or three explicit
+discovery_choices and a meaningful summary. Each reserves independently before any
+dispatch. Choose sequential discovery if another result should inform the next query.
+Duplicate successful discovery is prevented unless revalidation_reason explains a
+new current investigation need; do not use it merely to spend remaining allowance.
+Provider diversity is not evidence independence; the same URL/origin may recur.
+A settled DENIED/UNAVAILABLE/INVALID receipt or unsuitable results
 may justify another admitted tactic; uncertain dispatched operations require
 reconciliation, never a retry under another name.
 Compare historical_context and historical_source_leads with the current need.

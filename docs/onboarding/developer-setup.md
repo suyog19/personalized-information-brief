@@ -1,5 +1,12 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**Accelerated portfolio TEST:** [engineering report](../implementation/cluster7-portfolio-engineering-v0.2.md)
+records Python3.11, offline adapter/unit, isolated PostgreSQL and Dapr commands.
+Use explicit MockTransport/tariff/grants in TEST composition; no new vendor key,
+DEV mode, dependency or migration is required. Do not set real provider credentials
+or reuse approved study ledgers for these fixtures. The existing TEST Compose
+control-plane template is reused with its own network, volumes and loopback ports.
+
 **Cluster 7 discovery/reuse candidate:** [contract](../contracts/research-discovery-reuse-v0.1.md)
 and [local verification](../implementation/cluster7-increment2-report-v0.1.md).
 Use Python 3.11 (`.venv-ci/Scripts/python.exe` in the recorded Windows environment).

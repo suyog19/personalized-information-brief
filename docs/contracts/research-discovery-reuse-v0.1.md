@@ -1,56 +1,63 @@
 # Research discovery and reuse engineering contract v0.1
 
-Status: bounded implementation candidate for owner review, 20 October 2026.
-Does not amend CanonicalIntent, Agent #1, Runtime authority, IAM, consent, retention,
-RES-05 sufficiency/publication criteria or existing financial approvals.
+20 October 2026 accelerated portfolio extension. Owner-approved v0.1 development
+behavior baselines: [RES-02](../implementation/cluster7-res02-behaviors-v0.1.md) and
+[RES-08](../implementation/cluster7-res08-behaviors-v0.1.md). Final functional
+acceptance remains pending. Does not amend CanonicalIntent, Agent #1, independent
+RES-05 review, IAM, consent, Task Privacy or retention boundaries.
 
-`discovery-catalog-v0.1` describes operations, not provider marketing inventories.
-Every descriptor binds capability/provider references, tool/version, argument
-contract, description, result bound, cost ceiling, rights reference and execution
-kind. Catalog visibility requires actual credentials and current submission,
-retention and display permissions. Trusted configuration still admits execution;
-a descriptor or model selection cannot grant authority. Duplicate identities fail.
+`discovery-catalog-v0.1` binds registered capability/provider/tool/version references,
+typed argument contract, description, result bound, maximum cost, tariff reference,
+rights reference and execution kind. These are eligible operations, not provider
+marketing inventories. Credentials, current submission/retention/display grants,
+financial and resource limits, and supported options are server authority. Model
+selection grants nothing. DEV still supports EXA_METADATA or DISABLED only.
+New public-web adapters require an explicit offline MockTransport and tariff basis;
+OFFLINE_ADAPTER and CONTROLLED_SIMULATION cannot pass DEV admission or replay policy.
 
-Research decision v0.5 selects at most one capability per search. An omitted ID
-means existing Exa metadata search only, and still requires that catalog entry.
-The small common envelope is query and bounded result count. The TEST registry
-contract additionally requires typed collection (publications/notices) and record
-kind (primary/amendment). Unknown fields, values or cross-contract extensions fail.
-No automatic fanout or fallback is implemented. Returned candidates remain locators;
-source inspection separately admits passage acquisition and factual evidence.
+Research decision v0.6, researcher/prompt v0.12: a search chooses one capability.
+The common envelope is query/result limit; ProviderOptions preserves Tavily topic,
+depth and filters; Parallel objective/mode/source/fetch controls; Brave Web/News
+locality/freshness; Perplexity standalone Search filters and separately admitted
+web/Fast tariffs; Firecrawl Search source families/filters. Registry options remain
+separate TEST interoperability. Wrong/unknown extensions and values fail before
+I/O. Candidates are metadata locators; provider excerpts/answers are not evidence.
+Firecrawl acquisition/extraction, managed agents, monitors, enterprise and background
+jobs are not admitted. Google/Microsoft remain future families.
 
-Existing RuntimeTool enforces IAM, live gates, operation limits/reservations,
-timeouts, fingerprint identity and successful receipt replay. Provider bindings
-check credentials, rights and arguments again at dispatch; successful replay also
-rechecks provider admission and source rights. OK, DENIED, INVALID and settled
-UNAVAILABLE remain typed outcomes. A dispatch exception/timeout or malformed charge
-is not a settled unavailable result. Its reservation remains unresolved; existing
-RuntimeService fails the run and prevents further actions. The generic operation
-ledger fences the same logical identity, not arbitrary new identities globally.
-Known over-tariff charges retain actual accounting and freeze existing programmes.
+`search_parallel` supplies two or three explicit choices plus a public purpose.
+No compulsory ranking/fan-out. Trusted code binds separate stable operation IDs,
+a fixed ordered membership set and batch ID. Existing Runtime authority checks
+same run/principal/version/reservation owner, each IAM/resource admission and
+aggregate reservation before dispatch. Durable operation records enforce full
+membership admission and retain dispatch-started markers. Later admission under a
+new provider or batch identity cannot bypass unresolved external work. Tokens are
+identity/fingerprint bound and consumed once; crashes cannot recover them to retry.
+Existing successful replay still revalidates current rights. Known undispatched
+members abort at zero only before any dispatch; dispatched partial outcomes retain
+all known charges and unresolved exposure. A failed member may prevent a not-yet
+dispatched sibling; no successful completion is synthesized from partial ambiguity.
 
-DEV composition remains EXA_METADATA or DISABLED, with the existing singular
-provider-rights programme. Simulation is an explicitly constructed TEST adapter,
-zero priced, with fixture credential/rights gates and no network implementation.
-It cannot be enabled with a DEV configuration value. A real second provider needs
-separately reviewed provider-specific admission/financial/rights composition.
+Request validation before I/O returns INVALID at zero. Authoritative usage parsed
+before metadata validation is retained even when metadata must be withheld; a
+settled UNAVAILABLE may inform justified fallback. HTTP/usage uncertainty remains
+STARTED with retained reservation, never a false zero receipt. Known overrun records
+actual cost and freezes new operations. Rights loss after a charged response records
+FAILED/no-content actual usage. Existing RuntimeService fails research on ambiguity
+before another provider/evaluator/publication. No second financial ledger exists.
 
-Research prompt/agent v0.11 adds adaptive catalog and reuse guidance; the independent
-RES-05 criteria are unchanged. Source leads derive only from the existing freshly
-authorized ResearchHistory assembly, retain run/observation/time/status lineage and
-remain HISTORICAL_CONTEXT_ONLY with UNKNOWN current eligibility. They never become
-current observations or permits. Existing changed/revoked-history fences remain.
-Freshness, relevance, source authority, tactical selection and justified stopping
-are semantic judgments, not TTL rules. World Knowledge stays behind its existing
-authorized query and live revision revalidation interfaces. No cross-owner/cross-item
-retrieval, vector store, semantic cache or new orchestration engine is introduced.
+ResearchHistory/World Knowledge retain existing authorized retrieval, scope and
+live revalidation. Dated source leads remain HISTORICAL_CONTEXT_ONLY with UNKNOWN
+eligibility, separate from observations and permits. Historical gaps/failures and
+evaluator objections guide investigation but cannot establish current claims.
+Exact successful same-run discovery fingerprints include provider/tool/version
+and all effective options. Repetition is prevented unless a specific revalidation
+reason is supplied. No semantic cache or cross-owner/cross-item retrieval is added.
+Merged locator URLs retain provider origins, never implying independent evidence.
+Current original inspection and unchanged independent sufficiency review remain
+required before supported findings/publication.
 
-Public decision summaries and gaps explain chosen tactics/revalidation/stopping;
-search history also records effective capability, query, registry options and typed
-outcome. Runtime receipts/events establish actual operation counts. No exact-query
-suppression under new logical actions or real-model efficiency claim is made.
-
-See [Gate A](../implementation/cluster7-increment2-gate-a-v0.1.md),
-[RES-02 behaviors](../implementation/cluster7-res02-behaviors-v0.1.md),
-[RES-08 behaviors](../implementation/cluster7-res08-behaviors-v0.1.md) and
-[engineering report](../implementation/cluster7-increment2-report-v0.1.md).
+Versions: discovery portfolio v0.1, reuse guidance v0.2, tool batch v0.1; changed
+research envelopes do not silently resume older work. Provider schema acceptance
+and real-model provider selection remain unrun. [Architecture/challenge](../implementation/cluster7-portfolio-gate-a-v0.2.md)
+and [tests/results/remaining gates](../implementation/cluster7-portfolio-engineering-v0.2.md).

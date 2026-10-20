@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import JsonValue
 
-from pib.agents.research.discovery import discovery_request
+from pib.agents.research.discovery import discovery_requests
 from pib.agents.research.models import (
     ResearchDecision,
     ResearchDialogueTurn,
@@ -180,10 +180,12 @@ class ResearchAgent:
         decision = ResearchDecision.model_validate(response.output)
         if decision.action == "retrieve_knowledge" and not input.world_knowledge_available:
             raise ValueError("world knowledge is not an admitted capability")
-        if decision.action == "search" and not input.discovery_available:
+        if decision.action in {"search", "search_parallel"} and not input.discovery_available:
             raise ValueError("discovery is not an admitted capability")
-        if decision.action == "search":
-            discovery_request(decision, input.discovery_capabilities, operation_ref)
+        if decision.action in {"search", "search_parallel"}:
+            requests = discovery_requests(decision, input.discovery_capabilities, operation_ref)
+            if len(requests) > input.remaining_actions:
+                raise ValueError("parallel search exceeds remaining action allowance")
         if input.remaining_actions == 0 and decision.action != "finish":
             raise ValueError("decision exceeds action limit")
         return decision

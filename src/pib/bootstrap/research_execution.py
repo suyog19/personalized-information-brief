@@ -10,10 +10,15 @@ from pib.adapters.model.local_acceptance_budget import LocalAcceptanceBudget
 from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import ResearchAgent, ResearchReviewer
 from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
-from pib.agents.research.discovery import discovery_request, historical_source_leads
+from pib.agents.research.discovery import (
+    discovery_fingerprint,
+    discovery_requests,
+    historical_source_leads,
+)
 from pib.agents.research.fulfilment import assess_fulfilment
 from pib.agents.research.models import (
     ResearchCandidate,
+    ResearchDecision,
     ResearchDialogueTurn,
     ResearchHistoryItem,
     ResearchInput,
@@ -36,7 +41,7 @@ from pib.application.user_understanding import PrivacyReview, TaskPrivacyReview
 from pib.application.workbench import ConversationHistoryPort
 from pib.application.world import WorldKnowledge, WorldResearchTool
 from pib.core.attention import AttentionNeed, AttentionProposalV04, attention_selection
-from pib.core.errors import ErrorCategory
+from pib.core.errors import ErrorCategory, PortError
 from pib.core.final_brief import (
     COMPOSER_VERSION,
     FIDELITY_VERSION,
@@ -96,7 +101,8 @@ from pib.runtime.persistence import RuntimeOperationRepository
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import AgentRunRecord, OperationStatus, RuntimeOperationRecord
 from pib.runtime.tool import RuntimeTool, tool_operation_ref
-from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability
+from pib.runtime.tool_batch import execute_tool_batch
+from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
 from pib.tools.research import InspectionResult, SearchResult, SourceToolStatus
@@ -157,7 +163,9 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "task-privacy": "v0.2",
             "search": "v0.1",
             "discovery-catalog": DISCOVERY_CATALOG_VERSION,
-            "research-reuse": "v0.1",
+            "research-reuse": "v0.2",
+            "discovery-portfolio": "v0.1",
+            "tool-batch": "v0.1",
             "inspection": "v0.1",
             "research-storage": "v0.1",
             "research-revision": RESEARCH_REVISION_VERSION,
@@ -271,6 +279,16 @@ class ResearchBudgetOperations:
         gate: ResearchOperationGate,
     ) -> None:
         self.repository, self.sessions, self.launch, self.gate = repository, sessions, launch, gate
+
+    async def mark_batch_dispatched(
+        self,
+        principal: Principal,
+        run_id: str,
+        batch_ref: str,
+        operation_refs: tuple[str, ...],
+    ) -> None:
+        await self.gate.check()
+        await self.repository.mark_batch_dispatched(principal, run_id, batch_ref, operation_refs)
 
     async def begin_operation(
         self, principal: Principal, operation: RuntimeOperationRecord
@@ -650,6 +668,181 @@ class ResearchExecution:
                 await self.model.stop_campaign("EXECUTION_FAILED")
             raise
 
+    async def _discover(
+        self,
+        record: AgentRunRecord,
+        context: ResearchInput,
+        decision: ResearchDecision,
+        state: dict[str, Any],
+        action_ref: str,
+        operations: ResearchBudgetOperations,
+        gate: ResearchOperationGate,
+        context_check: Callable[[], Awaitable[None]],
+    ) -> StepResult:
+        requests = discovery_requests(decision, context.discovery_capabilities, action_ref)
+        choices: tuple[ResearchDecision | DiscoveryChoice, ...] = (
+            decision.discovery_choices if decision.action == "search_parallel" else (decision,)
+        )
+        principal, run_ref = record.principal, context.run_ref
+        for request in requests:
+            public_arguments = json.dumps(request.arguments, sort_keys=True)
+            if contains_research_secret_or_payment_data(request.arguments) or any(
+                identity in public_arguments
+                for identity in (principal.user_id, principal.tenant_id)
+                if identity
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_IDENTIFIER_QUERY")
+        await context_check()
+        outcomes: dict[str, ToolResponse | BaseException] = {}
+        active = []
+        for request, choice in zip(requests, choices, strict=True):
+            repeated = any(
+                h.request_fingerprint == discovery_fingerprint(request)
+                and h.tool_status == SourceToolStatus.OK
+                for h in context.history
+            )
+            if repeated and not choice.revalidation_reason:
+                outcomes[request.operation_ref] = ToolResponse(
+                    content=SearchResult(
+                        status=SourceToolStatus.INVALID,
+                        reason="Duplicate search prevented; use candidates or justify revalidation",
+                    ).model_dump(mode="json"),
+                    cost_usd=0,
+                )
+            else:
+                active.append(request)
+        # Narrow the predispatch batch if an exact successful request was suppressed.
+        if len(active) == 1:
+            active = [active[0].model_copy(update={"batch_ref": None, "batch_operation_refs": ()})]
+        elif len(active) > 1:
+            refs = tuple(request.operation_ref for request in active)
+            active = [
+                request.model_copy(update={"batch_operation_refs": refs}) for request in active
+            ]
+        entries = tuple(
+            (
+                RuntimeTool(
+                    provider=self.tools,
+                    repository=operations,
+                    authorization=self.authorization,
+                    gate=gate,
+                    principal=principal,
+                    agent_run_id=record.snapshot.agent_run_id,
+                    versions=record.snapshot.versions,
+                    policy=self.tools.policy(request.tool_name),
+                    telemetry=self.telemetry,
+                    revalidate=self.tools.revalidate,
+                ),
+                request,
+            )
+            for request in active
+        )
+        if len(entries) > 1:
+            results = await execute_tool_batch(entries)
+            outcomes.update(
+                {
+                    request.operation_ref: result
+                    for (_, request), result in zip(entries, results, strict=True)
+                }
+            )
+        elif entries:
+            tool, request = entries[0]
+            try:
+                outcomes[request.operation_ref] = await tool.execute(request)
+            except BaseException as error:
+                outcomes[request.operation_ref] = error
+        candidates = {str(item.url): item for item in context.candidates}
+        history = list(context.history)
+        failure: BaseException | None = None
+        for request, choice in zip(requests, choices, strict=True):
+            capability = next(
+                c for c in context.discovery_capabilities if c.tool_name == request.tool_name
+            )
+            outcome = outcomes[request.operation_ref]
+            data: dict[str, Any] = {
+                "operation_ref": request.operation_ref,
+                "tool": request.tool_name,
+                "discovery_capability_ref": capability.capability_ref,
+            }
+            if isinstance(outcome, BaseException):
+                failure = failure or outcome
+                data["status"] = "UNRESOLVED_OR_FAILED"
+                data["error_code"] = (
+                    outcome.error.code
+                    if isinstance(outcome, PortError)
+                    else ("DISCOVERY_OPERATION_UNRESOLVED")
+                )
+                summary = (
+                    "Discovery failed; retained receipt/exposure requires Runtime disposition."
+                )
+            else:
+                result = SearchResult.model_validate(outcome.content)
+                suppressed = request.operation_ref not in {item.operation_ref for item in active}
+                data.update(
+                    {
+                        "status": result.status,
+                        "cost_usd": outcome.cost_usd,
+                        "query": choice.query,
+                        "duplicate_prevented": suppressed,
+                        "candidate_count": len(result.candidates),
+                    }
+                )
+                for candidate in result.candidates:
+                    key = str(candidate.url)
+                    old = candidates.get(key)
+                    candidates[key] = ResearchCandidate(
+                        url=candidate.url,
+                        title=candidate.title,
+                        eligibility="ELIGIBLE" if candidate.source_rights_eligible else "DENIED",
+                        reason=candidate.admission_reason,
+                        discovery_capability_refs=tuple(
+                            dict.fromkeys(
+                                (
+                                    *(old.discovery_capability_refs if old else ()),
+                                    capability.capability_ref,
+                                )
+                            )
+                        ),
+                    )
+                summary = result.reason
+                history.append(
+                    ResearchHistoryItem(
+                        action_ref=request.operation_ref,
+                        action="search",
+                        summary=timeline_summary(decision.summary) + " Tool outcome: " + summary,
+                        tool_status=result.status,
+                        discovery_capability_ref=capability.capability_ref,
+                        discovery_query=choice.query,
+                        registry_options=choice.registry_options,
+                        provider_options=choice.provider_options,
+                        request_fingerprint=discovery_fingerprint(request),
+                    )
+                )
+            await self.sessions.event(
+                principal,
+                run_ref,
+                ResearchEvent(
+                    event_ref=request.operation_ref + ":discovery",
+                    actor="tool",
+                    kind=request.tool_name,
+                    summary=summary,
+                    occurred_at=utc_now(),
+                    data=timeline_data(data),
+                ),
+            )
+        # Persisted individual receipts/events survive partial batch failure. Do not
+        # synthesize a successful state checkpoint or invoke an evaluator after ambiguity.
+        if failure is not None:
+            raise failure
+        await context_check()
+        await gate.check()
+        state["iteration"] = int(str(record.working_state["iteration"])) + len(requests)
+        state["history"] = [item.model_dump(mode="json") for item in history[-40:]]
+        state["candidates"] = [
+            item.model_dump(mode="json") for item in list(candidates.values())[-40:]
+        ]
+        return StepResult(working_state=state)
+
     async def _step(self, record: AgentRunRecord) -> StepResult:
         working: dict[str, Any] = dict(record.working_state)
         principal = record.principal
@@ -777,6 +970,15 @@ class ResearchExecution:
             ),
         )
         discovery_available, source_scopes = self.tools.catalog()
+        remaining_cost = max(
+            0.0,
+            record.limits.max_cost_usd
+            - record.snapshot.usage.cost_usd
+            - record.snapshot.usage.reserved_cost_usd,
+        )
+        discovery_capabilities = tuple(
+            c for c in self.tools.discovery_catalog() if c.max_cost_usd <= remaining_cost
+        )
         context = ResearchInput(
             focused_scope=launch.focused_scope,
             advisory=json.loads(json.dumps(advisory_context.model_payload()))
@@ -805,8 +1007,8 @@ class ResearchExecution:
                 else ()
             ),
             observations=sources,
-            discovery_available=discovery_available,
-            discovery_capabilities=self.tools.discovery_catalog(),
+            discovery_available=discovery_available and bool(discovery_capabilities),
+            discovery_capabilities=discovery_capabilities,
             source_scopes=source_scopes,
             original_dialogue=dialogue,
             dialogue_status=working.get("dialogue_status", "UNAVAILABLE"),
@@ -1110,39 +1312,24 @@ class ResearchExecution:
                 ),
             )
             return StepResult(working_state=state)
-        if decision.action in {"search", "inspect"}:
+        if decision.action in {"search", "search_parallel"}:
+            return await self._discover(
+                record, context, decision, state, action_ref, operations, gate, context_check
+            )
+        if decision.action == "inspect":
             await context_check()
-            if (
-                decision.action == "search"
-                and decision.query
-                and any(
-                    identity in decision.query
-                    for identity in (principal.user_id, principal.tenant_id)
-                    if identity
-                )
-            ):
-                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PRIVATE_IDENTIFIER_QUERY")
-            name = "research." + decision.action
-            if decision.action == "search":
-                selected = discovery_request(decision, context.discovery_capabilities, "binding")
-                name = selected.tool_name
-                request = selected.model_copy(
-                    update={
-                        "operation_ref": tool_operation_ref(action_ref, name),
-                    }
-                )
-            else:
-                request = ToolRequest(
-                    operation_ref=tool_operation_ref(action_ref, name),
-                    tool_name=name,
-                    tool_version="v0.1",
-                    arguments={
-                        "url": str(decision.url),
-                        "offset": decision.offset,
-                        "max_characters": 6000,
-                        "section": decision.section,
-                    },
-                )
+            name = "research.inspect"
+            request = ToolRequest(
+                operation_ref=tool_operation_ref(action_ref, name),
+                tool_name=name,
+                tool_version="v0.1",
+                arguments={
+                    "url": str(decision.url),
+                    "offset": decision.offset,
+                    "max_characters": 6000,
+                    "section": decision.section,
+                },
+            )
             operation_ref = request.operation_ref
             tool = RuntimeTool(
                 provider=self.tools,
@@ -1177,113 +1364,89 @@ class ResearchExecution:
             }
             observed_refs: tuple[str, ...] = ()
             result: SearchResult | InspectionResult
-            if decision.action == "search":
-                result = SearchResult.model_validate(response.content)
+            result_inspection = InspectionResult.model_validate(response.content)
+            result = result_inspection
+            if result.status == SourceToolStatus.OK and result_inspection.observation:
+                observation = result_inspection.observation
+                if (
+                    result_inspection.retention_until is None
+                    or result_inspection.rights_ref is None
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_PERMIT_MISSING")
+                permit = SourcePermit(
+                    observation_ref=observation.observation_ref,
+                    rights_ref=result_inspection.rights_ref,
+                    expires_at=min(
+                        result_inspection.retention_until,
+                        (await self.sessions.live_record(principal, run_ref)).expires_at,
+                    )
+                    if launch.focused_scope
+                    else result_inspection.retention_until,
+                    display_excerpt=True,
+                    offset=result_inspection.text_offset or 0,
+                    source_type=result_inspection.source_type or "text",
+                    truncated=result_inspection.truncated,
+                    attribution_notice=result_inspection.attribution_notice,
+                    license_url=result_inspection.license_url,
+                    source_mapping_url=result_inspection.source_mapping_url,
+                    acquisition_origin=result_inspection.acquisition_origin,
+                    source_lineage=tuple(str(url) for url in result_inspection.source_lineage),
+                    lineage_rights_refs=result_inspection.lineage_rights_refs,
+                )
+                await self.sessions.store_source(principal, run_ref, observation, permit)
+                observed_refs = (observation.observation_ref,)
+                state["observation_refs"] = list(
+                    dict.fromkeys([*allowed_refs, observation.observation_ref])
+                )
+                windows = {item.observation_ref: item for item in context.inspection_windows}
+                windows[observation.observation_ref] = ResearchInspectionWindow(
+                    observation_ref=observation.observation_ref,
+                    offset=permit.offset,
+                    total_characters=result_inspection.total_characters
+                    or len(observation.excerpt or ""),
+                    sections=result_inspection.sections,
+                    source_type=permit.source_type,
+                    truncated=permit.truncated,
+                    # Stripping excerpt-edge whitespace can shorten this length.
+                    # Continuing here may overlap, but cannot skip unseen text.
+                    continuation_offset=min(
+                        result_inspection.total_characters or len(observation.excerpt or ""),
+                        permit.offset + len(observation.excerpt or ""),
+                    )
+                    if permit.truncated
+                    else None,
+                )
+                state["inspection_windows"] = [
+                    item.model_dump(mode="json") for item in windows.values()
+                ]
+                data.update(
+                    {
+                        "observation_ref": observation.observation_ref,
+                        "source_url": str(observation.source_url),
+                        "offset": permit.offset,
+                        "source_type": permit.source_type,
+                        "rights_ref": permit.rights_ref,
+                        "truncated": permit.truncated,
+                        "sections": list(result_inspection.sections),
+                        "license_url": str(permit.license_url) if permit.license_url else None,
+                        "acquisition_origin": permit.acquisition_origin,
+                    }
+                )
                 candidates = {str(item.url): item for item in context.candidates}
-                for item in result.candidates:
-                    candidates[str(item.url)] = ResearchCandidate(
-                        url=item.url,
-                        title=item.title,
-                        eligibility="ELIGIBLE" if item.source_rights_eligible else "DENIED",
-                        reason=item.admission_reason,
+                for locator in result_inspection.nav_candidates:
+                    candidates[str(locator.url)] = ResearchCandidate(
+                        url=locator.url,
+                        title=locator.label,
+                        eligibility="ELIGIBLE",
+                        reason="Independent original-page navigation locator; not evidence.",
                     )
                 state["candidates"] = [
                     item.model_dump(mode="json") for item in list(candidates.values())[-40:]
                 ]
-                data.update(
-                    {
-                        "query": decision.query,
-                        "status": result.status,
-                        "candidates": [item.model_dump(mode="json") for item in result.candidates],
-                    }
-                )
-            else:
-                result_inspection = InspectionResult.model_validate(response.content)
-                result = result_inspection
-                if result.status == SourceToolStatus.OK and result_inspection.observation:
-                    observation = result_inspection.observation
-                    if (
-                        result_inspection.retention_until is None
-                        or result_inspection.rights_ref is None
-                    ):
-                        raise fail(
-                            ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SOURCE_PERMIT_MISSING"
-                        )
-                    permit = SourcePermit(
-                        observation_ref=observation.observation_ref,
-                        rights_ref=result_inspection.rights_ref,
-                        expires_at=min(
-                            result_inspection.retention_until,
-                            (await self.sessions.live_record(principal, run_ref)).expires_at,
-                        )
-                        if launch.focused_scope
-                        else result_inspection.retention_until,
-                        display_excerpt=True,
-                        offset=result_inspection.text_offset or 0,
-                        source_type=result_inspection.source_type or "text",
-                        truncated=result_inspection.truncated,
-                        attribution_notice=result_inspection.attribution_notice,
-                        license_url=result_inspection.license_url,
-                        source_mapping_url=result_inspection.source_mapping_url,
-                        acquisition_origin=result_inspection.acquisition_origin,
-                        source_lineage=tuple(str(url) for url in result_inspection.source_lineage),
-                        lineage_rights_refs=result_inspection.lineage_rights_refs,
-                    )
-                    await self.sessions.store_source(principal, run_ref, observation, permit)
-                    observed_refs = (observation.observation_ref,)
-                    state["observation_refs"] = list(
-                        dict.fromkeys([*allowed_refs, observation.observation_ref])
-                    )
-                    windows = {item.observation_ref: item for item in context.inspection_windows}
-                    windows[observation.observation_ref] = ResearchInspectionWindow(
-                        observation_ref=observation.observation_ref,
-                        offset=permit.offset,
-                        total_characters=result_inspection.total_characters
-                        or len(observation.excerpt or ""),
-                        sections=result_inspection.sections,
-                        source_type=permit.source_type,
-                        truncated=permit.truncated,
-                        # Stripping excerpt-edge whitespace can shorten this length.
-                        # Continuing here may overlap, but cannot skip unseen text.
-                        continuation_offset=min(
-                            result_inspection.total_characters or len(observation.excerpt or ""),
-                            permit.offset + len(observation.excerpt or ""),
-                        )
-                        if permit.truncated
-                        else None,
-                    )
-                    state["inspection_windows"] = [
-                        item.model_dump(mode="json") for item in windows.values()
-                    ]
-                    data.update(
-                        {
-                            "observation_ref": observation.observation_ref,
-                            "source_url": str(observation.source_url),
-                            "offset": permit.offset,
-                            "source_type": permit.source_type,
-                            "rights_ref": permit.rights_ref,
-                            "truncated": permit.truncated,
-                            "sections": list(result_inspection.sections),
-                            "license_url": str(permit.license_url) if permit.license_url else None,
-                            "acquisition_origin": permit.acquisition_origin,
-                        }
-                    )
-                    candidates = {str(item.url): item for item in context.candidates}
-                    for locator in result_inspection.nav_candidates:
-                        candidates[str(locator.url)] = ResearchCandidate(
-                            url=locator.url,
-                            title=locator.label,
-                            eligibility="ELIGIBLE",
-                            reason="Independent original-page navigation locator; not evidence.",
-                        )
-                    state["candidates"] = [
-                        item.model_dump(mode="json") for item in list(candidates.values())[-40:]
-                    ]
-                    data["nav_candidates"] = [
-                        locator.model_dump(mode="json")
-                        for locator in result_inspection.nav_candidates
-                    ]
-                data["status"] = result.status
+                data["nav_candidates"] = [
+                    locator.model_dump(mode="json") for locator in result_inspection.nav_candidates
+                ]
+            data["status"] = result.status
             data["reason"] = result.reason
             await self.sessions.event(
                 principal,
@@ -1304,7 +1467,7 @@ class ResearchExecution:
                     summary=timeline_summary(decision.summary) + " Tool outcome: " + result.reason,
                     tool_status=result.status,
                     discovery_capability_ref=data["discovery_capability_ref"],
-                    discovery_query=decision.query if decision.action == "search" else None,
+                    discovery_query=None,
                     registry_options=decision.registry_options,
                     observation_refs=observed_refs,
                 )

@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Literal
 
-from pydantic import Field, JsonValue
+from pydantic import Field, JsonValue, ValidationError
 
 from pib.adapters.research_tools.http import SourceDenied
 from pib.core.types import Contract
@@ -85,7 +85,10 @@ class SimulatedRegistryAdapter:
         )
 
     async def discover(self, arguments: dict[str, JsonValue]) -> ToolResponse:
-        request = RegistryRequest.model_validate(arguments)
+        try:
+            request = RegistryRequest.model_validate(arguments)
+        except ValidationError:
+            return self._result(SourceToolStatus.INVALID, "Invalid registry arguments")
         capability = self.capability()
         if capability is None or contains_obvious_secret_or_payment_data(request.query):
             return self._result(SourceToolStatus.DENIED, "Registry admission denied")

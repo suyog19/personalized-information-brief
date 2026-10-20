@@ -16,13 +16,20 @@ from pib.core.research import (
 )
 from pib.core.types import Contract, Reference
 from pib.core.world import WorldIdentity, WorldQuery, WorldRevision, WorldUpdate
-from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, RegistryOptions
+from pib.tools.discovery import (
+    DISCOVERY_CATALOG_VERSION,
+    DiscoveryCapability,
+    DiscoveryChoice,
+    ProviderOptions,
+    RegistryOptions,
+)
 from pib.tools.research import SourceToolStatus
 
 ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synthesis", "knowledge"]
 
 
 class ResearchCandidate(Contract):
+    discovery_capability_refs: tuple[Reference, ...] = Field(default=(), max_length=10)
     url: HttpUrl
     title: BriefText | None = None
     eligibility: Literal["UNKNOWN", "ELIGIBLE", "DENIED"] = "UNKNOWN"
@@ -30,6 +37,10 @@ class ResearchCandidate(Contract):
 
 
 class ResearchHistoryItem(Contract):
+    request_fingerprint: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    provider_options: ProviderOptions | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     discovery_capability_ref: Reference | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -150,10 +161,13 @@ class ResearchInput(Contract):
 
 
 class ResearchDecision(Contract):
+    provider_options: ProviderOptions | None = None
+    revalidation_reason: str | None = Field(default=None, min_length=1, max_length=1000)
+    discovery_choices: tuple[DiscoveryChoice, ...] = Field(default=(), max_length=3)
     discovery_capability_ref: Reference | None = None
     registry_options: RegistryOptions | None = None
 
-    action: Literal["search", "inspect", "retrieve_knowledge", "finish"]
+    action: Literal["search", "search_parallel", "inspect", "retrieve_knowledge", "finish"]
     knowledge_query: WorldQuery | None = None
     skill: ResearchSkill
     summary: BriefText
@@ -165,8 +179,27 @@ class ResearchDecision(Contract):
 
     @model_validator(mode="after")
     def action_arguments(self) -> "ResearchDecision":
+        if self.action == "search_parallel":
+            if not 2 <= len(self.discovery_choices) <= 3 or (
+                self.query is not None
+                or self.url is not None
+                or self.knowledge_query is not None
+                or self.offset
+                or self.section
+                or self.discovery_capability_ref is not None
+                or self.registry_options is not None
+                or self.provider_options is not None
+                or self.revalidation_reason is not None
+            ):
+                raise ValueError("parallel search requires only two or three explicit choices")
+            return self
+        if self.discovery_choices:
+            raise ValueError("discovery choices only apply to parallel search")
         if self.action != "search" and (
-            self.discovery_capability_ref is not None or self.registry_options is not None
+            self.discovery_capability_ref is not None
+            or self.registry_options is not None
+            or self.provider_options is not None
+            or self.revalidation_reason is not None
         ):
             raise ValueError("discovery selection only applies to search")
         if self.action == "retrieve_knowledge":

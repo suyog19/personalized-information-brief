@@ -3,6 +3,7 @@
 import asyncio
 import time
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 
 from pib.core.errors import ErrorCategory
 from pib.core.types import VersionEnvelope
@@ -22,6 +23,13 @@ def tool_operation_ref(step_ref: str, action_ref: str) -> str:
     if not step_ref.strip() or not action_ref.strip():
         raise ValueError("logical step and action references required")
     return "tool:" + fingerprint([step_ref, action_ref])
+
+
+@dataclass(frozen=True)
+class PreparedTool:
+    request: ToolRequest
+    operation: RuntimeOperationRecord
+    replay: ToolResponse | None = None
 
 
 class RuntimeTool:
@@ -48,6 +56,7 @@ class RuntimeTool:
         )
         self.telemetry = telemetry
         self.revalidate = revalidate
+        self._prepared_refs: dict[str, PreparedTool] = {}
 
     def _event(self, name: str, request: ToolRequest) -> None:
         self.telemetry.emit(
@@ -60,6 +69,10 @@ class RuntimeTool:
         )
 
     async def execute(self, request: ToolRequest) -> ToolResponse:
+        return await self.dispatch(await self.prepare(request))
+
+    async def prepare(self, request: ToolRequest) -> PreparedTool:
+        """Independently authorize/reserve; bounded batches prepare ALL before any dispatch."""
         request = ToolRequest.model_validate_json(request.model_dump_json())
         decision = await self.authorization.authorize(
             AuthorizationRequest(
@@ -90,6 +103,14 @@ class RuntimeTool:
                 "tool_version": request.tool_version,
                 "cost_reservation": self.policy.max_cost_usd,
                 "operation_timeout_seconds": self.policy.timeout_seconds,
+                **(
+                    {
+                        "batch_ref": request.batch_ref,
+                        "batch_operation_refs": list(request.batch_operation_refs),
+                    }
+                    if request.batch_ref
+                    else {}
+                ),
             },
         )
         self._event("requested", request)
@@ -99,8 +120,67 @@ class RuntimeTool:
             if self.revalidate is not None:
                 await self.revalidate(request, response)
             self._event("replayed", request)
-            return response
+            prepared = PreparedTool(request, claimed, response)
+            self._prepared_refs[request.operation_ref] = prepared
+            return prepared
         self._event("reserved", request)
+        prepared = PreparedTool(request, claimed)
+        self._prepared_refs[request.operation_ref] = prepared
+        return prepared
+
+    async def abort_prepared(self, prepared: PreparedTool) -> None:
+        """Known predispatch batch rejection; never used for a dispatched/uncertain member."""
+        if prepared.replay is not None:
+            return
+        if self._prepared_refs.get(prepared.request.operation_ref) is not prepared:
+            raise fail(ErrorCategory.INVALID_OPERATION, "TOOL_NOT_PREPARED")
+        self._prepared_refs.pop(prepared.request.operation_ref)
+        error = fail(ErrorCategory.INVALID_OPERATION, "TOOL_BATCH_NOT_DISPATCHED")
+        await self.repository.finish_operation(
+            self.principal,
+            prepared.operation.model_copy(
+                update={
+                    "status": OperationStatus.FAILED,
+                    "error": error.error,
+                    "error_code": error.error.code,
+                }
+            ),
+            {"cost_usd": 0},
+        )
+        self._event("not_dispatched", prepared.request)
+
+    async def dispatch(self, prepared: PreparedTool) -> ToolResponse:
+        request, claimed = prepared.request, prepared.operation
+        if self._prepared_refs.get(request.operation_ref) is not prepared:
+            raise fail(ErrorCategory.INVALID_OPERATION, "TOOL_NOT_PREPARED")
+        expected = fingerprint(
+            {
+                "request": request.model_dump(mode="json"),
+                "principal": self.principal.model_dump(mode="json"),
+                "versions": self.versions.model_dump(mode="json"),
+                "policy": self.policy.model_dump(mode="json"),
+            }
+        )
+        if claimed.request_fingerprint != expected:
+            raise fail(ErrorCategory.CONCURRENCY_CONFLICT, "PREPARED_TOOL_CHANGED")
+        self._prepared_refs.pop(request.operation_ref)
+        if prepared.replay is not None:
+            await self.gate.check()
+            if self.revalidate is not None:
+                await self.revalidate(request, prepared.replay)
+            return prepared.replay
+        if request.batch_ref:
+            await self.repository.mark_batch_dispatched(
+                self.principal, self.agent_run_id, request.batch_ref, request.batch_operation_refs
+            )
+            claimed = claimed.model_copy(
+                update={
+                    "attribution": {
+                        **claimed.attribution,
+                        "dispatch_started": True,
+                    }
+                }
+            )
         # Revalidate resource authority after reservation, immediately before dispatch.
         # A crash/denial here retains STARTED exposure: recovery cannot assume no dispatch.
         await self.gate.check()
@@ -140,7 +220,29 @@ class RuntimeTool:
         # Cancellation also leaves STARTED. Never wrap settlement
         # in provider retry handling: a failed commit must not issue a second call.
         if self.revalidate is not None:
-            await self.revalidate(request, response)
+            try:
+                await self.revalidate(request, response)
+            except Exception:
+                error = fail(
+                    ErrorCategory.AUTHORIZATION_DENIED,
+                    "TOOL_RESPONSE_REVOKED",
+                    request.operation_ref,
+                )
+                await self.repository.finish_operation(
+                    self.principal,
+                    claimed.model_copy(
+                        update={
+                            "status": OperationStatus.FAILED,
+                            "error": error.error,
+                            "error_code": error.error.code,
+                        }
+                    ),
+                    {
+                        "cost_usd": response.cost_usd,
+                        "latency_ms": round((time.monotonic() - started) * 1000),
+                    },
+                )
+                raise error from None
         succeeded = claimed.model_copy(
             update={"status": OperationStatus.SUCCEEDED, "result": response.model_dump(mode="json")}
         )

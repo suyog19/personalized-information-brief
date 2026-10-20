@@ -1,3 +1,12 @@
+**20 October: coordinated RES-02/08 portfolio engineering candidate.** Both v0.1
+behavior baselines are owner-approved for development; final acceptance remains
+pending. Six provider families, bounded parallel Runtime controls and measured
+current-evidence reuse are implemented offline. [Consolidated evidence](../implementation/cluster7-portfolio-engineering-v0.2.md).
+RES-05 has been owner-accepted Complete; its workbook/B04/documentation closure is
+prepared separately on `docs/res05-owner-accepted-closure`, browser OWNER-DEFERRED.
+That closure is not silently merged into this provider branch; RES-02/08 workbook
+statuses remain unchanged pending owner acceptance.
+
 **20 October: RES-02 / RES-08 bounded engineering candidate, owner review pending.**
 A versioned discovery catalog, Exa reuse, TEST-only structured registry and dated
 authorized history leads use the existing Research Agent/Runtime. Separate behavior

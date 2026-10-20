@@ -1,7 +1,7 @@
-# RES-08: Research Efficiency and Reuse ? behavior proposal v0.1
+# RES-08: Research Efficiency and Reuse - development behavior baseline v0.1
 
-Status: owner-directed engineering proposal; NOT owner-accepted behavior or capability
-promotion. Baseline and Gate A: [increment readiness](cluster7-increment2-gate-a-v0.1.md).
+Status: OWNER-APPROVED v0.1 development behavior baseline (20 October 2026);
+final functional acceptance and capability promotion remain pending. Baseline and Gate A: [increment readiness](cluster7-increment2-gate-a-v0.1.md).
 Independent acceptance record for RES-08: PENDING owner review.
 
 Each row specifies observable positive, prohibited negative and edge behavior.
@@ -29,7 +29,7 @@ fanout, exact-query cache, cross-owner reuse or inherited factual authority.
 The report maps implemented tests and explicitly unrun cases; proposed behavior
 is not marked accepted from a fixture pass.
 
-## Requirement?scenario?test?evidence mapping
+## Requirement / scenario / test / evidence mapping
 
 U denotes `tests/unit/test_discovery_reuse.py`. Existing authorized history
 integration: `tests/integration/test_research_history_context.py`. Independent
@@ -51,3 +51,14 @@ and related unit regressions cover those controls; this increment does not claim
 new semantic retrieval quality. Same-run successful-operation replay is already
 durable. No general cache, semantic deduplicator or deterministic new-action
 suppression is claimed. Result/run attribution: [engineering report](cluster7-increment2-report-v0.1.md).
+
+## Accelerated portfolio implementation supplement
+
+Owner approval covers coordinated offline multi-provider engineering against this
+baseline, not live execution or final functional acceptance. The
+[portfolio report and scenario/test matrix](cluster7-portfolio-engineering-v0.2.md)
+records provider-specific contracts, bounded parallel execution, shared financial
+fences, same-run duplicate prevention and evidence-preserving reuse. Earlier
+checkpoint mappings above retain their original scope; newer implementation
+supersedes their specifically deferred engineering items, without upgrading
+semantic or live evidence.
