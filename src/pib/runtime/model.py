@@ -90,6 +90,11 @@ class DurableModelGateway:
             ),
             attribution={
                 **({"specialization": request.specialization} if request.specialization else {}),
+                **(
+                    {"actor_specialization_context": list(request.actor_specialization_context)}
+                    if request.actor_specialization_context
+                    else {}
+                ),
                 "provider": self.versions.model_provider,
                 "model": self.versions.model,
                 "prompt_version": request.prompt_version,

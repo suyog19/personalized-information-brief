@@ -4,6 +4,9 @@ from pib.core.types import Contract, NonNegativeInt, PositiveInt, Reference, Tex
 
 
 class ModelRequest(Contract):
+    actor_specialization_context: tuple[dict[str, JsonValue], ...] | None = Field(
+        default=None, max_length=10, exclude_if=lambda value: value is None
+    )
     specialization: dict[str, JsonValue] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
