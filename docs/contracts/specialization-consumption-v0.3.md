@@ -30,8 +30,10 @@ supplement semantic judgment; they never become evidence or execution authority.
    Disabling/changing admitted policy requires version reconciliation, not fallback.
 7. Independent evaluators use their own scoped versioned criteria. Actor applicability
    and attribution are context only; actor instructions are excluded from evaluator
-   instructions and cross-role task projections. Existing independent objections and
-   deterministic publication vetoes remain authoritative.
+   instructions and cross-role task projections. The material critic receives exact
+   selected actor metadata in actor_specialization_context, including when its own
+   specialized criteria are absent. Runtime retains that opaque metadata separately
+   from applied guidance. Existing objections and publication vetoes remain binding.
 8. The authoritative catalog/lifecycle is `pib.specialization.catalog`. No arbitrary
    executable loading, agent activation, second registry or new IAM/tool rights exist.
    Default composition remains generic and does not depend on either shipped domain.

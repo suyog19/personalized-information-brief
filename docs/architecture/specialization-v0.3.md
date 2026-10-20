@@ -202,3 +202,29 @@ cross-boundary review and actual verification are linked in the engineering repo
 These are internal independent engineering reviews, not real-model semantic acceptance
 or owner closure. Original same-version approvals remain immutable; these review
 records are additional evidence rather than rewritten historical approval records.
+
+### Material evaluator context correction
+
+Expertise selection and material review are separate stateless model calls. The
+material evaluator also receives `actor_specialization_context` as data: exact
+selected references, domain/applicability, declared responsibility/task, admitted
+context revision and selection-operation reference. It never receives actor full
+instructions or selector rationale through that field. This applies even when its
+own evaluator catalog is empty; generic review remains fully available without
+another call. Empty/no-selected actor bindings leave the original request unchanged.
+
+`ModelRequest.actor_specialization_context` is optional opaque operational metadata
+(maximum ten actor scopes, two selected definitions per scope), excluded when absent.
+Runtime retains it separately from applied `specialization` instruction attribution,
+including for a generic evaluator. The input and explicit `-actor-context-v0.3`
+prompt suffix bind the material request fingerprint; changed context cannot silently
+reuse an older material result. Domain digests, selector receipt schemas and generic
+request serialization remain unchanged. This is applicability context, not factual
+evidence, adopted user requirements or inherited evaluator authority.
+
+The [material-critic delta review](../implementation/specialization-v0.3-critic-context-independent-review.md)
+independently verifies this correction and actual gateway attribution/replay controls.
+The [privacy delta review](../implementation/cluster7-specialization-v0.3-privacy-delta-review.md)
+separately verifies the narrow generated-action/hash projection correction, preserving
+literal card, credential and narrative screening. Earlier review hashes/results remain
+historical; none are relabeled as evidence of later source changes.
