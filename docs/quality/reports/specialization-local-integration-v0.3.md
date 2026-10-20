@@ -242,8 +242,7 @@ trusted domain selection, constrained World service authorization, retained
 source rights, real PostgreSQL admission/publication and atomic World
 reconciliation. It preserves the original revision/provenance, records a stronger
 original correction beside copied contrary reporting, retains both fresh
-observations, checks idempotent finish and rejects revoked historical source
-access. Its Runtime COMPLETED checkpoints are explicitly fixture-authored.
+observations and checks idempotent finish. Its Runtime COMPLETED checkpoints are explicitly fixture-authored.
 
 This is not a new DurableModelGateway/Dapr/platform-policy selector-receipt or
 RES-05 sufficiency witness. Those boundaries have the separate evidence above.
