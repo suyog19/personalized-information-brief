@@ -129,6 +129,39 @@ class SpecializationSession:
                 raise ValueError("specialization grant changed")
             self.catalog.revalidate(binding.catalog, binding.references)
 
+    def actor_context(self) -> tuple[dict[str, JsonValue], ...]:
+        """Exact live instruction attribution for critics; no actor instruction bodies."""
+        contexts: list[dict[str, JsonValue]] = []
+        for binding in self.bindings:
+            if binding.evaluator or not binding.references:
+                continue
+            if not {r.skill_id for r in binding.references}.issubset(self.granted_skill_ids):
+                raise ValueError("specialization grant changed")
+            definitions = self.catalog.revalidate(binding.catalog, binding.references)
+            contexts.append(
+                cast(
+                    dict[str, JsonValue],
+                    {
+                        "context_ref": binding.context_ref,
+                        "revision_ref": binding.revision_ref,
+                        "responsibility": binding.responsibility,
+                        "task_scope": binding.task_scope,
+                        "selection_operation_ref": binding.selection_operation_ref,
+                        "selected": [
+                            {
+                                "reference": definition.reference.model_dump(mode="json"),
+                                "domain_id": definition.domain_id,
+                                "applicability": definition.applicability,
+                            }
+                            for definition in definitions
+                        ],
+                    },
+                )
+            )
+        if len(contexts) > 10:
+            raise ValueError("actor specialization context exceeds admitted scope bound")
+        return tuple(contexts)
+
     def model(
         self,
         provider: ModelPort,
@@ -343,6 +376,21 @@ class _SpecializedModel:
                 }
             )
         await self.session.revalidate()
+        if self.evaluator:
+            actor_context = self.session.actor_context()
+            if actor_context:
+                payload = json.loads(request.input_json)
+                if not isinstance(payload, dict):
+                    raise ValueError("evaluator requires admitted structured task context")
+                request = request.model_copy(
+                    update={
+                        "input_json": json.dumps(
+                            {**payload, "actor_specialization_context": list(actor_context)}
+                        ),
+                        "actor_specialization_context": actor_context,
+                        "prompt_version": request.prompt_version + "-actor-context-v0.3",
+                    }
+                )
         result = await self.provider.generate(request, output_type)
         await self.session.revalidate()
         return result
