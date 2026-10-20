@@ -67,8 +67,8 @@ def test_choice_is_model_owned_and_operation_is_caller_bound(action):
 
 def test_versioned_general_strategy_exposes_observed_gap_closure_and_stagnation_guidance():
     strategy = next(skill for skill in SKILLS if skill.name == "strategy")
-    assert AGENT_VERSION == "research-agent-v0.6"
-    assert PROMPT_VERSION == "research-prompt-v0.6"
+    assert AGENT_VERSION == "research-agent-v0.10"
+    assert PROMPT_VERSION == "research-prompt-v0.10"
     assert "actual gap closure" in strategy.guidance
     assert "specific new question" in strategy.guidance
     assert "another relevant admitted tactic" in strategy.guidance
@@ -98,9 +98,9 @@ def test_invalid_action_arguments_rejected(output):
 def test_action_limit_is_enforced_without_paid_retry():
     model = Model({"action": "search", "skill": "discovery", "summary": "Search", "query": "x"})
     input = ResearchInput.model_validate({**context().model_dump(), "remaining_actions": 0})
-    with pytest.raises(ValueError, match="action limit"):
-        run(ResearchAgent(model=model).decide(input, operation_ref="limit:decide"))
-    assert len(model.calls) == 1
+    result = run(ResearchAgent(model=model).decide(input, operation_ref="limit:decide"))
+    assert result.action == "finish"
+    assert model.calls == []
 
 
 def test_disabled_discovery_exposes_original_entrypoints_as_locators():

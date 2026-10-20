@@ -23,9 +23,11 @@ from pib.adapters.model.local_knowledge_privacy import (
 from pib.adapters.model.local_model_lock import LocalModelLock
 from pib.bootstrap.conversation_limits import ConversationOperatingLimits
 from pib.bootstrap.conversation_terminal import TerminalStudyProof
+from pib.core.errors import PortError
 from pib.core.types import Contract
 from pib.identity.models import Principal
 from pib.memory.task_privacy import TASK_PRIVACY_VERSION
+from pib.model.capacity import ActivityCapacityPlan, OutputCapacityPolicy
 from pib.persistence.research_execution import utc_now
 from pib.runtime.policy import fingerprint
 
@@ -60,6 +62,9 @@ class ConversationContinuationAmendment(Contract):
 
 
 class ConversationFinancialBinding(Contract):
+    output_capacity_policy: OutputCapacityPolicy | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     continuation: ConversationContinuationAmendment | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -92,6 +97,100 @@ class ConversationFinancialBinding(Contract):
     single_worker: Literal[True] = True
 
 
+def conversation_preflight(
+    binding: ConversationFinancialBinding,
+    ledger: dict[str, Any],
+    mode: str,
+    capacity_plans: dict[str, ActivityCapacityPlan] | None = None,
+) -> dict[str, Any]:
+    """Read-only cold-start explanation, including ledgers admission must reject.
+
+    Never grants authority or releases a reservation. Admission and dispatch
+    independently revalidate configuration and the authoritative ledger.
+    """
+    policy = binding.output_capacity_policy
+    calls = {
+        "QUESTION": binding.calls_per_question,
+        "INVESTIGATE": binding.calls_per_investigation,
+        "FEEDBACK": binding.calls_per_feedback,
+    }[mode]
+    amount = calls * (
+        binding.max_input_bytes_per_call * binding.input_price_usd
+        + binding.max_output_tokens_per_call * binding.output_price_usd
+    )
+    groups = []
+    if policy is not None:
+        if capacity_plans is None or mode not in capacity_plans:
+            return {"feasible": False, "reasons": ["ACTIVITY_PLAN_REQUIRED"], "advisory_only": True}
+        plan = capacity_plans[mode]
+        amount = plan.reserve(policy, binding.input_price_usd, binding.output_price_usd)
+        groups = [
+            {
+                "calls": g.calls,
+                "operations": {
+                    role: {
+                        **policy.profile(role).model_dump(mode="json"),
+                        "input_bound_usd": policy.profile(role).max_input_bytes
+                        * binding.input_price_usd,
+                        "output_bound_usd": policy.profile(role).max_output_tokens
+                        * binding.output_price_usd,
+                    }
+                    for role in g.roles
+                },
+            }
+            for g in plan.groups
+        ]
+    reasons = []
+    unsettled = sum(c["status"] != "COMPLETED" for c in ledger["calls"])
+    if unsettled:
+        reasons.append("UNSETTLED_OPERATIONS")
+    if binding.continuation is not None and policy is not None:
+        reasons.append("PROFILE_CONTINUATION_UNSUPPORTED")
+    if (ledger.get("max_usd"), ledger.get("max_calls")) != (
+        binding.total_ceiling_usd,
+        binding.max_calls,
+    ):
+        reasons.append("ALLOWANCE_INCOMPATIBLE")
+    if ledger.get(
+        "conversation_binding_fingerprint", fingerprint(binding.model_dump(mode="json"))
+    ) != fingerprint(binding.model_dump(mode="json")):
+        reasons.append("BINDING_CHANGED")
+    if (
+        policy is not None
+        and ledger.get("conversation_binding_fingerprint")
+        and (
+            ledger.get("conversation_capacity_policy") != policy.model_dump(mode="json")
+            or ledger.get("conversation_capacity_plans")
+            != {k: v.model_dump(mode="json") for k, v in (capacity_plans or {}).items()}
+        )
+    ):
+        reasons.append("CAPACITY_CONFIGURATION_CHANGED")
+    if ledger.get("conversation_campaign_stopped"):
+        reasons.append("CAMPAIGN_STOPPED")
+    if binding.expires_at <= utc_now():
+        reasons.append("ALLOWANCE_EXPIRED")
+    if ledger.get("conversation_active") is not None:
+        reasons.append("ACTIVITY_BUSY")
+    if policy is not None and plan.calls != calls:
+        reasons.append("ACTIVITY_PLAN_CALLS_DIFFER")
+    if len(ledger["calls"]) + calls > binding.max_calls:
+        reasons.append("WHOLE_ACTIVITY_CALL_CAPACITY")
+    try:
+        if conversation_spend(ledger) + amount > binding.total_ceiling_usd:
+            reasons.append("WHOLE_ACTIVITY_EXPENDITURE")
+    except PortError:
+        reasons.append("ALLOWANCE_UNRESOLVED_OR_INCOMPATIBLE")
+    return {
+        "feasible": not reasons,
+        "reasons": reasons,
+        "calls_bound": calls,
+        "reserve_usd": amount,
+        "groups": groups,
+        "unsettled_operations": sum(c["status"] != "COMPLETED" for c in ledger["calls"]),
+        "advisory_only": True,
+    }
+
+
 class ConversationAllowance:
     def __init__(
         self,
@@ -100,6 +199,7 @@ class ConversationAllowance:
         binding: ConversationFinancialBinding,
         *,
         terminal_proof: TerminalStudyProof | None = None,
+        capacity_plans: dict[str, ActivityCapacityPlan] | None = None,
     ) -> None:
         if privacy.model is not model or os.environ.get("WEB_CONCURRENCY", "1") != "1":
             raise ValueError("conversation requires one shared model/privacy allowance and worker")
@@ -110,6 +210,29 @@ class ConversationAllowance:
         ):
             raise ValueError("conversation tariff/continuation composition incompatible")
         self.model, self.privacy, self.binding = model, privacy, binding
+        self.capacity_plans = capacity_plans
+        if binding.output_capacity_policy is not None:
+            if (
+                binding.continuation is not None
+                or capacity_plans is None
+                or binding.operating_limits is None
+            ):
+                raise ValueError(
+                    "Profile accounting requires fresh bounded admission; no continuation"
+                )
+            if model.output_capacity_policy != binding.output_capacity_policy:
+                raise ValueError("Shared model/profile policy differs")
+            if any(
+                capacity_plans[mode].calls != count
+                for mode, count in {
+                    "QUESTION": binding.calls_per_question,
+                    "INVESTIGATE": binding.calls_per_investigation,
+                    "FEEDBACK": binding.calls_per_feedback,
+                }.items()
+            ):
+                raise ValueError("Profile plan does not cover full activity call bound")
+        elif capacity_plans is not None:
+            raise ValueError("Profile plan requires explicit capacity policy")
         # One process owns this optional composition for its lifetime. Other model
         # instances cannot dispatch using the bound ledger without its task context.
         self._writer_lease = model.path.with_suffix(".conversation.lock").open("a+b")
@@ -132,6 +255,10 @@ class ConversationAllowance:
         self._lock = LocalModelLock()
         ledger = self._ledger()
         try:
+            if ledger.get("conversation_capacity_policy") and (
+                binding.continuation is not None or binding.output_capacity_policy is None
+            ):
+                raise ValueError("Profile ledger cannot use legacy binding/continuation proofs")
             self._apply_amendment(ledger, terminal_proof)
             self._validate(ledger)
         except BaseException:
@@ -145,6 +272,13 @@ class ConversationAllowance:
         ledger["conversation_binding_fingerprint"] = digest
         ledger["conversation_max_input_bytes"] = binding.max_input_bytes_per_call
         ledger["conversation_max_output_tokens"] = binding.max_output_tokens_per_call
+        if binding.output_capacity_policy:
+            ledger["conversation_capacity_policy"] = binding.output_capacity_policy.model_dump(
+                mode="json"
+            )
+            ledger["conversation_capacity_plans"] = {
+                key: value.model_dump(mode="json") for key, value in (capacity_plans or {}).items()
+            }
         if binding.operating_limits:
             model._conversation_output_check = binding.operating_limits.check_output
             ledger["conversation_output_limits_required"] = True
@@ -421,6 +555,29 @@ class ConversationAllowance:
 
     def _validate(self, ledger: dict[str, Any]) -> None:
         b = self.binding
+        if (
+            b.output_capacity_policy
+            and ledger.get("conversation_binding_fingerprint")
+            and (
+                "conversation_capacity_policy" not in ledger
+                or "conversation_capacity_plans" not in ledger
+            )
+        ):
+            raise ValueError("Profile accounting proof is missing")
+        if b.output_capacity_policy is not None and (
+            ledger.get("conversation_continuation")
+            or self.model.output_capacity_policy != b.output_capacity_policy
+            or ledger.get(
+                "conversation_capacity_policy", b.output_capacity_policy.model_dump(mode="json")
+            )
+            != b.output_capacity_policy.model_dump(mode="json")
+            or ledger.get(
+                "conversation_capacity_plans",
+                {k: v.model_dump(mode="json") for k, v in (self.capacity_plans or {}).items()},
+            )
+            != {k: v.model_dump(mode="json") for k, v in (self.capacity_plans or {}).items()}
+        ):
+            raise ValueError("Profile accounting changed or continuation unsupported")
         if b.continuation and b.continuation.version == "conversation-continuation-v0.3":
             event = ledger["conversation_continuation"]
             prior = ConversationFinancialBinding.model_validate(b.continuation.prior_binding)
@@ -487,6 +644,17 @@ class ConversationAllowance:
         ):
             raise ValueError("conversation allowance unavailable or unresolved")
 
+    def preflight(self, mode: str) -> dict[str, Any]:
+        """Unpaid explanation only. Admission rechecks under the ledger lock."""
+        ledger = self._ledger()
+        report = conversation_preflight(self.binding, ledger, mode, self.capacity_plans)
+        try:
+            self._validate(ledger)
+        except (ValueError, PortError):
+            report["feasible"] = False
+            report["reasons"].append("ALLOWANCE_UNRESOLVED_OR_INCOMPATIBLE")
+        return report
+
     async def admit(self, principal: Principal, turn_ref: str, mode: str) -> None:
         async with self._lock:
             if principal != self.binding.owner:
@@ -515,6 +683,13 @@ class ConversationAllowance:
                     self.binding.max_input_bytes_per_call * self.binding.input_price_usd
                     + self.binding.max_output_tokens_per_call * self.binding.output_price_usd
                 )
+                if self.binding.output_capacity_policy:
+                    assert self.capacity_plans is not None
+                    amount = self.capacity_plans[mode].reserve(
+                        self.binding.output_capacity_policy,
+                        self.binding.input_price_usd,
+                        self.binding.output_price_usd,
+                    )
                 if (
                     len(ledger["calls"]) + calls > self.binding.max_calls
                     or (

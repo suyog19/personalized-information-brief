@@ -1,6 +1,24 @@
 **19 October 2026 — Cluster 6 development-stage engineering closure: OWNER ACCEPTED.** [PR #108](https://github.com/suyog19/personalized-information-brief/pull/108) merged into `sj-integrated` at `698eb014669afbbbabad7f37be21a4d672d8dd34` following successful latest-head Foundation/Onboarding. [Authoritative closure record](../implementation/cluster6-development-stage-engineering-closure-2026-10-19.md). This is engineering-only acceptance: real-model conversational answers and child investigations remain undemonstrated; Task Privacy `THIRD_PARTY_PRIVATE` is unresolved, [Issue #107](https://github.com/suyog19/personalized-information-brief/issues/107) stays open; UX-04/UX-05 and RES-05/07/08 stay Partial. Earlier BLOCKED/NOT RUN entries below are historical campaign results, not the current integration status.
 
+[20 October product acceptance attempt](../quality/reports/res05-product-acceptance.md): **BLOCKED**. Real parent review
+returned `provider_incomplete` with a retained uncertain charge; no brief was published.
+Child composition rejected the unresolved allowance, and its complete reserve exceeds
+USD2. No retry or production change; RES-05 remains Partial.
+
+[20 October final Validation](../quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
+improve complete supporting citations. Fresh component controls meet their oracles;
+the real DEV journey reached synthesis but stopped at its 30-call ceiling before
+review/publication. RES-05 remains **Partial**.
+
 # PIB development status
+
+RES-05 functional implementation candidate: research v0.10 and sufficiency review
+v0.1 add coverage/support/stopping guards and controlled-source tests.
+[Current evidence and limits](../quality/reports/res05-functional-implementation.md).
+RES-05 remains Partial; the accepted Checkpoint 1 evidence remains historical.
+[Real-model Development evaluation](../quality/reports/res05-semantic-evaluation.md)
+records actual failures, prompt v0.4 corrections and bounded reevaluation; it does
+not establish general reliability or product acceptance.
 
 **Cluster6 terminal accounting reconciled; acceptance BLOCKED.** [Controlled attempt and actual financial report](../implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md): original ledger/charges preserved; reviewed v0.3 disposition and linked programme renew Task Privacy v0.2. Two new privacy calls stopped on THIRD_PARTY_PRIVATE; cumulative estimate USD0.068334, retained exposure USD3.72736 within USD5. No automatic retry or successful semantic acceptance. Earlier financial-blocker reports below remain historical.
 
@@ -534,3 +552,5 @@ The [cohort report](../quality/eight-user-cohort-v1.md) records the bounded loca
 execution and gaps on `feat/issue99-eight-user-cohort`, carrying forward Issue #98
 without rewriting its evidence. This is unpushed TEST tooling and evidence, not
 functional/semantic acceptance or authorization for hosted CI.
+
+Platform output-capacity correction: operation-specific headroom, same-ledger conservative activity bounds and retained provider failure diagnostics are implemented for unpaid verification. [Policy and limits](../architecture/model-output-capacity-v0.1.md). No new real-model or product-acceptance evidence; RES-05 remains Partial.

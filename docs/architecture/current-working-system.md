@@ -1,5 +1,19 @@
 # Current working PIB system (development baseline)
 
+[20 October final Validation](../quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
+improve complete supporting citations. Fresh component controls meet their oracles;
+the real DEV journey reached synthesis but stopped at its 30-call ceiling before
+review/publication. RES-05 remains **Partial**.
+
+RES-05: research v0.10 keeps the adaptive loop and independent review call. New
+`evidence-sufficiency=v0.1` executions require a bounded coverage/support/origin/stop
+assessment, bound to the actual investigation context; material judgments veto
+contradictory ACCEPT labels. Parent and child targets/authority remain separate.
+[Additive contract](../contracts/research-sufficiency-v0.1.md). Reviewer prompt v0.4
+clarifies admitted citations and grounded materiality, preserving the v0.1 schema
+and vetoes. [Development semantic evidence](../quality/reports/res05-semantic-evaluation.md)
+is separate from product acceptance and broad reliability.
+
 **Cluster6 terminal accounting reconciled; acceptance BLOCKED.** [Controlled attempt and actual financial report](../implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md): original ledger/charges preserved; reviewed v0.3 disposition and linked programme renew Task Privacy v0.2. Two new privacy calls stopped on THIRD_PARTY_PRIVATE; cumulative estimate USD0.068334, retained exposure USD3.72736 within USD5. No automatic retry or successful semantic acceptance. Earlier financial-blocker reports below remain historical.
 
 **Task Privacy v0.2 / Issue #107:** [purpose-specific policy](../contracts/task-privacy-v0.2.md) reuses the existing typed privacy boundary and ModelPort. Per-part provenance is supplied by rights-revalidating owners; mixed focused inputs are partitioned without removing content. Acquisition, IAM, provider scope, privacy, release and durable User Knowledge remain separate. No private connector or new sharing path is enabled.
@@ -410,3 +424,5 @@ product/knowledge/research application seams on disposable TEST resources. The
 synthetic policy and model/tool injections belong to testing only. No production
 agent responsibility, canonical meaning, publication authority or retention rule
 changes; DEV pooling remains disabled. Execution evidence is not acceptance.
+
+[Model output capacity v0.1](model-output-capacity-v0.1.md) adds opt-in schema-owned ceilings beneath existing Runtime and financial gates, retaining legacy records and publication authority.

@@ -266,6 +266,7 @@ class IntentExecution:
             versions=record.snapshot.versions,
             telemetry=self.telemetry,
             timeout_seconds=record.limits.operation_timeout_seconds,
+            output_capacity_policy=record.limits.output_capacity_policy,
             input_token_price_usd=self.input_token_price_usd,
             output_token_price_usd=self.output_token_price_usd,
         )

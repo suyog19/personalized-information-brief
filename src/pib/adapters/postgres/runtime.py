@@ -619,7 +619,11 @@ class PostgresRuntimeRepository:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "TOKEN_LIMIT")
             if usage["cost_usd"] + usage["reserved_cost_usd"] + cost > limits.max_cost_usd:
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "COST_LIMIT")
-            if int(_amount(operation, "max_output_tokens")) > limits.max_output_tokens:
+            from pib.runtime.policy import model_output_ceiling
+
+            if int(_amount(operation, "max_output_tokens")) > model_output_ceiling(
+                limits, operation
+            ):
                 raise fail(ErrorCategory.RESOURCE_LIMIT_REACHED, "OUTPUT_TOKEN_LIMIT")
             usage["reserved_tokens"] += tokens
             usage["reserved_cost_usd"] += cost

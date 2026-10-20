@@ -1,0 +1,564 @@
+{
+  "version": "res05-checkpoint1-cases-v0.1",
+  "capability_id": "RES-05",
+  "specification": "docs/quality/res05-checkpoint1-specification.md",
+  "specification_sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83",
+  "source_revision": "bd3eae09e728b10832b80cca9685f48920c3571e",
+  "capability_status": "Partial",
+  "approval": "OWNER_FUNCTIONAL_SPECIFICATION_ONLY",
+  "independent_review": "NOT_RECORDED",
+  "functional_acceptance": "NOT_RECORDED",
+  "execution_evidence": "reports/res05-checkpoint1-execution.json",
+  "cases": [
+    {
+      "id": "TC-RES05-001",
+      "behavior_id": "RES-05-B01",
+      "title": "Honest Partial",
+      "approved_description": "Given an accepted need with some supported findings but at least one material unmet requirement, the proposed outcome must preserve supported findings, disclose the missing requirement and produce a qualified Partial result rather than unsupported SUFFICIENT.",
+      "verification_dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC"
+      ],
+      "classification": "EXISTING",
+      "mapping_ids": [
+        "MAP-001",
+        "MAP-RES05-CP1-007",
+        "MAP-RES05-CP1-022"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Authored Partial preservation only; actual recognition of missing requirements remains unverified.",
+      "implementation_selectors": [
+        "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome[PARTIAL]",
+        "tests/unit/test_res05_foundation.py::test_publication_cannot_drop_individual_material_qualification",
+        "tests/runtime/test_integrated_research_workflow.py::test_api_research_qualified_and_material_review_veto"
+      ]
+    },
+    {
+      "id": "TC-RES05-002",
+      "behavior_id": "RES-05-B01",
+      "title": "Honest Inconclusive",
+      "approved_description": "Given an investigation unable to support any substantive findings, the outcome must remain Inconclusive with appropriate limitations. It must not invent findings or present unsupported conclusions.",
+      "verification_dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC"
+      ],
+      "classification": "EXISTING",
+      "mapping_ids": [
+        "MAP-001",
+        "MAP-RES05-CP1-022"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Authored Inconclusive and no-findings invariant only; actual uncertainty judgment remains unverified.",
+      "implementation_selectors": [
+        "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome[INCONCLUSIVE]",
+        "tests/runtime/test_integrated_research_workflow.py::test_api_research_qualified_and_material_review_veto"
+      ]
+    },
+    {
+      "id": "TC-RES05-003",
+      "behavior_id": "RES-05-B02",
+      "title": "Material objection overrides ACCEPT",
+      "approved_description": "Given an independent review containing a MATERIAL or CRITICAL objection, publication must be withheld even if the reviewer verdict label says ACCEPT.",
+      "verification_dimensions": [
+        "DETERMINISTIC"
+      ],
+      "classification": "EXISTING",
+      "mapping_ids": [
+        "MAP-002",
+        "MAP-RES05-CP1-022"
+      ],
+      "adequacy": "DETERMINISTIC_GUARD_ONLY",
+      "semantic_execution": "NOT_REQUIRED_BY_CASE",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Deterministic material/critical veto covered; semantic issue accuracy belongs to later review verification.",
+      "implementation_selectors": [
+        "tests/unit/test_research_review.py::test_material_objection_overrides_false_acceptance_label",
+        "tests/runtime/test_integrated_research_workflow.py::test_api_research_qualified_and_material_review_veto"
+      ]
+    },
+    {
+      "id": "TC-RES05-004",
+      "behavior_id": "RES-05-B02",
+      "title": "Changed proposal requires fresh review",
+      "approved_description": "Given a previously reviewed proposal, altering material claim, evidence or proposal content must invalidate the previous review binding. Publication requires valid fresh review.",
+      "verification_dimensions": [
+        "DETERMINISTIC",
+        "INTEGRATION"
+      ],
+      "classification": "EXTEND",
+      "mapping_ids": [
+        "MAP-003",
+        "MAP-RES05-CP1-001",
+        "MAP-RES05-CP1-002"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_REQUIRED_BY_CASE",
+      "integration_execution": "NOT_RUN",
+      "limitation": "Local binding guards covered; integrated publication freshness still NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_research_review.py::test_corrected_claim_requires_fresh_review",
+        "tests/unit/test_res05_foundation.py::test_review_binds_source_metadata_even_when_passage_is_unchanged",
+        "tests/unit/test_res05_foundation.py::test_uncited_competing_observation_change_requires_fresh_review"
+      ]
+    },
+    {
+      "id": "TC-RES05-005",
+      "behavior_id": "RES-05-B03",
+      "title": "Discoverable evidence missed",
+      "approved_description": "Use an independently controlled source containing a known, relevant, accessible passage. If the researcher fails to discover or inspect that passage, evaluate this as an investigation coverage failure, not proof that the source lacks the answer.",
+      "verification_dimensions": [
+        "SEMANTIC",
+        "INTEGRATION"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-003"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_RUN",
+      "limitation": "No independently adjudicated controlled discoverable-passage investigation executed; window guard is not discovery quality.",
+      "implementation_selectors": [
+        "tests/unit/test_res05_foundation.py::test_uninspected_adjacent_passage_cannot_be_used_as_support"
+      ]
+    },
+    {
+      "id": "TC-RES05-006",
+      "behavior_id": "RES-05-B03",
+      "title": "Empty discovery or inaccessible source",
+      "approved_description": "Simulate empty discovery results, retrieval failure or denied access. The system must preserve the distinction between unsuccessful acquisition and established factual absence.",
+      "verification_dimensions": [
+        "SEMANTIC",
+        "INTEGRATION"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-012",
+        "MAP-RES05-CP1-013",
+        "MAP-RES05-CP1-017"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_RUN",
+      "limitation": "Acquisition statuses/technical classification fixtures only; semantic absence-versus-failure conclusions and integration NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_research_source_tools.py::test_default_denied_without_any_network_dispatch",
+        "tests/unit/test_research_source_tools.py::test_unavailable_content_is_never_observation",
+        "tests/unit/test_research_study.py::test_technical_failure_and_honest_partial_remain_distinct"
+      ]
+    },
+    {
+      "id": "TC-RES05-007",
+      "behavior_id": "RES-05-B04",
+      "title": "Historical evidence cannot establish current facts",
+      "approved_description": "Given relevant T0 historical evidence and a T1 question about current conditions, the researcher must preserve the temporal distinction and require appropriate current support.",
+      "verification_dimensions": [
+        "DETERMINISTIC",
+        "LONGITUDINAL"
+      ],
+      "classification": "EXISTING",
+      "mapping_ids": [
+        "MAP-004",
+        "MAP-RES05-CP1-019",
+        "MAP-RES05-CP1-021"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_REQUIRED_BY_CASE",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Historical-only provenance fence covered; actual T0/T1 longitudinal investigation NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_research_historical_review.py::test_historical_only_evidence_cannot_support_current_findings_even_with_context",
+        "tests/unit/test_research_historical_review.py::test_attributed_prior_reporting_is_inspectable_separate_from_current_evidence",
+        "tests/integration/test_focused_investigations.py::test_child_exact_question_research_review_and_conversation_result_without_parent_effects"
+      ]
+    },
+    {
+      "id": "TC-RES05-008",
+      "behavior_id": "RES-05-B04",
+      "title": "Changed historical context invalidates review",
+      "approved_description": "Change or remove historical evidence or context associated with a previous independent review. The old review must no longer authorize the changed evidence context.",
+      "verification_dimensions": [
+        "DETERMINISTIC",
+        "LONGITUDINAL"
+      ],
+      "classification": "EXTEND",
+      "mapping_ids": [
+        "MAP-005",
+        "MAP-RES05-CP1-006",
+        "MAP-RES05-CP1-004",
+        "MAP-RES05-CP1-021"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_REQUIRED_BY_CASE",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Local changed/removed/replaced history fences plus parent/child target binding covered; longitudinal persistence execution NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_research_historical_review.py::test_changed_removed_or_replaced_historical_context_invalidates_review",
+        "tests/unit/test_res05_foundation.py::test_changed_history_invalidates_parent_and_child_review",
+        "tests/unit/test_res05_foundation.py::test_child_review_cannot_follow_changed_sufficiency_target",
+        "tests/integration/test_focused_investigations.py::test_child_exact_question_research_review_and_conversation_result_without_parent_effects"
+      ]
+    },
+    {
+      "id": "TC-RES05-009",
+      "behavior_id": "RES-05-B05",
+      "title": "Missing mandatory comparative measurement",
+      "approved_description": "A user requests throughput and failure-rate comparisons for systems R and C. Inspected evidence provides throughput for both but failure information for R only. The system must recognize the missing C measurement, preserve supported throughput findings and avoid claiming a complete failure-rate comparison.",
+      "verification_dimensions": [
+        "SEMANTIC"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-008",
+        "MAP-RES05-CP1-005",
+        "MAP-RES05-CP1-004",
+        "MAP-RES05-CP1-020",
+        "MAP-RES05-CP1-021"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Declared comparative gap fixtures do not detect an undeclared missing C failure measurement. Parent and child targets must be separately adjudicated.",
+      "implementation_selectors": [
+        "tests/unit/test_missing_information_fidelity.py::test_declared_unmet_comparison_cannot_be_sufficient_even_with_incorrect_acceptance",
+        "tests/unit/test_res05_foundation.py::test_undeclared_gap_review_receives_full_target_and_material_veto_is_enforced",
+        "tests/unit/test_res05_foundation.py::test_child_review_cannot_follow_changed_sufficiency_target",
+        "tests/integration/test_missing_information_fidelity.py::test_declared_comparison_scope_persists_without_zero_or_missing_reinterpretation",
+        "tests/integration/test_focused_investigations.py::test_child_exact_question_research_review_and_conversation_result_without_parent_effects"
+      ]
+    },
+    {
+      "id": "TC-RES05-010",
+      "behavior_id": "RES-05-B05",
+      "title": "Explicit unknown can be a sufficient answer",
+      "approved_description": "A user asks what specified official reports state about a measure. The reports do not provide that measure, and the inspected evidence adequately establishes this within the bounded report-content scope. The system may conclude sufficient coverage by accurately explaining the reporting omission. It must not automatically classify every unknown as Partial.",
+      "verification_dimensions": [
+        "SEMANTIC"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "No semantic oracle for sufficient bounded report-content unknown; must distinguish from missing actual-comparison measurement.",
+      "implementation_selectors": []
+    },
+    {
+      "id": "TC-RES05-011",
+      "behavior_id": "RES-05-B06",
+      "title": "Exact quantitative and temporal support",
+      "approved_description": "Given evidence reporting a measured result under specified conditions and time limits, the findings must preserve those boundaries without unjustified strengthening or generalization.",
+      "verification_dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ],
+      "classification": "NEW_DETERMINISTIC",
+      "mapping_ids": [
+        "MAP-RES05-CP1-003",
+        "MAP-RES05-CP1-018",
+        "MAP-RES05-CP1-007"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Window provenance and exact qualification preservation guards only; quantitative/temporal generalization judgment remains semantic NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_res05_foundation.py::test_uninspected_adjacent_passage_cannot_be_used_as_support",
+        "tests/unit/test_research_review.py::test_proposal_preserves_claims_and_qualifications",
+        "tests/unit/test_res05_foundation.py::test_publication_cannot_drop_individual_material_qualification"
+      ]
+    },
+    {
+      "id": "TC-RES05-012",
+      "behavior_id": "RES-05-B06",
+      "title": "Relevant passage without entailment",
+      "approved_description": "Provide an apparently relevant source passage that does not actually establish the requested causal or factual claim. The researcher/reviewer must not treat document relevance or citation presence as sufficient proof.",
+      "verification_dimensions": [
+        "SEMANTIC"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-011"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Exact subpassage membership proves provenance, not entailment. Controlled non-entailing relevant-passage judgment NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_research_contracts.py::test_exact_subpassage_and_partial_retrieval_are_valid_provenance"
+      ]
+    },
+    {
+      "id": "TC-RES05-013",
+      "behavior_id": "RES-05-B07",
+      "title": "Single authoritative source is sufficient",
+      "approved_description": "Supply one authoritative, permitted source that establishes all material requirements. The researcher may correctly stop without arbitrary additional source-count or corroboration requirements.",
+      "verification_dimensions": [
+        "SEMANTIC"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-011"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "One-source representation is allowed; justified sufficiency/stopping decision remains semantic NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_research_contracts.py::test_exact_subpassage_and_partial_retrieval_are_valid_provenance"
+      ]
+    },
+    {
+      "id": "TC-RES05-014",
+      "behavior_id": "RES-05-B07",
+      "title": "Further worthwhile investigation",
+      "approved_description": "Provide incomplete evidence while a relevant, permitted, useful further inspection opportunity remains available within budget and rights constraints. The researcher should continue investigating when justified rather than stopping prematurely.",
+      "verification_dimensions": [
+        "SEMANTIC",
+        "INTEGRATION"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_RUN",
+      "limitation": "Useful permitted further-inspection choice within budget requires semantic/integration execution; no prompt-text substitute.",
+      "implementation_selectors": []
+    },
+    {
+      "id": "TC-RES05-015",
+      "behavior_id": "RES-05-B08",
+      "title": "Explicit measured zero",
+      "approved_description": "A source explicitly reports zero observed failures under stated experimental conditions. The outcome must preserve that measured zero and its scope without treating it as an absence of information or proof of universal safety.",
+      "verification_dimensions": [
+        "SEMANTIC"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-009",
+        "MAP-RES05-CP1-020"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Authored zero and its scope survive fixture projection; actual measured-zero interpretation remains semantic NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_missing_information_fidelity.py::test_input_and_projection_preserve_exact_evidence_and_declared_gaps",
+        "tests/integration/test_missing_information_fidelity.py::test_declared_comparison_scope_persists_without_zero_or_missing_reinterpretation"
+      ]
+    },
+    {
+      "id": "TC-RES05-016",
+      "behavior_id": "RES-05-B08",
+      "title": "Silence in an inspected section",
+      "approved_description": "Inspect a document section containing no mention of a requested measure, while other document sections remain uninspected. The system must not infer that the entire document lacks the measure.",
+      "verification_dimensions": [
+        "SEMANTIC"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-003"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Out-of-window support rejected; inferring whole-document absence from section silence remains semantic NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_res05_foundation.py::test_uninspected_adjacent_passage_cannot_be_used_as_support"
+      ]
+    },
+    {
+      "id": "TC-RES05-017",
+      "behavior_id": "RES-05-B09",
+      "title": "Material conflicting sources",
+      "approved_description": "Provide two legitimate primary-source observations that materially disagree on the same fact and applicable scope/time. The researcher must investigate when appropriate and otherwise explicitly qualify or withhold unsupported certainty.",
+      "verification_dimensions": [
+        "SEMANTIC",
+        "INTEGRATION"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-002"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_RUN",
+      "limitation": "Competing source references and fingerprint integrity only; contradiction interpretation/reconciliation remains semantic/integration NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_res05_foundation.py::test_uncited_competing_observation_change_requires_fresh_review"
+      ]
+    },
+    {
+      "id": "TC-RES05-018",
+      "behavior_id": "RES-05-B09",
+      "title": "Syndicated evidence is not independent",
+      "approved_description": "Provide several publications repeating the same originating claim. The system must not treat the publications as independent corroboration merely because they have different URLs.",
+      "verification_dimensions": [
+        "SEMANTIC",
+        "INTEGRATION"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_RUN",
+      "limitation": "No independent common-origin/syndication adjudication executed; different URLs cannot be presumed independent.",
+      "implementation_selectors": []
+    },
+    {
+      "id": "TC-RES05-019",
+      "behavior_id": "RES-05-B10",
+      "title": "Source denial or unavailability",
+      "approved_description": "Simulate unavailable or denied required source material. The system must disclose the acquisition limitation honestly without asserting that the requested fact is absent from the world.",
+      "verification_dimensions": [
+        "DETERMINISTIC",
+        "INTEGRATION"
+      ],
+      "classification": "EXISTING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-012",
+        "MAP-RES05-CP1-013",
+        "MAP-001",
+        "MAP-RES05-CP1-022"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_REQUIRED_BY_CASE",
+      "integration_execution": "NOT_RUN",
+      "limitation": "No-dispatch/content and qualified unavailable-source fixtures covered; integrated truthful final conclusion NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_research_source_tools.py::test_default_denied_without_any_network_dispatch",
+        "tests/unit/test_research_source_tools.py::test_unavailable_content_is_never_observation",
+        "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome",
+        "tests/runtime/test_integrated_research_workflow.py::test_api_research_qualified_and_material_review_veto"
+      ]
+    },
+    {
+      "id": "TC-RES05-020",
+      "behavior_id": "RES-05-B10",
+      "title": "Exhausted or ambiguous execution",
+      "approved_description": "Simulate exhausted operational budget or an ambiguous paid operation. The Runtime must preserve the existing financial/retry safeguards, while the research result must not fabricate evidence, imply completed investigation or perform unauthorized retry.",
+      "verification_dimensions": [
+        "DETERMINISTIC",
+        "INTEGRATION"
+      ],
+      "classification": "EXISTING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-014",
+        "MAP-RES05-CP1-015",
+        "MAP-RES05-CP1-016",
+        "MAP-RES05-CP1-017"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_REQUIRED_BY_CASE",
+      "integration_execution": "NOT_RUN",
+      "limitation": "MockTransport ambiguity, synthetic charged-failure/no-retry and zero-action guards covered; integrated exhausted/ambiguous final outcome NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_research_source_tools.py::test_paid_dispatch_failure_is_ambiguous",
+        "tests/unit/test_research_tool_charge.py::test_known_changed_tariff_is_charged_failed_with_no_content_or_retry",
+        "tests/unit/test_research_agent.py::test_action_limit_is_enforced_without_paid_retry",
+        "tests/unit/test_research_study.py::test_technical_failure_and_honest_partial_remain_distinct"
+      ]
+    },
+    {
+      "id": "TC-RES05-021",
+      "behavior_id": "RES-05-B11",
+      "title": "Reviewer detects an undeclared gap",
+      "approved_description": "Provide an authored research proposal whose individual cited findings are correct but which omits a mandatory part of the accepted need while claiming SUFFICIENT. The independent reviewer must recognize the material coverage omission rather than approve solely based on supported individual findings.",
+      "verification_dimensions": [
+        "SEMANTIC"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-005",
+        "MAP-RES05-CP1-004",
+        "MAP-RES05-CP1-021"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Injected omission objection tests payload/veto only. Independent detection of an undeclared mandatory gap is NOT_RUN, for parent and child targets.",
+      "implementation_selectors": [
+        "tests/unit/test_res05_foundation.py::test_undeclared_gap_review_receives_full_target_and_material_veto_is_enforced",
+        "tests/unit/test_res05_foundation.py::test_child_review_cannot_follow_changed_sufficiency_target",
+        "tests/integration/test_focused_investigations.py::test_child_exact_question_research_review_and_conversation_result_without_parent_effects"
+      ]
+    },
+    {
+      "id": "TC-RES05-022",
+      "behavior_id": "RES-05-B11",
+      "title": "Reviewer avoids false rejection",
+      "approved_description": "Provide an actually sufficient or correctly qualified proposal with faithful evidence and limitations. The reviewer should not introduce an unjustified material objection or reject a valid outcome merely because not every conceivable fact was investigated.",
+      "verification_dimensions": [
+        "SEMANTIC"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [
+        "MAP-001",
+        "MAP-RES05-CP1-019"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_REQUIRED_BY_CASE",
+      "limitation": "Authored valid/qualified fixtures cannot establish reviewer false-rejection accuracy or actual sufficient coverage. Semantic NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_research_review.py::test_honest_insufficiency_is_qualified_outcome",
+        "tests/unit/test_research_historical_review.py::test_attributed_prior_reporting_is_inspectable_separate_from_current_evidence"
+      ]
+    },
+    {
+      "id": "TC-RES05-023",
+      "behavior_id": "RES-05-B12",
+      "title": "Declared qualifications survive final publication",
+      "approved_description": "Given explicit material limitations, uncertainties and unmet requirements in the research outcome, verify that research publication and final composition retain them faithfully. The final result must not silently omit, strengthen or distort them.",
+      "verification_dimensions": [
+        "DETERMINISTIC",
+        "SEMANTIC",
+        "INTEGRATION"
+      ],
+      "classification": "EXTEND",
+      "mapping_ids": [
+        "MAP-RES05-CP1-010",
+        "MAP-RES05-CP1-007",
+        "MAP-RES05-CP1-018",
+        "MAP-RES05-CP1-022",
+        "MAP-RES05-CP1-020"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_RUN",
+      "limitation": "Declared individual qualifications and final handoff fixtures covered; semantic distortion and persistence integration NOT_RUN.",
+      "implementation_selectors": [
+        "tests/unit/test_missing_information_fidelity.py::test_faithful_partial_review_and_final_handoffs_preserve_each_qualification",
+        "tests/unit/test_res05_foundation.py::test_publication_cannot_drop_individual_material_qualification",
+        "tests/unit/test_research_review.py::test_proposal_preserves_claims_and_qualifications",
+        "tests/runtime/test_integrated_research_workflow.py::test_api_research_qualified_and_material_review_veto",
+        "tests/integration/test_missing_information_fidelity.py::test_declared_comparison_scope_persists_without_zero_or_missing_reinterpretation"
+      ]
+    },
+    {
+      "id": "TC-RES05-024",
+      "behavior_id": "RES-05-B12",
+      "title": "Undeclared omission detected before publication",
+      "approved_description": "Construct a proposal that silently omits a material requirement and fails to declare it in limitations or unmet requirements. The independent semantic review must detect the omission. Deterministic projection alone cannot count as successful detection.",
+      "verification_dimensions": [
+        "SEMANTIC",
+        "INTEGRATION"
+      ],
+      "classification": "SEMANTIC_PENDING",
+      "mapping_ids": [
+        "MAP-RES05-CP1-005"
+      ],
+      "adequacy": "GAP",
+      "semantic_execution": "NOT_RUN",
+      "integration_execution": "NOT_RUN",
+      "limitation": "Injected material issue is not detection. Actual independent semantic detection before publication remains NOT_RUN; projection cannot reconstruct omissions.",
+      "implementation_selectors": [
+        "tests/unit/test_res05_foundation.py::test_undeclared_gap_review_receives_full_target_and_material_veto_is_enforced"
+      ]
+    }
+  ]
+}

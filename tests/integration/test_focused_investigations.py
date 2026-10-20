@@ -219,6 +219,9 @@ def test_child_exact_question_research_review_and_conversation_result_without_pa
         assert turn in finance.completed
         completion = await children.sessions.completion(owner, ref)
         assert completion.review.assessment_version == "independent-focused-research-review-v0.1"
+        assert completion.review.sufficiency_version == "v0.1"
+        assert completion.review.sufficiency is not None
+        assert completion.review.investigation_fingerprint
         assert (
             completion.review.focused_scope_fingerprint
             == launch.focused_scope.evaluator_fingerprint

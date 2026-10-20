@@ -34,6 +34,13 @@ from pib.agents.research.skills import (
     WORLD_SYNTHESIS_INSTRUCTIONS_V02,
     WORLD_SYNTHESIS_VERSION,
 )
+from pib.agents.research.sufficiency import (
+    RESEARCH_GUIDANCE,
+    REVIEW_PROMPT_VERSION,
+)
+from pib.agents.research.sufficiency import (
+    REVIEW_GUIDANCE as SUFFICIENCY_REVIEW_GUIDANCE,
+)
 from pib.core.attention import fingerprint
 from pib.core.brief_qualifications import MECHANICAL_COVERAGE_GUIDANCE
 from pib.core.canonicalization import CanonicalIntent
@@ -42,7 +49,11 @@ from pib.core.fulfilment import HistoricalResearchContext
 from pib.core.research import SourceObservation, SupportStatus
 from pib.core.research_review import (
     IndependentResearchReview,
+    ResearchReviewIssue,
     ResearchReviewResponse,
+    SufficiencyResearchReviewResponse,
+    SufficiencyWorldReviewResponse,
+    SufficiencyWorldReviewResponseV06,
     WorldResearchReviewResponse,
     WorldResearchReviewResponseV06,
     review_disposition,
@@ -51,6 +62,7 @@ from pib.core.research_review import (
     validate_publication_review,
     validate_research_proposal,
 )
+from pib.core.research_sufficiency import SUFFICIENCY_VERSION, sufficiency_concerns
 from pib.core.world import WorldProposal
 from pib.model.models import ModelRequest
 from pib.model.ports import ModelPort
@@ -142,10 +154,17 @@ class ResearchAgent:
 
     async def decide(self, input: ResearchInput, *, operation_ref: str) -> ResearchDecision:
         input = ResearchInput.model_validate_json(input.model_dump_json())
+        if input.remaining_actions == 0:
+            return ResearchDecision(
+                action="finish",
+                skill="synthesis",
+                summary="Investigation allowance exhausted; synthesize retained evidence and gaps.",
+            )
         response = await self._model.generate(
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=DECISION_INSTRUCTIONS
+                + RESEARCH_GUIDANCE
                 + (GUIDANCE if input.advisory else "")
                 + (FOCUSED_GUIDANCE if input.focused_scope else ""),
                 input_json=input.model_dump_json(),
@@ -199,6 +218,7 @@ class ResearchAgent:
                         else SYNTHESIS_INSTRUCTIONS
                     )
                     + (GUIDANCE if input.advisory else "")
+                    + RESEARCH_GUIDANCE
                     + (FOCUSED_GUIDANCE if input.focused_scope else "")
                 ),
                 input_json=input.model_dump_json(),
@@ -273,11 +293,18 @@ class ResearchAgent:
 class ResearchReviewer:
     """Independent role. Separate call, criteria and response from researcher claims."""
 
-    def __init__(self, *, model: ModelPort, max_output_tokens: int = 5000) -> None:
+    def __init__(
+        self,
+        *,
+        model: ModelPort,
+        max_output_tokens: int = 5000,
+        sufficiency_review: bool = False,
+    ) -> None:
         if max_output_tokens < 1:
             raise ValueError("positive review output limit required")
         self._model = model
         self._max_output_tokens = max_output_tokens
+        self._sufficiency_review = sufficiency_review
 
     async def review(
         self,
@@ -300,8 +327,44 @@ class ResearchReviewer:
         continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
         advisory: dict[str, JsonValue] | None = None,
         focused_scope: FocusedInvestigationScope | None = None,
+        investigation: ResearchInput | None = None,
     ) -> IndependentResearchReview:
         validate_research_proposal(intent, proposal, observations)
+        investigation_body = None
+        investigation_digest = None
+        if self._sufficiency_review:
+            if investigation is None:
+                raise ValueError("sufficiency review requires the actual investigation context")
+            investigation = ResearchInput.model_validate_json(investigation.model_dump_json())
+            if (
+                investigation.intent != intent
+                or investigation.observations != observations
+                or investigation.focused_scope != focused_scope
+                or investigation.history != history
+                or investigation.historical_context != historical_context
+                or investigation.original_dialogue != original_dialogue
+                or investigation.run_ref != proposal.outcome.run_ref
+            ):
+                raise ValueError("sufficiency investigation differs from reviewed resources")
+            investigation_body = {
+                key: investigation.model_dump(mode="json")[key]
+                for key in (
+                    "inspection_windows",
+                    "candidates",
+                    "source_scopes",
+                    "discovery_available",
+                    "remaining_actions",
+                )
+            }
+            investigation_digest = fingerprint(
+                {
+                    "investigation": investigation_body,
+                    "history": [h.model_dump(mode="json") for h in history],
+                    "dialogue": [t.model_dump(mode="json") for t in original_dialogue],
+                    "dialogue_status": dialogue_status,
+                    "dialogue_limitations": dialogue_limitations,
+                }
+            )
         historical_context = tuple(
             HistoricalResearchContext.model_validate_json(item.model_dump_json())
             for item in historical_context
@@ -336,7 +399,7 @@ class ResearchReviewer:
                 else REVIEW_VERSION
             )
         )
-        response_type = (
+        response_type: type[ResearchReviewResponse] = (
             (
                 WorldResearchReviewResponseV06
                 if continuity_review_version in {"v0.6", "v0.7"}
@@ -345,10 +408,19 @@ class ResearchReviewer:
             if continuity_review
             else ResearchReviewResponse
         )
+        if self._sufficiency_review:
+            response_type = (
+                SufficiencyWorldReviewResponseV06
+                if response_type is WorldResearchReviewResponseV06
+                else SufficiencyWorldReviewResponse
+                if response_type is WorldResearchReviewResponse
+                else SufficiencyResearchReviewResponse
+            )
         response = await self._model.generate(
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
+                + (SUFFICIENCY_REVIEW_GUIDANCE if self._sufficiency_review else "")
                 + (FOCUSED_GUIDANCE if focused_scope else "")
                 + (REVIEW_GUIDANCE if advisory else "")
                 + (
@@ -382,6 +454,11 @@ class ResearchReviewer:
                     {
                         "intent": intent.model_dump(mode="json"),
                         **(
+                            {"investigation": investigation_body}
+                            if self._sufficiency_review
+                            else {}
+                        ),
+                        **(
                             {"focused_scope": focused_scope.model_dump(mode="json")}
                             if focused_scope
                             else {}
@@ -409,6 +486,7 @@ class ResearchReviewer:
                     }
                 ),
                 prompt_version=criteria
+                + ("-sufficiency-" + REVIEW_PROMPT_VERSION if self._sufficiency_review else "")
                 + ("-personalization-v0.1" if advisory else "")
                 + ("-attention-boundary-v0.1" if attention_selection_available else "")
                 + (
@@ -416,18 +494,35 @@ class ResearchReviewer:
                     if qualification_provenance
                     else ""
                 ),
-                output_schema_version=criteria,
+                output_schema_version=criteria
+                + ("-sufficiency-" + SUFFICIENCY_VERSION if self._sufficiency_review else ""),
                 max_output_tokens=self._max_output_tokens,
             ),
             response_type,
         )
         output = response_type.model_validate(response.output)
+        audit = getattr(output, "sufficiency", None)
+        if audit is not None and sufficiency_concerns(audit, proposal):
+            output = output.model_copy(
+                update={
+                    "issues": (
+                        *output.issues,
+                        ResearchReviewIssue(
+                            severity="MATERIAL",
+                            category="coverage",
+                            summary="Material defects are recorded in the sufficiency judgments.",
+                        ),
+                    ),
+                }
+            )
         if not {item.action_ref for item in output.checkpoints}.issubset(
             {item.action_ref for item in history}
         ):
             raise ValueError("review checkpoint behavior was not observed")
         review = IndependentResearchReview(
             **output.model_dump(),
+            sufficiency_version=SUFFICIENCY_VERSION if self._sufficiency_review else None,
+            investigation_fingerprint=investigation_digest,
             assessment_ref=operation_ref,
             assessment_version=criteria,
             focused_scope_fingerprint=focused_scope.evaluator_fingerprint
@@ -445,6 +540,7 @@ class ResearchReviewer:
                 continuity_review=continuity_review,
                 continuity_review_version=continuity_review_version,
                 focused_scope=focused_scope,
+                investigation_fingerprint=investigation_digest,
             ),
             assessed_at=assessed_at,
             publication_disposition=review_disposition(proposal, output),
@@ -459,5 +555,6 @@ class ResearchReviewer:
             continuity_review=continuity_review,
             continuity_review_version=continuity_review_version,
             focused_scope=focused_scope,
+            investigation_fingerprint=investigation_digest,
         )
         return review

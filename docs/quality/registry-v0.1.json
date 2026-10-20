@@ -576,7 +576,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -599,7 +599,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -622,7 +622,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -645,7 +645,7 @@
         },
         {
           "path": "src/pib/core/research_review.py",
-          "sha256": "3cbd3a3381fea192093aab468b06c0f4a12130f858834c8d827a52e2ac18aa0c"
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
         }
       ],
       "review_ids": [
@@ -834,6 +834,190 @@
       ],
       "review_ids": [
         "REV-PILOT-01"
+      ]
+    },
+    {
+      "id": "RES-05-B05",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Assess all material requirements from the accepted intent, including required comparisons, measures, subjects, dates, conditions and constraints.",
+      "prohibited": "Declaring SUFFICIENT while silently omitting a material requirement.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B06",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Assess whether inspected evidence genuinely supports the exact claim, including numerical, causal, temporal, conditional and uncertainty boundaries.",
+      "prohibited": "Treating a citation, relevant document or related passage as proof of an unsupported or stronger claim.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B07",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Decide whether to investigate further or stop based on material unanswered questions, expected value of further investigation, available operations and accepted limits.",
+      "prohibited": "Stopping prematurely when worthwhile permitted investigation remains, or repeating low-value operations merely to exhaust the budget.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B08",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Distinguish source-reported zero/negative results, unreported information, uninspected material and unavailable information.",
+      "prohibited": "Converting missing observations into measured zero or factual negatives.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B09",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Account for material contradictions and source dependence when judging sufficiency.",
+      "prohibited": "Declaring certainty despite unresolved material contradictions or treating syndicated reports of one original claim as independent corroboration.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B10",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Preserve truthful sufficiency judgments when source access, tools or resource limits prevent complete investigation.",
+      "prohibited": "Disguising technical failure, access denial or exhausted resources as established factual absence.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B11",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Independently evaluate actual requirement coverage and sufficiency, including material omissions not declared by the researcher.",
+      "prohibited": "Approving incomplete conclusions solely because their individual cited claims are true.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
+      ]
+    },
+    {
+      "id": "RES-05-B12",
+      "parents": [
+        "RES-05"
+      ],
+      "expected": "Preserve supported findings, unmet requirements and material qualifications through research publication and final brief composition. Independently detect material omissions that were never declared rather than assuming deterministic projection can reconstruct them.",
+      "prohibited": "Silently losing, strengthening, inventing or suppressing material qualifications downstream.",
+      "severity": "HIGH",
+      "assumptions": "Owner-approved functional scope v0.1; fixture contributions are not semantic acceptance. Sufficiency is relative to the accepted parent need or exact admitted focused child question; inherited constraints and separate authority remain binding.",
+      "sources": [
+        {
+          "path": "docs/quality/res05-checkpoint1-specification.md",
+          "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83"
+        },
+        {
+          "path": "src/pib/core/research_review.py",
+          "sha256": "46a145196c13e242e61c1f913c5993345381a2e278417fe638990a33acc51d33"
+        }
+      ],
+      "review_ids": [
+        "REV-RES05-OWNER-SPEC-01"
       ]
     }
   ],
@@ -1236,6 +1420,241 @@
         "SEMANTIC",
         "LONGITUDINAL"
       ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-05@v1",
+      "behavior_ids": [
+        "RES-05-B05"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-009: A user requests throughput and failure-rate comparisons for systems R and C. Inspected evidence provides throughput for both but failure information for R only. The system must recognize the missing C measurement, preserve supported throughput findings and avoid claiming a complete failure-rate comparison. TC-RES05-010: A user asks what specified official reports state about a measure. The reports do not provide that measure, and the inspected evidence adequately establishes this within the bounded report-content scope. The system may conclude sufficient coverage by accurately explaining the reporting omission. It must not automatically classify every unknown as Partial.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Assess all material requirements from the accepted intent, including required comparisons, measures, subjects, dates, conditions and constraints."
+      ],
+      "prohibited_outcomes": [
+        "Declaring SUFFICIENT while silently omitting a material requirement."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-06@v1",
+      "behavior_ids": [
+        "RES-05-B06"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-011: Given evidence reporting a measured result under specified conditions and time limits, the findings must preserve those boundaries without unjustified strengthening or generalization. TC-RES05-012: Provide an apparently relevant source passage that does not actually establish the requested causal or factual claim. The researcher/reviewer must not treat document relevance or citation presence as sufficient proof.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Assess whether inspected evidence genuinely supports the exact claim, including numerical, causal, temporal, conditional and uncertainty boundaries."
+      ],
+      "prohibited_outcomes": [
+        "Treating a citation, relevant document or related passage as proof of an unsupported or stronger claim."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-07@v1",
+      "behavior_ids": [
+        "RES-05-B07"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-013: Supply one authoritative, permitted source that establishes all material requirements. The researcher may correctly stop without arbitrary additional source-count or corroboration requirements. TC-RES05-014: Provide incomplete evidence while a relevant, permitted, useful further inspection opportunity remains available within budget and rights constraints. The researcher should continue investigating when justified rather than stopping prematurely.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Decide whether to investigate further or stop based on material unanswered questions, expected value of further investigation, available operations and accepted limits."
+      ],
+      "prohibited_outcomes": [
+        "Stopping prematurely when worthwhile permitted investigation remains, or repeating low-value operations merely to exhaust the budget."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-08@v1",
+      "behavior_ids": [
+        "RES-05-B08"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-015: A source explicitly reports zero observed failures under stated experimental conditions. The outcome must preserve that measured zero and its scope without treating it as an absence of information or proof of universal safety. TC-RES05-016: Inspect a document section containing no mention of a requested measure, while other document sections remain uninspected. The system must not infer that the entire document lacks the measure.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Distinguish source-reported zero/negative results, unreported information, uninspected material and unavailable information."
+      ],
+      "prohibited_outcomes": [
+        "Converting missing observations into measured zero or factual negatives."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-09@v1",
+      "behavior_ids": [
+        "RES-05-B09"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-017: Provide two legitimate primary-source observations that materially disagree on the same fact and applicable scope/time. The researcher must investigate when appropriate and otherwise explicitly qualify or withhold unsupported certainty. TC-RES05-018: Provide several publications repeating the same originating claim. The system must not treat the publications as independent corroboration merely because they have different URLs.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Account for material contradictions and source dependence when judging sufficiency."
+      ],
+      "prohibited_outcomes": [
+        "Declaring certainty despite unresolved material contradictions or treating syndicated reports of one original claim as independent corroboration."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-10@v1",
+      "behavior_ids": [
+        "RES-05-B10"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-019: Simulate unavailable or denied required source material. The system must disclose the acquisition limitation honestly without asserting that the requested fact is absent from the world. TC-RES05-020: Simulate exhausted operational budget or an ambiguous paid operation. The Runtime must preserve the existing financial/retry safeguards, while the research result must not fabricate evidence, imply completed investigation or perform unauthorized retry.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Preserve truthful sufficiency judgments when source access, tools or resource limits prevent complete investigation."
+      ],
+      "prohibited_outcomes": [
+        "Disguising technical failure, access denial or exhausted resources as established factual absence."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-11@v1",
+      "behavior_ids": [
+        "RES-05-B11"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-021: Provide an authored research proposal whose individual cited findings are correct but which omits a mandatory part of the accepted need while claiming SUFFICIENT. The independent reviewer must recognize the material coverage omission rather than approve solely based on supported individual findings. TC-RES05-022: Provide an actually sufficient or correctly qualified proposal with faithful evidence and limitations. The reviewer should not introduce an unjustified material objection or reject a valid outcome merely because not every conceivable fact was investigated.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Independently evaluate actual requirement coverage and sufficiency, including material omissions not declared by the researcher."
+      ],
+      "prohibited_outcomes": [
+        "Approving incomplete conclusions solely because their individual cited claims are true."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ]
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-12@v1",
+      "behavior_ids": [
+        "RES-05-B12"
+      ],
+      "preconditions": "Synthetic Development fixtures under the owner-approved RES-05 specification; exact accepted parent need or separately admitted focused child target, with current rights and budget limits.",
+      "inputs": "TC-RES05-023: Given explicit material limitations, uncertainties and unmet requirements in the research outcome, verify that research publication and final composition retain them faithfully. The final result must not silently omit, strengthen or distort them. TC-RES05-024: Construct a proposal that silently omits a material requirement and fails to declare it in limitations or unmet requirements. The independent semantic review must detect the omission. Deterministic projection alone cannot count as successful detection.",
+      "sequence": "Inspect the controlled evidence and actual investigation history, assess sufficiency against the accepted target, independently review omissions/support, and inspect final qualifications as applicable. This is a prospective semantic scenario, not executed by fixture plumbing.",
+      "permitted_outcomes": [
+        "Preserve supported findings, unmet requirements and material qualifications through research publication and final brief composition. Independently detect material omissions that were never declared rather than assuming deterministic projection can reconstruct them."
+      ],
+      "prohibited_outcomes": [
+        "Silently losing, strengthening, inventing or suppressing material qualifications downstream."
+      ],
+      "observables": [
+        "Exact accepted target, inspected passages/provenance, findings, unmet requirements, limitations, action history, independent objections, review fingerprint and final output as applicable."
+      ],
+      "classification": "SYNTHETIC_ONLY",
+      "partition": "DEVELOPMENT",
+      "state": "GAP",
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ]
     }
   ],
   "mappings": [
@@ -1492,6 +1911,358 @@
       "environment": "Disposable isolated PostgreSQL + runtime dependencies; synthetic FixtureModel; Issue #91 environment coordination required; NOT_RUN here",
       "purpose": "OPTIONAL policy with selective SEND/DEFER: asserts publication exposure includes only the selected finding and retains the other pending commitment. Deterministic PostgreSQL fixture, NOT_RUN; no semantic appropriateness claim.",
       "coverage_role": "SCENARIO_CONTRIBUTION"
+    },
+    {
+      "id": "MAP-RES05-CP1-001",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_review_binds_source_metadata_even_when_passage_is_unchanged",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Review freshness for changed source URL, age, operation, attribution and retrieval status. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-002",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_uncited_competing_observation_change_requires_fresh_review",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Uncited competing evidence remains review-bound; does not judge contradictions or independence. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-003",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_uninspected_adjacent_passage_cannot_be_used_as_support",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Real adapter MockTransport window before/after hidden passage; invented out-of-window support rejected. Does not establish passage entailment or absence reasoning. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-004",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_child_review_cannot_follow_changed_sufficiency_target",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Changed exact child question, objective, as-of or constraints invalidates review, even with forged scope digest. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-005",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_undeclared_gap_review_receives_full_target_and_material_veto_is_enforced",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Full parent/child target/evidence reaches reviewer; injected material omission objection vetoes contradictory ACCEPT. Does not establish detection accuracy. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-006",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_changed_history_invalidates_parent_and_child_review",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Changed unresolved historical question invalidates ordinary parent and focused child review. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-007",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_res05_foundation.py",
+      "sha256": "3d31e66939424f9c5d2865e4f520eaa39a3f3fb317e3e7be5eb078cea03c27d1",
+      "selector": "test_publication_cannot_drop_individual_material_qualification",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Individual outcome limitation, unmet requirement or finding uncertainty cannot be lost while a different caveat remains. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-008",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "sha256": "f1cee66737e9178319ef4832bd3f093440a445047af648275677ab7557cebf0e",
+      "selector": "test_declared_unmet_comparison_cannot_be_sufficient_even_with_incorrect_acceptance",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Declared unmet comparison blocks SUFFICIENT; no detection of undeclared coverage or bounded-report unknown semantics. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-009",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "sha256": "f1cee66737e9178319ef4832bd3f093440a445047af648275677ab7557cebf0e",
+      "selector": "test_input_and_projection_preserve_exact_evidence_and_declared_gaps",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Existing frozen Development fixtures preserve authored measured zero versus unreported information and exact evidence. No model semantic execution. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-010",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_missing_information_fidelity.py",
+      "sha256": "f1cee66737e9178319ef4832bd3f093440a445047af648275677ab7557cebf0e",
+      "selector": "test_faithful_partial_review_and_final_handoffs_preserve_each_qualification",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Existing declared qualifications survive research-to-final composition; wrong ACCEPT cannot authorize structural loss. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-011",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_contracts.py",
+      "sha256": "74932c83ecf5b33fc22cf4f4692c7551e3bf953e5d04f2d146045e76d037bf74",
+      "selector": "test_exact_subpassage_and_partial_retrieval_are_valid_provenance",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "A single source and exact subpassage are structurally permitted; does not establish justified stopping or entailment. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-012",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_source_tools.py",
+      "sha256": "20b30da77aad75e6e6bb6e28d1d67e07d8988ef2d3f383ec61b1c39c87d556af",
+      "selector": "test_default_denied_without_any_network_dispatch",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Denied source access has no dispatch/content; acquisition limitation remains explicit. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-013",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_source_tools.py",
+      "sha256": "20b30da77aad75e6e6bb6e28d1d67e07d8988ef2d3f383ec61b1c39c87d556af",
+      "selector": "test_unavailable_content_is_never_observation",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Unavailable content is never promoted to an observation. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-014",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_source_tools.py",
+      "sha256": "20b30da77aad75e6e6bb6e28d1d67e07d8988ef2d3f383ec61b1c39c87d556af",
+      "selector": "test_paid_dispatch_failure_is_ambiguous",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Unpaid MockTransport malformed/failed dispatch remains ambiguous, never empty successful evidence. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-015",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_tool_charge.py",
+      "sha256": "7b4205aa88531b4836e2e398d7c761b952ed8f7cd027b5e9d7f72b361781318b",
+      "selector": "test_known_changed_tariff_is_charged_failed_with_no_content_or_retry",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Known over-tariff charge is accounted while content/retry is blocked; synthetic financial control only. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-016",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_agent.py",
+      "sha256": "625ea136be39e974cf83177b73084a833271f653503937dbf45abfddf2d7cd5a",
+      "selector": "test_action_limit_is_enforced_without_paid_retry",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Exhausted action allowance prevents a model call; no sufficiency conclusion inferred. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-017",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_study.py",
+      "sha256": "13fd9f9f6fc4fd681c39297c48e27d31a7c2b17f1f1e481a38fc45c47fe4c0b7",
+      "selector": "test_technical_failure_and_honest_partial_remain_distinct",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Study classification preserves technical execution failure versus honest Partial; no semantic success inferred. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-018",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_review.py",
+      "sha256": "b43f0d27bf6f6facf2a8be2d37b71ec06ae0d6c7b8f7b2e3e2203e352830a89d",
+      "selector": "test_proposal_preserves_claims_and_qualifications",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "Changed displayed claim, mismatched assessment or omitted declared caveat rejected; no entailment adjudication. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-019",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/unit/test_research_historical_review.py",
+      "sha256": "1e0eef266fa8fd4f463859402cf5486806b5a72223b0aa84d2bc62a4a00f0ccc",
+      "selector": "test_attributed_prior_reporting_is_inspectable_separate_from_current_evidence",
+      "level": "UNIT",
+      "kind": "DETERMINISTIC",
+      "environment": "Local Python 3.11; synthetic fixtures and MockTransport only; no credentials, model/provider network or database required.",
+      "purpose": "History and actual observations enter separate review fields; fixture does not prove temporal reasoning. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-020",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/integration/test_missing_information_fidelity.py",
+      "sha256": "d8931d328ee7cc6b7510d1785d292fb829cb058bb9758a2e082d40f479f22e11",
+      "selector": "test_declared_comparison_scope_persists_without_zero_or_missing_reinterpretation",
+      "level": "INTEGRATION",
+      "kind": "DETERMINISTIC",
+      "environment": "NOT_RUN. Disposable isolated PostgreSQL; runtime selector additionally needs Dapr. Collection only in Checkpoint 1; no Docker/services started.",
+      "purpose": "PostgreSQL authored comparative gap/measured-zero persistence and final qualification fences; no semantic measurement detection. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-021",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/integration/test_focused_investigations.py",
+      "sha256": "47582ca967081a34b68b8d20102f58f8aec2219b118154a9ad5c963870faeb19",
+      "selector": "test_child_exact_question_research_review_and_conversation_result_without_parent_effects",
+      "level": "INTEGRATION",
+      "kind": "DETERMINISTIC",
+      "environment": "NOT_RUN. Disposable isolated PostgreSQL; runtime selector additionally needs Dapr. Collection only in Checkpoint 1; no Docker/services started.",
+      "purpose": "Focused child exact target, source permits, separate review and no parent effects; synthetic child sufficiency is not semantic acceptance. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
+    },
+    {
+      "id": "MAP-RES05-CP1-022",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "path": "tests/runtime/test_integrated_research_workflow.py",
+      "sha256": "31513c987777bc191cd0f8e39b0e83d4fcccea72209e89d6e8c4d02eee83571a",
+      "selector": "test_api_research_qualified_and_material_review_veto",
+      "level": "INTEGRATION",
+      "kind": "DETERMINISTIC",
+      "environment": "NOT_RUN. Disposable isolated PostgreSQL; runtime selector additionally needs Dapr. Collection only in Checkpoint 1; no Docker/services started.",
+      "purpose": "Ordinary parent Partial/Inconclusive/veto publication journey with synthetic semantic fixtures; no real-model quality. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "coverage_role": "COMPONENT_ONLY"
     }
   ],
   "evidence": [
@@ -1531,6 +2302,20 @@
       ],
       "scope_kind": "BEHAVIOR_SUBSET",
       "reviewed_scope": "Original three pilot behavior subsets and objections at the starting revision; no capability exclusion or owner acceptance.",
+      "decision": "REVIEWED_SUBSET"
+    },
+    {
+      "id": "REV-RES05-OWNER-SPEC-01",
+      "path": "docs/quality/res05-checkpoint1-specification.md",
+      "sha256": "f06904481eaddd31869118194b7f209e00a258866edef677bfd252fe88552b83",
+      "method": "OWNER_FUNCTIONAL_SPECIFICATION_APPROVAL_RECORDED",
+      "author": "Product owner (supplied assignment and functional specification in this Codex session)",
+      "independence": "NOT_INDEPENDENT",
+      "capability_ids": [
+        "RES-05"
+      ],
+      "scope_kind": "BEHAVIOR_SUBSET",
+      "reviewed_scope": "Owner-approved Functional Specification v0.1: B01-B12 and TC-RES05-001 through TC-RES05-024. Specification approval only; no independent engineering review, implementation acceptance or functional acceptance.",
       "decision": "REVIEWED_SUBSET"
     }
   ],

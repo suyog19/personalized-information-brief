@@ -17,6 +17,12 @@ from pib.core.research import (
     SupportStatus,
     validate_briefing_references,
 )
+from pib.core.research_sufficiency import (
+    SUFFICIENCY_VERSION,
+    SufficiencyReview,
+    sufficiency_concerns,
+    validate_sufficiency_review,
+)
 from pib.core.types import Contract, Reference
 from pib.core.world import validate_world_proposal
 
@@ -87,7 +93,28 @@ class WorldResearchReviewResponseV06(ResearchReviewResponse):
     historical_duplicates: tuple[HistoricalSignalDuplicate, ...] = Field(max_length=12)
 
 
+class SufficiencyResearchReviewResponse(ResearchReviewResponse):
+    sufficiency: SufficiencyReview
+
+
+class SufficiencyWorldReviewResponse(WorldResearchReviewResponse):
+    sufficiency: SufficiencyReview
+
+
+class SufficiencyWorldReviewResponseV06(WorldResearchReviewResponseV06):
+    sufficiency: SufficiencyReview
+
+
 class IndependentResearchReview(ResearchReviewResponse):
+    sufficiency: SufficiencyReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    sufficiency_version: Literal["v0.1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    investigation_fingerprint: str | None = Field(
+        default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
+    )
     focused_scope_fingerprint: str | None = Field(
         default=None, pattern=r"^[a-f0-9]{64}$", exclude_if=lambda value: value is None
     )
@@ -120,6 +147,10 @@ class IndependentResearchReview(ResearchReviewResponse):
 
     @model_validator(mode="after")
     def historical_binding(self) -> "IndependentResearchReview":
+        if (self.sufficiency_version is not None) != (self.sufficiency is not None) or (
+            (self.sufficiency_version is not None) != (self.investigation_fingerprint is not None)
+        ):
+            raise ValueError("sufficiency version differs from review/context binding")
         if (self.assessment_version == "independent-focused-research-review-v0.1") != (
             self.focused_scope_fingerprint is not None
         ):
@@ -224,6 +255,7 @@ def review_fingerprint(
     continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
     personalization_context_fingerprint: str | None = None,
     focused_scope: FocusedInvestigationScope | None = None,
+    investigation_fingerprint: str | None = None,
 ) -> str:
     payload = {
         "intent": intent.model_dump(mode="json"),
@@ -232,6 +264,9 @@ def review_fingerprint(
     }
     if focused_scope is not None:
         payload["focused_scope"] = focused_scope.model_dump(mode="json")
+    if investigation_fingerprint is not None:
+        payload["sufficiency_version"] = SUFFICIENCY_VERSION
+        payload["investigation_fingerprint"] = investigation_fingerprint
     if historical_context_fingerprint is not None:
         payload["historical_context_fingerprint"] = historical_context_fingerprint
     if personalization_context_fingerprint is not None:
@@ -295,6 +330,9 @@ def validate_research_proposal(
 def review_disposition(
     proposal: ResearchPublication, review: ResearchReviewResponse
 ) -> PublicationDisposition:
+    audit = getattr(review, "sufficiency", None)
+    if audit is not None and sufficiency_concerns(audit, proposal):
+        return "WITHHELD"
     if any(
         c.judgment in {"DUPLICATE", "UNRESOLVED"}
         for c in getattr(review, "continuity_checks", None) or ()
@@ -320,6 +358,7 @@ def validate_publication_review(
     continuity_review: bool = False,
     continuity_review_version: Literal["v0.5", "v0.6", "v0.7"] = "v0.5",
     focused_scope: FocusedInvestigationScope | None = None,
+    investigation_fingerprint: str | None = None,
 ) -> PublicationDisposition:
     if focused_scope is not None:
         if (
@@ -354,6 +393,12 @@ def validate_publication_review(
     }:
         raise ValueError("knowledge proposal needs independent knowledge criteria")
     review = IndependentResearchReview.model_validate_json(review.model_dump_json())
+    if investigation_fingerprint is not None and (
+        review.investigation_fingerprint != investigation_fingerprint
+    ):
+        raise ValueError("independent investigation context is stale or mismatched")
+    if review.sufficiency is not None:
+        validate_sufficiency_review(review.sufficiency, proposal, observations)
     if historical_context is not None and review.historical_context_fingerprint != (
         review_history_fingerprint(historical_context)
     ):
@@ -377,6 +422,7 @@ def validate_publication_review(
         if review.assessment_version == "independent-research-review-v0.6"
         else "v0.5",
         focused_scope=focused_scope,
+        investigation_fingerprint=review.investigation_fingerprint,
     ):
         raise ValueError("independent review is stale or mismatched")
     if review.assessed_at < proposal.outcome.evaluated_at:

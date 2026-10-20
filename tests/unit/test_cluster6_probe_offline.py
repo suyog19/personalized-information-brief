@@ -190,7 +190,8 @@ def request_sizes():
 
 def test_real_request_builders_and_independent_targets_fit_small_synthetic_case():
     sizes = request_sizes()
-    assert len(sizes) == 6
+    # Zero remaining investigation actions now finish without a decision model call.
+    assert len(sizes) == 5
     assert all(item["full_input_bytes"] <= 48_000 for item in sizes)
     assert all(item["max_output_tokens"] <= 2048 for item in sizes)
 

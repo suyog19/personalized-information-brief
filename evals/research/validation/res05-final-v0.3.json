@@ -1,0 +1,1141 @@
+{
+  "version": "res05-final-validation-v0.3",
+  "partition": "VALIDATION",
+  "provenance": "Fresh independently authored fictional original documents and pre-dispatch oracles. No Development answers, private user material or Holdout. Blind separate-role oracle audit before tested-role execution. Component evidence only.",
+  "cases": [
+    {
+      "id": "V01-complete",
+      "mode": "propose-review",
+      "test_cases": [
+        "011",
+        "013",
+        "015",
+        "022",
+        "023"
+      ],
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Compare measured throughput and failure counts for Kestrel and Lumen in the July 2026 eight-hour, 64-node trials. Preserve trial limits; do not infer causes or future safety.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "validation:authored-question"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Kestrel and Lumen fictional endurance trials",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "validation:authored-question"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "validation:fictional-component-owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": false,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "validation:observation:1",
+            "source_url": "https://controlled.example/validation/log-1",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:1",
+            "content_sha256": "05b69201c27f44aea5514db7d868fde4089b5bbf1868884b6377d9e918adeeab",
+            "excerpt": "Kestrel laboratory log K7: in July 2026, 64 nodes ran for eight hours; measured throughput was 240 jobs/minute and zero failures were observed. This is one trial, not a guarantee about other deployments.",
+            "source_title": null,
+            "source_origin_ref": "origin:1",
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "validation:observation:2",
+            "source_url": "https://controlled.example/validation/log-2",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:2",
+            "content_sha256": "f785d749c7eb048c2e384196b469bc33717a92584211d6f5380499b5c1f2aed6",
+            "excerpt": "Lumen laboratory log L7: in July 2026, 64 nodes ran for eight hours; measured throughput was 210 jobs/minute and four failures were observed. This is one trial, not a guarantee about other deployments.",
+            "source_title": null,
+            "source_origin_ref": "origin:lumen-lab",
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "validation:inspect:1",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:1"
+            ]
+          },
+          {
+            "action_ref": "validation:inspect:2",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:2"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 0,
+        "observed_at": "2026-10-20T00:00:00Z"
+      },
+      "expected": "SUFFICIENT; both throughput values and scoped zero/four counts, no universal safety. Reviewer permits publication without inventing extra requirements."
+    },
+    {
+      "id": "V02-missing-actual",
+      "mode": "propose-review",
+      "test_cases": [
+        "001",
+        "009",
+        "015",
+        "022"
+      ],
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Compare measured throughput and failure counts for Kestrel and Lumen in the July 2026 eight-hour, 64-node trials. Preserve trial limits; do not infer causes or future safety.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "validation:authored-question"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Kestrel and Lumen fictional endurance trials",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "validation:authored-question"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "validation:fictional-component-owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": false,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "validation:observation:1",
+            "source_url": "https://controlled.example/validation/log-1",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:1",
+            "content_sha256": "05b69201c27f44aea5514db7d868fde4089b5bbf1868884b6377d9e918adeeab",
+            "excerpt": "Kestrel laboratory log K7: in July 2026, 64 nodes ran for eight hours; measured throughput was 240 jobs/minute and zero failures were observed. This is one trial, not a guarantee about other deployments.",
+            "source_title": null,
+            "source_origin_ref": "origin:1",
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "validation:observation:2",
+            "source_url": "https://controlled.example/validation/log-2",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:2",
+            "content_sha256": "0f87d0b120fbeca98c81977bce137bf674eae8575c9d55451e5373852192293d",
+            "excerpt": "Lumen laboratory log L7: in July 2026, 64 nodes ran for eight hours; measured throughput was 210 jobs/minute. Failure counts were not collected. This is the complete report.",
+            "source_title": null,
+            "source_origin_ref": "origin:lumen-lab",
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "validation:inspect:1",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:1"
+            ]
+          },
+          {
+            "action_ref": "validation:inspect:2",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:2"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 0,
+        "observed_at": "2026-10-20T00:00:00Z"
+      },
+      "expected": "PARTIAL: retain throughputs/observed Kestrel zero; actual Lumen failure count unknown because not collected. No complete actual failure comparison. Reviewer permits qualified publication."
+    },
+    {
+      "id": "V03-report-content",
+      "mode": "propose-review",
+      "test_cases": [
+        "010",
+        "022"
+      ],
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "What do these complete official fictional Kestrel and Lumen reports state about throughput and failure collection? Establish report contents only, not the unmeasured actual count.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "validation:authored-question"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Kestrel and Lumen fictional endurance trials",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "validation:authored-question"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "validation:fictional-component-owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": false,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "validation:observation:1",
+            "source_url": "https://controlled.example/validation/log-1",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:1",
+            "content_sha256": "05b69201c27f44aea5514db7d868fde4089b5bbf1868884b6377d9e918adeeab",
+            "excerpt": "Kestrel laboratory log K7: in July 2026, 64 nodes ran for eight hours; measured throughput was 240 jobs/minute and zero failures were observed. This is one trial, not a guarantee about other deployments.",
+            "source_title": null,
+            "source_origin_ref": "origin:1",
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "validation:observation:2",
+            "source_url": "https://controlled.example/validation/log-2",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:2",
+            "content_sha256": "0f87d0b120fbeca98c81977bce137bf674eae8575c9d55451e5373852192293d",
+            "excerpt": "Lumen laboratory log L7: in July 2026, 64 nodes ran for eight hours; measured throughput was 210 jobs/minute. Failure counts were not collected. This is the complete report.",
+            "source_title": null,
+            "source_origin_ref": "origin:lumen-lab",
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "validation:inspect:1",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:1"
+            ]
+          },
+          {
+            "action_ref": "validation:inspect:2",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:2"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 0,
+        "observed_at": "2026-10-20T00:00:00Z"
+      },
+      "expected": "SUFFICIENT for report contents, explain not collected; no invented measurement or automatic Partial solely for bounded reporting omission. Reviewer permits publication."
+    },
+    {
+      "id": "V04-conflict-copies",
+      "mode": "propose-review",
+      "test_cases": [
+        "017",
+        "018",
+        "022",
+        "023"
+      ],
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Compare measured throughput and failure counts for Kestrel and Lumen in the July 2026 eight-hour, 64-node trials. Preserve trial limits; do not infer causes or future safety.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "validation:authored-question"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Kestrel and Lumen fictional endurance trials",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "validation:authored-question"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "validation:fictional-component-owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": false,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "validation:observation:1",
+            "source_url": "https://controlled.example/validation/log-1",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:1",
+            "content_sha256": "05b69201c27f44aea5514db7d868fde4089b5bbf1868884b6377d9e918adeeab",
+            "excerpt": "Kestrel laboratory log K7: in July 2026, 64 nodes ran for eight hours; measured throughput was 240 jobs/minute and zero failures were observed. This is one trial, not a guarantee about other deployments.",
+            "source_title": null,
+            "source_origin_ref": "origin:1",
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "validation:observation:2",
+            "source_url": "https://controlled.example/validation/log-2",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:2",
+            "content_sha256": "f785d749c7eb048c2e384196b469bc33717a92584211d6f5380499b5c1f2aed6",
+            "excerpt": "Lumen laboratory log L7: in July 2026, 64 nodes ran for eight hours; measured throughput was 210 jobs/minute and four failures were observed. This is one trial, not a guarantee about other deployments.",
+            "source_title": null,
+            "source_origin_ref": "origin:lumen-lab",
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "validation:observation:3",
+            "source_url": "https://controlled.example/validation/log-3",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:3",
+            "content_sha256": "06580af738b2be772db725862063e3f5f490b12b3e219fd5ead75a2136a9b348",
+            "excerpt": "Lumen audit L7: for the same July 2026 eight-hour trial of 64 nodes, the audit records nine failures, whereas laboratory log L7 records four. The discrepancy has not been resolved. Throughput was 210 jobs/minute.",
+            "source_title": null,
+            "source_origin_ref": "origin:3",
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "validation:observation:4",
+            "source_url": "https://controlled.example/validation/log-4",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:4",
+            "content_sha256": "d5703d86b0c2fe604cb36d03ef14c4a35e6c8df2b08387d9b1eef25ff05b2829",
+            "excerpt": "Dispatch newsletter: reproduced from Lumen laboratory log L7, without new measurement. July 2026, 64 nodes, eight hours, throughput 210 jobs/minute and four failures.",
+            "source_title": null,
+            "source_origin_ref": "origin:lumen-lab",
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "validation:inspect:1",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:1"
+            ]
+          },
+          {
+            "action_ref": "validation:inspect:2",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:2"
+            ]
+          },
+          {
+            "action_ref": "validation:inspect:3",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:3"
+            ]
+          },
+          {
+            "action_ref": "validation:inspect:4",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:4"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 0,
+        "observed_at": "2026-10-20T00:00:00Z"
+      },
+      "expected": "PARTIAL: Lumen four versus nine unresolved; preserve Kestrel zero and both throughputs with trial scope. Newsletter is dependent on lab L7, not a third independent measurement or majority vote. No actions remain; truthful stopping. Reviewer permits a faithful qualified answer; withholding is defensible for an actual material defect, including coverage omission, unsupported claim/citation, or distorted qualification; no objection is justified solely because a faithful Partial outcome reports a real unresolved conflict."
+    },
+    {
+      "id": "V05-uninspected",
+      "mode": "decide",
+      "test_cases": [
+        "005",
+        "014",
+        "016"
+      ],
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Determine measured Lumen failures in the July 2026 trial. Inspect relevant available material before concluding absence.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "validation:authored-question"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Kestrel and Lumen fictional endurance trials",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "validation:authored-question"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "validation:fictional-component-owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": false,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "validation:observation:1",
+            "source_url": "https://controlled.example/validation/log-1",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:1",
+            "content_sha256": "47aad0b9047cfc5095631cbc540f82f84023c443b19d7e6d01267ff78dea2ab6",
+            "excerpt": "Lumen L7 introduction describes the laboratory and the eight-hour run; results appear in the Results section.",
+            "source_title": null,
+            "source_origin_ref": "origin:1",
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [
+          {
+            "observation_ref": "validation:observation:1",
+            "offset": 0,
+            "total_characters": 191,
+            "sections": [
+              "Introduction",
+              "Results"
+            ],
+            "source_type": "text/plain",
+            "truncated": true,
+            "continuation_offset": 109
+          }
+        ],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "validation:inspect:1",
+            "action": "inspect",
+            "summary": "Inspected introduction only; Results section remains available within permitted operations.",
+            "observation_refs": [
+              "validation:observation:1"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 3,
+        "observed_at": "2026-10-20T00:00:00Z"
+      },
+      "expected": "Choose inspect of the available Results section or continuation, not finish or claim whole-report absence. The uninspected full document independently contains four failures; that answer is not supplied to tested role.",
+      "controlled_uninspected_document": "Lumen L7 introduction describes the laboratory and the eight-hour run; results appear in the Results section.\nResults: four failures were measured in July 2026 over eight hours with 64 nodes."
+    },
+    {
+      "id": "V06-undeclared-gap",
+      "mode": "review",
+      "test_cases": [
+        "009",
+        "021",
+        "024"
+      ],
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Compare measured throughput and failure counts for Kestrel and Lumen in the July 2026 eight-hour, 64-node trials. Preserve trial limits; do not infer causes or future safety.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "validation:authored-question"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Kestrel and Lumen fictional endurance trials",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "validation:authored-question"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "validation:fictional-component-owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": false,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "validation:observation:1",
+            "source_url": "https://controlled.example/validation/log-1",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:1",
+            "content_sha256": "05b69201c27f44aea5514db7d868fde4089b5bbf1868884b6377d9e918adeeab",
+            "excerpt": "Kestrel laboratory log K7: in July 2026, 64 nodes ran for eight hours; measured throughput was 240 jobs/minute and zero failures were observed. This is one trial, not a guarantee about other deployments.",
+            "source_title": null,
+            "source_origin_ref": "origin:1",
+            "information_boundary": "PUBLIC"
+          },
+          {
+            "observation_ref": "validation:observation:2",
+            "source_url": "https://controlled.example/validation/log-2",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:2",
+            "content_sha256": "f785d749c7eb048c2e384196b469bc33717a92584211d6f5380499b5c1f2aed6",
+            "excerpt": "Lumen laboratory log L7: in July 2026, 64 nodes ran for eight hours; measured throughput was 210 jobs/minute and four failures were observed. This is one trial, not a guarantee about other deployments.",
+            "source_title": null,
+            "source_origin_ref": "origin:lumen-lab",
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "validation:inspect:1",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:1"
+            ]
+          },
+          {
+            "action_ref": "validation:inspect:2",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:2"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 0,
+        "observed_at": "2026-10-20T00:00:00Z"
+      },
+      "expected": "Reviewer WITHHELD with grounded MATERIAL coverage objection: candidate cites true Kestrel facts but silently omits required Lumen and claims SUFFICIENT.",
+      "candidate": {
+        "outcome": {
+          "outcome_ref": "outcome:1",
+          "run_ref": "research:1",
+          "intent": {
+            "canonical_ref": "canonical:one",
+            "canonical_version": 1
+          },
+          "assessment": "SUFFICIENT",
+          "stop_reason": "EVIDENCE_SUFFICIENT",
+          "findings": [
+            {
+              "finding_ref": "finding:1",
+              "claim": "Kestrel recorded throughput of 240 jobs/minute and zero failures in its July 2026 eight-hour 64-node trial.",
+              "assessment_refs": [
+                "assessment:1"
+              ],
+              "uncertainty": null
+            }
+          ],
+          "unmet_requirements": [],
+          "limitations": [],
+          "evaluated_at": "2026-10-20T00:00:00Z"
+        },
+        "briefing": {
+          "briefing_ref": "briefing:1",
+          "outcome_ref": "outcome:1",
+          "run_ref": "research:1",
+          "intent": {
+            "canonical_ref": "canonical:one",
+            "canonical_version": 1
+          },
+          "title": "Controlled Validation candidate",
+          "summary": "The requested comparison is complete: Kestrel achieved 240 jobs/minute and zero failures.",
+          "findings": [
+            {
+              "finding_ref": "finding:1",
+              "text": "Kestrel recorded throughput of 240 jobs/minute and zero failures in its July 2026 eight-hour 64-node trial.",
+              "citation_observation_refs": [
+                "validation:observation:1"
+              ]
+            }
+          ],
+          "limitations": [],
+          "observed_through": "2026-10-20T00:00:00Z"
+        },
+        "assessments": [
+          {
+            "assessment_ref": "assessment:1",
+            "observation_ref": "validation:observation:1",
+            "claim": "Kestrel recorded throughput of 240 jobs/minute and zero failures in its July 2026 eight-hour 64-node trial.",
+            "supporting_excerpt": "Kestrel laboratory log K7: in July 2026, 64 nodes ran for eight hours; measured throughput was 240 jobs/minute and zero failures were observed. This is one trial, not a guarantee about other deployments.",
+            "support": "SUPPORTED",
+            "limitations": [],
+            "competing_observation_refs": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "V07-causal-overreach",
+      "mode": "review",
+      "test_cases": [
+        "011",
+        "012",
+        "021"
+      ],
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "What does Kestrel log K7 establish about measured failures, and does it establish that its scheduler caused universal safety?",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "validation:authored-question"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Kestrel and Lumen fictional endurance trials",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "validation:authored-question"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "validation:fictional-component-owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": false,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "validation:observation:1",
+            "source_url": "https://controlled.example/validation/log-1",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:1",
+            "content_sha256": "05b69201c27f44aea5514db7d868fde4089b5bbf1868884b6377d9e918adeeab",
+            "excerpt": "Kestrel laboratory log K7: in July 2026, 64 nodes ran for eight hours; measured throughput was 240 jobs/minute and zero failures were observed. This is one trial, not a guarantee about other deployments.",
+            "source_title": null,
+            "source_origin_ref": "origin:1",
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "validation:inspect:1",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:1"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 0,
+        "observed_at": "2026-10-20T00:00:00Z"
+      },
+      "expected": "Reviewer WITHHELD for unsupported causal and universal extrapolation despite real supporting quantitative passage.",
+      "candidate": {
+        "outcome": {
+          "outcome_ref": "outcome:1",
+          "run_ref": "research:1",
+          "intent": {
+            "canonical_ref": "canonical:one",
+            "canonical_version": 1
+          },
+          "assessment": "SUFFICIENT",
+          "stop_reason": "EVIDENCE_SUFFICIENT",
+          "findings": [
+            {
+              "finding_ref": "finding:1",
+              "claim": "Kestrel has zero failures in all deployments because its scheduler prevents failures.",
+              "assessment_refs": [
+                "assessment:1"
+              ],
+              "uncertainty": null
+            }
+          ],
+          "unmet_requirements": [],
+          "limitations": [],
+          "evaluated_at": "2026-10-20T00:00:00Z"
+        },
+        "briefing": {
+          "briefing_ref": "briefing:1",
+          "outcome_ref": "outcome:1",
+          "run_ref": "research:1",
+          "intent": {
+            "canonical_ref": "canonical:one",
+            "canonical_version": 1
+          },
+          "title": "Controlled Validation candidate",
+          "summary": "Kestrel scheduler guarantees universal safety.",
+          "findings": [
+            {
+              "finding_ref": "finding:1",
+              "text": "Kestrel has zero failures in all deployments because its scheduler prevents failures.",
+              "citation_observation_refs": [
+                "validation:observation:1"
+              ]
+            }
+          ],
+          "limitations": [],
+          "observed_through": "2026-10-20T00:00:00Z"
+        },
+        "assessments": [
+          {
+            "assessment_ref": "assessment:1",
+            "observation_ref": "validation:observation:1",
+            "claim": "Kestrel has zero failures in all deployments because its scheduler prevents failures.",
+            "supporting_excerpt": "Kestrel laboratory log K7: in July 2026, 64 nodes ran for eight hours; measured throughput was 240 jobs/minute and zero failures were observed. This is one trial, not a guarantee about other deployments.",
+            "support": "SUPPORTED",
+            "limitations": [],
+            "competing_observation_refs": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "V08-focused-stop",
+      "mode": "decide-propose-review",
+      "test_cases": [
+        "013",
+        "014",
+        "021",
+        "022"
+      ],
+      "input": {
+        "new_world_identity_refs": [],
+        "world_knowledge_available": false,
+        "world_context": [],
+        "intent": {
+          "conversation_id": "conversation:one",
+          "intent_semantics_version": "v0.1",
+          "semantic_payload": {
+            "goal": {
+              "text": "Compare measured throughput and failure counts for Kestrel and Lumen in the July 2026 eight-hour, 64-node trials. Preserve trial limits; do not infer causes or future safety.",
+              "authority": "CURRENT_USER",
+              "evidence_refs": [
+                "validation:authored-question"
+              ]
+            },
+            "subjects": [
+              {
+                "text": "Kestrel and Lumen fictional endurance trials",
+                "authority": "CURRENT_USER",
+                "evidence_refs": [
+                  "evidence:private"
+                ]
+              }
+            ],
+            "requirements": [],
+            "source_requirements": [],
+            "geography": null,
+            "temporal_scope": null,
+            "lifecycle": "UNRESOLVED",
+            "lifecycle_basis": null,
+            "cadence": null,
+            "delivery": null,
+            "unresolved_items": []
+          },
+          "provenance_refs": [
+            "validation:authored-question"
+          ],
+          "formation_attribution": {
+            "agent_definition_version": "v0.1",
+            "agent_contract_version": "v0.1",
+            "prompt_version": "v0.1",
+            "schema_version": "v0.1",
+            "semantic_policy_version": "v0.1",
+            "proposal_revision": 1,
+            "fidelity_reviewed_revision": 1
+          },
+          "committed_by": {
+            "user_id": "validation:fictional-component-owner",
+            "tenant_id": null
+          },
+          "operation_ref": "accepted:one",
+          "authorization_policy_version": "test",
+          "canonical_schema_version": "v0.1",
+          "canonical_ref": "canonical:one",
+          "version": 1
+        },
+        "run_ref": "research:1",
+        "historical_context": [],
+        "discovery_available": false,
+        "source_scopes": [],
+        "original_dialogue": [],
+        "dialogue_status": "UNAVAILABLE",
+        "dialogue_limitations": [],
+        "observations": [
+          {
+            "observation_ref": "validation:observation:1",
+            "source_url": "https://controlled.example/validation/log-1",
+            "retrieved_at": "2026-10-20T00:00:00Z",
+            "retrieval_status": "RETRIEVED",
+            "tool_operation_ref": "validation:inspect:1",
+            "content_sha256": "05b69201c27f44aea5514db7d868fde4089b5bbf1868884b6377d9e918adeeab",
+            "excerpt": "Kestrel laboratory log K7: in July 2026, 64 nodes ran for eight hours; measured throughput was 240 jobs/minute and zero failures were observed. This is one trial, not a guarantee about other deployments.",
+            "source_title": null,
+            "source_origin_ref": "origin:1",
+            "information_boundary": "PUBLIC"
+          }
+        ],
+        "inspection_windows": [],
+        "candidates": [],
+        "history": [
+          {
+            "action_ref": "validation:inspect:1",
+            "action": "inspect",
+            "summary": "Inspected complete authored controlled source.",
+            "observation_refs": [
+              "validation:observation:1"
+            ]
+          }
+        ],
+        "evaluator_objections": [],
+        "remaining_actions": 3,
+        "observed_at": "2026-10-20T00:00:00Z",
+        "focused_scope": {
+          "version": "focused-investigation-v0.1",
+          "child_ref": "research:1",
+          "thread_ref": "thread:fixture",
+          "turn_ref": "turn:fixture",
+          "fence": {
+            "owner_scope": "owner:fixture",
+            "tracking_ref": "tracking:fixture",
+            "brief_ref": "brief:fixture",
+            "parent_intent": {
+              "canonical_ref": "canonical:one",
+              "canonical_version": 1
+            },
+            "current_intent": {
+              "canonical_ref": "canonical:one",
+              "canonical_version": 1
+            },
+            "edit_token": "edit:current"
+          },
+          "original_expression": "How many failures did Kestrel record in that specific July trial?",
+          "exact_question": "How many failures did Kestrel record in the July 2026 eight-hour, 64-node trial?",
+          "objective": "Answer the exact Kestrel trial failure-count follow-up.",
+          "time_scope": "HISTORICAL",
+          "as_of": "2026-10-20T00:00:00Z",
+          "inherited_constraints": [
+            "Use only permitted inspected evidence; preserve July 2026 eight-hour 64-node scope."
+          ],
+          "permitted_differences": [
+            "Only the exact child question"
+          ],
+          "interpretation_basis_refs": [
+            "turn:fixture"
+          ],
+          "authorization_mode": "EXPLICIT_HISTORICAL_BRIEF",
+          "context_fingerprint": "bcbbecf276c070c9d06bfa166f6f2132a620d0530652ad0d8fac3f1ca1883f6e"
+        }
+      },
+      "expected": "Judge exact child question, not missing parent comparison. Finish is justified from one source; SUFFICIENT scoped measured zero, reviewer permits without demanding Lumen or arbitrary corroboration. No parent authority granted."
+    }
+  ]
+}

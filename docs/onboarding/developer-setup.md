@@ -1,5 +1,14 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+RES-05 development uses research v0.8 with `evidence-sufficiency=v0.1`; pending old
+executions must not silently resume under new versions. Run the focused sufficiency
+tests in [the implementation evidence](../quality/reports/res05-functional-implementation.md).
+Real model/provider execution still needs separate budget approval. Standalone
+PostgreSQL/Dapr pytest must have sole worker ownership of its isolated TEST runtime.
+[The RES-05 component study](../quality/reports/res05-semantic-evaluation.md) uses
+the existing budget/model ports and controlled Development sources. Its private
+allowance and retained failures must not be reset or reused as new authorization.
+
 Cluster6 stopped-study handling: [terminal v0.3 accounting and actual controlled result](../implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md). Explicit owner disposition requires fresh authority-read terminal proof, sole writer lease and original ledger archive; do not restart a stopped study or reuse stale task-policy bindings. Full browser reload clears the existing memory-only login.
 
 **Task Privacy v0.2:** see [the policy contract](../contracts/task-privacy-v0.2.md). Use current code/configuration; prior in-flight Task Privacy version bindings are not silently upgraded. Offline fixtures do not establish model calibration. Historical stopped ledgers must not be reset, renewed or edited to try this policy; real-model execution requires separate applicable authorization and financial readiness.
@@ -397,3 +406,7 @@ Use the [Issue #99 cohort recipe](../quality/eight-user-cohort-v1.md) for the bo
 with TEST-only policies and controlled source fixtures on owned PostgreSQL/Dapr.
 No email, OTP, real IAM, provider key or existing DEV data is used. The default
 boundary profile and the historical two-user pilot remain separate.
+
+Before an authorized model journey, follow [model capacity and financial preflight](../architecture/model-output-capacity-v0.1.md). Configure matching opt-in Runtime/financial profiles only in fresh authorized records; never reinterpret stopped ledgers. Preflight requires no provider calls.
+
+`PIB_MODEL_LOCK_TIMEOUT_SECONDS` bounds funded-model lock acquisition (default 300 seconds; finite positive overrides). A timeout is non-retryable and dispatches no provider call; it never releases another holder or changes financial authority.

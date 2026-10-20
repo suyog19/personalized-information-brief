@@ -1,5 +1,21 @@
 # Personalized Information Brief (PIB)
 
+[20 October product acceptance attempt](docs/quality/reports/res05-product-acceptance.md): **BLOCKED**. Real parent review
+returned `provider_incomplete` with a retained uncertain charge; no brief was published.
+Child composition rejected the unresolved allowance, and its complete reserve exceeds
+USD2. No retry or production change; RES-05 remains Partial.
+
+[20 October final Validation](docs/quality/reports/res05-final-validation.md): researcher v0.10 and reviewer supplement v0.5
+improve complete supporting citations. Fresh component controls meet their oracles;
+the real DEV journey reached synthesis but stopped at its 30-call ceiling before
+review/publication. RES-05 remains **Partial**.
+
+**RES-05 implementation candidate:** research v0.10 and the existing independent
+review call now use versioned sufficiency judgments with deterministic integrity
+and material-defect vetoes. [Behavior and local evidence](docs/quality/reports/res05-functional-implementation.md).
+RES-05 remains Partial. [Real-model Development results](docs/quality/reports/res05-semantic-evaluation.md)
+include reviewer prompt v0.4 corrections; broader reliability and product acceptance remain pending.
+
 **Cluster6 terminal accounting reconciled; acceptance BLOCKED.** [Controlled attempt and actual financial report](docs/implementation/cluster6-terminal-accounting-and-acceptance-v0.1.md): original ledger/charges preserved; reviewed v0.3 disposition and linked programme renew Task Privacy v0.2. Two new privacy calls stopped on THIRD_PARTY_PRIVATE; cumulative estimate USD0.068334, retained exposure USD3.72736 within USD5. No automatic retry or successful semantic acceptance. Earlier financial-blocker reports below remain historical.
 
 **Issue #107 Task Privacy v0.2:** [Offline completion and review](docs/implementation/issue107-task-privacy-v0.2.md). authority-backed public/task/shared context and purpose-specific independent screening are implemented and offline verified. Public professional attribution is eligible without a URL-based exemption; User Knowledge remains conservative. See [policy](docs/contracts/task-privacy-v0.2.md). No paid retry or Cluster6 acceptance is implied.
@@ -359,3 +375,5 @@ Configuration, resource limits, shutdown and rollback are documented in
 The opt-in `cohort-v1` TEST profile and its evidence boundaries are described in
 [the Issue #99 cohort report](docs/quality/eight-user-cohort-v1.md). It uses disposable
 resources and deterministic fixtures; it changes no DEV IAM or production semantics.
+
+[Model output capacity v0.1](docs/architecture/model-output-capacity-v0.1.md) documents opt-in operation ceilings, unpaid financial preflight and safe failure diagnostics. Legacy funded records remain unchanged.

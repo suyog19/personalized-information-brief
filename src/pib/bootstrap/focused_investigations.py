@@ -29,12 +29,17 @@ def focused_versions(base: VersionEnvelope) -> VersionEnvelope:
             **base.model_dump(),
             "agent_definition": "focused-research-agent-v0.1",
             "agent_contract": "focused-investigation-v0.1",
-            "prompt": "research-agent-v0.1+focused-investigation-v0.1",
+            "prompt": base.prompt + "+focused-investigation-v0.1",
             "semantic_policy": "independent-focused-research-review-v0.1",
             "capability_versions": {
                 "focused-investigation": "v0.1",
                 "model": "durable-v0.1",
                 "task-privacy": "v0.2",
+                **(
+                    {"evidence-sufficiency": base.capability_versions["evidence-sufficiency"]}
+                    if "evidence-sufficiency" in base.capability_versions
+                    else {}
+                ),
             },
         }
     )

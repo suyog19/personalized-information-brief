@@ -124,7 +124,7 @@ def test_actual_outcome_preserved(bundle: Path, outcome: str) -> None:
     assert report["outcomes"] == {outcome: 1}
     assert [c["status"] for c in report["capabilities"]] == ["Partial"] * 3
     assert "**" + outcome + "**" in render(report, "RES-05")
-    assert report["functional_denominator"] == 78 and report["scenario_denominator"] == 12
+    assert report["functional_denominator"] == 78 and report["scenario_denominator"] == 20
     missing = report["capabilities"][0]["mappings"][1]
     assert missing["execution"] == "NOT_RUN" and not missing["latest_cases"]
 

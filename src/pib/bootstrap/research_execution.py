@@ -48,6 +48,7 @@ from pib.core.fulfilment import (
     fulfilment_capabilities,
 )
 from pib.core.research_review import RESEARCH_REVISION_VERSION, research_revision_allowed
+from pib.core.research_sufficiency import SUFFICIENCY_VERSION
 from pib.core.types import VersionEnvelope
 from pib.core.world import (
     WORLD_CONTEXT_VERSION,
@@ -156,6 +157,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "inspection": "v0.1",
             "research-storage": "v0.1",
             "research-revision": RESEARCH_REVISION_VERSION,
+            "evidence-sufficiency": SUFFICIENCY_VERSION,
             "platform-iam": "v0.2",
             **(
                 {"research-personalization": "v0.1"} if program.personalization_approval_ref else {}
@@ -947,6 +949,7 @@ class ResearchExecution:
             versions=record.snapshot.versions,
             telemetry=self.telemetry,
             timeout_seconds=record.limits.operation_timeout_seconds,
+            output_capacity_policy=record.limits.output_capacity_policy,
             input_token_price_usd=launch.program.input_token_price_usd,
             output_token_price_usd=launch.program.output_token_price_usd,
         )
@@ -1215,6 +1218,14 @@ class ResearchExecution:
                         sections=result_inspection.sections,
                         source_type=permit.source_type,
                         truncated=permit.truncated,
+                        # Stripping excerpt-edge whitespace can shorten this length.
+                        # Continuing here may overlap, but cannot skip unseen text.
+                        continuation_offset=min(
+                            result_inspection.total_characters or len(observation.excerpt or ""),
+                            permit.offset + len(observation.excerpt or ""),
+                        )
+                        if permit.truncated
+                        else None,
                     )
                     state["inspection_windows"] = [
                         item.model_dump(mode="json") for item in windows.values()
@@ -1266,6 +1277,7 @@ class ResearchExecution:
                     action_ref=action_ref,
                     action=decision.action,
                     summary=timeline_summary(decision.summary) + " Tool outcome: " + result.reason,
+                    tool_status=result.status,
                     observation_refs=observed_refs,
                 )
             )
@@ -1291,6 +1303,10 @@ class ResearchExecution:
         review = await ResearchReviewer(
             model=model,
             max_output_tokens=min(5000, record.limits.max_output_tokens),
+            sufficiency_review=record.snapshot.versions.capability_versions.get(
+                "evidence-sufficiency"
+            )
+            == SUFFICIENCY_VERSION,
         ).review(
             intent,
             proposal,
@@ -1300,6 +1316,7 @@ class ResearchExecution:
             operation_ref=action_ref + ":review",
             assessed_at=review_event.occurred_at,
             history=context.history,
+            investigation=context,
             historical_context=context.historical_context,
             original_dialogue=context.original_dialogue,
             qualification_provenance_version="v0.3"

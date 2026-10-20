@@ -31,6 +31,8 @@ def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tran
     active = study.frozen_inputs()
     assert recorded == {
         **active,
+        "agent_version": recorded["agent_version"],
+        "prompt_version": recorded["prompt_version"],
         "environment": recorded["environment"],
         "execution_files": recorded["execution_files"],
     }
@@ -42,11 +44,21 @@ def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tran
     } == {
         "src/pib/agents/research/agent.py",
         "src/pib/agents/research/models.py",
+        "src/pib/agents/research/skills.py",
         "src/pib/core/research_review.py",
         "src/pib/adapters/model/local_acceptance_budget.py",
+        # Active platform-capacity code drift; frozen manifests/gates stay exact.
+        "src/pib/adapters/model/local_model_lock.py",
+        "src/pib/adapters/openai/model.py",
+        "src/pib/model/models.py",
+        "src/pib/runtime/policy.py",
     }
     # Archived approval is not transferable to C6. Its semantic corpus, prompts,
     # criteria and financial ceiling remain frozen; paid preflight refuses drift.
+    assert recorded["agent_version"] == "research-agent-v0.6"
+    assert recorded["prompt_version"] == "research-prompt-v0.6"
+    assert active["agent_version"] == "research-agent-v0.10"
+    assert active["prompt_version"] == "research-prompt-v0.10"
     assert recorded["environment"]["python"].startswith("3.11.")
     assert set(recorded["environment"]) == {"python", "pydantic", "openai", "httpx", "botocore"}
     assert {name for name, case in study.cases().items() if case["paid_synthesis"]} == set(

@@ -14,6 +14,7 @@ from pib.core.types import (
     VersionEnvelope,
 )
 from pib.identity.models import Principal
+from pib.model.capacity import OutputCapacityPolicy
 
 
 class RunStatus(StrEnum):
@@ -26,6 +27,9 @@ class RunStatus(StrEnum):
 
 
 class ResourceLimits(Contract):
+    output_capacity_policy: OutputCapacityPolicy | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     max_steps: PositiveInt = 20
     max_model_calls: PositiveInt = 10
     max_tool_calls: NonNegativeInt = 5

@@ -3,7 +3,7 @@
   "baseline_revision": "cfdabd18c0bea2f20885cf0ce2e66cbfbec3cb66",
   "input_sha256": {
     "docs/product/pii-functional-capability-baseline.xlsx": "913098ff017da6213a960b09a48535b741fbe8e419349d6c2ee681ac432292cf",
-    "docs/quality/registry-v0.1.json": "550281df191ce4b728610a8c6b9f3e80e462d5a1e300c5f350d27c5825a2d7d2",
+    "docs/quality/registry-v0.1.json": "31c0863a2c46f433c1442a6f5845d5e1fc9ea45e5677b1a301b7061674e91f4c",
     "docs/quality/nfr-v0.1.json": "2e4c764ae48f4cab47f65444c7b375655d40fe477132249a3ce59d8feac7211b",
     "docs/quality/schemas/registry-v0.1.schema.json": "c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef",
     "docs/quality/schemas/nfr-v0.1.schema.json": "dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279",
@@ -25,8 +25,24 @@
     "NFR behavior/verification gap: NFR-UX-01",
     "behavior verification gap: BRF-06-B03",
     "behavior verification gap: RES-05-B03",
+    "behavior verification gap: RES-05-B05",
+    "behavior verification gap: RES-05-B06",
+    "behavior verification gap: RES-05-B07",
+    "behavior verification gap: RES-05-B08",
+    "behavior verification gap: RES-05-B09",
+    "behavior verification gap: RES-05-B10",
+    "behavior verification gap: RES-05-B11",
+    "behavior verification gap: RES-05-B12",
     "behavior verification gap: USR-09-B03",
     "scenario without executable mapping: SCN-BRF06-SEMANTIC-03@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-05@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-06@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-07@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-08@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-09@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-10@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-11@v1",
+    "scenario without executable mapping: SCN-RES05-FOUNDATION-12@v1",
     "scenario without executable mapping: SCN-RES05-SEMANTIC-03@v1",
     "scenario without executable mapping: SCN-USR09-SEMANTIC-03@v1"
   ],
@@ -37,12 +53,12 @@
       "DEFINED": 3,
       "TO_DEFINE": 75
     },
-    "defined_behaviors": 12,
+    "defined_behaviors": 20,
     "mapped_behaviors": 9,
-    "scenarios": 12,
-    "mappings": 15,
+    "scenarios": 20,
+    "mappings": 37,
     "scenario_mappings": 14,
-    "component_only_mappings": 1,
+    "component_only_mappings": 23,
     "current_registry_executions": 0,
     "current_registry_passes": 0,
     "collection_valid": "UNVERIFIED",
@@ -268,10 +284,10 @@
       "status": "Partial",
       "owner": "Unassigned",
       "definition": "DEFINED",
-      "behaviors": 4,
+      "behaviors": 12,
       "mapped_behaviors": 3,
       "scenario_states": {
-        "GAP": 1,
+        "GAP": 9,
         "NOT_RUN": 3
       }
     },
@@ -1172,6 +1188,336 @@
       "purpose": "OPTIONAL policy with selective SEND/DEFER: asserts publication exposure includes only the selected finding and retains the other pending commitment. Deterministic PostgreSQL fixture, NOT_RUN; no semantic appropriateness claim.",
       "collection": "UNVERIFIED",
       "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-001",
+      "node": "tests/unit/test_res05_foundation.py::test_review_binds_source_metadata_even_when_passage_is_unchanged",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Review freshness for changed source URL, age, operation, attribution and retrieval status. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-002",
+      "node": "tests/unit/test_res05_foundation.py::test_uncited_competing_observation_change_requires_fresh_review",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Uncited competing evidence remains review-bound; does not judge contradictions or independence. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-003",
+      "node": "tests/unit/test_res05_foundation.py::test_uninspected_adjacent_passage_cannot_be_used_as_support",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Real adapter MockTransport window before/after hidden passage; invented out-of-window support rejected. Does not establish passage entailment or absence reasoning. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-004",
+      "node": "tests/unit/test_res05_foundation.py::test_child_review_cannot_follow_changed_sufficiency_target",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Changed exact child question, objective, as-of or constraints invalidates review, even with forged scope digest. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-005",
+      "node": "tests/unit/test_res05_foundation.py::test_undeclared_gap_review_receives_full_target_and_material_veto_is_enforced",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Full parent/child target/evidence reaches reviewer; injected material omission objection vetoes contradictory ACCEPT. Does not establish detection accuracy. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-006",
+      "node": "tests/unit/test_res05_foundation.py::test_changed_history_invalidates_parent_and_child_review",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Changed unresolved historical question invalidates ordinary parent and focused child review. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-007",
+      "node": "tests/unit/test_res05_foundation.py::test_publication_cannot_drop_individual_material_qualification",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Individual outcome limitation, unmet requirement or finding uncertainty cannot be lost while a different caveat remains. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-008",
+      "node": "tests/unit/test_missing_information_fidelity.py::test_declared_unmet_comparison_cannot_be_sufficient_even_with_incorrect_acceptance",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Declared unmet comparison blocks SUFFICIENT; no detection of undeclared coverage or bounded-report unknown semantics. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-009",
+      "node": "tests/unit/test_missing_information_fidelity.py::test_input_and_projection_preserve_exact_evidence_and_declared_gaps",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Existing frozen Development fixtures preserve authored measured zero versus unreported information and exact evidence. No model semantic execution. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-010",
+      "node": "tests/unit/test_missing_information_fidelity.py::test_faithful_partial_review_and_final_handoffs_preserve_each_qualification",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Existing declared qualifications survive research-to-final composition; wrong ACCEPT cannot authorize structural loss. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-011",
+      "node": "tests/unit/test_research_contracts.py::test_exact_subpassage_and_partial_retrieval_are_valid_provenance",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "A single source and exact subpassage are structurally permitted; does not establish justified stopping or entailment. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-012",
+      "node": "tests/unit/test_research_source_tools.py::test_default_denied_without_any_network_dispatch",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Denied source access has no dispatch/content; acquisition limitation remains explicit. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-013",
+      "node": "tests/unit/test_research_source_tools.py::test_unavailable_content_is_never_observation",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Unavailable content is never promoted to an observation. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-014",
+      "node": "tests/unit/test_research_source_tools.py::test_paid_dispatch_failure_is_ambiguous",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Unpaid MockTransport malformed/failed dispatch remains ambiguous, never empty successful evidence. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-015",
+      "node": "tests/unit/test_research_tool_charge.py::test_known_changed_tariff_is_charged_failed_with_no_content_or_retry",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Known over-tariff charge is accounted while content/retry is blocked; synthetic financial control only. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-016",
+      "node": "tests/unit/test_research_agent.py::test_action_limit_is_enforced_without_paid_retry",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Exhausted action allowance prevents a model call; no sufficiency conclusion inferred. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-017",
+      "node": "tests/unit/test_research_study.py::test_technical_failure_and_honest_partial_remain_distinct",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Study classification preserves technical execution failure versus honest Partial; no semantic success inferred. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-018",
+      "node": "tests/unit/test_research_review.py::test_proposal_preserves_claims_and_qualifications",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Changed displayed claim, mismatched assessment or omitted declared caveat rejected; no entailment adjudication. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-019",
+      "node": "tests/unit/test_research_historical_review.py::test_attributed_prior_reporting_is_inspectable_separate_from_current_evidence",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "History and actual observations enter separate review fields; fixture does not prove temporal reasoning. Component contribution only; semantic adequacy and functional acceptance NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-020",
+      "node": "tests/integration/test_missing_information_fidelity.py::test_declared_comparison_scope_persists_without_zero_or_missing_reinterpretation",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "PostgreSQL authored comparative gap/measured-zero persistence and final qualification fences; no semantic measurement detection. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-021",
+      "node": "tests/integration/test_focused_investigations.py::test_child_exact_question_research_review_and_conversation_result_without_parent_effects",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Focused child exact target, source permits, separate review and no parent effects; synthetic child sufficiency is not semantic acceptance. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "MAP-RES05-CP1-022",
+      "node": "tests/runtime/test_integrated_research_workflow.py::test_api_research_qualified_and_material_review_veto",
+      "static_exists": true,
+      "counts_for_coverage": false,
+      "coverage_role": "COMPONENT_ONLY",
+      "behavior_ids": [],
+      "scenario_ids": [],
+      "capability_ids": [
+        "RES-05"
+      ],
+      "purpose": "Ordinary parent Partial/Inconclusive/veto publication journey with synthetic semantic fixtures; no real-model quality. Component contribution only; full semantic adequacy NOT_ESTABLISHED.",
+      "collection": "UNVERIFIED",
+      "execution": "NOT_RUN"
     }
   ],
   "scenario_gaps": [
@@ -1340,6 +1686,113 @@
       "gap": "General delete fence mapped; durable feedback loop and paired adaptation remain deferred to Cluster 5.",
       "evidence_ids": [],
       "assessment": "No longitudinal personalized benefit established.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-05@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-06@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-07@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-08@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-09@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-10@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-11@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
+      "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
+    },
+    {
+      "id": "SCN-RES05-FOUNDATION-12@v1",
+      "state": "GAP",
+      "orientation": "MIXED",
+      "dimensions": [
+        "SEMANTIC",
+        "DETERMINISTIC"
+      ],
+      "has_valid_mapping": false,
+      "gap": "Independent adjudication and controlled end-to-end semantic execution NOT_RUN. See the 24-case companion record for bounded deterministic contributions and environment-gated integration.",
+      "evidence_ids": [],
+      "assessment": "No full semantic adequacy established. Component fixtures do not establish sufficiency or independent-review accuracy.",
       "owner_acceptance": "NOT_RECORDED_FOR_THIS_PILOT"
     }
   ],

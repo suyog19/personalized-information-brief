@@ -1,0 +1,355 @@
+{
+  "version": "res05-product-acceptance-v0.1",
+  "date": "2026-10-20",
+  "starting_revision": "10c5fddd82e7ac6eaa304339801a9becc4b6c1e8",
+  "branch": "feat/res05-checkpoint1",
+  "authorization_ref": "OWNER_RES05_PRODUCT_ACCEPTANCE_2026-10-20_USD2_40_CALLS",
+  "semantic_campaign_repeated": false,
+  "production_changes": false,
+  "model": "gpt-6-sol",
+  "research_version": "v0.10",
+  "review_supplement": "v0.5",
+  "parent": {
+    "status": "FAIL",
+    "run_ref": "res_2e1e1504659b39848851626f1f3a8381",
+    "entry": "Normal compose_local_runtime, signed owner DEV IAM, existing accepted canonical need, PostgreSQL/native Dapr, source-rights enforcement, Task Privacy v0.2. Headless product application-service entry, not a browser/OTP run.",
+    "readiness": {
+      "privacy_configured": true,
+      "sanitizer_configured": true,
+      "knowledge_configured": true,
+      "restore_reconciled": true
+    },
+    "runtime_status": "FAILED",
+    "error": {
+      "category": "INVALID_STRUCTURED_OUTPUT",
+      "code": "provider_incomplete",
+      "operation_ref": "res_2e1e1504659b39848851626f1f3a8381:research-action:1:review"
+    },
+    "usage": {
+      "steps": 2,
+      "model_calls": 3,
+      "tool_calls": 1,
+      "clarifications": 0,
+      "attempts": 4,
+      "retries": 0,
+      "context_calls": 0,
+      "input_tokens": 14521,
+      "output_tokens": 1611,
+      "cost_usd": 0.045152,
+      "latency_ms": 42549,
+      "reserved_tokens": 0,
+      "reserved_cost_usd": 0.0
+    },
+    "limits": {
+      "max_steps": 3,
+      "max_model_calls": 7,
+      "max_tool_calls": 1,
+      "max_clarifications": 3,
+      "max_output_tokens": 1600,
+      "operation_timeout_seconds": 120,
+      "max_attempts": 1,
+      "max_total_tokens": 100000,
+      "max_cost_usd": 1.2
+    },
+    "publication": {
+      "eligible": false,
+      "disposition": "NOT_EVALUATED",
+      "reason": "Independent evaluation has not completed."
+    },
+    "independent_review": "Attempted; provider_incomplete. No valid structured review received; not a semantic rejection or acceptance.",
+    "composition": null,
+    "final_publication_count": 0,
+    "rerun_eligible": false,
+    "source_inspections": 1,
+    "retention": "Source/owner content retained privately in normal PostgreSQL and local operator evidence; no licensed passages or owner records in this public record.",
+    "configuration_limitation": "The campaign used a 1600-token model output cap. Provider non-completion may relate to this cap; exact incomplete reason and failed-call usage were not retained through ScopedOpenAIModel. No cause or settled charge is invented.",
+    "unresolved_diagnostic_limitation": "OpenAIModelAdapter records response metadata in its per-attempt adapter, but ScopedOpenAIModel closes/discards that adapter on failure without exposing the receipt. Runtime error alone cannot establish exact charge."
+  },
+  "child": {
+    "status": "BLOCKED",
+    "iam_allowed": true,
+    "billable_calls_dispatched": 0,
+    "proposed_question": "Investigate RFC 9309 section 3: what warning does it give about listing paths and confidentiality? Inspect the official section; do not change the tracked parent need.",
+    "actual_scope_admitted": false,
+    "expected_call_bound": 24,
+    "whole_activity_reserve_usd": 2.79552,
+    "campaign_ceiling_usd": 2,
+    "privacy_verdict": "NOT_RUN: financial precondition blocked composition",
+    "independent_review": "NOT_RUN",
+    "delivery": "NOT_RUN",
+    "native_precondition_error": "conversation allowance unavailable or unresolved",
+    "reason": "Native ConversationAllowance refuses the unresolved reviewer charge; additionally the complete activity dollar reserve exceeds USD2 before spend."
+  },
+  "financial": {
+    "max_incremental_usd": 2,
+    "max_billable_calls": 40,
+    "billable_or_potentially_billable_attempts": 5,
+    "settled_calls": 4,
+    "settled_estimate_usd": 0.052014,
+    "unknown_operations": 1,
+    "retained_unknown_reservation_usd": 0.089866,
+    "aggregate_conservative_exposure_usd": 0.14188,
+    "remaining_calls_not_dispatched": 35,
+    "paid_search_calls": 0,
+    "automatic_or_ambiguous_retries": 0,
+    "ceiling_exceeded": false,
+    "campaign_status": "STOPPED_ON_UNRESOLVED_PROVIDER_ATTEMPT",
+    "remaining_funds_released": false,
+    "rate_basis": "Existing approved standard ceiling USD2/M input and USD10/M output; successful calls use recorded tokens conservatively without cached-input discounts. Estimates are not provider invoices.",
+    "call_receipts": [
+      {
+        "operation_hash": "b7ce67eba21089dc846bd32adb2c1ec8a625123af3461b8b7302de2e9c31267e",
+        "prompt_version": "research-prompt-v0.10-personalization-v0.1",
+        "status": "COMPLETED",
+        "charged_usd": 0.012199999999999999,
+        "input_token_price_ceiling_usd": 2e-06,
+        "output_token_price_ceiling_usd": 1e-05,
+        "input_tokens": 5395,
+        "output_tokens": 141
+      },
+      {
+        "operation_hash": "ddd49e10d17f32336d6bd120390b0837c65a09f1a8de20174aab4fd60374d151",
+        "prompt_version": "local-task-privacy-v0.2",
+        "status": "COMPLETED",
+        "charged_usd": 0.0025960000000000002,
+        "input_token_price_ceiling_usd": 2e-06,
+        "output_token_price_ceiling_usd": 1e-05,
+        "input_tokens": 908,
+        "output_tokens": 78
+      },
+      {
+        "operation_hash": "7bf8ff56d3ed30cf7bb6c78ab70a92d210b1f9f6af0e71d83d0f9a0b52e73741",
+        "prompt_version": "synthesis-research-prompt-v0.10-personalization-v0.1",
+        "status": "COMPLETED",
+        "charged_usd": 0.032952,
+        "input_token_price_ceiling_usd": 2e-06,
+        "output_token_price_ceiling_usd": 1e-05,
+        "input_tokens": 9126,
+        "output_tokens": 1470
+      },
+      {
+        "operation_hash": "dbf43eee5e95318bf0fc062a7d687452fe08667f15e7004599b30b7b3e43f7cd",
+        "prompt_version": "local-task-privacy-v0.2",
+        "status": "COMPLETED",
+        "charged_usd": 0.004266,
+        "input_token_price_ceiling_usd": 2e-06,
+        "output_token_price_ceiling_usd": 1e-05,
+        "input_tokens": 1923,
+        "output_tokens": 42
+      },
+      {
+        "operation_hash": "70c29fe12d57ee0b875c64134857a06b72070923c30a9b54c76d0a555fb46668",
+        "prompt_version": "independent-research-review-v0.2-sufficiency-v0.5-personalization-v0.1",
+        "status": "AMBIGUOUS_OR_FAILED",
+        "charged_usd": 0.089866,
+        "input_token_price_ceiling_usd": 2e-06,
+        "output_token_price_ceiling_usd": 1e-05
+      }
+    ],
+    "closed_prior_campaign_seals": [
+      {
+        "path": "local-dev-private\\res05-semantic-20261019\\authorization.json",
+        "sha256": "37f09a9cdc146b4974ab9958db39bf1f9ae6a43672b35b64af8b22f7ed14c440"
+      },
+      {
+        "path": "local-dev-private\\res05-semantic-20261019\\ledger.json",
+        "sha256": "c3cee2e9d5e1fdd54f5b964d06bb3e06025a8d788cd22062acd6a695d5fbe4b1"
+      },
+      {
+        "path": "local-dev-private\\res05-semantic-20261019\\STOP.json",
+        "sha256": "029503cd8c6b39ab4b2247647a3c5ab0f8f9cdc3de40b87f3f37c2f5ec9ce5e3"
+      },
+      {
+        "path": "local-dev-private\\res05-final-validation-20261020\\authorization.json",
+        "sha256": "8b0be21fd2a911708a3ec300a35d6271028acd5fcaa00f2087cd228550adfd3a"
+      },
+      {
+        "path": "local-dev-private\\res05-final-validation-20261020\\ledger.json",
+        "sha256": "86600ac539ea9c24884c5b2bc8445b0c596b20efdb4b34c1c1c4064b9abfa7e8"
+      },
+      {
+        "path": "local-dev-private\\res05-final-validation-20261020\\STOP.json",
+        "sha256": "1a30a8bdd3607d4c6b95668c82d10f3913c2b961264b99ddb582f93abaf171c6"
+      }
+    ]
+  },
+  "browser": {
+    "manual_acceptance": "NOT_RUN",
+    "observed_inventory": "Only a ChatGPT Chrome tab was available, no authenticated PIB product tab. No product browser result or publication was verified.",
+    "private_exact_steps": "local-dev-private/res05-product-acceptance-20261020/owner-browser-steps.md",
+    "expected_current_observation": "Technical failure, no accepted review or new published final briefing; retained history and no automatic retry.",
+    "positive_acceptance": "Pending successful parent publication, child admission/review/delivery, then actual manual owner confirmation."
+  },
+  "regressions": {
+    "python": {
+      "command": ".venv-ci/Scripts/python.exe -m pytest -q tests/unit/test_local_acceptance_budget.py tests/unit/test_conversation_budget.py tests/unit/test_conversation_operating_limits.py tests/unit/test_final_brief.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "existing_warnings": 2,
+      "seconds": 4.3
+    },
+    "web": {
+      "cwd": "web",
+      "command": "npm.cmd test -- src/BriefInbox.test.tsx src/BriefConversation.test.tsx src/ResearchResult.test.tsx",
+      "passed": 57,
+      "failed": 0,
+      "files": 3,
+      "seconds": 7.55
+    },
+    "not_run": [
+      "Fresh semantic Validation/Development/Holdout (intentionally not repeated)",
+      "Additional Docker TEST campaign/full integration suite",
+      "Manual authenticated browser acceptance",
+      "Ruff/mypy (no Python/TypeScript source changes)"
+    ]
+  },
+  "recommendation": "BLOCKED",
+  "blockers": [
+    "Real parent review returned provider_incomplete and retains uncertain charge; no valid review, composition or publication.",
+    "Normal child composition rejects unresolved allowance; robust whole-activity reserve USD2.79552 exceeds campaign USD2 even before prior spend.",
+    "Manual product/browser acceptance remains unperformed."
+  ],
+  "private_evidence": [
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/authorization.json",
+      "sha256": "9d4d0bd7c37cb5b4799f23c0c5a7d2866f8d1e672cbed7f7696a8dc9ded34149",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/call-plan.json",
+      "sha256": "94349a697e0a51b19643b69437f8e6630211543c5a22ee3d099d54ef31b9962b",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/child-precondition.json",
+      "sha256": "acb0b61496b70d6fef069704df012edea7aee2a3ffd4a183e037e5be0e59ce70",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/child-program.json",
+      "sha256": "a3826030126e0c4f6640f35aa71c48d09d86d3c7c54440a0d63cb831c7085288",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/child_probe.py",
+      "sha256": "5cd04e3fd4457c3d713f7e3887751daf9d0e7cac9ffd8db3fc076e5198b92816",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/initial-preflight-plan.json",
+      "sha256": "9d4d0bd7c37cb5b4799f23c0c5a7d2866f8d1e672cbed7f7696a8dc9ded34149",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/launch.py",
+      "sha256": "3c1cf9f8e42cd24fa353fdd152cb0875001f4831b0369484f9bfa2b32f0d6e76",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/launch_child.py",
+      "sha256": "b6d390baa258237861714751888c0cbd14c38be121b932e4646c0e973c4d71c3",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/ledger.conversation.lock",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/ledger.json",
+      "sha256": "41956a688c519776b6851f938b899fccf6176b886532c683d89878a90e996496",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/owner-browser-steps.md",
+      "sha256": "4d692e90d8ce5e22f912588a07e6c2ebb111fe11c0b0dd439a67494d74b2dfe3",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/parent-admission.json",
+      "sha256": "b40320b2874f86709438010ef01e2cef3f6c97bfd477f24b7336c5fa91c3d2cb",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/parent-events.json",
+      "sha256": "321343c27a82c5a20fe72bf39274430e107d90b64a6ae7c67190edf1012f0191",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/parent-final-view.json",
+      "sha256": "95daf2b0542ce602b6cf2e062671edad83b05b87809281e4cf0ed30b2515e062",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/parent-program.json",
+      "sha256": "55b9873f04daa600d577de52c80db47207b795abe69ac5e432a7884194b8b029",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/parent-progress.log",
+      "sha256": "dc6b7b2ebfc1574f3f3a5b8ce176614279a62cfc7b5bc203aac3609a2e976e35",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/parent-readiness.json",
+      "sha256": "35f3e9900d1d19bce183912496da0b993c9cb4042c5c0f144646758df9092e75",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/parent-runtime.json",
+      "sha256": "4b325356dd8781fee8a68b3aaeb77ffbd28d7e1420e1e41cd40bdc7215c1c5ee",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/prior-campaign-seals.json",
+      "sha256": "146bbf919456587e06320984fdf7d89d56ba05b14cc1bd1954ba2c288838e06f",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/product-child.log",
+      "sha256": "f78799a9eb2fdabaf04150abfff744745631c66942d2f26b80ca90abbe5de2c3",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/product-owned-canonical.json",
+      "sha256": "1e81f0827e402c9752b8098a3359bc2c66a8b3ad09a74df03c7f030814ff5e41",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/product-owned-tracking.json",
+      "sha256": "5b836eee0b73e75f4f57f187d30a6b834d8bd799560b943d74ecb6695dd3154e",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/product-parent.log",
+      "sha256": "c48b3502982e7ceb7afaa15f4fedfba4ad97cfdd1859616224af285f8fa63449",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/product-preflight.log",
+      "sha256": "a2416440aca08bd6925485dbea7a0cbc049dc59300b88f8b6166a325e22fdd2c",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/product-preflight2.log",
+      "sha256": "77d9287bbe4b093c1cdf7515e709543e797dbfa885714c954fcc3ba438e72647",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/product-program.json",
+      "sha256": "a3826030126e0c4f6640f35aa71c48d09d86d3c7c54440a0d63cb831c7085288",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/product_journey.py",
+      "sha256": "7d24ae649aeb20583c58c67d4811b0f8ecd14d61444ba5be172dae9a8b6905cc",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    },
+    {
+      "path": "local-dev-private/res05-product-acceptance-20261020/STOP.json",
+      "sha256": "2018b425f1f0a7ae04ea16867162ef77bbe5d48a719aeb062e26df0526e92122",
+      "availability": "Private local owner/operator artifact, excluded from Git; may contain owner records, source passages or financial receipts."
+    }
+  ]
+}

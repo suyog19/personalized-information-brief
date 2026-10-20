@@ -53,9 +53,9 @@ def test_baseline_denominators_and_read_only_repeatability(registry_copy: Path) 
     assert first["metrics"]["functional_denominator"] == 78
     assert first["metrics"]["definition_states"] == {"DEFINED": 3, "TO_DEFINE": 75}
     assert first["metrics"]["mapped_behaviors"] == 9
-    assert first["metrics"]["mappings"] == 15
+    assert first["metrics"]["mappings"] == 37
     assert first["metrics"]["scenario_mappings"] == 14
-    assert first["metrics"]["component_only_mappings"] == 1
+    assert first["metrics"]["component_only_mappings"] == 23
     assert first["metrics"]["current_registry_passes"] == 0
     assert first["metrics"]["nfr_denominator"] == 11
     assert all(s["static_exists"] for s in first["selectors"])
@@ -168,7 +168,7 @@ def test_many_to_many_links_do_not_inflate_behavior_denominator(registry_copy: P
     save(registry_copy, r)
     result = validate(registry_copy)
     assert result["valid"]
-    assert result["metrics"]["defined_behaviors"] == 12
+    assert result["metrics"]["defined_behaviors"] == 20
     assert result["metrics"]["mapped_behaviors"] == 9
 
 
@@ -212,7 +212,7 @@ def test_default_send_is_component_only_not_optional_scenario_coverage(registry_
     assert result["valid"]
     assert f"scenario without executable mapping: {sid}" in result["warnings"]
     assert result["metrics"]["mapped_behaviors"] == 8
-    assert result["metrics"]["component_only_mappings"] == 1
+    assert result["metrics"]["component_only_mappings"] == 23
     assert "component-only context, excluded from coverage" in markdown(result)
 
 
