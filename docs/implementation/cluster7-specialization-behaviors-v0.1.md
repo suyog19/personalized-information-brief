@@ -18,11 +18,15 @@ or model calls enabled. Existing generic skill definitions remain available.
 | RES-11 | Reject tampered approval/definition and unknown grants | `test_eligibility_rejects_approval_or_definition_tampering_and_unknown_grants` | Passed; live registry agreement and grant identity enforced |
 | RES-11 | Closed schema, bounded content, instruction-only role, exact approvals | `test_schema_bounds_role_and_snapshot_approval_integrity` | Passed; arbitrary executables, authority role, invalid version and incomplete approvals rejected |
 
+| RES-11 | Optional persisted controls survive restart and refresh revocations | `test_durable_controls_survive_restart_and_refresh_existing_reader` | Passed; disabled/deprecated selections remain revoked across restart and existing readers refresh |
+| RES-11 | Durable rollout and rollback preserve original pins | `test_durable_rollout_and_rollback_retain_pins_across_restart` | Passed; exact old run selection remains attributed; platform rollback is persisted |
+| RES-11 | Corrupt/unknown/mismatched or missing state fails closed | `test_durable_controls_fail_closed_on_corrupt_unknown_or_mismatched_state`, `test_configured_missing_controls_fail_closed_without_reinitializing` | Passed; no fallback activation or instruction-file loading |
+
 ## Local component verification
 
 Command: `.venv-ci/Scripts/python.exe -m pytest tests/unit/test_research_specializations.py -q`
 
-Result: **11 passed**. Ruff and strict mypy checks cover the component; the final
+Result: **19 passed**. Ruff and strict mypy checks cover the component; the final
 consolidated engineering record reports integrated revision and commands.
 
 These tests are deterministic control-path checks with scripted references; they
@@ -41,3 +45,14 @@ PostgreSQL/Dapr tests establish durable state and dispatch boundaries, not domai
 truth. Live semantic acceptance, browser deferrals and production catalog operator
 interfaces remain governed by their existing separate gates. Neither this record
 nor catalog activation changes accepted RES-05 criteria or publication authority.
+
+
+## Durable development controls
+
+Optional trusted local lifecycle configuration uses a validated instruction-free
+control file. Explicit initial creation is separate from normal restart; missing,
+corrupt, unknown or mismatched state blocks lifecycle and selection boundaries.
+Atomic replacement supports concurrent readers. One authorized platform writer
+serializes changes; multiwriter/distributed administration and production operator
+interfaces remain deferred. Unconfigured catalogs remain process-local. Trusted
+skill definitions and approvals are always registered from application code.

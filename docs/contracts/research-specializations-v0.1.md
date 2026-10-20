@@ -61,6 +61,26 @@ financial records or run attribution. Registered immutable versions remain retai
 The application persists pinned snapshots and selected references in the existing
 run state/history; no specialization database is introduced.
 
+An optional operator-owned local control file persists activation, disablement and
+deprecation across process restart. `default_specialization_catalog(control_path)`
+loads existing controls after registering trusted code-owned definitions. Initial
+creation requires explicit `initialize_controls=True`; an existing file cannot be
+overwritten by initialization. Custom composition registers all approved versions
+before `configure_control_path(path)` (or supplies `control_path` to the constructor
+and completes registration before the first lifecycle operation). The file contains
+only fixed-schema exact skill references, never instructions, approvals or executable
+code. Unknown versions/digests, malformed or missing configured state fail closed.
+Snapshot, eligibility and live selection boundaries reload state; lifecycle writes
+use flushed same-directory atomic replacement.
+
+This optional configuration is single-writer: one authorized platform controller
+serializes mutations; multiple worker readers reload at each boundary. Concurrent
+writers are unsupported and may lose updates; deployment must not enable them.
+The file must reside in an operator-controlled directory. A local catalog without
+a configured file intentionally remains process-local development configuration.
+Distributed administration, cross-host locking and production operator UI are
+deferred; no new cloud service or database is introduced.
+
 ## Domain guidance
 
 `ai-ml-research@v0.1` covers original papers and authoritative documentation,

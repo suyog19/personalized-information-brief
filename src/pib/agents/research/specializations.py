@@ -7,7 +7,10 @@ application admission; this module neither authenticates principals nor grants t
 
 import hashlib
 import json
-from typing import Annotated
+import os
+import tempfile
+from pathlib import Path
+from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
@@ -90,6 +93,28 @@ class SkillCatalogSnapshot(Contract):
         )
 
 
+class SkillControlState(Contract):
+    """Instruction-free single-writer platform lifecycle state."""
+
+    schema_version: Literal["research-skill-controls-v0.1"] = "research-skill-controls-v0.1"
+    active: tuple[SkillRef, ...] = Field(default=(), max_length=MAX_CATALOG_SIZE)
+    disabled: tuple[SkillRef, ...] = ()
+    deprecated: tuple[SkillRef, ...] = ()
+
+    @model_validator(mode="after")
+    def consistent_controls(self) -> "SkillControlState":
+        if len({ref.skill_id for ref in self.active}) != len(self.active):
+            raise ValueError("duplicate active skill identity")
+        for refs in (self.disabled, self.deprecated):
+            if len(set(refs)) != len(refs):
+                raise ValueError("duplicate lifecycle reference")
+        if {ref.skill_id for ref in self.active} & {ref.skill_id for ref in self.disabled}:
+            raise ValueError("disabled skill cannot be active")
+        if set(self.active) & set(self.deprecated):
+            raise ValueError("deprecated skill cannot be active")
+        return self
+
+
 class SpecializationCatalog:
     """Platform-controlled trusted registry with immutable versions and run pinning.
 
@@ -98,12 +123,73 @@ class SpecializationCatalog:
     review evidence; they do not claim real-model semantic reliability.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, control_path: Path | None = None) -> None:
+        self._control_path = control_path
         self._definitions: dict[tuple[str, str], TrustedSpecialization] = {}
         self._approvals: dict[tuple[str, str], SkillApproval] = {}
         self._active: dict[str, str] = {}
         self._disabled: set[str] = set()
         self._deprecated: set[tuple[str, str]] = set()
+
+    def configure_control_path(self, path: Path, *, initialize: bool = False) -> None:
+        """Bind operator-owned state; initialization is an explicit one-time operation.
+
+        A single authorized writer owns this file. Concurrent readers reload atomically
+        replaced state. Multiwriter/distributed administration is outside this contract.
+        """
+        self._control_path = path
+        if initialize:
+            if path.exists():
+                raise ValueError("refusing to replace existing specialization control state")
+            self._write_controls()
+        self._reload_controls()
+
+    def _reload_controls(self) -> None:
+        if self._control_path is None:
+            return
+        try:
+            controls = SkillControlState.model_validate_json(self._control_path.read_text())
+            for reference in (*controls.active, *controls.disabled, *controls.deprecated):
+                self._registered(reference)
+        except (OSError, ValueError) as exc:
+            raise ValueError("specialization control state unavailable or invalid") from exc
+        self._active = {reference.skill_id: reference.version for reference in controls.active}
+        self._disabled = {reference.skill_id for reference in controls.disabled}
+        self._deprecated = {(r.skill_id, r.version) for r in controls.deprecated}
+
+    def _write_controls(self) -> None:
+        if self._control_path is None:
+            return
+        controls = SkillControlState(
+            active=tuple(
+                self._definitions[(skill_id, version)].reference
+                for skill_id, version in sorted(self._active.items())
+            ),
+            disabled=tuple(
+                definition.reference
+                for key, definition in sorted(self._definitions.items())
+                if key[0] in self._disabled
+            ),
+            deprecated=tuple(self._definitions[key].reference for key in sorted(self._deprecated)),
+        )
+        # Same-directory replace is atomic for readers; no half-written JSON is exposed.
+        path = self._control_path
+        temporary: str | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=path.parent, delete=False
+            ) as handle:
+                temporary = handle.name
+                handle.write(controls.model_dump_json())
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, path)
+            temporary = None
+        except OSError as exc:
+            raise ValueError("cannot persist specialization control state") from exc
+        finally:
+            if temporary is not None:
+                Path(temporary).unlink(missing_ok=True)
 
     def register(self, definition: TrustedSpecialization, approval: SkillApproval) -> None:
         definition = TrustedSpecialization.model_validate(definition.model_dump())
@@ -121,29 +207,36 @@ class SpecializationCatalog:
         self._approvals[key] = approval
 
     def activate(self, reference: SkillRef) -> None:
+        self._reload_controls()
         self._registered(reference)
         if (reference.skill_id, reference.version) in self._deprecated:
             raise ValueError("deprecated version cannot be activated")
         self._active[reference.skill_id] = reference.version
         self._disabled.discard(reference.skill_id)
+        self._write_controls()
 
     def deactivate(self, skill_id: str) -> None:
+        self._reload_controls()
         if skill_id not in {key[0] for key in self._definitions}:
             raise ValueError("unknown skill")
         self._disabled.add(skill_id)
         self._active.pop(skill_id, None)
+        self._write_controls()
 
     def deprecate(self, reference: SkillRef) -> None:
+        self._reload_controls()
         self._registered(reference)
         self._deprecated.add((reference.skill_id, reference.version))
         if self._active.get(reference.skill_id) == reference.version:
             self._active.pop(reference.skill_id)
+        self._write_controls()
 
     def rollback(self, reference: SkillRef) -> None:
         """Activate a previously approved, nondeprecated exact version."""
         self.activate(reference)
 
     def snapshot(self, authorized_skill_ids: tuple[str, ...]) -> SkillCatalogSnapshot:
+        self._reload_controls()
         authorized = set(authorized_skill_ids)
         known_ids = {key[0] for key in self._definitions}
         if not authorized <= known_ids:
@@ -163,6 +256,7 @@ class SpecializationCatalog:
 
     def eligible_snapshot(self, snapshot: SkillCatalogSnapshot) -> SkillCatalogSnapshot:
         """Refresh revocations without replacing the run's exact approved versions."""
+        self._reload_controls()
         snapshot = SkillCatalogSnapshot.model_validate(snapshot.model_dump())
         approvals = {a.reference: a for a in snapshot.approvals}
         definitions = []
@@ -309,7 +403,9 @@ CRICKET_NEWS = TrustedSpecialization(
 )
 
 
-def default_specialization_catalog() -> SpecializationCatalog:
+def default_specialization_catalog(
+    control_path: Path | None = None, *, initialize_controls: bool = False
+) -> SpecializationCatalog:
     """Development trusted configuration with scripted independent-review evidence only."""
     catalog = SpecializationCatalog()
     for definition in (AI_ML_RESEARCH, CRICKET_NEWS):
@@ -325,4 +421,8 @@ def default_specialization_catalog() -> SpecializationCatalog:
             ),
         )
         catalog.activate(definition.reference)
+    if control_path is not None:
+        catalog.configure_control_path(control_path, initialize=initialize_controls)
+    elif initialize_controls:
+        raise ValueError("control path is required for initialization")
     return catalog
