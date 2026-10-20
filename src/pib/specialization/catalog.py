@@ -22,6 +22,7 @@ Digest = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
 BoundedText = Annotated[str, StringConstraints(min_length=20, max_length=5000, pattern=r"\S")]
 MAX_SPECIALIZATIONS = 2
 MAX_CATALOG_SIZE = 8
+MAX_REGISTERED_SKILLS = 64
 Responsibility = Literal[
     "understand-need",
     "plan-fulfilment",
@@ -44,6 +45,9 @@ class TrustedSpecialization(Contract):
     responsibility: Responsibility
     task_scope: tuple[TaskScope, ...] = Field(min_length=1, max_length=8)
     governance_status: Literal["draft", "approved", "retired"]
+    instruction_purpose: Literal["actor", "evaluator"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     skill_id: SkillId
     version: SkillVersion
     applicability: Annotated[str, StringConstraints(min_length=20, max_length=1000, pattern=r"\S")]
@@ -54,6 +58,17 @@ class TrustedSpecialization(Contract):
 
     @model_validator(mode="after")
     def valid_compatibility(self) -> "TrustedSpecialization":
+        if (
+            tuple(int(part) for part in self.version[1:].split(".")) >= (0, 3)
+            and self.instruction_purpose is None
+        ):
+            raise ValueError("v0.3 and newer definitions require explicit instruction purpose")
+        if self.instruction_purpose is not None:
+            evaluator_tasks = [task.endswith("-evaluation") for task in self.task_scope]
+            if self.instruction_purpose == "evaluator" and not all(evaluator_tasks):
+                raise ValueError("evaluator instructions require evaluation-only task scope")
+            if self.instruction_purpose == "actor" and any(evaluator_tasks):
+                raise ValueError("actor instructions cannot enter evaluator task scopes")
         if len(set(self.task_scope)) != len(self.task_scope):
             raise ValueError("task scope must contain distinct tasks")
         if self.skill_id in self.compatible_with or len(set(self.compatible_with)) != len(
@@ -81,7 +96,9 @@ class SkillApproval(Contract):
 class SkillCatalogSnapshot(Contract):
     """Application-owned per-run input; persist alongside the selected references."""
 
-    catalog_version: Literal["specialization-catalog-v0.2"] = "specialization-catalog-v0.2"
+    catalog_version: Literal["specialization-catalog-v0.2", "specialization-catalog-v0.3"] = (
+        "specialization-catalog-v0.3"
+    )
     responsibility: Responsibility
     task_scope: TaskScope
     definitions: tuple[TrustedSpecialization, ...] = Field(max_length=MAX_CATALOG_SIZE)
@@ -114,6 +131,7 @@ class SkillCatalogSnapshot(Contract):
                 "responsibility": definition.responsibility,
                 "task_scope": list(definition.task_scope),
                 "governance_status": definition.governance_status,
+                "instruction_purpose": definition.instruction_purpose,
                 "applicability": definition.applicability,
                 "compatible_with": list(definition.compatible_with),
             }
@@ -125,7 +143,7 @@ class SkillControlState(Contract):
     """Instruction-free single-writer platform lifecycle state."""
 
     schema_version: Literal["specialization-controls-v0.2"] = "specialization-controls-v0.2"
-    active: tuple[SkillRef, ...] = Field(default=(), max_length=MAX_CATALOG_SIZE)
+    active: tuple[SkillRef, ...] = Field(default=(), max_length=MAX_REGISTERED_SKILLS)
     disabled: tuple[SkillRef, ...] = ()
     deprecated: tuple[SkillRef, ...] = ()
 
@@ -231,7 +249,10 @@ class SpecializationCatalog:
             if self._definitions[key] != definition or self._approvals[key] != approval:
                 raise ValueError("registered skill versions and approvals are immutable")
             return
-        if len({item[0] for item in self._definitions} | {definition.skill_id}) > MAX_CATALOG_SIZE:
+        if (
+            len({item[0] for item in self._definitions} | {definition.skill_id})
+            > MAX_REGISTERED_SKILLS
+        ):
             raise ValueError("trusted catalog size exceeded")
         self._definitions[key] = definition
         self._approvals[key] = approval
@@ -266,6 +287,33 @@ class SpecializationCatalog:
     def rollback(self, reference: SkillRef) -> None:
         """Activate a previously approved, nondeprecated exact version."""
         self.activate(reference)
+
+    def registered_skill_ids(
+        self,
+        *,
+        responsibility: Responsibility,
+        task_scope: TaskScope,
+        purpose: Literal["actor", "evaluator"] | None = None,
+    ) -> tuple[str, ...]:
+        """Trusted discovery metadata, never authorization or a permanent routing table.
+
+        The caller intersects this with current platform grants before snapshotting.
+        No cache hides newly registered definitions; disabled records remain visible
+        as registration metadata but cannot enter an eligible snapshot.
+        """
+        self._reload_controls()
+        return tuple(
+            sorted(
+                {
+                    definition.skill_id
+                    for definition in self._definitions.values()
+                    if definition.responsibility == responsibility
+                    and task_scope in definition.task_scope
+                    and definition.governance_status == "approved"
+                    and (purpose is None or definition.instruction_purpose == purpose)
+                }
+            )
+        )
 
     def snapshot(
         self,
@@ -314,6 +362,7 @@ class SpecializationCatalog:
             if reference.skill_id not in self._disabled and key not in self._deprecated:
                 definitions.append(definition)
         return SkillCatalogSnapshot(
+            catalog_version=snapshot.catalog_version,
             responsibility=snapshot.responsibility,
             task_scope=snapshot.task_scope,
             definitions=tuple(definitions),

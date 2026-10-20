@@ -36,6 +36,15 @@ from pib.specialization.catalog import (
 from pib.specialization.catalog import (
     validate_selection as validate_selection,
 )
+from pib.specialization.domains import (
+    AI_ML_RESEARCH as AI_ML_RESEARCH,
+)
+from pib.specialization.domains import (
+    CRICKET_NEWS as CRICKET_NEWS,
+)
+from pib.specialization.domains import (
+    register_domain_skills,
+)
 
 
 class SpecializationCatalog(SharedSpecializationCatalog):
@@ -53,90 +62,12 @@ class SpecializationCatalog(SharedSpecializationCatalog):
         )
 
 
-AI_ML_RESEARCH = TrustedSpecialization(
-    domain_id="ai-ml",
-    responsibility="understand-world",
-    task_scope=("investigation", "synthesis"),
-    governance_status="approved",
-    skill_id="ai-ml-research",
-    version="v0.2",
-    applicability=(
-        "Research about AI/ML papers, models, datasets, benchmarks or experimental findings, "
-        "including comparisons and disputed scientific conclusions."
-    ),
-    provenance_ref="repository:specialization-v0.2:ai-ml-research",
-    compatible_with=("cricket-news",),
-    instructions=(
-        "Discover original papers, proceedings, official dataset/model documentation and "
-        "authoritative correction notices within admitted sources. Inspect methods and results, "
-        "not only abstracts or press summaries. Distinguish preprints from peer-reviewed versions; "
-        "inspect publication dates, versions, retractions and corrections. Compare benchmark "
-        "versions, dataset splits, contamination risks, metrics and units, experimental settings, "
-        "compute budgets and evaluated populations before treating reported scores as comparable. "
-        "Inspect baselines, uncertainty and reproducibility details such as released code, data "
-        "and evaluation protocols; absence of available artifacts limits reproducibility claims. "
-        "A benchmark advantage in one setting does not establish general superiority or causal "
-        "claims. Investigate conflicting conclusions through original methods and follow-up "
-        "evidence; scope differences can explain apparent disagreement. Prefer a correction or "
-        "stronger applicable experiment only with inspected justification, retaining superseded "
-        "claims and provenance. Preserve genuine unresolved disagreement and material limitations "
-        "for sufficiency review. Syndicated paper summaries are one origin, "
-        "not independent replication."
-    ),
-)
-
-CRICKET_NEWS = TrustedSpecialization(
-    domain_id="cricket",
-    responsibility="understand-world",
-    task_scope=("investigation", "synthesis"),
-    governance_status="approved",
-    skill_id="cricket-news",
-    version="v0.2",
-    applicability=(
-        "Cricket match news, schedules, scores, results or player reporting, including temporal "
-        "updates and reconciliation of conflicting match accounts."
-    ),
-    provenance_ref="repository:specialization-v0.2:cricket-news",
-    compatible_with=("ai-ml-research",),
-    instructions=(
-        "Identify format, tournament, season, teams, venue and match date with timezone before "
-        "joining reports; similar team names and repeated fixtures are not identical matches. "
-        "Distinguish scheduled, live, interrupted, abandoned and completed states. Seek official "
-        "scorecards and competition notices within authorized sources, inspecting innings, player "
-        "identity, score units and match status. Secondary reporting may add context but does not "
-        "replace an inspected scorecard for exact results. Check report/update times and "
-        "revised targets, corrected scores and late results; a live innings score and final "
-        "result can both be accurate at their respective times. Preserve prior accounts with "
-        "timestamps when a later correction supersedes them. Do not infer a winner from a "
-        "scheduled, interrupted or incomplete state. Inspect original notices to reconcile "
-        "conflicting results; authority alone does not erase a material unexplained discrepancy. "
-        "Group syndicated wire stories by common origin. Preserve unresolved identity, temporal "
-        "or contextual disagreement and qualify output rather than manufacturing a final result."
-    ),
-)
-
-
 def default_specialization_catalog(
     control_path: Path | None = None, *, initialize_controls: bool = False
 ) -> SpecializationCatalog:
-    """Development trusted configuration with scripted independent-review evidence only."""
+    """Research compatibility factory over the single shared trusted domain registry."""
     catalog = SpecializationCatalog()
-    for definition in (AI_ML_RESEARCH, CRICKET_NEWS):
-        catalog.register(
-            definition,
-            SkillApproval(
-                reference=definition.reference,
-                approved_by="platform-code-review:development-only-specialization-v0.2",
-                independent_evaluation_refs=(
-                    "tests/unit/test_research_specializations.py",
-                    "docs/implementation/cluster7-specialization-behaviors-v0.1.md",
-                    "docs/architecture/specialization-v0.2.md",
-                    "docs/implementation/cluster7-res-module-independent-review-v0.1.md",
-                    "docs/implementation/cluster7-specialization-v0.2-independent-review.md",
-                ),
-            ),
-        )
-        catalog.activate(definition.reference)
+    register_domain_skills(catalog)
     if control_path is not None:
         catalog.configure_control_path(control_path, initialize=initialize_controls)
     elif initialize_controls:

@@ -114,7 +114,7 @@ def test_rollout_and_rollback_preserve_exact_historical_run_attribution() -> Non
     old_snapshot = catalog.snapshot(("ai-ml-research",))
     retained_json = old_snapshot.model_dump_json()
     replacement = TrustedSpecialization.model_validate(
-        {**AI_ML_RESEARCH.model_dump(), "version": "v0.3", "provenance_ref": "test:v0.2"}
+        {**AI_ML_RESEARCH.model_dump(), "version": "v0.4", "provenance_ref": "test:v0.2"}
     )
     catalog.register(replacement, approval(replacement))
     catalog.activate(replacement.reference)
@@ -177,7 +177,7 @@ def test_eligibility_refresh_filters_revoked_pins_without_adopting_rollout() -> 
     catalog = default_specialization_catalog()
     snapshot = catalog.snapshot(("ai-ml-research", "cricket-news"))
     replacement = TrustedSpecialization.model_validate(
-        {**AI_ML_RESEARCH.model_dump(), "version": "v0.3", "provenance_ref": "test:new"}
+        {**AI_ML_RESEARCH.model_dump(), "version": "v0.4", "provenance_ref": "test:new"}
     )
     catalog.register(replacement, approval(replacement))
     catalog.activate(replacement.reference)
@@ -247,7 +247,7 @@ def test_durable_rollout_and_rollback_retain_pins_across_restart(tmp_path: Path)
     catalog = default_specialization_catalog(path, initialize_controls=True)
     old_snapshot = catalog.snapshot(("ai-ml-research",))
     replacement = TrustedSpecialization.model_validate(
-        {**AI_ML_RESEARCH.model_dump(), "version": "v0.3", "provenance_ref": "test:new"}
+        {**AI_ML_RESEARCH.model_dump(), "version": "v0.4", "provenance_ref": "test:new"}
     )
     catalog.register(replacement, approval(replacement))
     catalog.activate(replacement.reference)

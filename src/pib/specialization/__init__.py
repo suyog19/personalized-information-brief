@@ -12,8 +12,18 @@ from pib.specialization.catalog import (
     selection_guidance,
     validate_selection,
 )
+from pib.specialization.domains import (
+    DOMAIN_SPECIALIZATIONS,
+    domain_skill_catalog,
+    domain_skill_ids,
+    register_domain_skills,
+)
 
 __all__ = [
+    "DOMAIN_SPECIALIZATIONS",
+    "domain_skill_catalog",
+    "domain_skill_ids",
+    "register_domain_skills",
     "Responsibility",
     "SkillApproval",
     "SkillCatalogSnapshot",
