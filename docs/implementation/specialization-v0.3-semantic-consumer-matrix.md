@@ -167,6 +167,30 @@ selection must remain in final attribution, and revocation of selected guidance
 still fails closed. Receipt/bootstrap tests after this change: **37 passed in
 3.44s**; mypy of the publication adapter passed.
 
+## Retained technical-privacy failure and generic correction
+
+The consolidated isolated integration run retained **172 passed / 1 failed**.
+The disabled-legacy-skill scenario stopped at `RESEARCH_COMPLETION_PRIVACY_DENIED`
+before publication, with its failed run and operation history retained. Inspection
+identified the structural leaf `result.output.checkpoints[0].action_ref`: a generated
+research-action reference contained a hexadecimal segment with a card-like digit
+sequence. The implementation does not special-case that run or its identifier.
+
+The Research technical-privacy projector now treats typed `action_ref` like its
+existing opaque operation/reference fields. The software-computed reviewer
+`investigation_fingerprint` and `personalization_context_fingerprint` are opaque
+only when the entire value is a lowercase 64-character SHA256 digest. Literal
+cards, credential assignments, malformed hash prose, URLs and narrative fields
+remain scanned. Projection abbreviates previews only; original records and source
+digests remain intact. No independent sufficiency criterion or IAM/privacy consent
+authority changed.
+
+Focused privacy/Attention/RES-05 foundation checks passed **66 tests in 1.49s**;
+Ruff and mypy passed. The separate reviewer inspected the code and ran a broader
+privacy subset successfully. The coordinator's final follow-up integration record
+contains the rerun outcome; the earlier failed experiment is not erased or counted
+as an original pass.
+
 ## Full platform inventory and exact implementation references
 
 Every direct row is optional: no applicable authorized definition means ordinary
