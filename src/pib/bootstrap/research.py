@@ -243,6 +243,7 @@ def compose_research(
     privacy: PrivacyReview | None = None,
     funded_model: ModelPort | None = None,
 ) -> ResearchApplicationService | None:
+    specialization = getattr(application, "specialization", None)
     path_value = os.environ.get("PIB_RESEARCH_CONFIGURATION")
     if not path_value or os.environ.get("PIB_DEPLOYMENT_ENVIRONMENT") != "DEV":
         return None
@@ -332,6 +333,11 @@ def compose_research(
                 personalization=personalization,
                 personal_state=personal_state,
                 privacy=privacy,
+                specialization_session=(
+                    specialization.resolver(operations, application.service.authorization)
+                    if specialization is not None
+                    else None
+                ),
             )
         ),
         authorization=application.service.authorization,

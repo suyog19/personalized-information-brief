@@ -28,6 +28,7 @@ from pib.persistence.research_execution import utc_now
 
 if TYPE_CHECKING:
     from pib.application.research_history import ResearchHistoryPort
+    from pib.specialization.consumption import SpecializationSession
 
 
 class AttentionRepository(Protocol):
@@ -182,6 +183,7 @@ class AttentionIntelligence:
         qualification_source_scopes: bool = False,
         qualification_mechanical_coverage: bool = False,
         semantic_meaning: bool = False,
+        specialization: SpecializationSession | None = None,
     ) -> AttentionDecision:
         """Trusted orchestration only. Model must be the existing budgeted durable gateway."""
         if any(n.advisory is not None for n in needs):
@@ -353,6 +355,7 @@ class AttentionIntelligence:
             requirement_semantics=semantic_meaning,
             obligation_consistency=semantic_meaning,
             reference_ownership=semantic_meaning,
+            specialization=specialization,
         )
         await revalidate()
         await self.repository.commit(principal, context, decision)

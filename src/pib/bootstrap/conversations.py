@@ -24,6 +24,7 @@ from pib.runtime.execution import RuntimeService
 
 def configure_conversations(api: Any, privacy: Any, binding: ConversationFinancialBinding) -> None:
     app, product = api.application, api.product
+    specialization = getattr(app, "specialization", None)
     if product is None or product.conversations is None or product.research is None:
         raise ValueError("Conversation requires supported briefing and knowledge composition")
     model = app.model
@@ -204,6 +205,11 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
         telemetry=app.telemetry,
         privacy=privacy,
         focused_check=children.check,
+        specialization_session=(
+            specialization.resolver(child_operations, app.service.authorization)
+            if specialization is not None
+            else None
+        ),
     )
     app.runtime.register_execution_service(
         child_versions.agent_definition,
@@ -225,6 +231,11 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
         input_price=binding.input_price_usd,
         output_price=binding.output_price_usd,
         handoffs=children,
+        specialization_session=(
+            specialization.resolver(operations, app.service.authorization)
+            if specialization is not None
+            else None
+        ),
     )
     execution.max_outcomes = (
         binding.operating_limits.max_outcomes if binding.operating_limits else 12
