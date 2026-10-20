@@ -75,6 +75,7 @@ async def domain_journey(case):
     product = journey.product_api(app, authentication)
     product.research = research
     product.workbench.research = research
+    product.monitoring.research = research
     token = "resmodule-" + uuid4().hex
     principal = journey.Principal(user_id="runtime-test:" + token)
     product.workbench.dev_owners = frozenset({principal})
@@ -83,8 +84,13 @@ async def domain_journey(case):
         transport=httpx.ASGITransport(app=api), base_url="http://test"
     ) as client:
         headers = {"Authorization": "Bearer " + token}
+        expression = module.NEEDS[case]
+        if os.environ.get("PIB_TEST_RES_FINAL_FLOW") == "1":
+            expression += " Monitor hourly for the next three hours in UTC."
+            if case == "cricket":
+                expression += " The report says yesterday; clarify the date and cutoff."
         created = await client.post(
-            "/api/v1/tracking", headers=headers, json={"message": module.NEEDS[case]}
+            "/api/v1/tracking", headers=headers, json={"message": expression}
         )
         assert created.status_code == 202, created.json()
         path = "/api/v1/tracking/" + created.json()["id"]
@@ -92,10 +98,41 @@ async def domain_journey(case):
             while True:
                 await product.service.reconcile_presentations()
                 saved = await client.get(path, headers=headers)
+                if saved.json()["state"] == "needs_input":
+                    assert case == "cricket" and os.environ.get("PIB_TEST_RES_FINAL_FLOW") == "1"
+                    assert "cutoff" in str(saved.json()["question"])
+                    answer = await client.post(
+                        path + "/responses",
+                        headers=headers,
+                        json={
+                            "question_id": saved.json()["question"]["id"],
+                            "message": "Use the 20 October T20 match and corrected "
+                            "official result as of 18:00 UTC.",
+                        },
+                    )
+                    assert answer.status_code == 202, answer.json()
                 if saved.json()["state"] in {"saved", "error"}:
                     assert saved.json()["state"] == "saved", saved.json()
                     break
                 await asyncio.sleep(0.2)
+        if os.environ.get("PIB_TEST_RES_FINAL_FLOW") == "1":
+            accepted = await product.service.owned(principal, created.json()["id"])
+            await product.monitoring.reconcile(accepted)
+            schedule = await product.monitoring.repository.current(principal, created.json()["id"])
+            assert schedule is not None and schedule.plan_run_ref is not None
+            planning_ref = schedule.plan_run_ref
+            async with asyncio.timeout(90):
+                while True:
+                    planning = await research.sessions.runtime_record(principal, planning_ref)
+                    if planning.snapshot.status in {"COMPLETED", "FAILED", "CANCELLED"}:
+                        assert planning.snapshot.status == "COMPLETED", planning.snapshot.error
+                        break
+                    await asyncio.sleep(0.2)
+            plan_events = await research.sessions.events(principal, planning_ref)
+            assert any(e["kind"] == "fulfilment.assessed" for e in plan_events)
+            await product.monitoring.control(
+                principal, created.json()["id"], accepted.edit_token, "complete"
+            )
         launched = await client.post(
             path + "/research", headers={**headers, "If-Match": saved.headers["etag"]}, json={}
         )
@@ -125,6 +162,23 @@ async def domain_journey(case):
             await client.get(route, headers={"Authorization": "Bearer foreign"})
         ).status_code == 404
         assert (await client.get(route, headers=headers)).json() == body
+        if os.environ.get("PIB_TEST_RES_FINAL_FLOW") == "1":
+            listing = await client.get(path + "/briefs", headers=headers)
+            briefs = listing.json()["briefs"]
+            assert len(briefs) == 1, body
+            detail = (
+                await client.get(path + "/briefs/" + briefs[0]["brief_id"], headers=headers)
+            ).json()
+            assert detail["content"]["summary"]["text"] == body["briefing"]["findings"][0]["text"]
+            assert research.attention is not None
+            exposures, commitments, _ = await research.attention.repository.history(
+                principal, (created.json()["id"],)
+            )
+            assert exposures
+            assert (
+                detail["attention"]["personalization_influence"]
+                == "No personal narrative was used."
+            )
         # Rebinding a valid independent review to an invented assessment identity
         # cannot reuse the actual Runtime's exact skill-context receipt.
         run_ref = launched.json()["run_id"]
@@ -146,6 +200,68 @@ async def domain_journey(case):
         with pytest.raises(PortError, match="RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH"):
             await research.sessions.finish(principal, run_ref, canonical, forged)
         assert await research.sessions.completion(principal, run_ref) == completion
+        if os.environ.get("PIB_TEST_RES_PLATFORM_POLICY") == "1":
+            disabled = os.environ.get("PIB_TEST_RES_SKILLS_DISABLED") == "1"
+            assert launch.program.specialization_skill_ids == (
+                ("ai-ml-research", "cricket-news") if disabled else ()
+            )
+            record = await app.runtime.execution_services[
+                launch.start.agent_definition
+            ].repository.get(principal, launch.start.agent_run_id)
+            assert (
+                record.snapshot.versions.capability_versions["specialization-consumption"] == "v0.3"
+            )
+            async with app.database.transaction() as cx:
+                rows = await (
+                    await cx.execute(
+                        "SELECT record->'attribution'->'specialization' AS skill "
+                        "FROM pii.operations WHERE run_id=%s "
+                        "AND record->'attribution'->'specialization'->>'phase'='application'",
+                        (launch.start.agent_run_id,),
+                    )
+                ).fetchall()
+            metadata = [row["skill"] for row in rows]
+            if not disabled:
+                assert {item["task_scope"] for item in metadata} >= {
+                    "investigation",
+                    "research-evaluation",
+                }
+            else:
+                assert not metadata
+                async with app.database.transaction() as cx:
+                    row = await (
+                        await cx.execute(
+                            "SELECT count(*) AS n FROM pii.operations WHERE run_id=%s "
+                            "AND record->'attribution'->'specialization'->>'phase'='selection'",
+                            (launch.start.agent_run_id,),
+                        )
+                    ).fetchone()
+                assert row["n"] == 0
+            author = {
+                ref["skill_id"]
+                for item in metadata
+                if item["task_scope"] == "investigation"
+                for ref in item["selected"]
+            }
+            critic = {
+                ref["skill_id"]
+                for item in metadata
+                if item["task_scope"] == "research-evaluation"
+                for ref in item["selected"]
+            }
+            assert author == set(module.DOMAINS[case])
+            assert not critic if disabled else critic and not author & critic
+            if os.environ.get("PIB_TEST_RES_FINAL_FLOW") == "1":
+                scopes = {item["task_scope"] for item in metadata}
+                assert {
+                    "brief-composition",
+                    "brief-evaluation",
+                    "attention",
+                    "attention-evaluation",
+                } <= scopes
+                expected = "10 runs" if case == "cricket" else "adult"
+                assert expected in detail["content"]["summary"]["text"]
+        return run_ref
 
 
 @pytest.mark.parametrize(
@@ -174,3 +290,39 @@ def test_skill_and_complementary_provider_selection_survive_durable_review(
         selected = event["data"].get("specializations", [])
         assert {ref["skill_id"] for ref in selected} == set(module.DOMAINS[case])
         assert all(ref["version"] and len(ref["digest"]) == 64 for ref in selected)
+
+
+@pytest.mark.parametrize("case", ["ai", "cricket", "unsupported-certainty"])
+def test_platform_domain_policy_owns_selection_review_and_publication_without_legacy_grants(
+    monkeypatch, module_worker, case
+):
+    monkeypatch.setenv("PIB_TEST_RES_PLATFORM_POLICY", "1")
+    monkeypatch.setenv("PIB_TEST_RES_MODULE_CASE", case)
+    monkeypatch.setenv("PIB_TEST_PORTFOLIO_CASE", "sequential-complement")
+    module_worker()
+    run_ref = journey.run(domain_journey(case))
+    assert run_ref.startswith("res_")
+
+
+def test_platform_disabled_legacy_grants_use_generic_without_selector_or_publication_bypass(
+    monkeypatch, module_worker
+):
+    monkeypatch.setenv("PIB_TEST_RES_PLATFORM_POLICY", "1")
+    monkeypatch.setenv("PIB_TEST_RES_LEGACY_GRANTS", "1")
+    monkeypatch.setenv("PIB_TEST_RES_SKILLS_DISABLED", "1")
+    monkeypatch.setenv("PIB_TEST_RES_MODULE_CASE", "generic")
+    monkeypatch.setenv("PIB_TEST_PORTFOLIO_CASE", "sequential-complement")
+    module_worker()
+    journey.run(domain_journey("generic"))
+
+
+@pytest.mark.parametrize("case", ["ai", "cricket"])
+def test_platform_same_app_domain_intent_planning_research_attention_and_final_brief(
+    monkeypatch, module_worker, case
+):
+    monkeypatch.setenv("PIB_TEST_RES_PLATFORM_POLICY", "1")
+    monkeypatch.setenv("PIB_TEST_RES_FINAL_FLOW", "1")
+    monkeypatch.setenv("PIB_TEST_RES_MODULE_CASE", case)
+    monkeypatch.setenv("PIB_TEST_PORTFOLIO_CASE", "sequential-complement")
+    module_worker()
+    journey.run(domain_journey(case))
