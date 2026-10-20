@@ -56,3 +56,19 @@ Atomic replacement supports concurrent readers. One authorized platform writer
 serializes changes; multiwriter/distributed administration and production operator
 interfaces remain deferred. Unconfigured catalogs remain process-local. Trusted
 skill definitions and approvals are always registered from application code.
+
+
+## Owner-approved shared specialization v0.2 amendment
+
+The original v0.1 execution record above is retained. After the architecture
+amendment, registry/value/lifecycle logic moved to `pib.specialization.catalog`;
+Research content and compatibility scope defaults remain in the Research adapter.
+Definitions now bind domain, one of six conceptual responsibilities, bounded task
+scope and governance status. Catalog/control schemas and domain definitions are
+explicitly v0.2; legacy state is rejected, not silently upgraded.
+
+Focused command: `.venv-ci/Scripts/python.exe -m pytest tests/unit/test_research_specializations.py tests/unit/test_specialization_catalog.py -q`.
+Result: **23 passed** (19 retained Research lifecycle controls plus four shared
+contract tests). Hypothetical Need/Attention examples establish contract eligibility
+boundaries only, not new consumer integrations or model semantic reliability.
+See [architecture amendment](../architecture/specialization-v0.2.md) for exact scope.

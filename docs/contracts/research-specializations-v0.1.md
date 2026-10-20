@@ -1,6 +1,10 @@
-# Research specializations v0.1
+# Research specializations v0.1 / shared catalog v0.2 amendment
 
-Status: development implementation under owner-approved RES Architecture v0.1.
+Status: development implementation under owner-approved RES Architecture v0.1,
+amended by [Specialization architecture v0.2](../architecture/specialization-v0.2.md).
+The shared registry now lives in `pib.specialization.catalog`; Research retains
+its scoped content adapter and compatibility exports. Existing v0.1 evidence is
+historical; scoped v0.2 verification is recorded separately.
 This contract extends the existing generic Research Agent; it changes neither
 CanonicalIntent nor Runtime admission, source rights, financial authority or
 independent sufficiency/publication criteria. Functional owner acceptance remains
@@ -83,11 +87,11 @@ deferred; no new cloud service or database is introduced.
 
 ## Domain guidance
 
-`ai-ml-research@v0.1` covers original papers and authoritative documentation,
+`ai-ml-research@v0.2` covers original papers and authoritative documentation,
 publication status and versions, benchmark/dataset comparability, methodology,
 reproducibility, populations, metric limitations, corrections and competing results.
 
-`cricket-news@v0.1` covers format/tournament/season and fixture identity, live versus
+`cricket-news@v0.2` covers format/tournament/season and fixture identity, live versus
 completed states, official scorecards, innings/player/venue identity, timestamps,
 corrected scores and results, original reporting and contextual disagreement.
 
@@ -103,3 +107,21 @@ independent-review evidence belongs to the consolidated RES module record. Scrip
 selection is control-path evidence only. Live-model choice quality and domain
 investigation reliability require separately authorized evaluation and expenditure.
 The frozen evaluation corpus and historical mismatches remain intact.
+
+
+## Shared scope amendment v0.2
+
+Definitions now explicitly carry domain identity, one of the six conceptual
+responsibilities, bounded task scope and governance status, all bound into the
+exact digest. Research content is `understand-world`, tasks `investigation` and
+`synthesis`, domains `ai-ml` and `cricket`. The shared registry's `snapshot()`
+requires explicit responsibility/task; the compatibility Research adapter supplies
+`understand-world` / `investigation`. Scoped snapshots reject incompatible roles,
+tasks and nonapproved governance even when identifiers are otherwise authorized.
+Generic skills remain available when no specialization is useful.
+
+Catalog and durable-control schemas are `specialization-catalog-v0.2` and
+`specialization-controls-v0.2`. Legacy snapshots or control files fail closed rather
+than silently rebinding old history to new instructions. One domain can contain
+multiple responsibility/task-specific skills, without requiring separate agents.
+No additional consumer application integration is implied by shared contract tests.
