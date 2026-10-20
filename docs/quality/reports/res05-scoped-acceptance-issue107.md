@@ -1,8 +1,11 @@
 # RES-05 scoped acceptance and Issue #107 diagnosis — 20 October 2026
 
-Recommendation: **RES-05 REMAINS PARTIAL**, specifically B04's complete longitudinal
-witness. Cluster 6 admission is an external dependency, not a failed RES-05 reasoning
-execution. No paid research, privacy, provider or semantic campaign was repeated.
+Recommendation after the focused B04 verification: **RES-05 READY FOR OWNER
+ACCEPTANCE — browser confirmation outstanding.** All 12 behaviors now have adequate
+development-stage evidence. The [PostgreSQL longitudinal witness](res05-b04-longitudinal-acceptance.md)
+closes the sole RES-05-specific gap below; it uses synthetic outputs and makes no
+new real-model reliability claim. Cluster 6 admission remains a separate dependency.
+No paid research, privacy, provider or semantic campaign was repeated.
 Inspected acceptance revision: `190c119ffacec6f2442813ef36572a61fb7ed66c` on
 `feat/res05-functional-acceptance`, descending from integration `c04a2425d6d22b975e50174a4f7ba5e396d21d3f`.
 
@@ -82,7 +85,7 @@ The full source/version/response attribution remains in their existing execution
 | B01 / 001–002 | D missing-measurement, unavailable and qualified controls preserve Partial/Inconclusive; V02 retains the uncollected measure; F persists qualified results through PostgreSQL/Dapr. | General recognition rate unmeasured; no specific missing bounded control. | Adequate |
 | B02 / 003–004 | D `multi-source-1` ACCEPT was actually vetoed by material audit; V06/V07 withhold adverse proposals; F rejects stale proposal/source/audit bindings and exercises publication veto/replay. | Reviewer accuracy is sample-limited; no bypass of material objections. | Adequate |
 | B03 / 005–006 | D `recover-known-passage-3` uses the real inspector with controlled transport and obtains the full passage; denied/unavailable/uninspected controls distinguish acquisition failure from absence; V05 chooses further inspection. | Broad web discovery is RES-03 acquisition coverage, not a new RES-05 acceptance requirement. V05 alone is decision-only; D supplies acquisition execution. | Adequate, controlled sources |
-| B04 / 007–008 | F temporal/history fingerprints, historical-only rejection, changed/removed context and parent/child review invalidation pass; older Cluster 3 A/B contributes persisted temporal interpretation. | No inspected witness combines T0 historical reporting, T1 current support and persisted-history change invalidating that review under the approved longitudinal scenario. C3 history/continuity supplies dependencies; the missing sufficiency witness remains RES-05-specific. | **Partial** |
+| B04 / 007–008 | F temporal/history controls plus [L: complete PostgreSQL T0/T1 witness](res05-b04-longitudinal-acceptance.md): historical-only current support rejected, missing T1 remains unknown, eligible T1 supports the exact current claim; append-only rights revocation changes effective history; fresh-load review validation, Runtime guard and persisted commit gate reject stale history, newly bound review succeeds. | Scripted semantic judgments establish deterministic/longitudinal controls, not real-model temporal reliability. No remaining bounded B04 gap. | **Adequate, deterministic/longitudinal** |
 | B05 / 009–010 | D paired actual-measurement versus bounded-report questions; V02 is Partial for missing actual data, V03 Sufficient for report contents; V06 catches undeclared comparison omission. | General inventory completeness unmeasured; no additional bounded case gap. Focused V08 uses its own exact target. | Adequate |
 | B06 / 011–012 | D/V07 reject causal/universal overreach; V01 preserves quantitative/temporal scope; v0.10 citation correction and negative control require all supporting citations; P resolves five findings against originals. | Earlier failed/missing citations remain failures; broad entailment accuracy is not established. | Adequate |
 | B07 / 013–014 | D single-source stopping and useful-next-window/recovery; V05 continues, V08 stops for exact child scope; P makes two useful inspections then stops with accepted sufficiency. | No claim of global expected-value optimization. Cluster 6 admission is not needed to establish the already executed child-target component judgments. | Adequate |
@@ -92,22 +95,19 @@ The full source/version/response attribution remains in their existing execution
 | B11 / 021–022 | D undeclared-gap adverse controls and corrected focused-target false rejection; V06/V07 withhold genuine defects, V01–04/V08 permit valid or qualified results; P genuine independent ACCEPT. | Original false rejection/mismatch records remain; broad false-rejection rate is unmeasured. Child product admission blocked externally by Issue #107. | Adequate |
 | B12 / 023–024 | F individual uncertainty/limitation/unmet-requirement loss and persisted partial-publication controls; D/V06 detects undeclared omission; C1 v0.3 real fidelity accepts faithful missing-period/source controls and rejects strengthening; P composer/fidelity preserves the reviewer limitation in a real publication. | P is Sufficient, not a new full-chain Partial sample. Existing component, real fidelity and integration evidence contribute separately; no new all-chain campaign is required. | Adequate, bounded evidence |
 
-Eleven behaviors have adequate development-stage support; B04 retains the explicit
-longitudinal gap. These are not “22 cases passed”: the matrix attributes contributions
-across all 24 specifications without overwriting historical verdicts or the frozen
-case record. The [registry's existing longitudinal scenario](../registry-v0.1.json)
-explicitly calls for “Assess T0; inspect T1; bind current evidence; invalidate changed
-context.” Unit fingerprint mutations and an unchanged-RFC rerun do not establish
-that complete longitudinal execution. Existing [Cluster 3 A/B evidence](../../implementation/cluster3-capability-traceability-v0.1.md)
-does demonstrate historical/current interpretation, but does not itself show the
-required persisted-history change invalidating the previous Research Review.
+All 12 behaviors have adequate development-stage support. This is not a claim that
+all historical raw attempts passed: the matrix attributes contributions across the
+unchanged 24 specifications and preserves earlier failures and model limitations.
+The [existing longitudinal registry scenario](../registry-v0.1.json) called for
+assessing T0, inspecting T1, binding current evidence and invalidating changed context.
+The new linked witness now supplies that complete production-boundary execution;
+the registry's earlier NOT_RUN receipt remains historical and is not rewritten.
 
-The smallest remaining RES-05 evidence task is an attributable longitudinal witness
-for 007/008, first checking reusable existing artifacts and then, only if necessary
-and separately authorized, filling that specific gap. No new full-chain campaign
-is proposed. Real child conversation admission/Issue #107 and safe owner browser
-inspection remain separate external acceptance dependencies; they are not added
-to the RES-05 reasoning specification. The owner has not accepted the capability.
+No RES-05-specific acceptance gap remains identified. Owner browser confirmation
+and the separate Cluster 6 / Issue #107 admission dependency remain outstanding;
+neither has been marked PASS. The owner has not accepted the capability, and no
+workbook promotion is authorized. The focused B04 report records the new tests;
+the following paragraph records the earlier diagnosis only.
 
 This unpaid diagnosis ran only
 `.venv-ci/Scripts/python.exe -m pytest tests/unit/test_typed_task_privacy.py tests/unit/test_research_historical_review.py tests/unit/test_res05_foundation.py -q -p no:cacheprovider`:
