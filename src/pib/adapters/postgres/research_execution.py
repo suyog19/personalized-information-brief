@@ -82,6 +82,23 @@ def validate_platform_skill_receipt(
     return snapshot, selected.references
 
 
+def validate_generic_research_skill_context(
+    pinned: SkillCatalogSnapshot | None,
+    refs: tuple[SkillRef, ...],
+    catalog_fingerprint: object,
+) -> None:
+    """No selector is needed only for absent or exactly admitted empty coverage."""
+    if refs or (
+        catalog_fingerprint is not None
+        and (
+            pinned is None
+            or bool(pinned.definitions)
+            or catalog_fingerprint != fingerprint(pinned.model_dump(mode="json"))
+        )
+    ):
+        raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH")
+
+
 class PostgresResearchSessions:
     async def world_commit_status(self, principal: Principal, run_ref: str) -> str | None:
         async with self.database.transaction() as cx:
@@ -643,10 +660,9 @@ class PostgresResearchSessions:
                                 "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH",
                             )
                         pinned = offered
-                    elif refs:
-                        raise fail(
-                            ErrorCategory.INVALID_OPERATION,
-                            "RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH",
+                    else:
+                        validate_generic_research_skill_context(
+                            pinned, refs, data.get("catalog_fingerprint")
                         )
                 if pinned is not None and (
                     pinned.responsibility != "understand-world"

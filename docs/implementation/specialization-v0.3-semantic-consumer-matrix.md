@@ -149,6 +149,14 @@ missing-result, ungranted, wrong-role and altered-reference/snapshot receipts.
 Real PostgreSQL/Dapr success and corruption witnesses are recorded separately;
 component checks alone do not establish integrated publication behavior.
 
+Independent review tightened the no-selector exception: only absent coverage or
+an exact originally admitted empty catalog is valid without a selector. A phantom
+catalog fingerprint, a nonempty claimed catalog or nonempty selected references
+requires its real receipt. The subsequent focused receipt/bootstrap run passed
+**31 tests in 3.45s**, including all six absent/empty/phantom/nonempty/selected/
+changed-context cases. Independent review of the worker's SQL/bootstrap changes
+is separate from this implementation record.
+
 ## Full platform inventory and exact implementation references
 
 Every direct row is optional: no applicable authorized definition means ordinary

@@ -4,8 +4,12 @@ import copy
 
 import pytest
 
-from pib.adapters.postgres.research_execution import validate_platform_skill_receipt
+from pib.adapters.postgres.research_execution import (
+    validate_generic_research_skill_context,
+    validate_platform_skill_receipt,
+)
 from pib.core.errors import PortError
+from pib.runtime.policy import fingerprint
 from pib.runtime.records import RuntimeOperationRecord
 from pib.specialization.domains import AI_ML_RESEARCH, domain_skill_catalog
 
@@ -79,3 +83,38 @@ def test_publication_rejects_foreign_ambiguous_or_unauthorized_skill_receipts(ch
         validate_platform_skill_receipt(
             RuntimeOperationRecord.model_validate(data), "runtime:owned"
         )
+
+
+@pytest.mark.parametrize("case", ["absent", "empty", "phantom", "nonempty", "selected", "changed"])
+def test_no_selector_is_only_valid_for_absent_or_exact_empty_admitted_coverage(case):
+    catalog = domain_skill_catalog()
+    catalog.deactivate(AI_ML_RESEARCH.skill_id)
+    empty = catalog.snapshot(
+        (AI_ML_RESEARCH.skill_id,),
+        responsibility="understand-world",
+        task_scope="investigation",
+    )
+    pinned = empty
+    refs = ()
+    claimed = fingerprint(empty.model_dump(mode="json"))
+    if case == "absent":
+        pinned, claimed = None, None
+    elif case == "phantom":
+        pinned = None
+    elif case == "nonempty":
+        catalog.activate(AI_ML_RESEARCH.reference)
+        pinned = catalog.snapshot(
+            (AI_ML_RESEARCH.skill_id,),
+            responsibility="understand-world",
+            task_scope="investigation",
+        )
+        claimed = fingerprint(pinned.model_dump(mode="json"))
+    elif case == "selected":
+        refs = (AI_ML_RESEARCH.reference,)
+    elif case == "changed":
+        claimed = "0" * 64
+    if case in {"absent", "empty"}:
+        validate_generic_research_skill_context(pinned, refs, claimed)
+    else:
+        with pytest.raises(PortError, match="RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH"):
+            validate_generic_research_skill_context(pinned, refs, claimed)
