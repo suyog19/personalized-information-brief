@@ -1,3 +1,11 @@
+**20 October 2026: Curated Source Directory v0.1 local engineering candidate.**
+All 28 candidate pointers (six feeds) have independent metadata attribution and
+optional generic/specialized Research integration. Rights remain REVIEW_REQUIRED;
+ingestion is disabled. [Report](../implementation/curated-source-directory-v0.1-report.md).
+RES-02, RES-07, RES-08, RES-10 and RES-11 await consolidated functional acceptance,
+workbook reconciliation and owner-approved integration. No status is promoted to
+Complete. RES-05's owner-deferred browser status and Issue #107 are unchanged.
+
 **20 October 2026: Specialization v0.3 engineering candidate.** Shared optional domain
 expertise now has scoped application wiring across existing semantic consumers,
 pre-action guidance and separate evaluator criteria. Empty and partial catalogs

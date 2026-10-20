@@ -108,6 +108,7 @@ from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import AgentRunRecord, OperationStatus, RuntimeOperationRecord
 from pib.runtime.tool import RuntimeTool, tool_operation_ref
 from pib.runtime.tool_batch import execute_tool_batch
+from pib.source_directory import DirectoryConfigurationError, DirectorySnapshot, SourceDirectory
 from pib.specialization import SkillCatalogSnapshot, SkillRef, SpecializationCatalog
 from pib.specialization.consumption import SpecializationSession, selection_privacy_document
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
@@ -241,6 +242,17 @@ class ResearchToolsPort(ToolProvider, Protocol):
     def policy(self, tool_name: str) -> ToolPolicy: ...
     def catalog(self) -> tuple[bool, tuple[ResearchSourceScope, ...]]: ...
     def discovery_catalog(self) -> tuple[DiscoveryCapability, ...]: ...
+
+
+class InspectionGate:
+    """Keep current directory eligibility beside the existing Runtime operation gate."""
+
+    def __init__(self, gate: ResearchOperationGate, check: Callable[[], Awaitable[None]]) -> None:
+        self.gate, self.source_check = gate, check
+
+    async def check(self) -> None:
+        await self.gate.check()
+        await self.source_check()
 
 
 class ResearchSessionRepository(Protocol):
@@ -424,10 +436,12 @@ class ResearchExecution:
         privacy: PrivacyReview | None = None,
         focused_check: Callable[[Principal, ResearchLaunch], Awaitable[None]] | None = None,
         specialization_catalog: SpecializationCatalog | None = None,
+        source_directory: SourceDirectory | None = None,
         specialization_session: Callable[[Principal, str], Awaitable[SpecializationSession | None]]
         | None = None,
     ) -> None:
         self.specialization_catalog = specialization_catalog or default_specialization_catalog()
+        self.source_directory = source_directory or SourceDirectory()
         self.specialization_session = specialization_session
         self._skill_sessions: dict[str, SpecializationSession] = {}
         self.focused_check = focused_check
@@ -558,6 +572,19 @@ class ResearchExecution:
             else ()
         )
         continuity: dict[str, Any] = {}
+        directory = self.source_directory.snapshot()
+        directory = DirectorySnapshot.model_validate(
+            {
+                **directory.model_dump(),
+                "sources": tuple(s for s in directory.sources if s.governance_status == "approved"),
+            }
+        )
+        directory_state: dict[str, Any] = {}
+        if directory.sources:
+            directory_state = {
+                "curated_sources": directory.model_dump(mode="json"),
+                "curated_sources_fingerprint": fingerprint(directory.model_dump(mode="json")),
+            }
         specialization: dict[str, Any] = {}
         if launch.program.specialization_skill_ids:
             if (
@@ -611,6 +638,7 @@ class ResearchExecution:
                 role="research_command",
             ),
             working_state={
+                **directory_state,
                 **specialization,
                 **personal,
                 **continuity,
@@ -694,6 +722,12 @@ class ResearchExecution:
                     }
                 )
             return await self._step(record)
+        except DirectoryConfigurationError:
+            if isinstance(self.model, LocalAcceptanceBudget):
+                await self.model.stop_campaign("EXECUTION_FAILED")
+            raise fail(
+                ErrorCategory.AUTHORIZATION_DENIED, "CURATED_DIRECTORY_CONFIGURATION_INVALID"
+            ) from None
         except (ValidationError, ValueError, TypeError, KeyError):
             if isinstance(self.model, LocalAcceptanceBudget):
                 await self.model.stop_campaign("EXECUTION_FAILED")
@@ -826,6 +860,7 @@ class ResearchExecution:
                     key = str(candidate.url)
                     old = candidates.get(key)
                     candidates[key] = ResearchCandidate(
+                        curated_source_id=old.curated_source_id if old else None,
                         url=candidate.url,
                         title=candidate.title,
                         eligibility="ELIGIBLE" if candidate.source_rights_eligible else "DENIED",
@@ -1068,7 +1103,24 @@ class ResearchExecution:
         discovery_capabilities = tuple(
             c for c in self.tools.discovery_catalog() if c.max_cost_usd <= remaining_cost
         )
+        directory = None
+        conditions: dict[str, str] = {}
+        current_directory = self.source_directory.snapshot()
+        if "curated_sources" in working:
+            directory = DirectorySnapshot.model_validate(working["curated_sources"])
+            if fingerprint(directory.model_dump(mode="json")) != working.get(
+                "curated_sources_fingerprint"
+            ):
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "CURATED_DIRECTORY_SNAPSHOT_CHANGED")
+            conditions = {
+                source.source_id: self.source_directory.condition(
+                    source, current_snapshot=current_directory
+                )
+                for source in directory.sources
+            }
         context = ResearchInput(
+            curated_sources=directory,
+            curated_source_conditions=conditions,
             specialization_catalog=self.specialization_catalog.eligible_snapshot(
                 SkillCatalogSnapshot.model_validate(working["specialization_catalog"])
             )
@@ -1452,6 +1504,73 @@ class ResearchExecution:
             )
         if decision.action == "inspect":
             await context_check()
+            curated = directory.for_url(str(decision.url)) if directory else None
+            if curated is None and directory is not None:
+                candidate = next((c for c in context.candidates if c.url == decision.url), None)
+                if candidate is not None and candidate.curated_source_id:
+                    curated = next(
+                        (
+                            s
+                            for s in directory.sources
+                            if s.source_id == candidate.curated_source_id
+                        ),
+                        None,
+                    )
+                    if curated is None:
+                        raise fail(
+                            ErrorCategory.AUTHORIZATION_DENIED, "CURATED_SOURCE_LINEAGE_INVALID"
+                        )
+            condition = self.source_directory.condition(curated) if curated else "AVAILABLE"
+            if curated is not None and condition not in {"AVAILABLE", "UPDATED_METADATA"}:
+                reason = "Curated source condition: " + condition + "; replan investigation."
+                await self.sessions.event(
+                    principal,
+                    run_ref,
+                    ResearchEvent(
+                        event_ref=action_ref + ":curated-source",
+                        actor="runtime",
+                        kind="curated-source.blocked",
+                        summary=reason,
+                        occurred_at=utc_now(),
+                        data={**curated.attribution(), "condition": condition},
+                    ),
+                )
+                next_history.append(
+                    ResearchHistoryItem(
+                        action_ref=action_ref,
+                        action="inspect",
+                        summary=reason,
+                        tool_status=SourceToolStatus.DENIED,
+                        curated_source_attribution=curated.attribution(),
+                    )
+                )
+                state["history"] = [item.model_dump(mode="json") for item in next_history[-40:]]
+                return StepResult(working_state=state)
+
+            async def check_curated_source() -> None:
+                if curated is not None:
+                    current_condition = self.source_directory.condition(curated)
+                    if current_condition not in {"AVAILABLE", "UPDATED_METADATA"}:
+                        await self.sessions.event(
+                            principal,
+                            run_ref,
+                            ResearchEvent(
+                                event_ref=action_ref + ":curated-source-revoked",
+                                actor="runtime",
+                                kind="curated-source.blocked",
+                                summary="Selected curated source became " + current_condition,
+                                occurred_at=utc_now(),
+                                data={**curated.attribution(), "condition": current_condition},
+                            ),
+                        )
+                        raise fail(
+                            ErrorCategory.AUTHORIZATION_DENIED, "CURATED_SOURCE_NO_LONGER_AVAILABLE"
+                        )
+
+            async def revalidate_inspection(request: ToolRequest, response: ToolResponse) -> None:
+                await self.tools.revalidate(request, response)
+                await check_curated_source()
+
             name = "research.inspect"
             request = ToolRequest(
                 operation_ref=tool_operation_ref(action_ref, name),
@@ -1469,18 +1588,19 @@ class ResearchExecution:
                 provider=self.tools,
                 repository=operations,
                 authorization=self.authorization,
-                gate=gate,
+                gate=InspectionGate(gate, check_curated_source),
                 principal=principal,
                 agent_run_id=record.snapshot.agent_run_id,
                 versions=record.snapshot.versions,
                 policy=self.tools.policy(name),
                 telemetry=self.telemetry,
-                revalidate=self.tools.revalidate,
+                revalidate=revalidate_inspection,
             )
             response = await tool.execute(request)
             await context_check()
             await gate.check()
             data: dict[str, Any] = {
+                **({"curated_source_attribution": curated.attribution()} if curated else {}),
                 "operation_ref": operation_ref,
                 "tool": name,
                 "cost_usd": response.cost_usd,
@@ -1569,6 +1689,7 @@ class ResearchExecution:
                 candidates = {str(item.url): item for item in context.candidates}
                 for locator in result_inspection.nav_candidates:
                     candidates[str(locator.url)] = ResearchCandidate(
+                        curated_source_id=curated.source_id if curated else None,
                         url=locator.url,
                         title=locator.label,
                         eligibility="ELIGIBLE",
@@ -1601,6 +1722,7 @@ class ResearchExecution:
                     specializations=context.selected_specializations,
                     summary=timeline_summary(decision.summary) + " Tool outcome: " + result.reason,
                     tool_status=result.status,
+                    curated_source_attribution=curated.attribution() if curated else None,
                     discovery_capability_ref=data["discovery_capability_ref"],
                     discovery_query=None,
                     registry_options=decision.registry_options,

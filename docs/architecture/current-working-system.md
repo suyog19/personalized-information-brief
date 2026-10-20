@@ -1,3 +1,11 @@
+**20 October 2026: Curated Source Directory v0.1 development candidate.**
+A shared optional metadata component supplies bounded source pointers to the
+existing Research decision, independently of Specialization and operational Source
+Rights. Pinned versions and current lifecycle checks accompany existing Runtime
+inspection; pointers never become evidence or acquisition authority.
+[Architecture and boundaries](curated-source-directory-v0.1.md). No additional
+agent, service, polling or World Knowledge store; functional acceptance is pending.
+
 **20 October 2026: Specialization v0.3 engineering candidate.** Shared optional domain
 expertise now has scoped application wiring across existing semantic consumers,
 pre-action guidance and separate evaluator criteria. Empty and partial catalogs

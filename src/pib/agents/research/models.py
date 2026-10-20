@@ -16,6 +16,7 @@ from pib.core.research import (
 )
 from pib.core.types import Contract, Reference
 from pib.core.world import WorldIdentity, WorldQuery, WorldRevision, WorldUpdate
+from pib.source_directory import DirectorySnapshot
 from pib.specialization import SkillCatalogSnapshot, SkillRef, validate_selection
 from pib.tools.discovery import (
     DISCOVERY_CATALOG_VERSION,
@@ -30,6 +31,7 @@ ResearchSkill = Literal["strategy", "discovery", "inspection", "evidence", "synt
 
 
 class ResearchCandidate(Contract):
+    curated_source_id: Reference | None = Field(default=None, exclude_if=lambda v: v is None)
     discovery_capability_refs: tuple[Reference, ...] = Field(default=(), max_length=10)
     url: HttpUrl
     title: BriefText | None = None
@@ -38,6 +40,9 @@ class ResearchCandidate(Contract):
 
 
 class ResearchHistoryItem(Contract):
+    curated_source_attribution: dict[str, str] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     specializations: tuple[SkillRef, ...] = Field(
         default=(), max_length=2, exclude_if=lambda v: not v
     )
@@ -111,6 +116,10 @@ class HistoricalSourceLead(Contract):
 
 
 class ResearchInput(Contract):
+    curated_sources: DirectorySnapshot | None = Field(default=None, exclude_if=lambda v: v is None)
+    curated_source_conditions: dict[str, str] = Field(
+        default_factory=dict, exclude_if=lambda v: not v
+    )
     specialization_catalog: SkillCatalogSnapshot | None = Field(
         default=None, exclude_if=lambda v: v is None
     )

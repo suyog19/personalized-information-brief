@@ -20,6 +20,7 @@ from pib.bootstrap.focused_investigations import FocusedInvestigations, focused_
 from pib.bootstrap.research import AuthorizedResearchTools
 from pib.bootstrap.research_execution import ResearchExecution, research_versions
 from pib.runtime.execution import RuntimeService
+from pib.source_directory import configured_source_directory
 
 
 def configure_conversations(api: Any, privacy: Any, binding: ConversationFinancialBinding) -> None:
@@ -205,6 +206,7 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
         canonical=PostgresCanonicalIntentRepository(app.database),
         authorization=app.service.authorization,
         tools=tools,
+        source_directory=configured_source_directory(),
         telemetry=app.telemetry,
         privacy=privacy,
         focused_check=children.check,

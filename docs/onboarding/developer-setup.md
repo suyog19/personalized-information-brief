@@ -1,3 +1,17 @@
+**20 October 2026: optional Curated Source Directory v0.1.**
+Generic and specialized Research work normally without a directory. To opt into
+reviewed metadata, set `PIB_CURATED_SOURCE_DIRECTORY_PATH` to the reviewed JSON and
+`PIB_CURATED_SOURCE_DIRECTORY_SHA256` to its `Get-FileHash -Algorithm SHA256` value
+converted to lowercase; restart through existing authorized development setup.
+The supplied file is `config/source-directory/curated-sources-v0.1.json`.
+Changing bytes requires separately reviewing versions and updating the digest.
+Do not set these variables to acquire sources: all candidates remain
+REVIEW_REQUIRED/CURATED_NOT_ENABLED, with NDTV's additional hold preserved.
+Existing DEV IAM, operating approval, live Source Rights and Runtime controls are
+still required; no paid execution or ingestion is authorized by setup.
+[Configuration/lifecycle contract](../architecture/curated-source-directory-v0.1.md)
+and [local verification](../implementation/curated-source-directory-v0.1-report.md).
+
 # PIB full-stack local developer setup (Windows DEV)
 
 **20 October 2026: integrated RES module engineering increment.** Research v0.14

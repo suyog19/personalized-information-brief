@@ -47,6 +47,7 @@ from pib.persistence.final_briefs import PublishedBrief
 from pib.persistence.research_execution import ResearchProgram, utc_now
 from pib.runtime.execution import RuntimeService
 from pib.runtime.policy import fail, fingerprint
+from pib.source_directory import configured_source_directory
 from pib.tools.discovery import DiscoveryCapability
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.research import DiscoveryRightsGrant, SourceRightsGrant
@@ -329,6 +330,7 @@ def compose_research(
                 canonical=PostgresCanonicalIntentRepository(application.database),
                 authorization=application.service.authorization,
                 tools=tools,
+                source_directory=configured_source_directory(),
                 telemetry=application.telemetry,
                 tracking=PostgresTrackingRepository(application.database),
                 history=PostgresConversationHistory(application.database),

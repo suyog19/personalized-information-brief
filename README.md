@@ -1,3 +1,12 @@
+**20 October 2026: Curated Source Directory v0.1 development candidate.**
+Shared optional metadata now contains all 28 source candidates, including six
+feeds. Generic and specialized Research use the existing semantic decision and
+rights-controlled Runtime inspection path. No ingestion or provider activation.
+[Architecture](docs/architecture/curated-source-directory-v0.1.md) and
+[local engineering report](docs/implementation/curated-source-directory-v0.1-report.md).
+No Cluster 7 acceptance or workbook promotion; RES-05 browser deferral and Issue
+#107 remain unchanged.
+
 # Personalized Information Brief (PIB)
 
 **20 October 2026: Specialization v0.3 engineering candidate.** Shared optional domain
