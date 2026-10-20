@@ -1,17 +1,19 @@
+**20 October 2026 — RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](../quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
+
 **20 October: coordinated RES-02/08 portfolio engineering candidate.** Both v0.1
 behavior baselines are owner-approved for development; final acceptance remains
 pending. Six provider families, bounded parallel Runtime controls and measured
 current-evidence reuse are implemented offline. [Consolidated evidence](../implementation/cluster7-portfolio-engineering-v0.2.md).
-RES-05 has been owner-accepted Complete; its workbook/B04/documentation closure is
-prepared separately on `docs/res05-owner-accepted-closure`, browser OWNER-DEFERRED.
-That closure is not silently merged into this provider branch; RES-02/08 workbook
-statuses remain unchanged pending owner acceptance.
+RES-05 owner-accepted Complete workbook/B04/documentation closure is now merged
+from `sj-integrated`, browser OWNER-DEFERRED. RES-02/08 workbook statuses remain
+Partial pending owner acceptance.
 
 **20 October: RES-02 / RES-08 bounded engineering candidate, owner review pending.**
 A versioned discovery catalog, Exa reuse, TEST-only structured registry and dated
 authorized history leads use the existing Research Agent/Runtime. Separate behavior
 traceability and fixture operation counts are recorded in the [increment report](../implementation/cluster7-increment2-report-v0.1.md).
-No capability workbook promotion, RES-05 closure, paid provider/model calls or hosted CI.
+This earlier increment did not promote the workbook or close RES-05 and used no
+paid provider/model calls or hosted CI; RES-05 closure is now merged above.
 
 **19 October 2026 — Cluster 6 development-stage engineering closure: OWNER ACCEPTED.** [PR #108](https://github.com/suyog19/personalized-information-brief/pull/108) merged into `sj-integrated` at `698eb014669afbbbabad7f37be21a4d672d8dd34` following successful latest-head Foundation/Onboarding. [Authoritative closure record](../implementation/cluster6-development-stage-engineering-closure-2026-10-19.md). This is engineering-only acceptance: real-model conversational answers and child investigations remain undemonstrated; Task Privacy `THIRD_PARTY_PRIVATE` is unresolved, [Issue #107](https://github.com/suyog19/personalized-information-brief/issues/107) stays open; UX-04/UX-05 and RES-05/07/08 stay Partial. Earlier BLOCKED/NOT RUN entries below are historical campaign results, not the current integration status.
 

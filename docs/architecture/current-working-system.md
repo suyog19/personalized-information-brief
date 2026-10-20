@@ -1,5 +1,7 @@
 # Current working PIB system (development baseline)
 
+**20 October 2026 — RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](../quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
+
 **20 October: accelerated public-web portfolio candidate.** Research v0.12 uses
 PII capability-specific options and one, sequential or explicit bounded parallel
 selection; Runtime independently enforces complete reservation, durable batch
@@ -7,7 +9,7 @@ membership, ambiguity and known-charge accounting. New adapters are offline-only
 DEV remains Exa-only. Exact duplicate prevention and current reinspection preserve
 evidence authority. [Contract](../contracts/research-discovery-reuse-v0.1.md) and
 [engineering evidence](../implementation/cluster7-portfolio-engineering-v0.2.md).
-RES-05 owner acceptance/housekeeping is separately prepared, not merged here.
+RES-05 owner-accepted closure is now merged from `sj-integrated`; RES-02/08 remain Partial.
 
 **20 October: discovery and reuse engineering candidate.** Research v0.11 chooses
 one admitted discovery operation from a PII catalog; typed operation-specific

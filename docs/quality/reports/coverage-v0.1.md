@@ -34,7 +34,7 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 | RES-02 | Search provider abstraction | Partial | TO_DEFINE | 0 | 0 |
 | RES-03 | Original source inspection | Complete | TO_DEFINE | 0 | 0 |
 | RES-04 | Finding and evidence provenance | Complete | TO_DEFINE | 0 | 0 |
-| RES-05 | Evidence sufficiency reasoning | Partial | DEFINED | 12 | 3 |
+| RES-05 | Evidence sufficiency reasoning | Complete | DEFINED | 12 | 3 |
 | RES-06 | Independent research evaluation | Complete | TO_DEFINE | 0 | 0 |
 | RES-07 | Contradiction handling | Partial | TO_DEFINE | 0 | 0 |
 | RES-08 | Research efficiency and reuse | Partial | TO_DEFINE | 0 | 0 |
@@ -204,8 +204,8 @@ Separate NFR population: 11; approved targets: 0; all PROPOSED.
 
 Input SHA256 digests:
 
-- `docs/product/pii-functional-capability-baseline.xlsx`: `913098ff017da6213a960b09a48535b741fbe8e419349d6c2ee681ac432292cf`
-- `docs/quality/registry-v0.1.json`: `13f791d938a482ce4f151f322b47eb2b9ff074e2dc5ea6599b64857da6fe8c5d`
+- `docs/product/pii-functional-capability-baseline.xlsx`: `497e3de8f7426cb051c17926178eb71f7b903dd58399494f57f632fc08e6b2a6`
+- `docs/quality/registry-v0.1.json`: `079965c0b43eba50d89a8574684e205468bb6354964011e23b30bad3cf65bc7c`
 - `docs/quality/nfr-v0.1.json`: `2e4c764ae48f4cab47f65444c7b375655d40fe477132249a3ce59d8feac7211b`
 - `docs/quality/schemas/registry-v0.1.schema.json`: `c0a98381f97c5cb4d864bcdcb593db5f0319353b926560f99f50c2bc75181bef`
 - `docs/quality/schemas/nfr-v0.1.schema.json`: `dfd9bc261591320fe614cb587a754c1ac53b0d9d4b59361de46d656bd5c25279`

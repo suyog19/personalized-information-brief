@@ -1,11 +1,13 @@
 # Personalized Information Brief (PIB)
 
+**20 October 2026 — RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](docs/quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
+
 **20 October: accelerated RES-02/08 offline portfolio candidate.** Exa plus
 Tavily, Parallel, Brave Web/News, Perplexity Search and Firecrawl Search coordinate
 through the existing Research Agent/Runtime, including bounded parallel discovery,
 financial fencing and evidence-preserving reuse. [Engineering report](docs/implementation/cluster7-portfolio-engineering-v0.2.md).
 No live provider enablement or RES-02/08 workbook promotion. RES-05 owner-accepted
-closure is prepared separately on `docs/res05-owner-accepted-closure`.
+closure is now merged from `sj-integrated`; RES-02/08 remain Partial.
 
 **20 October: Cluster 7 Increment 2 engineering candidate.** Research v0.11 exposes
 admitted discovery operations and dated history leads. Exa remains the DEV adapter;

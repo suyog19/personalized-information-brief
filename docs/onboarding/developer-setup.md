@@ -1,5 +1,7 @@
 # PIB full-stack local developer setup (Windows DEV)
 
+**20 October 2026 — RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](../quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
+
 **Accelerated portfolio TEST:** [engineering report](../implementation/cluster7-portfolio-engineering-v0.2.md)
 records Python3.11, offline adapter/unit, isolated PostgreSQL and Dapr commands.
 Use explicit MockTransport/tariff/grants in TEST composition; no new vendor key,
