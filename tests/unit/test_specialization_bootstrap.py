@@ -6,13 +6,17 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from pib.bootstrap.conversation_execution import conversation_versions
 from pib.bootstrap.durable_runtime import compose_durable, deployed_versions
+from pib.bootstrap.focused_investigations import focused_versions
 from pib.bootstrap.specialization import SpecializationPolicy
 from pib.core.errors import PortError
 from pib.identity.models import Principal
 from pib.runtime.models import ResourceLimits, ResourceUsage, RunSnapshot
+from pib.runtime.policy import compatible
 from pib.runtime.records import AgentRunRecord
-from pib.specialization import SpecializationCatalog
+from pib.specialization import SkillApproval, SpecializationCatalog
+from pib.specialization.domains import LEGACY_AI_ML_RESEARCH
 from tests.presentation_support import run
 
 
@@ -159,6 +163,12 @@ def test_real_durable_composition_injects_only_explicit_policy(monkeypatch, enab
     )
     assert app.specialization is (policy if enabled else None)
     assert callable(app.service.execution.specialization_session) is enabled
+    if enabled:
+        assert app.repository.deployed_versions == policy.versions(
+            deployed_versions("scripted", "fixture")
+        )
+    else:
+        assert app.repository.deployed_versions == deployed_versions("scripted", "fixture")
     assert not authorization.authorize.called
 
 
@@ -208,4 +218,48 @@ def test_product_composition_passes_policy_to_real_intent_and_learning_execution
     assert app.specialization is (policy if enabled else None)
     assert callable(app.service.execution.specialization_session) is enabled
     assert callable(learning.execution.specialization_session) is enabled
+    if enabled:
+        assert "specialization-policy" in learning.repository.deployed_versions.capability_versions
+        assert "specialization-policy" in app.repository.deployed_versions.capability_versions
     assert not authorization.authorize.called
+
+
+def test_policy_versions_bind_configuration_and_grants_without_binding_active_versions():
+    policy, _, _, _ = binding()
+    base = deployed_versions("scripted", "fixture")
+    enabled = policy.versions(base)
+    assert policy.versions(enabled) == enabled
+    assert enabled != base
+    with pytest.raises(PortError):
+        compatible(enabled, base)  # Removing policy cannot resume the opted-in run generically.
+    changed = SpecializationPolicy(policy.catalog, (), "approved:different-configuration")
+    with pytest.raises(ValueError, match="differs"):
+        changed.versions(enabled)
+    different_grants = SpecializationPolicy(policy.catalog, ("new-skill",), policy.approval_ref)
+    assert different_grants.versions(base) != enabled
+    with pytest.raises(PortError):
+        compatible(enabled, different_grants.versions(base))
+    # Derived envelopes replace their capability maps, but retain exact policy
+    # configuration. Restoring markers must not duplicate the configuration suffix.
+    for derived in (conversation_versions(enabled), focused_versions(enabled)):
+        rebound = policy.versions(derived)
+        assert rebound.runtime_configuration == enabled.runtime_configuration
+        assert (
+            rebound.capability_versions["specialization-policy"]
+            == (enabled.capability_versions["specialization-policy"])
+        )
+    # Catalog activation/disable controls are deliberately absent from the policy
+    # version identity; exact skill versions are pinned by selection receipts.
+    definition = LEGACY_AI_ML_RESEARCH
+    policy.catalog.register(
+        definition,
+        SkillApproval(
+            reference=definition.reference,
+            approved_by="scripted-policy-test",
+            independent_evaluation_refs=("scripted-control",),
+        ),
+    )
+    policy.catalog.activate(definition.reference)
+    assert policy.versions(base) == enabled
+    policy.catalog.deactivate(definition.skill_id)
+    assert policy.versions(base) == enabled

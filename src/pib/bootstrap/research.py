@@ -315,6 +315,8 @@ def compose_research(
     )
     tools = AuthorizedResearchTools(provider, sessions, path, configuration)
     versions = research_versions(configuration.program)
+    if specialization is not None:
+        versions = specialization.versions(versions)
     operations = PostgresRuntimeRepository(application.database, versions)
     runtime = RuntimeService(
         repository=operations,

@@ -77,6 +77,8 @@ def compose_durable(
     personalization_task: Callable[[Principal, str], Awaitable[str | None]] | None = None,
     specialization: SpecializationPolicy | None = None,
 ) -> DurableApplication:
+    if specialization is not None:
+        versions = specialization.versions(versions)
     repository = PostgresRuntimeRepository(database, versions)
     canonical_repository = PostgresCanonicalIntentRepository(database)
     telemetry = telemetry or PostgresTelemetry(database.dsn)

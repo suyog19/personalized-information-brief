@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from pib.core.errors import ErrorCategory
+from pib.core.types import VersionEnvelope
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
 from pib.runtime.models import RunStatus
@@ -69,6 +70,41 @@ class SpecializationPolicy:
             or any(not item.strip() or len(item) > 64 for item in self.granted_skill_ids)
         ):
             raise ValueError("specialization grants must be distinct bounded identifiers")
+
+    def versions(self, base: VersionEnvelope) -> VersionEnvelope:
+        """Bind opt-in and instruction grants without pinning future active versions.
+
+        Derived consumer envelopes can replace capability maps; the exact suffix
+        remains the admission identity and makes this operation idempotent. A
+        different policy cannot silently rebind an already attributed envelope.
+        """
+        identity = fingerprint(
+            {
+                "policy": "specialization-policy-v0.3",
+                "approval_ref": self.approval_ref,
+                "granted_skill_ids": sorted(self.granted_skill_ids),
+            }
+        )
+        suffix = "+specialization-policy-v0.3:" + identity
+        configuration = base.runtime_configuration
+        prior = base.capability_versions.get("specialization-policy")
+        if (prior is not None and prior != identity) or (
+            "+specialization-policy-" in configuration and not configuration.endswith(suffix)
+        ):
+            raise ValueError("specialization policy differs from the versioned admission")
+        return base.model_copy(
+            update={
+                "runtime_configuration": configuration
+                if configuration.endswith(suffix)
+                else configuration + suffix,
+                "capability_versions": {
+                    **base.capability_versions,
+                    "specialization": "v0.3",
+                    "specialization-consumption": "v0.3",
+                    "specialization-policy": identity,
+                },
+            }
+        )
 
     def resolver(
         self, repository: SpecializationRunRepository, authorization: AuthorizationPort

@@ -178,6 +178,9 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
     model._conversation_pre_dispatch = raw_dispatch_check
     versions = conversation_versions(app.repository.deployed_versions)
     child_versions = focused_versions(research_versions(research.program))
+    if specialization is not None:
+        versions = specialization.versions(versions)
+        child_versions = specialization.versions(child_versions)
     children = FocusedInvestigations(
         app.database, service, research, app.runtime, child_versions, finance
     )

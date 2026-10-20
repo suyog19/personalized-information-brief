@@ -85,6 +85,14 @@ identity and existing `pii.runtime.recover` authorization on every revalidation;
 they load selection receipts through owner-scoped `repository.operation`.
 No new IAM permission, environment switch or provider enablement is introduced.
 
+`policy.versions(base)` binds the explicit configuration approval, granted skill
+identifiers and policy v0.3 into runtime configuration and capability identity for
+every owning repository and admission client. It deliberately excludes current
+active catalog versions, which selection receipts pin independently. Derived
+conversation/focused envelopes restore the same markers without duplicating the
+identity suffix. Removing the policy or changing its grants cannot resume an
+opted-in run generically because normal Runtime version compatibility rejects it.
+
 `compose_durable` carries the optional policy on `DurableApplication` and passes
 the resolver to IntentExecution. Product composition binds separate resolvers to
 the actual learning and feedback repositories. Research and conversation
@@ -107,3 +115,8 @@ attribute on a legacy application composition object; absent opt-in is now handl
 generically and the regression passed. Ruff and mypy of six changed composition/
 application files passed. Real PostgreSQL/Dapr execution remains in the coordinator
 report; these constructor tests do not claim real-model or platform IAM evidence.
+
+After version-binding hardening, **39 tests passed** across policy composition,
+personalization budget and Research configuration. This includes disabled-policy
+and changed-grant version mismatch, unchanged version identity across catalog
+activation/deactivation, and version-marker preservation through derived consumers.

@@ -94,6 +94,8 @@ def compose_product_runtime(
     versions = (
         learning_versions() if semantics else semantic_learning_versions(provider_name, model_name)
     )
+    if specialization is not None:
+        versions = specialization.versions(versions)
     if feedback_configuration:
         if semantics is not None:
             raise ValueError("Feedback independent review requires ModelPort composition")
@@ -191,6 +193,8 @@ def compose_product_runtime(
                 "capability_versions": {**versions.capability_versions, "task-privacy": "v0.2"},
             }
         )
+        if specialization is not None:
+            feedback_versions = specialization.versions(feedback_versions)
         feedback_repository = PostgresRuntimeRepository(database, feedback_versions)
         feedback_runtime = RuntimeService(
             repository=feedback_repository,
