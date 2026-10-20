@@ -1,0 +1,64 @@
+# Specialization v0.3 semantic consumer wiring
+
+Development engineering record. No workbook promotion, semantic acceptance or live
+provider/model execution is recorded here. The shared consumption contract owns
+selection, exact version attribution, fresh scoped eligibility and revocation;
+semantic consumers retain their existing schemas, prompts and authority boundaries.
+
+| Actual semantic consumer | Responsibility / task | Consumption | Independent boundary |
+|---|---|---|---|
+| Intent Formation Agent formation call | `understand-need` / `intent-formation` | Direct through optional run-bound session model | Fidelity independently consumes `intent-evaluation`, `evaluator=True`; formation guidance is never given to Fidelity as critic instructions |
+| Intent Fidelity | `understand-need` / `intent-evaluation` | Direct, separate evaluator scope | Existing exact reviewed revision, evidence and canonicalization gates remain binding |
+| Fulfilment feasibility/planning | `plan-fulfilment` / `planning` | Direct through optional session | Proposal remains advisory; IAM, accepted cadence, program and deterministic scheduling controls retain authority |
+| Attention proposal | `decide-what-matters` / `attention` | Direct through optional session | Independent attention review uses a different scope and existing full-context/obligation checks |
+| Attention independent review | `decide-what-matters` / `attention-evaluation` | Direct, `evaluator=True` | No author instructions; material objections and coverage controls remain authoritative |
+| Brief composition, rendering and meaning rendering | `decide-what-matters` / `brief-composition` | Direct through optional session in both composition paths | No acquisition or reselection authority; only approved communication may render |
+| Brief independent Fidelity | `decide-what-matters` / `brief-evaluation` | Direct, `evaluator=True`, in both paths | Existing material-objection veto and disclosure controls still apply |
+
+This matrix covers the worker's actual agent changes. Research, World, learning
+and bootstrap application composition are reconciled by the coordinator's full
+platform matrix. Their implementation is not implied merely by this table.
+
+## Authorized application composition
+
+`IntentExecution` accepts an optional async resolver bound to principal and run
+identity; its resolved session is passed to the actual Intent Formation Agent.
+The application composition root supplies the authorized resolver. The agent's
+scoped wrapper sits outside `DurableModelGateway`: selection and semantic requests
+therefore remain separate ordinary durable model operations with existing budget,
+privacy and operation controls. The same placement applies to research-execution
+calls into planning, Attention and BriefComposer. A selection must never be hidden
+inside an unaccounted provider transport.
+
+No consumer creates a registry, trusts a model-authored skill, activates content,
+or changes permissions. Task scopes are platform role boundaries, not a static list
+of domains. New approved domains need no consumer-specific keyword route.
+
+## Optionality and evidence categories
+
+Session absent is normal generic operation with original prompts and call counts.
+A configured session whose current consumer scope is empty also runs generically
+without a selection call. A useful Research specialization does not require a
+Need, planning, Attention or composer specialization for that domain. A model may
+select no applicable skill from a nonempty eligible catalog. New operations refresh
+eligibility; a prior empty catalog is not a permanent negative classification.
+
+Invalid/foreign selected references, a corrupt configured catalog or a revoked
+selection fail closed rather than silently falling back. The shared wrapper owns
+those controls. Direct consumer tests check routing and retained veto contracts;
+shared-wrapper tests and integrated journeys establish selection/attribution and
+durable execution. Scripted tests establish control-path correctness, not semantic
+applicability quality or fidelity under a real model.
+
+## Worker verification
+
+- Four focused actual-consumer scope/veto tests passed in 1.56s.
+- Existing no-specialization Intent, Attention, Brief/fidelity/rendering/disclosure
+  and Fulfilment tests: **150 passed in 2.13s**, with two existing negative-fixture
+  Pydantic serializer warnings.
+- Ruff check/format of changed worker files passed.
+- Actual shared-session optionality tests and final integrated checks are recorded
+  after shared consumption implementation is available; no substitute semantic
+  pass is inferred from a recording session.
+
+External expenditure for these edits and tests: USD 0 estimated and actual.

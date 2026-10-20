@@ -4,6 +4,7 @@ import asyncio
 import json
 import time
 from collections.abc import Awaitable, Callable
+from typing import TYPE_CHECKING
 
 from pydantic import BaseModel
 
@@ -48,6 +49,9 @@ from pib.runtime.records import (
     OperationStatus,
     RuntimeOperationRecord,
 )
+
+if TYPE_CHECKING:
+    from pib.specialization.consumption import SpecializationSession
 
 
 class IntentStartInput(Contract):
@@ -107,6 +111,9 @@ class IntentExecution:
         output_token_price_usd: float = 0,
         personalization: PersonalizationPort | None = None,
         personalization_task: Callable[[Principal, str], Awaitable[str | None]] | None = None,
+        specialization_session: (
+            Callable[[Principal, str], Awaitable["SpecializationSession | None"]] | None
+        ) = None,
     ) -> None:
         self.model = model
         self.memory_factory = memory_factory
@@ -121,6 +128,7 @@ class IntentExecution:
             raise ValueError("Personalization requires a trusted run-to-task resolver")
         self.personalization = personalization
         self.personalization_task = personalization_task
+        self.specialization_session = specialization_session
 
     async def prepare_start(self, request: StartRequest) -> Intake:
         value = IntentStartInput.model_validate(request.input)
@@ -247,6 +255,11 @@ class IntentExecution:
 
     async def step(self, record: AgentRunRecord) -> StepResult:
         semantic_input = IntentFormationInput.model_validate(record.working_state["semantic_input"])
+        specialization = (
+            await self.specialization_session(record.principal, record.snapshot.agent_run_id)
+            if self.specialization_session is not None
+            else None
+        )
         task_ref = (
             await self.personalization_task(record.principal, record.snapshot.agent_run_id)
             if self.personalization_task is not None
@@ -297,6 +310,7 @@ class IntentExecution:
             max_output_tokens=record.limits.max_output_tokens,
             personalization=self.personalization if task_ref is not None else None,
             personalization_task_ref=task_ref,
+            specialization=specialization,
         )
         step = await agent.step(semantic_input)
         state = {**record.working_state, "last_step": step.model_dump(mode="json")}

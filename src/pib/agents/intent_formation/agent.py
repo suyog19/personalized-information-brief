@@ -1,5 +1,5 @@
 import json
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
@@ -36,6 +36,9 @@ from pib.model.ports import ModelPort
 from pib.observability.models import TelemetryEvent
 from pib.observability.ports import TelemetryPort
 from pib.runtime.control import enforce_limit
+
+if TYPE_CHECKING:
+    from pib.specialization.consumption import SpecializationSession
 
 Output = TypeVar("Output", bound=BaseModel)
 
@@ -76,10 +79,12 @@ class IntentFormationAgent:
         max_output_tokens: int = 4096,
         personalization: PersonalizationPort | None = None,
         personalization_task_ref: str | None = None,
+        specialization: "SpecializationSession | None" = None,
     ) -> None:
         if max_cycles < 1 or max_output_tokens < 1:
             raise ValueError("positive Agent operation limits required")
         self._model = model
+        self._specialization = specialization
         self._memory = memory
         self._telemetry = telemetry
         self._max_cycles = max_cycles
@@ -307,7 +312,19 @@ class IntentFormationAgent:
             ) -> Output:
                 instructions = load_prompt("formation" if operation == "formation" else "fidelity")
                 await validate_advisory()
-                response = await self._model.generate(
+                scoped_model = (
+                    self._specialization.model(
+                        self._model,
+                        responsibility="understand-need",
+                        task_scope=(
+                            "intent-formation" if operation == "formation" else "intent-evaluation"
+                        ),
+                        evaluator=operation != "formation",
+                    )
+                    if self._specialization is not None
+                    else self._model
+                )
+                response = await scoped_model.generate(
                     ModelRequest(
                         operation_ref=operation_ref,
                         instructions=instructions,
