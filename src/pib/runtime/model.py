@@ -89,6 +89,7 @@ class DurableModelGateway:
                 }
             ),
             attribution={
+                **({"specialization": request.specialization} if request.specialization else {}),
                 "provider": self.versions.model_provider,
                 "model": self.versions.model,
                 "prompt_version": request.prompt_version,

@@ -88,6 +88,9 @@ def assert_historical_freeze(study):
     } == {
         "src/pib/agents/research/skills.py",  # Pre-existing versioned author skill drift.
         "src/pib/agents/research/agent.py",
+        # Optional specialization adapters changed; historic paid manifests remain frozen.
+        "src/pib/agents/knowledge_learning/feedback.py",
+        "src/pib/agents/knowledge_learning/independent.py",
         "src/pib/core/research_review.py",
         "src/pib/adapters/model/local_acceptance_budget.py",
         # Active platform-capacity code drift; frozen manifests/gates stay exact.

@@ -21,6 +21,7 @@ from pib.bootstrap.research_execution import research_versions
 from pib.core.errors import PortError
 from pib.core.research_review import validate_publication_review
 from pib.specialization import SpecializationCatalog as SharedSpecializationCatalog
+from pib.specialization.consumption import SkillSelection, SpecializationSession
 from tests.presentation_support import run
 from tests.unit.test_portfolio_investigation import scripted_execution
 from tests.unit.test_research_agent import Model, context
@@ -29,6 +30,30 @@ from tests.unit.test_research_historical_review import historical
 from tests.unit.test_research_review import proposal_fixture
 from tests.unit.test_research_source_tools import NOW
 from tests.unit.test_research_sufficiency import audit_fixture
+
+
+async def authorized():
+    return None
+
+
+def selecting(wire, references):
+    original = wire.generate
+
+    async def generate(request, output_type):
+        response = await original(request, output_type)
+        if output_type is SkillSelection:
+            return response.model_copy(
+                update={
+                    "output": {
+                        "references": [r.model_dump() for r in references],
+                        "rationale": "Applicable scripted task expertise",
+                    }
+                }
+            )
+        return response
+
+    wire.generate = generate
+    return wire
 
 
 @pytest.mark.parametrize(
@@ -40,7 +65,7 @@ from tests.unit.test_research_sufficiency import audit_fixture
         (AI_ML_RESEARCH.reference, CRICKET_NEWS.reference),
     ],
 )
-def test_same_decision_selects_skills_and_provider_without_classifier(references):
+def test_selected_guidance_precedes_provider_choice(references):
     catalog = default_specialization_catalog().snapshot(("ai-ml-research", "cricket-news"))
     value = context().model_copy(update={"specialization_catalog": catalog})
     wire = Model(
@@ -52,10 +77,26 @@ def test_same_decision_selects_skills_and_provider_without_classifier(references
             "specializations": [r.model_dump() for r in references],
         }
     )
-    choice = run(ResearchAgent(model=wire).decide(value, operation_ref="skills:provider"))
+    selecting(wire, references)
+    session = SpecializationSession(
+        default_specialization_catalog(),
+        ("ai-ml-research", "cricket-news"),
+        context_ref="provider-choice",
+        check=authorized,
+    )
+    choice = run(
+        ResearchAgent(model=wire, specialization=session).decide(
+            value, operation_ref="skills:provider"
+        )
+    )
     assert choice.specializations == references
-    assert len(wire.calls) == 1
-    payload = json.loads(wire.calls[0][0].input_json)
+    assert len(wire.calls) == 2
+    assert wire.calls[0][1] is SkillSelection
+    for definition in catalog.definitions:
+        assert (definition.instructions in wire.calls[1][0].instructions) == (
+            definition.reference in references
+        )
+    payload = json.loads(wire.calls[1][0].input_json)
     assert payload["specialization_catalog"] == list(catalog.catalog_entries())
     assert all("instructions" not in e for e in payload["specialization_catalog"])
 
@@ -91,11 +132,14 @@ def test_selected_guidance_and_exact_snapshot_reach_independent_review():
         )
     )
     payload = json.loads(wire.calls[0][0].input_json)
-    assert payload["investigation"]["specialization_catalog"] == snapshot.model_dump(mode="json")
+    assert payload["investigation"]["specialization_catalog"] == list(snapshot.catalog_entries())
+    assert all(
+        "instructions" not in item for item in payload["investigation"]["specialization_catalog"]
+    )
     assert payload["investigation"]["selected_specializations"] == [
         AI_ML_RESEARCH.reference.model_dump()
     ]
-    assert AI_ML_RESEARCH.instructions in wire.calls[0][0].instructions
+    assert AI_ML_RESEARCH.instructions not in wire.calls[0][0].instructions
     assert review.investigation_fingerprint
     assert review.publication_disposition == "SUPPORTED"
     changed = value.model_copy(update={"selected_specializations": ()})
@@ -153,6 +197,7 @@ def admitted(monkeypatch):
         }
     )
     sessions.value = launch
+    selecting(model, (AI_ML_RESEARCH.reference,))
     return execution, launch, model, sessions, sources
 
 
@@ -190,7 +235,7 @@ def test_rollout_and_rollback_preserve_run_catalog_and_selected_version(monkeypa
         retained = json.dumps(record.working_state, sort_keys=True)
         new = AI_ML_RESEARCH.model_copy(
             update={
-                "version": "v0.3",
+                "version": "v0.4",
                 "instructions": AI_ML_RESEARCH.instructions + " Preserve exact experimental setup.",
             }
         )
@@ -294,8 +339,9 @@ def test_selected_skill_reuses_history_locator_with_fresh_original_inspection(mo
                 "specializations": [AI_ML_RESEARCH.reference.model_dump()],
             }
         )
+        selecting(execution.model, (AI_ML_RESEARCH.reference,))
         result = await execution.step(record)
-        payload = json.loads(execution.model.calls[0][0].input_json)
+        payload = json.loads(execution.model.calls[1][0].input_json)
         assert payload["observations"] == []
         assert payload["historical_source_leads"][0]["eligibility"] == "UNKNOWN"
         assert calls == [] and len(inspections) == 1

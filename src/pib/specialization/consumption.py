@@ -60,13 +60,17 @@ class SpecializationSession:
         revision_ref: str = "v0.1",
         check: Callable[[], Awaitable[None]],
         load_record: Callable[[str], Awaitable[RuntimeOperationRecord | None]] | None = None,
+        admitted_catalogs: tuple[SkillCatalogSnapshot, ...] = (),
     ) -> None:
         if not context_ref.strip() or not revision_ref.strip():
             raise ValueError("specialization requires attributable context and revision")
         self.catalog, self.granted_skill_ids = catalog, granted_skill_ids
         self.context_ref, self.revision_ref = context_ref, revision_ref
         self.check, self.load_record = check, load_record
+        self.admitted_catalogs: tuple[SkillCatalogSnapshot, ...] = ()
         self._bindings: dict[tuple[str, str, bool], ConsumerBinding] = {}
+        for snapshot in admitted_catalogs:
+            self.admit_catalog(snapshot)
 
     @property
     def bindings(self) -> tuple[ConsumerBinding, ...]:
@@ -84,6 +88,27 @@ class SpecializationSession:
             check=self.check,
             load_record=self.load_record,
         )
+
+    def admit_catalog(self, snapshot: SkillCatalogSnapshot) -> None:
+        """Bind an application-admitted scope without replacing a retained selection."""
+        self.catalog.revalidate(snapshot, ())
+        if not {d.skill_id for d in snapshot.definitions}.issubset(self.granted_skill_ids):
+            raise ValueError("admitted specialization catalog exceeds current grants")
+
+        def same_scope(value: SkillCatalogSnapshot) -> bool:
+            return (value.responsibility, value.task_scope) == (
+                snapshot.responsibility,
+                snapshot.task_scope,
+            )
+
+        previous = next((s for s in self.admitted_catalogs if same_scope(s)), None)
+        binding = next((b for b in self.bindings if same_scope(b.catalog)), None)
+        if (previous is not None and previous != snapshot) or (
+            binding is not None and binding.catalog != snapshot
+        ):
+            raise ValueError("admitted specialization scope cannot silently change")
+        if previous is None:
+            self.admitted_catalogs = (*self.admitted_catalogs, snapshot)
 
     async def revalidate(self) -> None:
         await self.check()
@@ -144,9 +169,20 @@ class SpecializationSession:
             ):
                 raise ValueError("specialization selection receipt context mismatch")
         else:
-            snapshot = self.catalog.snapshot(
-                self.granted_skill_ids, responsibility=responsibility, task_scope=task_scope
+            admitted = next(
+                (
+                    s
+                    for s in self.admitted_catalogs
+                    if s.responsibility == responsibility and s.task_scope == task_scope
+                ),
+                None,
             )
+            if admitted is None:
+                snapshot = self.catalog.snapshot(
+                    self.granted_skill_ids, responsibility=responsibility, task_scope=task_scope
+                )
+            else:
+                snapshot = self.catalog.eligible_snapshot(admitted)
             if not snapshot.definitions:
                 # No negative cache: a later operation can discover newly approved content.
                 return None
@@ -191,6 +227,7 @@ class SpecializationSession:
                     "max_output_tokens": min(1000, request.max_output_tokens),
                     "specialization": {
                         "phase": "selection",
+                        "granted_skill_ids": list(self.granted_skill_ids),
                         "context_ref": self.context_ref,
                         "revision_ref": self.revision_ref,
                         "evaluator": evaluator,
@@ -204,6 +241,16 @@ class SpecializationSession:
         purpose = "evaluator" if evaluator else "actor"
         if any(d.instruction_purpose not in {None, purpose} for d in snapshot.definitions):
             raise ValueError("specialization instruction role mismatch")
+        admitted_pin = next(
+            (
+                s
+                for s in self.admitted_catalogs
+                if s.responsibility == responsibility and s.task_scope == task_scope
+            ),
+            None,
+        )
+        if admitted_pin is not None and snapshot != self.catalog.eligible_snapshot(admitted_pin):
+            raise ValueError("selection receipt differs from admitted specialization pin")
         validate_selection(snapshot, selected.references)
         self.catalog.revalidate(snapshot, selected.references)
         if not {r.skill_id for r in selected.references}.issubset(self.granted_skill_ids):

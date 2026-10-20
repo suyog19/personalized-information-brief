@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Awaitable, Callable
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, cast
 
 from pydantic import BaseModel, ValidationError
 
@@ -11,6 +11,7 @@ from pib.agents.brief_composer import BriefComposer
 from pib.agents.research.agent import (
     ResearchAgent,
     ResearchReviewer,
+    research_input_json,
     research_investigation_binding,
 )
 from pib.agents.research.attention import ATTENTION_PROMPT_VERSION, ATTENTION_REVIEW_PROMPT_VERSION
@@ -108,6 +109,7 @@ from pib.runtime.records import AgentRunRecord, OperationStatus, RuntimeOperatio
 from pib.runtime.tool import RuntimeTool, tool_operation_ref
 from pib.runtime.tool_batch import execute_tool_batch
 from pib.specialization import SkillCatalogSnapshot, SkillRef, SpecializationCatalog
+from pib.specialization.consumption import SpecializationSession, selection_privacy_document
 from pib.tools.discovery import DISCOVERY_CATALOG_VERSION, DiscoveryCapability, DiscoveryChoice
 from pib.tools.models import ToolPolicy, ToolRequest, ToolResponse
 from pib.tools.ports import ToolProvider
@@ -176,7 +178,7 @@ def research_versions(program: ResearchProgram) -> VersionEnvelope:
             "research-storage": "v0.1",
             "research-revision": RESEARCH_REVISION_VERSION,
             "research-contradiction": "v0.1",
-            "specialization": "v0.2",
+            "specialization": "v0.3",
             "evidence-sufficiency": SUFFICIENCY_VERSION,
             "platform-iam": "v0.2",
             **(
@@ -422,8 +424,12 @@ class ResearchExecution:
         privacy: PrivacyReview | None = None,
         focused_check: Callable[[Principal, ResearchLaunch], Awaitable[None]] | None = None,
         specialization_catalog: SpecializationCatalog | None = None,
+        specialization_session: Callable[[Principal, str], Awaitable[SpecializationSession | None]]
+        | None = None,
     ) -> None:
         self.specialization_catalog = specialization_catalog or default_specialization_catalog()
+        self.specialization_session = specialization_session
+        self._skill_sessions: dict[str, SpecializationSession] = {}
         self.focused_check = focused_check
         self.model, self.operations, self.sessions, self.artifacts = (
             model,
@@ -555,7 +561,7 @@ class ResearchExecution:
         specialization: dict[str, Any] = {}
         if launch.program.specialization_skill_ids:
             if (
-                request.versions.capability_versions.get("specialization") != "v0.2"
+                request.versions.capability_versions.get("specialization") != "v0.3"
                 or request.versions.capability_versions.get("evidence-sufficiency")
                 != SUFFICIENCY_VERSION
             ):
@@ -895,7 +901,11 @@ class ResearchExecution:
         ):
             raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_DIALOGUE_EXPIRED_OR_CHANGED")
 
+        specialization: SpecializationSession | None = None
+
         async def context_check() -> None:
+            if specialization is not None:
+                await specialization.revalidate()
             if not await self.sessions.program_ready(launch.program):
                 raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_PROGRAM_UNAVAILABLE")
             if "specialization_catalog" in working:
@@ -980,6 +990,36 @@ class ResearchExecution:
             self.artifacts, self.authorization, principal, run_ref, record.snapshot.agent_run_id
         )
         await gate.check()
+        if self.specialization_session is not None:
+            specialization = await self.specialization_session(
+                principal, record.snapshot.agent_run_id
+            )
+            if specialization is not None and "specialization_catalog" in working:
+                specialization.admit_catalog(
+                    SkillCatalogSnapshot.model_validate(working["specialization_catalog"])
+                )
+        elif launch.program.specialization_skill_ids:
+            # Legacy admitted Research grants use the same pre-action consumption boundary.
+            key = record.snapshot.agent_run_id
+            specialization = self._skill_sessions.get(key)
+            if specialization is None:
+                specialization = SpecializationSession(
+                    self.specialization_catalog,
+                    launch.program.specialization_skill_ids,
+                    context_ref=key,
+                    check=gate.check,
+                    admitted_catalogs=(
+                        SkillCatalogSnapshot.model_validate(working["specialization_catalog"]),
+                    ),
+                    load_record=(
+                        lambda ref: cast(Any, self.operations).operation(principal, key, ref)
+                    )
+                    if hasattr(self.operations, "operation")
+                    else None,
+                )
+                if len(self._skill_sessions) >= 128:
+                    self._skill_sessions.pop(next(iter(self._skill_sessions)))
+                self._skill_sessions[key] = specialization
         intent = await self.canonical.get_version(
             principal,
             str(launch.start.input["conversation_id"]),
@@ -1192,7 +1232,9 @@ class ResearchExecution:
                 ):
                     from pib.application.task_privacy_outputs import research_output_document
 
-                    document = research_output_document(output_type, response.output, context)
+                    document = selection_privacy_document(request, response, output_type)
+                    if document is None:
+                        document = research_output_document(output_type, response.output, context)
                     permitted = await self.privacy.permit_task_context(principal, document)
                 else:
                     permitted = (
@@ -1236,7 +1278,7 @@ class ResearchExecution:
                 model,
                 json.dumps(
                     {
-                        **context.model_dump(mode="json"),
+                        **json.loads(research_input_json(context)),
                         "available_fulfilment_capabilities": capabilities.available_capabilities,
                         "fulfilment_capability_catalogue": capabilities.model_dump(mode="json"),
                         "operating_limits": record.limits.model_dump(mode="json"),
@@ -1245,6 +1287,7 @@ class ResearchExecution:
                 ),
                 action_ref + ":fulfilment",
                 max_output_tokens=record.limits.max_output_tokens,
+                specialization=specialization,
             )
             if not set(fulfilment_proposal.basis_refs).issubset(set(intent.provenance_refs)):
                 raise ValueError("fulfilment fulfilment_proposal has foreign provenance")
@@ -1266,6 +1309,7 @@ class ResearchExecution:
             )
             return StepResult(working_state=working, result_ref="fulfilment-result:" + run_ref)
         agent = ResearchAgent(
+            specialization=specialization,
             qualification_provenance_version="v0.3"
             if record.snapshot.versions.capability_versions.get("attention-qualifications")
             == "v0.9"
@@ -1290,14 +1334,35 @@ class ResearchExecution:
             ),
         )
         decision = await agent.decide(context, operation_ref=action_ref + ":decide")
+        if specialization is not None:
+            binding = next(
+                (
+                    b
+                    for b in specialization.bindings
+                    if b.task_scope == "investigation" and not b.evaluator
+                ),
+                None,
+            )
+            if binding is not None:
+                context = context.model_copy(
+                    update={
+                        "specialization_catalog": binding.catalog,
+                        "selected_specializations": binding.references,
+                    }
+                )
         selected = tuple(
             dict.fromkeys((*context.selected_specializations, *decision.specializations))
         )
         if context.specialization_catalog is not None:
-            self.specialization_catalog.revalidate(context.specialization_catalog, selected)
-            # The same admitted decision selects providers and skills. Pin before tool use;
-            # later model calls and the independent reviewer consume exactly this attribution.
-            working["selected_specializations"] = [ref.model_dump(mode="json") for ref in selected]
+            (specialization.catalog if specialization else self.specialization_catalog).revalidate(
+                context.specialization_catalog, selected
+            )
+            # Expertise was selected and loaded before this substantive decision.
+            # Retain exact instruction attribution before authorized tool dispatch.
+            if "specialization_catalog" in working:
+                working["selected_specializations"] = [
+                    ref.model_dump(mode="json") for ref in selected
+                ]
             context = context.model_copy(update={"selected_specializations": selected})
         await context_check()
         await self.sessions.event(
@@ -1554,8 +1619,30 @@ class ResearchExecution:
         )
         context = context.model_copy(update={"history": tuple(next_history[-40:])})
         proposal = await agent.propose(context, operation_ref=action_ref + ":propose")
+        # An exhausted investigation can first consume expertise during synthesis.
+        if specialization is not None:
+            binding = next(
+                (
+                    b
+                    for b in specialization.bindings
+                    if b.task_scope == "investigation" and not b.evaluator
+                ),
+                None,
+            )
+            if binding is not None:
+                selected = binding.references
+                context = context.model_copy(
+                    update={
+                        "specialization_catalog": binding.catalog,
+                        "selected_specializations": selected,
+                    }
+                )
+                if "specialization_catalog" in working:
+                    working["selected_specializations"] = [
+                        r.model_dump(mode="json") for r in selected
+                    ]
         expected_investigation = research_investigation_binding(context)[1]
-        if context.specialization_catalog is not None:
+        if context.specialization_catalog is not None or specialization is not None:
             await self.sessions.event(
                 principal,
                 run_ref,
@@ -1567,8 +1654,17 @@ class ResearchExecution:
                     occurred_at=utc_now(),
                     data={
                         "investigation_fingerprint": expected_investigation,
-                        "catalog_fingerprint": working["specialization_catalog_fingerprint"],
+                        "catalog_fingerprint": fingerprint(
+                            context.specialization_catalog.model_dump(mode="json")
+                        )
+                        if context.specialization_catalog is not None
+                        else None,
                         "selected": [ref.model_dump(mode="json") for ref in selected],
+                        **(
+                            {"selection_operation_ref": binding.selection_operation_ref}
+                            if specialization is not None and binding is not None
+                            else {}
+                        ),
                     },
                 ),
             )
@@ -1586,6 +1682,7 @@ class ResearchExecution:
         )
         review = await ResearchReviewer(
             model=model,
+            specialization=specialization,
             max_output_tokens=min(5000, record.limits.max_output_tokens),
             sufficiency_review=record.snapshot.versions.capability_versions.get(
                 "evidence-sufficiency"
@@ -1738,6 +1835,7 @@ class ResearchExecution:
                     principal,
                     (need,),
                     model=model,
+                    specialization=specialization,
                     operation_key=run_ref + ":attention",
                     runtime_run_ref=record.snapshot.agent_run_id,
                     expires_at=deadline,
@@ -1872,6 +1970,7 @@ class ResearchExecution:
                 assert brief_input is not None
                 composition = await BriefComposer(
                     model,
+                    specialization=specialization,
                     max_output_tokens=min(5000, record.limits.max_output_tokens),
                     max_attempts=self.composition_attempts,
                     rendering_contract_enabled=record.snapshot.versions.capability_versions.get(

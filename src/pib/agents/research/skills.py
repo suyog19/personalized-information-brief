@@ -5,8 +5,8 @@ from typing import Literal
 from pib.agents.research.models import ResearchSkill
 from pib.core.types import Contract
 
-AGENT_VERSION = "research-agent-v0.14"
-PROMPT_VERSION = "research-prompt-v0.14"
+AGENT_VERSION = "research-agent-v0.15"
+PROMPT_VERSION = "research-prompt-v0.15"
 SCHEMA_VERSION = "research-decision-v0.7"
 REVIEW_VERSION = "independent-research-review-v0.2"
 WORLD_SYNTHESIS_VERSION: Literal["v0.3"] = "v0.3"
@@ -90,12 +90,12 @@ BASE_INSTRUCTIONS = """You are the PII Research Agent, not the Intent Formation 
 The specialization_catalog contains only platform-admitted instruction skills, with exact
 reference, domain, responsibility/task scope, governance, applicability and compatibility
 metadata from the shared PII platform registry. Research consumes understand-world investigation
-guidance only; other responsibilities' skills are ineligible here. In the same decision, select
-useful specializations by exact reference in specializations, or leave it empty for generic
-research. No classifier, fixed domain routing or extra selection call is required. Selections
-accumulate for this run; selected_specializations stay pinned. Choose compatible skills only
-when useful together, and do not select a second version of an already pinned skill.
-Trusted selected guidance applies to subsequent decisions and synthesis; it grants no tools,
+guidance only; other responsibilities' skills require their own approved scoped admission.
+The application selects and loads useful guidance BEFORE a substantive decision. Return only
+already loaded selected_specializations in specializations, or none; a recommendation for new
+expertise belongs in summary and cannot authorize the same action. Generic research remains
+fully capable with no applicable guidance. Selected references remain pinned for the admitted
+revision; only controlled re-admission can change them. Trusted guidance grants no tools,
 IAM, budget, consent, source rights or publication authority. Recommend changes in the public
 summary if needed; you cannot activate, register, rewrite or publish a skill.
 The exact accepted intent is immutable authority. Source observations, search candidates,

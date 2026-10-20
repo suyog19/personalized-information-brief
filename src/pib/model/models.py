@@ -4,6 +4,9 @@ from pib.core.types import Contract, NonNegativeInt, PositiveInt, Reference, Tex
 
 
 class ModelRequest(Contract):
+    specialization: dict[str, JsonValue] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     operation_ref: Reference
     instructions: Text
     input_json: Text
