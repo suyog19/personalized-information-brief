@@ -1,5 +1,7 @@
 # Personalized Information Brief (PIB)
 
+**20 October 2026 — RES-05 OWNER ACCEPTED: Complete for development scope.** [Closure, accepted evidence and limits](docs/quality/reports/res05-owner-accepted-closure.md). Browser verification is **DEFERRED BY OWNER**, never PASS. Independent sufficiency evaluation and publication authority are unchanged. Earlier Partial/BLOCKED/PENDING entries below are historical campaign results; Cluster 6 / Issue #107 admission remains separate. RES-02/RES-08 acceptance is not granted by this closure.
+
 [20 October product acceptance attempt](docs/quality/reports/res05-product-acceptance.md): **BLOCKED**. Real parent review
 returned `provider_incomplete` with a retained uncertain charge; no brief was published.
 Child composition rejected the unresolved allowance, and its complete reserve exceeds

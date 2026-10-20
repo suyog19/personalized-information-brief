@@ -342,7 +342,7 @@ def test_authoritative_workbook_statuses_are_derived() -> None:
     rows = workbook_rows(ROOT / "docs/product/pii-functional-capability-baseline.xlsx")
     assert len(rows) == 78
     assert {r["id"]: r["status"] for r in rows if r["id"] in {"RES-05", "BRF-06", "USR-09"}} == {
-        "RES-05": "Partial",
+        "RES-05": "Complete",
         "BRF-06": "Partial",
         "USR-09": "Partial",
     }
