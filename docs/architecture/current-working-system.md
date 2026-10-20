@@ -1,3 +1,12 @@
+**20 October 2026: Specialization v0.3 engineering candidate.** Shared optional domain
+expertise now has scoped application wiring across existing semantic consumers,
+pre-action guidance and separate evaluator criteria. Empty and partial catalogs
+retain generic operation. [Architecture](../architecture/specialization-v0.3.md),
+[consumer matrix](../implementation/specialization-v0.3-semantic-consumer-matrix.md)
+and [engineering evidence](../implementation/cluster7-specialization-v0.3-report.md).
+Owner acceptance and live semantic validation remain pending. RES-05 accepted evidence,
+browser deferral and all workbook statuses are unchanged. Earlier entries are historical.
+
 # Current working PIB system (development baseline)
 
 **20 October 2026: integrated RES module engineering increment.** Research v0.14

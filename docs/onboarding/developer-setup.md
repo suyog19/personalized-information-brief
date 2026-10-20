@@ -473,3 +473,16 @@ versions affect new runs; existing pins remain exact until explicitly disabled o
 deprecated. A deployment must retain approved older definitions for existing pins.
 Changing active content or grants is never permission to resume an older financial
 campaign or bypass runtime version compatibility.
+
+## Optional specialization development
+
+Specialization v0.3 is explicitly injected at trusted composition through
+`pib.bootstrap.specialization.SpecializationPolicy(catalog, granted_skill_ids,
+approval_ref)`. Do not enable real models, providers or IAM accounts to test it.
+The default remains generic, including topics absent from the catalog. Use Python
+3.11 and `tests/unit/test_specialization_consumption.py`,
+`test_semantic_consumer_specialization.py`, `test_specialization_bootstrap.py` and
+`test_specialization_domains.py` for unpaid controls. Real PostgreSQL/Dapr scenarios
+use the repository's isolated TEST lifecycle, synthetic owners, scripted models and
+fixture sources; deployment credentials, credits, DEV volumes and historical ledgers
+are not test substitutes. See the v0.3 engineering report for reproducible commands.

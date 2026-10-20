@@ -119,3 +119,86 @@ controls, not a measurement of model applicability choice or domain correctness.
 Actual model-consumer wiring, PostgreSQL/Dapr and independent integrated review
 are reported separately by the coordinator. No paid model/provider calls or use
 of provider credits occurs in this amendment.
+
+## Shared consumption and first-action effectiveness
+
+`pib.specialization.consumption.SpecializationSession` wraps the caller's authorized
+**durable** ModelPort, not a raw transport. Each responsibility/task receives only
+a bounded applicability catalog initially. A selection-only structured decision
+precedes the first substantive call whenever that scope has eligible definitions.
+The selected exact ID/version/digest is validated before its full instructions are
+loaded. The substantive decision therefore has the expertise available, including
+Intent's first interpretation and Research's first provider/query choice. No keyword
+router, mandatory specialization, extra classifier service or executable skill is used.
+
+This has a deliberate bootstrap limit: the selector judges applicability from the
+already authorized task and bounded descriptions before seeing full domain guidance.
+It must not interpret/finalize the substantive answer. An eligible scope adds one
+reserved, metered selection operation per admitted revision, even if it selects none.
+Empty scopes add none. Distinct tasks need independent applicability decisions, not
+an automatic cross-responsibility instruction copy. Prior selected domain/reference
+metadata supplies continuity within the session; full upstream instructions do not.
+Composed scopes share one substantive call after their scoped selections. This cost
+has deterministic control-path evidence; reduced semantic error is not established.
+
+Selection receipts persist the complete admitted catalog and exact references in
+existing Runtime operation attribution. Application calls retain scope, revision,
+selection-operation identity and selected ID/version/digest; composed scopes retain
+all contributions. Restart loads the original successful receipt before consulting
+new active versions. An incomplete/ambiguous selection never retries implicitly.
+A legacy Research admission also pins its catalog before its first selection.
+A new user turn or explicit application context revision admits a new selection;
+ordinary evidence accumulation retains the investigation pin. Current evidence is
+still supplied to every material decision. Registering/upgrading content does not
+rewrite historical calls, observations, judgments or accepted outcomes.
+
+## Optionality is a platform invariant
+
+Ordinary PII operation does not depend on AI/ML, Cricket or any specialization.
+Partial coverage is independently evaluated at each exact responsibility/task.
+No applicable or eligible skill is normal generic operation when no skill is
+explicitly required. Generic capabilities, evidence requirements, consent, IAM,
+privacy, source rights, financial controls and independent review remain binding.
+An upstream specialization is useful context, never a downstream requirement or grant.
+
+There is no per-topic negative cache. An empty catalog is checked again on a future
+operation. Newly registered, approved, activated **and granted** definitions can be
+used without consumer redesign. A valid explicit no-skill semantic choice is retained
+only for its admitted task revision. An explicitly pinned legacy Research admission,
+including an empty snapshot, belongs to that investigation rather than a topic cache;
+a new investigation or controlled context revision refreshes it. Ordinary unpinned
+empty discovery is never cached. Future operations/revisions discover current
+eligibility. In-flight selections preserve admitted versions; revocation, changed
+content, invalid references and corrupted configured control state cannot be hidden
+by generic fallback. Controlled re-admission is required after invalidation.
+
+The application opts in using `SpecializationPolicy`, bound to owner/run checks and
+existing Runtime authorization. Policy identity and instruction grants form part of
+its deployment configuration, preventing a retained specialized run from silently
+resuming with the feature removed. This grants no model spend, tools or live provider
+transport. Default composition stays generic; no DEV/production enablement is implied.
+
+## Independent review remains independent
+
+Research review sees actor attribution and catalog applicability metadata; it does
+not receive actor instruction bodies in its instructions or task data. Planning also
+receives Research catalog metadata rather than another responsibility's full guidance.
+Separately scoped evaluator definitions are independently versioned criteria and cannot
+change sufficiency or publication authority. Intent Fidelity, Attention review, Brief
+Fidelity, conversation review and feedback review retain their existing objections and
+vetoes. Ordinary learning has an existing combined interpretation/self-review call;
+this increment does not invent a separate critic or claim independent evaluation there.
+The feedback-derived learning path retains its existing separate critic.
+
+See the [consumer inventory](../implementation/specialization-v0.3-semantic-consumer-matrix.md)
+and [consolidated engineering evidence](../implementation/cluster7-specialization-v0.3-report.md).
+
+## Recorded cross-boundary review
+
+The [independent domain/Research review](../implementation/specialization-v0.3-research-domain-independent-review.md)
+inspects domain content and coordinator Research/consumption changes, explicitly
+excluding its author's own application/bootstrap/database changes. The complementary
+cross-boundary review and actual verification are linked in the engineering report.
+These are internal independent engineering reviews, not real-model semantic acceptance
+or owner closure. Original same-version approvals remain immutable; these review
+records are additional evidence rather than rewritten historical approval records.

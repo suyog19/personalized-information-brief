@@ -197,3 +197,20 @@ Consumption/selection/revalidation: `src/pib/specialization/consumption.py`.
 Attribution: `src/pib/model/models.py`, `src/pib/runtime/model.py`.
 There is no second registry or implied second application integration where a semantic
 consumer does not exist. Tests and actual results are in the consolidated report.
+
+### Boundaries of direct coverage
+
+World/change guidance is applied inside the actual existing Research semantic
+queries/synthesis, not deterministic World persistence. There is no second World
+agent or extra mandatory pipeline stage. Ordinary learning's production ModelPort
+path receives learning guidance; the legacy injected opaque `SemanticLearningPort`
+adapter has no instruction-selection interface and remains generic. Feedback-derived
+learning retains its existing separate critic. Presentation-only product projections,
+raw transport adapters, IAM, privacy enforcement and ledgers remain generic deterministic
+components; their upstream authorized semantic results may benefit indirectly.
+
+A newly active catalog entry between an already generic final decision and synthesis
+can require controlled re-admission rather than changing the historical decision.
+An explicitly admitted empty legacy Research snapshot is retained until a new run or
+context revision; this is run attribution, not a permanent negative topic cache.
+All normal unpinned empty catalogs refresh without added selector calls or waiting.
