@@ -1,5 +1,7 @@
 """Authored, trusted TEST instruction records; never semantic-quality evidence."""
 
+import json
+
 from pib.bootstrap.specialization import SpecializationPolicy
 from pib.model.models import ModelResponse, ModelUsage
 from pib.specialization.catalog import SkillApproval, SpecializationCatalog, TrustedSpecialization
@@ -68,8 +70,37 @@ class SelectingModel:
                 model="unpaid",
                 usage=ModelUsage(cost_usd=0),
             )
+        actor_context = request.actor_specialization_context
+        if actor_context:
+            assert json.loads(request.input_json)["actor_specialization_context"] == list(
+                actor_context
+            )
+            assert "ACTOR_GUIDANCE" not in json.dumps(actor_context)
+            assert all(entry["selected"] for entry in actor_context)
+            assert all(
+                set(entry)
+                == {
+                    "context_ref",
+                    "revision_ref",
+                    "responsibility",
+                    "task_scope",
+                    "selection_operation_ref",
+                    "selected",
+                }
+                for entry in actor_context
+            )
         if request.specialization:
             is_evaluator = request.specialization["evaluator"]
+            if is_evaluator:
+                assert actor_context
+                actor_scopes = {
+                    r.specialization["task_scope"]
+                    for r, _ in self.calls[:-1]
+                    if r.specialization
+                    and r.specialization["phase"] == "application"
+                    and not r.specialization["evaluator"]
+                }
+                assert {entry["task_scope"] for entry in actor_context} <= actor_scopes
             assert ("EVALUATOR_CRITERIA" in request.instructions) is is_evaluator
             assert ("ACTOR_GUIDANCE" in request.instructions) is not is_evaluator
         response = await self.delegate.generate(request, output_type)

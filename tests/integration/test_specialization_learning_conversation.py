@@ -112,7 +112,10 @@ def test_conversation_actual_author_and_review_scope_or_generic_zero_extra_calls
     run(exercise())
 
 
-def test_feedback_author_and_independent_review_have_separate_skills_without_effects():
+@pytest.mark.parametrize("critic_eligible", [False, True])
+def test_feedback_author_and_independent_review_have_separate_skills_without_effects(
+    critic_eligible,
+):
     class NoEffects(WireModel):
         async def generate(self, request, output_type):
             if output_type is FeedbackInterpretation:
@@ -146,10 +149,14 @@ def test_feedback_author_and_independent_review_have_separate_skills_without_eff
             authorization=Authority(),
             telemetry=PostgresTelemetry(db.dsn),
         )
-        catalog = catalog_for(
-            ("learn-and-adapt", "feedback"), ("learn-and-adapt", "feedback-evaluation")
+        scopes = [("learn-and-adapt", "feedback")]
+        if critic_eligible:
+            scopes.append(("learn-and-adapt", "feedback-evaluation"))
+        catalog = catalog_for(*scopes)
+        granted = (
+            ("test-feedback", "test-feedback-evaluation") if critic_eligible else ("test-feedback",)
         )
-        versions = configure_policy(runtime, catalog, ("test-feedback", "test-feedback-evaluation"))
+        versions = configure_policy(runtime, catalog, granted)
         dispatcher = FeedbackDispatcher(
             sources,
             runtime,
@@ -174,14 +181,28 @@ def test_feedback_author_and_independent_review_have_separate_skills_without_eff
         event = row["request"]["agent_run_id"]
         result = await runtime.advance(event)
         assert result["status"] == "COMPLETED", result
-        assert len(model.calls) == 4
+        expected_calls = 4 if critic_eligible else 3
+        assert len(model.calls) == expected_calls
+        semantic_requests = [r for r, t in model.calls if t is not SkillSelection]
         assert [
-            r.specialization["task_scope"] for r, t in model.calls if t is not SkillSelection
-        ] == ["feedback", "feedback-evaluation"]
+            r.specialization["task_scope"] if r.specialization else "generic"
+            for r in semantic_requests
+        ] == ["feedback", "feedback-evaluation" if critic_eligible else "generic"]
+        critic_request = semantic_requests[-1]
+        assert critic_request.actor_specialization_context
+        async with db.transaction() as cx:
+            row = await (
+                await cx.execute(
+                    "SELECT record->'attribution'->'actor_specialization_context' AS context "
+                    "FROM pii.operations WHERE run_id=%s AND operation_ref=%s",
+                    (event, critic_request.operation_ref),
+                )
+            ).fetchone()
+        assert row["context"] == list(critic_request.actor_specialization_context)
         assert not learner.calls and not await knowledge.list_active(owner)
         assert await dispatcher.effects.reconcile(owner, feedback.feedback_ref) == ()
         await runtime.advance(event)
-        assert len(model.calls) == 4
+        assert len(model.calls) == expected_calls
         await db.close()
 
     run(exercise())
