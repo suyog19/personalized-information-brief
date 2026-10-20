@@ -1,0 +1,141 @@
+{
+  "version": "res05-final-functional-acceptance-v0.1",
+  "date": "2026-10-20",
+  "branch": "feat/res05-functional-acceptance",
+  "integration_baseline": "c04a2425d6d22b975e50174a4f7ba5e396d21d3f",
+  "execution_source_revision": "7da14da65c3c20afc8edc2ee13faff2ee4946031",
+  "authorization_ref": "OWNER_RES05_FINAL_FUNCTIONAL_ACCEPTANCE_20261020_USD20_86_CALLS",
+  "disposition": "BLOCKED",
+  "parent": {
+    "result": "PASS",
+    "assessment": "SUFFICIENT",
+    "independent_review": "ACCEPT",
+    "review_disposition": "SUPPORTED",
+    "composition": "PUBLISHED",
+    "fidelity": "ACCEPT",
+    "new_briefs": 1,
+    "visible_briefs_including_history": 2,
+    "source_inspections": 2,
+    "findings": 5,
+    "citations_resolve_to_retained_originals": true,
+    "review_limitations_preserved": true,
+    "runtime_model_operations": 7,
+    "inclusive_model_calls": 14,
+    "estimated_charge_usd": 0.211106
+  },
+  "child": {
+    "result": "BLOCKED",
+    "sponsor_conversation": "FAILED",
+    "control_category": "AUTHORIZATION_DENIED",
+    "control_code": "CONVERSATION_CONTEXT_DENIED",
+    "inclusive_model_calls": 2,
+    "estimated_charge_usd": 0.025976,
+    "focused_research_admitted": false,
+    "source_inspection": "NOT_RUN",
+    "independent_child_review": "NOT_RUN",
+    "result_delivery": "NOT_RUN",
+    "parent_canonical_and_edit_token_unchanged": true,
+    "parent_brief_history_unchanged": true,
+    "privacy_reason_category_and_part_locators_retained": false,
+    "privacy_root_cause": "UNKNOWN; no reclassification, model retry or bypass attempted"
+  },
+  "financial": {
+    "status": "STOPPED_ON_PRIVACY_CONTEXT_VETO",
+    "reason": "CONVERSATION_CONTEXT_DENIED",
+    "provider_calls": 16,
+    "settled_calls": 16,
+    "estimated_charge_usd": 0.237082,
+    "unknown_provider_exposure_usd": 0,
+    "held_child_activity_bound_usd": 8.6336,
+    "held_activity_includes_child_settled_usd": 0.025976,
+    "unused_activity_capacity_not_released_usd": 8.607624,
+    "gross_parent_settlement_plus_held_child_usd": 8.844706,
+    "no_retry": true,
+    "no_reserve_release": true,
+    "parent_result": "PASS",
+    "child_result": "BLOCKED_BEFORE_RESEARCH_ADMISSION",
+    "owner_manual_acceptance": "NOT_RUN",
+    "historical_files_unchanged": 340,
+    "ledger_sha256": "1649e1215326d02fd5e75b23d1f31e3f4ccc6b71ebc33d4c29fd9ea222d6f9a6"
+  },
+  "operation_profiles_observed": {
+    "decision": {
+      "calls": 3,
+      "estimated_charge_usd": 0.067172,
+      "max_actual_input_bytes": 54069,
+      "configured_output_tokens": 1536
+    },
+    "privacy": {
+      "calls": 9,
+      "estimated_charge_usd": 0.049206,
+      "max_actual_input_bytes": 42958,
+      "configured_output_tokens": 1024
+    },
+    "synthesis": {
+      "calls": 1,
+      "estimated_charge_usd": 0.04386,
+      "max_actual_input_bytes": 64208,
+      "configured_output_tokens": 8192
+    },
+    "evaluation": {
+      "calls": 1,
+      "estimated_charge_usd": 0.043482,
+      "max_actual_input_bytes": 58433,
+      "configured_output_tokens": 6144
+    },
+    "composition": {
+      "calls": 1,
+      "estimated_charge_usd": 0.0183,
+      "max_actual_input_bytes": 24012,
+      "configured_output_tokens": 6144
+    },
+    "fidelity": {
+      "calls": 1,
+      "estimated_charge_usd": 0.015062,
+      "max_actual_input_bytes": 25655,
+      "configured_output_tokens": 4096
+    }
+  },
+  "usage": {
+    "input_tokens": 94471,
+    "output_tokens_including_reasoning": 4814,
+    "reasoning_tokens_already_in_output": 917
+  },
+  "browser": {
+    "agent_real_ui_verification": "NOT_RUN: no PIB session, local API/UI stopped",
+    "owner_manual_acceptance": "NOT_RUN",
+    "steps_private_path": "local-dev-private/res05-capacity-acceptance-20261020/execution/owner-browser-steps.md"
+  },
+  "verification": {
+    "focused_pytest": {
+      "passed": 49,
+      "seconds": 4.85
+    },
+    "focused_vitest": {
+      "passed": 57,
+      "files": 3,
+      "seconds": 4.31
+    },
+    "new_synthetic_postgres_dapr_suite": "NOT_RUN: no production change; actual authorized parent exercised native PostgreSQL/Dapr",
+    "ruff_mypy_full_suites": "NOT_RUN: no production source changes",
+    "historical_files_sha256_verified_unchanged": 340,
+    "production_corrections": false,
+    "paid_search_calls": 0,
+    "semantic_campaigns_repeated": false,
+    "hosted_ci": false,
+    "pr_opened": false,
+    "merged": false,
+    "deployed": false,
+    "workbook_changed": false
+  },
+  "private_evidence": {
+    "ledger.json": "1649e1215326d02fd5e75b23d1f31e3f4ccc6b71ebc33d4c29fd9ea222d6f9a6",
+    "closure.json": "b331df31d9ab7e93640fc352bbccdd7216fcb61b8c0f91290ecc0130142f5007",
+    "parent-completion.json": "6da22e9596a4f0260f52ccf8d62644f5a5f8227989024c4b7435d203a2aaba7d",
+    "parent-runtime.json": "fd09bf23fa7e6a7d21d32c71cb5e382887591c49319d2c19042609c9eb89532d",
+    "parent-published-record.json": "bd497a0b4c89515f839b39a47752d9208ed8407622918fce37a307484f4189fe",
+    "parent-original-inspected-observations.json": "235e1b9ec419fadf2b7ab3c8e6749c1e0ad462b0942cf6f14ee258f4f3550799",
+    "child-conversation-runtime.json": "281f36ba711e376014b18359b6cf75b717f0ee39cf7232226f80d6fb638febc7",
+    "terminal-inspection.json": "48ea49324cf81c026d9cecad7361d98515013773b2839c9ab215ca681c020d73"
+  }
+}
