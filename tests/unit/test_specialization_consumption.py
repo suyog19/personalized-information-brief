@@ -541,3 +541,41 @@ def test_durable_replay_unselected_revocation_keeps_selected_pin_and_history():
         assert len([kind for _, kind in gateway.calls if kind is SkillSelection]) == 1
 
     asyncio.run(scenario())
+
+
+def test_explicit_empty_legacy_admission_stays_generic_until_controlled_revision():
+    async def scenario():
+        catalog = domain_skill_catalog()
+        catalog.deactivate(AI_ML_RESEARCH.skill_id)
+        pinned = catalog.snapshot(
+            (AI_ML_RESEARCH.skill_id,),
+            responsibility="understand-world",
+            task_scope="investigation",
+        )
+        assert pinned.definitions == ()
+        retained = pinned.model_dump_json()
+        gateway = ScriptedGateway()
+        original = SpecializationSession(
+            catalog,
+            (AI_ML_RESEARCH.skill_id,),
+            context_ref="admitted:legacy-run",
+            check=authorized,
+            admitted_catalogs=(pinned,),
+        )
+        model = original.model(gateway, "understand-world", "investigation")
+        await model.generate(request(), Output)
+        catalog.activate(AI_ML_RESEARCH.reference)
+        # Explicit run admission is distinct from an optional discovery miss: do not
+        # change that run's granted version set merely because active config changes.
+        await model.generate(request("task:2"), Output)
+        assert [kind for _, kind in gateway.calls] == [Output, Output]
+        revised = original.revise("explicit-new-admission")
+        await revised.model(gateway, "understand-world", "investigation").generate(
+            request("task:3"), Output
+        )
+        assert [kind for _, kind in gateway.calls] == [Output, Output, SkillSelection, Output]
+        assert revised.bindings[0].references == (AI_ML_RESEARCH.reference,)
+        assert original.bindings == ()
+        assert pinned.model_dump_json() == retained
+
+    asyncio.run(scenario())

@@ -231,3 +231,41 @@ def test_change_interpretation_guidance_precedes_world_synthesis_and_keeps_fresh
     with pytest.raises(ValueError):
         run(agent.propose(context, operation_ref="world:historical-is-not-fresh"))
     assert len([schema for _, schema in model.calls if schema is SkillSelection]) == 3
+
+
+def test_exhausted_allowance_selects_before_local_finish_and_reuses_pin_for_synthesis():
+    context, expected, session, model = setup("ai-ml")
+    context = context.model_copy(update={"remaining_actions": 0})
+    agent = ResearchAgent(model=model, specialization=session)
+    decision = run(agent.decide(context, operation_ref="exhausted:finish"))
+    assert decision.action == "finish"
+    assert [schema for _, schema in model.calls] == [SkillSelection]
+    binding = next(b for b in session.bindings if b.task_scope == "investigation")
+    assert decision.specializations == binding.references
+    assert decision.specializations
+    context = context.model_copy(
+        update={
+            "specialization_catalog": binding.catalog,
+            "selected_specializations": decision.specializations,
+        }
+    )
+    actual = run(agent.propose(context, operation_ref="exhausted:propose"))
+    assert actual.outcome == expected.outcome
+    assert actual.world_knowledge.context == context.world_context
+    assert [schema for _, schema in model.calls] == [
+        SkillSelection,
+        SkillSelection,
+        SkillSelection,
+        WorldResearchSynthesis,
+    ]
+    assert ResearchDecision not in [schema for _, schema in model.calls]
+    material = model.calls[-1][0]
+    selected = next(d for d in binding.catalog.definitions if d.reference in binding.references)
+    assert selected.instructions in material.instructions
+    assert material.specialization["selected"] == [
+        r.model_dump(mode="json") for r in decision.specializations
+    ]
+    assert material.specialization["selection_operation_ref"] == binding.selection_operation_ref
+    assert json.loads(material.input_json)["selected_specializations"] == [
+        r.model_dump(mode="json") for r in decision.specializations
+    ]
