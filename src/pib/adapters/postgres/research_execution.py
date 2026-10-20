@@ -16,6 +16,7 @@ from pib.adapters.postgres.research import (
     storage_record,
 )
 from pib.adapters.postgres.world import commit_world
+from pib.agents.research.specializations import SkillCatalogSnapshot, SkillRef, validate_selection
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.errors import ErrorCategory
 from pib.core.final_brief import BriefComposition
@@ -489,6 +490,49 @@ class PostgresResearchSessions:
                 else None
             )
             working = runtime["record"].get("working_state", {}) if runtime else {}
+            expected_investigation = None
+            if launch and launch.program.specialization_skill_ids:
+                receipt = await (
+                    await cx.execute(
+                        "SELECT body FROM pii.research_events WHERE owner_scope=%s "
+                        "AND run_ref=%s AND event_ref=%s",
+                        (scope, run_ref, completion.review.assessment_ref + ":context"),
+                    )
+                ).fetchone()
+                latest_decision = await (
+                    await cx.execute(
+                        "SELECT event_ref,body FROM pii.research_events WHERE owner_scope=%s "
+                        "AND run_ref=%s AND body->>'kind'='research.decision' "
+                        "ORDER BY sequence DESC LIMIT 1",
+                        (scope, run_ref),
+                    )
+                ).fetchone()
+                data = receipt["body"].get("data", {}) if receipt else {}
+                pinned_body = working.get("specialization_catalog")
+                if (
+                    not pinned_body
+                    or not receipt
+                    or not latest_decision
+                    or latest_decision["event_ref"]
+                    != (completion.review.assessment_ref.removesuffix(":review") + ":decision")
+                    or data.get("catalog_fingerprint") != fingerprint(pinned_body)
+                    or data.get("catalog_fingerprint")
+                    != working.get("specialization_catalog_fingerprint")
+                    or data.get("selected")
+                    != latest_decision["body"].get("data", {}).get("specializations")
+                    or not data.get("investigation_fingerprint")
+                ):
+                    raise fail(
+                        ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH"
+                    )
+                pinned = SkillCatalogSnapshot.model_validate(pinned_body)
+                refs = tuple(SkillRef.model_validate(ref) for ref in data["selected"])
+                validate_selection(pinned, refs)
+                if not {ref.skill_id for ref in refs}.issubset(
+                    launch.program.specialization_skill_ids
+                ):
+                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SKILL_GRANT_CHANGED")
+                expected_investigation = data["investigation_fingerprint"]
             capabilities = (
                 runtime["record"]
                 .get("snapshot", {})
@@ -583,6 +627,7 @@ class PostgresResearchSessions:
                 world_knowledge_available=capabilities.get("world-review") == "v0.4",
                 focused_scope=focused,
                 continuity_review=continuity_enabled,
+                investigation_fingerprint=expected_investigation,
                 continuity_review_version="v0.7"
                 if capabilities.get("world-review") == "v0.7"
                 else "v0.6"

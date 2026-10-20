@@ -14,6 +14,9 @@ from pib.runtime.models import ResourceLimits, StartRequest
 
 
 class ResearchProgram(Contract):
+    specialization_skill_ids: tuple[str, ...] = Field(
+        default=(), max_length=8, exclude_if=lambda v: not v
+    )
     program_ref: str = Field(min_length=1, max_length=128)
     approval_ref: str = Field(min_length=1, max_length=512)
     approved_budget_usd: float = Field(gt=0, allow_inf_nan=False)
@@ -59,6 +62,10 @@ class ResearchProgram(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "ResearchProgram":
+        if len(set(self.specialization_skill_ids)) != len(self.specialization_skill_ids) or any(
+            not item.strip() or len(item) > 80 for item in self.specialization_skill_ids
+        ):
+            raise ValueError("specialization grants need distinct bounded identifiers")
         if self.communication_meaning_version and not self.attention_approval_ref:
             raise ValueError("reviewed communication meaning requires approved Attention")
         if self.attention_approval_ref and self.brief_composition_approval_ref is None:

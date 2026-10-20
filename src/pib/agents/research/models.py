@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field, HttpUrl, JsonValue, model_validator
 
+from pib.agents.research.specializations import SkillCatalogSnapshot, SkillRef, validate_selection
 from pib.core.canonicalization import CanonicalIntent
 from pib.core.conversation import FocusedInvestigationScope
 from pib.core.fulfilment import HistoricalResearchContext
@@ -37,6 +38,9 @@ class ResearchCandidate(Contract):
 
 
 class ResearchHistoryItem(Contract):
+    specializations: tuple[SkillRef, ...] = Field(
+        default=(), max_length=2, exclude_if=lambda v: not v
+    )
     request_fingerprint: str | None = Field(default=None, exclude_if=lambda value: value is None)
     provider_options: ProviderOptions | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -107,6 +111,12 @@ class HistoricalSourceLead(Contract):
 
 
 class ResearchInput(Contract):
+    specialization_catalog: SkillCatalogSnapshot | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    selected_specializations: tuple[SkillRef, ...] = Field(
+        default=(), max_length=2, exclude_if=lambda v: not v
+    )
     discovery_catalog_version: Literal["discovery-catalog-v0.1"] = DISCOVERY_CATALOG_VERSION
     discovery_capabilities: tuple[DiscoveryCapability, ...] = Field(default=(), max_length=10)
     historical_source_leads: tuple[HistoricalSourceLead, ...] = Field(default=(), max_length=40)
@@ -138,6 +148,11 @@ class ResearchInput(Contract):
 
     @model_validator(mode="after")
     def inspection_lineage(self) -> "ResearchInput":
+        if self.specialization_catalog is None:
+            if self.selected_specializations:
+                raise ValueError("specialization selection requires an admitted catalog")
+        else:
+            validate_selection(self.specialization_catalog, self.selected_specializations)
         capability_refs = [item.capability_ref for item in self.discovery_capabilities]
         tool_names = [item.tool_name for item in self.discovery_capabilities]
         if len(set(capability_refs)) != len(capability_refs) or len(set(tool_names)) != len(
@@ -161,6 +176,7 @@ class ResearchInput(Contract):
 
 
 class ResearchDecision(Contract):
+    specializations: tuple[SkillRef, ...] = Field(default=(), max_length=2)
     provider_options: ProviderOptions | None = None
     revalidation_reason: str | None = Field(default=None, min_length=1, max_length=1000)
     discovery_choices: tuple[DiscoveryChoice, ...] = Field(default=(), max_length=3)

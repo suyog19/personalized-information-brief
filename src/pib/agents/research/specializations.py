@@ -417,6 +417,7 @@ def default_specialization_catalog(
                 independent_evaluation_refs=(
                     "tests/unit/test_research_specializations.py",
                     "docs/implementation/cluster7-specialization-behaviors-v0.1.md",
+                    "docs/implementation/cluster7-res-module-independent-review-v0.1.md",
                 ),
             ),
         )

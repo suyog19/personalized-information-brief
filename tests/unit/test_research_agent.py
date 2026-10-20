@@ -69,8 +69,8 @@ def test_choice_is_model_owned_and_operation_is_caller_bound(action):
 
 def test_versioned_general_strategy_exposes_observed_gap_closure_and_stagnation_guidance():
     strategy = next(skill for skill in SKILLS if skill.name == "strategy")
-    assert AGENT_VERSION == "research-agent-v0.12"
-    assert PROMPT_VERSION == "research-prompt-v0.12"
+    assert AGENT_VERSION == "research-agent-v0.13"
+    assert PROMPT_VERSION == "research-prompt-v0.13"
     assert "actual gap closure" in strategy.guidance
     assert "specific new question" in strategy.guidance
     assert "another relevant admitted tactic" in strategy.guidance
@@ -299,7 +299,7 @@ def test_original_retained_dialogue_is_preserved_with_exact_intent_and_historica
     turns = (
         ResearchDialogueTurn(
             role="user",
-            text="Original wording — preserve  spacing.\nNext line",
+            text="Original wording â€” preserve  spacing.\nNext line",
             evidence_ref="utterance:original",
         ),
         ResearchDialogueTurn(

@@ -35,7 +35,11 @@ def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tran
         "prompt_version": recorded["prompt_version"],
         "environment": recorded["environment"],
         "execution_files": recorded["execution_files"],
+        "instructions": recorded["instructions"],
     }
+    # Archived spending authority remains bound to its original instruction digest.
+    # The approved RES module changed active instructions; never rewrite the manifest.
+    assert active["instructions"]["synthesis"] != recorded["instructions"]["synthesis"]
     assert set(recorded["execution_files"]) == set(active["execution_files"])
     assert {
         path
@@ -57,8 +61,8 @@ def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tran
     # criteria and financial ceiling remain frozen; paid preflight refuses drift.
     assert recorded["agent_version"] == "research-agent-v0.6"
     assert recorded["prompt_version"] == "research-prompt-v0.6"
-    assert active["agent_version"] == "research-agent-v0.12"
-    assert active["prompt_version"] == "research-prompt-v0.12"
+    assert active["agent_version"] == "research-agent-v0.13"
+    assert active["prompt_version"] == "research-prompt-v0.13"
     assert recorded["environment"]["python"].startswith("3.11.")
     assert set(recorded["environment"]) == {"python", "pydantic", "openai", "httpx", "botocore"}
     assert {name for name, case in study.cases().items() if case["paid_synthesis"]} == set(
@@ -154,7 +158,9 @@ def test_exact_requests_hide_answers_fit_inclusive_bound_and_keep_review_separat
     supplied = json.loads(review.calls[0][0].input_json)
     assert supplied["proposal"] == candidate.model_dump(mode="json")
     assert "expected_review" not in supplied
-    assert review.calls[0][0].prompt_version == "independent-research-review-v0.2"
+    assert review.calls[0][0].prompt_version == (
+        "independent-research-review-v0.2-contradiction-v0.1"
+    )
 
 
 @pytest.mark.parametrize(

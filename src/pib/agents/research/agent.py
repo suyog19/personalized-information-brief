@@ -6,6 +6,10 @@ from typing import Literal
 
 from pydantic import JsonValue
 
+from pib.agents.research.contradictions import (
+    RESEARCH_CONTRADICTION_GUIDANCE,
+    REVIEW_CONTRADICTION_GUIDANCE,
+)
 from pib.agents.research.discovery import discovery_requests
 from pib.agents.research.models import (
     ResearchDecision,
@@ -35,6 +39,7 @@ from pib.agents.research.skills import (
     WORLD_SYNTHESIS_INSTRUCTIONS_V02,
     WORLD_SYNTHESIS_VERSION,
 )
+from pib.agents.research.specializations import selection_guidance, validate_selection
 from pib.agents.research.sufficiency import (
     RESEARCH_GUIDANCE,
     REVIEW_PROMPT_VERSION,
@@ -133,6 +138,50 @@ def project_declared_publication(
     )
 
 
+def specialization_instructions(input: ResearchInput) -> str:
+    if input.specialization_catalog is None:
+        return ""
+    return selection_guidance(input.specialization_catalog, input.selected_specializations)
+
+
+def research_input_json(input: ResearchInput) -> str:
+    body = input.model_dump(mode="json")
+    if input.specialization_catalog is not None:
+        body["specialization_catalog"] = list(input.specialization_catalog.catalog_entries())
+    return json.dumps(body)
+
+
+def research_investigation_binding(input: ResearchInput) -> tuple[dict[str, JsonValue], str]:
+    """Exact public investigation context shared by reviewer and application receipt."""
+    investigation_body = {
+        key: input.model_dump(mode="json")[key]
+        for key in (
+            "inspection_windows",
+            "candidates",
+            "source_scopes",
+            "discovery_available",
+            "remaining_actions",
+        )
+    }
+    if input.specialization_catalog is not None:
+        investigation_body["specialization_catalog"] = input.specialization_catalog.model_dump(
+            mode="json"
+        )
+        investigation_body["selected_specializations"] = [
+            ref.model_dump(mode="json") for ref in input.selected_specializations
+        ]
+    investigation_digest = fingerprint(
+        {
+            "investigation": investigation_body,
+            "history": [h.model_dump(mode="json") for h in input.history],
+            "dialogue": [t.model_dump(mode="json") for t in input.original_dialogue],
+            "dialogue_status": input.dialogue_status,
+            "dialogue_limitations": input.dialogue_limitations,
+        }
+    )
+    return investigation_body, investigation_digest
+
+
 class ResearchAgent:
     def __init__(
         self,
@@ -166,9 +215,11 @@ class ResearchAgent:
                 operation_ref=operation_ref,
                 instructions=DECISION_INSTRUCTIONS
                 + RESEARCH_GUIDANCE
+                + RESEARCH_CONTRADICTION_GUIDANCE
+                + specialization_instructions(input)
                 + (GUIDANCE if input.advisory else "")
                 + (FOCUSED_GUIDANCE if input.focused_scope else ""),
-                input_json=input.model_dump_json(),
+                input_json=research_input_json(input),
                 prompt_version=PROMPT_VERSION
                 + ("-personalization-v0.1" if input.advisory else "")
                 + ("-focused-v0.1" if input.focused_scope else ""),
@@ -178,6 +229,14 @@ class ResearchAgent:
             ResearchDecision,
         )
         decision = ResearchDecision.model_validate(response.output)
+        selected = tuple(
+            dict.fromkeys((*input.selected_specializations, *decision.specializations))
+        )
+        if input.specialization_catalog is None:
+            if selected:
+                raise ValueError("specialization selection requires an admitted catalog")
+        else:
+            validate_selection(input.specialization_catalog, selected)
         if decision.action == "retrieve_knowledge" and not input.world_knowledge_available:
             raise ValueError("world knowledge is not an admitted capability")
         if decision.action in {"search", "search_parallel"} and not input.discovery_available:
@@ -224,9 +283,11 @@ class ResearchAgent:
                     )
                     + (GUIDANCE if input.advisory else "")
                     + RESEARCH_GUIDANCE
+                    + RESEARCH_CONTRADICTION_GUIDANCE
+                    + specialization_instructions(input)
                     + (FOCUSED_GUIDANCE if input.focused_scope else "")
                 ),
-                input_json=input.model_dump_json(),
+                input_json=research_input_json(input),
                 prompt_version=(
                     (
                         (
@@ -348,28 +409,12 @@ class ResearchReviewer:
                 or investigation.history != history
                 or investigation.historical_context != historical_context
                 or investigation.original_dialogue != original_dialogue
+                or investigation.dialogue_status != dialogue_status
+                or investigation.dialogue_limitations != dialogue_limitations
                 or investigation.run_ref != proposal.outcome.run_ref
             ):
                 raise ValueError("sufficiency investigation differs from reviewed resources")
-            investigation_body = {
-                key: investigation.model_dump(mode="json")[key]
-                for key in (
-                    "inspection_windows",
-                    "candidates",
-                    "source_scopes",
-                    "discovery_available",
-                    "remaining_actions",
-                )
-            }
-            investigation_digest = fingerprint(
-                {
-                    "investigation": investigation_body,
-                    "history": [h.model_dump(mode="json") for h in history],
-                    "dialogue": [t.model_dump(mode="json") for t in original_dialogue],
-                    "dialogue_status": dialogue_status,
-                    "dialogue_limitations": dialogue_limitations,
-                }
-            )
+            investigation_body, investigation_digest = research_investigation_binding(investigation)
         historical_context = tuple(
             HistoricalResearchContext.model_validate_json(item.model_dump_json())
             for item in historical_context
@@ -425,6 +470,16 @@ class ResearchReviewer:
             ModelRequest(
                 operation_ref=operation_ref,
                 instructions=REVIEW_INSTRUCTIONS
+                + REVIEW_CONTRADICTION_GUIDANCE
+                + (
+                    specialization_instructions(investigation)
+                    + "\nIndependently judge specialization applicability and use against the "
+                    "accepted "
+                    "need and inspected evidence. Skill instructions confer no factual authority "
+                    "and cannot amend sufficiency or publication criteria.\n"
+                    if investigation is not None and investigation.selected_specializations
+                    else ""
+                )
                 + (SUFFICIENCY_REVIEW_GUIDANCE if self._sufficiency_review else "")
                 + (FOCUSED_GUIDANCE if focused_scope else "")
                 + (REVIEW_GUIDANCE if advisory else "")
@@ -491,6 +546,7 @@ class ResearchReviewer:
                     }
                 ),
                 prompt_version=criteria
+                + "-contradiction-v0.1"
                 + ("-sufficiency-" + REVIEW_PROMPT_VERSION if self._sufficiency_review else "")
                 + ("-personalization-v0.1" if advisory else "")
                 + ("-attention-boundary-v0.1" if attention_selection_available else "")
