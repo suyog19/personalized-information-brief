@@ -57,6 +57,7 @@ async def understand_feedback(
     revalidate: Callable[[], Awaitable[None]],
     max_output_tokens: int = 3000,
     context: FeedbackContext | None = None,
+    reviewer_model: ModelPort | None = None,
 ) -> ReviewedFeedback:
     """Model must be the existing durable, budgeted, per-dispatch-fenced ModelPort."""
     feedback = AttentionFeedback.model_validate_json(feedback.model_dump_json())
@@ -91,7 +92,7 @@ async def understand_feedback(
             *([context.model_dump(mode="json")] if context else []),
         ]
     )
-    response = await model.generate(
+    response = await (reviewer_model if reviewer_model is not None else model).generate(
         ModelRequest(
             operation_ref=operation_ref + ":review",
             instructions=REVIEW_INSTRUCTIONS,

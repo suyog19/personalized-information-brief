@@ -9,6 +9,9 @@ import math
 from collections.abc import Awaitable, Callable
 from dataclasses import replace
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+
+from pydantic import BaseModel
 
 from pib.adapters.postgres.database import Database, owner_scope
 from pib.adapters.postgres.evidence import PostgresConversationRepository
@@ -36,10 +39,11 @@ from pib.core.feedback import FeedbackLearningContext
 from pib.identity.models import AuthorizationRequest, Principal
 from pib.identity.ports import AuthorizationPort
 from pib.memory.learning import EvidenceContext
+from pib.memory.task_privacy import TypedTaskPrivacyReview
 from pib.memory.technical_privacy import contains_obvious_secret_or_payment_data
 from pib.memory.user_knowledge import KnowledgeConflict, KnowledgeDenied
 from pib.model.guarded import RevalidatingModel
-from pib.model.models import ModelResponse
+from pib.model.models import ModelRequest, ModelResponse
 from pib.model.ports import ModelPort
 from pib.model.schema import structured_schema
 from pib.observability.models import TelemetryEvent
@@ -50,6 +54,10 @@ from pib.runtime.model import DurableModelGateway
 from pib.runtime.models import ResumeRequest, StartRequest
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.records import AgentRunRecord
+from pib.specialization.consumption import selection_privacy_document
+
+if TYPE_CHECKING:
+    from pib.specialization.consumption import SpecializationSession
 
 
 class KnowledgeLearningExecution:
@@ -66,6 +74,9 @@ class KnowledgeLearningExecution:
         output_token_price_usd: float = 0,
         feedback_source_check: Callable[[Principal, tuple[str, ...]], Awaitable[None]]
         | None = None,
+        specialization_session: (
+            Callable[[Principal, str], Awaitable["SpecializationSession | None"]] | None
+        ) = None,
     ) -> None:
         if semantics is None and model is None:
             raise ValueError("A semantic learner or ModelPort is required")
@@ -85,6 +96,7 @@ class KnowledgeLearningExecution:
         self.input_token_price_usd = input_token_price_usd
         self.output_token_price_usd = output_token_price_usd
         self.feedback_source_check = feedback_source_check
+        self.specialization_session = specialization_session
         self.conversation_dispatch_guard: Callable[[AgentRunRecord], Awaitable[None]] | None = None
         self.feedback_contexts: (
             Callable[[Principal, tuple[str, ...]], Awaitable[tuple[FeedbackLearningContext, ...]]]
@@ -254,7 +266,17 @@ class KnowledgeLearningExecution:
             self.authorization,
             self.restore_fence,
             TrackingTaskScope(PostgresTrackingRepository(self.database)),
-            self._learner(record, signal),
+            self._learner(
+                record,
+                signal,
+                specialization=(
+                    await self.specialization_session(
+                        record.principal, record.snapshot.agent_run_id
+                    )
+                    if self.specialization_session is not None
+                    else None
+                ),
+            ),
         )
         try:
             await capability.correct(
@@ -307,6 +329,8 @@ class KnowledgeLearningExecution:
         record: AgentRunRecord,
         signal: LearningSignal,
         contexts: tuple[FeedbackLearningContext, ...] = (),
+        *,
+        specialization: "SpecializationSession | None" = None,
     ) -> SemanticLearningPort:
         if any(e.source_ref.startswith("atf_") for e in signal.evidence_context) or any(
             ref.startswith("feedback-learning:")
@@ -366,7 +390,21 @@ class KnowledgeLearningExecution:
                     if current_contexts != contexts:
                         raise KnowledgeDenied("Feedback learning context changed")
 
-            async def screen(response: ModelResponse) -> None:
+            async def screen(
+                request: ModelRequest, response: ModelResponse, output_type: type[BaseModel]
+            ) -> None:
+                selection = selection_privacy_document(request, response, output_type)
+                if selection is not None:
+                    permitted = (
+                        await self.privacy.permit_task_context(record.principal, selection)
+                        if isinstance(self.privacy, TypedTaskPrivacyReview)
+                        else await self.privacy.permit_narrative(
+                            record.principal, selection.projected_json
+                        )
+                    )
+                    if not permitted:
+                        raise KnowledgeDenied("Learning selection privacy denied")
+                    return
                 text = json.dumps(response.output, ensure_ascii=False)
                 if contains_obvious_secret_or_payment_data(text):
                     raise KnowledgeDenied("Learning output privacy denied")
@@ -374,7 +412,7 @@ class KnowledgeLearningExecution:
                     raise KnowledgeDenied("Learning output privacy denied")
 
             model = DurableModelGateway(
-                provider=RevalidatingModel(self.model, check, screen),
+                provider=RevalidatingModel(self.model, check, typed_screen=screen),
                 repository=PostgresRuntimeRepository(self.database, record.snapshot.versions),
                 principal=record.principal,
                 agent_run_id=record.snapshot.agent_run_id,
@@ -386,9 +424,32 @@ class KnowledgeLearningExecution:
                 input_token_price_usd=self.input_token_price_usd,
                 output_token_price_usd=self.output_token_price_usd,
             )
-            return IndependentlyReviewedLearning(
-                model, check, record.limits.max_output_tokens, contexts
+            author_model = (
+                specialization.model(
+                    model, responsibility="learn-and-adapt", task_scope="knowledge-learning"
+                )
+                if specialization is not None
+                else model
             )
+            critic_model = (
+                specialization.model(
+                    model,
+                    responsibility="learn-and-adapt",
+                    task_scope="learning-evaluation",
+                    evaluator=True,
+                )
+                if specialization is not None
+                else model
+            )
+            return IndependentlyReviewedLearning(
+                author_model,
+                check,
+                record.limits.max_output_tokens,
+                contexts,
+                critic_model=critic_model,
+            )
+        if self.model is not None and specialization is not None:
+            return self._specialized_learner(record, signal, specialization)
         learner = self.semantics
         attribution: dict[str, object] = {}
         usage = None
@@ -452,6 +513,104 @@ class KnowledgeLearningExecution:
             self.privacy,
             attribution,
             usage,
+        )
+
+    def _specialized_learner(
+        self,
+        record: AgentRunRecord,
+        signal: LearningSignal,
+        specialization: "SpecializationSession",
+    ) -> SemanticLearningPort:
+        """Opted-in selection and learning each use existing durable call accounting.
+
+        The generic coarse semantic-operation path above is unchanged. Nesting that
+        ledger around the per-call gateway would collide with the semantic operation
+        identity and double-count usage. No independent ordinary-learning stage is
+        introduced; its existing integrated fidelity review remains authoritative.
+        """
+        assert self.model is not None
+
+        async def check() -> None:
+            if not await self.restore_fence.verify():
+                raise KnowledgeDenied("Restore reconciliation required")
+            action = (
+                "pii.knowledge.manage" if signal.mode == "CORRECTION" else "pii.knowledge.learn"
+            )
+            permitted = await self.authorization.authorize(
+                AuthorizationRequest(
+                    principal=record.principal, action=action, resource_ref="knowledge:owner"
+                )
+            )
+            if not permitted.allowed:
+                raise KnowledgeDenied("Learning denied")
+            repository = PostgresUserKnowledgeRepository(self.database)
+            if await repository.generation(record.principal) != signal.expected_generation:
+                raise KnowledgeDenied("Learning generation changed")
+            if signal.mode == "CORRECTION":
+                source = await PostgresConversationRepository(self.database).get(
+                    record.principal, record.conversation_id
+                )
+                if source is None or (source.original_expression,) != signal.sanitized_excerpts:
+                    raise KnowledgeDenied("Correction source changed")
+                current = tuple(
+                    replace(n, evidence_refs=())
+                    for n in await repository.list_active(record.principal)
+                )
+            else:
+                if not (await repository.controls(record.principal)).learning_enabled:
+                    raise KnowledgeDenied("Learning disabled")
+                evidence = await self.evidence.resolve(record.principal, signal.evidence_refs)
+                if tuple(e.excerpt for e in evidence) != signal.sanitized_excerpts:
+                    raise KnowledgeDenied("Learning evidence changed")
+                current = await repository.list_active(record.principal)
+                if (
+                    signal.mode == "REFLECTIVE"
+                    and await self.evidence.checkpoint(record.principal)
+                    != signal.reflection_checkpoint_ref
+                ):
+                    raise KnowledgeDenied("Reflection checkpoint changed")
+            if tuple(current) != signal.current_narratives:
+                raise KnowledgeDenied("Learning narrative context changed")
+
+        async def screen(
+            request: ModelRequest, response: ModelResponse, output_type: type[BaseModel]
+        ) -> None:
+            selection = selection_privacy_document(request, response, output_type)
+            if selection is not None:
+                permitted = (
+                    await self.privacy.permit_task_context(record.principal, selection)
+                    if isinstance(self.privacy, TypedTaskPrivacyReview)
+                    else await self.privacy.permit_narrative(
+                        record.principal, selection.projected_json
+                    )
+                )
+                if not permitted:
+                    raise KnowledgeDenied("Learning selection privacy denied")
+                return
+            text = json.dumps(response.output, ensure_ascii=False)
+            if contains_obvious_secret_or_payment_data(
+                text
+            ) or not await self.privacy.permit_narrative(record.principal, text):
+                raise KnowledgeDenied("Learning output privacy denied")
+
+        model = DurableModelGateway(
+            provider=RevalidatingModel(self.model, check, typed_screen=screen),
+            repository=PostgresRuntimeRepository(self.database, record.snapshot.versions),
+            principal=record.principal,
+            agent_run_id=record.snapshot.agent_run_id,
+            conversation_id=record.conversation_id,
+            versions=record.snapshot.versions,
+            telemetry=self.telemetry,
+            timeout_seconds=record.limits.operation_timeout_seconds,
+            output_capacity_policy=record.limits.output_capacity_policy,
+            input_token_price_usd=self.input_token_price_usd,
+            output_token_price_usd=self.output_token_price_usd,
+        )
+        return KnowledgeLearningAgent(
+            specialization.model(
+                model, responsibility="learn-and-adapt", task_scope="knowledge-learning"
+            ),
+            record.limits.max_output_tokens,
         )
 
     async def _step(self, record: AgentRunRecord) -> StepResult:
@@ -581,7 +740,18 @@ class KnowledgeLearningExecution:
                             raise KnowledgeDenied("Feedback learning dependencies revoked")
                 outcome = await LearningCoordinator(
                     UserUnderstandingService(repo, self.privacy),
-                    self._learner(record, signal, contexts),
+                    self._learner(
+                        record,
+                        signal,
+                        contexts,
+                        specialization=(
+                            await self.specialization_session(
+                                record.principal, record.snapshot.agent_run_id
+                            )
+                            if self.specialization_session is not None
+                            else None
+                        ),
+                    ),
                 ).execute(record.principal, signal)
             except KnowledgeDenied:
                 outcome = "DENIED"

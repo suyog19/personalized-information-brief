@@ -1,7 +1,8 @@
 """Conversation execution on the existing Runtime, with reference-only durable state."""
 
 import json
-from typing import Any, Protocol
+from collections.abc import Awaitable, Callable
+from typing import TYPE_CHECKING, Any, Protocol
 
 from pydantic import BaseModel
 
@@ -53,6 +54,10 @@ from pib.runtime.models import (
 from pib.runtime.policy import fail, fingerprint
 from pib.runtime.ports import AgentRuntimePort
 from pib.runtime.records import AgentRunRecord
+from pib.specialization.consumption import selection_privacy_document
+
+if TYPE_CHECKING:
+    from pib.specialization.consumption import SpecializationSession
 
 
 class ConversationFinancialAdmission(Protocol):
@@ -104,12 +109,16 @@ class ConversationExecution:
         handoffs: ConversationHandoffs | None = None,
         max_outcomes: int = 12,
         max_handoffs: int = 12,
+        specialization_session: (
+            Callable[[Principal, str], Awaitable["SpecializationSession | None"]] | None
+        ) = None,
     ) -> None:
         self.service, self.model, self.operations = service, model, operations
         self.telemetry, self.privacy, self.finance = telemetry, privacy, finance
         self.input_price, self.output_price = input_price, output_price
         self.handoffs = handoffs
         self.max_outcomes, self.max_handoffs = max_outcomes, max_handoffs
+        self.specialization_session = specialization_session
 
     async def prepare_start(self, request: StartRequest) -> Intake:
         turn_ref = request.input.get("turn_ref")
@@ -207,7 +216,16 @@ class ConversationExecution:
             async def screen_typed(
                 request: ModelRequest, response: ModelResponse, output_type: type[BaseModel]
             ) -> None:
-                if isinstance(self.privacy, TypedTaskPrivacyReview):
+                selection = selection_privacy_document(request, response, output_type)
+                if selection is not None:
+                    permitted = (
+                        await self.privacy.permit_task_context(principal, selection)
+                        if isinstance(self.privacy, TypedTaskPrivacyReview)
+                        else await self.privacy.permit_task_output(
+                            principal, selection.projected_json
+                        )
+                    )
+                elif isinstance(self.privacy, TypedTaskPrivacyReview):
                     target_hash = None
                     if output_type is AnswerReview:
                         target = AnswerReviewInput.model_validate(
@@ -240,8 +258,30 @@ class ConversationExecution:
                 input_token_price_usd=self.input_price,
                 output_token_price_usd=self.output_price,
             )
+            specialization = (
+                await self.specialization_session(principal, record.snapshot.agent_run_id)
+                if self.specialization_session is not None
+                else None
+            )
+            author_model = (
+                specialization.model(
+                    model, responsibility="understand-need", task_scope="conversation"
+                )
+                if specialization is not None
+                else model
+            )
+            evaluator_model = (
+                specialization.model(
+                    model,
+                    responsibility="understand-need",
+                    task_scope="conversation-evaluation",
+                    evaluator=True,
+                )
+                if specialization is not None
+                else model
+            )
             proposal = await propose(
-                model,
+                author_model,
                 question,
                 context,
                 operation_ref=self.step_identity(record),
@@ -284,7 +324,7 @@ class ConversationExecution:
                     receipt_fingerprints=receipt_hashes,
                 )
                 reviews[outcome.outcome_ref] = await review_answer(
-                    model,
+                    evaluator_model,
                     target,
                     review_context,
                     operation_ref=self.step_identity(record),
