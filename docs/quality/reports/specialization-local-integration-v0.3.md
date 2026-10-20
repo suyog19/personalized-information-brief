@@ -196,7 +196,8 @@ repeated for this localized correction.
 
 Recorded source digest over the same 319 files:
 `79c02449536961359d033d14a9990a37571c9ae0c70a9def37e0b57c44c52e36`
-at local HEAD `d7c7758`, including separately committed/in-progress reviewed fixes.
+at captured local HEAD `dff0f25478e9079f806c465bea0961724b6d97f7`, including the independently
+reviewed working-tree privacy fix subsequently committed without source-byte changes.
 The command above uses the following exact nodes, `--basetemp=/tmp/specialization-v3-followup`
 and `--junitxml=/evidence/specialization-v3-followup.xml`:
 
@@ -230,3 +231,51 @@ financial records remain retained. No prune or unrelated-resource action occurre
 The final 319-file source digest was checked unchanged again after shutdown.
 `specialization-v3-owned-stop.json` records exact owned container IDs and statuses;
 its SHA-256 is included in the sanitized receipt.
+
+## Supplemental domain-scoped World PostgreSQL witness
+
+A final coverage audit reopened only this owned PostgreSQL container for one new
+TEST file, committed as `4b69d43`; the other five containers remained stopped.
+The original 319 source files were unchanged. This separate witness executes
+actual ResearchAgent/ResearchReviewer with direct scripted ModelPort responses,
+trusted domain selection, constrained World service authorization, retained
+source rights, real PostgreSQL admission/publication and atomic World
+reconciliation. It preserves the original revision/provenance, records a stronger
+original correction beside copied contrary reporting, retains both fresh
+observations, checks idempotent finish and rejects revoked historical source
+access. Its Runtime COMPLETED checkpoints are explicitly fixture-authored.
+
+This is not a new DurableModelGateway/Dapr/platform-policy selector-receipt or
+RES-05 sufficiency witness. Those boundaries have the separate evidence above.
+Root's final FAST result (2434 passes, five Windows skips, two known warnings)
+preceded this new integration file and is not represented as running it.
+
+Attempt 1: **1 failed, 7 warnings in 9.01 seconds**. The fixture supplied sources
+in a different tuple order from PostgreSQL's authoritative retrieval, so the
+existing review-fingerprint fence correctly rejected the final completion.
+Unvalidated URL values from model_copy also emitted Pydantic warnings. The new
+fixture now validates typed observations and reloads the actual ordered stored
+collection before review; there is no identifier-specific routing or production
+fence change. Attempt-1 source/log/JUnit remain retained.
+
+Attempt 2: **1 passed, 0 failed, 0 skipped, 0 warnings in 6.42 seconds**:
+
+```text
+python -m pytest
+  tests/integration/test_specialization_world_reconciliation.py::test_domain_scoped_research_reconciles_authorized_retained_world_atomically
+  -q -x -p no:cacheprovider -o addopts=
+  --basetemp=/tmp/specialization-v3-world-attempt2
+  --junitxml=/evidence/specialization-v3-world.xml
+```
+
+It used the same read-only source/testdeps/owned-evidence mounts and synthetic
+TEST DSN as above, attached directly to the owned internal Docker network;
+PIB_TEST_DAPR was absent and no sidecar was restarted. The 320-file source digest,
+including only the additional integration test, is
+`6cca06ce5f65f8442d2fedca4eb877649c697b337a7e5a1e15b9da1671b0cdb8`.
+All hashes remained unchanged through the successful run and final shutdown.
+The four synthetic research/Runtime identities across both attempts, actual
+completion-presence flags, exact source/evidence hashes and both outcomes appear
+in the sanitized receipt. The PostgreSQL container is stopped again; all six
+owned containers are verified stopped and no task helper container remains
+running. All volumes, networks, ledgers and failed evidence remain retained.

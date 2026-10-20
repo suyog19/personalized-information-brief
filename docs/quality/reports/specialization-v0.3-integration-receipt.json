@@ -234,7 +234,18 @@
     "specialization-v3-followup-synthetic-runs.json": "2bce7ca82f272b6333a1ef712feaa1134ac0de0d230dd96931f00574ed80cfdc",
     "testdeps-inventory.json": "2f60aaaa3ce7735cceeeed4aee2dd609c471fc1bea03c319d402d481cd31f6c7",
     "ipam-override.json": "cb9abb2b2d7e1928a7344529a83fb03ecb1d381e4224c8a126112149b407aba5",
-    "specialization-v3-owned-stop.json": "6aadf49aeaf4f8846e195198e03382db041e0cf15845a423fe860378f5171c3a"
+    "specialization-v3-owned-stop.json": "6aadf49aeaf4f8846e195198e03382db041e0cf15845a423fe860378f5171c3a",
+    "specialization-v3-world-attempt1-source.json": "28a4d9a2bd469552b32a352c5cc8b96d353aaaad3e216c1e319618e515aa0c4a",
+    "specialization-v3-world-attempt1-source-after.json": "edc3fbbc77c5dcf8fcabdd54cf0ec79b77afaa703d28afcf5faf8b8e6fe5fd1d",
+    "specialization-v3-world-attempt1.log": "6c1b77ead6edf1186fdf0477b4a4dfb081d09c967efd709f7bee17178a958241",
+    "specialization-v3-world-attempt1.xml": "6a1046ac3360a6b43851132bf8fdba451ac56bd4ca62ff8e8bc38c1040eb1e5d",
+    "specialization-v3-world-source.json": "b1ad7014b144c46a59b0b609e7618ddbe0648c706f1b5c9d077f89628ae6830c",
+    "specialization-v3-world-source-after.json": "d00a5f52fbe8a521f1c05302b46f647921c995244c85e1c81e53263f1ee48531",
+    "specialization-v3-world.log": "3a262912c21cf09e9cb17e23539128b3b4032d19e461655b76d9669294d4a8ef",
+    "specialization-v3-world.xml": "8bf82282096059ced67bd0813333c55ee94421ccfc94e7494072d04d6f420d68",
+    "specialization-v3-world-synthetic-runs.json": "34c3eed48d06851d6bede549cd6bba5b2561e4b997d7d76cbf6f55d7cbf83428",
+    "specialization-v3-world-owned-start.json": "9657b161bcd28eaf85208f23ca7608f9db7d9cc47e24b4433c130b76d7969e93",
+    "specialization-v3-world-owned-stop.json": "c74d903fef19b49d49c30ae5d8406305ad3a9564f84bfe717fba00ba79ef0423"
   },
   "owned_resource_shutdown": {
     "stopped_container_count": 6,
@@ -243,5 +254,58 @@
     "networks_preserved": true,
     "no_prune": true,
     "final_source_unchanged": true
+  },
+  "world_supplement": {
+    "source_head": "4a6c90f2c0af1b19cc4591b8f6379d5c2e0b8d95",
+    "source_files": 320,
+    "source_sha256": "6cca06ce5f65f8442d2fedca4eb877649c697b337a7e5a1e15b9da1671b0cdb8",
+    "source_unchanged": true,
+    "previous_319_unchanged": true,
+    "production_source_changes": false,
+    "new_test_commit": "4b69d43",
+    "node": "tests/integration/test_specialization_world_reconciliation.py::test_domain_scoped_research_reconciles_authorized_retained_world_atomically",
+    "attempt1": {
+      "passed": 0,
+      "failed": 1,
+      "warnings": 7,
+      "seconds": 9.01,
+      "cause": "Fixture review used a different observation tuple order than authoritative PostgreSQL retrieval; unvalidated model_copy URLs also warned. Existing review fingerprint gate rejected it."
+    },
+    "final": {
+      "passed": 1,
+      "failed": 0,
+      "warnings": 0,
+      "skipped": 0,
+      "seconds": 6.42
+    },
+    "scope": "Actual ResearchAgent/ResearchReviewer direct scripted ModelPort, PostgreSQL source/admission/publication and World authorized retrieval/atomic reconciliation; explicit fixture Runtime checkpoint. Not a new DurableModelGateway/Dapr/platform-policy selection or RES-05 sufficiency witness.",
+    "synthetic_runs": [
+      {
+        "runtime_run_id": "runtime:f657ce74c7af4d8ab61c51f890ae06d3",
+        "status": "COMPLETED",
+        "research_run_ref": "research:01c53e1a5a564453ae252e8660734e7d",
+        "research_commit": true
+      },
+      {
+        "runtime_run_id": "runtime:1d09caa51f054fb29309278c26769ee8",
+        "status": "COMPLETED",
+        "research_run_ref": "research:96829f78afdc467a9dc8c44ab8c96a8c",
+        "research_commit": false
+      },
+      {
+        "runtime_run_id": "runtime:3721e93b6ece453abd7fdb0f8a31b293",
+        "status": "COMPLETED",
+        "research_run_ref": "research:0318918db84a4aa0bd120e292759f33d",
+        "research_commit": true
+      },
+      {
+        "runtime_run_id": "runtime:e93264df35f8448b828b16a92a4f12be",
+        "status": "COMPLETED",
+        "research_run_ref": "research:deaa2d04abd748baa489cfa046f57506",
+        "research_commit": true
+      }
+    ],
+    "all_six_owned_containers_stopped": true,
+    "volumes_preserved": true
   }
 }
