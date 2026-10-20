@@ -141,12 +141,15 @@ class LocalAcceptanceBudget:
         *,
         continuation: LocalBudgetContinuation | None = None,
         output_capacity_policy: OutputCapacityPolicy | None = None,
+        lock_timeout_seconds: float = 300,
     ):
         self.provider, self.path = provider, path
         self.input_price, self.output_price = input_price, output_price
         self.continuation = continuation
         self.output_capacity_policy = output_capacity_policy
-        self._lock = LocalModelLock(path.with_suffix(".dispatch.lock"))
+        self._lock = LocalModelLock(
+            path.with_suffix(".dispatch.lock"), acquisition_timeout_seconds=lock_timeout_seconds
+        )
         self._conversation_pre_dispatch: Callable[[str], Awaitable[None]] | None = None
         self._conversation_output_check: Callable[[ModelResponse, type[BaseModel]], None] | None = (
             None

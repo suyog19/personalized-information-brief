@@ -408,3 +408,5 @@ No email, OTP, real IAM, provider key or existing DEV data is used. The default
 boundary profile and the historical two-user pilot remain separate.
 
 Before an authorized model journey, follow [model capacity and financial preflight](../architecture/model-output-capacity-v0.1.md). Configure matching opt-in Runtime/financial profiles only in fresh authorized records; never reinterpret stopped ledgers. Preflight requires no provider calls.
+
+`PIB_MODEL_LOCK_TIMEOUT_SECONDS` bounds funded-model lock acquisition (default 300 seconds; finite positive overrides). A timeout is non-retryable and dispatches no provider call; it never releases another holder or changes financial authority.

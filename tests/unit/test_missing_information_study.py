@@ -47,6 +47,11 @@ def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tran
         "src/pib/agents/research/skills.py",
         "src/pib/core/research_review.py",
         "src/pib/adapters/model/local_acceptance_budget.py",
+        # Active platform-capacity code drift; frozen manifests/gates stay exact.
+        "src/pib/adapters/model/local_model_lock.py",
+        "src/pib/adapters/openai/model.py",
+        "src/pib/model/models.py",
+        "src/pib/runtime/policy.py",
     }
     # Archived approval is not transferable to C6. Its semantic corpus, prompts,
     # criteria and financial ceiling remain frozen; paid preflight refuses drift.

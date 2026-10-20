@@ -496,6 +496,7 @@ def main() -> None:
                 input_price,
                 output_price,
                 output_capacity_policy=output_capacity_policy,
+                lock_timeout_seconds=float(os.environ.get("PIB_MODEL_LOCK_TIMEOUT_SECONDS", "300")),
             )
         # Pass the exact funded provider to both independent policy and consumers.
         knowledge_configuration = load_local_knowledge_configuration(database, provider)

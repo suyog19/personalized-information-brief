@@ -73,6 +73,24 @@ Reducing a bound rejects larger requests; it is never an assumption about averag
 The old 1,600 global reviewer ceiling becomes 6,144 without increasing any authorized
 whole-activity dollar/call ceiling. Short valid responses still pass immediately.
 
+## Lock acquisition
+
+`LocalModelLock` applies one monotonic acquisition deadline across the in-process
+and native OS gates. Default: 300 seconds, allowing lengthy legitimate operations.
+Override `acquisition_timeout_seconds` on the gate or `lock_timeout_seconds` on
+`LocalAcceptanceBudget`; the normal runtime entry point accepts
+`PIB_MODEL_LOCK_TIMEOUT_SECONDS`. Values must be finite and positive. This controls
+waiting only, never expires a holder's work or extends existing Runtime/provider
+deadlines. Earlier caller cancellation/deadlines still apply.
+
+Timeout raises `RESOURCE_LIMIT_REACHED / LOCAL_MODEL_LOCK_TIMEOUT`; a permanent
+filesystem/locking error raises `LOCAL_MODEL_LOCK_UNAVAILABLE`. Neither is eligible
+for automatic billable retry. A waiting cancellation/timeout closes only its own
+file descriptor and releases its own in-process acquisition, retaining the holder's
+lock. The budget gate precedes ledger reservation and provider dispatch; a timed-out
+waiter adds no financial entry. Native Windows and Linux fixtures exercise both
+contention layers and a separate holder process.
+
 ## Failures and evidence
 
 A simulated incomplete response retains completion status, allowlisted reason,
