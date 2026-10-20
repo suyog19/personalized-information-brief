@@ -122,7 +122,11 @@ def test_actual_outcome_preserved(bundle: Path, outcome: str) -> None:
     assert result["results"][0]["contributes"]
     report = build(ROOT, [result])
     assert report["outcomes"] == {outcome: 1}
-    assert [c["status"] for c in report["capabilities"]] == ["Partial"] * 3
+    assert {c["id"]: c["status"] for c in report["capabilities"]} == {
+        "RES-05": "Complete",
+        "BRF-06": "Partial",
+        "USR-09": "Partial",
+    }
     assert "**" + outcome + "**" in render(report, "RES-05")
     assert report["functional_denominator"] == 78 and report["scenario_denominator"] == 20
     missing = report["capabilities"][0]["mappings"][1]
