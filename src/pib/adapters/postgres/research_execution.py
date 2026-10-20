@@ -1,5 +1,7 @@
 """Owner/version-fenced commands, ordered events and aggregate research exposure."""
 
+import hashlib
+import json
 from collections.abc import Awaitable, Callable
 from math import isfinite
 from typing import Any
@@ -35,8 +37,49 @@ from pib.persistence.research_execution import (
     utc_now,
 )
 from pib.runtime.policy import fail, fingerprint
-from pib.runtime.records import AgentRunRecord
+from pib.runtime.records import (
+    AgentRunRecord,
+    OperationKind,
+    OperationStatus,
+    RuntimeOperationRecord,
+)
 from pib.specialization import SkillCatalogSnapshot, SkillRef, validate_selection
+from pib.specialization.consumption import SkillSelection
+
+
+def validate_platform_skill_receipt(
+    operation: RuntimeOperationRecord, runtime_run_ref: str
+) -> tuple[SkillCatalogSnapshot, tuple[SkillRef, ...]]:
+    """Validate a trusted, owner-loaded selector receipt without promoting its output authority."""
+    metadata = operation.attribution.get("specialization")
+    if (
+        operation.agent_run_id != runtime_run_ref
+        or operation.kind != OperationKind.MODEL
+        or operation.status != OperationStatus.SUCCEEDED
+        or not isinstance(metadata, dict)
+        or metadata.get("phase") != "selection"
+        or not operation.result
+        or "output" not in operation.result
+    ):
+        raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH")
+    snapshot = SkillCatalogSnapshot.model_validate(metadata.get("catalog"))
+    selected = SkillSelection.model_validate(operation.result["output"])
+    definitions = validate_selection(snapshot, selected.references)
+    grants = metadata.get("granted_skill_ids")
+    evaluator = metadata.get("evaluator")
+    if (
+        not isinstance(grants, list)
+        or any(not isinstance(item, str) for item in grants)
+        or not {item.skill_id for item in snapshot.definitions}.issubset(grants)
+        or not isinstance(evaluator, bool)
+        or evaluator != snapshot.task_scope.endswith("-evaluation")
+        or any(
+            item.instruction_purpose not in {None, "evaluator" if evaluator else "actor"}
+            for item in definitions
+        )
+    ):
+        raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_SELECTION_GRANT_MISMATCH")
+    return snapshot, selected.references
 
 
 class PostgresResearchSessions:
@@ -490,8 +533,21 @@ class PostgresResearchSessions:
                 else None
             )
             working = runtime["record"].get("working_state", {}) if runtime else {}
+            capabilities = (
+                runtime["record"]
+                .get("snapshot", {})
+                .get("versions", {})
+                .get("capability_versions", {})
+                if runtime
+                else {}
+            )
+            platform_specialization = bool(capabilities.get("specialization-policy"))
+            if platform_specialization and launch is None:
+                raise fail(
+                    ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH"
+                )
             expected_investigation = None
-            if launch and launch.program.specialization_skill_ids:
+            if launch and (launch.program.specialization_skill_ids or platform_specialization):
                 receipt = await (
                     await cx.execute(
                         "SELECT body FROM pii.research_events WHERE owner_scope=%s "
@@ -510,14 +566,10 @@ class PostgresResearchSessions:
                 data = receipt["body"].get("data", {}) if receipt else {}
                 pinned_body = working.get("specialization_catalog")
                 if (
-                    not pinned_body
-                    or not receipt
+                    not receipt
                     or not latest_decision
                     or latest_decision["event_ref"]
                     != (completion.review.assessment_ref.removesuffix(":review") + ":decision")
-                    or data.get("catalog_fingerprint") != fingerprint(pinned_body)
-                    or data.get("catalog_fingerprint")
-                    != working.get("specialization_catalog_fingerprint")
                     or data.get("selected")
                     != latest_decision["body"].get("data", {}).get("specializations")
                     or not data.get("investigation_fingerprint")
@@ -525,27 +577,184 @@ class PostgresResearchSessions:
                     raise fail(
                         ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH"
                     )
-                pinned = SkillCatalogSnapshot.model_validate(pinned_body)
-                if (
+                refs = tuple(SkillRef.model_validate(ref) for ref in data["selected"])
+                selector_flow = capabilities.get("specialization") == "v0.3"
+                pinned = None
+                if launch.program.specialization_skill_ids:
+                    if (
+                        not pinned_body
+                        or fingerprint(pinned_body)
+                        != working.get("specialization_catalog_fingerprint")
+                        or (
+                            not selector_flow
+                            and data.get("catalog_fingerprint") != fingerprint(pinned_body)
+                        )
+                    ):
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION,
+                            "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH",
+                        )
+                    pinned = SkillCatalogSnapshot.model_validate(pinned_body)
+                    validate_selection(pinned, refs)
+                    if not {ref.skill_id for ref in refs}.issubset(
+                        launch.program.specialization_skill_ids
+                    ):
+                        raise fail(
+                            ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SKILL_GRANT_CHANGED"
+                        )
+                if platform_specialization or selector_flow:
+                    selector_ref = data.get("selection_operation_ref")
+                    if selector_ref:
+                        selected_row = await (
+                            await cx.execute(
+                                "SELECT record FROM pii.operations "
+                                "WHERE run_id=%s AND operation_ref=%s",
+                                (row["runtime_run_ref"], selector_ref),
+                            )
+                        ).fetchone()
+                        if not selected_row:
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH",
+                            )
+                        selection_operation = RuntimeOperationRecord.model_validate(
+                            selected_row["record"]
+                        )
+                        offered, chosen = validate_platform_skill_receipt(
+                            selection_operation, row["runtime_run_ref"]
+                        )
+                        if (
+                            selection_operation.operation_ref != selector_ref
+                            or chosen != refs
+                            or data.get("catalog_fingerprint")
+                            != fingerprint(offered.model_dump(mode="json"))
+                            or (
+                                pinned is not None
+                                and (
+                                    offered.responsibility != pinned.responsibility
+                                    or offered.task_scope != pinned.task_scope
+                                    or not set(offered.definitions).issubset(pinned.definitions)
+                                    or not set(offered.approvals).issubset(pinned.approvals)
+                                )
+                            )
+                        ):
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_REVIEW_CONTEXT_MISMATCH",
+                            )
+                        pinned = offered
+                    elif refs:
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION,
+                            "RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH",
+                        )
+                if pinned is not None and (
                     pinned.responsibility != "understand-world"
                     or pinned.task_scope != "investigation"
                 ):
                     raise fail(ErrorCategory.INVALID_OPERATION, "RESEARCH_SKILL_SCOPE_MISMATCH")
-                refs = tuple(SkillRef.model_validate(ref) for ref in data["selected"])
-                validate_selection(pinned, refs)
-                if not {ref.skill_id for ref in refs}.issubset(
-                    launch.program.specialization_skill_ids
-                ):
-                    raise fail(ErrorCategory.AUTHORIZATION_DENIED, "RESEARCH_SKILL_GRANT_CHANGED")
                 expected_investigation = data["investigation_fingerprint"]
-            capabilities = (
-                runtime["record"]
-                .get("snapshot", {})
-                .get("versions", {})
-                .get("capability_versions", {})
-                if runtime
-                else {}
-            )
+            if platform_specialization:
+                # Publication consumes the same immutable durable model receipts as
+                # Runtime. A configured but empty scope needs no selector receipt.
+                for operation_ref, evaluator in (
+                    (completion.review.assessment_ref.removesuffix(":review") + ":propose", False),
+                    (completion.review.assessment_ref, True),
+                ):
+                    material_row = await (
+                        await cx.execute(
+                            "SELECT record FROM pii.operations "
+                            "WHERE run_id=%s AND operation_ref=%s",
+                            (row["runtime_run_ref"], operation_ref),
+                        )
+                    ).fetchone()
+                    if not material_row:
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION,
+                            "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                        )
+                    material = RuntimeOperationRecord.model_validate(material_row["record"])
+                    if (
+                        material.agent_run_id != row["runtime_run_ref"]
+                        or material.operation_ref != operation_ref
+                        or material.kind != OperationKind.MODEL
+                        or material.status != OperationStatus.SUCCEEDED
+                    ):
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION,
+                            "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                        )
+                    metadata = material.attribution.get("specialization")
+                    if not evaluator and refs and metadata is None:
+                        raise fail(
+                            ErrorCategory.INVALID_OPERATION,
+                            "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                        )
+                    scopes: list[Any] = [] if metadata is None else [metadata]
+                    for application in scopes:
+                        if len(scopes) > 8 or not isinstance(application, dict):
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                            )
+                        upstream = application.get("upstream_scopes", [])
+                        if not isinstance(upstream, list):
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                            )
+                        scopes.extend(upstream)
+                        selector_ref = application.get("selection_operation_ref")
+                        selected_row = await (
+                            await cx.execute(
+                                "SELECT record FROM pii.operations "
+                                "WHERE run_id=%s AND operation_ref=%s",
+                                (row["runtime_run_ref"], selector_ref),
+                            )
+                        ).fetchone()
+                        if not selected_row:
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_SELECTION_RECEIPT_MISMATCH",
+                            )
+                        selector = RuntimeOperationRecord.model_validate(selected_row["record"])
+                        offered, chosen = validate_platform_skill_receipt(
+                            selector, row["runtime_run_ref"]
+                        )
+                        selected_metadata = selector.attribution["specialization"]
+                        assert isinstance(selected_metadata, dict)
+                        catalog_digest = hashlib.sha256(
+                            json.dumps(
+                                offered.model_dump(mode="json"),
+                                sort_keys=True,
+                                separators=(",", ":"),
+                            ).encode()
+                        ).hexdigest()
+                        if (
+                            selector.operation_ref != selector_ref
+                            or application.get("phase") != "application"
+                            or application.get("evaluator") is not evaluator
+                            or selected_metadata.get("evaluator") is not evaluator
+                            or application.get("responsibility") != offered.responsibility
+                            or application.get("task_scope") != offered.task_scope
+                            or application.get("catalog_digest") != catalog_digest
+                            or application.get("context_ref")
+                            != selected_metadata.get("context_ref")
+                            or application.get("revision_ref")
+                            != selected_metadata.get("revision_ref")
+                            or application.get("selected")
+                            != [ref.model_dump(mode="json") for ref in chosen]
+                            or (
+                                not evaluator
+                                and offered.responsibility == "understand-world"
+                                and offered.task_scope == "investigation"
+                                and chosen != refs
+                            )
+                        ):
+                            raise fail(
+                                ErrorCategory.INVALID_OPERATION,
+                                "RESEARCH_SKILL_APPLICATION_RECEIPT_MISMATCH",
+                            )
             continuity_enabled = capabilities.get("world-continuity") == "v0.1"
             if (
                 completion.review.assessment_version

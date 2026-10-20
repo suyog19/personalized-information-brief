@@ -111,6 +111,8 @@ class SpecializationPolicy:
     ) -> SessionResolver:
         async def resolve(principal: Principal, run_id: str) -> SpecializationSession:
             admitted = await repository.get(principal, run_id)
+            if self.versions(admitted.snapshot.versions) != admitted.snapshot.versions:
+                raise fail(ErrorCategory.AUTHORIZATION_DENIED, "SPECIALIZATION_POLICY_NOT_ADMITTED")
             revision = _admission_revision(admitted)
 
             async def check() -> None:

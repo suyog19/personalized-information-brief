@@ -335,6 +335,9 @@ def compose_research(
                 personalization=personalization,
                 personal_state=personal_state,
                 privacy=privacy,
+                specialization_catalog=specialization.catalog
+                if specialization is not None
+                else None,
                 specialization_session=(
                     specialization.resolver(operations, application.service.authorization)
                     if specialization is not None

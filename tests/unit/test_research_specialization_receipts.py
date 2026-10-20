@@ -1,0 +1,81 @@
+"""Publication receipt corruption controls, complementary to PostgreSQL/Dapr journeys."""
+
+import copy
+
+import pytest
+
+from pib.adapters.postgres.research_execution import validate_platform_skill_receipt
+from pib.core.errors import PortError
+from pib.runtime.records import RuntimeOperationRecord
+from pib.specialization.domains import AI_ML_RESEARCH, domain_skill_catalog
+
+
+def selection_operation(*, selected=True):
+    catalog = domain_skill_catalog()
+    snapshot = catalog.snapshot(
+        (AI_ML_RESEARCH.skill_id,),
+        responsibility="understand-world",
+        task_scope="investigation",
+    )
+    return RuntimeOperationRecord(
+        agent_run_id="runtime:owned",
+        operation_ref="selection:owned",
+        kind="MODEL",
+        status="SUCCEEDED",
+        request_fingerprint="a" * 64,
+        result={
+            "output": {
+                "references": [AI_ML_RESEARCH.reference.model_dump(mode="json")]
+                if selected
+                else [],
+                "rationale": "Scripted selection receipt control, not a semantic judgment.",
+            }
+        },
+        attribution={
+            "specialization": {
+                "phase": "selection",
+                "evaluator": False,
+                "catalog": snapshot.model_dump(mode="json"),
+                "granted_skill_ids": [AI_ML_RESEARCH.skill_id],
+            }
+        },
+    )
+
+
+@pytest.mark.parametrize("selected", [False, True])
+def test_publication_receipt_preserves_exact_selection_or_valid_generic_choice(selected):
+    operation = selection_operation(selected=selected)
+    snapshot, refs = validate_platform_skill_receipt(operation, "runtime:owned")
+    assert snapshot.definitions == (AI_ML_RESEARCH,)
+    assert refs == ((AI_ML_RESEARCH.reference,) if selected else ())
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["owner", "kind", "unresolved", "missing", "phase", "grants", "role", "reference", "snapshot"],
+)
+def test_publication_rejects_foreign_ambiguous_or_unauthorized_skill_receipts(change):
+    data = copy.deepcopy(selection_operation().model_dump(mode="json"))
+    metadata = data["attribution"]["specialization"]
+    if change == "owner":
+        data["agent_run_id"] = "runtime:foreign"
+    elif change == "kind":
+        data["kind"] = "TOOL"
+    elif change == "unresolved":
+        data["status"] = "STARTED"
+    elif change == "missing":
+        data["result"] = None
+    elif change == "phase":
+        metadata["phase"] = "application"
+    elif change == "grants":
+        metadata["granted_skill_ids"] = []
+    elif change == "role":
+        metadata["evaluator"] = True
+    elif change == "reference":
+        data["result"]["output"]["references"][0]["digest"] = "0" * 64
+    else:
+        metadata["catalog"]["task_scope"] = "intent-formation"
+    with pytest.raises((PortError, ValueError)):
+        validate_platform_skill_receipt(
+            RuntimeOperationRecord.model_validate(data), "runtime:owned"
+        )

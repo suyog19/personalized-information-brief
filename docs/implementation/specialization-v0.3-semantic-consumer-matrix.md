@@ -120,3 +120,62 @@ After version-binding hardening, **39 tests passed** across policy composition,
 personalization budget and Research configuration. This includes disabled-policy
 and changed-grant version mismatch, unchanged version identity across catalog
 activation/deactivation, and version-marker preservation through derived consumers.
+
+The resolver also rejects direct use on an owned run lacking the exact opt-in
+policy version identity; callers cannot bypass versioned admission by invoking the
+factory manually. Research and focused-child composition use that policy's actual
+catalog, preserving registry identity for restart and selected-version checks.
+
+## Research publication receipt hardening
+
+Platform-enabled publication now requires exact immutable review-context and
+latest-decision linkage even when the legacy research program has no skill grants.
+For a selected skill, the context refers to the actual owner/run-scoped successful
+selector operation. Its approved scoped snapshot, declared grants and exact
+selection must agree. The original legacy snapshot remains immutable; an eligible
+subset after unrelated revocation must retain exact definitions and approvals.
+
+The final substantive proposal and independent review must themselves have
+successful durable model receipts. Every applied scope, including stacked World/
+change guidance, is checked against its selector receipt, exact catalog digest,
+context/revision and selected references. Actor and evaluator application roles
+must remain separate. A configured empty scope remains generic and needs no
+nonexistent selection call. This boundary does not grant provider/source/IAM or
+financial authority and does not replace independent semantic judgment.
+
+Receipt and bootstrap component checks: **25 passed in 2.40s**, including valid
+skill/no-skill selections and rejection of foreign, unresolved, wrong-kind,
+missing-result, ungranted, wrong-role and altered-reference/snapshot receipts.
+Real PostgreSQL/Dapr success and corruption witnesses are recorded separately;
+component checks alone do not establish integrated publication behavior.
+
+## Full platform inventory and exact implementation references
+
+Every direct row is optional: no applicable authorized definition means ordinary
+**generic** execution in that row, independently of all upstream selections. An
+invalid/revoked selection is a separate **invalid** state requiring rejection or
+controlled re-admission, never an implicit generic downgrade.
+
+| Component | Responsibility / exact task | Direct / indirect / no integration and reason | Code reference |
+| --- | --- | --- | --- |
+| Intent and clarification | understand-need / intent-formation | Direct; terminology/identity/ambiguity guidance before first substantive interpretation; no inferred requirement becomes canonical truth | `src/pib/agents/intent_formation/agent.py`, `IntentFormationAgent`; `src/pib/bootstrap/intent_execution.py`, `IntentExecution.step` |
+| Fulfilment planning | plan-fulfilment / planning | Direct; admitted coverage, temporal and method judgment, without changing cadence/budgets/capabilities | `src/pib/agents/research/fulfilment.py`, `assess_fulfilment`; `src/pib/bootstrap/research_execution.py` fulfilment branch |
+| Research/provider/query planning | understand-world / investigation | Direct; scoped selection precedes adaptive provider/query/inspection choices | `src/pib/agents/research/agent.py`, `ResearchAgent.decide`, `_scoped_model` |
+| Search result triage/relevance | understand-world / investigation | Direct within the same existing adaptive decision; no separate triage model/service. Candidates remain locators, contrary candidates preserved | `ResearchAgent.decide`; `src/pib/bootstrap/research_execution.py` search/inspection branches |
+| Evidence interpretation/extraction | understand-world / investigation | Direct in existing synthesis and investigation decisions; findings still require original observations and independent support | `ResearchAgent.propose`; `src/pib/agents/research/contradictions.py` |
+| World query/entity/reconciliation | understand-world / world-interpretation | Direct composition into existing Research decision/synthesis when World capability is admitted; application rights and persistence are deterministic | `ResearchAgent._scoped_model`; `src/pib/application/world.py` (indirect supported proposal, no new model call) |
+| Meaningful change | recognize-meaningful-change / change-interpretation | Direct into existing World-enabled synthesis; corrections, definitions, effective times and historical lineage judged there. Deterministic World storage consumes independently reviewed result | `ResearchAgent._scoped_model(synthesis=True)`, `ResearchAgent.propose`; `src/pib/application/world.py` |
+| Attention/relevance/urgency | decide-what-matters / attention | Direct holistic interpretation; explicit user obligations and protected findings remain binding | `src/pib/agents/research/attention.py`, `assess_attention`; `src/pib/application/attention.py`, `AttentionIntelligence.evaluate` |
+| Final brief | decide-what-matters / brief-composition | Direct terminology/explanation over independently approved findings/communication only | `src/pib/agents/brief_composer.py`, `BriefComposer` |
+| Conversational follow-up | understand-need / conversation | Direct over authorized existing evidence; no automatic research or canonical revision | `src/pib/bootstrap/conversation_execution.py`, `ConversationExecution`; `src/pib/agents/conversation/semantic.py` |
+| Feedback interpretation | learn-and-adapt / feedback | Direct with separately governed critic; no inferred preference becomes factual evidence | `src/pib/bootstrap/feedback_execution.py`; `src/pib/agents/knowledge_learning/feedback.py`, `understand_feedback` |
+| Knowledge Learning | learn-and-adapt / knowledge-learning | Direct existing ordinary/reflective/correction and feedback-derived semantic paths; consent and commit authority unchanged | `src/pib/bootstrap/knowledge_execution.py`, `_learner`; `src/pib/agents/knowledge_learning/independent.py` |
+| Independent evaluation | role-specific / intent-evaluation, research-evaluation, attention-evaluation, brief-evaluation, conversation-evaluation, feedback-evaluation, learning-evaluation | Direct separate scoped criteria where an actual independent critic exists. Research critic covers World/change. Ordinary learning's combined self-review is not represented as independent | Corresponding consumer modules above; `ResearchReviewer.review`; shared `domains.py` evaluator definitions |
+| Generic deterministic support | no semantic task | No direct specialization: Runtime, IAM, source rights, privacy enforcement, financial ledger, scheduling, SQL persistence and publication vetoes apply existing contracts; upstream supported results may benefit indirectly | `src/pib/runtime/`, `src/pib/application/`, `src/pib/adapters/postgres/` |
+
+Registration/content/lifecycle: `src/pib/specialization/catalog.py`, `domains.py`.
+Application grants and authorized sessions: `src/pib/bootstrap/specialization.py`.
+Consumption/selection/revalidation: `src/pib/specialization/consumption.py`.
+Attribution: `src/pib/model/models.py`, `src/pib/runtime/model.py`.
+There is no second registry or implied second application integration where a semantic
+consumer does not exist. Tests and actual results are in the consolidated report.

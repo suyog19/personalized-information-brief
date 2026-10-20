@@ -208,6 +208,7 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
         telemetry=app.telemetry,
         privacy=privacy,
         focused_check=children.check,
+        specialization_catalog=specialization.catalog if specialization is not None else None,
         specialization_session=(
             specialization.resolver(child_operations, app.service.authorization)
             if specialization is not None

@@ -48,6 +48,14 @@ def binding():
     )
     authorization = SimpleNamespace(authorize=AsyncMock(return_value=SimpleNamespace(allowed=True)))
     policy = SpecializationPolicy(SpecializationCatalog(), (), "approved:test-configuration")
+    current = current.model_copy(
+        update={
+            "snapshot": current.snapshot.model_copy(
+                update={"versions": policy.versions(current.snapshot.versions)}
+            )
+        }
+    )
+    repository.get.return_value = current
     return policy, repository, authorization, current
 
 
@@ -176,6 +184,23 @@ def test_policy_configuration_requires_explicit_approval_and_bounded_distinct_gr
     for approval, grants in (("", ()), ("approved", ("duplicate", "duplicate"))):
         with pytest.raises(ValueError):
             SpecializationPolicy(SpecializationCatalog(), grants, approval)
+
+
+def test_resolver_rejects_direct_consumption_without_policy_bound_admission():
+    policy, repository, authorization, current = binding()
+    repository.get.return_value = current.model_copy(
+        update={
+            "snapshot": current.snapshot.model_copy(
+                update={"versions": deployed_versions("scripted", "fixture")}
+            )
+        }
+    )
+    with pytest.raises(PortError, match="SPECIALIZATION_POLICY_NOT_ADMITTED"):
+        run(
+            policy.resolver(repository, authorization)(
+                current.principal, current.snapshot.agent_run_id
+            )
+        )
 
 
 @pytest.mark.parametrize("enabled", [False, True])
