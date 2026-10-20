@@ -46,7 +46,7 @@ def test_approved_version_upgrade_rollback_and_revocation_preserve_durable_attri
         before = await sessions.events(owner, admission.run_ref)
         revision = AI_ML_RESEARCH.model_copy(
             update={
-                "version": "v0.2",
+                "version": "v0.3",
                 "instructions": AI_ML_RESEARCH.instructions
                 + " Check correction timestamps explicitly.",
             }
@@ -56,7 +56,7 @@ def test_approved_version_upgrade_rollback_and_revocation_preserve_durable_attri
             SkillApproval(
                 reference=revision.reference,
                 approved_by="synthetic-platform-review",
-                independent_evaluation_refs=("synthetic-independent-review:v0.2",),
+                independent_evaluation_refs=("synthetic-independent-review:v0.3",),
             ),
         )
         catalog.activate(revision.reference)
