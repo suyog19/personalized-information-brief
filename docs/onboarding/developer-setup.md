@@ -406,3 +406,5 @@ Use the [Issue #99 cohort recipe](../quality/eight-user-cohort-v1.md) for the bo
 with TEST-only policies and controlled source fixtures on owned PostgreSQL/Dapr.
 No email, OTP, real IAM, provider key or existing DEV data is used. The default
 boundary profile and the historical two-user pilot remain separate.
+
+Before an authorized model journey, follow [model capacity and financial preflight](../architecture/model-output-capacity-v0.1.md). Configure matching opt-in Runtime/financial profiles only in fresh authorized records; never reinterpret stopped ledgers. Preflight requires no provider calls.

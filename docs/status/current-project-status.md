@@ -552,3 +552,5 @@ The [cohort report](../quality/eight-user-cohort-v1.md) records the bounded loca
 execution and gaps on `feat/issue99-eight-user-cohort`, carrying forward Issue #98
 without rewriting its evidence. This is unpushed TEST tooling and evidence, not
 functional/semantic acceptance or authorization for hosted CI.
+
+Platform output-capacity correction: operation-specific headroom, same-ledger conservative activity bounds and retained provider failure diagnostics are implemented for unpaid verification. [Policy and limits](../architecture/model-output-capacity-v0.1.md). No new real-model or product-acceptance evidence; RES-05 remains Partial.

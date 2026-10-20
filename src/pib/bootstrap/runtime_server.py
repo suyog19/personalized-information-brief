@@ -460,6 +460,9 @@ def main() -> None:
             else None
         )
         personal_research = False
+        output_capacity_policy = (
+            conversation_binding.output_capacity_policy if conversation_binding else None
+        )
         research_path = os.environ.get("PIB_RESEARCH_CONFIGURATION")
         if research_path:
             try:
@@ -468,6 +471,12 @@ def main() -> None:
                         Path(research_path)
                     ).program.personalization_approval_ref
                 )
+                configured_capacity = load_research_configuration(
+                    Path(research_path)
+                ).program.limits.output_capacity_policy
+                if output_capacity_policy not in (None, configured_capacity):
+                    raise ValueError("Runtime and conversation output capacities differ")
+                output_capacity_policy = configured_capacity
             except (OSError, ValueError):
                 pass  # Existing invalid research configuration remains disabled.
         budget_path = os.environ.get("PIB_LOCAL_ACCEPTANCE_LEDGER")
@@ -481,7 +490,13 @@ def main() -> None:
                 disable_cache_writes=True,
             )
         if budget_path:
-            provider = LocalAcceptanceBudget(provider, Path(budget_path), input_price, output_price)
+            provider = LocalAcceptanceBudget(
+                provider,
+                Path(budget_path),
+                input_price,
+                output_price,
+                output_capacity_policy=output_capacity_policy,
+            )
         # Pass the exact funded provider to both independent policy and consumers.
         knowledge_configuration = load_local_knowledge_configuration(database, provider)
         api = compose_local_runtime(

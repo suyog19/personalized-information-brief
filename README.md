@@ -375,3 +375,5 @@ Configuration, resource limits, shutdown and rollback are documented in
 The opt-in `cohort-v1` TEST profile and its evidence boundaries are described in
 [the Issue #99 cohort report](docs/quality/eight-user-cohort-v1.md). It uses disposable
 resources and deterministic fixtures; it changes no DEV IAM or production semantics.
+
+[Model output capacity v0.1](docs/architecture/model-output-capacity-v0.1.md) documents opt-in operation ceilings, unpaid financial preflight and safe failure diagnostics. Legacy funded records remain unchanged.

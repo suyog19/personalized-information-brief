@@ -63,14 +63,31 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
     ):
         raise ValueError("Feedback requires same explicit inclusive Cluster 6 authorization")
     output_bounds = [research.program.limits.max_output_tokens, 800]
+    capacity_policy = binding.output_capacity_policy
+    if research.program.limits.output_capacity_policy != capacity_policy:
+        raise ValueError("Runtime and financial output capacity policies differ")
+    if capacity_policy is not None:
+        if binding.continuation is not None or binding.operating_limits is None:
+            raise ValueError("Profile accounting requires fresh bounded admission")
+        if model.output_capacity_policy not in (None, capacity_policy):
+            raise ValueError("Shared model output capacity policy differs")
+        model.output_capacity_policy = capacity_policy
     if api.feedback:
+        if any(
+            limits.output_capacity_policy != capacity_policy
+            for limits in (
+                api.feedback.configuration.interpretation_limits,
+                api.feedback.configuration.learning_limits,
+            )
+        ):
+            raise ValueError("Feedback Runtime and financial output capacity policies differ")
         output_bounds.extend(
             [
                 api.feedback.configuration.interpretation_limits.max_output_tokens,
                 api.feedback.configuration.learning_limits.max_output_tokens,
             ]
         )
-    if binding.max_output_tokens_per_call < max(output_bounds):
+    if capacity_policy is None and binding.max_output_tokens_per_call < max(output_bounds):
         raise ValueError("Bound output tariff envelope is smaller than admitted Runtime limits")
     # Schema maxima and existing Runtime limits bound the entire chain, including
     # independent privacy checks and final reviews; component allowances add no money.
@@ -140,7 +157,18 @@ def configure_conversations(api: Any, privacy: Any, binding: ConversationFinanci
         raise ValueError("Allowance does not cover enforced full-chain schema and Runtime maxima")
     research.external_activity_only = True
     service.evidence = BriefEvidenceAccess(research.sessions, tools, app.service.authorization)
-    finance = ConversationAllowance(model, privacy, binding)
+    capacity_plans = None
+    if capacity_policy:
+        assert binding.operating_limits is not None
+        capacity_plans = binding.operating_limits.capacity_plans(
+            research.program.limits.max_model_calls,
+            research.program.limits.max_steps,
+            api.feedback.configuration.interpretation_limits.max_model_calls
+            if api.feedback
+            else None,
+            api.feedback.configuration.learning_limits.max_model_calls if api.feedback else 2,
+        )
+    finance = ConversationAllowance(model, privacy, binding, capacity_plans=capacity_plans)
 
     async def raw_dispatch_check(turn_ref: str) -> None:
         await service.revalidate(binding.owner, turn_ref)

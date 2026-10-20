@@ -11,6 +11,7 @@ from pib.core.conversation import ConversationProposal
 from pib.core.errors import ErrorCategory
 from pib.core.feedback import FeedbackInterpretation
 from pib.core.types import Contract
+from pib.model.capacity import ActivityCapacityPlan, CapacityGroup, OutputCapacityPolicy
 from pib.model.models import ModelResponse
 from pib.runtime.policy import fail
 
@@ -71,3 +72,52 @@ class ConversationOperatingLimits(Contract):
             * (2 * learning_calls + self.max_new_narratives + self.max_feedback_origins + 4)
         )
         return question, child, feedback
+
+    def capacity_plans(
+        self,
+        research_calls: int,
+        research_steps: int,
+        interpretation_calls: int | None,
+        learning_calls: int = 2,
+    ) -> dict[str, ActivityCapacityPlan]:
+        _, _, feedback = self.call_bounds(
+            research_calls, research_steps, interpretation_calls, learning_calls
+        )
+        n = self.max_outcomes
+        question = ActivityCapacityPlan(
+            groups=(
+                CapacityGroup(roles=("conversation",), calls=1),
+                CapacityGroup(roles=("evaluation",), calls=n),
+                CapacityGroup(roles=("privacy",), calls=3 + n),
+            )
+        )
+        child = ActivityCapacityPlan(
+            groups=(
+                CapacityGroup(roles=("conversation",), calls=1),
+                CapacityGroup(
+                    roles=(
+                        "decision",
+                        "synthesis",
+                        "evaluation",
+                        "planning",
+                        "composition",
+                        "fidelity",
+                    ),
+                    calls=n + research_calls,
+                ),
+                CapacityGroup(
+                    roles=("privacy",), calls=3 + n + research_calls + 2 * research_steps + 4
+                ),
+            )
+        )
+        # Feedback includes independently bounded interpretation/learning loops.
+        # v0.1 keeps their full existing call bound at the most expensive allowed
+        # profile; it does not guess their role mix or silently remove assurance.
+        all_roles = tuple(sorted(OutputCapacityPolicy.model_fields.keys() - {"version"}))
+        return {
+            "QUESTION": question,
+            "INVESTIGATE": child,
+            "FEEDBACK": ActivityCapacityPlan(
+                groups=(CapacityGroup(roles=all_roles, calls=feedback),)
+            ),
+        }

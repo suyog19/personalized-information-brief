@@ -204,6 +204,8 @@ class LocalKnowledgePrivacy:
             max_output_tokens=800,
         )
         try:
+            if isinstance(self.model, LocalAcceptanceBudget) and self.model.output_capacity_policy:
+                request = self.model.output_capacity_policy.prepare(request, PrivacyDecision)
             response = await self.model.generate(request, PrivacyDecision)
             decision = PrivacyDecision.model_validate(response.output)
         except Exception:
@@ -273,6 +275,13 @@ requires DENY/UNCERTAIN.
                 code, reason = "TYPED_PRIVACY_BOUNDARY_DENIED", boundary_denial
             elif not document.technical_denied():
                 try:
+                    if (
+                        isinstance(self.model, LocalAcceptanceBudget)
+                        and self.model.output_capacity_policy
+                    ):
+                        request = self.model.output_capacity_policy.prepare(
+                            request, TaskPrivacyDecision
+                        )
                     response = await self.model.generate(request, TaskPrivacyDecision)
                     provider_identity = fingerprint(
                         [response.provider, response.model, response.provider_response_ref]

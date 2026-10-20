@@ -424,3 +424,5 @@ product/knowledge/research application seams on disposable TEST resources. The
 synthetic policy and model/tool injections belong to testing only. No production
 agent responsibility, canonical meaning, publication authority or retention rule
 changes; DEV pooling remains disabled. Execution evidence is not acceptance.
+
+[Model output capacity v0.1](model-output-capacity-v0.1.md) adds opt-in schema-owned ceilings beneath existing Runtime and financial gates, retaining legacy records and publication authority.
