@@ -1,7 +1,7 @@
 # Specialization v0.3 cross-boundary implementation review
 
-Date: 2026-10-20. Baseline HEAD `341750cf4337db71aea5266deb4d263be1b12f99` plus the final working-tree
-publication-empty-subset delta identified by raw file SHA-256 below. Subsequent
+Date: 2026-10-20. Reviewed implementation HEAD `341750cf4337db71aea5266deb4d263be1b12f99`,
+including the final publication-empty-subset correction; raw file identities appear below. Subsequent
 changes require delta review. This record does not promote capability/workbook
 status, grant deployment authority or substitute for owner acceptance.
 
@@ -28,7 +28,7 @@ semantic evaluation occurred. External API/model expenditure: USD 0.
 | Finding | Disposition and evidence |
 | --- | --- |
 | Shared policy could select Research expertise with empty legacy program grants while PostgreSQL guarded only legacy grants. | **Closed.** The commit boundary now recognizes the immutable platform policy marker, validates the review context/latest decision and exact selector receipt, and checks proposal/evaluator application attribution chains. Selection scope, role, offered catalog, grants and chosen references are checked against durable operations. Source inspected after `6a233d3` and follow-up deltas; receipt/bootstrap tests pass. |
-| Nonempty or phantom catalog fingerprints could claim generic processing without a real selector; a legitimate empty legacy catalog also needed zero-call support. | **Closed in inspected delta.** No-selector publication permits absent catalog/absent hash, or an exactly attributed empty admitted snapshot/subset with matching scope/version and exact fingerprint. Missing/changed hashes, nonempty claims, phantom catalogs and nonempty selected references are rejected. The application records an immutable empty-subset attestation instead of consulting future activation state. Focused tests cover these cases. |
+| Nonempty or phantom catalog fingerprints could claim generic processing without a real selector; a legitimate empty legacy catalog also needed zero-call support. | **Closed in inspected delta.** No-selector publication permits absent catalog/absent hash, or an exactly attributed empty admitted snapshot/subset with matching scope/version and exact fingerprint. Missing/changed hashes, nonempty claims, phantom catalogs and nonempty selected references are rejected. The application records an immutable empty-subset attestation instead of consulting future activation state. Focused tests cover these cases. Retained working selections must remain a subset of final selected references, so previously selected revoked content cannot become generic silently. |
 | Custom platform catalog and Research's default prepare-time catalog could diverge. | **Closed.** Ordinary Research and focused child composition inject the same trusted policy catalog used by the session resolver. Legacy admitted versions remain pinned; a separate default catalog cannot silently choose an unrelated active version. |
 | Policy removal/reconfiguration could otherwise resume an opted-in run generically. | **Closed.** Approved policy/grant identity is included in versioned Runtime configuration; derived consumer envelopes retain that marker. Runtime operation admission enforces exact deployed/admitted version compatibility before dispatch. Changing approval/grants or removing the policy fails compatibility instead of falling back. Active catalog versions are separately pinned by exact skill receipts. |
 | Full Research actor definitions flowed into Planning and independent Research review input data. | **Closed in `745158e`.** Planning uses the metadata-only Research input projection. Review receives bounded catalog entries and selected references; its digest still binds the full immutable definitions/approvals privately. No actor guidance is copied into independent reviewer instructions. Existing independent sufficiency/publication criteria remain unchanged. |
@@ -102,6 +102,9 @@ following rerun covers those final refinements and publication receipt helpers:
 .venv-ci/Scripts/python.exe -m pytest tests/unit/test_research_specialization_receipts.py tests/unit/test_specialization_bootstrap.py tests/unit/test_specialization_consumption.py tests/unit/test_specialization_research_scopes.py -q
 65 passed in 2.90s
 ```
+
+A final receipt/bootstrap confirmation after committed `341750c` also passed:
+`tests/unit/test_research_specialization_receipts.py tests/unit/test_specialization_bootstrap.py -q`: **37 passed in 3.51s**.
 
 The actual Research scope file contains five cases; consumption contains 23.
 Ruff/formatting of the new test files and strict mypy of the modified Research agent
