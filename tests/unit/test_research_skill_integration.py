@@ -250,22 +250,23 @@ def test_rollout_and_rollback_preserve_run_catalog_and_selected_version(monkeypa
         execution.specialization_catalog.activate(new.reference)
         # A permitted inspection-free finish still consumes the original catalog.
         original = model.generate
+        observed_catalogs = []
 
         async def generate(request, output_type):
             response = await original(request, output_type)
             if output_type is ResearchDecision:
                 payload = json.loads(request.input_json)
-                assert (
-                    payload["specialization_catalog"][0]["reference"]
-                    == AI_ML_RESEARCH.reference.model_dump()
-                )
+                observed_catalogs.append(payload["specialization_catalog"][0]["reference"])
                 # Avoid synthesis; a selected bounded knowledge action is not admitted here.
                 raise RuntimeError("observed pinned catalog")
             return response
 
         model.generate = generate
-        with pytest.raises(RuntimeError, match="observed pinned catalog"):
+        with pytest.raises(PortError, match="MODEL_EXECUTION_INTERRUPTED") as interrupted:
             await execution.step(record)
+        assert observed_catalogs == [AI_ML_RESEARCH.reference.model_dump()]
+        assert interrupted.value.error.model_execution is not None
+        assert interrupted.value.error.model_execution.phase == "DISPATCH"
         execution.specialization_catalog.rollback(AI_ML_RESEARCH.reference)
         assert json.dumps(record.working_state, sort_keys=True) == retained
         assert execution.specialization_catalog.snapshot(("ai-ml-research",)).definitions == (

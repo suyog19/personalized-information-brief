@@ -56,6 +56,8 @@ def test_prepared_manifest_is_exact_and_selects_only_the_reviewed_synthesis_tran
         "src/pib/adapters/openai/model.py",
         "src/pib/model/models.py",
         "src/pib/runtime/policy.py",
+        # Receipt-safe IAM diagnostics changed active code, never the archived spending grant.
+        "src/pib/adapters/platform_iam/authorization.py",
     }
     # Archived approval is not transferable to C6. Its semantic corpus, prompts,
     # criteria and financial ceiling remain frozen; paid preflight refuses drift.
