@@ -60,3 +60,6 @@
 
 # Preserve the exact controlled Source Directory comparison evidence bytes.
 /docs/quality/reports/source-directory-controlled-ab-2026-10-21.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Preserve the reviewed World witness bytes while recognizing its CRLF endings.
+/tests/integration/test_specialization_world_reconciliation.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
