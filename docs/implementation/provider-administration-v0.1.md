@@ -23,6 +23,15 @@ integration, IAM grant, model registry, OPERATOR permission or new financial mod
 is introduced. The unnecessary competing local branch reference is retired after
 reconciliation; no work or commit is discarded.
 
+Classification of resumed work:
+
+| Classification | Finding and disposition |
+| --- | --- |
+| Useful | Existing API/UI entry points, PostgreSQL conventions, immutable audit and optimistic version checks were retained and corrected. |
+| Incomplete | Additional search wiring, comprehensive model boundaries, dynamic discovery, platform role revocation, tests and exact Docker documentation were completed. |
+| Defective | Domain imports of infrastructure, role-sensitive owner equality, Exa-wide readiness failure and unguarded model factories were corrected. |
+| Out of scope | Spending-enable, per-operation/user/task controls, OPERATOR, credential references, model-registry and new financial machinery were removed from active code. Historical SQL/evidence remains intact. |
+
 Retained/corrected: existing React navigation, current Platform ADMIN checks,
 database access conventions, immutable audit and version conflict handling.
 Migration 0041 is unchanged history. Additive 0042 creates exactly seven disabled,
@@ -99,18 +108,26 @@ after a new inner DB denial; this increment introduces no automatic release/reco
 
 ## Verification
 
-All commands are unpaid and use Python 3.11, existing local Docker PostgreSQL/Dapr,
+All commands are unpaid and use Python 3.11.9 on Windows, Node 24.15.0/npm 12.0.2,
+existing local Docker PostgreSQL/Dapr,
 controlled transports and synthetic TEST identities. No HOLDOUT was inspected.
 
 | Command | Actual result |
 | --- | --- |
-| `.venv/Scripts/python scripts/verify.py fast --part python` | 2,565 passed; 5 native-Windows skips; Ruff/format/mypy and DEVELOPMENT corpus inspection passed (earlier candidate; final rerun recorded below) |
-| `npm test` in `web` | 139 passed, 11 files (earlier candidate; final rerun recorded below) |
-| `npm run build` in `web` | Passed |
+| `.venv/Scripts/python scripts/verify.py fast --part python` | 2,571 passed; 5 native-Windows skips; 2 existing Pydantic serializer warnings; Ruff/format/strict mypy and DEVELOPMENT corpus inspection passed |
+| `npm test` in `web` | 140 passed, 11 files; repeated successfully in a fresh checkout |
+| `npm run build` in `web` | Passed in the working tree and fresh checkout |
 | `.venv/Scripts/python -m pytest tests/integration/test_provider_administration.py` with isolated TEST DSN | Passed; real PostgreSQL defaults, stale/concurrent updates, rollback on audit failure, restart persistence and unchanged financial receipts |
-| `npx playwright test browser-tests/provider-admin.spec.ts --workers=1` with fresh isolated TEST DSN | 1 passed; actual React/ProductAPI/PostgreSQL, regular-user denial, ADMIN edits, actual process restart, persistence and disable |
-| `.venv/Scripts/python -m pytest` focused feature/security/authority group | 49 passed independently; broader affected regression group 126 passed |
-| `scripts/test-local-dev.ps1 -FullRuntime -TestDatabase pii_provider_admin_tests` | Running at report preparation; final outcome must be recorded before readiness |
+| `npx playwright test --workers=1` with isolated TEST DSN | 23 passed, 3 skipped; includes actual React/ProductAPI/PostgreSQL provider administration, regular-user denial, ADMIN edits, actual process restart, persistence and disable |
+| `.venv/Scripts/python -m pytest` focused feature/security/authority group | 49 passed independently; broader affected regression group 126 passed; final diagnostic correction independently rerun: 19 passed |
+| `docker build --tag pii-provider-admin-review:20261021 .` | Passed; packaged module + migration verified with network disabled and no credentials |
+| `scripts/check_onboarding_readiness.py` | Passed after new documents were staged: 4,681 paths, 1,693 relative Markdown links |
+| `scripts/test-local-dev.ps1 -FullRuntime -TestDatabase pii_provider_admin_tests` | 571 passed, 2 explicitly documented disruption-test skips; 2,821.90 seconds; exit 0 |
+
+Raw command output, the browser screenshot and earlier failure contexts are
+retained outside Git under `%USERPROFILE%\.codex\work-preservation\pib-provider-admin-budget-deferred-20261021\verification-final`
+(and the earlier preservation checkpoints). These are local engineering artifacts,
+not hosted CI or private ledgers added to the repository.
 
 Initial failed evidence is retained: an earlier broad Python run had 10 failures,
 2,530 passes and five skips; corrected boundary imports, factory injection, owner
@@ -120,8 +137,12 @@ later successful runs. Two initial browser failures were test harness defects
 the actual browser acceptance subsequently passed. No test expectation was reduced
 to hide a missing security/financial control. Archived paid manifests stay unchanged.
 
-Five Windows skips cover native Linux ACL/descriptor lifecycle checks. The Docker
-helper's owned-process/failure-injection skips must remain explicit. A skipped
+The three browser skips are existing consent-local, final-brief-local and research-local journeys whose separate local fixture servers were not started. Provider Administration itself was run, not skipped. Five Windows skips cover native Linux ACL/descriptor lifecycle checks. The Docker
+helper skips `test_A12_database_stopped_inside_resume_transaction_no_partial_state`
+(explicit disposable PostgreSQL container required) and
+`test_A13_kill_restart_actual_sidecar_persistent_workflow_state`
+(explicit owned sidecar process required). Shared DEV infrastructure was not
+interrupted to turn those skips into passes. A skipped
 cohort or real IAM/provider test is not a PASS. No hosted workflow was triggered.
 
 ## Independent review
@@ -131,6 +152,11 @@ new source/migration files. Resolved Major findings: ephemeral role equality bro
 canonical owner checks; Exa rights invalidated unrelated provider/source readiness;
 malformed Exa schema needed isolated parsing; API/domain imports violated adapter
 boundaries; non-local and evaluation model factories needed the shared DB check.
+
+The final preflight correction also replaced an obsolete environment-model comparison
+with enabled, supported PostgreSQL selection matching the programme model. Exa
+credential diagnostics respect DB eligibility. The reviewer independently reran
+all 19 configuration/preflight tests.
 
 Final independent conclusion: no unresolved Critical/Major finding in the reviewed
 candidate. The reviewer separately ran 49 focused tests successfully and confirmed
@@ -148,6 +174,25 @@ change, provider/model call, budget reserve release, force push or merge occurre
 Remote publication/PR creation is deferred where it would trigger unapproved hosted
 checks; the local feature revision is prepared for owner review instead.
 
-Final revision, final checks and readiness verdict will be recorded after the
-remaining local verification finishes. Real provider quality and real OTP remain
-unverified and require their appropriate separate authority.
+Implementation revision: `4e1200745ee8d100997534d2aa5c3bd698fe5689`. Subsequent
+commits update verification/setup documentation only. A fresh detached local clone
+was checked at that revision; its initial long-path checkout failure was resolved
+with repository-local `core.longpaths=true`, now included in the setup guide.
+Dependency installation, all 2,571 Python tests (five native-Windows skips),
+Ruff/format/strict mypy, all 140 frontend tests and the build succeeded there.
+
+All required unpaid local feature/regression checks completed successfully, with
+the exact platform/fixture skips above. No implementation blocker remains.
+Real provider quality and real OTP remain unverified and require their appropriate
+separate authority. Human review across the five existing lanes and latest-head
+Foundation/merge gates remain required; none is bypassed by this local result.
+
+The feature branch contains implementation commit `4e12007` and a subsequent
+verification/documentation commit. Both remain local ahead of
+`origin/feat/admin-operator-provider-controls@a05e286`; no push, PR workflow, merge
+or deployment was triggered. The source tree is unchanged from the revision that
+passed fresh-checkout verification. Test helper containers stopped on completion;
+the separate owned browser-test PostgreSQL container was stopped with data retained.
+The original checkout's unrelated changes remain untouched.
+
+**READY FOR OWNER REVIEW**

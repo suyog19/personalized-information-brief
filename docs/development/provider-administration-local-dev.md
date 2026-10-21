@@ -14,6 +14,7 @@ Docker Desktop's Linux engine/Compose v2, Git, Python 3.11 and Node 24 LTS/npm
 files private. Do not copy another developer's credentials, sessions or ledgers.
 
 ```powershell
+git config core.longpaths true
 git fetch origin sj-integrated feat/admin-operator-provider-controls
 git switch feat/admin-operator-provider-controls
 git status --short
@@ -25,6 +26,10 @@ npm ci
 Pop-Location
 python scripts/verify.py fast
 ```
+
+For a new Windows checkout, use `git -c core.longpaths=true clone --branch feat/admin-operator-provider-controls https://github.com/suyog19/personalized-information-brief.git`
+because the existing evidence archive contains long filenames. The local setting
+above preserves that behavior for subsequent checkouts.
 
 Use the reviewed feature revision. Do not overwrite dirty local work or merge
 `feat/local-dev-live-provider-enablement`. The completed candidate may be local
