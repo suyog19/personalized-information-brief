@@ -518,3 +518,16 @@ financial reservation. A missing response is not proof of zero cost. The local
 [IAM/model receipt correction](../implementation/iam-model-receipt-integrity-v0.1.json)
 adds safe correlation diagnostics and known-fee retention; it does not reconcile
 historical unknown charges or authorize paid retries.
+
+For an explicitly approved controlled RES browser witness, the TEST-only
+`python -m tests.res_browser_local_server` adapter exposes the existing specialized
+Cricket/sequential-provider fixtures through the existing frontend/authentication
+surface and RuntimeAPI lifecycle. It requires `PIB_TEST_DAPR=1`, an isolated TEST
+`PIB_TEST_POSTGRES_DSN`, the usual TEST Dapr settings and built `web/dist`;
+`PIB_TEST_BROWSER_PORT` selects its container port. Use a loopback-only TEST gateway
+and private execution network; never pass real model/provider credentials or DEV
+state. All model/provider/source/identity behavior is simulated. See the
+[approved journey](../implementation/cluster7-res-browser-acceptance-proposal-v0.1.md)
+and [actual browser witness](../quality/reports/cluster7-res-controlled-browser-v0.1.md)
+for exact scope, original source hashes, evidence, failures and unverified behavior.
+This adapter does not grant execution authority or replace owner acceptance.

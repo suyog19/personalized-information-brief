@@ -1,3 +1,25 @@
+**21 October 2026: RES-02/07/08/10/11 formally OWNER ACCEPTED: Complete.**
+Acceptance is limited to the approved controlled development scope, using the actual
+TEST browser witness and supporting integration evidence. Models/providers/sources/
+identity were simulated; live semantic effectiveness remains unmeasured. Workbook:
+46 Complete, 22 Partial, 10 Not Started (78); Research & Evidence: 11 Complete.
+[Owner decision, accepted limitations and exact workbook reconciliation](../implementation/cluster7-res-owner-accepted-closure-2026-10-21.md).
+Source Directory AC5 effectiveness and AC6 manual directory browser demonstration
+remain independently outstanding; default enablement remains off. Historical
+USD0.255768 reservation/IAM incident and unrelated capability statuses are unchanged.
+This acceptance authorizes a local commit, not paid execution, push, merge or deployment.
+Earlier dated entries retain their original engineering/acceptance state.
+
+**21 October 2026: Cluster 7 RES controlled browser witness passed; owner review pending.**
+An isolated TEST browser journey and eligible same-item repeat retained both original
+scorecard accounts, corrected 10-run result, citations, independent evaluation, fresh
+inspection lineage and exact historical specialization attribution. Models/providers,
+identity and monetary receipts were simulated; external spend USD0. All five RES
+capabilities are recommended Complete for owner review within that bounded scope;
+the workbook remains Partial and formal closure is not declared. Source Directory
+AC5/AC6 remain separately outstanding.
+[Actual results, limitations and evidence](../quality/reports/cluster7-res-controlled-browser-v0.1.md).
+
 **21 October 2026: Cluster 7 bounded engineering implementation OWNER ACCEPTED.**
 RES-02/07/08 remain Partial; RES-10/11 move from Not Started to Partial. Source
 Directory is engineering-verified, with AC5 effectiveness and AC6 mandatory manual
