@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { ApiError, request } from './api'
 
 type Control = {
@@ -23,7 +24,7 @@ function ControlEditor({ item, token, onSaved, onExpired }: {
   const [form, setForm] = useState(item)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  async function save(event: React.FormEvent) {
+  async function save(event: FormEvent) {
     event.preventDefault()
     setError('')
     setBusy(true)
